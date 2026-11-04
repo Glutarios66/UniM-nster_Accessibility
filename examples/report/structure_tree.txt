@@ -1,0 +1,46 @@
+PDF 1.5  Lang=en  Marked=True  Title='Accessible Reporting Guidelines'  pdfuaid:part=1
+Document
+  Sect
+    H1 [MCID p0:0] 'Accessible Reporting Guidelines'
+    Sect
+      H2 [MCID p0:1] '1 Introduction'
+      P [MCID p0:2] 'Accessible documents allow people who use assistive technologies to pe'
+      P [MCID p0:3,p0:5] 'This report also links to the   for further reading.'
+        Link [MCID p0:4] 'W3C Web Accessibility Initiative' [OBJR ['Link']]
+      Sect
+        H3 [MCID p0:6] '1.1 Scope'
+        P [MCID p0:7] 'Accessible documents allow people who use assistive technologies to pe'
+        P [MCID p0:8] 'The main contributions are:'
+        L A=[{'ListNumbering': 'Disc', 'O': 'List'}]
+          LI
+            Lbl [MCID p0:9] '•'
+            LBody [MCID p0:10] 'a modular remediation pipeline for existing PDF files,'
+          LI
+            Lbl [MCID p0:11] '•'
+            LBody [MCID p0:12] 'a shared intermediate representation with provenance,'
+          LI
+            Lbl [MCID p0:13] '•'
+            LBody [MCID p0:14] 'automatic validation with external validators.'
+    Sect
+      H2 [MCID p0:15] '2 Results'
+      P [MCID p0:16] 'Accessible documents allow people who use assistive technologies to pe'
+      Div
+        Figure Alt='Figure 1: Number of remediated documents per quarter, grouped by docum' A=[{'BBox': [141.73, 94.44, 453.54, 274.33], 'O': 'Layout', 'Placement': 'Block'}] [MCID p0:17] ''
+        Caption [MCID p0:18] 'Figure 1: Number of remediated documents per quarter, grouped by docum'
+      P [MCID p1:0] 'Accessible documents allow people who use assistive technologies to pe'
+      Sect
+        H3 [MCID p1:1] '2.1 Procedure'
+        L A=[{'ListNumbering': 'Decimal', 'O': 'List'}]
+          LI
+            Lbl [MCID p1:2] '1'
+            LBody [MCID p1:3] 'Parse the PDF and extract layout.'
+          LI
+            Lbl [MCID p1:4] '2'
+            LBody [MCID p1:5] 'Infer the logical structure.'
+          LI
+            Lbl [MCID p1:6] '3'
+            LBody [MCID p1:7] 'Write tags and validate the result.'
+        P [MCID p1:8] 'Accessible documents allow people who use assistive technologies to pe'
+    Sect
+      H2 [MCID p1:9] '3 Conclusion'
+      P [MCID p1:10] 'Accessible documents allow people who use assistive technologies to pe'

@@ -1,0 +1,21 @@
+# Optional. Local development does not need Docker (see README).
+services:
+  api:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      PDFA11Y_DATABASE_URL: sqlite:////data/pdfa11y.sqlite3
+      PDFA11Y_ALLOW_EXTERNAL_AI: "false"
+    volumes: ["pdfa11y-data:/data"]
+  worker:
+    build: .
+    command: ["uv", "run", "pdfa11y", "worker", "--concurrency", "2"]
+    environment:
+      PDFA11Y_DATABASE_URL: sqlite:////data/pdfa11y.sqlite3
+      PDFA11Y_EMBEDDED_WORKER: "false"
+    volumes: ["pdfa11y-data:/data"]
+  # ollama:                      # optional local models
+  #   image: ollama/ollama
+  #   ports: ["11434:11434"]
+volumes:
+  pdfa11y-data: {}

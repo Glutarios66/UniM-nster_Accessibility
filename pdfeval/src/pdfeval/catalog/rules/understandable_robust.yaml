@@ -1,0 +1,402 @@
+# Regelkatalog – Understandable (UND) und Robust (ROB)
+rules:
+  - rule_id: UND-01-D1
+    requirement_id: UND-01
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Dokumentsprache ist gesetzt und gültig
+    applicability: Jedes PDF.
+    test_input: [Catalog /Lang]
+    expected_outcome: /Lang ist vorhanden, nicht leer und ein gültiges BCP-47-Tag.
+    assessment_logic: {implementation: document_lang, description: Eine Instanz.}
+    references: {wcag22: ["3.1.1"], wcag3: ["Human language detectable"], pdfua2: ["8.4.4"], wtpdf: ["8.4.4"]}
+  - rule_id: UND-01-D2
+    requirement_id: UND-01
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Dokumentsprache stimmt mit der erkannten Sprache überein
+    applicability: Dokumente mit /Lang und ≥ 50 Wörtern Text.
+    test_input: [/Lang, extrahierter Text, Stoppwort-Spracherkennung]
+    expected_outcome: Primäres Subtag von /Lang = erkannte Sprache (bei Erkennungskonfidenz ≥ Schwelle).
+    assessment_logic: {implementation: lang_matches_text, description: "Unsichere Erkennung → inconclusive."}
+    references: {wcag22: ["3.1.1"], wcag3: ["Human language detectable"], pdfua2: ["8.4.4"], wtpdf: []}
+  - rule_id: UND-01-D3
+    requirement_id: UND-01
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Anderssprachige Passagen sind ausgezeichnet
+    applicability: Strukturelemente mit ≥ 25 Wörtern Text (getaggte Dokumente).
+    test_input: [Elementtext, /Lang an Element oder Vorfahren, Spracherkennung]
+    expected_outcome: Eindeutig anderssprachige Passagen haben ein passendes /Lang; vorhandene /Lang-Werte sind gültig.
+    assessment_logic: {implementation: passage_lang, description: Instanz je geprüfter Passage.}
+    references: {wcag22: ["3.1.2"], wcag3: ["Human language detectable"], pdfua2: ["8.4.4"], wtpdf: []}
+  - rule_id: UND-01-S1
+    requirement_id: UND-01
+    tier: core
+    test_type: S
+    version: 1.0.0
+    title: Sprachauszeichnung ist inhaltlich korrekt
+    applicability: Dokumente mit Text (Stichprobe von Passagen).
+    test_input: [Passagentexte mit wirksamer Sprachangabe]
+    expected_outcome: Jede Passage ist mit ihrer tatsächlichen Sprache ausgezeichnet.
+    assessment_logic: {implementation: semantic, description: Rubrik 0–4 je Passage.}
+    references: {wcag22: ["3.1.1", "3.1.2"], wcag3: ["Human language detectable"], pdfua2: ["8.4.4"], wtpdf: []}
+    semantic:
+      task: language
+      prompt_version: "1.0"
+      max_items: 5
+      rubric:
+        0: Falsche Sprache.
+        1: Überwiegend falsch.
+        2: Teilweise korrekt (z. B. Mischtext unausgezeichnet).
+        3: Korrekt, kleine Lücke.
+        4: Vollständig korrekt.
+  - rule_id: UND-01-V1
+    requirement_id: UND-01
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: veraPDF-Regeln zur Sprache (Mapping)
+    applicability: Zugeordnete veraPDF-Regeln mit geprüften Objekten.
+    test_input: [veraPDF-Bericht]
+    expected_outcome: Keine fehlgeschlagene zugeordnete Regel.
+    assessment_logic: {implementation: verapdf_mapped, description: siehe PER-01-V1}
+    references: {wcag22: [], wcag3: [], pdfua2: ["8.4.4"], wtpdf: ["8.4.4"]}
+
+  - rule_id: UND-02-S1
+    requirement_id: UND-02
+    tier: supplemental
+    test_type: S
+    version: 1.0.0
+    title: Zahlen, Daten und Einheiten sind eindeutig
+    applicability: Sätze mit Zahlen, Datumsangaben oder Einheiten (deterministischer Vorfilter). Keine → N/A.
+    test_input: [Kandidatensätze]
+    expected_outcome: Datumsformate, Einheiten, Dezimaltrennzeichen und Bezugsgrößen sind eindeutig.
+    assessment_logic: {implementation: semantic, description: Rubrik 0–4 je Satz.}
+    references: {wcag22: [], wcag3: ["Numerical metadata available"], pdfua2: [], wtpdf: []}
+    semantic:
+      task: numeric
+      prompt_version: "1.0"
+      max_items: 6
+      rubric:
+        0: Mehrdeutig, Bedeutung nicht bestimmbar.
+        1: Überwiegend mehrdeutig.
+        2: Teilweise eindeutig.
+        3: Eindeutig mit kleiner Unschärfe.
+        4: Vollständig eindeutig.
+
+  - rule_id: UND-03-D1
+    requirement_id: UND-03
+    tier: supplemental
+    test_type: D
+    version: 1.1.0
+    title: Keine verlorenen oder zerlegten Zeichen
+    applicability: Dokumente mit Text.
+    test_input: [extrahierter Text]
+    expected_outcome: Keine freistehenden Akzentzeichen neben Buchstaben (z. B. "a¨"), keine U+FFFD, kein cid-Platzhalter, Text ist NFC-stabil.
+    assessment_logic: {implementation: diacritics_integrity, description: Instanz je Seite.}
+    references: {wcag22: [], wcag3: ["Diacritics available"], pdfua2: ["8.4"], wtpdf: []}
+  - rule_id: UND-03-S1
+    requirement_id: UND-03
+    tier: supplemental
+    test_type: S
+    version: 1.0.0
+    title: Diakritika im Text entsprechen dem Seitenbild
+    applicability: Seiten mit diakritischen Zeichen im Bild oder Text (Stichprobe).
+    test_input: [Seitenausschnitt, extrahierter Text]
+    expected_outcome: Alle diakritischen Zeichen sind korrekt und vollständig vorhanden.
+    assessment_logic: {implementation: semantic, description: Rubrik 0–4 je Seite.}
+    references: {wcag22: [], wcag3: ["Diacritics available"], pdfua2: ["8.4"], wtpdf: []}
+    semantic:
+      task: diacritics
+      prompt_version: "1.0"
+      max_items: 3
+      rubric:
+        0: Diakritika fehlen systematisch.
+        1: Häufig falsch.
+        2: Teilweise korrekt.
+        3: Korrekt mit Einzelfehlern.
+        4: Vollständig korrekt.
+
+  - rule_id: UND-04-D1
+    requirement_id: UND-04
+    tier: supplemental
+    test_type: D
+    version: 1.0.0
+    title: Abkürzungen haben eine Langform
+    applicability: Abkürzungen (2–6 Großbuchstaben, nicht in Ausnahmeliste) im Text. Keine → N/A.
+    test_input: [extrahierter Text, /E-Attribute]
+    expected_outcome: Jede Abkürzung wird im Dokument einmal ausgeschrieben ("Langform (ABK)" oder "ABK (Langform)") oder hat /E.
+    assessment_logic: {implementation: abbreviations_expanded, description: Instanz je unterschiedlicher Abkürzung.}
+    references: {wcag22: ["3.1.4"], wcag3: ["Abbreviations explained"], pdfua2: ["8.2"], wtpdf: []}
+  - rule_id: UND-04-S1
+    requirement_id: UND-04
+    tier: supplemental
+    test_type: S
+    version: 1.0.0
+    title: Abkürzungen sind verständlich erklärt
+    applicability: Abkürzungen (Stichprobe).
+    test_input: [Abkürzung, Kontext, gefundene Langform]
+    expected_outcome: Bedeutung ist erschließbar und korrekt.
+    assessment_logic: {implementation: semantic, description: Rubrik 0–4 je Abkürzung.}
+    references: {wcag22: ["3.1.4"], wcag3: ["Abbreviations explained"], pdfua2: [], wtpdf: []}
+    semantic:
+      task: abbreviations
+      prompt_version: "1.0"
+      max_items: 6
+      rubric:
+        0: Bedeutung nicht erschließbar.
+        1: Schwer erschließbar.
+        2: Aus Kontext teilweise erschließbar.
+        3: Erklärt, kleine Unschärfe.
+        4: Eindeutig erklärt oder allgemein bekannt.
+
+  - rule_id: UND-05-S1
+    requirement_id: UND-05
+    tier: supplemental
+    test_type: S
+    version: 1.0.0
+    title: Verständlichkeit der Sprache (nur berichtet)
+    applicability: Dokumente mit Fließtext (Stichprobe von Absätzen).
+    test_input: [Absätze, deterministische Lesbarkeitskennzahlen (Satzlänge, Wortlänge)]
+    expected_outcome: Text ist für die Zielgruppe verständlich; Ergebnis wird berichtet, keine Pflichtempfehlung.
+    assessment_logic: {implementation: semantic, description: "Rubrik 0–4 je Absatz; Anforderung ist report_only (fließt in S ein, aber nicht in den Konformitätsstatus)."}
+    references: {wcag22: [], wcag3: ["Clear language"], pdfua2: [], wtpdf: []}
+    semantic:
+      task: clear_language
+      prompt_version: "1.0"
+      max_items: 4
+      rubric:
+        0: Unverständlich.
+        1: Sehr schwer verständlich.
+        2: Mittel.
+        3: Gut verständlich.
+        4: Sehr klar.
+
+  - rule_id: UND-06-S1
+    requirement_id: UND-06
+    tier: supplemental
+    test_type: S
+    version: 1.0.0
+    title: Lange Inhalte haben eine getaggte Zusammenfassung
+    applicability: Dokumente mit ≥ `summary_min_pages` Seiten oder ≥ 5000 Wörtern. Sonst N/A.
+    test_input: [Anfang des Dokuments, Überschriften, Kandidat "Abstract/Zusammenfassung"]
+    expected_outcome: Eine Zusammenfassung ist vorhanden, als Text getaggt und gibt den Inhalt wieder.
+    assessment_logic: {implementation: semantic, description: Rubrik 0–4.}
+    references: {wcag22: [], wcag3: ["Summaries available"], pdfua2: [], wtpdf: []}
+    semantic:
+      task: summary
+      prompt_version: "1.0"
+      max_items: 1
+      rubric:
+        0: Keine Zusammenfassung.
+        1: Nur Titel/Schlagworte.
+        2: Unvollständige Zusammenfassung.
+        3: Gute Zusammenfassung, kleine Lücke.
+        4: Vollständige, gut auffindbare Zusammenfassung.
+
+  - rule_id: UND-07-D1
+    requirement_id: UND-07
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Keine unerwarteten Kontextwechsel bei Öffnen, Fokus oder Eingabe
+    applicability: Dokument-/Seiten-/Feldaktionen (OpenAction, /AA). Keine → N/A.
+    test_input: [Aktionen mit Auslösern]
+    expected_outcome: Kein Absenden, Starten oder Navigieren bei Öffnen/Fokus (/O, /Fo, OpenAction); Skripte an diesen Auslösern → inconclusive.
+    assessment_logic: {implementation: unexpected_actions, description: "SubmitForm/Launch/URI/GoToR an Öffnen/Fokus → fail; JavaScript → inconclusive."}
+    references: {wcag22: ["3.2.1", "3.2.2"], wcag3: [], pdfua2: ["8.10"], wtpdf: []}
+  - rule_id: UND-07-S1
+    requirement_id: UND-07
+    tier: core
+    test_type: S
+    version: 1.0.0
+    title: Skripte erzeugen keine unerwarteten Aktionen
+    applicability: JavaScript an Öffnen-/Fokus-/Eingabeauslösern.
+    test_input: [Skriptquelltext, Auslöser]
+    expected_outcome: Kontextwechsel nur nach ausdrücklicher Nutzeraktion.
+    assessment_logic: {implementation: semantic, description: Rubrik 0–4 je Skript.}
+    references: {wcag22: ["3.2.1", "3.2.2"], wcag3: [], pdfua2: [], wtpdf: []}
+    semantic:
+      task: script_review
+      prompt_version: "1.0"
+      max_items: 4
+      params: {aspect: "predictability"}
+      rubric:
+        0: Unerwarteter Kontextwechsel.
+        1: Wahrscheinlich unerwartet.
+        2: Unklar.
+        3: Vorhersehbar mit kleiner Einschränkung.
+        4: Vollständig vorhersehbar.
+
+  - rule_id: UND-08-D1
+    requirement_id: UND-08
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Formularfelder haben Labels und Strukturbezug
+    applicability: Formularfelder. Keine → N/A.
+    test_input: [/TU, Form-Strukturelemente, Widget-Annotationen]
+    expected_outcome: Jedes Feld hat /TU (oder Label im Form-Element) und jedes Widget liegt in einem Form-Element.
+    assessment_logic: {implementation: form_labels, description: Instanz je Feld.}
+    references: {wcag22: ["3.3.2"], wcag3: ["Interactive elements"], pdfua2: ["8.10.1", "8.10.2.3"], wtpdf: ["Annex B.3 (I)"]}
+  - rule_id: UND-08-S1
+    requirement_id: UND-08
+    tier: core
+    test_type: S
+    version: 1.0.0
+    title: Label beschreibt das Feld und seine Vorgaben
+    applicability: Felder mit Label (Stichprobe).
+    test_input: [Feldausschnitt, /TU, umgebender Text]
+    expected_outcome: Label nennt Zweck und Eingabevorgaben (Format, Pflichtfeld).
+    assessment_logic: {implementation: semantic, description: Rubrik 0–4 je Feld.}
+    references: {wcag22: ["3.3.2"], wcag3: ["Interactive elements"], pdfua2: ["8.10"], wtpdf: []}
+    semantic:
+      task: form_labels
+      prompt_version: "1.0"
+      max_items: 6
+      rubric:
+        0: Label fehlt oder falsch.
+        1: Sehr vage.
+        2: Zweck genannt, Vorgaben fehlen.
+        3: Gut, kleine Lücke.
+        4: Vollständig.
+  - rule_id: UND-08-V1
+    requirement_id: UND-08
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: veraPDF-Regeln zu Formularlabels (Mapping)
+    applicability: Zugeordnete veraPDF-Regeln mit geprüften Objekten.
+    test_input: [veraPDF-Bericht]
+    expected_outcome: Keine fehlgeschlagene zugeordnete Regel.
+    assessment_logic: {implementation: verapdf_mapped, description: siehe PER-01-V1}
+    references: {wcag22: [], wcag3: [], pdfua2: ["8.10.2.3"], wtpdf: ["8.10.2.3"]}
+
+  - rule_id: UND-09-D1
+    requirement_id: UND-09
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Pflichtfelder und Validierungen sind benannt
+    applicability: Nur Felder mit Validierung (/AA /V, /AA /K, Format-Skripte) oder Pflichtflag. Sonst N/A.
+    test_input: [Feldflags (Required), Aktionen, /TU]
+    expected_outcome: Pflichtfelder nennen die Pflicht im Label; Validierungsskripte werden zur Prüfung der Fehlermeldungen gemeldet.
+    assessment_logic: {implementation: error_identification, description: "Pflichtfeld ohne Hinweis → fail; Validierungsskript → inconclusive (Inhalt durch S-Regel)."}
+    references: {wcag22: ["3.3.1", "3.3.3", "3.3.4"], wcag3: ["Error handling"], pdfua2: ["8.10"], wtpdf: []}
+  - rule_id: UND-09-S1
+    requirement_id: UND-09
+    tier: core
+    test_type: S
+    version: 1.0.0
+    title: Fehlermeldungen benennen Fehler und Korrektur
+    applicability: Validierungsskripte.
+    test_input: [Skriptquelltext, Feldlabel]
+    expected_outcome: Meldungen benennen das Feld, den Fehler und eine Korrekturmöglichkeit.
+    assessment_logic: {implementation: semantic, description: Rubrik 0–4 je Skript.}
+    references: {wcag22: ["3.3.1", "3.3.3"], wcag3: ["Error handling"], pdfua2: [], wtpdf: []}
+    semantic:
+      task: script_review
+      prompt_version: "1.0"
+      max_items: 4
+      params: {aspect: "error_messages"}
+      rubric:
+        0: Keine oder unverständliche Meldung.
+        1: Fehler nur angedeutet.
+        2: Fehler benannt, Korrektur unklar.
+        3: Fehler und Korrektur benannt, kleine Lücke.
+        4: Vollständig.
+
+  - rule_id: UND-10-D1
+    requirement_id: UND-10
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Wiederholte Eingabe und Authentifizierung
+    applicability: Nur bei Passwort-/Authentifizierungsfeldern oder mehrfach abgefragten Feldern gleicher Bedeutung. Sonst N/A.
+    test_input: [Feldflags (Password), Feldnamen]
+    expected_outcome: Keine kognitive Funktionsprüfung ohne Alternative; Mehrfacheingaben vorausgefüllt.
+    assessment_logic: {implementation: auth_redundant_entry, description: "Vorhandene Fälle → inconclusive (manuelle Prüfung), sonst N/A."}
+    references: {wcag22: ["3.3.7", "3.3.8"], wcag3: ["Retain information", "Accessible authentication"], pdfua2: [], wtpdf: []}
+  - rule_id: UND-10-S1
+    requirement_id: UND-10
+    tier: core
+    test_type: S
+    version: 1.0.0
+    title: Authentifizierungs- und Wiederholungslogik ist zugänglich (Skriptprüfung)
+    applicability: Skripte an Passwort-/Mehrfachfeldern.
+    test_input: [Skriptquelltext, Feldnamen]
+    expected_outcome: Keine Merk-/Rätselaufgabe; Daten werden übernommen.
+    assessment_logic: {implementation: semantic, description: Rubrik 0–4 je Skript.}
+    references: {wcag22: ["3.3.7", "3.3.8"], wcag3: [], pdfua2: [], wtpdf: []}
+    semantic:
+      task: script_review
+      prompt_version: "1.0"
+      max_items: 4
+      params: {aspect: "authentication"}
+      rubric:
+        0: Kognitiver Test ohne Alternative.
+        1: Starke Hürde.
+        2: Teilweise zugänglich.
+        3: Zugänglich, kleine Hürde.
+        4: Vollständig zugänglich.
+
+  - rule_id: ROB-01-D1
+    requirement_id: ROB-01
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Widgets haben programmatisch bestimmbaren Namen, Rolle und Wert
+    applicability: Formularfelder. Keine → N/A.
+    test_input: [/FT, /T, /TU, /V, /AS, /Opt, Form-Strukturelemente]
+    expected_outcome: Feldtyp gesetzt; zugänglicher Name (/TU oder Struktur-Alt); Checkbox/Radio-Zustand /AS entspricht einem Erscheinungsbild; Auswahlfelder haben Optionen.
+    assessment_logic: {implementation: widget_name_role_value, description: Instanz je Feld.}
+    references: {wcag22: ["4.1.2"], wcag3: ["Roles, values and states"], pdfua2: ["8.10"], wtpdf: []}
+  - rule_id: ROB-01-V1
+    requirement_id: ROB-01
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: veraPDF-Regeln zu Widgets (Mapping)
+    applicability: Zugeordnete veraPDF-Regeln mit geprüften Objekten.
+    test_input: [veraPDF-Bericht]
+    expected_outcome: Keine fehlgeschlagene zugeordnete Regel.
+    assessment_logic: {implementation: verapdf_mapped, description: siehe PER-01-V1}
+    references: {wcag22: [], wcag3: [], pdfua2: ["8.10.1", "8.10.3.3"], wtpdf: []}
+
+  - rule_id: ROB-02-D1
+    requirement_id: ROB-02
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Dynamische Änderungen
+    applicability: Skripte, die Feldwerte, Sichtbarkeit oder Meldungen ändern (app.alert, display, hidden, value). Sonst N/A.
+    test_input: [Skriptquelltexte]
+    expected_outcome: Änderungen werden zugänglich gemeldet.
+    assessment_logic: {implementation: dynamic_change_scripts, description: "Vorhandene Fälle → inconclusive (Laufzeitverhalten nicht statisch prüfbar)."}
+    references: {wcag22: ["4.1.3"], wcag3: ["Changes and notifications"], pdfua2: [], wtpdf: []}
+  - rule_id: ROB-02-S1
+    requirement_id: ROB-02
+    tier: core
+    test_type: S
+    version: 1.0.0
+    title: Statusmeldungen sind zugänglich (Skriptprüfung)
+    applicability: Skripte mit Statusänderungen.
+    test_input: [Skriptquelltext]
+    expected_outcome: Status wird über zugängliche Mittel (z. B. app.alert, Feldwert mit Label) vermittelt, nicht nur visuell.
+    assessment_logic: {implementation: semantic, description: Rubrik 0–4 je Skript.}
+    references: {wcag22: ["4.1.3"], wcag3: ["Changes and notifications"], pdfua2: [], wtpdf: []}
+    semantic:
+      task: script_review
+      prompt_version: "1.0"
+      max_items: 4
+      params: {aspect: "status_messages"}
+      rubric:
+        0: Status nur visuell.
+        1: Kaum zugänglich.
+        2: Teilweise zugänglich.
+        3: Zugänglich, kleine Lücke.
+        4: Vollständig zugänglich.

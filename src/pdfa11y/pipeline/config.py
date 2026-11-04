@@ -1,0 +1,106 @@
+"""Declarative, validated pipeline configuration (YAML)."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from importlib import resources
+from pathlib import Path
+from typing import Any, Literal, Optional
+
+import yaml
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from pdfa11y.ports.stage import STAGE_ORDER, Stage
+
+CONDITIONS = {"always", "needs_ocr", "has_figures", "has_tables", "complex", "tagged", "untagged"}
+
+
+class StepConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    stage: Stage
+    adapter: str
+    params: dict[str, Any] = Field(default_factory=dict)
+    when: str = "always"
+    optional: bool = False  # unavailable capability -> step recorded as unavailable, run continues
+    fallback: list[str] = Field(default_factory=list)  # alternative adapters (same stage), tried in order
+    timeout_s: Optional[int] = None
+    cache: Optional[bool] = None  # override pipeline cache policy for this step
+
+    @model_validator(mode="after")
+    def _check_when(self) -> "StepConfig":
+        if self.when not in CONDITIONS:
+            raise ValueError(f"unknown condition '{self.when}', allowed: {sorted(CONDITIONS)}")
+        return self
+
+
+class RouterConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    routes: dict[str, str]  # route name -> pipeline name
+    multi_column_pages_min: int = 1
+    tables_min: int = 1
+    uncaptioned_figures_min: int = 1
+    prefer_genai_for_complex: bool = True
+
+
+class CacheConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    enabled: bool = True
+    stages: list[Stage] = Field(default_factory=lambda: [Stage.PARSE, Stage.TEXT_RECOVERY, Stage.LAYOUT])
+
+
+class PipelineConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: str
+    version: str = "1"
+    description: str = ""
+    kind: Literal["standard", "auto"] = "standard"
+    strategy: str = ""  # human label: deterministic|hybrid|image_first|preserve|auto
+    steps: list[StepConfig]
+    router: Optional[RouterConfig] = None
+    cache: CacheConfig = Field(default_factory=CacheConfig)
+    default_timeout_s: int = 900
+    validation_profile: str = "auto"
+
+    @model_validator(mode="after")
+    def _structure(self) -> "PipelineConfig":
+        if not self.steps:
+            raise ValueError("pipeline has no steps")
+        order = {s: i for i, s in enumerate(STAGE_ORDER)}
+        last = -1
+        for st in self.steps:
+            o = order[st.stage]
+            if o < last:
+                raise ValueError(f"step {st.adapter}: stage {st.stage.value} out of order")
+            last = o
+        if self.kind == "auto" and self.router is None:
+            raise ValueError("auto pipeline requires a router section")
+        return self
+
+    def config_hash(self) -> str:
+        return hashlib.sha256(json.dumps(self.model_dump(mode="json"), sort_keys=True).encode()).hexdigest()[:16]
+
+
+def builtin_pipeline_dir() -> Path:
+    return Path(str(resources.files("pdfa11y.config").joinpath("pipelines")))
+
+
+def list_pipeline_files(extra_dirs: Optional[list[Path]] = None) -> dict[str, Path]:
+    out: dict[str, Path] = {}
+    for d in [builtin_pipeline_dir(), *(extra_dirs or [])]:
+        for p in sorted(Path(d).glob("*.yaml")):
+            out[p.stem] = p
+    return out
+
+
+def load_pipeline(name_or_path: str, extra_dirs: Optional[list[Path]] = None) -> PipelineConfig:
+    p = Path(name_or_path)
+    if p.suffix in (".yaml", ".yml") and p.exists():
+        path = p
+    else:
+        files = list_pipeline_files(extra_dirs)
+        if name_or_path not in files:
+            raise KeyError(f"unknown pipeline '{name_or_path}'; available: {sorted(files)}")
+        path = files[name_or_path]
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    return PipelineConfig.model_validate(data)

@@ -1,0 +1,8 @@
+name: evaluate
+version: "1"
+strategy: evaluation_only
+description: Evaluate an existing PDF without modifying it (structural checks, veraPDF, ground truth).
+steps:
+  - {stage: validate, adapter: structural_checks}
+  - {stage: validate, adapter: verapdf, optional: true}
+  - {stage: validate, adapter: ground_truth, optional: true}

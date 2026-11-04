@@ -1,0 +1,358 @@
+# Regelkatalog – Operable (OPE)
+rules:
+  - rule_id: OPE-01-D1
+    requirement_id: OPE-01
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Interaktive Elemente sind im Strukturbaum erreichbar
+    applicability: Widget- und Link-Annotationen. Keine → N/A.
+    test_input: [Annotationen, /StructParent, OBJR, Flags]
+    expected_outcome: Jede sichtbare Widget-/Link-Annotation ist über OBJR in einem Form/Link/Reference-Element eingebunden und nicht versteckt.
+    assessment_logic: {implementation: interactive_in_structure, description: Instanz je Annotation.}
+    references: {wcag22: ["2.1.1"], wcag3: ["Keyboard input"], pdfua2: ["8.9", "8.10.1"], wtpdf: []}
+  - rule_id: OPE-01-D2
+    requirement_id: OPE-01
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Keine ableitbaren Tastaturfallen in Skripten
+    applicability: JavaScript-Aktionen. Keine → N/A.
+    test_input: [JavaScript-Quelltexte und Auslöser]
+    expected_outcome: Kein Skript setzt den Fokus beim Verlassen/Blur erneut auf dasselbe Feld (Muster setFocus in Bl/K-Aktionen).
+    assessment_logic: {implementation: keyboard_trap_scripts, description: "Muster → fail; sonstige Fokusmanipulation → inconclusive."}
+    references: {wcag22: ["2.1.2"], wcag3: ["Keyboard input"], pdfua2: [], wtpdf: []}
+
+  - rule_id: OPE-02-D1
+    requirement_id: OPE-02
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Keine unkontrollierten Zeitvorgaben oder Bewegungen
+    applicability: Seiten mit /Dur (automatischer Seitenwechsel), Medien-Autoplay oder JavaScript-Timern. Keine → N/A.
+    test_input: [Page /Dur, /Trans, Medienaktivierung, setTimeOut/setInterval]
+    expected_outcome: Kein automatischer Seitenwechsel; Timer werden zur Prüfung gemeldet.
+    assessment_logic: {implementation: timing_controls, description: "/Dur → fail; Timer in Skripten → inconclusive."}
+    references: {wcag22: ["2.2.1", "2.2.2"], wcag3: [], pdfua2: [], wtpdf: []}
+  - rule_id: OPE-02-S1
+    requirement_id: OPE-02
+    tier: core
+    test_type: S
+    version: 1.0.0
+    title: Zeitbegrenzungen in Skripten sind steuerbar
+    applicability: JavaScript mit Timern.
+    test_input: [Skriptquelltext]
+    expected_outcome: Nutzer können Zeitlimits abschalten, anpassen oder verlängern; Bewegung ist pausierbar.
+    assessment_logic: {implementation: semantic, description: Rubrik 0–4 je Skript.}
+    references: {wcag22: ["2.2.1", "2.2.2"], wcag3: [], pdfua2: [], wtpdf: []}
+    semantic:
+      task: script_review
+      prompt_version: "1.0"
+      max_items: 4
+      params: {aspect: "timing"}
+      rubric:
+        0: Zeitlimit/Bewegung ohne jede Kontrolle.
+        1: Kaum Kontrolle.
+        2: Teilweise Kontrolle.
+        3: Kontrolle vorhanden, kleine Einschränkung.
+        4: Vollständig steuerbar oder kein Zeitlimit.
+
+  - rule_id: OPE-03-D1
+    requirement_id: OPE-03
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Blitzende Inhalte
+    applicability: Nur bei Video-/Animationsinhalten (RichMedia, Screen, Movie, animierte Skripte). Sonst N/A.
+    test_input: [Medienannotationen, Skripte]
+    expected_outcome: Keine Inhalte mit mehr als drei Blitzen pro Sekunde.
+    assessment_logic: {implementation: flashing_content, description: "Frame-Analyse eingebetteter Medien ist nicht implementiert → vorhandene Medien ergeben inconclusive."}
+    references: {wcag22: ["2.3.1"], wcag3: [], pdfua2: [], wtpdf: []}
+
+  - rule_id: OPE-04-D1
+    requirement_id: OPE-04
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Titel in Metadaten vorhanden und wird angezeigt
+    applicability: Jedes PDF.
+    test_input: [XMP dc:title, Info /Title, /ViewerPreferences /DisplayDocTitle]
+    expected_outcome: XMP-Metadaten mit nicht-leerem dc:title; DisplayDocTitle true; Info-Titel (falls vorhanden) konsistent.
+    assessment_logic: {implementation: title_metadata, description: Instanz je Aspekt.}
+    references: {wcag22: ["2.4.2"], wcag3: ["User orientation"], pdfua2: ["8.11.1", "8.11.2"], wtpdf: ["8.11"]}
+  - rule_id: OPE-04-D2
+    requirement_id: OPE-04
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Titel ist kein Platzhalter
+    applicability: Dokumente mit Titel.
+    test_input: [Titel, Dateiname]
+    expected_outcome: Titel ist kein Generator-Platzhalter (untitled, (anonymous), Microsoft Word - …, Dateiname, Hash).
+    assessment_logic: {implementation: title_not_placeholder, description: Eine Instanz.}
+    references: {wcag22: ["2.4.2"], wcag3: ["User orientation"], pdfua2: ["8.11"], wtpdf: []}
+  - rule_id: OPE-04-S1
+    requirement_id: OPE-04
+    tier: core
+    test_type: S
+    version: 1.0.0
+    title: Titel beschreibt das Dokument
+    applicability: Dokumente mit Titel.
+    test_input: [Titel, Bild der ersten Seite, erste Überschriften]
+    expected_outcome: Der Titel benennt Thema oder Zweck des Dokuments.
+    assessment_logic: {implementation: semantic, description: Rubrik 0–4.}
+    references: {wcag22: ["2.4.2"], wcag3: ["User orientation"], pdfua2: ["8.11"], wtpdf: []}
+    semantic:
+      task: title
+      prompt_version: "1.0"
+      max_items: 1
+      rubric:
+        0: Titel ohne Bezug.
+        1: Sehr unspezifisch.
+        2: Teilweise beschreibend.
+        3: Beschreibend, leicht unpräzise.
+        4: Präzise und beschreibend.
+  - rule_id: OPE-04-V1
+    requirement_id: OPE-04
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: veraPDF-Regeln zu Metadaten (Mapping)
+    applicability: Zugeordnete veraPDF-Regeln mit geprüften Objekten.
+    test_input: [veraPDF-Bericht]
+    expected_outcome: Keine fehlgeschlagene zugeordnete Regel.
+    assessment_logic: {implementation: verapdf_mapped, description: siehe PER-01-V1}
+    references: {wcag22: [], wcag3: [], pdfua2: ["8.11"], wtpdf: ["8.11"]}
+
+  - rule_id: OPE-05-D1
+    requirement_id: OPE-05
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Lesezeichen oder Inhaltsverzeichnis ab konfigurierter Seitenzahl
+    applicability: Dokumente mit mindestens `outline_min_pages` Seiten (scoring.yaml). Sonst N/A.
+    test_input: [/Outlines, TOC-Strukturelemente]
+    expected_outcome: Mindestens ein Lesezeichen oder ein TOC-Element.
+    assessment_logic: {implementation: outline_present, description: Eine Instanz.}
+    references: {wcag22: ["2.4.1", "2.4.5"], wcag3: ["User orientation"], pdfua2: ["8.2.5.8"], wtpdf: []}
+  - rule_id: OPE-05-D2
+    requirement_id: OPE-05
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Lesezeichenziele sind gültig
+    applicability: Dokumente mit Lesezeichen.
+    test_input: [Outline-Einträge, Ziele (Dest, GoTo, benannte Ziele)]
+    expected_outcome: Jedes Lesezeichen hat einen Titel und ein auflösbares Ziel im Dokument.
+    assessment_logic: {implementation: outline_targets_valid, description: Instanz je Lesezeichen.}
+    references: {wcag22: ["2.4.5"], wcag3: ["User orientation"], pdfua2: ["8.8"], wtpdf: []}
+  - rule_id: OPE-05-D3
+    requirement_id: OPE-05
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Seitenlabels sind gültig
+    applicability: Dokumente mit /PageLabels.
+    test_input: [/PageLabels]
+    expected_outcome: Gültige Stilangaben (D, R, r, A, a) und Startwerte ≥ 1; Schlüssel 0 vorhanden.
+    assessment_logic: {implementation: page_labels_valid, description: Instanz je Label-Bereich.}
+    references: {wcag22: ["2.4.5"], wcag3: [], pdfua2: [], wtpdf: []}
+  - rule_id: OPE-05-S1
+    requirement_id: OPE-05
+    tier: core
+    test_type: S
+    version: 1.0.0
+    title: Lesezeichen passen zu den Inhalten
+    applicability: Dokumente mit Lesezeichen.
+    test_input: [Lesezeichentitel, getaggte Überschriften]
+    expected_outcome: Lesezeichen spiegeln die Gliederung wider und führen zu passenden Inhalten.
+    assessment_logic: {implementation: semantic, description: Rubrik 0–4.}
+    references: {wcag22: ["2.4.5"], wcag3: ["User orientation"], pdfua2: [], wtpdf: []}
+    semantic:
+      task: bookmarks
+      prompt_version: "1.0"
+      max_items: 1
+      rubric:
+        0: Lesezeichen ohne Bezug zur Gliederung.
+        1: Große Teile fehlen oder falsch.
+        2: Teilweise passend.
+        3: Überwiegend passend.
+        4: Vollständig passend.
+  - rule_id: OPE-05-V1
+    requirement_id: OPE-05
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: veraPDF-Regeln zu TOC und Zielen (Mapping)
+    applicability: Zugeordnete veraPDF-Regeln mit geprüften Objekten.
+    test_input: [veraPDF-Bericht]
+    expected_outcome: Keine fehlgeschlagene zugeordnete Regel.
+    assessment_logic: {implementation: verapdf_mapped, description: siehe PER-01-V1}
+    references: {wcag22: [], wcag3: [], pdfua2: ["8.2.5.8", "8.8"], wtpdf: []}
+
+  - rule_id: OPE-06-S1
+    requirement_id: OPE-06
+    tier: core
+    test_type: S
+    version: 1.0.0
+    title: Überschriften beschreiben den folgenden Inhalt
+    applicability: Getaggte Überschriften (Stichprobe).
+    test_input: [Überschriftentext, Textanfang des folgenden Abschnitts]
+    expected_outcome: Die Überschrift benennt Thema oder Zweck des Abschnitts.
+    assessment_logic: {implementation: semantic, description: Rubrik 0–4 je Überschrift.}
+    references: {wcag22: ["2.4.6"], wcag3: ["Heading structure available"], pdfua2: ["8.2.5.12"], wtpdf: []}
+    semantic:
+      task: heading_descriptive
+      prompt_version: "1.0"
+      max_items: 8
+      rubric:
+        0: Keine Beschreibung (z. B. nur Nummer) oder falsches Thema.
+        1: Sehr vage.
+        2: Teilweise beschreibend.
+        3: Beschreibend, leicht unpräzise.
+        4: Präzise.
+
+  - rule_id: OPE-07-D1
+    requirement_id: OPE-07
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Links sind als Link-Element mit Annotation im Baum
+    applicability: Link-Annotationen. Keine → N/A.
+    test_input: [Link-Annotationen, /StructParent, OBJR, Link-Inhalte]
+    expected_outcome: Jede Link-Annotation steckt per OBJR in einem Link- oder Reference-Element mit Textinhalt oder hat /Contents.
+    assessment_logic: {implementation: links_tagged, description: Instanz je Link.}
+    references: {wcag22: ["2.4.4"], wcag3: ["Interactive elements"], pdfua2: ["8.2.5.20"], wtpdf: ["8.2.5.20"]}
+  - rule_id: OPE-07-D2
+    requirement_id: OPE-07
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Linkziele sind gültig
+    applicability: Link-Annotationen.
+    test_input: [/A, /Dest, URI-Syntax]
+    expected_outcome: Interne Ziele lösen auf eine existierende Seite auf; URIs sind syntaktisch gültig (Schema vorhanden). Erreichbarkeit externer Ziele wird nicht geprüft (kein Netzzugriff).
+    assessment_logic: {implementation: link_targets_valid, description: Instanz je Link.}
+    references: {wcag22: ["2.4.4"], wcag3: ["Interactive elements"], pdfua2: ["8.8"], wtpdf: []}
+  - rule_id: OPE-07-S1
+    requirement_id: OPE-07
+    tier: core
+    test_type: S
+    version: 1.0.0
+    title: Linkzweck ist aus Linktext und Kontext verständlich
+    applicability: Links mit Text (Stichprobe).
+    test_input: [Linktext, /Contents, Satzkontext, Ziel]
+    expected_outcome: Zweck ist ohne visuellen Kontext verständlich (nicht nur "hier", "mehr").
+    assessment_logic: {implementation: semantic, description: Rubrik 0–4 je Link.}
+    references: {wcag22: ["2.4.4"], wcag3: ["Interactive elements"], pdfua2: [], wtpdf: []}
+    semantic:
+      task: link_purpose
+      prompt_version: "1.0"
+      max_items: 8
+      rubric:
+        0: Zweck nicht erschließbar.
+        1: Nur mit viel Kontext erahnbar.
+        2: Aus Kontext erschließbar, Linktext unklar.
+        3: Verständlich, leicht unpräzise.
+        4: Eindeutig.
+  - rule_id: OPE-07-V1
+    requirement_id: OPE-07
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: veraPDF-Regeln zu Links (Mapping)
+    applicability: Zugeordnete veraPDF-Regeln mit geprüften Objekten.
+    test_input: [veraPDF-Bericht]
+    expected_outcome: Keine fehlgeschlagene zugeordnete Regel.
+    assessment_logic: {implementation: verapdf_mapped, description: siehe PER-01-V1}
+    references: {wcag22: [], wcag3: [], pdfua2: ["8.2.5.20", "8.9.4.2"], wtpdf: []}
+
+  - rule_id: OPE-08-D1
+    requirement_id: OPE-08
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Tab-Reihenfolge folgt der Struktur
+    applicability: Seiten mit Annotationen. Keine → N/A.
+    test_input: [Page /Tabs]
+    expected_outcome: /Tabs = /S auf jeder Seite mit Annotationen. Sichtbarer Fokus hängt vom Viewer ab (Grenze, nicht prüfbar).
+    assessment_logic: {implementation: tabs_order, description: Instanz je Seite.}
+    references: {wcag22: ["2.4.3"], wcag3: ["Focus order meaningful"], pdfua2: ["8.9.3.3"], wtpdf: ["8.9.3.3"]}
+  - rule_id: OPE-08-S1
+    requirement_id: OPE-08
+    tier: core
+    test_type: S
+    version: 1.0.0
+    title: Fokusreihenfolge ist logisch
+    applicability: Seiten mit mindestens zwei interaktiven Annotationen.
+    test_input: [Seitenbild, Annotationen in Strukturreihenfolge]
+    expected_outcome: Reihenfolge folgt dem Inhalt und der Bedienlogik.
+    assessment_logic: {implementation: semantic, description: Rubrik 0–4 je Seite.}
+    references: {wcag22: ["2.4.3"], wcag3: ["Focus order meaningful"], pdfua2: [], wtpdf: []}
+    semantic:
+      task: focus_order
+      prompt_version: "1.0"
+      max_items: 3
+      rubric:
+        0: Reihenfolge willkürlich.
+        1: Mehrere grobe Sprünge.
+        2: Teilweise logisch.
+        3: Logisch mit kleiner Abweichung.
+        4: Vollständig logisch.
+  - rule_id: OPE-08-V1
+    requirement_id: OPE-08
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: veraPDF-Regeln zur Tab-Reihenfolge (Mapping)
+    applicability: Zugeordnete veraPDF-Regeln mit geprüften Objekten.
+    test_input: [veraPDF-Bericht]
+    expected_outcome: Keine fehlgeschlagene zugeordnete Regel.
+    assessment_logic: {implementation: verapdf_mapped, description: siehe PER-01-V1}
+    references: {wcag22: [], wcag3: [], pdfua2: ["8.9.3.3"], wtpdf: []}
+
+  - rule_id: OPE-09-D1
+    requirement_id: OPE-09
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Keine ausschließlich zeiger-/gestenbasierte Bedienung
+    applicability: Nur interaktive Dokumente (Widgets mit Aktionen). Sonst N/A.
+    test_input: [Annotation-/Feld-Aktionen (/AA /D /U /E /X), Tastaturalternativen (/A, /K, Fokus)]
+    expected_outcome: Aktionen, die nur bei Maus-Down/Up/Enter/Exit ausgelöst werden, haben eine Alternative (Aktivierung per /A bzw. Tastatur).
+    assessment_logic: {implementation: gesture_only_actions, description: "Nur-Zeiger-Aktion ohne Alternative → fail; reine Skriptlogik → inconclusive."}
+    references: {wcag22: ["2.5.1", "2.5.2", "2.5.3", "2.5.4", "2.5.7"], wcag3: ["Input"], pdfua2: [], wtpdf: []}
+  - rule_id: OPE-09-S1
+    requirement_id: OPE-09
+    tier: core
+    test_type: S
+    version: 1.0.0
+    title: Zeigerinteraktionen haben Alternativen (Skriptprüfung)
+    applicability: Skripte an Zeigerereignissen.
+    test_input: [Skriptquelltext, Auslöser]
+    expected_outcome: Funktion ist ohne Gesten/Ziehen bzw. per Einzelaktivierung erreichbar.
+    assessment_logic: {implementation: semantic, description: Rubrik 0–4 je Skript.}
+    references: {wcag22: ["2.5.1", "2.5.2"], wcag3: ["Input"], pdfua2: [], wtpdf: []}
+    semantic:
+      task: script_review
+      prompt_version: "1.0"
+      max_items: 4
+      params: {aspect: "pointer"}
+      rubric:
+        0: Funktion nur per Geste/Ziehen.
+        1: Alternative kaum vorhanden.
+        2: Teilweise Alternative.
+        3: Alternative mit kleiner Einschränkung.
+        4: Vollständige Alternative.
+
+  - rule_id: OPE-10-D1
+    requirement_id: OPE-10
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Zielgröße interaktiver Elemente (WCAG 2.5.8)
+    applicability: Link- und Widget-Annotationen, die nicht im Fließtext stehen. Inline-Links sind laut 2.5.8 ausgenommen (N/A-Instanz).
+    test_input: [Annotationsrechtecke, Textzeilen]
+    expected_outcome: Ziel mindestens 24 × 24 CSS-px (= 18 × 18 pt bei 100 % Zoom) oder ausreichender Abstand (24-px-Kreis ohne Überlappung mit anderen Zielen).
+    assessment_logic: {implementation: target_size, description: "Instanz je Annotation; 1 CSS-px = 0,75 pt."}
+    references: {wcag22: ["2.5.8"], wcag3: [], pdfua2: [], wtpdf: []}

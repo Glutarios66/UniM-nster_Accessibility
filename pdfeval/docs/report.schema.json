@@ -1,0 +1,622 @@
+{
+ "$defs": {
+  "FindingOut": {
+   "properties": {
+    "status": {
+     "enum": [
+      "pass",
+      "fail",
+      "not_applicable",
+      "inconclusive"
+     ],
+     "title": "Status",
+     "type": "string"
+    },
+    "message": {
+     "title": "Message",
+     "type": "string"
+    },
+    "method": {
+     "title": "Method",
+     "type": "string"
+    },
+    "page": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Page"
+    },
+    "object": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Object"
+    },
+    "element": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Element"
+    },
+    "evidence": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Evidence"
+    },
+    "hint": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Hint"
+    }
+   },
+   "required": [
+    "status",
+    "message",
+    "method"
+   ],
+   "title": "FindingOut",
+   "type": "object"
+  },
+  "RequirementResult": {
+   "properties": {
+    "id": {
+     "title": "Id",
+     "type": "string"
+    },
+    "title": {
+     "title": "Title",
+     "type": "string"
+    },
+    "title_de": {
+     "title": "Title De",
+     "type": "string"
+    },
+    "principle": {
+     "title": "Principle",
+     "type": "string"
+    },
+    "guideline": {
+     "title": "Guideline",
+     "type": "string"
+    },
+    "tier": {
+     "enum": [
+      "core",
+      "supplemental"
+     ],
+     "title": "Tier",
+     "type": "string"
+    },
+    "type": {
+     "enum": [
+      "D",
+      "S",
+      "H"
+     ],
+     "title": "Type",
+     "type": "string"
+    },
+    "blocker": {
+     "title": "Blocker",
+     "type": "boolean"
+    },
+    "report_only": {
+     "title": "Report Only",
+     "type": "boolean"
+    },
+    "references": {
+     "additionalProperties": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "title": "References",
+     "type": "object"
+    },
+    "discrepancies": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Discrepancies",
+     "type": "array"
+    },
+    "applicable": {
+     "title": "Applicable",
+     "type": "boolean"
+    },
+    "tested": {
+     "title": "Tested",
+     "type": "boolean"
+    },
+    "status": {
+     "enum": [
+      "pass",
+      "fail",
+      "not_applicable",
+      "inconclusive"
+     ],
+     "title": "Status",
+     "type": "string"
+    },
+    "t_score": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "T Score"
+    },
+    "s_score": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "S Score"
+    },
+    "rules": {
+     "items": {
+      "$ref": "#/$defs/RuleResult"
+     },
+     "title": "Rules",
+     "type": "array"
+    },
+    "action_hints": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Action Hints",
+     "type": "array"
+    }
+   },
+   "required": [
+    "id",
+    "title",
+    "title_de",
+    "principle",
+    "guideline",
+    "tier",
+    "type",
+    "blocker",
+    "report_only",
+    "references",
+    "discrepancies",
+    "applicable",
+    "tested",
+    "status",
+    "t_score",
+    "s_score",
+    "rules",
+    "action_hints"
+   ],
+   "title": "RequirementResult",
+   "type": "object"
+  },
+  "RuleResult": {
+   "properties": {
+    "rule_id": {
+     "title": "Rule Id",
+     "type": "string"
+    },
+    "version": {
+     "title": "Version",
+     "type": "string"
+    },
+    "title": {
+     "title": "Title",
+     "type": "string"
+    },
+    "test_type": {
+     "enum": [
+      "D",
+      "S"
+     ],
+     "title": "Test Type",
+     "type": "string"
+    },
+    "implementation": {
+     "title": "Implementation",
+     "type": "string"
+    },
+    "status": {
+     "enum": [
+      "pass",
+      "fail",
+      "not_applicable",
+      "inconclusive"
+     ],
+     "title": "Status",
+     "type": "string"
+    },
+    "score": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Score"
+    },
+    "instances": {
+     "additionalProperties": {
+      "type": "integer"
+     },
+     "title": "Instances",
+     "type": "object"
+    },
+    "findings": {
+     "items": {
+      "$ref": "#/$defs/FindingOut"
+     },
+     "title": "Findings",
+     "type": "array"
+    },
+    "findings_truncated": {
+     "default": false,
+     "title": "Findings Truncated",
+     "type": "boolean"
+    },
+    "semantic": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/SemanticDetail"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "error": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Error"
+    },
+    "references": {
+     "additionalProperties": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "title": "References",
+     "type": "object"
+    }
+   },
+   "required": [
+    "rule_id",
+    "version",
+    "title",
+    "test_type",
+    "implementation",
+    "status",
+    "instances",
+    "findings",
+    "references"
+   ],
+   "title": "RuleResult",
+   "type": "object"
+  },
+  "SemanticDetail": {
+   "properties": {
+    "applicable_items": {
+     "title": "Applicable Items",
+     "type": "integer"
+    },
+    "sampled_items": {
+     "title": "Sampled Items",
+     "type": "integer"
+    },
+    "coverage": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Coverage"
+    },
+    "items": {
+     "items": {
+      "$ref": "#/$defs/SemanticItemOut"
+     },
+     "title": "Items",
+     "type": "array"
+    },
+    "reason": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Reason"
+    }
+   },
+   "required": [
+    "applicable_items",
+    "sampled_items",
+    "coverage",
+    "items"
+   ],
+   "title": "SemanticDetail",
+   "type": "object"
+  },
+  "SemanticItemOut": {
+   "properties": {
+    "item_id": {
+     "title": "Item Id",
+     "type": "string"
+    },
+    "page": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Page"
+    },
+    "element": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Element"
+    },
+    "status": {
+     "enum": [
+      "scored",
+      "inconclusive"
+     ],
+     "title": "Status",
+     "type": "string"
+    },
+    "median": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Median"
+    },
+    "scores": {
+     "items": {
+      "type": "integer"
+     },
+     "title": "Scores",
+     "type": "array"
+    },
+    "score_range": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Score Range"
+    },
+    "rationale": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Rationale"
+    },
+    "evidence": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Evidence"
+    },
+    "confidence": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Confidence"
+    },
+    "reason": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Reason"
+    }
+   },
+   "required": [
+    "item_id",
+    "status"
+   ],
+   "title": "SemanticItemOut",
+   "type": "object"
+  }
+ },
+ "properties": {
+  "report_schema_version": {
+   "default": "1.0.0",
+   "title": "Report Schema Version",
+   "type": "string"
+  },
+  "generated_at": {
+   "title": "Generated At",
+   "type": "string"
+  },
+  "input": {
+   "additionalProperties": true,
+   "title": "Input",
+   "type": "object"
+  },
+  "scores": {
+   "additionalProperties": true,
+   "title": "Scores",
+   "type": "object"
+  },
+  "conformance_status": {
+   "title": "Conformance Status",
+   "type": "string"
+  },
+  "conformance_disclaimer": {
+   "title": "Conformance Disclaimer",
+   "type": "string"
+  },
+  "headline_status": {
+   "title": "Headline Status",
+   "type": "string"
+  },
+  "integrity": {
+   "additionalProperties": true,
+   "title": "Integrity",
+   "type": "object"
+  },
+  "requirements": {
+   "items": {
+    "$ref": "#/$defs/RequirementResult"
+   },
+   "title": "Requirements",
+   "type": "array"
+  },
+  "validator": {
+   "additionalProperties": true,
+   "title": "Validator",
+   "type": "object"
+  },
+  "semantic": {
+   "additionalProperties": true,
+   "title": "Semantic",
+   "type": "object"
+  },
+  "methodology": {
+   "additionalProperties": true,
+   "title": "Methodology",
+   "type": "object"
+  },
+  "limitations": {
+   "items": {
+    "type": "string"
+   },
+   "title": "Limitations",
+   "type": "array"
+  },
+  "manual_review": {
+   "items": {
+    "additionalProperties": true,
+    "type": "object"
+   },
+   "title": "Manual Review",
+   "type": "array"
+  },
+  "deterministic_digest": {
+   "title": "Deterministic Digest",
+   "type": "string"
+  }
+ },
+ "required": [
+  "generated_at",
+  "input",
+  "scores",
+  "conformance_status",
+  "conformance_disclaimer",
+  "headline_status",
+  "integrity",
+  "requirements",
+  "validator",
+  "semantic",
+  "methodology",
+  "limitations",
+  "manual_review",
+  "deterministic_digest"
+ ],
+ "title": "Report",
+ "type": "object"
+}

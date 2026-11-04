@@ -1,0 +1,154 @@
+# Requirements catalogue (traceability: requirement -> checks).
+#
+# NOTE: The thesis PDF (Tables 3-4, 43 synthesized requirements) was not available
+# in the workspace when this catalogue was created.  IDs follow the mission
+# specification; titles/descriptions are reconstructed from it and from WCAG 2.x /
+# ISO 14289-1 (PDF/UA-1) / Matterhorn Protocol concepts.  Align wording with the
+# thesis before citing.  Requirements that have no implemented check are listed
+# with status `unsupported` so they are reported, not silently omitted.
+catalogue_version: "1.0"
+source_note: "reconstructed; align with thesis Table 3/4"
+requirements:
+  - id: PER-01
+    principle: perceivable
+    title: Informative figures are identified as Figure elements
+    priority: high
+    checks: [S05, "verapdf:7.3", "genai:alt_text"]
+    implementation: partial
+  - id: PER-02
+    principle: perceivable
+    title: Figures have meaningful, equivalent alternative text
+    priority: high
+    checks: [S05, "verapdf:7.3", "genai:alt_text"]
+    implementation: partial
+    note: deterministic baseline can only reuse captions (flagged needs_review); real descriptions require a VLM
+  - id: PER-03
+    principle: perceivable
+    title: Decorative and pagination content is marked as artifact
+    priority: high
+    checks: [S04, "verapdf:7.1"]
+    implementation: implemented
+  - id: PER-06
+    principle: perceivable
+    title: All real content is tagged in a logical structure tree
+    priority: high
+    checks: [S01, S04, "verapdf:7.1"]
+    implementation: implemented
+  - id: PER-07
+    principle: perceivable
+    title: Related content is grouped (sections, figure/caption groups)
+    priority: medium
+    checks: [S07]
+    implementation: partial
+  - id: PER-08
+    principle: perceivable
+    title: Headings are tagged with correct levels
+    priority: high
+    checks: [S06, "verapdf:7.4", "genai:headings", "gt:headings"]
+    implementation: implemented
+  - id: PER-09
+    principle: perceivable
+    title: Logical reading order matches the intended order
+    priority: high
+    checks: ["genai:reading_order", "gt:reading_order"]
+    implementation: partial
+    note: no purely technical check can establish semantic reading order; ground truth or semantic evaluation needed
+  - id: PER-10
+    principle: perceivable
+    title: Paragraphs are tagged as P
+    priority: medium
+    checks: [S07]
+    implementation: implemented
+  - id: PER-11
+    principle: perceivable
+    title: Lists use L/LI/Lbl/LBody
+    priority: medium
+    checks: [S08, "verapdf:7.6", "gt:lists"]
+    implementation: implemented
+  - id: PER-13
+    principle: perceivable
+    title: Data tables use Table/TR/TH/TD with header associations
+    priority: high
+    checks: [S09, "verapdf:7.5", "genai:tables", "gt:tables"]
+    implementation: partial
+    note: ruled tables only (pdfplumber lines strategy); borderless tables are not detected deterministically
+  - id: PER-19
+    principle: perceivable
+    title: Text is real, Unicode-mappable text (OCR for scanned pages)
+    priority: high
+    checks: [S13, S15, "verapdf:7.21", "verapdf:7.2"]
+    implementation: partial
+  - id: PER-20
+    principle: perceivable
+    title: Mathematical formulas are tagged with alternative text
+    priority: low
+    checks: ["verapdf:7.7"]
+    implementation: unsupported
+  - id: OPE-04
+    principle: operable
+    title: Document title is set and displayed
+    priority: high
+    checks: [S12, "verapdf:7.1"]
+    implementation: implemented
+  - id: OPE-05
+    principle: operable
+    title: Navigation aids (bookmarks, tab order) are available
+    priority: medium
+    checks: [S14, S10]
+    implementation: implemented
+  - id: OPE-06
+    principle: operable
+    title: Headings support navigation
+    priority: medium
+    checks: [S06]
+    implementation: implemented
+  - id: OPE-07
+    principle: operable
+    title: Links are tagged and have descriptions
+    priority: medium
+    checks: [S10, "verapdf:7.18"]
+    implementation: implemented
+  - id: UND-01
+    principle: understandable
+    title: Natural language of the document (and changes) is specified
+    priority: high
+    checks: [S11, "verapdf:7.2", "gt:lang"]
+    implementation: implemented
+  - id: ROB-01
+    principle: robust
+    title: Document is marked as tagged (MarkInfo)
+    priority: high
+    checks: [S01, "verapdf:7.1"]
+    implementation: implemented
+  - id: ROB-02
+    principle: robust
+    title: Structure types are standard or role-mapped; syntax is valid
+    priority: high
+    checks: [S02, "verapdf:7.1"]
+    implementation: implemented
+  - id: ROB-03
+    principle: robust
+    title: Tag-tree integrity (MCID / ParentTree / OBJR round trip)
+    priority: high
+    checks: [S03]
+    implementation: implemented
+  - id: ROB-04
+    principle: robust
+    title: Fonts are embedded
+    priority: medium
+    checks: [S13, "verapdf:7.21"]
+    implementation: partial
+    note: detected and reported; embedding missing fonts is not supported
+  - id: ROB-05
+    principle: robust
+    title: Conformance identification only when validated
+    priority: medium
+    checks: ["verapdf:overall", "verapdf:5"]
+    implementation: implemented
+    note: pdfuaid:part is only written when veraPDF reports full compliance for the candidate
+  - id: ROB-06
+    principle: robust
+    title: Security settings permit assistive technology access
+    priority: low
+    checks: ["verapdf:7.16"]
+    implementation: partial

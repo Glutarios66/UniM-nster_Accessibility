@@ -1,0 +1,842 @@
+{
+ "experiment": "pilot",
+ "job_id": "job-6a9f4cabf870",
+ "spec": {
+  "name": "pilot",
+  "description": "Development (pilot) fixtures; used while tuning heuristics. Not an evaluation result.",
+  "dataset": {
+   "manifest": "../fixtures/manifest.json",
+   "split": "pilot",
+   "files": []
+  },
+  "pipelines": [
+   "baseline",
+   "auto",
+   "hybrid",
+   "image_first"
+  ],
+  "repeats": 1,
+  "concurrency": 3,
+  "options": {}
+ },
+ "spec_file": "experiments/pilot.yaml",
+ "started": "2026-11-03T22:55:17+00:00",
+ "finished": "2026-11-03T22:56:00+00:00",
+ "documents": [
+  {
+   "file": "/Users/talhayilmaz/Documents/Accessibility_Project/fixtures/pilot/german.pdf",
+   "split": "pilot",
+   "has_ground_truth": true
+  },
+  {
+   "file": "/Users/talhayilmaz/Documents/Accessibility_Project/fixtures/pilot/nonembedded_fonts.pdf",
+   "split": "pilot",
+   "has_ground_truth": true
+  },
+  {
+   "file": "/Users/talhayilmaz/Documents/Accessibility_Project/fixtures/pilot/report_figure.pdf",
+   "split": "pilot",
+   "has_ground_truth": true
+  },
+  {
+   "file": "/Users/talhayilmaz/Documents/Accessibility_Project/fixtures/pilot/rotated_form.pdf",
+   "split": "pilot",
+   "has_ground_truth": false
+  },
+  {
+   "file": "/Users/talhayilmaz/Documents/Accessibility_Project/fixtures/pilot/scanned.pdf",
+   "split": "pilot",
+   "has_ground_truth": false
+  },
+  {
+   "file": "/Users/talhayilmaz/Documents/Accessibility_Project/fixtures/pilot/table.pdf",
+   "split": "pilot",
+   "has_ground_truth": true
+  },
+  {
+   "file": "/Users/talhayilmaz/Documents/Accessibility_Project/fixtures/pilot/tagged_broken.pdf",
+   "split": "pilot",
+   "has_ground_truth": false
+  },
+  {
+   "file": "/Users/talhayilmaz/Documents/Accessibility_Project/fixtures/pilot/tagged_partial.pdf",
+   "split": "pilot",
+   "has_ground_truth": false
+  },
+  {
+   "file": "/Users/talhayilmaz/Documents/Accessibility_Project/fixtures/pilot/two_column.pdf",
+   "split": "pilot",
+   "has_ground_truth": true
+  }
+ ],
+ "pipelines": {
+  "baseline": {
+   "name": "baseline",
+   "version": "1",
+   "description": "Deterministic baseline (no AI). PDF-native grounded extraction, rule-based structure and semantics, real tagging (MCID/ParentTree), evidence-gated conformance identification, structural + veraPDF validation. OCR (Tesseract) only for pages without a text layer.\n",
+   "kind": "standard",
+   "strategy": "deterministic",
+   "steps": [
+    {
+     "stage": "parse",
+     "adapter": "pikepdf_parser",
+     "params": {},
+     "when": "always",
+     "optional": false,
+     "fallback": [],
+     "timeout_s": null,
+     "cache": null
+    },
+    {
+     "stage": "text_recovery",
+     "adapter": "tesseract_ocr",
+     "params": {
+      "dpi": 300,
+      "lang": "eng"
+     },
+     "when": "needs_ocr",
+     "optional": false,
+     "fallback": [
+      "none"
+     ],
+     "timeout_s": null,
+     "cache": null
+    },
+    {
+     "stage": "layout",
+     "adapter": "pdfminer_grounded",
+     "params": {},
+     "when": "always",
+     "optional": false,
+     "fallback": [],
+     "timeout_s": null,
+     "cache": null
+    },
+    {
+     "stage": "structure",
+     "adapter": "rule_based",
+     "params": {
+      "sections": true
+     },
+     "when": "always",
+     "optional": false,
+     "fallback": [],
+     "timeout_s": null,
+     "cache": null
+    },
+    {
+     "stage": "enrich",
+     "adapter": "rule_semantics",
+     "params": {
+      "alt_text_fallback": "caption"
+     },
+     "when": "always",
+     "optional": false,
+     "fallback": [],
+     "timeout_s": null,
+     "cache": null
+    },
+    {
+     "stage": "write",
+     "adapter": "pikepdf_struct_writer",
+     "params": {
+      "mode": "rebuild"
+     },
+     "when": "always",
+     "optional": false,
+     "fallback": [],
+     "timeout_s": null,
+     "cache": null
+    },
+    {
+     "stage": "write",
+     "adapter": "conformance_gate",
+     "params": {
+      "claim": "evidence_gated"
+     },
+     "when": "always",
+     "optional": false,
+     "fallback": [],
+     "timeout_s": null,
+     "cache": null
+    },
+    {
+     "stage": "validate",
+     "adapter": "structural_checks",
+     "params": {},
+     "when": "always",
+     "optional": false,
+     "fallback": [],
+     "timeout_s": null,
+     "cache": null
+    },
+    {
+     "stage": "validate",
+     "adapter": "verapdf",
+     "params": {
+      "profile": "auto"
+     },
+     "when": "always",
+     "optional": true,
+     "fallback": [],
+     "timeout_s": null,
+     "cache": null
+    },
+    {
+     "stage": "validate",
+     "adapter": "ground_truth",
+     "params": {},
+     "when": "always",
+     "optional": true,
+     "fallback": [],
+     "timeout_s": null,
+     "cache": null
+    }
+   ],
+   "router": null,
+   "cache": {
+    "enabled": true,
+    "stages": [
+     "parse",
+     "text_recovery",
+     "layout"
+    ]
+   },
+   "default_timeout_s": 900,
+   "validation_profile": "auto"
+  },
+  "auto": {
+   "name": "auto",
+   "version": "1",
+   "description": "Automatic mode: parse, OCR where needed, layout; then a transparent rule set selects preserve / hybrid / baseline from document features and available capabilities. Every decision (and fallback) is logged in the IR and run manifest.\n",
+   "kind": "auto",
+   "strategy": "auto",
+   "steps": [
+    {
+     "stage": "parse",
+     "adapter": "pikepdf_parser",
+     "params": {},
+     "when": "always",
+     "optional": false,
+     "fallback": [],
+     "timeout_s": null,
+     "cache": null
+    },
+    {
+     "stage": "text_recovery",
+     "adapter": "tesseract_ocr",
+     "params": {},
+     "when": "needs_ocr",
+     "optional": false,
+     "fallback": [
+      "none"
+     ],
+     "timeout_s": null,
+     "cache": null
+    },
+    {
+     "stage": "layout",
+     "adapter": "pdfminer_grounded",
+     "params": {},
+     "when": "always",
+     "optional": false,
+     "fallback": [],
+     "timeout_s": null,
+     "cache": null
+    }
+   ],
+   "router": {
+    "routes": {
+     "baseline": "baseline",
+     "hybrid": "hybrid",
+     "preserve": "preserve"
+    },
+    "multi_column_pages_min": 1,
+    "tables_min": 1,
+    "uncaptioned_figures_min": 1,
+    "prefer_genai_for_complex": true
+   },
+   "cache": {
+    "enabled": true,
+    "stages": [
+     "parse",
+     "text_recovery",
+     "layout"
+    ]
+   },
+   "default_timeout_s": 900,
+   "validation_profile": "auto"
+  },
+  "hybrid": {
+   "name": "hybrid",
+   "version": "1",
+   "description": "Native extraction + rule-based structure refined by an LLM (heading roles/levels, per-page reading order; ID-grounded) + VLM alt text, then the same grounded writer and validators. Requires a configured LLM provider; without it the run is reported as 'unavailable'.\n",
+   "kind": "standard",
+   "strategy": "hybrid",
+   "steps": [
+    {
+     "stage": "parse",
+     "adapter": "pikepdf_parser",
+     "params": {},
+     "when": "always",
+     "optional": false,
+     "fallback": [],
+     "timeout_s": null,
+     "cache": null
+    },
+    {
+     "stage": "text_recovery",
+     "adapter": "tesseract_ocr",
+     "params": {},
+     "when": "needs_ocr",
+     "optional": false,
+     "fallback": [
+      "none"
+     ],
+     "timeout_s": null,
+     "cache": null
+    },
+    {
+     "stage": "layout",
+     "adapter": "pdfminer_grounded",
+     "params": {},
+     "when": "always",
+     "optional": false,
+     "fallback": [],
+     "timeout_s": null,
+     "cache": null
+    },
+    {
+     "stage": "structure",
+     "adapter": "llm_refine",
+     "params": {
+      "min_role_confidence": 0.7,
+      "sections": true
+     },
+     "when": "always",
+     "optional": false,
+     "fallback": [],
+     "timeout_s": null,
+     "cache": null
+    },
+    {
+     "stage": "enrich",
+     "adapter": "rule_semantics",
+     "params": {},
+     "when": "always",
+     "optional": false,
+     "fallback": [],
+     "timeout_s": null,
+     "cache": null
+    },
+    {
+     "stage": "enrich",
+     "adapter": "genai_alt_text",
+     "params": {},
+     "when": "has_figures",
+     "optional": true,
+     "fallback": [],
+     "timeout_s": null,
+     "cache": null
+    },
+    {
+     "stage": "write",
+     "adapter": "pikepdf_struct_writer",
+     "params": {
+      "mode": "rebuild"
+     },
+     "when": "always",
+     "optional": false,
+     "fallback": [],
+     "timeout_s": null,
+     "cache": null
+    },
+    {
+     "stage": "write",
+     "adapter": "conformance_gate",
+     "params": {},
+     "when": "always",
+     "optional": false,
+     "fallback": [],
+     "timeout_s": null,
+     "cache": null
+    },
+    {
+     "stage": "validate",
+     "adapter": "structural_checks",
+     "params": {},
+     "when": "always",
+     "optional": false,
+     "fallback": [],
+     "timeout_s": null,
+     "cache": null
+    },
+    {
+     "stage": "validate",
+     "adapter": "verapdf",
+     "params": {},
+     "when": "always",
+     "optional": true,
+     "fallback": [],
+     "timeout_s": null,
+     "cache": null
+    },
+    {
+     "stage": "validate",
+     "adapter": "ground_truth",
+     "params": {},
+     "when": "always",
+     "optional": true,
+     "fallback": [],
+     "timeout_s": null,
+     "cache": null
+    }
+   ],
+   "router": null,
+   "cache": {
+    "enabled": true,
+    "stages": [
+     "parse",
+     "text_recovery",
+     "layout"
+    ]
+   },
+   "default_timeout_s": 900,
+   "validation_profile": "auto"
+  },
+  "image_first": {
+   "name": "image_first",
+   "version": "1",
+   "description": "Experimental multimodal pipeline: rendered pages are segmented by a VLM; predicted regions are aligned back to PDF lines/graphics (geometry AND text similarity); unaligned predictions are rejected. Same writer/validators. Without a VLM the run is 'unavailable' (no silent baseline).\n",
+   "kind": "standard",
+   "strategy": "image_first",
+   "steps": [
+    {
+     "stage": "parse",
+     "adapter": "pikepdf_parser",
+     "params": {},
+     "when": "always",
+     "optional": false,
+     "fallback": [],
+     "timeout_s": null,
+     "cache": null
+    },
+    {
+     "stage": "text_recovery",
+     "adapter": "tesseract_ocr",
+     "params": {},
+     "when": "needs_ocr",
+     "optional": false,
+     "fallback": [
+      "none"
+     ],
+     "timeout_s": null,
+     "cache": null
+    },
+    {
+     "stage": "layout",
+     "adapter": "pdfminer_grounded",
+     "params": {},
+     "when": "always",
+     "optional": false,
+     "fallback": [],
+     "timeout_s": null,
+     "cache": null
+    },
+    {
+     "stage": "structure",
+     "adapter": "vlm_page_structure",
+     "params": {},
+     "when": "always",
+     "optional": false,
+     "fallback": [],
+     "timeout_s": null,
+     "cache": null
+    },
+    {
+     "stage": "enrich",
+     "adapter": "rule_semantics",
+     "params": {
+      "alt_text_fallback": "none"
+     },
+     "when": "always",
+     "optional": false,
+     "fallback": [],
+     "timeout_s": null,
+     "cache": null
+    },
+    {
+     "stage": "write",
+     "adapter": "pikepdf_struct_writer",
+     "params": {
+      "mode": "rebuild"
+     },
+     "when": "always",
+     "optional": false,
+     "fallback": [],
+     "timeout_s": null,
+     "cache": null
+    },
+    {
+     "stage": "write",
+     "adapter": "conformance_gate",
+     "params": {},
+     "when": "always",
+     "optional": false,
+     "fallback": [],
+     "timeout_s": null,
+     "cache": null
+    },
+    {
+     "stage": "validate",
+     "adapter": "structural_checks",
+     "params": {},
+     "when": "always",
+     "optional": false,
+     "fallback": [],
+     "timeout_s": null,
+     "cache": null
+    },
+    {
+     "stage": "validate",
+     "adapter": "verapdf",
+     "params": {},
+     "when": "always",
+     "optional": true,
+     "fallback": [],
+     "timeout_s": null,
+     "cache": null
+    },
+    {
+     "stage": "validate",
+     "adapter": "ground_truth",
+     "params": {},
+     "when": "always",
+     "optional": true,
+     "fallback": [],
+     "timeout_s": null,
+     "cache": null
+    }
+   ],
+   "router": null,
+   "cache": {
+    "enabled": true,
+    "stages": [
+     "parse",
+     "text_recovery",
+     "layout"
+    ]
+   },
+   "default_timeout_s": 900,
+   "validation_profile": "auto"
+  }
+ },
+ "pipeline_hashes": {
+  "baseline": "ff228f056a877215",
+  "auto": "e66cd36a983b9769",
+  "hybrid": "17de1f668c0054dc",
+  "image_first": "f0f27255e7b7c99a"
+ },
+ "code": {
+  "package_version": "0.1.0",
+  "source_tree_sha256": "8a7001b55c712a07c2cf",
+  "git_commit": null
+ },
+ "environment": {
+  "python": "3.12.15",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "machine": "arm64",
+  "dependencies": {
+   "pikepdf": "10.17.0",
+   "pdfminer.six": "20260107",
+   "pdfplumber": "0.11.10",
+   "pypdfium2": "5.14.0",
+   "pydantic": "2.14.2",
+   "fastapi": "0.162.0",
+   "sqlalchemy": "2.1.7",
+   "anthropic": "2.4.0",
+   "httpx": "0.28.1",
+   "pillow": "13.0.0",
+   "pyyaml": "6.0.3"
+  },
+  "external_tools": {
+   "verapdf": "1.30.0",
+   "tesseract": "5.5.3"
+  },
+  "verapdf_profiles": [
+   "1a",
+   "1b",
+   "2a",
+   "2b",
+   "2u",
+   "3a",
+   "3b",
+   "3u",
+   "4",
+   "4e",
+   "4f",
+   "ua1",
+   "ua2",
+   "wt1a",
+   "wt1r"
+  ]
+ },
+ "runs": [
+  {
+   "run_id": "run-4234a4bc7200",
+   "document": "german.pdf",
+   "pipeline": "baseline",
+   "repeat": 0,
+   "manifest": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-4234a4bc7200/manifest.json"
+  },
+  {
+   "run_id": "run-d43ad8a7c3eb",
+   "document": "german.pdf",
+   "pipeline": "auto",
+   "repeat": 0,
+   "manifest": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-d43ad8a7c3eb/manifest.json"
+  },
+  {
+   "run_id": "run-0d7f4d69b4ae",
+   "document": "german.pdf",
+   "pipeline": "hybrid",
+   "repeat": 0,
+   "manifest": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-0d7f4d69b4ae/manifest.json"
+  },
+  {
+   "run_id": "run-ddc565ce6eed",
+   "document": "german.pdf",
+   "pipeline": "image_first",
+   "repeat": 0,
+   "manifest": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-ddc565ce6eed/manifest.json"
+  },
+  {
+   "run_id": "run-58120ed031b1",
+   "document": "nonembedded_fonts.pdf",
+   "pipeline": "baseline",
+   "repeat": 0,
+   "manifest": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-58120ed031b1/manifest.json"
+  },
+  {
+   "run_id": "run-3435d5fd8366",
+   "document": "nonembedded_fonts.pdf",
+   "pipeline": "auto",
+   "repeat": 0,
+   "manifest": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-3435d5fd8366/manifest.json"
+  },
+  {
+   "run_id": "run-6b9aa8f92d57",
+   "document": "nonembedded_fonts.pdf",
+   "pipeline": "hybrid",
+   "repeat": 0,
+   "manifest": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-6b9aa8f92d57/manifest.json"
+  },
+  {
+   "run_id": "run-bc79de19ad80",
+   "document": "nonembedded_fonts.pdf",
+   "pipeline": "image_first",
+   "repeat": 0,
+   "manifest": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-bc79de19ad80/manifest.json"
+  },
+  {
+   "run_id": "run-448520926c26",
+   "document": "report_figure.pdf",
+   "pipeline": "baseline",
+   "repeat": 0,
+   "manifest": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-448520926c26/manifest.json"
+  },
+  {
+   "run_id": "run-adb13ccbc705",
+   "document": "report_figure.pdf",
+   "pipeline": "auto",
+   "repeat": 0,
+   "manifest": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-adb13ccbc705/manifest.json"
+  },
+  {
+   "run_id": "run-7139a17c5d44",
+   "document": "report_figure.pdf",
+   "pipeline": "hybrid",
+   "repeat": 0,
+   "manifest": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-7139a17c5d44/manifest.json"
+  },
+  {
+   "run_id": "run-3b67e0900350",
+   "document": "report_figure.pdf",
+   "pipeline": "image_first",
+   "repeat": 0,
+   "manifest": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-3b67e0900350/manifest.json"
+  },
+  {
+   "run_id": "run-23a7f0670cfb",
+   "document": "rotated_form.pdf",
+   "pipeline": "baseline",
+   "repeat": 0,
+   "manifest": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-23a7f0670cfb/manifest.json"
+  },
+  {
+   "run_id": "run-6a60ae0fccf9",
+   "document": "rotated_form.pdf",
+   "pipeline": "auto",
+   "repeat": 0,
+   "manifest": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-6a60ae0fccf9/manifest.json"
+  },
+  {
+   "run_id": "run-a796b12d8936",
+   "document": "rotated_form.pdf",
+   "pipeline": "hybrid",
+   "repeat": 0,
+   "manifest": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-a796b12d8936/manifest.json"
+  },
+  {
+   "run_id": "run-a0adead9f067",
+   "document": "rotated_form.pdf",
+   "pipeline": "image_first",
+   "repeat": 0,
+   "manifest": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-a0adead9f067/manifest.json"
+  },
+  {
+   "run_id": "run-920f2f8072c7",
+   "document": "scanned.pdf",
+   "pipeline": "baseline",
+   "repeat": 0,
+   "manifest": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-920f2f8072c7/manifest.json"
+  },
+  {
+   "run_id": "run-0b6f483d20e8",
+   "document": "scanned.pdf",
+   "pipeline": "auto",
+   "repeat": 0,
+   "manifest": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-0b6f483d20e8/manifest.json"
+  },
+  {
+   "run_id": "run-4c98480f4a11",
+   "document": "scanned.pdf",
+   "pipeline": "hybrid",
+   "repeat": 0,
+   "manifest": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-4c98480f4a11/manifest.json"
+  },
+  {
+   "run_id": "run-43158d735a91",
+   "document": "scanned.pdf",
+   "pipeline": "image_first",
+   "repeat": 0,
+   "manifest": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-43158d735a91/manifest.json"
+  },
+  {
+   "run_id": "run-f9ce0a51dbe2",
+   "document": "table.pdf",
+   "pipeline": "baseline",
+   "repeat": 0,
+   "manifest": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-f9ce0a51dbe2/manifest.json"
+  },
+  {
+   "run_id": "run-8617f01578b2",
+   "document": "table.pdf",
+   "pipeline": "auto",
+   "repeat": 0,
+   "manifest": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-8617f01578b2/manifest.json"
+  },
+  {
+   "run_id": "run-8f00faf1e782",
+   "document": "table.pdf",
+   "pipeline": "hybrid",
+   "repeat": 0,
+   "manifest": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-8f00faf1e782/manifest.json"
+  },
+  {
+   "run_id": "run-4c5bcd1c8378",
+   "document": "table.pdf",
+   "pipeline": "image_first",
+   "repeat": 0,
+   "manifest": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-4c5bcd1c8378/manifest.json"
+  },
+  {
+   "run_id": "run-b83acc03b038",
+   "document": "tagged_broken.pdf",
+   "pipeline": "baseline",
+   "repeat": 0,
+   "manifest": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-b83acc03b038/manifest.json"
+  },
+  {
+   "run_id": "run-24691f9ba6aa",
+   "document": "tagged_broken.pdf",
+   "pipeline": "auto",
+   "repeat": 0,
+   "manifest": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-24691f9ba6aa/manifest.json"
+  },
+  {
+   "run_id": "run-387470ace2c0",
+   "document": "tagged_broken.pdf",
+   "pipeline": "hybrid",
+   "repeat": 0,
+   "manifest": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-387470ace2c0/manifest.json"
+  },
+  {
+   "run_id": "run-bebdee7ed90a",
+   "document": "tagged_broken.pdf",
+   "pipeline": "image_first",
+   "repeat": 0,
+   "manifest": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-bebdee7ed90a/manifest.json"
+  },
+  {
+   "run_id": "run-69390746b760",
+   "document": "tagged_partial.pdf",
+   "pipeline": "baseline",
+   "repeat": 0,
+   "manifest": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-69390746b760/manifest.json"
+  },
+  {
+   "run_id": "run-c3b7076b9fc0",
+   "document": "tagged_partial.pdf",
+   "pipeline": "auto",
+   "repeat": 0,
+   "manifest": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-c3b7076b9fc0/manifest.json"
+  },
+  {
+   "run_id": "run-b93406b9fae0",
+   "document": "tagged_partial.pdf",
+   "pipeline": "hybrid",
+   "repeat": 0,
+   "manifest": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-b93406b9fae0/manifest.json"
+  },
+  {
+   "run_id": "run-185618233c3b",
+   "document": "tagged_partial.pdf",
+   "pipeline": "image_first",
+   "repeat": 0,
+   "manifest": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-185618233c3b/manifest.json"
+  },
+  {
+   "run_id": "run-828c4945d4c1",
+   "document": "two_column.pdf",
+   "pipeline": "baseline",
+   "repeat": 0,
+   "manifest": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-828c4945d4c1/manifest.json"
+  },
+  {
+   "run_id": "run-16a1f072235b",
+   "document": "two_column.pdf",
+   "pipeline": "auto",
+   "repeat": 0,
+   "manifest": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-16a1f072235b/manifest.json"
+  },
+  {
+   "run_id": "run-dddb95c85de6",
+   "document": "two_column.pdf",
+   "pipeline": "hybrid",
+   "repeat": 0,
+   "manifest": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-dddb95c85de6/manifest.json"
+  },
+  {
+   "run_id": "run-b2fb05b772dd",
+   "document": "two_column.pdf",
+   "pipeline": "image_first",
+   "repeat": 0,
+   "manifest": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-b2fb05b772dd/manifest.json"
+  }
+ ],
+ "notes": [
+  "Synthetic fixtures; results do not establish general benchmark performance.",
+  "Cached stage outputs are reported per stage (cache_hits column)."
+ ]
+}

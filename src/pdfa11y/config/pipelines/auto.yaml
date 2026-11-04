@@ -1,0 +1,18 @@
+name: auto
+version: "1"
+kind: auto
+strategy: auto
+description: >
+  Automatic mode: parse, OCR where needed, layout; then a transparent rule set selects
+  preserve / hybrid / baseline from document features and available capabilities.
+  Every decision (and fallback) is logged in the IR and run manifest.
+steps:
+  - {stage: parse, adapter: pikepdf_parser}
+  - {stage: text_recovery, adapter: tesseract_ocr, when: needs_ocr, fallback: [none]}
+  - {stage: layout, adapter: pdfminer_grounded}
+router:
+  routes: {baseline: baseline, hybrid: hybrid, preserve: preserve}
+  multi_column_pages_min: 1
+  tables_min: 1
+  uncaptioned_figures_min: 1
+  prefer_genai_for_complex: true

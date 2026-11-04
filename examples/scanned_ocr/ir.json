@@ -1,0 +1,5998 @@
+{
+ "created": "2026-11-03T22:58:27+00:00",
+ "decisions": [
+  {
+   "alternatives": [
+    "baseline",
+    "hybrid",
+    "preserve"
+   ],
+   "fallback": false,
+   "features": {
+    "already_tagged": false,
+    "category": "scanned",
+    "complexity": "simple",
+    "existing_tag_problems": [],
+    "existing_tags_usable": false,
+    "figure_captions": 0,
+    "large_images": 0,
+    "llm_available": false,
+    "multi_column_pages": 0,
+    "ocr_pages": 1,
+    "pages": 1,
+    "scanned_pages": 1,
+    "table_candidate_pages": 0,
+    "text_chars": 699,
+    "uncaptioned_figures": 0,
+    "unmapped_unicode_ratio": 0.0,
+    "vlm_available": false
+   },
+   "outcome": "baseline",
+   "reason": "scanned pages received an OCR text layer; deterministic structure inference",
+   "rule": "R3.scanned_after_ocr",
+   "stage": "route",
+   "timestamp": "2026-11-03T22:58:28+00:00"
+  },
+  {
+   "alternatives": [],
+   "fallback": false,
+   "features": {
+    "confidence": 0.413
+   },
+   "outcome": "en",
+   "reason": "stop-word identifier over 109 words",
+   "rule": "lang.detect",
+   "stage": "enrich",
+   "timestamp": "2026-11-03T22:58:28+00:00"
+  },
+  {
+   "alternatives": [],
+   "fallback": false,
+   "features": {},
+   "outcome": "discarded",
+   "reason": "metadata title 'scanned' is a generator placeholder",
+   "rule": "title.placeholder",
+   "stage": "enrich",
+   "timestamp": "2026-11-03T22:58:28+00:00"
+  },
+  {
+   "alternatives": [],
+   "fallback": false,
+   "features": {},
+   "outcome": "Quarterly Accessibility Audit",
+   "reason": "no document title in metadata; first H1 used",
+   "rule": "title.from_h1",
+   "stage": "enrich",
+   "timestamp": "2026-11-03T22:58:28+00:00"
+  }
+ ],
+ "elements": {
+  "e1": {
+   "actual_text": null,
+   "alt": null,
+   "artifact": null,
+   "attributes": {},
+   "bbox": null,
+   "caption_for": null,
+   "caption_id": null,
+   "children": [
+    "e2",
+    "e3"
+   ],
+   "confidence": 1.0,
+   "content": [],
+   "decorative": false,
+   "evidence": [],
+   "existing_objgen": null,
+   "expansion": null,
+   "heading_level": null,
+   "id": "e1",
+   "lang": null,
+   "list_info": null,
+   "needs_review": false,
+   "pages": [],
+   "parent_id": null,
+   "provenance": [],
+   "reading_order": 0,
+   "region_id": null,
+   "role": "Document",
+   "source_adapter": "rule_based",
+   "table_cell": null,
+   "table_shape": null,
+   "text": "",
+   "title": null
+  },
+  "e10": {
+   "actual_text": null,
+   "alt": null,
+   "artifact": null,
+   "attributes": {},
+   "bbox": {
+    "x0": 62.85,
+    "x1": 529.23,
+    "y0": 416.75,
+    "y1": 484.12
+   },
+   "caption_for": null,
+   "caption_id": null,
+   "children": [],
+   "confidence": 0.9,
+   "content": [
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s66",
+     "seq": 67
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s67",
+     "seq": 68
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s68",
+     "seq": 69
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s69",
+     "seq": 70
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s70",
+     "seq": 71
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s71",
+     "seq": 72
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s72",
+     "seq": 73
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s73",
+     "seq": 74
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s74",
+     "seq": 75
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s75",
+     "seq": 76
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s76",
+     "seq": 77
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s77",
+     "seq": 78
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s78",
+     "seq": 79
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s79",
+     "seq": 80
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s80",
+     "seq": 81
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s81",
+     "seq": 82
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s82",
+     "seq": 83
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s83",
+     "seq": 84
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s84",
+     "seq": 85
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s85",
+     "seq": 86
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s86",
+     "seq": 87
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s87",
+     "seq": 88
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s88",
+     "seq": 89
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s89",
+     "seq": 90
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s90",
+     "seq": 91
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s91",
+     "seq": 92
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s92",
+     "seq": 93
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s93",
+     "seq": 94
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s94",
+     "seq": 95
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s95",
+     "seq": 96
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s96",
+     "seq": 97
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s97",
+     "seq": 98
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s98",
+     "seq": 99
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s99",
+     "seq": 100
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s100",
+     "seq": 101
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s101",
+     "seq": 102
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s102",
+     "seq": 103
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s103",
+     "seq": 104
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s104",
+     "seq": 105
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s105",
+     "seq": 106
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s106",
+     "seq": 107
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s107",
+     "seq": 108
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s108",
+     "seq": 109
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s109",
+     "seq": 110
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s110",
+     "seq": 111
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s111",
+     "seq": 112
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s112",
+     "seq": 113
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s113",
+     "seq": 114
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s114",
+     "seq": 115
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s115",
+     "seq": 116
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s116",
+     "seq": 117
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s117",
+     "seq": 118
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s118",
+     "seq": 119
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s119",
+     "seq": 120
+    }
+   ],
+   "decorative": false,
+   "evidence": [],
+   "existing_objgen": null,
+   "expansion": null,
+   "heading_level": null,
+   "id": "e10",
+   "lang": null,
+   "list_info": null,
+   "needs_review": false,
+   "pages": [
+    0
+   ],
+   "parent_id": "e5",
+   "provenance": [
+    {
+     "adapter": "rule_based",
+     "adapter_version": "1.0",
+     "method": "rule:paragraph-segmentation",
+     "model": null,
+     "note": null,
+     "prompt_hash": null,
+     "stage": "structure",
+     "timestamp": "2026-11-03T22:58:28+00:00"
+    }
+   ],
+   "reading_order": 8,
+   "region_id": null,
+   "role": "P",
+   "source_adapter": "rule_based",
+   "table_cell": null,
+   "table_shape": null,
+   "text": "Accessible documents allow people who use assistive technologies to perceive, navigate and understand content. Screen readers rely on the logical structure of a tagged PDF rather than on its visual layout. When headings, paragraphs, lists and tables are marked up correctly, users can move through a document efficiently and understand relationships between its parts.",
+   "title": null
+  },
+  "e2": {
+   "actual_text": null,
+   "alt": null,
+   "artifact": {
+    "reason": "page scan image underneath OCR text layer",
+    "subtype": null,
+    "type": "Layout"
+   },
+   "attributes": {},
+   "bbox": {
+    "x0": 0.0,
+    "x1": 595.44,
+    "y0": 0.0,
+    "y1": 842.04
+   },
+   "caption_for": null,
+   "caption_id": null,
+   "children": [],
+   "confidence": 0.8,
+   "content": [
+    {
+     "kind": "graphic",
+     "page": 0,
+     "ref_id": "p0-g0",
+     "seq": 0
+    }
+   ],
+   "decorative": true,
+   "evidence": [
+    {
+     "detail": "page scan image underneath OCR text layer",
+     "kind": "decorative_rule",
+     "value": null
+    }
+   ],
+   "existing_objgen": null,
+   "expansion": null,
+   "heading_level": null,
+   "id": "e2",
+   "lang": null,
+   "list_info": null,
+   "needs_review": false,
+   "pages": [
+    0
+   ],
+   "parent_id": "e1",
+   "provenance": [
+    {
+     "adapter": "rule_based",
+     "adapter_version": "1.0",
+     "method": "rule:decorative-graphic",
+     "model": null,
+     "note": null,
+     "prompt_hash": null,
+     "stage": "structure",
+     "timestamp": "2026-11-03T22:58:28+00:00"
+    }
+   ],
+   "reading_order": null,
+   "region_id": null,
+   "role": "Artifact",
+   "source_adapter": "rule_based",
+   "table_cell": null,
+   "table_shape": null,
+   "text": "",
+   "title": null
+  },
+  "e3": {
+   "actual_text": null,
+   "alt": null,
+   "artifact": null,
+   "attributes": {},
+   "bbox": null,
+   "caption_for": null,
+   "caption_id": null,
+   "children": [
+    "e4",
+    "e5"
+   ],
+   "confidence": 1.0,
+   "content": [],
+   "decorative": false,
+   "evidence": [],
+   "existing_objgen": null,
+   "expansion": null,
+   "heading_level": null,
+   "id": "e3",
+   "lang": null,
+   "list_info": null,
+   "needs_review": false,
+   "pages": [],
+   "parent_id": "e1",
+   "provenance": [
+    {
+     "adapter": "rule_based",
+     "adapter_version": "1.0",
+     "method": "rule:section-by-heading",
+     "model": null,
+     "note": null,
+     "prompt_hash": null,
+     "stage": "structure",
+     "timestamp": "2026-11-03T22:58:28+00:00"
+    }
+   ],
+   "reading_order": 1,
+   "region_id": null,
+   "role": "Sect",
+   "source_adapter": "rule_based",
+   "table_cell": null,
+   "table_shape": null,
+   "text": "",
+   "title": null
+  },
+  "e4": {
+   "actual_text": null,
+   "alt": null,
+   "artifact": null,
+   "attributes": {},
+   "bbox": {
+    "x0": 63.57,
+    "x1": 384.81,
+    "y0": 743.81,
+    "y1": 763.64
+   },
+   "caption_for": null,
+   "caption_id": null,
+   "children": [],
+   "confidence": 0.8,
+   "content": [
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s0",
+     "seq": 1
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s1",
+     "seq": 2
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s2",
+     "seq": 3
+    }
+   ],
+   "decorative": false,
+   "evidence": [
+    {
+     "detail": null,
+     "kind": "font_size_ratio",
+     "value": 1.89
+    },
+    {
+     "detail": null,
+     "kind": "bold_ratio",
+     "value": 0.0
+    }
+   ],
+   "existing_objgen": null,
+   "expansion": null,
+   "heading_level": 1,
+   "id": "e4",
+   "lang": null,
+   "list_info": null,
+   "needs_review": false,
+   "pages": [
+    0
+   ],
+   "parent_id": "e3",
+   "provenance": [
+    {
+     "adapter": "rule_based",
+     "adapter_version": "1.0",
+     "method": "rule:heading-font-cluster",
+     "model": null,
+     "note": null,
+     "prompt_hash": null,
+     "stage": "structure",
+     "timestamp": "2026-11-03T22:58:28+00:00"
+    }
+   ],
+   "reading_order": 2,
+   "region_id": null,
+   "role": "H1",
+   "source_adapter": "rule_based",
+   "table_cell": null,
+   "table_shape": null,
+   "text": "Quarterly Accessibility Audit",
+   "title": null
+  },
+  "e5": {
+   "actual_text": null,
+   "alt": null,
+   "artifact": null,
+   "attributes": {},
+   "bbox": null,
+   "caption_for": null,
+   "caption_id": null,
+   "children": [
+    "e6",
+    "e7",
+    "e8",
+    "e9",
+    "e10"
+   ],
+   "confidence": 1.0,
+   "content": [],
+   "decorative": false,
+   "evidence": [],
+   "existing_objgen": null,
+   "expansion": null,
+   "heading_level": null,
+   "id": "e5",
+   "lang": null,
+   "list_info": null,
+   "needs_review": false,
+   "pages": [],
+   "parent_id": "e3",
+   "provenance": [
+    {
+     "adapter": "rule_based",
+     "adapter_version": "1.0",
+     "method": "rule:section-by-heading",
+     "model": null,
+     "note": null,
+     "prompt_hash": null,
+     "stage": "structure",
+     "timestamp": "2026-11-03T22:58:28+00:00"
+    }
+   ],
+   "reading_order": 3,
+   "region_id": null,
+   "role": "Sect",
+   "source_adapter": "rule_based",
+   "table_cell": null,
+   "table_shape": null,
+   "text": "",
+   "title": null
+  },
+  "e6": {
+   "actual_text": null,
+   "alt": null,
+   "artifact": null,
+   "attributes": {},
+   "bbox": {
+    "x0": 63.57,
+    "x1": 139.62,
+    "y0": 711.18,
+    "y1": 725.42
+   },
+   "caption_for": null,
+   "caption_id": null,
+   "children": [],
+   "confidence": 0.8,
+   "content": [
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s3",
+     "seq": 4
+    }
+   ],
+   "decorative": false,
+   "evidence": [
+    {
+     "detail": null,
+     "kind": "font_size_ratio",
+     "value": 1.36
+    },
+    {
+     "detail": null,
+     "kind": "bold_ratio",
+     "value": 0.0
+    }
+   ],
+   "existing_objgen": null,
+   "expansion": null,
+   "heading_level": 2,
+   "id": "e6",
+   "lang": null,
+   "list_info": null,
+   "needs_review": false,
+   "pages": [
+    0
+   ],
+   "parent_id": "e5",
+   "provenance": [
+    {
+     "adapter": "rule_based",
+     "adapter_version": "1.0",
+     "method": "rule:heading-font-cluster",
+     "model": null,
+     "note": null,
+     "prompt_hash": null,
+     "stage": "structure",
+     "timestamp": "2026-11-03T22:58:28+00:00"
+    }
+   ],
+   "reading_order": 4,
+   "region_id": null,
+   "role": "H2",
+   "source_adapter": "rule_based",
+   "table_cell": null,
+   "table_shape": null,
+   "text": "Summary",
+   "title": null
+  },
+  "e7": {
+   "actual_text": null,
+   "alt": null,
+   "artifact": null,
+   "attributes": {},
+   "bbox": {
+    "x0": 62.85,
+    "x1": 529.23,
+    "y0": 634.64,
+    "y1": 702.01
+   },
+   "caption_for": null,
+   "caption_id": null,
+   "children": [],
+   "confidence": 0.9,
+   "content": [
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s4",
+     "seq": 5
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s5",
+     "seq": 6
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s6",
+     "seq": 7
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s7",
+     "seq": 8
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s8",
+     "seq": 9
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s9",
+     "seq": 10
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s10",
+     "seq": 11
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s11",
+     "seq": 12
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s12",
+     "seq": 13
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s13",
+     "seq": 14
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s14",
+     "seq": 15
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s15",
+     "seq": 16
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s16",
+     "seq": 17
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s17",
+     "seq": 18
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s18",
+     "seq": 19
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s19",
+     "seq": 20
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s20",
+     "seq": 21
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s21",
+     "seq": 22
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s22",
+     "seq": 23
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s23",
+     "seq": 24
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s24",
+     "seq": 25
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s25",
+     "seq": 26
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s26",
+     "seq": 27
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s27",
+     "seq": 28
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s28",
+     "seq": 29
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s29",
+     "seq": 30
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s30",
+     "seq": 31
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s31",
+     "seq": 32
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s32",
+     "seq": 33
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s33",
+     "seq": 34
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s34",
+     "seq": 35
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s35",
+     "seq": 36
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s36",
+     "seq": 37
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s37",
+     "seq": 38
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s38",
+     "seq": 39
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s39",
+     "seq": 40
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s40",
+     "seq": 41
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s41",
+     "seq": 42
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s42",
+     "seq": 43
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s43",
+     "seq": 44
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s44",
+     "seq": 45
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s45",
+     "seq": 46
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s46",
+     "seq": 47
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s47",
+     "seq": 48
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s48",
+     "seq": 49
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s49",
+     "seq": 50
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s50",
+     "seq": 51
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s51",
+     "seq": 52
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s52",
+     "seq": 53
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s53",
+     "seq": 54
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s54",
+     "seq": 55
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s55",
+     "seq": 56
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s56",
+     "seq": 57
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s57",
+     "seq": 58
+    }
+   ],
+   "decorative": false,
+   "evidence": [],
+   "existing_objgen": null,
+   "expansion": null,
+   "heading_level": null,
+   "id": "e7",
+   "lang": null,
+   "list_info": null,
+   "needs_review": false,
+   "pages": [
+    0
+   ],
+   "parent_id": "e5",
+   "provenance": [
+    {
+     "adapter": "rule_based",
+     "adapter_version": "1.0",
+     "method": "rule:paragraph-segmentation",
+     "model": null,
+     "note": null,
+     "prompt_hash": null,
+     "stage": "structure",
+     "timestamp": "2026-11-03T22:58:28+00:00"
+    }
+   ],
+   "reading_order": 5,
+   "region_id": null,
+   "role": "P",
+   "source_adapter": "rule_based",
+   "table_cell": null,
+   "table_shape": null,
+   "text": "Accessible documents allow people who use assistive technologies to perceive, navigate and understand content. Screen readers rely on the logical structure of a tagged PDF rather than on its visual layout. When headings, paragraphs, lists and tables are marked up correctly, users can move through a document efficiently and understand relationships between its parts.",
+   "title": null
+  },
+  "e8": {
+   "actual_text": null,
+   "alt": null,
+   "artifact": null,
+   "attributes": {},
+   "bbox": {
+    "x0": 63.09,
+    "x1": 245.42,
+    "y0": 615.68,
+    "y1": 624.78
+   },
+   "caption_for": null,
+   "caption_id": null,
+   "children": [],
+   "confidence": 0.6,
+   "content": [
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s58",
+     "seq": 59
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s59",
+     "seq": 60
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s60",
+     "seq": 61
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s61",
+     "seq": 62
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s62",
+     "seq": 63
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s63",
+     "seq": 64
+    },
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s64",
+     "seq": 65
+    }
+   ],
+   "decorative": false,
+   "evidence": [
+    {
+     "detail": null,
+     "kind": "caption_regex",
+     "value": "Table 1: Audit results by docu"
+    }
+   ],
+   "existing_objgen": null,
+   "expansion": null,
+   "heading_level": null,
+   "id": "e8",
+   "lang": null,
+   "list_info": null,
+   "needs_review": false,
+   "pages": [
+    0
+   ],
+   "parent_id": "e5",
+   "provenance": [
+    {
+     "adapter": "rule_based",
+     "adapter_version": "1.0",
+     "method": "rule:caption-regex-unassociated",
+     "model": null,
+     "note": null,
+     "prompt_hash": null,
+     "stage": "structure",
+     "timestamp": "2026-11-03T22:58:28+00:00"
+    }
+   ],
+   "reading_order": 6,
+   "region_id": null,
+   "role": "Caption",
+   "source_adapter": "rule_based",
+   "table_cell": null,
+   "table_shape": null,
+   "text": "Table 1: Audit results by document type.",
+   "title": null
+  },
+  "e9": {
+   "actual_text": null,
+   "alt": null,
+   "artifact": null,
+   "attributes": {},
+   "bbox": {
+    "x0": 85.41,
+    "x1": 510.04,
+    "y0": 496.4,
+    "y1": 527.66
+   },
+   "caption_for": null,
+   "caption_id": null,
+   "children": [],
+   "confidence": 0.9,
+   "content": [
+    {
+     "kind": "span",
+     "page": 0,
+     "ref_id": "p0-s65",
+     "seq": 66
+    }
+   ],
+   "decorative": false,
+   "evidence": [],
+   "existing_objgen": null,
+   "expansion": null,
+   "heading_level": null,
+   "id": "e9",
+   "lang": null,
+   "list_info": null,
+   "needs_review": false,
+   "pages": [
+    0
+   ],
+   "parent_id": "e5",
+   "provenance": [
+    {
+     "adapter": "rule_based",
+     "adapter_version": "1.0",
+     "method": "rule:paragraph-segmentation",
+     "model": null,
+     "note": null,
+     "prompt_hash": null,
+     "stage": "structure",
+     "timestamp": "2026-11-03T22:58:28+00:00"
+    }
+   ],
+   "reading_order": 7,
+   "region_id": null,
+   "role": "P",
+   "source_adapter": "rule_based",
+   "table_cell": null,
+   "table_shape": null,
+   "text": "a",
+   "title": null
+  }
+ },
+ "fonts": [],
+ "history": [
+  {
+   "adapter": "pikepdf_parser",
+   "adapter_version": "1.0",
+   "cache_hit": false,
+   "counts": {
+    "existing_struct_elems": 0,
+    "fonts": 0,
+    "pages": 1
+   },
+   "duration_s": 0.016,
+   "finished": "2026-11-03T22:58:27+00:00",
+   "params_hash": "ee606cbf885713db",
+   "stage": "parse",
+   "started": "2026-11-03T22:58:27+00:00",
+   "summary": "1 pages, PDF 1.4, tagged=False, scanned_pages=1, category=scanned"
+  },
+  {
+   "adapter": "tesseract_ocr",
+   "adapter_version": "1.0",
+   "cache_hit": false,
+   "counts": {
+    "ocr_pages": 1,
+    "skipped": 0
+   },
+   "duration_s": 1.322,
+   "finished": "2026-11-03T22:58:28+00:00",
+   "params_hash": "1e40debce0bcaf2f",
+   "stage": "text_recovery",
+   "started": "2026-11-03T22:58:27+00:00",
+   "summary": "OCR on 1 pages (mean conf 95.4); skipped []"
+  },
+  {
+   "adapter": "pdfminer_grounded",
+   "adapter_version": "1.0",
+   "cache_hit": false,
+   "counts": {
+    "graphics": 1,
+    "lines": 14,
+    "spans": 120
+   },
+   "duration_s": 0.054,
+   "finished": "2026-11-03T22:58:28+00:00",
+   "params_hash": "c132101b6c21d2b7",
+   "stage": "layout",
+   "started": "2026-11-03T22:58:28+00:00",
+   "summary": "120 spans, 14 lines, 1 graphics"
+  },
+  {
+   "adapter": "rule_based",
+   "adapter_version": "1.0",
+   "cache_hit": false,
+   "counts": {
+    "Artifact": 1,
+    "Caption": 1,
+    "Document": 1,
+    "H1": 1,
+    "H2": 1,
+    "P": 3,
+    "Sect": 2
+   },
+   "duration_s": 0.007,
+   "finished": "2026-11-03T22:58:28+00:00",
+   "params_hash": "33fad241b4208b1b",
+   "stage": "structure",
+   "started": "2026-11-03T22:58:28+00:00",
+   "summary": "Artifact=1, Caption=1, Document=1, H1=1, H2=1, P=3, Sect=2"
+  },
+  {
+   "adapter": "rule_semantics",
+   "adapter_version": "1.0",
+   "cache_hit": false,
+   "counts": {
+    "alt_from_caption": 0,
+    "alt_missing": 0,
+    "decorative": 0,
+    "element_lang": 0
+   },
+   "duration_s": 0.0,
+   "finished": "2026-11-03T22:58:28+00:00",
+   "params_hash": "61fbf29eacb63435",
+   "stage": "enrich",
+   "started": "2026-11-03T22:58:28+00:00",
+   "summary": "lang=en (detected:stopwords), title_source=heading:e4, alt_from_caption=0, alt_missing=0"
+  },
+  {
+   "adapter": "pikepdf_struct_writer",
+   "adapter_version": "1.0",
+   "cache_hit": false,
+   "counts": {
+    "bookmarks_added": 2,
+    "default_artifact_ops": 0,
+    "default_artifact_text_ops": 0,
+    "dropped_empty_elements": 0,
+    "existing_tree_removed": 0,
+    "generic_annotations": 0,
+    "mcids": 6,
+    "objr": 0,
+    "split_ops": 0,
+    "stripped_existing_mc": 0,
+    "struct_elems": 9,
+    "unsplittable_conflicts": 0
+   },
+   "duration_s": 0.054,
+   "finished": "2026-11-03T22:58:28+00:00",
+   "params_hash": "1c9c92ae18043c13",
+   "stage": "write",
+   "started": "2026-11-03T22:58:28+00:00",
+   "summary": "mode=rebuild, struct_elems=9, mcids=6, split_ops=0, conflicts=0"
+  },
+  {
+   "adapter": "conformance_gate",
+   "adapter_version": "1.0",
+   "cache_hit": false,
+   "counts": {},
+   "duration_s": 2.016,
+   "finished": "2026-11-03T22:58:30+00:00",
+   "params_hash": "4ba9129aa462dcc3",
+   "stage": "write",
+   "started": "2026-11-03T22:58:28+00:00",
+   "summary": "PDF/UA-1 identification ADDED: veraPDF 1.30.0 ua1: 0 failed rules for the identified file. Covers machine-checkable rules only (not alt-text quality or reading order)."
+  },
+  {
+   "adapter": "structural_checks",
+   "adapter_version": "1.0",
+   "cache_hit": false,
+   "counts": {
+    "checks": 15,
+    "failed": 0
+   },
+   "duration_s": 0.002,
+   "finished": "2026-11-03T22:58:30+00:00",
+   "params_hash": "cce02023d97619d1",
+   "stage": "validate",
+   "started": "2026-11-03T22:58:30+00:00",
+   "summary": "15 checks, 0 failed"
+  },
+  {
+   "adapter": "verapdf",
+   "adapter_version": "1.0",
+   "cache_hit": false,
+   "counts": {
+    "failed_rules": 0,
+    "passed_rules": 106
+   },
+   "duration_s": 0.905,
+   "finished": "2026-11-03T22:58:31+00:00",
+   "params_hash": "92f59a70951aa934",
+   "stage": "validate",
+   "started": "2026-11-03T22:58:30+00:00",
+   "summary": "profile=ua1 compliant=True failed_rules=0"
+  },
+  {
+   "adapter": "ground_truth",
+   "adapter_version": "1.0",
+   "cache_hit": false,
+   "counts": {},
+   "duration_s": 0.0,
+   "finished": "2026-11-03T22:58:31+00:00",
+   "params_hash": "3e40363e931042c8",
+   "stage": "validate",
+   "started": "2026-11-03T22:58:31+00:00",
+   "summary": "no ground truth available"
+  }
+ ],
+ "ir_id": "ir-0c26e5dd9094",
+ "issues": [],
+ "metadata": {
+  "author": null,
+  "display_doc_title": null,
+  "has_outlines": false,
+  "has_xmp": false,
+  "keywords": null,
+  "lang": "en",
+  "lang_confidence": 0.413,
+  "lang_source": "detected:stopwords",
+  "pdfua_part": null,
+  "subject": null,
+  "title": "Quarterly Accessibility Audit",
+  "title_source": "heading:e4",
+  "xmp_title": null
+ },
+ "original_elements": {},
+ "original_root_id": null,
+ "pages": [
+  {
+   "annotations": [],
+   "content_digest": "a223e389ae245ef1884f218117a1caf929c6ccbd5226d6470b33f8f05660f1da",
+   "content_op_count": 400,
+   "cropbox": null,
+   "existing_struct_parents": null,
+   "features": {
+    "char_count": 0,
+    "column_count": 1,
+    "has_existing_mcids": false,
+    "image_count": 1,
+    "image_coverage": 1.0,
+    "invisible_text_chars": 699,
+    "is_scanned": true,
+    "needs_ocr": false,
+    "path_count": 0,
+    "ruling_line_count": 0,
+    "table_candidates": 0,
+    "text_op_count": 0,
+    "unmapped_unicode_chars": 0
+   },
+   "graphics": [
+    {
+     "bbox": {
+      "x0": 0.0,
+      "x1": 595.44,
+      "y0": 0.0,
+      "y1": 842.04
+     },
+     "existing_mcid": null,
+     "fill": false,
+     "id": "p0-g0",
+     "image_digest": "d891add7ec1e140bd1a3445c732a156b9b66a206",
+     "image_height": 2339,
+     "image_width": 1654,
+     "is_line": false,
+     "is_rect": false,
+     "kind": "image",
+     "nbox": {
+      "x0": 0.0,
+      "x1": 1.0,
+      "y0": 0.0,
+      "y1": 1.0
+     },
+     "op_end": 3,
+     "op_start": 3,
+     "page": 0,
+     "stroke": false,
+     "xobject_name": "image"
+    }
+   ],
+   "height": 842.04,
+   "index": 0,
+   "layout_rotation": 0,
+   "lines": [
+    {
+     "bbox": {
+      "x0": 63.57,
+      "x1": 384.81,
+      "y0": 743.81,
+      "y1": 763.64
+     },
+     "bold_ratio": 0.0,
+     "font_size": 19.83,
+     "id": "p0-l0",
+     "page": 0,
+     "region_id": "p0-r0",
+     "span_ids": [
+      "p0-s0",
+      "p0-s1",
+      "p0-s2"
+     ],
+     "text": "Quarterly Accessibility Audit"
+    },
+    {
+     "bbox": {
+      "x0": 63.57,
+      "x1": 139.62,
+      "y0": 711.18,
+      "y1": 725.42
+     },
+     "bold_ratio": 0.0,
+     "font_size": 14.23,
+     "id": "p0-l1",
+     "page": 0,
+     "region_id": "p0-r1",
+     "span_ids": [
+      "p0-s3"
+     ],
+     "text": "Summary"
+    },
+    {
+     "bbox": {
+      "x0": 62.85,
+      "x1": 529.23,
+      "y0": 691.51,
+      "y1": 702.01
+     },
+     "bold_ratio": 0.0,
+     "font_size": 10.5,
+     "id": "p0-l2",
+     "page": 0,
+     "region_id": "p0-r2",
+     "span_ids": [
+      "p0-s4",
+      "p0-s5",
+      "p0-s6",
+      "p0-s7",
+      "p0-s8",
+      "p0-s9",
+      "p0-s10",
+      "p0-s11",
+      "p0-s12",
+      "p0-s13",
+      "p0-s14"
+     ],
+     "text": "Accessible documents allow people who use assistive technologies to perceive, navigate"
+    },
+    {
+     "bbox": {
+      "x0": 63.33,
+      "x1": 510.99,
+      "y0": 677.11,
+      "y1": 687.61
+     },
+     "bold_ratio": 0.0,
+     "font_size": 10.5,
+     "id": "p0-l3",
+     "page": 0,
+     "region_id": "p0-r3",
+     "span_ids": [
+      "p0-s15",
+      "p0-s16",
+      "p0-s17",
+      "p0-s18",
+      "p0-s19",
+      "p0-s20",
+      "p0-s21",
+      "p0-s22",
+      "p0-s23",
+      "p0-s24",
+      "p0-s25",
+      "p0-s26",
+      "p0-s27",
+      "p0-s28"
+     ],
+     "text": "and understand content. Screen readers rely on the logical structure of a tagged PDF"
+    },
+    {
+     "bbox": {
+      "x0": 63.57,
+      "x1": 528.03,
+      "y0": 662.96,
+      "y1": 673.22
+     },
+     "bold_ratio": 0.0,
+     "font_size": 10.27,
+     "id": "p0-l4",
+     "page": 0,
+     "region_id": "p0-r4",
+     "span_ids": [
+      "p0-s29",
+      "p0-s30",
+      "p0-s31",
+      "p0-s32",
+      "p0-s33",
+      "p0-s34",
+      "p0-s35",
+      "p0-s36",
+      "p0-s37",
+      "p0-s38",
+      "p0-s39",
+      "p0-s40",
+      "p0-s41",
+      "p0-s42"
+     ],
+     "text": "rather than on its visual layout. When headings, paragraphs, lists and tables are marked"
+    },
+    {
+     "bbox": {
+      "x0": 63.33,
+      "x1": 466.85,
+      "y0": 649.04,
+      "y1": 659.3
+     },
+     "bold_ratio": 0.0,
+     "font_size": 10.27,
+     "id": "p0-l5",
+     "page": 0,
+     "region_id": "p0-r5",
+     "span_ids": [
+      "p0-s43",
+      "p0-s44",
+      "p0-s45",
+      "p0-s46",
+      "p0-s47",
+      "p0-s48",
+      "p0-s49",
+      "p0-s50",
+      "p0-s51",
+      "p0-s52",
+      "p0-s53"
+     ],
+     "text": "up correctly, users can move through a document efficiently and understand"
+    },
+    {
+     "bbox": {
+      "x0": 63.57,
+      "x1": 227.19,
+      "y0": 634.64,
+      "y1": 644.67
+     },
+     "bold_ratio": 0.0,
+     "font_size": 10.03,
+     "id": "p0-l6",
+     "page": 0,
+     "region_id": "p0-r6",
+     "span_ids": [
+      "p0-s54",
+      "p0-s55",
+      "p0-s56",
+      "p0-s57"
+     ],
+     "text": "relationships between its parts."
+    },
+    {
+     "bbox": {
+      "x0": 63.09,
+      "x1": 245.42,
+      "y0": 615.68,
+      "y1": 624.78
+     },
+     "bold_ratio": 0.0,
+     "font_size": 9.1,
+     "id": "p0-l7",
+     "page": 0,
+     "region_id": "p0-r7",
+     "span_ids": [
+      "p0-s58",
+      "p0-s59",
+      "p0-s60",
+      "p0-s61",
+      "p0-s62",
+      "p0-s63",
+      "p0-s64"
+     ],
+     "text": "Table 1: Audit results by document type."
+    },
+    {
+     "bbox": {
+      "x0": 85.41,
+      "x1": 510.04,
+      "y0": 496.4,
+      "y1": 527.66
+     },
+     "bold_ratio": 0.0,
+     "font_size": 31.26,
+     "id": "p0-l8",
+     "page": 0,
+     "region_id": "p0-r8",
+     "span_ids": [
+      "p0-s65"
+     ],
+     "text": "a"
+    },
+    {
+     "bbox": {
+      "x0": 62.85,
+      "x1": 529.23,
+      "y0": 473.62,
+      "y1": 484.12
+     },
+     "bold_ratio": 0.0,
+     "font_size": 10.5,
+     "id": "p0-l9",
+     "page": 0,
+     "region_id": "p0-r9",
+     "span_ids": [
+      "p0-s66",
+      "p0-s67",
+      "p0-s68",
+      "p0-s69",
+      "p0-s70",
+      "p0-s71",
+      "p0-s72",
+      "p0-s73",
+      "p0-s74",
+      "p0-s75",
+      "p0-s76"
+     ],
+     "text": "Accessible documents allow people who use assistive technologies to perceive, navigate"
+    },
+    {
+     "bbox": {
+      "x0": 63.33,
+      "x1": 510.99,
+      "y0": 459.22,
+      "y1": 469.72
+     },
+     "bold_ratio": 0.0,
+     "font_size": 10.5,
+     "id": "p0-l10",
+     "page": 0,
+     "region_id": "p0-r10",
+     "span_ids": [
+      "p0-s77",
+      "p0-s78",
+      "p0-s79",
+      "p0-s80",
+      "p0-s81",
+      "p0-s82",
+      "p0-s83",
+      "p0-s84",
+      "p0-s85",
+      "p0-s86",
+      "p0-s87",
+      "p0-s88",
+      "p0-s89",
+      "p0-s90"
+     ],
+     "text": "and understand content. Screen readers rely on the logical structure of a tagged PDF"
+    },
+    {
+     "bbox": {
+      "x0": 63.57,
+      "x1": 528.03,
+      "y0": 445.31,
+      "y1": 455.34
+     },
+     "bold_ratio": 0.0,
+     "font_size": 10.03,
+     "id": "p0-l11",
+     "page": 0,
+     "region_id": "p0-r11",
+     "span_ids": [
+      "p0-s91",
+      "p0-s92",
+      "p0-s93",
+      "p0-s94",
+      "p0-s95",
+      "p0-s96",
+      "p0-s97",
+      "p0-s98",
+      "p0-s99",
+      "p0-s100",
+      "p0-s101",
+      "p0-s102",
+      "p0-s103",
+      "p0-s104"
+     ],
+     "text": "rather than on its visual layout. When headings, paragraphs, lists and tables are marked"
+    },
+    {
+     "bbox": {
+      "x0": 63.33,
+      "x1": 466.85,
+      "y0": 430.91,
+      "y1": 440.94
+     },
+     "bold_ratio": 0.0,
+     "font_size": 10.03,
+     "id": "p0-l12",
+     "page": 0,
+     "region_id": "p0-r12",
+     "span_ids": [
+      "p0-s105",
+      "p0-s106",
+      "p0-s107",
+      "p0-s108",
+      "p0-s109",
+      "p0-s110",
+      "p0-s111",
+      "p0-s112",
+      "p0-s113",
+      "p0-s114",
+      "p0-s115"
+     ],
+     "text": "up correctly, users can move through a document efficiently and understand"
+    },
+    {
+     "bbox": {
+      "x0": 63.57,
+      "x1": 227.19,
+      "y0": 416.75,
+      "y1": 427.02
+     },
+     "bold_ratio": 0.0,
+     "font_size": 10.27,
+     "id": "p0-l13",
+     "page": 0,
+     "region_id": "p0-r13",
+     "span_ids": [
+      "p0-s116",
+      "p0-s117",
+      "p0-s118",
+      "p0-s119"
+     ],
+     "text": "relationships between its parts."
+    }
+   ],
+   "mediabox": [
+    0.0,
+    0.0,
+    595.44,
+    842.04
+   ],
+   "regions": [
+    {
+     "bbox": {
+      "x0": 63.57,
+      "x1": 384.81,
+      "y0": 743.81,
+      "y1": 763.64
+     },
+     "id": "p0-r0",
+     "kind": "block",
+     "order": 0,
+     "page": 0
+    },
+    {
+     "bbox": {
+      "x0": 63.57,
+      "x1": 139.62,
+      "y0": 711.18,
+      "y1": 725.42
+     },
+     "id": "p0-r1",
+     "kind": "block",
+     "order": 1,
+     "page": 0
+    },
+    {
+     "bbox": {
+      "x0": 62.85,
+      "x1": 529.23,
+      "y0": 691.51,
+      "y1": 702.01
+     },
+     "id": "p0-r2",
+     "kind": "block",
+     "order": 2,
+     "page": 0
+    },
+    {
+     "bbox": {
+      "x0": 63.33,
+      "x1": 510.99,
+      "y0": 677.11,
+      "y1": 687.61
+     },
+     "id": "p0-r3",
+     "kind": "block",
+     "order": 3,
+     "page": 0
+    },
+    {
+     "bbox": {
+      "x0": 63.57,
+      "x1": 528.03,
+      "y0": 662.96,
+      "y1": 673.22
+     },
+     "id": "p0-r4",
+     "kind": "block",
+     "order": 4,
+     "page": 0
+    },
+    {
+     "bbox": {
+      "x0": 63.33,
+      "x1": 466.85,
+      "y0": 649.04,
+      "y1": 659.3
+     },
+     "id": "p0-r5",
+     "kind": "block",
+     "order": 5,
+     "page": 0
+    },
+    {
+     "bbox": {
+      "x0": 63.57,
+      "x1": 227.19,
+      "y0": 634.64,
+      "y1": 644.67
+     },
+     "id": "p0-r6",
+     "kind": "block",
+     "order": 6,
+     "page": 0
+    },
+    {
+     "bbox": {
+      "x0": 63.09,
+      "x1": 245.42,
+      "y0": 615.68,
+      "y1": 624.78
+     },
+     "id": "p0-r7",
+     "kind": "block",
+     "order": 7,
+     "page": 0
+    },
+    {
+     "bbox": {
+      "x0": 85.41,
+      "x1": 510.04,
+      "y0": 496.4,
+      "y1": 527.66
+     },
+     "id": "p0-r8",
+     "kind": "block",
+     "order": 8,
+     "page": 0
+    },
+    {
+     "bbox": {
+      "x0": 62.85,
+      "x1": 529.23,
+      "y0": 473.62,
+      "y1": 484.12
+     },
+     "id": "p0-r9",
+     "kind": "block",
+     "order": 9,
+     "page": 0
+    },
+    {
+     "bbox": {
+      "x0": 63.33,
+      "x1": 510.99,
+      "y0": 459.22,
+      "y1": 469.72
+     },
+     "id": "p0-r10",
+     "kind": "block",
+     "order": 10,
+     "page": 0
+    },
+    {
+     "bbox": {
+      "x0": 63.57,
+      "x1": 528.03,
+      "y0": 445.31,
+      "y1": 455.34
+     },
+     "id": "p0-r11",
+     "kind": "block",
+     "order": 11,
+     "page": 0
+    },
+    {
+     "bbox": {
+      "x0": 63.33,
+      "x1": 466.85,
+      "y0": 430.91,
+      "y1": 440.94
+     },
+     "id": "p0-r12",
+     "kind": "block",
+     "order": 12,
+     "page": 0
+    },
+    {
+     "bbox": {
+      "x0": 63.57,
+      "x1": 227.19,
+      "y0": 416.75,
+      "y1": 427.02
+     },
+     "id": "p0-r13",
+     "kind": "block",
+     "order": 13,
+     "page": 0
+    }
+   ],
+   "rotation": 0,
+   "spans": [
+    {
+     "bbox": {
+      "x0": 63.57,
+      "x1": 169.61,
+      "y0": 743.81,
+      "y1": 763.64
+     },
+     "bold": false,
+     "char_end": 9,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 19.83,
+     "id": "p0-s0",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.10676,
+      "x1": 0.28485,
+      "y0": 0.09311,
+      "y1": 0.11666
+     },
+     "op_index": 16,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "Quarterly",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 177.29,
+      "x1": 317.39,
+      "y0": 743.81,
+      "y1": 763.64
+     },
+     "bold": false,
+     "char_end": 13,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 19.83,
+     "id": "p0-s1",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.29775,
+      "x1": 0.53303,
+      "y0": 0.09311,
+      "y1": 0.11666
+     },
+     "op_index": 19,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "Accessibility",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 325.07,
+      "x1": 384.81,
+      "y0": 743.81,
+      "y1": 763.64
+     },
+     "bold": false,
+     "char_end": 5,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 19.83,
+     "id": "p0-s2",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.54593,
+      "x1": 0.64626,
+      "y0": 0.09311,
+      "y1": 0.11666
+     },
+     "op_index": 22,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "Audit",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 63.57,
+      "x1": 139.62,
+      "y0": 711.18,
+      "y1": 725.42
+     },
+     "bold": false,
+     "char_end": 7,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 14.23,
+     "id": "p0-s3",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.10676,
+      "x1": 0.23448,
+      "y0": 0.1385,
+      "y1": 0.15541
+     },
+     "op_index": 29,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "Summary",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 62.85,
+      "x1": 117.31,
+      "y0": 691.51,
+      "y1": 702.01
+     },
+     "bold": false,
+     "char_end": 10,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s4",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.10555,
+      "x1": 0.19701,
+      "y0": 0.1663,
+      "y1": 0.17877
+     },
+     "op_index": 36,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "Accessible",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 121.39,
+      "x1": 178.97,
+      "y0": 691.51,
+      "y1": 702.01
+     },
+     "bold": false,
+     "char_end": 9,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s5",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.20387,
+      "x1": 0.30057,
+      "y0": 0.1663,
+      "y1": 0.17877
+     },
+     "op_index": 39,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "documents",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 183.29,
+      "x1": 209.44,
+      "y0": 691.51,
+      "y1": 702.01
+     },
+     "bold": false,
+     "char_end": 5,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s6",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.30782,
+      "x1": 0.35174,
+      "y0": 0.1663,
+      "y1": 0.17877
+     },
+     "op_index": 42,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "allow",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 214.23,
+      "x1": 248.3,
+      "y0": 691.51,
+      "y1": 702.01
+     },
+     "bold": false,
+     "char_end": 6,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s7",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.35978,
+      "x1": 0.417,
+      "y0": 0.1663,
+      "y1": 0.17877
+     },
+     "op_index": 45,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "people",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 252.62,
+      "x1": 273.49,
+      "y0": 691.51,
+      "y1": 702.01
+     },
+     "bold": false,
+     "char_end": 3,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s8",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.42426,
+      "x1": 0.45931,
+      "y0": 0.1663,
+      "y1": 0.17877
+     },
+     "op_index": 48,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "who",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 278.05,
+      "x1": 295.32,
+      "y0": 691.51,
+      "y1": 702.01
+     },
+     "bold": false,
+     "char_end": 3,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s9",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.46697,
+      "x1": 0.49597,
+      "y0": 0.1663,
+      "y1": 0.17877
+     },
+     "op_index": 51,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "use",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 299.64,
+      "x1": 344.02,
+      "y0": 691.51,
+      "y1": 702.01
+     },
+     "bold": false,
+     "char_end": 9,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s10",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.50322,
+      "x1": 0.57776,
+      "y0": 0.1663,
+      "y1": 0.17877
+     },
+     "op_index": 54,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "assistive",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 348.1,
+      "x1": 414.31,
+      "y0": 691.51,
+      "y1": 702.01
+     },
+     "bold": false,
+     "char_end": 12,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s11",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.58461,
+      "x1": 0.6958,
+      "y0": 0.1663,
+      "y1": 0.17877
+     },
+     "op_index": 57,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "technologies",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 418.39,
+      "x1": 427.99,
+      "y0": 691.51,
+      "y1": 702.01
+     },
+     "bold": false,
+     "char_end": 2,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s12",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.70266,
+      "x1": 0.71878,
+      "y0": 0.1663,
+      "y1": 0.17877
+     },
+     "op_index": 60,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "to",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 432.79,
+      "x1": 479.57,
+      "y0": 691.51,
+      "y1": 702.01
+     },
+     "bold": false,
+     "char_end": 9,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s13",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.72684,
+      "x1": 0.8054,
+      "y0": 0.1663,
+      "y1": 0.17877
+     },
+     "op_index": 63,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "perceive,",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 484.85,
+      "x1": 529.23,
+      "y0": 691.51,
+      "y1": 702.01
+     },
+     "bold": false,
+     "char_end": 8,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s14",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.81427,
+      "x1": 0.8888,
+      "y0": 0.1663,
+      "y1": 0.17877
+     },
+     "op_index": 66,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "navigate",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 63.33,
+      "x1": 81.57,
+      "y0": 677.11,
+      "y1": 687.61
+     },
+     "bold": false,
+     "char_end": 3,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s15",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.10636,
+      "x1": 0.13699,
+      "y0": 0.1834,
+      "y1": 0.19587
+     },
+     "op_index": 69,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "and",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 86.37,
+      "x1": 144.9,
+      "y0": 677.11,
+      "y1": 687.61
+     },
+     "bold": false,
+     "char_end": 10,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s16",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.14505,
+      "x1": 0.24335,
+      "y0": 0.1834,
+      "y1": 0.19587
+     },
+     "op_index": 72,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "understand",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 149.46,
+      "x1": 191.44,
+      "y0": 677.11,
+      "y1": 687.61
+     },
+     "bold": false,
+     "char_end": 8,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s17",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.25101,
+      "x1": 0.32151,
+      "y0": 0.1834,
+      "y1": 0.19587
+     },
+     "op_index": 75,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "content.",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 196.48,
+      "x1": 231.51,
+      "y0": 677.11,
+      "y1": 687.61
+     },
+     "bold": false,
+     "char_end": 6,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s18",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.32997,
+      "x1": 0.3888,
+      "y0": 0.1834,
+      "y1": 0.19587
+     },
+     "op_index": 78,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "Screen",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 236.54,
+      "x1": 275.41,
+      "y0": 677.11,
+      "y1": 687.61
+     },
+     "bold": false,
+     "char_end": 7,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s19",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.39725,
+      "x1": 0.46253,
+      "y0": 0.1834,
+      "y1": 0.19587
+     },
+     "op_index": 81,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "readers",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 279.97,
+      "x1": 298.44,
+      "y0": 677.11,
+      "y1": 687.61
+     },
+     "bold": false,
+     "char_end": 4,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s20",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.47019,
+      "x1": 0.50121,
+      "y0": 0.1834,
+      "y1": 0.19587
+     },
+     "op_index": 84,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "rely",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 302.76,
+      "x1": 314.51,
+      "y0": 677.11,
+      "y1": 687.61
+     },
+     "bold": false,
+     "char_end": 2,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s21",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.50846,
+      "x1": 0.5282,
+      "y0": 0.1834,
+      "y1": 0.19587
+     },
+     "op_index": 87,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "on",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 318.83,
+      "x1": 335.38,
+      "y0": 677.11,
+      "y1": 687.61
+     },
+     "bold": false,
+     "char_end": 3,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s22",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.53545,
+      "x1": 0.56325,
+      "y0": 0.1834,
+      "y1": 0.19587
+     },
+     "op_index": 90,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "the",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 339.94,
+      "x1": 372.33,
+      "y0": 677.11,
+      "y1": 687.61
+     },
+     "bold": false,
+     "char_end": 7,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s23",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.57091,
+      "x1": 0.6253,
+      "y0": 0.1834,
+      "y1": 0.19587
+     },
+     "op_index": 93,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "logical",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 376.89,
+      "x1": 423.91,
+      "y0": 677.11,
+      "y1": 687.61
+     },
+     "bold": false,
+     "char_end": 9,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s24",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.63296,
+      "x1": 0.71193,
+      "y0": 0.1834,
+      "y1": 0.19587
+     },
+     "op_index": 96,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "structure",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 428.23,
+      "x1": 438.06,
+      "y0": 677.11,
+      "y1": 687.61
+     },
+     "bold": false,
+     "char_end": 2,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s25",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.71918,
+      "x1": 0.73569,
+      "y0": 0.1834,
+      "y1": 0.19587
+     },
+     "op_index": 99,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "of",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 441.66,
+      "x1": 446.7,
+      "y0": 677.11,
+      "y1": 687.61
+     },
+     "bold": false,
+     "char_end": 1,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s26",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.74174,
+      "x1": 0.7502,
+      "y0": 0.1834,
+      "y1": 0.19587
+     },
+     "op_index": 102,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "a",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 451.02,
+      "x1": 487.0,
+      "y0": 677.11,
+      "y1": 687.61
+     },
+     "bold": false,
+     "char_end": 6,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s27",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.75746,
+      "x1": 0.81788,
+      "y0": 0.1834,
+      "y1": 0.19587
+     },
+     "op_index": 105,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "tagged",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 492.04,
+      "x1": 510.99,
+      "y0": 677.11,
+      "y1": 687.61
+     },
+     "bold": false,
+     "char_end": 3,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s28",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.82635,
+      "x1": 0.85817,
+      "y0": 0.1834,
+      "y1": 0.19587
+     },
+     "op_index": 108,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "PDF",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 63.57,
+      "x1": 95.0,
+      "y0": 662.96,
+      "y1": 673.22
+     },
+     "bold": false,
+     "char_end": 6,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.27,
+     "id": "p0-s29",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.10676,
+      "x1": 0.15955,
+      "y0": 0.20049,
+      "y1": 0.21267
+     },
+     "op_index": 112,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "rather",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 98.6,
+      "x1": 121.39,
+      "y0": 662.96,
+      "y1": 673.22
+     },
+     "bold": false,
+     "char_end": 4,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.27,
+     "id": "p0-s30",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.16559,
+      "x1": 0.20387,
+      "y0": 0.20049,
+      "y1": 0.21267
+     },
+     "op_index": 115,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "than",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 125.95,
+      "x1": 137.7,
+      "y0": 662.96,
+      "y1": 673.22
+     },
+     "bold": false,
+     "char_end": 2,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.27,
+     "id": "p0-s31",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.21152,
+      "x1": 0.23126,
+      "y0": 0.20049,
+      "y1": 0.21267
+     },
+     "op_index": 118,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "on",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 142.74,
+      "x1": 153.78,
+      "y0": 662.96,
+      "y1": 673.22
+     },
+     "bold": false,
+     "char_end": 3,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.27,
+     "id": "p0-s32",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.23972,
+      "x1": 0.25826,
+      "y0": 0.20049,
+      "y1": 0.21267
+     },
+     "op_index": 121,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "its",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 158.1,
+      "x1": 187.36,
+      "y0": 662.96,
+      "y1": 673.22
+     },
+     "bold": false,
+     "char_end": 6,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.27,
+     "id": "p0-s33",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.26552,
+      "x1": 0.31466,
+      "y0": 0.20049,
+      "y1": 0.21267
+     },
+     "op_index": 124,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "visual",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 192.4,
+      "x1": 226.47,
+      "y0": 662.96,
+      "y1": 673.22
+     },
+     "bold": false,
+     "char_end": 7,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.27,
+     "id": "p0-s34",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.32312,
+      "x1": 0.38034,
+      "y0": 0.20049,
+      "y1": 0.21267
+     },
+     "op_index": 127,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "layout.",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 231.27,
+      "x1": 260.29,
+      "y0": 662.96,
+      "y1": 673.22
+     },
+     "bold": false,
+     "char_end": 4,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.27,
+     "id": "p0-s35",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.3884,
+      "x1": 0.43714,
+      "y0": 0.20049,
+      "y1": 0.21267
+     },
+     "op_index": 130,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "When",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 265.33,
+      "x1": 314.51,
+      "y0": 662.96,
+      "y1": 673.22
+     },
+     "bold": false,
+     "char_end": 9,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.27,
+     "id": "p0-s36",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.4456,
+      "x1": 0.5282,
+      "y0": 0.20049,
+      "y1": 0.21267
+     },
+     "op_index": 133,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "headings,",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 319.79,
+      "x1": 381.21,
+      "y0": 662.96,
+      "y1": 673.22
+     },
+     "bold": false,
+     "char_end": 11,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.27,
+     "id": "p0-s37",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.53707,
+      "x1": 0.64022,
+      "y0": 0.20049,
+      "y1": 0.21267
+     },
+     "op_index": 136,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "paragraphs,",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 386.48,
+      "x1": 406.16,
+      "y0": 662.96,
+      "y1": 673.22
+     },
+     "bold": false,
+     "char_end": 5,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.27,
+     "id": "p0-s38",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.64907,
+      "x1": 0.68212,
+      "y0": 0.20049,
+      "y1": 0.21267
+     },
+     "op_index": 139,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "lists",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 410.47,
+      "x1": 428.71,
+      "y0": 662.96,
+      "y1": 673.22
+     },
+     "bold": false,
+     "char_end": 3,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.27,
+     "id": "p0-s39",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.68936,
+      "x1": 0.71999,
+      "y0": 0.20049,
+      "y1": 0.21267
+     },
+     "op_index": 142,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "and",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 433.03,
+      "x1": 464.45,
+      "y0": 662.96,
+      "y1": 673.22
+     },
+     "bold": false,
+     "char_end": 6,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.27,
+     "id": "p0-s40",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.72724,
+      "x1": 0.78001,
+      "y0": 0.20049,
+      "y1": 0.21267
+     },
+     "op_index": 145,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "tables",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 468.77,
+      "x1": 484.85,
+      "y0": 662.96,
+      "y1": 673.22
+     },
+     "bold": false,
+     "char_end": 3,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.27,
+     "id": "p0-s41",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.78727,
+      "x1": 0.81427,
+      "y0": 0.20049,
+      "y1": 0.21267
+     },
+     "op_index": 148,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "are",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 489.64,
+      "x1": 528.03,
+      "y0": 662.96,
+      "y1": 673.22
+     },
+     "bold": false,
+     "char_end": 6,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.27,
+     "id": "p0-s42",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.82232,
+      "x1": 0.88679,
+      "y0": 0.20049,
+      "y1": 0.21267
+     },
+     "op_index": 151,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "marked",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 63.33,
+      "x1": 75.33,
+      "y0": 649.04,
+      "y1": 659.3
+     },
+     "bold": false,
+     "char_end": 2,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.27,
+     "id": "p0-s43",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.10636,
+      "x1": 0.12651,
+      "y0": 0.21702,
+      "y1": 0.22921
+     },
+     "op_index": 154,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "up",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 79.89,
+      "x1": 127.87,
+      "y0": 649.04,
+      "y1": 659.3
+     },
+     "bold": false,
+     "char_end": 10,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.27,
+     "id": "p0-s44",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.13417,
+      "x1": 0.21475,
+      "y0": 0.21702,
+      "y1": 0.22921
+     },
+     "op_index": 157,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "correctly,",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 133.15,
+      "x1": 160.26,
+      "y0": 649.04,
+      "y1": 659.3
+     },
+     "bold": false,
+     "char_end": 5,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.27,
+     "id": "p0-s45",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.22362,
+      "x1": 0.26915,
+      "y0": 0.21702,
+      "y1": 0.22921
+     },
+     "op_index": 160,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "users",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 164.57,
+      "x1": 181.85,
+      "y0": 649.04,
+      "y1": 659.3
+     },
+     "bold": false,
+     "char_end": 3,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.27,
+     "id": "p0-s46",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.27638,
+      "x1": 0.3054,
+      "y0": 0.21702,
+      "y1": 0.22921
+     },
+     "op_index": 163,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "can",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 187.12,
+      "x1": 214.95,
+      "y0": 649.04,
+      "y1": 659.3
+     },
+     "bold": false,
+     "char_end": 4,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.27,
+     "id": "p0-s47",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.31426,
+      "x1": 0.36099,
+      "y0": 0.21702,
+      "y1": 0.22921
+     },
+     "op_index": 166,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "move",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 219.03,
+      "x1": 259.34,
+      "y0": 649.04,
+      "y1": 659.3
+     },
+     "bold": false,
+     "char_end": 7,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.27,
+     "id": "p0-s48",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.36785,
+      "x1": 0.43554,
+      "y0": 0.21702,
+      "y1": 0.22921
+     },
+     "op_index": 169,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "through",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 264.13,
+      "x1": 268.93,
+      "y0": 649.04,
+      "y1": 659.3
+     },
+     "bold": false,
+     "char_end": 1,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.27,
+     "id": "p0-s49",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.44359,
+      "x1": 0.45165,
+      "y0": 0.21702,
+      "y1": 0.22921
+     },
+     "op_index": 172,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "a",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 273.73,
+      "x1": 326.03,
+      "y0": 649.04,
+      "y1": 659.3
+     },
+     "bold": false,
+     "char_end": 8,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.27,
+     "id": "p0-s50",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.45971,
+      "x1": 0.54754,
+      "y0": 0.21702,
+      "y1": 0.22921
+     },
+     "op_index": 175,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "document",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 330.11,
+      "x1": 380.97,
+      "y0": 649.04,
+      "y1": 659.3
+     },
+     "bold": false,
+     "char_end": 11,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.27,
+     "id": "p0-s51",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.5544,
+      "x1": 0.63981,
+      "y0": 0.21702,
+      "y1": 0.22921
+     },
+     "op_index": 178,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "efficiently",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 385.05,
+      "x1": 403.52,
+      "y0": 649.04,
+      "y1": 659.3
+     },
+     "bold": false,
+     "char_end": 3,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.27,
+     "id": "p0-s52",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.64666,
+      "x1": 0.67768,
+      "y0": 0.21702,
+      "y1": 0.22921
+     },
+     "op_index": 181,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "and",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 408.56,
+      "x1": 466.85,
+      "y0": 649.04,
+      "y1": 659.3
+     },
+     "bold": false,
+     "char_end": 10,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.27,
+     "id": "p0-s53",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.68615,
+      "x1": 0.78404,
+      "y0": 0.21702,
+      "y1": 0.22921
+     },
+     "op_index": 184,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "understand",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 63.57,
+      "x1": 129.55,
+      "y0": 634.64,
+      "y1": 644.67
+     },
+     "bold": false,
+     "char_end": 13,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.03,
+     "id": "p0-s54",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.10676,
+      "x1": 0.21757,
+      "y0": 0.2344,
+      "y1": 0.24631
+     },
+     "op_index": 188,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "relationships",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 134.11,
+      "x1": 178.01,
+      "y0": 634.64,
+      "y1": 644.67
+     },
+     "bold": false,
+     "char_end": 7,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.03,
+     "id": "p0-s55",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.22523,
+      "x1": 0.29896,
+      "y0": 0.2344,
+      "y1": 0.24631
+     },
+     "op_index": 191,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "between",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 183.05,
+      "x1": 194.08,
+      "y0": 634.64,
+      "y1": 644.67
+     },
+     "bold": false,
+     "char_end": 3,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.03,
+     "id": "p0-s56",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.30742,
+      "x1": 0.32594,
+      "y0": 0.2344,
+      "y1": 0.24631
+     },
+     "op_index": 194,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "its",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 198.64,
+      "x1": 227.19,
+      "y0": 634.64,
+      "y1": 644.67
+     },
+     "bold": false,
+     "char_end": 6,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.03,
+     "id": "p0-s57",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.3336,
+      "x1": 0.38155,
+      "y0": 0.2344,
+      "y1": 0.24631
+     },
+     "op_index": 197,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "parts.",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 63.09,
+      "x1": 87.08,
+      "y0": 615.68,
+      "y1": 624.78
+     },
+     "bold": false,
+     "char_end": 5,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 9.1,
+     "id": "p0-s58",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.10596,
+      "x1": 0.14624,
+      "y0": 0.25802,
+      "y1": 0.26882
+     },
+     "op_index": 204,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "Table",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 90.68,
+      "x1": 98.36,
+      "y0": 615.68,
+      "y1": 624.78
+     },
+     "bold": false,
+     "char_end": 2,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 9.1,
+     "id": "p0-s59",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.15229,
+      "x1": 0.16519,
+      "y0": 0.25802,
+      "y1": 0.26882
+     },
+     "op_index": 207,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "1:",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 101.48,
+      "x1": 125.71,
+      "y0": 615.68,
+      "y1": 624.78
+     },
+     "bold": false,
+     "char_end": 5,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 9.1,
+     "id": "p0-s60",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.17043,
+      "x1": 0.21112,
+      "y0": 0.25802,
+      "y1": 0.26882
+     },
+     "op_index": 210,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "Audit",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 128.59,
+      "x1": 158.58,
+      "y0": 615.68,
+      "y1": 624.78
+     },
+     "bold": false,
+     "char_end": 7,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 9.1,
+     "id": "p0-s61",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.21596,
+      "x1": 0.26632,
+      "y0": 0.25802,
+      "y1": 0.26882
+     },
+     "op_index": 213,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "results",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 161.94,
+      "x1": 172.49,
+      "y0": 615.68,
+      "y1": 624.78
+     },
+     "bold": false,
+     "char_end": 2,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 9.1,
+     "id": "p0-s62",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.27197,
+      "x1": 0.28968,
+      "y0": 0.25802,
+      "y1": 0.26882
+     },
+     "op_index": 216,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "by",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 175.61,
+      "x1": 220.95,
+      "y0": 615.68,
+      "y1": 624.78
+     },
+     "bold": false,
+     "char_end": 8,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 9.1,
+     "id": "p0-s63",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.29492,
+      "x1": 0.37107,
+      "y0": 0.25802,
+      "y1": 0.26882
+     },
+     "op_index": 219,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "document",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 224.07,
+      "x1": 245.42,
+      "y0": 615.68,
+      "y1": 624.78
+     },
+     "bold": false,
+     "char_end": 5,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 9.1,
+     "id": "p0-s64",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.37631,
+      "x1": 0.41217,
+      "y0": 0.25802,
+      "y1": 0.26882
+     },
+     "op_index": 222,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "type.",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 85.41,
+      "x1": 510.04,
+      "y0": 496.4,
+      "y1": 527.66
+     },
+     "bold": false,
+     "char_end": 1,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 31.26,
+     "id": "p0-s65",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.14344,
+      "x1": 0.85658,
+      "y0": 0.37336,
+      "y1": 0.41048
+     },
+     "op_index": 229,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "a",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 62.85,
+      "x1": 117.07,
+      "y0": 473.62,
+      "y1": 484.12
+     },
+     "bold": false,
+     "char_end": 10,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s66",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.10555,
+      "x1": 0.19661,
+      "y0": 0.42506,
+      "y1": 0.43753
+     },
+     "op_index": 236,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "Accessible",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 121.39,
+      "x1": 178.97,
+      "y0": 473.62,
+      "y1": 484.12
+     },
+     "bold": false,
+     "char_end": 9,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s67",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.20387,
+      "x1": 0.30057,
+      "y0": 0.42506,
+      "y1": 0.43753
+     },
+     "op_index": 239,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "documents",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 183.29,
+      "x1": 209.44,
+      "y0": 473.62,
+      "y1": 484.12
+     },
+     "bold": false,
+     "char_end": 5,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s68",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.30782,
+      "x1": 0.35174,
+      "y0": 0.42506,
+      "y1": 0.43753
+     },
+     "op_index": 242,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "allow",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 214.23,
+      "x1": 248.3,
+      "y0": 473.62,
+      "y1": 484.12
+     },
+     "bold": false,
+     "char_end": 6,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s69",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.35978,
+      "x1": 0.417,
+      "y0": 0.42506,
+      "y1": 0.43753
+     },
+     "op_index": 245,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "people",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 252.62,
+      "x1": 273.49,
+      "y0": 473.62,
+      "y1": 484.12
+     },
+     "bold": false,
+     "char_end": 3,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s70",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.42426,
+      "x1": 0.45931,
+      "y0": 0.42506,
+      "y1": 0.43753
+     },
+     "op_index": 248,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "who",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 278.05,
+      "x1": 295.32,
+      "y0": 473.62,
+      "y1": 484.12
+     },
+     "bold": false,
+     "char_end": 3,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s71",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.46697,
+      "x1": 0.49597,
+      "y0": 0.42506,
+      "y1": 0.43753
+     },
+     "op_index": 251,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "use",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 299.64,
+      "x1": 344.02,
+      "y0": 473.62,
+      "y1": 484.12
+     },
+     "bold": false,
+     "char_end": 9,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s72",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.50322,
+      "x1": 0.57776,
+      "y0": 0.42506,
+      "y1": 0.43753
+     },
+     "op_index": 254,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "assistive",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 348.1,
+      "x1": 414.31,
+      "y0": 473.62,
+      "y1": 484.12
+     },
+     "bold": false,
+     "char_end": 12,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s73",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.58461,
+      "x1": 0.6958,
+      "y0": 0.42506,
+      "y1": 0.43753
+     },
+     "op_index": 257,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "technologies",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 418.39,
+      "x1": 427.99,
+      "y0": 473.62,
+      "y1": 484.12
+     },
+     "bold": false,
+     "char_end": 2,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s74",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.70266,
+      "x1": 0.71878,
+      "y0": 0.42506,
+      "y1": 0.43753
+     },
+     "op_index": 260,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "to",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 432.79,
+      "x1": 479.57,
+      "y0": 473.62,
+      "y1": 484.12
+     },
+     "bold": false,
+     "char_end": 9,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s75",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.72684,
+      "x1": 0.8054,
+      "y0": 0.42506,
+      "y1": 0.43753
+     },
+     "op_index": 263,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "perceive,",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 484.85,
+      "x1": 529.23,
+      "y0": 473.62,
+      "y1": 484.12
+     },
+     "bold": false,
+     "char_end": 8,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s76",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.81427,
+      "x1": 0.8888,
+      "y0": 0.42506,
+      "y1": 0.43753
+     },
+     "op_index": 266,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "navigate",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 63.33,
+      "x1": 81.57,
+      "y0": 459.22,
+      "y1": 469.72
+     },
+     "bold": false,
+     "char_end": 3,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s77",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.10636,
+      "x1": 0.13699,
+      "y0": 0.44216,
+      "y1": 0.45463
+     },
+     "op_index": 269,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "and",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 86.37,
+      "x1": 144.9,
+      "y0": 459.22,
+      "y1": 469.72
+     },
+     "bold": false,
+     "char_end": 10,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s78",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.14505,
+      "x1": 0.24335,
+      "y0": 0.44216,
+      "y1": 0.45463
+     },
+     "op_index": 272,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "understand",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 149.46,
+      "x1": 191.44,
+      "y0": 459.22,
+      "y1": 469.72
+     },
+     "bold": false,
+     "char_end": 8,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s79",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.25101,
+      "x1": 0.32151,
+      "y0": 0.44216,
+      "y1": 0.45463
+     },
+     "op_index": 275,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "content.",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 196.48,
+      "x1": 231.51,
+      "y0": 459.22,
+      "y1": 469.72
+     },
+     "bold": false,
+     "char_end": 6,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s80",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.32997,
+      "x1": 0.3888,
+      "y0": 0.44216,
+      "y1": 0.45463
+     },
+     "op_index": 278,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "Screen",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 236.54,
+      "x1": 275.17,
+      "y0": 459.22,
+      "y1": 469.72
+     },
+     "bold": false,
+     "char_end": 7,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s81",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.39725,
+      "x1": 0.46213,
+      "y0": 0.44216,
+      "y1": 0.45463
+     },
+     "op_index": 281,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "readers",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 279.97,
+      "x1": 298.68,
+      "y0": 459.22,
+      "y1": 469.72
+     },
+     "bold": false,
+     "char_end": 4,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s82",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.47019,
+      "x1": 0.50161,
+      "y0": 0.44216,
+      "y1": 0.45463
+     },
+     "op_index": 284,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "rely",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 302.76,
+      "x1": 314.51,
+      "y0": 459.22,
+      "y1": 469.72
+     },
+     "bold": false,
+     "char_end": 2,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s83",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.50846,
+      "x1": 0.5282,
+      "y0": 0.44216,
+      "y1": 0.45463
+     },
+     "op_index": 287,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "on",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 318.83,
+      "x1": 335.38,
+      "y0": 459.22,
+      "y1": 469.72
+     },
+     "bold": false,
+     "char_end": 3,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s84",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.53545,
+      "x1": 0.56325,
+      "y0": 0.44216,
+      "y1": 0.45463
+     },
+     "op_index": 290,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "the",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 339.94,
+      "x1": 372.33,
+      "y0": 459.22,
+      "y1": 469.72
+     },
+     "bold": false,
+     "char_end": 7,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s85",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.57091,
+      "x1": 0.6253,
+      "y0": 0.44216,
+      "y1": 0.45463
+     },
+     "op_index": 293,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "logical",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 376.89,
+      "x1": 423.67,
+      "y0": 459.22,
+      "y1": 469.72
+     },
+     "bold": false,
+     "char_end": 9,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s86",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.63296,
+      "x1": 0.71152,
+      "y0": 0.44216,
+      "y1": 0.45463
+     },
+     "op_index": 296,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "structure",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 428.23,
+      "x1": 438.06,
+      "y0": 459.22,
+      "y1": 469.72
+     },
+     "bold": false,
+     "char_end": 2,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s87",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.71918,
+      "x1": 0.73569,
+      "y0": 0.44216,
+      "y1": 0.45463
+     },
+     "op_index": 299,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "of",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 441.66,
+      "x1": 446.7,
+      "y0": 459.22,
+      "y1": 469.72
+     },
+     "bold": false,
+     "char_end": 1,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s88",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.74174,
+      "x1": 0.7502,
+      "y0": 0.44216,
+      "y1": 0.45463
+     },
+     "op_index": 302,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "a",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 451.02,
+      "x1": 487.0,
+      "y0": 459.22,
+      "y1": 469.72
+     },
+     "bold": false,
+     "char_end": 6,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s89",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.75746,
+      "x1": 0.81788,
+      "y0": 0.44216,
+      "y1": 0.45463
+     },
+     "op_index": 305,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "tagged",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 492.04,
+      "x1": 510.99,
+      "y0": 459.22,
+      "y1": 469.72
+     },
+     "bold": false,
+     "char_end": 3,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.5,
+     "id": "p0-s90",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.82635,
+      "x1": 0.85817,
+      "y0": 0.44216,
+      "y1": 0.45463
+     },
+     "op_index": 308,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "PDF",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 63.57,
+      "x1": 95.0,
+      "y0": 445.31,
+      "y1": 455.34
+     },
+     "bold": false,
+     "char_end": 6,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.03,
+     "id": "p0-s91",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.10676,
+      "x1": 0.15955,
+      "y0": 0.45924,
+      "y1": 0.47115
+     },
+     "op_index": 312,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "rather",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 98.6,
+      "x1": 121.39,
+      "y0": 445.31,
+      "y1": 455.34
+     },
+     "bold": false,
+     "char_end": 4,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.03,
+     "id": "p0-s92",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.16559,
+      "x1": 0.20387,
+      "y0": 0.45924,
+      "y1": 0.47115
+     },
+     "op_index": 315,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "than",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 125.95,
+      "x1": 137.7,
+      "y0": 445.31,
+      "y1": 455.34
+     },
+     "bold": false,
+     "char_end": 2,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.03,
+     "id": "p0-s93",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.21152,
+      "x1": 0.23126,
+      "y0": 0.45924,
+      "y1": 0.47115
+     },
+     "op_index": 318,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "on",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 142.74,
+      "x1": 153.78,
+      "y0": 445.31,
+      "y1": 455.34
+     },
+     "bold": false,
+     "char_end": 3,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.03,
+     "id": "p0-s94",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.23972,
+      "x1": 0.25826,
+      "y0": 0.45924,
+      "y1": 0.47115
+     },
+     "op_index": 321,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "its",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 158.1,
+      "x1": 187.36,
+      "y0": 445.31,
+      "y1": 455.34
+     },
+     "bold": false,
+     "char_end": 6,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.03,
+     "id": "p0-s95",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.26552,
+      "x1": 0.31466,
+      "y0": 0.45924,
+      "y1": 0.47115
+     },
+     "op_index": 324,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "visual",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 192.4,
+      "x1": 226.47,
+      "y0": 445.31,
+      "y1": 455.34
+     },
+     "bold": false,
+     "char_end": 7,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.03,
+     "id": "p0-s96",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.32312,
+      "x1": 0.38034,
+      "y0": 0.45924,
+      "y1": 0.47115
+     },
+     "op_index": 327,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "layout.",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 231.27,
+      "x1": 260.3,
+      "y0": 445.31,
+      "y1": 455.34
+     },
+     "bold": false,
+     "char_end": 4,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.03,
+     "id": "p0-s97",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.3884,
+      "x1": 0.43716,
+      "y0": 0.45924,
+      "y1": 0.47115
+     },
+     "op_index": 330,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "When",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 265.33,
+      "x1": 314.75,
+      "y0": 445.31,
+      "y1": 455.34
+     },
+     "bold": false,
+     "char_end": 9,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.03,
+     "id": "p0-s98",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.4456,
+      "x1": 0.5286,
+      "y0": 0.45924,
+      "y1": 0.47115
+     },
+     "op_index": 333,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "headings,",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 319.79,
+      "x1": 381.21,
+      "y0": 445.31,
+      "y1": 455.34
+     },
+     "bold": false,
+     "char_end": 11,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.03,
+     "id": "p0-s99",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.53707,
+      "x1": 0.64022,
+      "y0": 0.45924,
+      "y1": 0.47115
+     },
+     "op_index": 336,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "paragraphs,",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 386.48,
+      "x1": 406.16,
+      "y0": 445.31,
+      "y1": 455.34
+     },
+     "bold": false,
+     "char_end": 5,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.03,
+     "id": "p0-s100",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.64907,
+      "x1": 0.68212,
+      "y0": 0.45924,
+      "y1": 0.47115
+     },
+     "op_index": 339,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "lists",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 410.47,
+      "x1": 428.71,
+      "y0": 445.31,
+      "y1": 455.34
+     },
+     "bold": false,
+     "char_end": 3,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.03,
+     "id": "p0-s101",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.68936,
+      "x1": 0.71999,
+      "y0": 0.45924,
+      "y1": 0.47115
+     },
+     "op_index": 342,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "and",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 433.03,
+      "x1": 464.45,
+      "y0": 445.31,
+      "y1": 455.34
+     },
+     "bold": false,
+     "char_end": 6,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.03,
+     "id": "p0-s102",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.72724,
+      "x1": 0.78001,
+      "y0": 0.45924,
+      "y1": 0.47115
+     },
+     "op_index": 345,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "tables",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 468.77,
+      "x1": 484.85,
+      "y0": 445.31,
+      "y1": 455.34
+     },
+     "bold": false,
+     "char_end": 3,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.03,
+     "id": "p0-s103",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.78727,
+      "x1": 0.81427,
+      "y0": 0.45924,
+      "y1": 0.47115
+     },
+     "op_index": 348,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "are",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 489.64,
+      "x1": 528.03,
+      "y0": 445.31,
+      "y1": 455.34
+     },
+     "bold": false,
+     "char_end": 6,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.03,
+     "id": "p0-s104",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.82232,
+      "x1": 0.88679,
+      "y0": 0.45924,
+      "y1": 0.47115
+     },
+     "op_index": 351,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "marked",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 63.33,
+      "x1": 75.33,
+      "y0": 430.91,
+      "y1": 440.94
+     },
+     "bold": false,
+     "char_end": 2,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.03,
+     "id": "p0-s105",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.10636,
+      "x1": 0.12651,
+      "y0": 0.47634,
+      "y1": 0.48825
+     },
+     "op_index": 354,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "up",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 79.89,
+      "x1": 127.87,
+      "y0": 430.91,
+      "y1": 440.94
+     },
+     "bold": false,
+     "char_end": 10,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.03,
+     "id": "p0-s106",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.13417,
+      "x1": 0.21475,
+      "y0": 0.47634,
+      "y1": 0.48825
+     },
+     "op_index": 357,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "correctly,",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 133.15,
+      "x1": 160.26,
+      "y0": 430.91,
+      "y1": 440.94
+     },
+     "bold": false,
+     "char_end": 5,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.03,
+     "id": "p0-s107",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.22362,
+      "x1": 0.26915,
+      "y0": 0.47634,
+      "y1": 0.48825
+     },
+     "op_index": 360,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "users",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 164.33,
+      "x1": 181.85,
+      "y0": 430.91,
+      "y1": 440.94
+     },
+     "bold": false,
+     "char_end": 3,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.03,
+     "id": "p0-s108",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.27598,
+      "x1": 0.3054,
+      "y0": 0.47634,
+      "y1": 0.48825
+     },
+     "op_index": 363,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "can",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 187.12,
+      "x1": 214.95,
+      "y0": 430.91,
+      "y1": 440.94
+     },
+     "bold": false,
+     "char_end": 4,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.03,
+     "id": "p0-s109",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.31426,
+      "x1": 0.36099,
+      "y0": 0.47634,
+      "y1": 0.48825
+     },
+     "op_index": 366,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "move",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 219.03,
+      "x1": 259.34,
+      "y0": 430.91,
+      "y1": 440.94
+     },
+     "bold": false,
+     "char_end": 7,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.03,
+     "id": "p0-s110",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.36785,
+      "x1": 0.43554,
+      "y0": 0.47634,
+      "y1": 0.48825
+     },
+     "op_index": 369,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "through",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 264.13,
+      "x1": 269.17,
+      "y0": 430.91,
+      "y1": 440.94
+     },
+     "bold": false,
+     "char_end": 1,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.03,
+     "id": "p0-s111",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.44359,
+      "x1": 0.45205,
+      "y0": 0.47634,
+      "y1": 0.48825
+     },
+     "op_index": 372,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "a",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 273.73,
+      "x1": 326.03,
+      "y0": 430.91,
+      "y1": 440.94
+     },
+     "bold": false,
+     "char_end": 8,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.03,
+     "id": "p0-s112",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.45971,
+      "x1": 0.54754,
+      "y0": 0.47634,
+      "y1": 0.48825
+     },
+     "op_index": 375,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "document",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 330.11,
+      "x1": 380.97,
+      "y0": 430.91,
+      "y1": 440.94
+     },
+     "bold": false,
+     "char_end": 11,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.03,
+     "id": "p0-s113",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.5544,
+      "x1": 0.63981,
+      "y0": 0.47634,
+      "y1": 0.48825
+     },
+     "op_index": 378,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "efficiently",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 385.28,
+      "x1": 403.52,
+      "y0": 430.91,
+      "y1": 440.94
+     },
+     "bold": false,
+     "char_end": 3,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.03,
+     "id": "p0-s114",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.64705,
+      "x1": 0.67768,
+      "y0": 0.47634,
+      "y1": 0.48825
+     },
+     "op_index": 381,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "and",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 408.56,
+      "x1": 466.85,
+      "y0": 430.91,
+      "y1": 440.94
+     },
+     "bold": false,
+     "char_end": 10,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.03,
+     "id": "p0-s115",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.68615,
+      "x1": 0.78404,
+      "y0": 0.47634,
+      "y1": 0.48825
+     },
+     "op_index": 384,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "understand",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 63.57,
+      "x1": 129.55,
+      "y0": 416.75,
+      "y1": 427.02
+     },
+     "bold": false,
+     "char_end": 13,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.27,
+     "id": "p0-s116",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.10676,
+      "x1": 0.21757,
+      "y0": 0.49287,
+      "y1": 0.50507
+     },
+     "op_index": 388,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "relationships",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 134.11,
+      "x1": 178.01,
+      "y0": 416.75,
+      "y1": 427.02
+     },
+     "bold": false,
+     "char_end": 7,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.27,
+     "id": "p0-s117",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.22523,
+      "x1": 0.29896,
+      "y0": 0.49287,
+      "y1": 0.50507
+     },
+     "op_index": 391,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "between",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 182.81,
+      "x1": 194.08,
+      "y0": 416.75,
+      "y1": 427.02
+     },
+     "bold": false,
+     "char_end": 3,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.27,
+     "id": "p0-s118",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.30702,
+      "x1": 0.32594,
+      "y0": 0.49287,
+      "y1": 0.50507
+     },
+     "op_index": 394,
+     "page": 0,
+     "space_after": true,
+     "splittable": true,
+     "text": "its",
+     "unicode_ok": true
+    },
+    {
+     "bbox": {
+      "x0": 198.64,
+      "x1": 227.19,
+      "y0": 416.75,
+      "y1": 427.02
+     },
+     "bold": false,
+     "char_end": 6,
+     "char_start": 0,
+     "color": "0",
+     "existing_mcid": null,
+     "font_name": "GlyphLessFont",
+     "font_size": 10.27,
+     "id": "p0-s119",
+     "in_form_xobject": false,
+     "invisible": true,
+     "italic": false,
+     "nbox": {
+      "x0": 0.3336,
+      "x1": 0.38155,
+      "y0": 0.49287,
+      "y1": 0.50507
+     },
+     "op_index": 397,
+     "page": 0,
+     "space_after": false,
+     "splittable": true,
+     "text": "parts.",
+     "unicode_ok": true
+    }
+   ],
+   "tabs": null,
+   "width": 595.44
+  }
+ ],
+ "profile": {
+  "already_tagged": false,
+  "born_digital_pages": 0,
+  "category": "scanned",
+  "complexity": "simple",
+  "empty_pages": 0,
+  "existing_tags_usable": false,
+  "figure_candidate_count": 0,
+  "multi_column_pages": 0,
+  "notes": [],
+  "scanned_pages": 1,
+  "table_candidate_count": 0
+ },
+ "root_id": "e1",
+ "schema_version": "1.0.0",
+ "source": {
+  "creator": "",
+  "encrypted": false,
+  "filename": "scanned.pdf",
+  "page_count": 1,
+  "pdf_version": "1.4",
+  "producer": "",
+  "sha256": "bc9b80e78776a0d7641c9db843fa7233a88175b70d9ffbe9d56d847bd8052d5a",
+  "size_bytes": 209962,
+  "working_pdf_note": "invisible OCR text layer added by tesseract 5.5.3 (eng, 300 dpi)",
+  "working_pdf_sha256": "88a34a2a42894eaab1b08474c49a22e33f9175aad31a775ef0d899bd228a24be"
+ },
+ "stage_state": {
+  "cache.working_pdf": "ac6e6da2efdb30421d1b7990e93af493f8c9109dae578f3fc38b64eb01ed45dd.working.pdf",
+  "conformance": {
+   "candidate_validation": {
+    "clauses": {
+     "5": {
+      "failed_checks": 0,
+      "failed_rules": 0,
+      "passed_checks": 5,
+      "rules": 5
+     },
+     "6.1": {
+      "failed_checks": 0,
+      "failed_rules": 0,
+      "passed_checks": 1,
+      "rules": 1
+     },
+     "6.2": {
+      "failed_checks": 0,
+      "failed_rules": 0,
+      "passed_checks": 1,
+      "rules": 1
+     },
+     "7.1": {
+      "failed_checks": 0,
+      "failed_rules": 0,
+      "passed_checks": 167,
+      "rules": 12
+     },
+     "7.10": {
+      "failed_checks": 0,
+      "failed_rules": 0,
+      "passed_checks": 0,
+      "rules": 2
+     },
+     "7.11": {
+      "failed_checks": 0,
+      "failed_rules": 0,
+      "passed_checks": 0,
+      "rules": 1
+     },
+     "7.15": {
+      "failed_checks": 0,
+      "failed_rules": 0,
+      "passed_checks": 0,
+      "rules": 1
+     },
+     "7.16": {
+      "failed_checks": 0,
+      "failed_rules": 0,
+      "passed_checks": 0,
+      "rules": 1
+     },
+     "7.18": {
+      "failed_checks": 0,
+      "failed_rules": 0,
+      "passed_checks": 1,
+      "rules": 12
+     },
+     "7.2": {
+      "failed_checks": 0,
+      "failed_rules": 0,
+      "passed_checks": 172,
+      "rules": 41
+     },
+     "7.20": {
+      "failed_checks": 0,
+      "failed_rules": 0,
+      "passed_checks": 0,
+      "rules": 2
+     },
+     "7.21": {
+      "failed_checks": 0,
+      "failed_rules": 0,
+      "passed_checks": 546,
+      "rules": 17
+     },
+     "7.3": {
+      "failed_checks": 0,
+      "failed_rules": 0,
+      "passed_checks": 0,
+      "rules": 1
+     },
+     "7.4": {
+      "failed_checks": 0,
+      "failed_rules": 0,
+      "passed_checks": 13,
+      "rules": 4
+     },
+     "7.5": {
+      "failed_checks": 0,
+      "failed_rules": 0,
+      "passed_checks": 0,
+      "rules": 2
+     },
+     "7.7": {
+      "failed_checks": 0,
+      "failed_rules": 0,
+      "passed_checks": 0,
+      "rules": 1
+     },
+     "7.9": {
+      "failed_checks": 0,
+      "failed_rules": 0,
+      "passed_checks": 0,
+      "rules": 2
+     }
+    },
+    "compliant": true,
+    "error": null,
+    "failed_checks": 0,
+    "failed_rules": 0,
+    "failures": [],
+    "passed_rules": 106,
+    "profile": "ua1",
+    "profile_reason": "explicitly requested",
+    "ran": true,
+    "version": "1.30.0"
+   },
+   "claimed": true,
+   "policy": "evidence_gated",
+   "profile": "ua1",
+   "reason": "veraPDF 1.30.0 ua1: 0 failed rules for the identified file. Covers machine-checkable rules only (not alt-text quality or reading order)."
+  },
+  "ocr.mean_confidence": {
+   "0": 95.39
+  },
+  "parse.untagged_text_glyphs": 0,
+  "working_pdf": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/sources/bc9b80e78776a0d7641c9db843fa7233a88175b70d9ffbe9d56d847bd8052d5a.pdf",
+  "write.mode": "rebuild",
+  "write.summary": {
+   "bookmarks_added": 2,
+   "default_artifact_ops": 0,
+   "default_artifact_text_ops": 0,
+   "dropped_empty_elements": 0,
+   "existing_tree_removed": 0,
+   "generic_annotations": 0,
+   "lang": "en",
+   "mcids": 6,
+   "mode": "rebuild",
+   "objr": 0,
+   "split_ops": 0,
+   "stripped_existing_mc": 0,
+   "struct_elems": 9,
+   "title": "Quarterly Accessibility Audit",
+   "unsplittable_conflicts": 0
+  }
+ },
+ "tagging": {
+  "has_struct_tree": false,
+  "marked": false,
+  "mcid_count": 0,
+  "parent_tree_ok": null,
+  "problems": [],
+  "role_map": {},
+  "roles_used": {},
+  "struct_elem_count": 0,
+  "suspects": false,
+  "usable": false
+ }
+}

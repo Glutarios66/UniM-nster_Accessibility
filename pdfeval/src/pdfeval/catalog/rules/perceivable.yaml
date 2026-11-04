@@ -1,0 +1,873 @@
+# Regelkatalog – Perceivable (PER). Format angelehnt an das W3C ACT Rules Format.
+# Felder: rule_id, requirement_id, tier, test_type (D|S), version, title, applicability, test_input,
+#         expected_outcome, assessment_logic{implementation, description, params}, references, remediation,
+#         semantic{task, prompt_version, rubric, max_items} (nur S)
+rules:
+  - rule_id: PER-01-D1
+    requirement_id: PER-01
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Figure-Elemente haben einen inhaltlichen Alternativtext
+    applicability: Strukturelemente mit Standardrolle Figure (nach RoleMap/Namespace-Auflösung). Ohne Figure → N/A.
+    test_input: [Structure Tree, /Alt, /ActualText]
+    expected_outcome: Jedes Figure-Element hat /Alt oder /ActualText; der Text ist nicht leer und kein Platzhalter.
+    assessment_logic:
+      implementation: figure_alt_present
+      description: Instanz je Figure. fail, wenn /Alt und /ActualText fehlen, leer sind oder einem Platzhaltermuster entsprechen (z. B. "image", "Bild", "figure 3", Dateiname, < 3 Zeichen).
+    references: {wcag22: ["1.1.1"], wcag3: ["Image alternatives"], pdfua2: ["8.2.5.28.2"], wtpdf: []}
+    remediation: Für jede informative Abbildung einen beschreibenden /Alt-Eintrag setzen; dekorative Bilder als Artefakt kennzeichnen.
+  - rule_id: PER-01-S1
+    requirement_id: PER-01
+    tier: core
+    test_type: S
+    version: 1.0.0
+    title: Alternativtext ist eine inhaltliche Beschreibung und kein generischer Text
+    applicability: Figure-Elemente mit nicht-leerem /Alt oder /ActualText.
+    test_input: [Bildausschnitt der Figure, Alternativtext]
+    expected_outcome: Der Text beschreibt das konkrete Bild und ist kein generischer oder technischer Platzhalter.
+    assessment_logic: {implementation: semantic, description: "Median aus 3 Läufen je Abbildung; Regelwert = Mittel der Mediane / 4."}
+    references: {wcag22: ["1.1.1"], wcag3: ["Image alternatives"], pdfua2: ["8.2.5.28"], wtpdf: []}
+    semantic:
+      task: alt_meaningful
+      prompt_version: "1.0"
+      max_items: 6
+      rubric:
+        0: Kein verwertbarer Text (leer, Dateiname, "Bild", Zeichenmüll).
+        1: Überwiegend generisch (z. B. "Diagramm"), Bildinhalt nicht erkennbar.
+        2: Nennt Bildtyp und Thema, aber kaum konkrete Inhalte.
+        3: Konkrete Beschreibung mit kleinen Lücken.
+        4: Vollständig inhaltlich und auf das konkrete Bild bezogen.
+  - rule_id: PER-01-V1
+    requirement_id: PER-01
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: veraPDF-Regeln zu Alternativtexten (Mapping)
+    applicability: veraPDF-Regeln, die laut catalog/verapdf_mapping.yaml PER-01 zugeordnet sind; keine geprüften Objekte → N/A.
+    test_input: [veraPDF-Bericht]
+    expected_outcome: Keine fehlgeschlagene zugeordnete veraPDF-Regel.
+    assessment_logic: {implementation: verapdf_mapped, description: "Instanz = zugeordnete Validator-Regel mit geprüften Objekten; fail bei failedChecks > 0. veraPDF nicht ausführbar → inconclusive."}
+    references: {wcag22: ["1.1.1"], wcag3: [], pdfua2: ["8.2.5.28.2"], wtpdf: ["8.2.5.28.2"]}
+
+  - rule_id: PER-02-S1
+    requirement_id: PER-02
+    tier: core
+    test_type: S
+    version: 1.0.0
+    title: Alternativtext ist äquivalent zum Informationsgehalt und Zweck
+    applicability: Figure-Elemente mit nicht-leerem Alternativtext.
+    test_input: [Bildausschnitt, umgebender Text, Bildunterschrift, Alternativtext]
+    expected_outcome: Der Text vermittelt dieselbe Information und denselben Zweck wie das Bild im Kontext.
+    assessment_logic: {implementation: semantic, description: "Rubrik 0–4 je Abbildung; Median aus 3 Läufen."}
+    references: {wcag22: ["1.1.1"], wcag3: ["Image alternatives equivalent"], pdfua2: ["8.2.5.28"], wtpdf: []}
+    remediation: Alternativtext so formulieren, dass Kernaussage (z. B. Trend, Werte, Beziehungen) und Funktion des Bildes erhalten bleiben.
+    semantic:
+      task: alt_equivalence
+      prompt_version: "1.0"
+      max_items: 6
+      rubric:
+        0: Falsch oder ohne Bezug zum Bild.
+        1: Wesentliche Information fehlt oder ist irreführend.
+        2: Teilweise äquivalent; wichtige Details oder der Zweck fehlen.
+        3: Weitgehend äquivalent; kleinere Auslassungen.
+        4: Vollständig äquivalent in Information und Zweck, angemessen knapp.
+
+  - rule_id: PER-03-D1
+    requirement_id: PER-03
+    tier: core
+    test_type: D
+    version: 1.1.0
+    title: Aller gezeichneter Inhalt ist getaggt oder als Artefakt gekennzeichnet
+    applicability: Dokumente mit Structure Tree und gezeichnetem Inhalt. Ungetaggte Dokumente → fail (Inhalt weder getaggt noch Artefakt).
+    test_input: [Content Streams, Marked Content (BDC/BMC/EMC), MCIDs, Artefakt-Markierungen]
+    expected_outcome: Jeder Text-, Pfad- und Bildmalvorgang liegt in einer Artefaktsequenz oder in einer MCID-Sequenz, deren MCID einem vom StructTreeRoot erreichbaren Strukturelement gehört.
+    assessment_logic: {implementation: content_tagged_or_artifact, description: "Instanz je Seite: pass, wenn kein Malvorgang außerhalb von MCID/Artifact liegt und jede MCID ein erreichbares Element hat (v1.1.0: verwaiste MCIDs → fail; bei MCR in Form-XObjects inconclusive)."}
+    references: {wcag22: ["1.1.1", "1.3.1"], wcag3: ["Decorative images hidden"], pdfua2: ["8.2.2"], wtpdf: ["8.2.2"]}
+    remediation: Echten Inhalt in Strukturelemente einbinden, Seitendekor (Kopf-/Fußzeilen, Linien) als /Artifact markieren.
+  - rule_id: PER-03-D2
+    requirement_id: PER-03
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Artefakte sind korrekt gekennzeichnet und nicht verschachtelt
+    applicability: Dokumente mit Artefaktsequenzen.
+    test_input: [Artifact-Properties (/Type, /Subtype), Verschachtelung mit MCIDs]
+    expected_outcome: Artefakt-Typen sind gültig (Pagination, Layout, Page, Inline bzw. Background in PDF 1.7); kein Artefakt innerhalb getaggter Inhalte und umgekehrt; kein Fließtext als Artefakt.
+    assessment_logic: {implementation: artifact_properties_valid, description: "Instanz je Artefaktsequenz; fail bei ungültigem Typ/Subtyp oder Verschachtelung mit MCID-Sequenzen. Heuristik je Seite: ≥ 40 Buchstaben Artefakttext im mittleren Seitenbereich (10–90 % Höhe) ohne Subtyp Header/Footer/Watermark/PageNum → fail (vermutlich echter Inhalt verborgen)."}
+    references: {wcag22: ["1.1.1"], wcag3: ["Decorative images hidden"], pdfua2: ["8.2.2"], wtpdf: ["Annex B.5 (I)"]}
+  - rule_id: PER-03-S1
+    requirement_id: PER-03
+    tier: core
+    test_type: S
+    version: 1.0.0
+    title: Einstufung dekorativ/informativ ist inhaltlich richtig
+    applicability: Bilder, die als Artefakt markiert sind, sowie Figure-Elemente.
+    test_input: [Bildausschnitt, aktuelle Einstufung (Artefakt oder Figure), Kontext]
+    expected_outcome: Informative Bilder sind nicht als Artefakt verborgen; rein dekorative Bilder sind keine Figure.
+    assessment_logic: {implementation: semantic, description: "Rubrik 0–4 je Bild; Median aus 3 Läufen."}
+    references: {wcag22: ["1.1.1"], wcag3: ["Decorative images hidden"], pdfua2: ["8.2.2"], wtpdf: []}
+    semantic:
+      task: decorative_classification
+      prompt_version: "1.0"
+      max_items: 6
+      rubric:
+        0: Eindeutig falsch eingestuft (z. B. Diagramm als Artefakt verborgen).
+        1: Vermutlich falsch eingestuft.
+        2: Grenzfall; Einstufung vertretbar, aber zweifelhaft.
+        3: Einstufung angemessen mit kleinem Restzweifel.
+        4: Einstufung eindeutig richtig.
+  - rule_id: PER-03-V1
+    requirement_id: PER-03
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: veraPDF-Regeln zu Artefakten (Mapping)
+    applicability: Zugeordnete veraPDF-Regeln mit geprüften Objekten.
+    test_input: [veraPDF-Bericht]
+    expected_outcome: Keine fehlgeschlagene zugeordnete Regel.
+    assessment_logic: {implementation: verapdf_mapped, description: siehe PER-01-V1}
+    references: {wcag22: ["1.1.1"], wcag3: [], pdfua2: ["8.2.2", "8.9.2.2"], wtpdf: ["8.2.2"]}
+
+  - rule_id: PER-04-D1
+    requirement_id: PER-04
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Caption-Elemente sind korrekt platziert
+    applicability: Caption-Elemente im Structure Tree. Keine → N/A.
+    test_input: [Structure Tree]
+    expected_outcome: Caption ist erstes oder letztes Kind von Figure, Table, Formula, L, Part, Div, Aside oder Sect bzw. direkter Nachbar einer Figure/Table in derselben Gruppe.
+    assessment_logic: {implementation: caption_placement, description: "Instanz je Caption; Nachbar-Fall wird als pass mit Hinweis gewertet, weil PDF/UA-2 8.2.5.27 nur die Kindposition regelt."}
+    references: {wcag22: ["1.1.1", "1.3.1"], wcag3: ["Figure captions"], pdfua2: ["8.2.5.27"], wtpdf: ["8.2.5.27"]}
+  - rule_id: PER-04-D2
+    requirement_id: PER-04
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Sichtbare Bild- und Tabellenunterschriften sind als Caption getaggt
+    applicability: Textzeilen, die mit einem Unterschriftenmuster beginnen (Figure/Fig./Abbildung/Abb./Table/Tabelle + Nummer), in getaggten Dokumenten.
+    test_input: [extrahierter Text mit MCID-Zuordnung, Structure Tree]
+    expected_outcome: Diese Zeilen liegen in einem Caption-Element.
+    assessment_logic: {implementation: caption_text_tagged, description: "Instanz je Unterschriftenzeile; Zeilen innerhalb von Fließtext (Querverweise) werden über Zeilenanfang/Länge ausgeschlossen."}
+    references: {wcag22: ["1.3.1"], wcag3: ["Figure captions"], pdfua2: ["8.2.5.27"], wtpdf: []}
+  - rule_id: PER-04-S1
+    requirement_id: PER-04
+    tier: core
+    test_type: S
+    version: 1.0.0
+    title: Bildunterschrift gehört zur richtigen Abbildung
+    applicability: Caption-Elemente mit zugehöriger Figure/Table.
+    test_input: [Ausschnitt mit Abbildung und Unterschrift, Caption-Text, zugeordnetes Element]
+    expected_outcome: Die Unterschrift beschreibt das zugeordnete Element.
+    assessment_logic: {implementation: semantic, description: Rubrik 0–4 je Caption.}
+    references: {wcag22: ["1.1.1"], wcag3: ["Figure captions"], pdfua2: ["8.2.5.27"], wtpdf: []}
+    semantic:
+      task: caption_association
+      prompt_version: "1.0"
+      max_items: 6
+      rubric:
+        0: Unterschrift gehört offensichtlich zu einem anderen Element.
+        1: Zuordnung unwahrscheinlich.
+        2: Zuordnung unklar.
+        3: Zuordnung plausibel.
+        4: Zuordnung eindeutig richtig.
+  - rule_id: PER-04-V1
+    requirement_id: PER-04
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: veraPDF-Regeln zu Captions (Mapping)
+    applicability: Zugeordnete veraPDF-Regeln mit geprüften Objekten.
+    test_input: [veraPDF-Bericht]
+    expected_outcome: Keine fehlgeschlagene zugeordnete Regel.
+    assessment_logic: {implementation: verapdf_mapped, description: siehe PER-01-V1}
+    references: {wcag22: [], wcag3: [], pdfua2: ["8.2.5.27"], wtpdf: ["8.2.5.27"]}
+
+  - rule_id: PER-05-D1
+    requirement_id: PER-05
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Eingebettete Medien haben eine Textalternative
+    applicability: Nur bei Medien (Screen-, Movie-, Sound-, RichMedia-, 3D-Annotationen oder eingebettete Audio-/Videodateien). Sonst N/A.
+    test_input: [Annotationen, EmbeddedFiles, Renditions]
+    expected_outcome: Jede Medienannotation hat /Contents bzw. eine Alternativbeschreibung; eingebettete Medien haben /Desc.
+    assessment_logic: {implementation: media_alternatives, description: "Instanz je Medienobjekt. Untertitel/Transkripte innerhalb der Mediendatei sind nicht prüfbar → Hinweis für manuelle Prüfung."}
+    references: {wcag22: ["1.2.1", "1.2.2", "1.2.3", "1.2.4", "1.2.5"], wcag3: ["Images and media"], pdfua2: ["8.9.2.4.12", "8.9.2.4.19"], wtpdf: []}
+  - rule_id: PER-05-S1
+    requirement_id: PER-05
+    tier: core
+    test_type: S
+    version: 1.0.0
+    title: Medienbeschreibung ist eine brauchbare Alternative
+    applicability: Medienobjekte mit Beschreibungstext.
+    test_input: [Beschreibungstext, Seitenkontext]
+    expected_outcome: Die Beschreibung erklärt Inhalt und Zweck des Mediums; Hinweis auf Untertitel/Transkript.
+    assessment_logic: {implementation: semantic, description: "Das Medium selbst wird nicht abgespielt; bewertet wird nur die Beschreibung."}
+    references: {wcag22: ["1.2.1"], wcag3: ["Images and media"], pdfua2: [], wtpdf: []}
+    semantic:
+      task: media_description
+      prompt_version: "1.0"
+      max_items: 4
+      rubric:
+        0: Keine verwertbare Beschreibung.
+        1: Nur Dateiname oder Medientyp.
+        2: Thema genannt, Inhalt unklar.
+        3: Inhalt und Zweck beschrieben, Alternativen nicht erwähnt.
+        4: Inhalt, Zweck und verfügbare Alternativen (Untertitel/Transkript) beschrieben.
+  - rule_id: PER-05-V1
+    requirement_id: PER-05
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: veraPDF-Regeln zu Medienannotationen (Mapping)
+    applicability: Zugeordnete veraPDF-Regeln mit geprüften Objekten.
+    test_input: [veraPDF-Bericht]
+    expected_outcome: Keine fehlgeschlagene zugeordnete Regel.
+    assessment_logic: {implementation: verapdf_mapped, description: siehe PER-01-V1}
+    references: {wcag22: [], wcag3: [], pdfua2: ["8.9.2.4.11", "8.9.2.4.12", "8.9.2.4.19"], wtpdf: []}
+
+  - rule_id: PER-06-D1
+    requirement_id: PER-06
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Structure Tree vorhanden und Dokument als getaggt markiert
+    applicability: Jedes PDF.
+    test_input: [Catalog /StructTreeRoot, /MarkInfo]
+    expected_outcome: /StructTreeRoot mit mindestens einem Strukturelement; /MarkInfo /Marked true; /Suspects nicht true.
+    assessment_logic: {implementation: struct_tree_present, description: "Drei Instanzen: StructTreeRoot, Marked, Suspects."}
+    references: {wcag22: ["1.3.1"], wcag3: ["Structure"], pdfua2: ["6.2", "8.2.1"], wtpdf: ["Annex B.1 (I)"]}
+    remediation: Dokument taggen (Strukturbaum erzeugen) und /MarkInfo /Marked true setzen.
+  - rule_id: PER-06-D2
+    requirement_id: PER-06
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Strukturtypen sind gültig oder korrekt rollengemappt
+    applicability: Dokumente mit Structure Tree.
+    test_input: [Strukturelemente /S, /RoleMap, /NS, RoleMapNS]
+    expected_outcome: Jeder Typ ist ein Standardtyp (PDF 1.7 oder PDF 2.0 Namespace, MathML) oder wird zyklusfrei auf einen solchen gemappt; kein generisches H (PDF/UA-2).
+    assessment_logic: {implementation: structure_types_valid, description: "Instanz je verwendetem Rollentyp; Zyklen und unaufgelöste Typen → fail."}
+    references: {wcag22: ["1.3.1"], wcag3: ["Structure"], pdfua2: ["8.2.4"], wtpdf: ["8.2.4"]}
+  - rule_id: PER-06-D3
+    requirement_id: PER-06
+    tier: core
+    test_type: D
+    version: 1.1.0
+    title: MCID- und ParentTree-Integrität
+    applicability: "Dokumente mit /StructTreeRoot, sofern Strukturelemente, MCIDs im Inhalt oder ein ParentTree vorhanden sind (v1.1.0: auch bei vom Root abgehängtem Baum)."
+    test_input: [MCIDs der Content Streams, Strukturbaum-Referenzen, /ParentTree, /StructParents, OBJR]
+    expected_outcome: Jede MCID im Inhalt wird genau einmal vom Baum referenziert; jede Baumreferenz existiert im Inhalt; ParentTree bildet jede MCID und jede Annotation auf das referenzierende, vom Root erreichbare Element ab; keine verschachtelten MCIDs.
+    assessment_logic: {implementation: mcid_parenttree_integrity, description: "Instanz je MCID bzw. OBJR; Fehlerarten werden einzeln belegt."}
+    references: {wcag22: ["1.3.1", "4.1.2"], wcag3: ["Structure"], pdfua2: ["8.2.1"], wtpdf: []}
+  - rule_id: PER-06-D4
+    requirement_id: PER-06
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Strukturbaum ist wohlgeformt
+    applicability: Dokumente mit Structure Tree.
+    test_input: [Strukturbaum]
+    expected_outcome: Genau ein Document-Wurzelelement; /P-Einträge zeigen auf den tatsächlichen Elternknoten; keine Zyklen oder Mehrfachreferenzen; keine leeren Strukturelemente (außer TD/TH).
+    assessment_logic: {implementation: struct_tree_wellformed, description: Instanz je Prüfaspekt.}
+    references: {wcag22: ["1.3.1"], wcag3: ["Structure"], pdfua2: ["8.2.1", "8.2.5.2"], wtpdf: ["8.2.5.2"]}
+  - rule_id: PER-06-V1
+    requirement_id: PER-06
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: veraPDF-Regeln zur Struktur (Mapping, inkl. ISO 32005 Containment)
+    applicability: Zugeordnete veraPDF-Regeln mit geprüften Objekten.
+    test_input: [veraPDF-Bericht]
+    expected_outcome: Keine fehlgeschlagene zugeordnete Regel.
+    assessment_logic: {implementation: verapdf_mapped, description: siehe PER-01-V1}
+    references: {wcag22: ["1.3.1"], wcag3: [], pdfua2: ["6.2", "8.2.1", "8.2.4", "8.2.5.2"], wtpdf: []}
+
+  - rule_id: PER-07-D1
+    requirement_id: PER-07
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Gruppierungselemente sind gültig verwendet
+    applicability: Gruppierungselemente (Part, Art, Sect, Div, Aside, DocumentFragment, BlockQuote) im Baum. Keine → N/A.
+    test_input: [Strukturbaum]
+    expected_outcome: Gruppierungselemente sind nicht leer und liegen nicht innerhalb inline-/text-ebener Elemente (P, H1–H6, Span, Link, Lbl, Caption, TH, TD …).
+    assessment_logic: {implementation: grouping_valid, description: Instanz je Gruppierungselement.}
+    references: {wcag22: ["1.3.1"], wcag3: ["Blocks of content available"], pdfua2: ["8.2.5"], wtpdf: ["Annex B.1 (I)"]}
+  - rule_id: PER-07-S1
+    requirement_id: PER-07
+    tier: core
+    test_type: S
+    version: 1.0.0
+    title: Gruppierung entspricht den inhaltlichen Abschnitten
+    applicability: Getaggte Dokumente mit mindestens zwei Überschriften oder Gruppierungselementen.
+    test_input: [Gliederung der Gruppierungselemente mit Überschriften und Textanfängen, Seitenbild der ersten Seite]
+    expected_outcome: Gruppen bilden die sichtbaren Abschnitte/Blöcke sinnvoll ab.
+    assessment_logic: {implementation: semantic, description: Rubrik 0–4 je Dokument.}
+    references: {wcag22: ["1.3.1"], wcag3: ["Blocks of content available"], pdfua2: ["8.2.5"], wtpdf: []}
+    semantic:
+      task: grouping
+      prompt_version: "1.0"
+      max_items: 1
+      rubric:
+        0: Keine erkennbare Gruppierung oder Gruppierung widerspricht dem Inhalt.
+        1: Grobe Fehler (Abschnitte vermischt).
+        2: Teilweise sinnvoll.
+        3: Überwiegend sinnvoll, kleine Abweichungen.
+        4: Gruppierung bildet die Abschnitte vollständig ab.
+  - rule_id: PER-07-V1
+    requirement_id: PER-07
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: veraPDF-Regeln zum Containment von Gruppierungselementen (Mapping)
+    applicability: Zugeordnete veraPDF-Regeln (ISO/TS 32005) mit geprüften Objekten.
+    test_input: [veraPDF-Bericht]
+    expected_outcome: Keine fehlgeschlagene zugeordnete Regel.
+    assessment_logic: {implementation: verapdf_mapped, description: siehe PER-01-V1}
+    references: {wcag22: [], wcag3: [], pdfua2: ["8.2.5"], wtpdf: []}
+
+  - rule_id: PER-08-D1
+    requirement_id: PER-08
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Überschriftenhierarchie ohne ungültige Sprünge
+    applicability: Getaggte Dokumente mit H1–H6.
+    test_input: [Überschriftenelemente in Baumreihenfolge]
+    expected_outcome: Ebenen steigen höchstens um eine Stufe; kein generisches H gemischt mit Hn.
+    assessment_logic: {implementation: heading_hierarchy, description: "Instanz je Übergang zwischen aufeinanderfolgenden Überschriften; die erste Überschrift wird als Startpunkt nicht bewertet."}
+    references: {wcag22: ["1.3.1", "2.4.6"], wcag3: ["Heading structure available"], pdfua2: ["8.2.5.12"], wtpdf: ["8.2.5.12"]}
+  - rule_id: PER-08-D2
+    requirement_id: PER-08
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Visuell erkennbare Überschriften sind als Überschrift getaggt
+    applicability: Kurze Textzeilen mit deutlich größerer Schrift als der Fließtext (≥ 1,3× Median, ≤ 120 Zeichen), in getaggten Dokumenten.
+    test_input: [Glyphen mit Schriftgröße, MCID-Zuordnung, Strukturbaum]
+    expected_outcome: Solche Zeilen liegen in H1–H6 (oder Title/Caption/TH/Lbl bzw. Artefakt).
+    assessment_logic: {implementation: visual_headings_tagged, description: "Heuristische Instanzbildung; dokumentierte Fehlalarmquelle: große Zahlen, Logos, Zitate."}
+    references: {wcag22: ["1.3.1"], wcag3: ["Heading structure available"], pdfua2: [], wtpdf: []}
+  - rule_id: PER-08-S1
+    requirement_id: PER-08
+    tier: core
+    test_type: S
+    version: 1.1.0
+    title: Überschriftenebenen passen zur sichtbaren Gliederung
+    applicability: Seiten mit getaggten Überschriften (Stichprobe).
+    test_input: [Seitenbild, Liste der Überschriften der Seite mit Ebene]
+    expected_outcome: Ebenen spiegeln die visuelle und inhaltliche Gliederung wider; sichtbare Überschriften fehlen nicht.
+    assessment_logic: {implementation: semantic, description: Rubrik 0–4 je Seite.}
+    references: {wcag22: ["1.3.1"], wcag3: ["Heading structure available"], pdfua2: ["8.2.5.12"], wtpdf: []}
+    semantic:
+      task: heading_levels
+      prompt_version: "1.1"
+      max_items: 5
+      rubric:
+        0: Überschriften fehlen oder Ebenen sind willkürlich.
+        1: Mehrere falsche Ebenen oder fehlende Überschriften.
+        2: Teilweise korrekt.
+        3: Korrekt mit einer kleinen Abweichung.
+        4: Vollständig korrekt.
+  - rule_id: PER-08-V1
+    requirement_id: PER-08
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: veraPDF-Regeln zu Überschriften (Mapping)
+    applicability: Zugeordnete veraPDF-Regeln mit geprüften Objekten.
+    test_input: [veraPDF-Bericht]
+    expected_outcome: Keine fehlgeschlagene zugeordnete Regel.
+    assessment_logic: {implementation: verapdf_mapped, description: siehe PER-01-V1}
+    references: {wcag22: [], wcag3: [], pdfua2: ["8.2.5.12"], wtpdf: ["8.2.5.12"]}
+
+  - rule_id: PER-09-D1
+    requirement_id: PER-09
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Aller echte Inhalt ist über den Baum erreichbar, genau einmal
+    applicability: Getaggte Dokumente mit Text.
+    test_input: [MCID-Sequenzen mit Text, Strukturbaum-Referenzen]
+    expected_outcome: Jede Text-MCID wird genau einmal aus dem Baum erreicht; kein sichtbarer Nicht-Artefakt-Text liegt außerhalb von MCIDs.
+    assessment_logic: {implementation: content_reachable_once, description: "Instanz je Text-MCID plus je Seite für ungetaggten Text."}
+    references: {wcag22: ["1.3.2"], wcag3: ["Order detectable"], pdfua2: ["8.2.3"], wtpdf: []}
+  - rule_id: PER-09-D2
+    requirement_id: PER-09
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Strukturreihenfolge ist mit der geometrischen Anordnung plausibel
+    applicability: Getaggte Seiten mit mindestens vier vergleichbaren aufeinanderfolgenden Textelementen derselben Spalte.
+    test_input: [Blattelemente in Baumreihenfolge, Glyphenboxen je Seite]
+    expected_outcome: Innerhalb derselben Spalte springt die Baumreihenfolge höchstens in 20 % der Übergänge nach oben zurück.
+    assessment_logic: {implementation: structure_order_plausible, description: "Heuristik: Übergang a→b ist vergleichbar, wenn sich die x-Bereiche zu ≥ 30 % überlappen; Rückwärtssprung, wenn b deutlich über a beginnt. Instanz je Seite."}
+    references: {wcag22: ["1.3.2"], wcag3: ["Order detectable"], pdfua2: ["8.2.3"], wtpdf: []}
+  - rule_id: PER-09-S1
+    requirement_id: PER-09
+    tier: core
+    test_type: S
+    version: 1.0.0
+    title: Linearisierte Abfolge entspricht der Lesereihenfolge des Seitenbilds
+    applicability: Getaggte Seiten mit Text (Stichprobe).
+    test_input: [Seitenbild, Textfolge in Baumreihenfolge]
+    expected_outcome: Die Abfolge entspricht der natürlichen Lesereihenfolge (Spalten, Seitenleisten, Bildunterschriften).
+    assessment_logic: {implementation: semantic, description: Rubrik 0–4 je Seite.}
+    references: {wcag22: ["1.3.2"], wcag3: ["Order detectable"], pdfua2: ["8.2.3"], wtpdf: []}
+    semantic:
+      task: reading_order
+      prompt_version: "1.0"
+      max_items: 5
+      rubric:
+        0: Abfolge unverständlich (z. B. Spalten zeilenweise vermischt).
+        1: Mehrere grobe Reihenfolgefehler.
+        2: Teilweise richtig, ein grober Fehler.
+        3: Richtig mit kleinen Abweichungen (z. B. Fußnote, Caption-Position).
+        4: Vollständig richtig.
+
+  - rule_id: PER-10-D1
+    requirement_id: PER-10
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Fließtext ist in P-Elementen strukturiert
+    applicability: Getaggte Dokumente mit Text.
+    test_input: [Strukturbaum, MCID-Text]
+    expected_outcome: Es gibt P-Elemente; P-Elemente sind nicht leer; Fließtext liegt nicht direkt in Gruppierungselementen.
+    assessment_logic: {implementation: paragraphs_present, description: "Instanzen: Existenz von P, je P nicht leer, je Gruppierungselement ohne direkte MCIDs."}
+    references: {wcag22: ["1.3.1"], wcag3: ["Structure"], pdfua2: ["8.2.5.11"], wtpdf: ["Annex B.1 (I)"]}
+  - rule_id: PER-10-S1
+    requirement_id: PER-10
+    tier: core
+    test_type: S
+    version: 1.0.0
+    title: Absatzgrenzen sind richtig gesetzt
+    applicability: Seiten mit P-Elementen (Stichprobe).
+    test_input: [Seitenbild, P-Texte der Seite in Reihenfolge]
+    expected_outcome: Keine fälschlich getrennten oder zusammengelegten Absätze.
+    assessment_logic: {implementation: semantic, description: Rubrik 0–4 je Seite.}
+    references: {wcag22: ["1.3.1"], wcag3: ["Structure"], pdfua2: ["8.2.5.11"], wtpdf: []}
+    semantic:
+      task: paragraphs
+      prompt_version: "1.0"
+      max_items: 4
+      rubric:
+        0: Absatzstruktur fehlt (z. B. jede Zeile ein P oder alles ein P).
+        1: Viele falsche Grenzen.
+        2: Einige falsche Grenzen.
+        3: Eine kleine Abweichung.
+        4: Alle Grenzen korrekt.
+
+  - rule_id: PER-11-D1
+    requirement_id: PER-11
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Listenstruktur ist gültig
+    applicability: L-Elemente im Baum. Keine → N/A.
+    test_input: [L, LI, Lbl, LBody, ListNumbering]
+    expected_outcome: L enthält nur LI, L oder Caption; LI enthält nur Lbl/LBody; bei Lbl ist ListNumbering am L gesetzt.
+    assessment_logic: {implementation: list_structure_valid, description: Instanz je L und je LI.}
+    references: {wcag22: ["1.3.1"], wcag3: ["Order detectable"], pdfua2: ["8.2.5.25"], wtpdf: ["8.2.5.25"]}
+  - rule_id: PER-11-D2
+    requirement_id: PER-11
+    tier: core
+    test_type: D
+    version: 1.1.0
+    title: Sichtbare Listen sind als Listen getaggt
+    applicability: Textzeilen, die mit einem Aufzählungszeichen oder Nummernmuster beginnen und in Folgen ≥ 2 auftreten, in getaggten Dokumenten.
+    test_input: [extrahierter Text, MCID-Zuordnung, Strukturbaum]
+    expected_outcome: Diese Zeilen liegen in LI-Elementen.
+    assessment_logic: {implementation: visual_lists_tagged, description: Heuristische Instanz je erkannter Listenzeile.}
+    references: {wcag22: ["1.3.1"], wcag3: ["Order detectable"], pdfua2: ["8.2.5.25"], wtpdf: []}
+  - rule_id: PER-11-S1
+    requirement_id: PER-11
+    tier: core
+    test_type: S
+    version: 1.0.0
+    title: Listen sind inhaltlich richtig erkannt und gegliedert
+    applicability: Seiten mit L-Elementen oder listenartigem Text (Stichprobe).
+    test_input: [Seitenbild, getaggte Listen der Seite]
+    expected_outcome: Sichtbare Listen sind vollständig, korrekt verschachtelt und nummeriert getaggt.
+    assessment_logic: {implementation: semantic, description: Rubrik 0–4 je Seite.}
+    references: {wcag22: ["1.3.1"], wcag3: ["Order detectable"], pdfua2: ["8.2.5.25"], wtpdf: []}
+    semantic:
+      task: lists
+      prompt_version: "1.0"
+      max_items: 4
+      rubric:
+        0: Sichtbare Listen nicht als Listen getaggt.
+        1: Listen stark fehlerhaft.
+        2: Teilweise korrekt.
+        3: Korrekt mit kleinen Fehlern (Nummerierungstyp, Verschachtelung).
+        4: Vollständig korrekt.
+  - rule_id: PER-11-V1
+    requirement_id: PER-11
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: veraPDF-Regeln zu Listen (Mapping)
+    applicability: Zugeordnete veraPDF-Regeln mit geprüften Objekten.
+    test_input: [veraPDF-Bericht]
+    expected_outcome: Keine fehlgeschlagene zugeordnete Regel.
+    assessment_logic: {implementation: verapdf_mapped, description: siehe PER-01-V1}
+    references: {wcag22: [], wcag3: [], pdfua2: ["8.2.5.25"], wtpdf: ["8.2.5.25"]}
+
+  - rule_id: PER-12-D1
+    requirement_id: PER-12
+    tier: supplemental
+    test_type: D
+    version: 1.0.0
+    title: ContinuedList/ContinuedFrom-Referenzen sind gültig
+    applicability: L-Elemente mit ContinuedList oder ContinuedFrom. Keine → N/A.
+    test_input: [List-Attribute, Element-IDs]
+    expected_outcome: ContinuedFrom verweist auf die ID eines existierenden L; ContinuedList ist ein Boolean; ContinuedFrom ohne ContinuedList true wird bemängelt.
+    assessment_logic: {implementation: continued_lists, description: Instanz je betroffenem L.}
+    references: {wcag22: ["1.3.1"], wcag3: ["Structure"], pdfua2: ["8.2.5.25"], wtpdf: ["8.2.5.25 (R)"]}
+
+  - rule_id: PER-13-D1
+    requirement_id: PER-13
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Tabellen sind strukturell gültig und regelmäßig
+    applicability: Table-Elemente. Keine → N/A.
+    test_input: [Table, THead/TBody/TFoot, TR, TH, TD, RowSpan, ColSpan]
+    expected_outcome: Table enthält nur TR/Zeilengruppen/Caption; TR nur TH/TD; alle Zeilen ergeben unter Berücksichtigung der Spans gleich viele Spalten; keine Zellüberlappung.
+    assessment_logic: {implementation: table_structure_regular, description: Instanz je Tabelle.}
+    references: {wcag22: ["1.3.1"], wcag3: ["Relationships detectable"], pdfua2: ["8.2.5.26"], wtpdf: ["8.2.5.26"]}
+  - rule_id: PER-13-D2
+    requirement_id: PER-13
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Kopfzellen sind vorhanden und zuordenbar
+    applicability: Table-Elemente.
+    test_input: [TH, Scope, Headers, IDs]
+    expected_outcome: Mindestens eine TH; jede TH hat Scope oder jede TD hat auflösbare Headers; Headers-IDs verweisen auf TH.
+    assessment_logic: {implementation: table_headers_associated, description: Instanz je Tabelle; ungültige Headers-Referenzen einzeln belegt.}
+    references: {wcag22: ["1.3.1"], wcag3: ["Relationships detectable"], pdfua2: ["8.2.5.26"], wtpdf: ["8.2.5.26"]}
+  - rule_id: PER-13-S1
+    requirement_id: PER-13
+    tier: core
+    test_type: S
+    version: 1.0.0
+    title: Kopfzellen sind inhaltlich richtig
+    applicability: Table-Elemente (Stichprobe).
+    test_input: [Tabellenausschnitt, getaggtes Raster mit TH/TD und Scope]
+    expected_outcome: TH-Zellen sind die tatsächlichen Kopfzellen; Scope entspricht der Leserichtung.
+    assessment_logic: {implementation: semantic, description: Rubrik 0–4 je Tabelle.}
+    references: {wcag22: ["1.3.1"], wcag3: ["Relationships detectable"], pdfua2: ["8.2.5.26"], wtpdf: []}
+    semantic:
+      task: table_headers
+      prompt_version: "1.0"
+      max_items: 4
+      rubric:
+        0: Kopfzellen fehlen oder sind falsch.
+        1: Überwiegend falsch.
+        2: Teilweise richtig.
+        3: Richtig mit kleiner Abweichung.
+        4: Vollständig richtig.
+  - rule_id: PER-13-V1
+    requirement_id: PER-13
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: veraPDF-Regeln zu Tabellen (Mapping)
+    applicability: Zugeordnete veraPDF-Regeln mit geprüften Objekten.
+    test_input: [veraPDF-Bericht]
+    expected_outcome: Keine fehlgeschlagene zugeordnete Regel.
+    assessment_logic: {implementation: verapdf_mapped, description: siehe PER-01-V1}
+    references: {wcag22: [], wcag3: [], pdfua2: ["8.2.5.26"], wtpdf: ["8.2.5.26"]}
+
+  - rule_id: PER-14-D1
+    requirement_id: PER-14
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Formula-Elemente haben MathML oder eine Textalternative
+    applicability: Formula-Elemente. Keine → N/A.
+    test_input: [Formula, /Alt, /ActualText, Associated Files (MathML), MathML-Namespace-Kinder]
+    expected_outcome: Jede Formula hat MathML (AF oder MathML-Kindelemente) oder /Alt bzw. /ActualText.
+    assessment_logic: {implementation: formula_alternative, description: Instanz je Formula.}
+    references: {wcag22: ["1.1.1", "1.3.1"], wcag3: ["Structure"], pdfua2: ["8.2.5.29"], wtpdf: ["8.2.5.29"]}
+  - rule_id: PER-14-D2
+    requirement_id: PER-14
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Mathematischer Satz ist als Formula getaggt
+    applicability: Seiten, deren Text Mathematik-Schriften (z. B. CMMI, CMSY, STIX Math, Cambria Math) verwendet.
+    test_input: [Fonts je Glyphe, MCID-Zuordnung]
+    expected_outcome: Glyphen aus Mathematik-Schriften liegen in Formula-Elementen.
+    assessment_logic: {implementation: math_content_tagged, description: "Instanz je Seite mit Mathematikschrift; heuristisch (Schriftnamen)."}
+    references: {wcag22: ["1.3.1"], wcag3: ["Structure"], pdfua2: ["8.2.5.29"], wtpdf: []}
+  - rule_id: PER-14-S1
+    requirement_id: PER-14
+    tier: core
+    test_type: S
+    version: 1.0.0
+    title: Formel-Alternative stimmt mit der Darstellung überein
+    applicability: Formula-Elemente mit Alternative (Stichprobe).
+    test_input: [Formelausschnitt, Alt/ActualText bzw. MathML]
+    expected_outcome: Die Alternative gibt die dargestellte Formel korrekt wieder.
+    assessment_logic: {implementation: semantic, description: Rubrik 0–4 je Formel.}
+    references: {wcag22: ["1.1.1"], wcag3: ["Structure"], pdfua2: ["8.2.5.29"], wtpdf: []}
+    semantic:
+      task: formula
+      prompt_version: "1.0"
+      max_items: 4
+      rubric:
+        0: Falsch oder fehlend.
+        1: Grob unvollständig.
+        2: Teilweise korrekt.
+        3: Korrekt mit kleinem Fehler.
+        4: Exakt korrekt.
+  - rule_id: PER-14-V1
+    requirement_id: PER-14
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: veraPDF-Regeln zu Formeln (Mapping)
+    applicability: Zugeordnete veraPDF-Regeln mit geprüften Objekten.
+    test_input: [veraPDF-Bericht]
+    expected_outcome: Keine fehlgeschlagene zugeordnete Regel.
+    assessment_logic: {implementation: verapdf_mapped, description: siehe PER-01-V1}
+    references: {wcag22: [], wcag3: [], pdfua2: ["8.2.5.29"], wtpdf: ["8.2.5.29"]}
+
+  - rule_id: PER-15-S1
+    requirement_id: PER-15
+    tier: core
+    test_type: S
+    version: 1.0.0
+    title: Anweisungen beruhen nicht nur auf Farbe, Form oder Position
+    applicability: Sätze mit sensorischen Bezügen (z. B. "rechts", "unten", "rot", "runde Schaltfläche", "see below", "the green box"); deterministischer Vorfilter. Keine → N/A.
+    test_input: [Kandidatensätze, Seitenbild]
+    expected_outcome: Jede Anweisung ist auch ohne Sinneswahrnehmung verständlich (zusätzlicher Name, Text oder Struktur).
+    assessment_logic: {implementation: semantic, description: Rubrik 0–4 je Kandidatenstelle.}
+    references: {wcag22: ["1.3.3"], wcag3: [], pdfua2: [], wtpdf: []}
+    semantic:
+      task: sensory
+      prompt_version: "1.0"
+      max_items: 6
+      rubric:
+        0: Anweisung nur über Farbe/Form/Position verständlich.
+        1: Überwiegend sinnesabhängig.
+        2: Teilweise zusätzlich benannt.
+        3: Verständlich, kleine Unklarheit.
+        4: Vollständig sinnesunabhängig verständlich oder keine echte Anweisung.
+
+  - rule_id: PER-16-D1
+    requirement_id: PER-16
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Keine erzwungene, inhaltlich unbegründete Ausrichtung
+    applicability: Jede Seite.
+    test_input: [/Rotate, Glyphenausrichtung]
+    expected_outcome: Text erscheint in der Anzeige in Leserichtung; gedrehte Seiten werden als inconclusive zur manuellen Prüfung gemeldet (Begründung möglich, z. B. Querformat-Tabelle).
+    assessment_logic: {implementation: orientation_not_forced, description: "pass je Seite mit aufrechtem Text; überwiegend gedrehter Text → inconclusive (nicht automatisch entscheidbar, ob begründet)."}
+    references: {wcag22: ["1.3.4"], wcag3: [], pdfua2: [], wtpdf: []}
+  - rule_id: PER-16-D2
+    requirement_id: PER-16
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Zweck von Formularfeldern ist programmatisch bestimmbar
+    applicability: Formularfelder (Text, Auswahl). Keine → N/A.
+    test_input: [AcroForm-Felder /T, /TU, /FT]
+    expected_outcome: Jedes Eingabefeld hat einen Benutzernamen (/TU) oder ein Form-Strukturelement mit /Alt.
+    assessment_logic: {implementation: input_purpose_identifiable, description: Instanz je Feld.}
+    references: {wcag22: ["1.3.5"], wcag3: [], pdfua2: ["8.10"], wtpdf: []}
+  - rule_id: PER-16-S1
+    requirement_id: PER-16
+    tier: core
+    test_type: S
+    version: 1.0.0
+    title: Beschreibung nennt den tatsächlichen Eingabezweck
+    applicability: Formularfelder mit /TU (Stichprobe).
+    test_input: [Feldausschnitt, /TU, Feldname, umgebender Text]
+    expected_outcome: Der Zweck (z. B. E-Mail, Name, Datum) ist eindeutig.
+    assessment_logic: {implementation: semantic, description: Rubrik 0–4 je Feld.}
+    references: {wcag22: ["1.3.5"], wcag3: [], pdfua2: ["8.10"], wtpdf: []}
+    semantic:
+      task: input_purpose
+      prompt_version: "1.0"
+      max_items: 6
+      rubric:
+        0: Zweck nicht erkennbar.
+        1: Irreführend.
+        2: Ungenau.
+        3: Verständlich mit kleiner Unschärfe.
+        4: Eindeutig.
+
+  - rule_id: PER-17-D1
+    requirement_id: PER-17
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Keine Textauszeichnung, die sich nur durch Farbe unterscheidet
+    applicability: Textläufe, deren Farbe vom Fließtext abweicht. Keine → N/A.
+    test_input: [Glyphenfarben, Schriftschnitt, Linkannotationen]
+    expected_outcome: Farbig abgesetzter Text unterscheidet sich zusätzlich durch Schnitt, Größe, Unterstreichung oder ist ein Link mit Struktur.
+    assessment_logic: {implementation: color_only_candidates, description: "Instanz je Kandidat; nur farblich abgesetzt → inconclusive (Bedeutung nicht deterministisch entscheidbar), sonst pass."}
+    references: {wcag22: ["1.4.1"], wcag3: ["Hue not relied on"], pdfua2: [], wtpdf: []}
+  - rule_id: PER-17-S1
+    requirement_id: PER-17
+    tier: core
+    test_type: S
+    version: 1.0.0
+    title: Farbkodierte Bedeutung hat eine Text- oder Symbolalternative
+    applicability: Farbige Kandidaten aus PER-17-D1 sowie Abbildungen (Diagramme mit Legenden), Stichprobe.
+    test_input: [Ausschnitt, Kontexttext]
+    expected_outcome: Bedeutung ist ohne Farbwahrnehmung erschließbar.
+    assessment_logic: {implementation: semantic, description: Rubrik 0–4 je Stelle.}
+    references: {wcag22: ["1.4.1"], wcag3: ["Hue not relied on"], pdfua2: [], wtpdf: []}
+    semantic:
+      task: color_meaning
+      prompt_version: "1.0"
+      max_items: 6
+      rubric:
+        0: Bedeutung nur über Farbe.
+        1: Überwiegend nur über Farbe.
+        2: Teilweise zusätzliche Hinweise.
+        3: Zusätzliche Hinweise vorhanden, kleine Lücke.
+        4: Vollständig farbunabhängig erschließbar oder Farbe ohne Bedeutung.
+
+  - rule_id: PER-18-D1
+    requirement_id: PER-18
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Textkontrast erfüllt WCAG 1.4.3
+    applicability: Sichtbarer Text (Rendermodus ≠ 3, ≥ 4 pt). Rein gescannte Seiten ohne Textschicht → inconclusive.
+    test_input: [Gerenderte Seite (pypdfium2), deklarierte Füllfarbe, Glyphenboxen]
+    expected_outcome: Kontrast ≥ 4,5:1; großer Text (≥ 18 pt bzw. ≥ 14 pt fett) ≥ 3:1.
+    assessment_logic: {implementation: text_contrast, description: "Instanz je Textlauf. Vordergrund = deklarierte Füllfarbe (sonst Pixelcluster), Hintergrund = häufigste quantisierte Pixelfarbe in der Box."}
+    references: {wcag22: ["1.4.3"], wcag3: ["Text appearance"], pdfua2: [], wtpdf: []}
+  - rule_id: PER-18-D2
+    requirement_id: PER-18
+    tier: core
+    test_type: D
+    version: 1.1.0
+    title: Nicht-Text-Kontrast grafischer Objekte erfüllt WCAG 1.4.11
+    applicability: Vektorgrafiken innerhalb von Figure-Elementen (getaggte Dokumente). Keine → N/A.
+    test_input: [Pfadfarben, gerenderte Umgebung]
+    expected_outcome: Kontrast der Grafikfarbe gegen den lokalen Hintergrund ≥ 3:1.
+    assessment_logic: {implementation: nontext_contrast, description: "Instanz je Pfad: ≥ 3:1 → pass; darunter → inconclusive, weil nicht deterministisch entscheidbar ist, ob der Grafikteil zum Verständnis nötig ist (Voraussetzung von 1.4.11)."}
+    references: {wcag22: ["1.4.11"], wcag3: ["Text appearance"], pdfua2: [], wtpdf: []}
+
+  - rule_id: PER-19-D1
+    requirement_id: PER-19
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Alle verwendeten Zeichen haben eine Unicode-Abbildung
+    applicability: Dokumente mit Text.
+    test_input: [Fonts (/ToUnicode, /Encoding), dekodierte Glyphen]
+    expected_outcome: Kein Glyph ohne Unicode (cid-Platzhalter, U+FFFD); PUA-Zeichen nur mit /ActualText.
+    assessment_logic: {implementation: unicode_mapping, description: Instanz je Font.}
+    references: {wcag22: ["1.3.1"], wcag3: ["Text detectable"], pdfua2: ["8.4.3", "8.4.5.8"], wtpdf: ["8.4.5.8"]}
+  - rule_id: PER-19-D2
+    requirement_id: PER-19
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Seiten mit Bildinhalt haben eine Textschicht
+    applicability: Seiten, die zu ≥ 50 % von Bildern bedeckt sind.
+    test_input: [Bildflächen je Seite, Glyphen]
+    expected_outcome: Solche Seiten enthalten echten (ggf. unsichtbaren OCR-)Text.
+    assessment_logic: {implementation: text_layer_present, description: Instanz je Bildseite.}
+    references: {wcag22: ["1.4.5"], wcag3: ["Text detectable"], pdfua2: ["8.4"], wtpdf: []}
+  - rule_id: PER-19-D3
+    requirement_id: PER-19
+    tier: core
+    test_type: D
+    version: 1.1.0
+    title: Extrahierbarer Text entspricht dem Seitenbild (OCR-Abgleich)
+    applicability: Seiten mit Text (reproduzierbare Stichprobe). Ohne Tesseract → inconclusive.
+    test_input: [Gerenderte Seite, Tesseract-OCR, extrahierter Text]
+    expected_outcome: ≥ 70 % der extrahierten Wörter (≥ 3 Buchstaben) kommen im OCR-Text vor.
+    assessment_logic: {implementation: text_matches_image, description: "Instanz je Seite; misst falsche ToUnicode-Abbildungen und unpassende OCR-Schichten. Schwelle in scoring.yaml. v1.1.0 – Seiten mit mehr als ocr_max_rotated_share rotiertem Text werden bei Unterschreitung inconclusive statt fail."}
+    references: {wcag22: ["1.4.5", "1.3.1"], wcag3: ["Text detectable"], pdfua2: ["8.4"], wtpdf: []}
+  - rule_id: PER-19-S1
+    requirement_id: PER-19
+    tier: core
+    test_type: S
+    version: 1.0.0
+    title: Text der Seite ist korrekt und vollständig extrahierbar
+    applicability: Seiten mit Text (Stichprobe).
+    test_input: [Seitenbild, extrahierter Text der Seite]
+    expected_outcome: Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder.
+    assessment_logic: {implementation: semantic, description: Rubrik 0–4 je Seite.}
+    references: {wcag22: ["1.4.5"], wcag3: ["Text detectable"], pdfua2: ["8.4"], wtpdf: []}
+    semantic:
+      task: text_image
+      prompt_version: "1.0"
+      max_items: 3
+      rubric:
+        0: Text fehlt oder ist Zeichenmüll.
+        1: Großteils falsch.
+        2: Teilweise korrekt.
+        3: Korrekt mit kleinen Fehlern.
+        4: Vollständig korrekt.
+  - rule_id: PER-19-V1
+    requirement_id: PER-19
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: veraPDF-Regeln zu Text, Fonts und Unicode (Mapping)
+    applicability: Zugeordnete veraPDF-Regeln mit geprüften Objekten.
+    test_input: [veraPDF-Bericht]
+    expected_outcome: Keine fehlgeschlagene zugeordnete Regel.
+    assessment_logic: {implementation: verapdf_mapped, description: siehe PER-01-V1}
+    references: {wcag22: [], wcag3: [], pdfua2: ["8.4.3", "8.4.5", "8.6"], wtpdf: []}
+
+  - rule_id: PER-20-D1
+    requirement_id: PER-20
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Voraussetzungen für Reflow und alternative Darstellung
+    applicability: Dokumente mit Text.
+    test_input: [Structure Tree, Text-MCID-Abdeckung, Unicode-Abbildung, Figure-Inhalte]
+    expected_outcome: Getaggt; ≥ 95 % des sichtbaren Nicht-Artefakt-Texts im Baum; Unicode vollständig; kein Fließtext (> 200 Zeichen) innerhalb von Figure.
+    assessment_logic: {implementation: reflow_prerequisites, description: "Instanz je Voraussetzung. Tatsächliches Reflow-Verhalten hängt vom Viewer ab (Grenze)."}
+    references: {wcag22: ["1.4.4", "1.4.10", "1.4.12"], wcag3: ["Text appearance", "adjustable viewport"], pdfua2: ["8.2", "8.4"], wtpdf: ["Annex B.1 (I)"]}
+
+  - rule_id: PER-21-D1
+    requirement_id: PER-21
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Keine automatisch startenden Medien oder Hover-Aktionen
+    applicability: Medienannotationen, Mouse-Enter/Exit-Aktionen (/AA /E, /X). Keine → N/A.
+    test_input: [Annotationen, Aktionen, Aktivierungsbedingungen]
+    expected_outcome: Medien starten nicht beim Öffnen der Seite; Hover-Aktionen werden zur manuellen Prüfung gemeldet.
+    assessment_logic: {implementation: media_autoplay_hover, description: "Autoplay (PO/PV) → fail; Hover-Aktionen → inconclusive."}
+    references: {wcag22: ["1.4.2", "1.4.13"], wcag3: [], pdfua2: ["8.9"], wtpdf: []}
+  - rule_id: PER-21-S1
+    requirement_id: PER-21
+    tier: core
+    test_type: S
+    version: 1.0.0
+    title: Hover-/Fokus-Inhalte sind steuerbar (Skriptprüfung)
+    applicability: JavaScript in Hover-/Fokus-/Medienaktionen.
+    test_input: [Skriptquelltext, Auslöser]
+    expected_outcome: Eingeblendete Inhalte sind schließbar, hoverbar und persistent; Audio ist steuerbar.
+    assessment_logic: {implementation: semantic, description: Rubrik 0–4 je Skript.}
+    references: {wcag22: ["1.4.2", "1.4.13"], wcag3: [], pdfua2: [], wtpdf: []}
+    semantic:
+      task: script_review
+      prompt_version: "1.0"
+      max_items: 4
+      params: {aspect: "hover_and_audio"}
+      rubric:
+        0: Unkontrollierbar (z. B. Audio ohne Stopp, Inhalt verschwindet sofort).
+        1: Überwiegend unkontrollierbar.
+        2: Teilweise steuerbar.
+        3: Steuerbar mit kleiner Einschränkung.
+        4: Vollständig steuerbar.

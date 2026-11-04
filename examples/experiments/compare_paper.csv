@@ -1,0 +1,5 @@
+run_id,document_id,filename,pipeline,status,route,structure_adapter,enrich_adapters,requirements_pass,requirements_fail,verapdf_failed_rules,structural_pass_rate,experimental_score,semantic_score,conformance_claimed,duration_s,ai_cost_usd
+run-b15db10b2490,doc-54e29ce791a5,paper.pdf,baseline,succeeded,,rule_based,rule_semantics,19,0,0,1.0,100.0,,True,3.868,0
+run-c16e65007271,doc-54e29ce791a5,paper.pdf,auto,succeeded,baseline,rule_based,rule_semantics,19,0,0,1.0,100.0,,True,3.839,0
+run-f9ee45f62374,doc-54e29ce791a5,paper.pdf,hybrid,unavailable,,llm_refine,,,,,,,,False,0.091,0
+run-e57441912063,doc-54e29ce791a5,paper.pdf,image_first,unavailable,,vlm_page_structure,,,,,,,,False,0.091,0

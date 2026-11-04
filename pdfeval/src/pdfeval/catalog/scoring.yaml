@@ -1,0 +1,51 @@
+# Versionierte Bewertungs-Konfiguration. Jede Änderung -> neue config_version.
+config_version: "1.0.0"
+weights: {core: 3, supplemental: 1}
+alpha: 0.5                       # Q = alpha*T + (1-alpha)*S
+semantic_pass_threshold: 0.75    # S-Regel pass, wenn Regelwert (Median/4 gemittelt) >= Schwelle
+core_semantic_threshold: 0.75    # Konformitätsstatus: Core-Semantik unter Schwelle -> baseline_not_met
+coverage_min_core: 0.8           # darunter ist Q "provisional"
+blocker_requirements: [PER-06, PER-19]
+blocker_cap: 0.40                # Blocker-Fail begrenzt Q
+integrity_cap: 0.40              # integrity_failed begrenzt Q ebenfalls (ADR-0006)
+semantic:
+  repeats: 3                     # Läufe je Item; Median zählt
+  max_score_range: 1             # Spannweite > 1 Rubrikstufe -> inconclusive
+  max_invalid_retries: 2         # ungültiges JSON -> bis zu 2 Wiederholungen, danach inconclusive
+  min_confidence: 0.0            # optional: geringe Modellkonfidenz -> inconclusive (0 = aus)
+  max_tokens: 1500
+sampling:
+  seed: 20261104
+  max_pages: 5                   # Seiten-Stichprobe für seitenbasierte Regeln (WCAG-EM-angelehnt)
+  max_items_default: 6
+  always_include_first_page: true
+thresholds:
+  contrast_normal: 4.5
+  contrast_large: 3.0
+  contrast_nontext: 3.0
+  large_text_pt: 18.0
+  large_bold_text_pt: 14.0
+  ocr_word_match: 0.70
+  ocr_max_pages: 5
+  ocr_max_rotated_share: 0.30   # darüber: OCR-Abgleich einer Seite nur inconclusive statt fail
+  ocr_dpi: 200
+  render_scale: 2.0
+  heading_size_ratio: 1.3
+  lang_min_words: 50
+  lang_min_confidence: 0.35
+  passage_min_words: 25
+  passage_min_confidence: 0.45
+  outline_min_pages: 4
+  summary_min_pages: 10
+  reflow_text_coverage: 0.95
+  target_size_pt: 18.0           # 24 CSS-px * 0,75 pt/px
+  scanned_image_coverage: 0.5
+integrity:
+  pixel_channel_tolerance: 24    # Abweichung je Kanal, die noch als gleich gilt
+  max_changed_pixel_ratio: 0.002 # Anteil geänderter Pixel je Seite
+  render_scale: 1.0
+  text_tolerance_words: 0        # erlaubte fehlende/zusätzliche Wörter
+sensitivity:
+  alphas: [0.3, 0.5, 0.7]
+  core_weights: [2, 3, 5]
+  supplemental_weights: [1]

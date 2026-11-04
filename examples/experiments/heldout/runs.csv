@@ -1,0 +1,25 @@
+experiment,run_id,document,split,pipeline,repeat,status,route,route_rule,structure_adapter,enrich_adapters,requirements_pass,requirements_fail,requirements_warning,requirements_not_tested,requirements_unsupported,structural_pass_rate,verapdf_ran,verapdf_failed_rules,verapdf_failed_checks,conformance_claimed,gt_heading_f1,gt_order_concordance,semantic_score,experimental_score,critical_failures,needs_review,issues_error,issues_warning,duration_s,ai_calls,ai_input_tokens,ai_output_tokens,ai_cost_usd,cache_hits,error
+heldout,run-ae1dedda14a0,memo.pdf,eval,baseline,0,succeeded,,,rule_based,rule_semantics:ok,18,0,0,0,0,1.0,True,0,0,True,1.0,1.0,,100.0,0,0,0,0,4.425,0,0,0,0,0,
+heldout,run-8ba54730aa81,memo.pdf,eval,baseline,1,succeeded,,,rule_based,rule_semantics:ok,18,0,0,0,0,1.0,True,0,0,True,1.0,1.0,,100.0,0,0,0,0,4.418,0,0,0,0,0,
+heldout,run-176553167998,memo.pdf,eval,auto,0,succeeded,baseline,R4.default_deterministic,rule_based,rule_semantics:ok,18,0,0,0,0,1.0,True,0,0,True,1.0,1.0,,100.0,0,0,0,0,4.464,0,0,0,0,0,
+heldout,run-91622ba84359,memo.pdf,eval,auto,1,succeeded,baseline,R4.default_deterministic,rule_based,rule_semantics:ok,18,0,0,0,0,1.0,True,0,0,True,1.0,1.0,,100.0,0,0,0,0,4.112,0,0,0,0,2,
+heldout,run-2b6de77b8472,memo.pdf,eval,hybrid,0,unavailable,,,llm_refine,,,,,,,,,,,False,,,,,,0,0,0,0.076,0,0,0,0,2,adapter 'llm_refine' unavailable: missing ['llm']
+heldout,run-7681f78b1292,memo.pdf,eval,hybrid,1,unavailable,,,llm_refine,,,,,,,,,,,False,,,,,,0,0,0,0.077,0,0,0,0,2,adapter 'llm_refine' unavailable: missing ['llm']
+heldout,run-a5417b0be4f8,paper.pdf,eval,baseline,0,succeeded,,,rule_based,rule_semantics:ok,17,1,2,0,0,1.0,True,0,0,True,0.833,0.9,,89.6,1,1,0,0,4.624,0,0,0,0,2,
+heldout,run-0066e9f14020,paper.pdf,eval,baseline,1,succeeded,,,rule_based,rule_semantics:ok,17,1,2,0,0,1.0,True,0,0,True,0.833,0.9,,89.6,1,1,0,0,4.522,0,0,0,0,2,
+heldout,run-254a17e07974,paper.pdf,eval,auto,0,succeeded,baseline,R2b.complex_without_genai,rule_based,rule_semantics:ok,17,1,2,0,0,1.0,True,0,0,True,0.833,0.9,,89.6,1,1,0,0,4.409,0,0,0,0,2,
+heldout,run-cc6a772f23c8,paper.pdf,eval,auto,1,succeeded,baseline,R2b.complex_without_genai,rule_based,rule_semantics:ok,17,1,2,0,0,1.0,True,0,0,True,0.833,0.9,,89.6,1,1,0,0,4.116,0,0,0,0,2,
+heldout,run-be83fd915a42,paper.pdf,eval,hybrid,0,unavailable,,,llm_refine,,,,,,,,,,,False,,,,,,0,0,0,0.094,0,0,0,0,2,adapter 'llm_refine' unavailable: missing ['llm']
+heldout,run-c4862d77bfc5,paper.pdf,eval,hybrid,1,unavailable,,,llm_refine,,,,,,,,,,,False,,,,,,0,0,0,0.099,0,0,0,0,2,adapter 'llm_refine' unavailable: missing ['llm']
+heldout,run-e9feca0b24d9,scanned_memo.pdf,eval,baseline,0,succeeded,,,rule_based,rule_semantics:ok,16,0,0,1,0,1.0,True,0,0,True,,,,100.0,0,0,0,0,5.634,0,0,0,0,0,
+heldout,run-895b3a4c6a16,scanned_memo.pdf,eval,baseline,1,succeeded,,,rule_based,rule_semantics:ok,16,0,0,1,0,1.0,True,0,0,True,,,,100.0,0,0,0,0,4.266,0,0,0,0,3,
+heldout,run-35227c89b639,scanned_memo.pdf,eval,auto,0,succeeded,baseline,R3.scanned_after_ocr,rule_based,rule_semantics:ok,16,0,0,1,0,1.0,True,0,0,True,,,,100.0,0,0,0,0,4.27,0,0,0,0,3,
+heldout,run-0876d61f2b12,scanned_memo.pdf,eval,auto,1,succeeded,baseline,R3.scanned_after_ocr,rule_based,rule_semantics:ok,16,0,0,1,0,1.0,True,0,0,True,,,,100.0,0,0,0,0,4.193,0,0,0,0,3,
+heldout,run-b47fc5bdc5a3,scanned_memo.pdf,eval,hybrid,0,unavailable,,,llm_refine,,,,,,,,,,,False,,,,,,0,0,0,0.117,0,0,0,0,3,adapter 'llm_refine' unavailable: missing ['llm']
+heldout,run-8a4415dba73d,scanned_memo.pdf,eval,hybrid,1,unavailable,,,llm_refine,,,,,,,,,,,False,,,,,,0,0,0,0.127,0,0,0,0,3,adapter 'llm_refine' unavailable: missing ['llm']
+heldout,run-3eaa408d9bb1,tagged_memo.pdf,eval,baseline,0,succeeded,,,rule_based,rule_semantics:ok,17,0,0,1,0,1.0,True,0,0,True,,,,100.0,0,0,0,0,4.24,0,0,0,0,0,
+heldout,run-1f42fdb4acb8,tagged_memo.pdf,eval,baseline,1,succeeded,,,rule_based,rule_semantics:ok,17,0,0,1,0,1.0,True,0,0,True,,,,100.0,0,0,0,0,4.16,0,0,0,0,2,
+heldout,run-52aad6d9aac9,tagged_memo.pdf,eval,auto,0,succeeded,preserve,R1.usable_existing_tags,existing_tags,rule_semantics:ok+genai_alt_text:skipped,16,0,0,1,0,1.0,True,0,0,True,,,,100.0,0,0,0,0,4.16,0,0,0,0,2,
+heldout,run-e3db2e2c0b33,tagged_memo.pdf,eval,auto,1,succeeded,preserve,R1.usable_existing_tags,existing_tags,rule_semantics:ok+genai_alt_text:skipped,16,0,0,1,0,1.0,True,0,0,True,,,,100.0,0,0,0,0,3.858,0,0,0,0,2,
+heldout,run-ec4f5686883e,tagged_memo.pdf,eval,hybrid,0,unavailable,,,llm_refine,,,,,,,,,,,False,,,,,,0,0,0,0.088,0,0,0,0,2,adapter 'llm_refine' unavailable: missing ['llm']
+heldout,run-90494389b4ae,tagged_memo.pdf,eval,hybrid,1,unavailable,,,llm_refine,,,,,,,,,,,False,,,,,,0,0,0,0.086,0,0,0,0,2,adapter 'llm_refine' unavailable: missing ['llm']

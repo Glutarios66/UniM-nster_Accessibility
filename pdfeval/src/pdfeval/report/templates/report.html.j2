@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barrierefreiheitsbericht – {{ r.input.file }}</title>
+<style>
+  :root { --fg:#1b1b1b; --bg:#ffffff; --muted:#4a4a4a; --line:#c8c8c8; --pass:#0b6b2e; --fail:#a1121a; --na:#4a4a4a; --inc:#7a4b00; --focus:#1a4fd6; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--fg); background:var(--bg); margin:0; line-height:1.5; }
+  main { max-width: 1100px; margin: 0 auto; padding: 1rem 1.25rem 4rem; }
+  a { color:#0645ad; } a:focus, summary:focus, button:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .skip { position:absolute; left:-9999px; } .skip:focus { left:1rem; top:1rem; background:#fff; padding:.5rem; z-index:10; }
+  table { border-collapse: collapse; width:100%; margin: .75rem 0 1.25rem; }
+  th, td { border:1px solid var(--line); padding:.35rem .5rem; text-align:left; vertical-align:top; }
+  th { background:#f2f2f2; }
+  .status { font-weight:700; white-space:nowrap; }
+  .pass { color:var(--pass); } .fail { color:var(--fail); } .not_applicable { color:var(--na); } .inconclusive { color:var(--inc); }
+  .kpi { display:grid; grid-template-columns: repeat(auto-fit, minmax(160px,1fr)); gap:.75rem; margin:1rem 0; }
+  .kpi div { border:1px solid var(--line); border-radius:6px; padding:.6rem .8rem; }
+  .kpi .v { font-size:1.6rem; font-weight:700; display:block; }
+  .note { color:var(--muted); font-size:.95rem; }
+  details { margin:.25rem 0 .5rem; } summary { cursor:pointer; }
+  code { background:#f4f4f4; padding:0 .2rem; }
+  .disclaimer { border-left:4px solid #555; padding:.5rem .75rem; background:#f7f7f7; }
+</style>
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+<main id="inhalt">
+<h1>Barrierefreiheitsbericht: {{ r.input.file }}</h1>
+<p class="note">Erstellt {{ r.generated_at }} · pdfeval {{ r.methodology.versions.pdfeval }} · Berichtsschema {{ r.report_schema_version }} · SHA-256 <code>{{ r.input.sha256[:16] }}…</code></p>
+
+<h2 id="ergebnis">Gesamtergebnis</h2>
+<div class="kpi" role="list">
+  <div role="listitem"><span class="v">{{ fmt(r.scores.Q) }}</span>Quality Score Q <span class="note">({{ q_label(r.scores.q_status) }})</span></div>
+  <div role="listitem"><span class="v">{{ fmt(r.scores.T) }}</span>Technical Score T</div>
+  <div role="listitem"><span class="v">{{ fmt(r.scores.S) }}</span>Semantic Score S</div>
+  <div role="listitem"><span class="v">{{ pct(r.scores.coverage.core) }}</span>Coverage Core ({{ r.scores.coverage.core_counts.tested }}/{{ r.scores.coverage.core_counts.applicable }})</div>
+  <div role="listitem"><span class="v">{{ pct(r.scores.coverage.supplemental) }}</span>Coverage Supplemental ({{ r.scores.coverage.supplemental_counts.tested }}/{{ r.scores.coverage.supplemental_counts.applicable }})</div>
+  <div role="listitem"><span class="v">{{ status_label(r.headline_status) }}</span>Status</div>
+</div>
+<table>
+  <caption class="note">Kennzahlen und Status</caption>
+  <tbody>
+  <tr><th scope="row">Konformitätsstatus</th><td>{{ r.conformance_status }}</td></tr>
+  <tr><th scope="row">Integritätsprüfung</th><td>{{ r.integrity.status }}{% if r.integrity.problems %} – {{ r.integrity.problems|join('; ') }}{% endif %}</td></tr>
+  <tr><th scope="row">Gewichte / α</th><td>Core {{ r.scores.weights.core }}, Supplemental {{ r.scores.weights.supplemental }}, α = {{ r.scores.alpha }}</td></tr>
+  <tr><th scope="row">Hinweise zum Score</th><td>{{ r.scores.notes|join('; ') or '–' }}</td></tr>
+  <tr><th scope="row">GenAI-Evaluation</th><td>{% if r.semantic.provider %}{{ r.semantic.provider.provider }} / {{ r.semantic.provider.model }} ({{ r.semantic.totals.calls }} Aufrufe, {{ r.semantic.totals.cached_responses }} aus Cache, {{ r.semantic.totals.input_tokens }}+{{ r.semantic.totals.output_tokens }} Tokens, {{ r.semantic.totals.cost_usd }} USD){% else %}nicht ausgeführt: {{ r.semantic.unavailable_reason }}{% endif %}{% if r.semantic.independence_warning %}<br><strong>Warnung:</strong> {{ r.semantic.independence_warning }}{% endif %}</td></tr>
+  <tr><th scope="row">Validator</th><td>veraPDF {{ r.validator.version or 'nicht verfügbar' }}{% for k, v in r.validator.profiles.items() %}; {{ k }}: {% if v.ran %}{{ 'konform' if v.compliant else 'nicht konform' }} ({{ v.failed_rules }} Regeln verletzt){% else %}nicht ausgeführt ({{ v.error }}){% endif %}{% endfor %}</td></tr>
+  </tbody>
+</table>
+<p class="disclaimer">{{ r.conformance_disclaimer }}</p>
+
+<h2 id="anforderungen">Ergebnisse nach POUR-Prinzip</h2>
+<p class="note">Status je Anforderung; jeder Befund nennt Regel, Seite, Objekt/Element, Beleg und Prüfmethode. <a href="#methodik">Zur Methodik</a>.</p>
+{% for principle, label in [('perceivable','Wahrnehmbar (Perceivable)'),('operable','Bedienbar (Operable)'),('understandable','Verständlich (Understandable)'),('robust','Robust')] %}
+<h3 id="p-{{ principle }}">{{ label }}</h3>
+<table>
+  <caption class="note">Anforderungen – {{ label }}</caption>
+  <thead><tr><th scope="col">ID</th><th scope="col">Anforderung</th><th scope="col">Stufe/Typ</th><th scope="col">Status</th><th scope="col">t</th><th scope="col">s</th></tr></thead>
+  <tbody>
+  {% for q in r.requirements if q.principle == principle %}
+  <tr><th scope="row"><a href="#{{ q.id }}">{{ q.id }}</a></th><td>{{ q.title_de }}</td><td>{{ q.tier }}{% if q.blocker %}, Blocker{% endif %} / {{ q.type }}</td>
+      <td class="status {{ q.status }}">{{ status_label(q.status) }}</td><td>{{ fmt(q.t_score) }}</td><td>{{ fmt(q.s_score) }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% for q in r.requirements if q.principle == principle %}
+<section aria-labelledby="{{ q.id }}">
+<h4 id="{{ q.id }}">{{ q.id }} – {{ q.title_de }} <span class="status {{ q.status }}">[{{ status_label(q.status) }}]</span></h4>
+<p class="note">WCAG 2.2: {{ q.references.wcag22|join(', ') or '–' }} · WCAG 3: {{ q.references.wcag3|join(', ') or '–' }} · PDF/UA-2: {{ q.references.pdfua2|join(', ') or '–' }} · WTPDF: {{ q.references.wtpdf|join(', ') or '–' }}</p>
+{% if q.discrepancies %}<p class="note">Katalog-Hinweis: {{ q.discrepancies|join(' ') }}</p>{% endif %}
+{% if q.action_hints %}<p><strong>Handlungshinweise:</strong> {{ q.action_hints|join(' ') }}</p>{% endif %}
+<ul>
+{% for x in q.rules %}
+  <li><span class="status {{ x.status }}">{{ status_label(x.status) }}</span> <strong>{{ x.rule_id }}</strong> (v{{ x.version }}, {{ x.test_type }}) {{ x.title }}{% if x.score is not none %} – Score {{ fmt(x.score) }}{% endif %}
+    {% if x.test_type == 'D' %} <span class="note">[{{ x.instances.pass }} bestanden, {{ x.instances.fail }} fehlgeschlagen, {{ x.instances.inconclusive }} unklar]</span>{% endif %}
+    {% if x.error %}<br><span class="inconclusive">Werkzeugfehler: {{ x.error }}</span>{% endif %}
+    {% if x.findings %}
+    <details><summary>Befunde ({{ x.findings|length }}{% if x.findings_truncated %}, gekürzt{% endif %})</summary>
+      <ul>{% for f in x.findings %}<li><span class="status {{ f.status }}">{{ status_label(f.status) }}</span> {{ f.message }}{% if f.page %} · Seite {{ f.page }}{% endif %}{% if f.object %} · {{ f.object }}{% endif %}{% if f.element %} · {{ f.element }}{% endif %}{% if f.evidence %} · Beleg: <q>{{ f.evidence }}</q>{% endif %} <span class="note">({{ f.method }})</span>{% if f.hint %}<br>Hinweis: {{ f.hint }}{% endif %}</li>{% endfor %}</ul>
+    </details>{% endif %}
+    {% if x.semantic %}
+    <details><summary>Semantische Items ({{ x.semantic.sampled_items }} von {{ x.semantic.applicable_items }} geprüft){% if x.semantic.reason %}: {{ x.semantic.reason }}{% endif %}</summary>
+      <ul>{% for it in x.semantic['items'] %}<li>{{ it.item_id }}{% if it.page %} (Seite {{ it.page }}){% endif %}: {% if it.status == 'scored' %}Median {{ it.median }} aus {{ it.scores }} · Konfidenz {{ fmt(it.confidence) }} · {{ it.rationale }}{% if it.evidence %} · Beleg: <q>{{ it.evidence }}</q>{% endif %}{% else %}<span class="inconclusive">nicht bewertet</span> – {{ it.reason }}{% endif %}</li>{% endfor %}</ul>
+    </details>{% endif %}
+  </li>
+{% endfor %}
+</ul>
+</section>
+{% endfor %}
+{% endfor %}
+
+<h2 id="manuell">Punkte für die menschliche Prüfung</h2>
+{% if r.manual_review %}<ul>{% for m in r.manual_review %}<li><a href="#{{ m.requirement_id }}">{{ m.rule_id }}</a>: {{ m.reason }}</li>{% endfor %}</ul>{% else %}<p>Keine.</p>{% endif %}
+
+<h2 id="integritaet">Integrität</h2>
+{% if r.integrity.performed %}
+<p>Status: <strong>{{ r.integrity.status }}</strong> (Original {{ r.integrity.original }}). Sichtbare Wörter fehlend: {{ r.integrity.text.missing }}, hinzugekommen: {{ r.integrity.text.extra }}, doppelt: {{ r.integrity.text.duplicated }}; unsichtbar ergänzt: {{ r.integrity.text.invisible_words_added }}.</p>
+<table><caption class="note">Pixelabweichung je Seite</caption><thead><tr><th scope="col">Seite</th><th scope="col">Anteil veränderter Pixel</th><th scope="col">Status</th></tr></thead><tbody>
+{% for p in r.integrity.pages %}<tr><th scope="row">{{ p.page }}</th><td>{{ p.changed_pixel_ratio }}</td><td>{{ p.status }}</td></tr>{% endfor %}</tbody></table>
+{% else %}<p>Nicht durchgeführt ({{ r.integrity.reason }}).</p>{% endif %}
+
+<h2 id="validator">Standard-Validator</h2>
+<p>{{ r.validator.note }} Mapping-Version {{ r.validator.mapping_version }}; nicht zuordenbar: {{ r.validator.unmapped|length }}; nicht im Mapping: {{ r.validator.not_in_mapping|length }}.</p>
+{% if r.validator.unmapped %}<details><summary>Nicht zugeordnete Validator-Regeln</summary><ul>{% for u in r.validator.unmapped %}<li>{{ u.profile }} {{ u.key }} ({{ u.status }}): {{ u.reason }}</li>{% endfor %}</ul></details>{% endif %}
+
+<h2 id="methodik">Methodik</h2>
+<ol>{% for s in r.methodology.process %}<li>{{ s }}</li>{% endfor %}</ol>
+<table><caption class="note">Versionen und Konfiguration</caption><tbody>
+<tr><th scope="row">Regelkatalog</th><td>{{ r.methodology.catalog_version }} ({{ r.methodology.rules }} Regeln, Digest {{ r.methodology.catalog_digest }})</td></tr>
+<tr><th scope="row">Scoring-Konfiguration</th><td>{{ r.methodology.scoring_config_version }} (Digest {{ r.methodology.scoring_config_digest }})</td></tr>
+<tr><th scope="row">Stichprobe</th><td>Seed {{ r.methodology.sampling.seed }}, max. {{ r.methodology.sampling.max_pages }} Seiten / {{ r.methodology.sampling.max_items_default }} Items je Regel</td></tr>
+<tr><th scope="row">Werkzeuge</th><td>{% for k, v in r.methodology.versions.items() %}{{ k }} {{ v }}{% if not loop.last %}; {% endif %}{% endfor %}</td></tr>
+<tr><th scope="row">GenAI</th><td>Vorlage {{ r.semantic.template_version }}, {{ r.semantic.repeats }} Läufe je Item, Median; Spannweite &gt; {{ r.semantic.max_score_range }} → inconclusive</td></tr>
+<tr><th scope="row">Deterministischer Digest</th><td><code>{{ r.deterministic_digest }}</code></td></tr>
+</tbody></table>
+
+<h2 id="grenzen">Bekannte Grenzen</h2>
+<ul>{% for l in r.limitations %}<li>{{ l }}</li>{% endfor %}</ul>
+</main>
+</body>
+</html>

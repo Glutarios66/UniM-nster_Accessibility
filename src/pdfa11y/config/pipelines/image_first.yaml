@@ -1,0 +1,18 @@
+name: image_first
+version: "1"
+strategy: image_first
+description: >
+  Experimental multimodal pipeline: rendered pages are segmented by a VLM; predicted regions are
+  aligned back to PDF lines/graphics (geometry AND text similarity); unaligned predictions are
+  rejected. Same writer/validators. Without a VLM the run is 'unavailable' (no silent baseline).
+steps:
+  - {stage: parse, adapter: pikepdf_parser}
+  - {stage: text_recovery, adapter: tesseract_ocr, when: needs_ocr, fallback: [none]}
+  - {stage: layout, adapter: pdfminer_grounded}
+  - {stage: structure, adapter: vlm_page_structure}
+  - {stage: enrich, adapter: rule_semantics, params: {alt_text_fallback: none}}
+  - {stage: write, adapter: pikepdf_struct_writer, params: {mode: rebuild}}
+  - {stage: write, adapter: conformance_gate}
+  - {stage: validate, adapter: structural_checks}
+  - {stage: validate, adapter: verapdf, optional: true}
+  - {stage: validate, adapter: ground_truth, optional: true}

@@ -1,0 +1,129 @@
+{
+  "eval/memo.pdf": {
+    "headings": [
+      "Internal Memo on Document Publishing",
+      "Background",
+      "Required actions",
+      "Timeline"
+    ],
+    "lang": "en",
+    "lists": 1,
+    "split": "eval"
+  },
+  "eval/paper.pdf": {
+    "columns": 2,
+    "figures": 1,
+    "headings": [
+      "Evaluating Structure Recovery in Scholarly PDFs",
+      "1 Introduction",
+      "2 Data",
+      "3 Results",
+      "4 Conclusion"
+    ],
+    "lang": "en",
+    "split": "eval",
+    "tables": 1
+  },
+  "eval/scanned_memo.pdf": {
+    "dpi": 300,
+    "scanned": true,
+    "source": "memo.pdf",
+    "split": "eval"
+  },
+  "eval/tagged_memo.pdf": {
+    "broken": false,
+    "source": "memo.pdf",
+    "split": "eval",
+    "tagged": true
+  },
+  "pilot/german.pdf": {
+    "headings": [
+      "Leitfaden f\u00fcr barrierefreie Dokumente",
+      "Einleitung",
+      "Zusammenfassung"
+    ],
+    "lang": "de",
+    "split": "pilot"
+  },
+  "pilot/nonembedded_fonts.pdf": {
+    "figures": 1,
+    "headings": [
+      "Report with Standard Fonts",
+      "1 Introduction",
+      "1.1 Scope",
+      "2 Results",
+      "2.1 Procedure",
+      "3 Conclusion"
+    ],
+    "lang": "en",
+    "links": 1,
+    "lists": 2,
+    "problem": "non-embedded standard-14 fonts (PDF/UA 7.21.4.1 cannot be repaired without font data)",
+    "split": "pilot"
+  },
+  "pilot/report_figure.pdf": {
+    "figures": 1,
+    "headings": [
+      "Accessible Reporting Guidelines",
+      "1 Introduction",
+      "1.1 Scope",
+      "2 Results",
+      "2.1 Procedure",
+      "3 Conclusion"
+    ],
+    "lang": "en",
+    "links": 1,
+    "lists": 2,
+    "split": "pilot"
+  },
+  "pilot/rotated_form.pdf": {
+    "form_xobject": true,
+    "rotation": 90,
+    "split": "pilot"
+  },
+  "pilot/scanned.pdf": {
+    "dpi": 200,
+    "scanned": true,
+    "source": "table.pdf",
+    "split": "pilot"
+  },
+  "pilot/table.pdf": {
+    "headings": [
+      "Quarterly Accessibility Audit",
+      "Summary"
+    ],
+    "lang": "en",
+    "split": "pilot",
+    "table_shape": [
+      6,
+      4
+    ],
+    "tables": 1
+  },
+  "pilot/tagged_broken.pdf": {
+    "broken": true,
+    "source": "two_column.pdf",
+    "split": "pilot",
+    "tagged": true
+  },
+  "pilot/tagged_partial.pdf": {
+    "broken": false,
+    "source": "report_figure.pdf",
+    "split": "pilot",
+    "tagged": true
+  },
+  "pilot/two_column.pdf": {
+    "columns": 2,
+    "headings": [
+      "A Two-Column Study of Reading Order",
+      "Abstract",
+      "1 Background",
+      "2 Method",
+      "3 Evaluation",
+      "4 Discussion",
+      "5 Conclusion"
+    ],
+    "lang": "en",
+    "split": "pilot"
+  }
+}

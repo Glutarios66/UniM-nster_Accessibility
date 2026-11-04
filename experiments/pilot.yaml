@@ -1,0 +1,7 @@
+name: pilot
+description: Development (pilot) fixtures; used while tuning heuristics. Not an evaluation result.
+dataset: {manifest: ../fixtures/manifest.json, split: pilot}
+pipelines: [baseline, auto, hybrid, image_first]
+repeats: 1
+concurrency: 3
+options: {}

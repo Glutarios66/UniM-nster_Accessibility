@@ -1,0 +1,37 @@
+experiment,run_id,document,split,pipeline,repeat,status,route,route_rule,structure_adapter,enrich_adapters,requirements_pass,requirements_fail,requirements_warning,requirements_not_tested,requirements_unsupported,structural_pass_rate,verapdf_ran,verapdf_failed_rules,verapdf_failed_checks,conformance_claimed,gt_heading_f1,gt_order_concordance,semantic_score,experimental_score,critical_failures,needs_review,issues_error,issues_warning,duration_s,ai_calls,ai_input_tokens,ai_output_tokens,ai_cost_usd,cache_hits,error
+pilot,run-4234a4bc7200,german.pdf,pilot,baseline,0,succeeded,,,rule_based,rule_semantics:ok,17,0,0,0,0,1.0,True,0,0,True,1.0,1.0,,100.0,0,0,0,0,4.12,0,0,0,0,2,
+pilot,run-d43ad8a7c3eb,german.pdf,pilot,auto,0,succeeded,baseline,R4.default_deterministic,rule_based,rule_semantics:ok,17,0,0,0,0,1.0,True,0,0,True,1.0,1.0,,100.0,0,0,0,0,4.13,0,0,0,0,2,
+pilot,run-0d7f4d69b4ae,german.pdf,pilot,hybrid,0,unavailable,,,llm_refine,,,,,,,,,,,False,,,,,,0,0,0,0.084,0,0,0,0,2,adapter 'llm_refine' unavailable: missing ['llm']
+pilot,run-ddc565ce6eed,german.pdf,pilot,image_first,0,unavailable,,,vlm_page_structure,,,,,,,,,,,False,,,,,,0,0,0,0.092,0,0,0,0,2,adapter 'vlm_page_structure' unavailable: missing ['vlm']
+pilot,run-58120ed031b1,nonembedded_fonts.pdf,pilot,baseline,0,succeeded,,,rule_based,rule_semantics:ok,17,3,0,0,0,0.9286,True,2,4,False,1.0,1.0,,86.5,1,1,0,1,4.746,0,0,0,0,2,
+pilot,run-3435d5fd8366,nonembedded_fonts.pdf,pilot,auto,0,succeeded,baseline,R4.default_deterministic,rule_based,rule_semantics:ok,17,3,0,0,0,0.9286,True,2,4,False,1.0,1.0,,86.5,1,1,0,1,4.763,0,0,0,0,2,
+pilot,run-6b9aa8f92d57,nonembedded_fonts.pdf,pilot,hybrid,0,unavailable,,,llm_refine,,,,,,,,,,,False,,,,,,0,0,1,0.113,0,0,0,0,2,adapter 'llm_refine' unavailable: missing ['llm']
+pilot,run-bc79de19ad80,nonembedded_fonts.pdf,pilot,image_first,0,unavailable,,,vlm_page_structure,,,,,,,,,,,False,,,,,,0,0,1,0.118,0,0,0,0,2,adapter 'vlm_page_structure' unavailable: missing ['vlm']
+pilot,run-448520926c26,report_figure.pdf,pilot,baseline,0,succeeded,,,rule_based,rule_semantics:ok,20,0,0,0,0,1.0,True,0,0,True,1.0,1.0,,100.0,0,1,0,0,4.412,0,0,0,0,2,
+pilot,run-adb13ccbc705,report_figure.pdf,pilot,auto,0,succeeded,baseline,R4.default_deterministic,rule_based,rule_semantics:ok,20,0,0,0,0,1.0,True,0,0,True,1.0,1.0,,100.0,0,1,0,0,4.436,0,0,0,0,2,
+pilot,run-7139a17c5d44,report_figure.pdf,pilot,hybrid,0,unavailable,,,llm_refine,,,,,,,,,,,False,,,,,,0,0,0,0.117,0,0,0,0,2,adapter 'llm_refine' unavailable: missing ['llm']
+pilot,run-3b67e0900350,report_figure.pdf,pilot,image_first,0,unavailable,,,vlm_page_structure,,,,,,,,,,,False,,,,,,0,0,0,0.116,0,0,0,0,2,adapter 'vlm_page_structure' unavailable: missing ['vlm']
+pilot,run-23a7f0670cfb,rotated_form.pdf,pilot,baseline,0,succeeded,,,rule_based,rule_semantics:ok,16,0,0,1,0,1.0,True,0,0,True,,,,100.0,0,0,0,0,3.93,0,0,0,0,2,
+pilot,run-6a60ae0fccf9,rotated_form.pdf,pilot,auto,0,succeeded,baseline,R4.default_deterministic,rule_based,rule_semantics:ok,16,0,0,1,0,1.0,True,0,0,True,,,,100.0,0,0,0,0,4.123,0,0,0,0,2,
+pilot,run-a796b12d8936,rotated_form.pdf,pilot,hybrid,0,unavailable,,,llm_refine,,,,,,,,,,,False,,,,,,0,0,0,0.075,0,0,0,0,2,adapter 'llm_refine' unavailable: missing ['llm']
+pilot,run-a0adead9f067,rotated_form.pdf,pilot,image_first,0,unavailable,,,vlm_page_structure,,,,,,,,,,,False,,,,,,0,0,0,0.079,0,0,0,0,2,adapter 'vlm_page_structure' unavailable: missing ['vlm']
+pilot,run-920f2f8072c7,scanned.pdf,pilot,baseline,0,succeeded,,,rule_based,rule_semantics:ok,16,0,0,1,0,1.0,True,0,0,True,,,,100.0,0,0,0,0,4.119,0,0,0,0,3,
+pilot,run-0b6f483d20e8,scanned.pdf,pilot,auto,0,succeeded,baseline,R3.scanned_after_ocr,rule_based,rule_semantics:ok,16,0,0,1,0,1.0,True,0,0,True,,,,100.0,0,0,0,0,4.13,0,0,0,0,3,
+pilot,run-4c98480f4a11,scanned.pdf,pilot,hybrid,0,unavailable,,,llm_refine,,,,,,,,,,,False,,,,,,0,0,0,0.104,0,0,0,0,3,adapter 'llm_refine' unavailable: missing ['llm']
+pilot,run-43158d735a91,scanned.pdf,pilot,image_first,0,unavailable,,,vlm_page_structure,,,,,,,,,,,False,,,,,,0,0,0,0.107,0,0,0,0,3,adapter 'vlm_page_structure' unavailable: missing ['vlm']
+pilot,run-f9ce0a51dbe2,table.pdf,pilot,baseline,0,succeeded,,,rule_based,rule_semantics:ok,18,0,0,0,0,1.0,True,0,0,True,1.0,1.0,,100.0,0,0,0,0,4.342,0,0,0,0,2,
+pilot,run-8617f01578b2,table.pdf,pilot,auto,0,succeeded,baseline,R2b.complex_without_genai,rule_based,rule_semantics:ok,18,0,0,0,0,1.0,True,0,0,True,1.0,1.0,,100.0,0,0,0,0,4.316,0,0,0,0,2,
+pilot,run-8f00faf1e782,table.pdf,pilot,hybrid,0,unavailable,,,llm_refine,,,,,,,,,,,False,,,,,,0,0,0,0.08,0,0,0,0,2,adapter 'llm_refine' unavailable: missing ['llm']
+pilot,run-4c5bcd1c8378,table.pdf,pilot,image_first,0,unavailable,,,vlm_page_structure,,,,,,,,,,,False,,,,,,0,0,0,0.095,0,0,0,0,2,adapter 'vlm_page_structure' unavailable: missing ['vlm']
+pilot,run-b83acc03b038,tagged_broken.pdf,pilot,baseline,0,succeeded,,,rule_based,rule_semantics:ok,16,0,0,1,0,1.0,True,0,0,True,,,,100.0,0,0,0,0,5.227,0,0,0,0,2,
+pilot,run-24691f9ba6aa,tagged_broken.pdf,pilot,auto,0,succeeded,baseline,R2b.complex_without_genai,rule_based,rule_semantics:ok,16,0,0,1,0,1.0,True,0,0,True,,,,100.0,0,0,0,0,5.322,0,0,0,0,2,
+pilot,run-387470ace2c0,tagged_broken.pdf,pilot,hybrid,0,unavailable,,,llm_refine,,,,,,,,,,,False,,,,,,0,0,0,0.204,0,0,0,0,2,adapter 'llm_refine' unavailable: missing ['llm']
+pilot,run-bebdee7ed90a,tagged_broken.pdf,pilot,image_first,0,unavailable,,,vlm_page_structure,,,,,,,,,,,False,,,,,,0,0,0,0.238,0,0,0,0,2,adapter 'vlm_page_structure' unavailable: missing ['vlm']
+pilot,run-69390746b760,tagged_partial.pdf,pilot,baseline,0,succeeded,,,rule_based,rule_semantics:ok,19,0,0,1,0,1.0,True,0,0,True,,,,100.0,0,1,0,0,4.632,0,0,0,0,2,
+pilot,run-c3b7076b9fc0,tagged_partial.pdf,pilot,auto,0,partial,preserve,R1.usable_existing_tags,existing_tags,rule_semantics:ok+genai_alt_text:unavailable,18,0,0,1,0,1.0,True,0,0,True,,,,100.0,0,1,0,1,4.797,0,0,0,0,2,
+pilot,run-b93406b9fae0,tagged_partial.pdf,pilot,hybrid,0,unavailable,,,llm_refine,,,,,,,,,,,False,,,,,,0,0,0,0.137,0,0,0,0,2,adapter 'llm_refine' unavailable: missing ['llm']
+pilot,run-185618233c3b,tagged_partial.pdf,pilot,image_first,0,unavailable,,,vlm_page_structure,,,,,,,,,,,False,,,,,,0,0,0,0.154,0,0,0,0,2,adapter 'vlm_page_structure' unavailable: missing ['vlm']
+pilot,run-828c4945d4c1,two_column.pdf,pilot,baseline,0,succeeded,,,rule_based,rule_semantics:ok,17,0,0,0,0,1.0,True,0,0,True,1.0,1.0,,100.0,0,0,0,0,4.752,0,0,0,0,2,
+pilot,run-16a1f072235b,two_column.pdf,pilot,auto,0,succeeded,baseline,R2b.complex_without_genai,rule_based,rule_semantics:ok,17,0,0,0,0,1.0,True,0,0,True,1.0,1.0,,100.0,0,0,0,0,4.799,0,0,0,0,2,
+pilot,run-dddb95c85de6,two_column.pdf,pilot,hybrid,0,unavailable,,,llm_refine,,,,,,,,,,,False,,,,,,0,0,0,0.184,0,0,0,0,2,adapter 'llm_refine' unavailable: missing ['llm']
+pilot,run-b2fb05b772dd,two_column.pdf,pilot,image_first,0,unavailable,,,vlm_page_structure,,,,,,,,,,,False,,,,,,0,0,0,0.167,0,0,0,0,2,adapter 'vlm_page_structure' unavailable: missing ['vlm']

@@ -1,0 +1,13 @@
+name: fix_metadata
+version: "1"
+strategy: deterministic_fix
+description: >
+  Deterministic fixing only: language, title, MarkInfo, DisplayDocTitle, Tabs, bookmarks.
+  Content streams and any existing structure tree are left untouched.
+steps:
+  - {stage: parse, adapter: pikepdf_parser}
+  - {stage: layout, adapter: pdfminer_grounded}
+  - {stage: enrich, adapter: rule_semantics}
+  - {stage: write, adapter: pikepdf_struct_writer, params: {mode: metadata}}
+  - {stage: validate, adapter: structural_checks}
+  - {stage: validate, adapter: verapdf, optional: true}

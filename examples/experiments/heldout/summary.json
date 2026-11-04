@@ -1,0 +1,141 @@
+{
+ "by_pipeline": {
+  "baseline": {
+   "runs": 8,
+   "completed": 8,
+   "unavailable": 0,
+   "failed": 0,
+   "conformance_claimed": 8,
+   "mean_requirements_pass": 17,
+   "mean_requirements_fail": 0.25,
+   "mean_structural_pass_rate": 1.0,
+   "mean_verapdf_failed_rules": 0,
+   "mean_gt_heading_f1": 0.9165,
+   "mean_gt_order_concordance": 0.95,
+   "mean_semantic_score": null,
+   "mean_experimental_score": 97.4,
+   "mean_duration_s": 4.5361,
+   "total_ai_cost_usd": 0
+  },
+  "auto": {
+   "runs": 8,
+   "completed": 8,
+   "unavailable": 0,
+   "failed": 0,
+   "conformance_claimed": 8,
+   "mean_requirements_pass": 16.75,
+   "mean_requirements_fail": 0.25,
+   "mean_structural_pass_rate": 1.0,
+   "mean_verapdf_failed_rules": 0,
+   "mean_gt_heading_f1": 0.9165,
+   "mean_gt_order_concordance": 0.95,
+   "mean_semantic_score": null,
+   "mean_experimental_score": 97.4,
+   "mean_duration_s": 4.1978,
+   "total_ai_cost_usd": 0
+  },
+  "hybrid": {
+   "runs": 8,
+   "completed": 0,
+   "unavailable": 8,
+   "failed": 0,
+   "conformance_claimed": 0,
+   "mean_requirements_pass": null,
+   "mean_requirements_fail": null,
+   "mean_structural_pass_rate": null,
+   "mean_verapdf_failed_rules": null,
+   "mean_gt_heading_f1": null,
+   "mean_gt_order_concordance": null,
+   "mean_semantic_score": null,
+   "mean_experimental_score": null,
+   "mean_duration_s": null,
+   "total_ai_cost_usd": 0
+  }
+ },
+ "variance": {
+  "memo.pdf|baseline": {
+   "n": 2,
+   "experimental_score": [
+    100.0,
+    100.0
+   ],
+   "stdev": 0.0
+  },
+  "memo.pdf|auto": {
+   "n": 2,
+   "experimental_score": [
+    100.0,
+    100.0
+   ],
+   "stdev": 0.0
+  },
+  "memo.pdf|hybrid": {
+   "n": 2,
+   "experimental_score": [],
+   "stdev": 0.0
+  },
+  "paper.pdf|baseline": {
+   "n": 2,
+   "experimental_score": [
+    89.6,
+    89.6
+   ],
+   "stdev": 0.0
+  },
+  "paper.pdf|auto": {
+   "n": 2,
+   "experimental_score": [
+    89.6,
+    89.6
+   ],
+   "stdev": 0.0
+  },
+  "paper.pdf|hybrid": {
+   "n": 2,
+   "experimental_score": [],
+   "stdev": 0.0
+  },
+  "scanned_memo.pdf|baseline": {
+   "n": 2,
+   "experimental_score": [
+    100.0,
+    100.0
+   ],
+   "stdev": 0.0
+  },
+  "scanned_memo.pdf|auto": {
+   "n": 2,
+   "experimental_score": [
+    100.0,
+    100.0
+   ],
+   "stdev": 0.0
+  },
+  "scanned_memo.pdf|hybrid": {
+   "n": 2,
+   "experimental_score": [],
+   "stdev": 0.0
+  },
+  "tagged_memo.pdf|baseline": {
+   "n": 2,
+   "experimental_score": [
+    100.0,
+    100.0
+   ],
+   "stdev": 0.0
+  },
+  "tagged_memo.pdf|auto": {
+   "n": 2,
+   "experimental_score": [
+    100.0,
+    100.0
+   ],
+   "stdev": 0.0
+  },
+  "tagged_memo.pdf|hybrid": {
+   "n": 2,
+   "experimental_score": [],
+   "stdev": 0.0
+  }
+ }
+}

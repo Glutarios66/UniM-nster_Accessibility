@@ -1,0 +1,153 @@
+"""AI provider gateway: role-based configuration, consent, validation, accounting.
+
+Roles are configured independently (remediation and evaluation must be able to
+use different models):
+
+=================  ==============================  ===========================
+role               provider env                    model env
+=================  ==============================  ===========================
+llm                PDFA11Y_LLM_PROVIDER            PDFA11Y_LLM_MODEL
+vlm                PDFA11Y_VLM_PROVIDER            PDFA11Y_VLM_MODEL
+evaluator_llm      PDFA11Y_EVAL_LLM_PROVIDER       PDFA11Y_EVAL_LLM_MODEL
+evaluator_vlm      PDFA11Y_EVAL_VLM_PROVIDER       PDFA11Y_EVAL_VLM_MODEL
+=================  ==============================  ===========================
+
+Providers: ``anthropic`` (remote), ``unigpt`` (remote, Uni Münster), ``ollama`` (local), ``none``.  Remote
+providers additionally require ``PDFA11Y_ALLOW_EXTERNAL_AI=true`` because
+document content would leave the machine.  Document text is never logged; the
+ledger stores prompt hashes, content hashes, token usage, cost and latency.
+"""
+
+from __future__ import annotations
+
+import logging
+import os
+import threading
+from typing import Any, Optional, TypeVar
+
+from pydantic import BaseModel, ValidationError
+
+from pdfa11y.adapters.ai.base import AIError, AIOutputInvalid, AIProvider, AIRequest, AIResponse, AIUnavailable
+from pdfa11y.ir.models import utcnow
+
+log = logging.getLogger("pdfa11y.ai")
+T = TypeVar("T", bound=BaseModel)
+
+ROLE_ENV = {
+    "llm": ("PDFA11Y_LLM_PROVIDER", "PDFA11Y_LLM_MODEL", "PDFA11Y_LLM_EFFORT"),
+    "vlm": ("PDFA11Y_VLM_PROVIDER", "PDFA11Y_VLM_MODEL", "PDFA11Y_VLM_EFFORT"),
+    "evaluator_llm": ("PDFA11Y_EVAL_LLM_PROVIDER", "PDFA11Y_EVAL_LLM_MODEL", "PDFA11Y_EVAL_LLM_EFFORT"),
+    "evaluator_vlm": ("PDFA11Y_EVAL_VLM_PROVIDER", "PDFA11Y_EVAL_VLM_MODEL", "PDFA11Y_EVAL_VLM_EFFORT"),
+}
+
+
+def _role_config(role: str) -> dict[str, Any]:
+    penv, menv, eenv = ROLE_ENV[role]
+    provider = os.environ.get(penv)
+    if provider is None and role in ("llm", "vlm"):
+        # convenience default: Anthropic if credentials exist; evaluators must be configured explicitly
+        provider = "anthropic" if os.environ.get("ANTHROPIC_API_KEY") else "none"
+    provider = (provider or "none").lower()
+    model = os.environ.get(menv)
+    if not model:
+        model = {"anthropic": "claude-opus-5-5", "ollama": os.environ.get("PDFA11Y_OLLAMA_MODEL", "qwen2.5vl:3b"),
+                 "unigpt": "gemma-4-31B-it"}.get(provider, "")
+    return {"provider": provider, "model": model, "effort": os.environ.get(eenv, "medium"),
+            "timeout_s": float(os.environ.get("PDFA11Y_AI_TIMEOUT_S", "120")),
+            "max_retries": int(os.environ.get("PDFA11Y_AI_MAX_RETRIES", "3"))}
+
+
+def build_provider(role: str) -> Optional[AIProvider]:
+    cfg = _role_config(role)
+    if cfg["provider"] == "anthropic":
+        from pdfa11y.adapters.ai.anthropic_provider import AnthropicProvider
+        return AnthropicProvider(cfg["model"], cfg["timeout_s"], cfg["max_retries"], effort=cfg["effort"])
+    if cfg["provider"] == "ollama":
+        from pdfa11y.adapters.ai.ollama_provider import OllamaProvider
+        return OllamaProvider(cfg["model"], cfg["timeout_s"], cfg["max_retries"])
+    if cfg["provider"] == "unigpt":
+        from pdfa11y.adapters.ai.unigpt_provider import UniGPTProvider
+        return UniGPTProvider(cfg["model"], cfg["timeout_s"], cfg["max_retries"])
+    return None
+
+
+def provider_status(role: str) -> dict[str, Any]:
+    from pdfa11y.infrastructure.settings import get_settings
+    cfg = _role_config(role)
+    prov = build_provider(role)
+    if prov is None:
+        return {"available": False, "provider": cfg["provider"], "model": None, "local": False,
+                "detail": f"no provider configured for role '{role}' ({ROLE_ENV[role][0]})"}
+    ok, why = prov.configured()
+    if ok and role in ("vlm", "evaluator_vlm") and not prov.supports_vision:
+        ok, why = False, f"{why}; model cannot see images, unusable for role '{role}'"
+    allowed = prov.local or get_settings().allow_external_ai
+    detail = why if allowed else f"{why}; external transmission disabled (set PDFA11Y_ALLOW_EXTERNAL_AI=true)"
+    return {"available": bool(ok and allowed), "configured": ok, "transmission_allowed": allowed,
+            "provider": prov.name, "model": prov.model, "local": prov.local, "detail": detail}
+
+
+class AIGateway:
+    """Per-run gateway; collects a ledger of calls (no document content)."""
+
+    def __init__(self, allow_external: bool):
+        self.allow_external = allow_external
+        self.ledger: list[dict[str, Any]] = []
+        self._lock = threading.Lock()
+        self._providers: dict[str, Optional[AIProvider]] = {}
+
+    def provider(self, role: str) -> AIProvider:
+        if role not in self._providers:
+            self._providers[role] = build_provider(role)
+        p = self._providers[role]
+        if p is None:
+            raise AIUnavailable(f"no provider configured for role '{role}'")
+        if not p.local and not self.allow_external:
+            raise AIUnavailable(f"provider {p.name} is remote and external transmission is not allowed")
+        return p
+
+    def describe(self, role: str) -> dict[str, Any]:
+        return provider_status(role)
+
+    def call(self, role: str, req: AIRequest, model_cls: type[T], stage: str) -> tuple[T, AIResponse]:
+        p = self.provider(role)
+        entry: dict[str, Any] = {"time": utcnow(), "role": role, "stage": stage, "purpose": req.purpose,
+                                 "provider": p.name, "model": p.model, "prompt_version": req.prompt_version,
+                                 "prompt_hash": req.prompt_hash(), "content_hash": req.content_hash(),
+                                 "images": len(req.images), "status": "error"}
+        attempt_req = req
+        try:
+            for attempt in range(2):
+                resp = p.generate_json(attempt_req)
+                entry.update({"latency_s": resp.latency_s, "usage": resp.usage, "cost_usd": resp.cost_usd,
+                              "params": resp.params, "request_id": resp.request_id, "served_by": resp.served_by,
+                              "stop_reason": resp.stop_reason, "attempts": attempt + 1})
+                try:
+                    parsed = model_cls.model_validate(resp.data)
+                    entry["status"] = "ok"
+                    return parsed, resp
+                except ValidationError as exc:
+                    entry["validation_error"] = str(exc)[:300]
+                    attempt_req = AIRequest(purpose=req.purpose, system=req.system, schema=req.schema, images=req.images,
+                                            max_tokens=req.max_tokens, prompt_version=req.prompt_version,
+                                            user_text=req.user_text + "\n\nYour previous answer violated the schema: "
+                                            + str(exc)[:500] + "\nReturn a corrected JSON object only.")
+            raise AIOutputInvalid(f"schema validation failed twice: {entry.get('validation_error')}")
+        except AIError as exc:
+            entry["status"] = type(exc).__name__
+            entry["error"] = str(exc)[:300]
+            raise
+        finally:
+            with self._lock:
+                self.ledger.append(entry)
+            log.info("ai call role=%s purpose=%s model=%s status=%s", role, req.purpose, p.model, entry["status"])
+
+    def totals(self) -> dict[str, Any]:
+        tin = sum((e.get("usage") or {}).get("input_tokens", 0) for e in self.ledger)
+        tout = sum((e.get("usage") or {}).get("output_tokens", 0) for e in self.ledger)
+        cost = sum(e.get("cost_usd") or 0 for e in self.ledger)
+        credits = sum((e.get("usage") or {}).get("credits") or 0 for e in self.ledger)
+        return {"calls": len(self.ledger), "ok": sum(e["status"] == "ok" for e in self.ledger),
+                "input_tokens": tin, "output_tokens": tout, "estimated_cost_usd": round(cost, 6),
+                "unigpt_credits": round(credits, 8),
+                "latency_s": round(sum(e.get("latency_s") or 0 for e in self.ledger), 3)}

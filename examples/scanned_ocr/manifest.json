@@ -1,0 +1,672 @@
+{
+ "run_id": "run-97c7981ac0b7",
+ "pipeline": "auto",
+ "pipeline_hash": "e66cd36a983b9769",
+ "status": "succeeded",
+ "error": null,
+ "source": {
+  "filename": "scanned.pdf",
+  "sha256": "bc9b80e78776a0d7641c9db843fa7233a88175b70d9ffbe9d56d847bd8052d5a",
+  "pages": 1
+ },
+ "output_pdf_sha256": "fa7e89379a52953725df9612405b4d1fdf135d1ee0eb3cc03a0dacee23a1979d",
+ "rerun_of": null,
+ "from_stage": null,
+ "options": {
+  "semantic_eval": false,
+  "no_ocr": false,
+  "no_cache": false
+ },
+ "route": {
+  "route": "baseline",
+  "pipeline": "baseline",
+  "rule": "R3.scanned_after_ocr",
+  "reason": "scanned pages received an OCR text layer; deterministic structure inference",
+  "fallback_from": null,
+  "features": {
+   "pages": 1,
+   "category": "scanned",
+   "scanned_pages": 1,
+   "ocr_pages": 1,
+   "already_tagged": false,
+   "existing_tags_usable": false,
+   "existing_tag_problems": [],
+   "multi_column_pages": 0,
+   "table_candidate_pages": 0,
+   "large_images": 0,
+   "figure_captions": 0,
+   "uncaptioned_figures": 0,
+   "unmapped_unicode_ratio": 0.0,
+   "text_chars": 699,
+   "complexity": "simple",
+   "llm_available": false,
+   "vlm_available": false
+  }
+ },
+ "stages": [
+  {
+   "index": 0,
+   "stage": "parse",
+   "adapter": "pikepdf_parser",
+   "adapter_version": "1.0",
+   "status": "ok",
+   "started": "2026-11-03T22:58:27+00:00",
+   "finished": "2026-11-03T22:58:27+00:00",
+   "duration_s": 0.016,
+   "summary": "1 pages, PDF 1.4, tagged=False, scanned_pages=1, category=scanned",
+   "cache_hit": false,
+   "params": {
+    "scanned_image_coverage": 0.5,
+    "min_visible_chars": 10,
+    "read_existing_structure": true
+   },
+   "error": null,
+   "fallback_from": null,
+   "counts": {
+    "pages": 1,
+    "fonts": 0,
+    "existing_struct_elems": 0
+   },
+   "usage": {},
+   "artifacts": {},
+   "snapshot": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-97c7981ac0b7/snapshots/00_parse_pikepdf_parser.json"
+  },
+  {
+   "index": 1,
+   "stage": "text_recovery",
+   "adapter": "tesseract_ocr",
+   "adapter_version": "1.0",
+   "status": "ok",
+   "started": "2026-11-03T22:58:27+00:00",
+   "finished": "2026-11-03T22:58:28+00:00",
+   "duration_s": 1.322,
+   "summary": "OCR on 1 pages (mean conf 95.4); skipped []",
+   "cache_hit": false,
+   "params": {
+    "dpi": 300,
+    "lang": "eng",
+    "psm": 3,
+    "timeout_s": 300,
+    "min_mean_confidence": 60.0
+   },
+   "error": null,
+   "fallback_from": null,
+   "counts": {
+    "ocr_pages": 1,
+    "skipped": 0
+   },
+   "usage": {},
+   "artifacts": {
+    "working_pdf": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-97c7981ac0b7/working_ocr.pdf"
+   },
+   "snapshot": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-97c7981ac0b7/snapshots/01_text_recovery_tesseract_ocr.json"
+  },
+  {
+   "index": 2,
+   "stage": "layout",
+   "adapter": "pdfminer_grounded",
+   "adapter_version": "1.0",
+   "status": "ok",
+   "started": "2026-11-03T22:58:28+00:00",
+   "finished": "2026-11-03T22:58:28+00:00",
+   "duration_s": 0.054,
+   "summary": "120 spans, 14 lines, 1 graphics",
+   "cache_hit": false,
+   "params": {
+    "word_gap_em": 0.18,
+    "col_gap_em": 1.2,
+    "line_overlap": 0.5,
+    "include_invisible_text": true
+   },
+   "error": null,
+   "fallback_from": null,
+   "counts": {
+    "spans": 120,
+    "lines": 14,
+    "graphics": 1
+   },
+   "usage": {},
+   "artifacts": {},
+   "snapshot": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-97c7981ac0b7/snapshots/02_layout_pdfminer_grounded.json"
+  },
+  {
+   "index": 3,
+   "stage": "structure",
+   "adapter": "rule_based",
+   "adapter_version": "1.0",
+   "status": "ok",
+   "started": "2026-11-03T22:58:28+00:00",
+   "finished": "2026-11-03T22:58:28+00:00",
+   "duration_s": 0.007,
+   "summary": "Artifact=1, Caption=1, Document=1, H1=1, H2=1, P=3, Sect=2",
+   "cache_hit": false,
+   "params": {
+    "margin_ratio": 0.07,
+    "heading_size_ratio": 1.12,
+    "max_heading_lines": 3,
+    "max_heading_chars": 160,
+    "min_figure_area_ratio": 0.004,
+    "detect_tables": true,
+    "sections": true,
+    "merge_continuations": true,
+    "vector_figure_min_paths": 4,
+    "vector_figure_min_area": 2500.0
+   },
+   "error": null,
+   "fallback_from": null,
+   "counts": {
+    "Document": 1,
+    "Artifact": 1,
+    "Sect": 2,
+    "H1": 1,
+    "H2": 1,
+    "P": 3,
+    "Caption": 1
+   },
+   "usage": {},
+   "artifacts": {},
+   "snapshot": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-97c7981ac0b7/snapshots/03_structure_rule_based.json"
+  },
+  {
+   "index": 4,
+   "stage": "enrich",
+   "adapter": "rule_semantics",
+   "adapter_version": "1.0",
+   "status": "ok",
+   "started": "2026-11-03T22:58:28+00:00",
+   "finished": "2026-11-03T22:58:28+00:00",
+   "duration_s": 0.0,
+   "summary": "lang=en (detected:stopwords), title_source=heading:e4, alt_from_caption=0, alt_missing=0",
+   "cache_hit": false,
+   "params": {
+    "default_lang": null,
+    "min_lang_confidence": 0.35,
+    "element_lang_min_words": 25,
+    "alt_text_fallback": "caption",
+    "title_from_heading": true,
+    "decorative_max_area_ratio": 0.0015
+   },
+   "error": null,
+   "fallback_from": null,
+   "counts": {
+    "alt_from_caption": 0,
+    "alt_missing": 0,
+    "element_lang": 0,
+    "decorative": 0
+   },
+   "usage": {},
+   "artifacts": {},
+   "snapshot": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-97c7981ac0b7/snapshots/04_enrich_rule_semantics.json"
+  },
+  {
+   "index": 5,
+   "stage": "write",
+   "adapter": "pikepdf_struct_writer",
+   "adapter_version": "1.0",
+   "status": "ok",
+   "started": "2026-11-03T22:58:28+00:00",
+   "finished": "2026-11-03T22:58:28+00:00",
+   "duration_s": 0.054,
+   "summary": "mode=rebuild, struct_elems=9, mcids=6, split_ops=0, conflicts=0",
+   "cache_hit": false,
+   "params": {
+    "mode": "rebuild",
+    "target": "pdfua1",
+    "set_display_doc_title": true,
+    "set_tabs_order": true,
+    "figure_bbox": true,
+    "write_mapping_report": true,
+    "generate_bookmarks": true
+   },
+   "error": null,
+   "fallback_from": null,
+   "counts": {
+    "existing_tree_removed": 0,
+    "dropped_empty_elements": 0,
+    "struct_elems": 9,
+    "mcids": 6,
+    "objr": 0,
+    "generic_annotations": 0,
+    "split_ops": 0,
+    "unsplittable_conflicts": 0,
+    "default_artifact_ops": 0,
+    "default_artifact_text_ops": 0,
+    "stripped_existing_mc": 0,
+    "bookmarks_added": 2
+   },
+   "usage": {},
+   "artifacts": {
+    "output_pdf": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-97c7981ac0b7/output.pdf",
+    "write_mapping": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-97c7981ac0b7/write_mapping.json"
+   },
+   "snapshot": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-97c7981ac0b7/snapshots/05_write_pikepdf_struct_writer.json"
+  },
+  {
+   "index": 6,
+   "stage": "write",
+   "adapter": "conformance_gate",
+   "adapter_version": "1.0",
+   "status": "ok",
+   "started": "2026-11-03T22:58:28+00:00",
+   "finished": "2026-11-03T22:58:30+00:00",
+   "duration_s": 2.016,
+   "summary": "PDF/UA-1 identification ADDED: veraPDF 1.30.0 ua1: 0 failed rules for the identified file. Covers machine-checkable rules only (not alt-text quality or reading order).",
+   "cache_hit": false,
+   "params": {
+    "claim": "evidence_gated",
+    "profile": "ua1"
+   },
+   "error": null,
+   "fallback_from": null,
+   "counts": {},
+   "usage": {},
+   "artifacts": {},
+   "snapshot": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-97c7981ac0b7/snapshots/06_write_conformance_gate.json"
+  },
+  {
+   "index": 7,
+   "stage": "validate",
+   "adapter": "structural_checks",
+   "adapter_version": "1.0",
+   "status": "ok",
+   "started": "2026-11-03T22:58:30+00:00",
+   "finished": "2026-11-03T22:58:30+00:00",
+   "duration_s": 0.002,
+   "summary": "15 checks, 0 failed",
+   "cache_hit": false,
+   "params": {},
+   "error": null,
+   "fallback_from": null,
+   "counts": {
+    "checks": 15,
+    "failed": 0
+   },
+   "usage": {},
+   "artifacts": {},
+   "snapshot": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-97c7981ac0b7/snapshots/07_validate_structural_checks.json"
+  },
+  {
+   "index": 8,
+   "stage": "validate",
+   "adapter": "verapdf",
+   "adapter_version": "1.0",
+   "status": "ok",
+   "started": "2026-11-03T22:58:30+00:00",
+   "finished": "2026-11-03T22:58:31+00:00",
+   "duration_s": 0.905,
+   "summary": "profile=ua1 compliant=True failed_rules=0",
+   "cache_hit": false,
+   "params": {
+    "profile": "auto",
+    "timeout_s": 600,
+    "max_failures_displayed": 20
+   },
+   "error": null,
+   "fallback_from": null,
+   "counts": {
+    "failed_rules": 0,
+    "passed_rules": 106
+   },
+   "usage": {},
+   "artifacts": {
+    "verapdf_report": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-97c7981ac0b7/verapdf_report.json"
+   },
+   "snapshot": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-97c7981ac0b7/snapshots/08_validate_verapdf.json"
+  },
+  {
+   "index": 9,
+   "stage": "validate",
+   "adapter": "ground_truth",
+   "adapter_version": "1.0",
+   "status": "skipped",
+   "started": "2026-11-03T22:58:31+00:00",
+   "finished": "2026-11-03T22:58:31+00:00",
+   "duration_s": 0.0,
+   "summary": "no ground truth available",
+   "cache_hit": false,
+   "params": {
+    "required": false
+   },
+   "error": null,
+   "fallback_from": null,
+   "counts": {},
+   "usage": {},
+   "artifacts": {},
+   "snapshot": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-97c7981ac0b7/snapshots/09_validate_ground_truth.json"
+  }
+ ],
+ "metrics": {
+  "requirements_total": 23,
+  "requirements_pass": 16,
+  "requirements_fail": 0,
+  "requirements_warning": 0,
+  "requirements_not_applicable": 6,
+  "requirements_not_tested": 1,
+  "requirements_unsupported": 0,
+  "requirements_with_conflicts": 0,
+  "structural_checks_pass_rate": 1.0,
+  "technical_check_pass_rate": 1.0,
+  "verapdf_ran": true,
+  "verapdf_profile": "ua1",
+  "verapdf_compliant": true,
+  "verapdf_failed_rules": 0,
+  "verapdf_failed_checks": 0,
+  "semantic_mean_score_0_3": null,
+  "semantic_evaluated": false,
+  "critical_failures": 0,
+  "experimental_wcag3_inspired_score": 100.0,
+  "experimental_score_note": "research metric over tested requirements only; not a WCAG 3 Bronze/Silver/Gold rating",
+  "timing_s": {
+   "00_parse_pikepdf_parser": 0.016,
+   "01_text_recovery_tesseract_ocr": 1.322,
+   "02_layout_pdfminer_grounded": 0.054,
+   "03_structure_rule_based": 0.007,
+   "04_enrich_rule_semantics": 0.0,
+   "05_write_pikepdf_struct_writer": 0.054,
+   "06_write_conformance_gate": 2.016,
+   "07_validate_structural_checks": 0.002,
+   "08_validate_verapdf": 0.905,
+   "09_validate_ground_truth": 0.0
+  },
+  "run_duration_s": 4.428,
+  "ai": {
+   "calls": 0,
+   "ok": 0,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "estimated_cost_usd": 0,
+   "latency_s": 0
+  },
+  "issues": {},
+  "stage_status": {
+   "pikepdf_parser": "ok",
+   "tesseract_ocr": "ok",
+   "pdfminer_grounded": "ok",
+   "rule_based": "ok",
+   "rule_semantics": "ok",
+   "pikepdf_struct_writer": "ok",
+   "conformance_gate": "ok",
+   "structural_checks": "ok",
+   "verapdf": "ok",
+   "ground_truth": "skipped"
+  },
+  "decisions": 4,
+  "needs_review_elements": 0,
+  "conformance_claimed": true
+ },
+ "decisions": [
+  {
+   "stage": "route",
+   "rule": "R3.scanned_after_ocr",
+   "outcome": "baseline",
+   "reason": "scanned pages received an OCR text layer; deterministic structure inference",
+   "features": {
+    "pages": 1,
+    "category": "scanned",
+    "scanned_pages": 1,
+    "ocr_pages": 1,
+    "already_tagged": false,
+    "existing_tags_usable": false,
+    "existing_tag_problems": [],
+    "multi_column_pages": 0,
+    "table_candidate_pages": 0,
+    "large_images": 0,
+    "figure_captions": 0,
+    "uncaptioned_figures": 0,
+    "unmapped_unicode_ratio": 0.0,
+    "text_chars": 699,
+    "complexity": "simple",
+    "llm_available": false,
+    "vlm_available": false
+   },
+   "alternatives": [
+    "baseline",
+    "hybrid",
+    "preserve"
+   ],
+   "fallback": false,
+   "timestamp": "2026-11-03T22:58:28+00:00"
+  },
+  {
+   "stage": "enrich",
+   "rule": "lang.detect",
+   "outcome": "en",
+   "reason": "stop-word identifier over 109 words",
+   "features": {
+    "confidence": 0.413
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-03T22:58:28+00:00"
+  },
+  {
+   "stage": "enrich",
+   "rule": "title.placeholder",
+   "outcome": "discarded",
+   "reason": "metadata title 'scanned' is a generator placeholder",
+   "features": {},
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-03T22:58:28+00:00"
+  },
+  {
+   "stage": "enrich",
+   "rule": "title.from_h1",
+   "outcome": "Quarterly Accessibility Audit",
+   "reason": "no document title in metadata; first H1 used",
+   "features": {},
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-03T22:58:28+00:00"
+  }
+ ],
+ "conformance_claim": {
+  "claimed": true,
+  "policy": "evidence_gated",
+  "profile": "ua1",
+  "candidate_validation": {
+   "ran": true,
+   "profile": "ua1",
+   "profile_reason": "explicitly requested",
+   "compliant": true,
+   "passed_rules": 106,
+   "failed_rules": 0,
+   "failed_checks": 0,
+   "error": null,
+   "version": "1.30.0",
+   "clauses": {
+    "7.2": {
+     "rules": 41,
+     "passed_checks": 172,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.21": {
+     "rules": 17,
+     "passed_checks": 546,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.11": {
+     "rules": 1,
+     "passed_checks": 0,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.1": {
+     "rules": 12,
+     "passed_checks": 167,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "6.1": {
+     "rules": 1,
+     "passed_checks": 1,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.9": {
+     "rules": 2,
+     "passed_checks": 0,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.18": {
+     "rules": 12,
+     "passed_checks": 1,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.4": {
+     "rules": 4,
+     "passed_checks": 13,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "5": {
+     "rules": 5,
+     "passed_checks": 5,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.20": {
+     "rules": 2,
+     "passed_checks": 0,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.10": {
+     "rules": 2,
+     "passed_checks": 0,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.3": {
+     "rules": 1,
+     "passed_checks": 0,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.16": {
+     "rules": 1,
+     "passed_checks": 0,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.15": {
+     "rules": 1,
+     "passed_checks": 0,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.7": {
+     "rules": 1,
+     "passed_checks": 0,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "6.2": {
+     "rules": 1,
+     "passed_checks": 1,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.5": {
+     "rules": 2,
+     "passed_checks": 0,
+     "failed_checks": 0,
+     "failed_rules": 0
+    }
+   },
+   "failures": []
+  },
+  "reason": "veraPDF 1.30.0 ua1: 0 failed rules for the identified file. Covers machine-checkable rules only (not alt-text quality or reading order)."
+ },
+ "ai": {
+  "totals": {
+   "calls": 0,
+   "ok": 0,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "estimated_cost_usd": 0,
+   "latency_s": 0
+  },
+  "roles": {
+   "llm": {
+    "available": false,
+    "provider": "none",
+    "model": null,
+    "local": false,
+    "detail": "no provider configured for role 'llm' (PDFA11Y_LLM_PROVIDER)"
+   },
+   "vlm": {
+    "available": false,
+    "provider": "none",
+    "model": null,
+    "local": false,
+    "detail": "no provider configured for role 'vlm' (PDFA11Y_VLM_PROVIDER)"
+   },
+   "evaluator_vlm": {
+    "available": false,
+    "provider": "none",
+    "model": null,
+    "local": false,
+    "detail": "no provider configured for role 'evaluator_vlm' (PDFA11Y_EVAL_VLM_PROVIDER)"
+   }
+  },
+  "external_transmission_allowed": false
+ },
+ "code": {
+  "package_version": "0.1.0",
+  "source_tree_sha256": "b7cec888a48cbbff2c82",
+  "git_commit": null
+ },
+ "environment": {
+  "python": "3.12.15",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "machine": "arm64",
+  "dependencies": {
+   "pikepdf": "10.17.0",
+   "pdfminer.six": "20260107",
+   "pdfplumber": "0.11.10",
+   "pypdfium2": "5.14.0",
+   "pydantic": "2.14.2",
+   "fastapi": "0.162.0",
+   "sqlalchemy": "2.1.7",
+   "anthropic": "2.4.0",
+   "httpx": "0.28.1",
+   "pillow": "13.0.0",
+   "pyyaml": "6.0.3"
+  },
+  "external_tools": {
+   "verapdf": "1.30.0",
+   "tesseract": "5.5.3"
+  },
+  "verapdf_profiles": [
+   "1a",
+   "1b",
+   "2a",
+   "2b",
+   "2u",
+   "3a",
+   "3b",
+   "3u",
+   "4",
+   "4e",
+   "4f",
+   "ua1",
+   "ua2",
+   "wt1a",
+   "wt1r"
+  ]
+ },
+ "artifacts": {
+  "working_pdf": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-97c7981ac0b7/working_ocr.pdf",
+  "output_pdf": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-97c7981ac0b7/output.pdf",
+  "write_mapping": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-97c7981ac0b7/write_mapping.json",
+  "verapdf_report": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-97c7981ac0b7/verapdf_report.json",
+  "ir": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-97c7981ac0b7/ir.json",
+  "evaluation_report": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-97c7981ac0b7/evaluation_report.json",
+  "ai_calls": "/Users/talhayilmaz/Documents/Accessibility_Project/var/storage/runs/run-97c7981ac0b7/ai_calls.json"
+ }
+}

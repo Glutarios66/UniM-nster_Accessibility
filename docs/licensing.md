@@ -1,0 +1,21 @@
+# Licensing notes
+
+| Component | Use | Licence | Implication |
+|---|---|---|---|
+| pikepdf / qpdf | library | MPL-2.0 / Apache-2.0 | MPL is file-level copyleft: modifications to pikepdf files must be shared; using it does not affect this project's licence |
+| pdfminer.six | library | MIT | permissive |
+| pdfplumber | library | MIT | permissive |
+| pypdfium2 / PDFium | library | Apache-2.0 or BSD-3 / BSD-3 (+ third-party) | permissive |
+| Pillow | library | MIT-CMU (HPND) | permissive |
+| FastAPI, Starlette, Uvicorn, Typer, Pydantic, SQLAlchemy, httpx, PyYAML | library | MIT / BSD | permissive |
+| anthropic SDK | library | MIT | permissive; API use is governed by Anthropic's terms |
+| reportlab (dev only, fixtures) | dev dependency | BSD | fixtures embed the Bitstream Vera fonts (Bitstream Vera licence, redistributable) |
+| veraPDF | external process | GPL-3.0+ or MPL-2.0 | invoked as a separate program, not linked |
+| Tesseract | external process | Apache-2.0 | — |
+| Ollama + models | external service | MIT (Ollama); model licences vary | check each model's licence before research use |
+| PyMuPDF | **not used** | AGPL-3.0 / commercial | avoided to keep the core permissively licensable |
+
+The repository does not yet contain a `LICENSE` file, because the choice
+belongs to the author and may depend on university rules. All dependencies are
+compatible with **Apache-2.0** (recommended, because of its patent grant) or
+MIT.

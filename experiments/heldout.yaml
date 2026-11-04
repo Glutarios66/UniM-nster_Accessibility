@@ -1,0 +1,7 @@
+name: heldout
+description: Held-out synthetic evaluation split (fixtures/eval); never used for tuning.
+dataset: {manifest: ../fixtures/manifest.json, split: eval}
+pipelines: [baseline, auto, hybrid]
+repeats: 2
+concurrency: 3
+options: {}

@@ -1,0 +1,98 @@
+"""Versioniertes JSON-Berichtsschema (Pydantic -> JSON Schema: docs/report.schema.json)."""
+
+from __future__ import annotations
+
+from typing import Any, Literal, Optional
+
+from pydantic import BaseModel, Field
+
+REPORT_SCHEMA_VERSION = "1.0.0"
+RuleStatus = Literal["pass", "fail", "not_applicable", "inconclusive"]
+
+
+class FindingOut(BaseModel):
+    status: RuleStatus
+    message: str
+    method: str
+    page: Optional[int] = None  # 1-basiert
+    object: Optional[str] = None
+    element: Optional[str] = None
+    evidence: Optional[str] = None
+    hint: Optional[str] = None
+
+
+class SemanticItemOut(BaseModel):
+    item_id: str
+    page: Optional[int] = None
+    element: Optional[str] = None
+    status: Literal["scored", "inconclusive"]
+    median: Optional[float] = None
+    scores: list[int] = Field(default_factory=list)
+    score_range: Optional[int] = None
+    rationale: Optional[str] = None
+    evidence: Optional[str] = None
+    confidence: Optional[float] = None
+    reason: Optional[str] = None
+
+
+class SemanticDetail(BaseModel):
+    applicable_items: int
+    sampled_items: int
+    coverage: Optional[float]
+    items: list[SemanticItemOut]
+    reason: Optional[str] = None
+
+
+class RuleResult(BaseModel):
+    rule_id: str
+    version: str
+    title: str
+    test_type: Literal["D", "S"]
+    implementation: str
+    status: RuleStatus
+    score: Optional[float] = None
+    instances: dict[str, int]
+    findings: list[FindingOut]
+    findings_truncated: bool = False
+    semantic: Optional[SemanticDetail] = None
+    error: Optional[str] = None
+    references: dict[str, list[str]]
+
+
+class RequirementResult(BaseModel):
+    id: str
+    title: str
+    title_de: str
+    principle: str
+    guideline: str
+    tier: Literal["core", "supplemental"]
+    type: Literal["D", "S", "H"]
+    blocker: bool
+    report_only: bool
+    references: dict[str, list[str]]
+    discrepancies: list[str]
+    applicable: bool
+    tested: bool
+    status: RuleStatus
+    t_score: Optional[float]
+    s_score: Optional[float]
+    rules: list[RuleResult]
+    action_hints: list[str]
+
+
+class Report(BaseModel):
+    report_schema_version: str = REPORT_SCHEMA_VERSION
+    generated_at: str
+    input: dict[str, Any]
+    scores: dict[str, Any]
+    conformance_status: str
+    conformance_disclaimer: str
+    headline_status: str
+    integrity: dict[str, Any]
+    requirements: list[RequirementResult]
+    validator: dict[str, Any]
+    semantic: dict[str, Any]
+    methodology: dict[str, Any]
+    limitations: list[str]
+    manual_review: list[dict[str, Any]]
+    deterministic_digest: str
