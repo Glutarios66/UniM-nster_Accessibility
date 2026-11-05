@@ -28,6 +28,16 @@ def _migrate_0_9_to_1_0(d: dict[str, Any]) -> tuple[str, dict[str, Any]]:
 MIGRATIONS["0.9.0"] = _migrate_0_9_to_1_0
 
 
+def _migrate_1_0_to_1_1(d: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+    # 1.1 only adds optional annotation fields (generated navigation links) and the Reference role:
+    # every 1.0 document is a valid 1.1 document.
+    d["schema_version"] = "1.1.0"
+    return "1.1.0", d
+
+
+MIGRATIONS["1.0.0"] = _migrate_1_0_to_1_1
+
+
 class IRVersionError(ValueError):
     pass
 

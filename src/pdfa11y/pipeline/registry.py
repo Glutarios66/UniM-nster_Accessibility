@@ -35,6 +35,7 @@ def _load_builtin() -> None:
     from pdfa11y.adapters.ai.stage_adapters import (
         GenAIAltText, GenAISemanticEvaluator, LLMStructureRefiner, VLMPageStructure,
     )
+    from pdfa11y.adapters.enrich.navigation import NavigationLinks
     from pdfa11y.adapters.enrich.rule_semantics import RuleSemantics
     from pdfa11y.adapters.layout.pdfminer_layout import PdfminerGroundedLayout
     from pdfa11y.adapters.ocr.tesseract import NoTextRecovery, TesseractOCR
@@ -49,7 +50,7 @@ def _load_builtin() -> None:
     for cls in (PikePDFParser, TesseractOCR, NoTextRecovery, PdfminerGroundedLayout, RuleBasedStructure,
                 ExistingTagsStructure, LLMStructureRefiner, VLMPageStructure, RuleSemantics, GenAIAltText,
                 PikePDFStructWriter, ConformanceGate, StructuralValidator, VeraPDFValidator, GroundTruthValidator,
-                GenAISemanticEvaluator):
+                GenAISemanticEvaluator, NavigationLinks):
         register(cls)
 
 

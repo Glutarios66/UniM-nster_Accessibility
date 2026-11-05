@@ -179,6 +179,22 @@ class _Device(PDFPageAggregator):
         self.in_artifact = False
         self.char_counter = 0
         self.form_unit: Optional[int] = None
+        self._form_mc: list[bool] = []
+
+    # marked content *inside form XObjects* is executed by pdfminer's own nested interpreter, which reports it
+    # here; page-level marks are tracked by _Interpreter.execute (mc_stack). Without this, an author's /Artifact
+    # mark inside a form (InDesign/Acrobat running headers) would be invisible to the IR (PDF/UA-1 7.1-1/-2).
+    def begin_tag(self, tag, props=None):  # type: ignore[override]
+        if self.in_form:
+            self._form_mc.append(self.in_artifact)
+            if getattr(tag, "name", None) == "Artifact":
+                self.in_artifact = True
+        super().begin_tag(tag, props)
+
+    def end_tag(self):  # type: ignore[override]
+        if self.in_form and self._form_mc:
+            self.in_artifact = self._form_mc.pop()
+        super().end_tag()
 
     def render_char(self, matrix, font, fontsize, scaling, rise, cid, ncs, graphicstate):  # type: ignore[override]
         adv = super().render_char(matrix, font, fontsize, scaling, rise, cid, ncs, graphicstate)
@@ -368,6 +384,8 @@ class _Interpreter(PDFPageInterpreter):
                     self._prims.warnings.append(f"op {i} {name}: interpreter error {type(exc).__name__}: {exc}")
             if name == "Do":
                 dev.in_form = False
+                dev._form_mc.clear()
+                dev.in_artifact = mc_stack[-1][1] if mc_stack else False
             if name in PATH_PAINT_OPS:
                 dev.path_start = None
         if mc_stack:

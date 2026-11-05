@@ -107,6 +107,11 @@ export PDFA11Y_VLM_PROVIDER=unigpt PDFA11Y_VLM_MODEL=gemma-4-31B-it            #
 export PDFA11Y_EVAL_VLM_PROVIDER=unigpt PDFA11Y_EVAL_VLM_MODEL=DeepSeek-V4-Flash   # separate judge
 uv run pdfa11y process paper.pdf -p hybrid
 
+# LiteLLM proxy in front of all models: one endpoint, central spend and budgets (deploy/litellm/README.md)
+deploy/litellm/run_local.sh            # or: cd deploy/litellm && docker compose --env-file ../../.env up -d
+export PDFA11Y_LLM_PROVIDER=litellm PDFA11Y_LLM_MODEL=unigpt/gemma-4-31B-it
+export PDFA11Y_VLM_PROVIDER=litellm PDFA11Y_VLM_MODEL=unigpt/gemma-4-31B-it    # PDFA11Y_LITELLM_KEY in .env
+
 # local alternative (no data egress): ollama pull qwen2.5vl:3b
 export PDFA11Y_VLM_PROVIDER=ollama PDFA11Y_VLM_MODEL=qwen2.5vl:3b PDFA11Y_LLM_PROVIDER=ollama PDFA11Y_LLM_MODEL=qwen2.5vl:3b
 ```

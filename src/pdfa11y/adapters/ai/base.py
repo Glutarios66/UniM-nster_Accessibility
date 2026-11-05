@@ -17,6 +17,10 @@ class AIUnavailable(AIError):
     """Provider not configured, not reachable, or transmission not permitted."""
 
 
+class AIBudgetExceeded(AIError):
+    """The credit/cost cap (PDFA11Y_MAX_CREDITS / PDFA11Y_MAX_COST_USD) is reached; nothing was sent."""
+
+
 class AIRefusal(AIError):
     pass
 

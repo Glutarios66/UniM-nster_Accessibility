@@ -30,15 +30,27 @@ log = logging.getLogger("pdfeval")
 MAX_FINDINGS_NONPASS = 300
 MAX_FINDINGS_PASS = 15
 
+# Bewertungsmaßstab nach PDF-Version: PDF 1.x -> PDF/UA-1, PDF 2.0 -> PDF/UA-2. Das andere Profil läuft informativ mit.
+STANDARD_PROFILES = {"ua1": ("ua1", "ua2"), "ua2": ("ua2", "wt1a", "wt1r")}
+STANDARD_NAMES = {"ua1": "PDF/UA-1 (ISO 14289-1)", "ua2": "PDF/UA-2 (ISO 14289-2, ISO/TS 32005)"}
+
+
+def standard_for(pdf_version: str, requested: str = "auto") -> str:
+    if requested in ("ua1", "ua2"):
+        return requested
+    return "ua2" if str(pdf_version or "").startswith("2") else "ua1"
+
+
 DISCLAIMER = ("Der Konformitätsstatus ist eine Aussage dieses Evaluationsframeworks über die 43 synthetisierten Anforderungen. "
               "Er ist KEINE PDF/UA- oder WCAG-Zertifizierung. WCAG 3 ist ein Arbeitsentwurf; Bronze/Silver/Gold werden nicht "
               "als offizielle Stufen verwendet.")
 LIMITATIONS = [
     "Deterministische Heuristiken (visuelle Überschriften, Listen, Captions, Mathematikschriften, Abkürzungen) können "
     "Fehlalarme erzeugen; sie sind als 'heuristic' gekennzeichnet.",
-    "veraPDF prüft nur maschinell prüfbare Regeln; das PDF/UA-2-Profil wird auch auf PDF-1.x-Dateien angewendet "
-    "(Kennzeichnungsregeln sind keiner Anforderung zugeordnet).",
-    "Das Matterhorn Protocol 1.1 (PDF/UA-1) diente nur als methodische Orientierung, nicht als Nachweis für PDF/UA-2.",
+    "veraPDF prüft nur maschinell prüfbare Regeln. Bewertet wird nach dem Standard, der zur PDF-Version passt: "
+    "PDF 1.x nach PDF/UA-1 (ISO 14289-1), PDF 2.0 nach PDF/UA-2 (ISO 14289-2 mit ISO/TS 32005); das jeweils andere "
+    "Profil läuft nur informativ mit (Kennzeichnungsregeln sind keiner Anforderung zugeordnet).",
+    "Das Matterhorn Protocol 1.1 (PDF/UA-1) diente als methodische Orientierung.",
     "Reflow, sichtbarer Fokus und Tastaturbedienung hängen vom Viewer ab und werden nur über ihre Voraussetzungen geprüft.",
     "Eingebettete Medien (Untertitel, Audiodeskription, Blitzfrequenz) werden nicht abgespielt oder analysiert.",
     "JavaScript wird statisch analysiert, nicht ausgeführt.",
@@ -115,11 +127,17 @@ def _semantic_result(rule, out) -> RuleResult:
 def evaluate(pdf: Path, original: Optional[Path] = None, *, provider: Optional[str] = None, model: Optional[str] = None,
              allow_external: bool = False, generator_model: Optional[str] = None, cache_dir: Optional[Path] = None,
              scoring_path: Optional[Path] = None, catalog: Optional[Catalog] = None, use_verapdf: bool = True,
-             verapdf_profiles: tuple[str, ...] = ("ua2", "wt1a", "wt1r"), scoring_profiles: tuple[str, ...] = ("ua2",)) -> Report:
+             verapdf_profiles: Optional[tuple[str, ...]] = None, scoring_profiles: Optional[tuple[str, ...]] = None,
+             standard: str = "auto") -> Report:
     pdf = Path(pdf)
     cat = catalog or default_catalog()
     cfg: ScoringConfig = load_scoring(scoring_path)
     facts = extract(pdf)
+    std = standard_for(facts.pdf_version, standard)
+    if verapdf_profiles is None:
+        verapdf_profiles = STANDARD_PROFILES[std]
+    if scoring_profiles is None:
+        scoring_profiles = (std,)
     renderer = Renderer(pdf)
     vres: dict[str, Any] = {}
     if use_verapdf:
@@ -129,11 +147,16 @@ def evaluate(pdf: Path, original: Optional[Path] = None, *, provider: Optional[s
     mapped = vp.map_results(vres, mapping) if vres else {"by_requirement": {}, "unmapped": [], "not_in_mapping": []}
     ctx = checks_base.CheckContext(facts=facts, thresholds=cfg.thresholds, sampling=cfg.sampling,
                                    verapdf={"results": vres, "mapped": mapped, "scoring_profiles": scoring_profiles} if vres else None,
-                                   renderer=renderer)
+                                   renderer=renderer, standard=std)
     # --- GenAI provider ----------------------------------------------------
-    prov = build_provider(provider, model)
     reason = None
-    if prov is None:
+    try:
+        prov = build_provider(provider, model)
+    except ProviderUnavailable as exc:
+        prov, reason = None, f"Modell nicht verfügbar: {exc}"
+    if reason is not None:
+        pass
+    elif prov is None:
         reason = "kein Modell konfiguriert (--provider/--model bzw. PDFEVAL_PROVIDER)"
     else:
         ok, why = prov.available()
@@ -201,6 +224,7 @@ def evaluate(pdf: Path, original: Optional[Path] = None, *, provider: Optional[s
     validator = {"available": vp.discover().get("available"), "version": vp.discover().get("version"),
                  "profiles": {k: {kk: vv for kk, vv in v.items() if kk != "rules"} | {"rules_total": len(v.get("rules", []))}
                               for k, v in vres.items()},
+                 "standard": std, "standard_name": STANDARD_NAMES[std],
                  "scoring_profiles": list(scoring_profiles), "mapping_version": mapping.get("mapping_version"),
                  "unmapped": mapped["unmapped"], "not_in_mapping": mapped["not_in_mapping"],
                  "failed_rules": sorted({(r["profile"], r["key"], r["description"][:140], rid) for rid, lst in mapped["by_requirement"].items()
@@ -217,6 +241,7 @@ def evaluate(pdf: Path, original: Optional[Path] = None, *, provider: Optional[s
     rep = Report(
         generated_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
         input={"file": pdf.name, "sha256": facts.sha256, "pages": facts.n_pages, "pdf_version": facts.pdf_version,
+               "standard": std,
                "tagged": facts.has_struct_tree and bool(facts.marked), "encrypted": facts.encrypted, "title": facts.xmp_title or facts.info_title,
                "lang": facts.lang, "extraction_errors": facts.errors[:20]},
         scores={k: v for k, v in scores.items() if k != "conformance_status"}, conformance_status=scores["conformance_status"],
@@ -231,8 +256,18 @@ def evaluate(pdf: Path, original: Optional[Path] = None, *, provider: Optional[s
                                  "Zusammenführung zu T, S, Q", "Bericht mit Technical, Semantic und Quality Score"]},
         limitations=LIMITATIONS + (["GenAI-Evaluation lief nicht (kein Modell): S und Q sind nicht berechnet; semantische Regeln "
                                     "sind 'inconclusive'."] if prov is None else []),
-        manual_review=manual, deterministic_digest=hashlib.sha256(det.encode()).hexdigest())
+        manual_review=manual, deterministic_digest=hashlib.sha256(det.encode()).hexdigest(),
+        navigation=_navigation(facts, ctx))
     return rep
+
+
+def _navigation(facts, ctx) -> dict[str, Any]:
+    from pdfeval.navigation import navigation_profile
+    try:
+        return navigation_profile(facts, ctx.role)
+    except Exception as exc:  # Messfehler dürfen die Evaluation nicht abbrechen – sichtbar melden
+        log.exception("navigation profile failed")
+        return {"informative": True, "error": f"{type(exc).__name__}: {exc}"}
 
 
 def report_rows(rep_json: dict) -> list[dict]:

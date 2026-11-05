@@ -48,7 +48,7 @@ def structure_types_valid(ctx: CheckContext, rule) -> list[Finding]:
         if e.role_error:
             out.append(Finding("fail", f"Strukturtyp '{raw}' ({len(els)}×): {e.role_error}", M, element=ctx.elem_label(e.idx),
                                evidence=f"RoleMap: {ctx.facts.role_map.get(raw)}"))
-        elif e.role == "H":
+        elif e.role == "H" and ctx.standard == "ua2":
             out.append(Finding("fail", f"Generisches H ({len(els)}×) ist in PDF/UA-2 nicht zulässig (8.2.5.12)", M,
                                element=ctx.elem_label(e.idx)))
         else:
@@ -130,10 +130,14 @@ def struct_tree_wellformed(ctx: CheckContext, rule) -> list[Finding]:
     out = []
     roots = [f.elems[i] for i in f.root_kids]
     ok_root = len(roots) == 1 and ctx.role(roots[0]) == "Document"
-    out.append(Finding("pass" if ok_root else "fail",
-                       "Einziges Wurzelkind ist Document" if ok_root else
-                       f"Wurzel hat {len(roots)} Kinder: {[ctx.role(r) for r in roots][:5]} (erwartet: genau ein Document)",
-                       M, obj="/StructTreeRoot /K"))
+    if ok_root or ctx.standard == "ua2":
+        out.append(Finding("pass" if ok_root else "fail",
+                           "Einziges Wurzelkind ist Document" if ok_root else
+                           f"Wurzel hat {len(roots)} Kinder: {[ctx.role(r) for r in roots][:5]} (erwartet: genau ein Document)",
+                           M, obj="/StructTreeRoot /K"))
+    else:  # ISO 14289-1 verlangt kein Document-Wurzelelement (erst ISO 14289-2 8.2.5.2)
+        out.append(Finding("not_applicable", f"Wurzel hat {len(roots)} Kinder: {[ctx.role(r) for r in roots][:5]} – "
+                           "PDF/UA-1 verlangt kein einziges Document-Wurzelelement", M, obj="/StructTreeRoot /K"))
     bad_parent = [e for e in f.elems if not e.parent_ok]
     out.append(Finding("pass" if not bad_parent else "fail",
                        "Alle /P-Einträge zeigen auf den tatsächlichen Elternknoten" if not bad_parent else

@@ -124,6 +124,7 @@ def _build_spans(pi: int, glyphs: list[GlyphRec], page: PageIR, params: LayoutPa
                 italic=bool(ITALIC_RE.search(f.fontname)), color=f.color, splittable=not in_form,
                 in_form_xobject=in_form, existing_mcid=f.existing_mcid, invisible=f.render_mode == 3,
                 unicode_ok=not any(g.text.startswith("(cid:") for g in cur), space_after=space_after,
+                source_artifact=all(g.in_artifact for g in cur),
             ))
             cur.clear()
 

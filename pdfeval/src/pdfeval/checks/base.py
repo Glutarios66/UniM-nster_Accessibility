@@ -43,6 +43,7 @@ class CheckContext:
     thresholds: dict[str, Any]
     sampling: dict[str, Any]
     verapdf: Optional[dict] = None  # Ergebnis von pdfeval.verapdf.run_all
+    standard: str = "ua2"  # Bewertungsmaßstab: ua1 (PDF 1.x, ISO 14289-1) oder ua2 (PDF 2.0, ISO 14289-2)
     renderer: Any = None
     tesseract_bin: Optional[str] = field(default_factory=lambda: shutil.which("tesseract"))
     cache: dict[str, Any] = field(default_factory=dict)

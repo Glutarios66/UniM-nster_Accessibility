@@ -57,7 +57,8 @@ def write_outputs(report_model, out_dir: Path, stem: Optional[str] = None) -> di
 def batch_csv(reports: list[dict], path: Path) -> None:
     req_ids = [r["id"] for r in reports[0]["requirements"]] if reports else []
     cols = ["file", "sha256", "pages", "tagged", "Q", "T", "S", "q_status", "coverage_core", "coverage_supplemental",
-            "conformance_status", "headline_status", "integrity", "verapdf_ua2_compliant", "verapdf_ua2_failed_rules",
+            "conformance_status", "headline_status", "integrity", "standard", "verapdf_compliant", "verapdf_failed_rules",
+            "verapdf_ua2_compliant", "verapdf_ua2_failed_rules",
             "semantic_status", "cost_usd"]
     for rid in req_ids:
         cols += [f"{rid}_status", f"{rid}_t", f"{rid}_s"]
@@ -66,10 +67,13 @@ def batch_csv(reports: list[dict], path: Path) -> None:
         w.writeheader()
         for r in reports:
             ua2 = r["validator"]["profiles"].get("ua2", {})
+            std = r["validator"].get("standard") or "ua2"
+            sp = r["validator"]["profiles"].get(std, {})
             row = {"file": r["input"]["file"], "sha256": r["input"]["sha256"], "pages": r["input"]["pages"], "tagged": r["input"]["tagged"],
                    "Q": r["scores"]["Q"], "T": r["scores"]["T"], "S": r["scores"]["S"], "q_status": r["scores"]["q_status"],
                    "coverage_core": r["scores"]["coverage"]["core"], "coverage_supplemental": r["scores"]["coverage"]["supplemental"],
                    "conformance_status": r["conformance_status"], "headline_status": r["headline_status"], "integrity": r["integrity"]["status"],
+                   "standard": std, "verapdf_compliant": sp.get("compliant"), "verapdf_failed_rules": sp.get("failed_rules"),
                    "verapdf_ua2_compliant": ua2.get("compliant"), "verapdf_ua2_failed_rules": ua2.get("failed_rules"),
                    "semantic_status": r["semantic"]["status"], "cost_usd": r["semantic"]["totals"]["cost_usd"]}
             for q in r["requirements"]:
@@ -97,10 +101,21 @@ def compare_reports(before: dict, after: dict) -> dict[str, Any]:
     return {"before": before["input"]["file"], "after": after["input"]["file"], "scores": sc,
             "conformance": {"before": before["conformance_status"], "after": after["conformance_status"]},
             "integrity": after["integrity"], "requirements": rows,
+            "navigation": _nav_delta(before.get("navigation") or {}, after.get("navigation") or {}),
             "improved": [r["id"] for r in rows if r["status_before"] in ("fail", "inconclusive") and r["status_after"] == "pass"],
             "regressed": [r["id"] for r in rows if r["status_before"] != "fail" and r["status_after"] == "fail"],
             "now_inconclusive": [r["id"] for r in rows if r["status_before"] in ("pass", "not_applicable") and r["status_after"] == "inconclusive"],
             "still_failing": [r["id"] for r in rows if r["status_before"] == "fail" and r["status_after"] == "fail"]}
+
+
+def _nav_delta(b: dict, a: dict) -> dict:
+    out = {}
+    for key in ("cross_references", "toc", "urls"):
+        bb, aa = b.get(key) or {}, a.get(key) or {}
+        out[key] = {"linked_before": bb.get("linked"), "linked_after": aa.get("linked"),
+                    "of": aa.get("resolvable", aa.get("detected")), "correct_after": aa.get("correct_target")}
+    out["linked_share"] = {"before": b.get("linked_share"), "after": a.get("linked_share")}
+    return out
 
 
 def compare_markdown(cmp: dict) -> str:
@@ -109,7 +124,17 @@ def compare_markdown(cmp: dict) -> str:
     for k, v in cmp["scores"].items():
         lines.append(f"| {k} | {_fmt(v['before'])} | {_fmt(v['after'])} | {_fmt(v['delta'])} |")
     lines += ["", f"Konformitätsstatus: {cmp['conformance']['before']} → {cmp['conformance']['after']}; Integrität: {cmp['integrity']['status']}",
-              "", "| Anforderung | Status vorher | Status nachher | Δt | Δs |", "|---|---|---|---|---|"]
+              ""]
+    nav = cmp.get("navigation") or {}
+    if nav:
+        names = {"cross_references": "Querverweise", "toc": "Inhaltsverzeichnis", "urls": "URLs/E-Mail"}
+        lines += ["Navigationsprofil (informativ, nicht in T/S/Q):", "", "| Navigation | verlinkt vorher | verlinkt nachher | von | Ziel korrekt |",
+                  "|---|---|---|---|---|"]
+        for k, v in nav.items():
+            if k in names:
+                lines.append(f"| {names[k]} | {v['linked_before']} | {v['linked_after']} | {v['of']} | {v['correct_after'] if v['correct_after'] is not None else '–'} |")
+        lines += [""]
+    lines += ["| Anforderung | Status vorher | Status nachher | Δt | Δs |", "|---|---|---|---|---|"]
     for r in cmp["requirements"]:
         lines.append(f"| {r['id']} {r['title']} | {r['status_before']} | {r['status_after']} | {_fmt(r['t_delta'])} | {_fmt(r['s_delta'])} |")
     return "\n".join(lines) + "\n"

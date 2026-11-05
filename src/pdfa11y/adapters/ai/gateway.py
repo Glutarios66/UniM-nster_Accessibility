@@ -12,7 +12,8 @@ evaluator_llm      PDFA11Y_EVAL_LLM_PROVIDER       PDFA11Y_EVAL_LLM_MODEL
 evaluator_vlm      PDFA11Y_EVAL_VLM_PROVIDER       PDFA11Y_EVAL_VLM_MODEL
 =================  ==============================  ===========================
 
-Providers: ``anthropic`` (remote), ``unigpt`` (remote, Uni Münster), ``ollama`` (local), ``none``.  Remote
+Providers: ``anthropic`` (remote), ``unigpt`` (remote, Uni Münster), ``ollama`` (local),
+``litellm`` (a LiteLLM proxy in front of any of these; local/remote per model, see litellm_provider), ``none``.  Remote
 providers additionally require ``PDFA11Y_ALLOW_EXTERNAL_AI=true`` because
 document content would leave the machine.  Document text is never logged; the
 ledger stores prompt hashes, content hashes, token usage, cost and latency.
@@ -27,7 +28,7 @@ from typing import Any, Optional, TypeVar
 
 from pydantic import BaseModel, ValidationError
 
-from pdfa11y.adapters.ai.base import AIError, AIOutputInvalid, AIProvider, AIRequest, AIResponse, AIUnavailable
+from pdfa11y.adapters.ai.base import AIBudgetExceeded, AIError, AIOutputInvalid, AIProvider, AIRequest, AIResponse, AIUnavailable
 from pdfa11y.ir.models import utcnow
 
 log = logging.getLogger("pdfa11y.ai")
@@ -68,6 +69,9 @@ def build_provider(role: str) -> Optional[AIProvider]:
     if cfg["provider"] == "unigpt":
         from pdfa11y.adapters.ai.unigpt_provider import UniGPTProvider
         return UniGPTProvider(cfg["model"], cfg["timeout_s"], cfg["max_retries"])
+    if cfg["provider"] == "litellm":
+        from pdfa11y.adapters.ai.litellm_provider import LiteLLMProvider
+        return LiteLLMProvider(cfg["model"], cfg["timeout_s"], cfg["max_retries"])
     return None
 
 
@@ -109,8 +113,28 @@ class AIGateway:
     def describe(self, role: str) -> dict[str, Any]:
         return provider_status(role)
 
+    def spent(self) -> dict[str, float]:
+        """Spend of this run. Credits count the higher of the two uniGPT figures (docs table vs. header)."""
+        credits = usd = 0.0
+        for e in self.ledger:
+            u = e.get("usage") or {}
+            credits += max(u.get("credits") or 0, u.get("unigpt_reported_cost") or 0)
+            if (u.get("proxy_cost_unit") or "") == "credits":
+                credits += u.get("proxy_cost") or 0
+            usd += e.get("cost_usd") or 0
+        return {"credits": credits, "usd": usd}
+
+    def _check_budget(self) -> None:
+        caps = {"credits": os.environ.get("PDFA11Y_MAX_CREDITS"), "usd": os.environ.get("PDFA11Y_MAX_COST_USD")}
+        spent = self.spent()
+        for unit, cap in caps.items():
+            if cap not in (None, "") and spent[unit] >= float(cap):
+                raise AIBudgetExceeded(f"budget reached: {spent[unit]:.4f} of {float(cap):.4f} {unit} "
+                                       f"(PDFA11Y_MAX_{'CREDITS' if unit == 'credits' else 'COST_USD'})")
+
     def call(self, role: str, req: AIRequest, model_cls: type[T], stage: str) -> tuple[T, AIResponse]:
         p = self.provider(role)
+        self._check_budget()
         entry: dict[str, Any] = {"time": utcnow(), "role": role, "stage": stage, "purpose": req.purpose,
                                  "provider": p.name, "model": p.model, "prompt_version": req.prompt_version,
                                  "prompt_hash": req.prompt_hash(), "content_hash": req.content_hash(),
@@ -145,9 +169,16 @@ class AIGateway:
     def totals(self) -> dict[str, Any]:
         tin = sum((e.get("usage") or {}).get("input_tokens", 0) for e in self.ledger)
         tout = sum((e.get("usage") or {}).get("output_tokens", 0) for e in self.ledger)
-        cost = sum(e.get("cost_usd") or 0 for e in self.ledger)
+        cost = sum(e.get("cost_usd") or 0 for e in self.ledger)  # LiteLLM: as reported by the proxy
         credits = sum((e.get("usage") or {}).get("credits") or 0 for e in self.ledger)
+        reported = sum((e.get("usage") or {}).get("unigpt_reported_cost") or 0 for e in self.ledger)
+        proxy: dict[str, float] = {}
+        for e in self.ledger:
+            u = e.get("usage") or {}
+            if u.get("proxy_cost") is not None:
+                proxy[u.get("proxy_cost_unit") or "usd"] = proxy.get(u.get("proxy_cost_unit") or "usd", 0) + u["proxy_cost"]
         return {"calls": len(self.ledger), "ok": sum(e["status"] == "ok" for e in self.ledger),
                 "input_tokens": tin, "output_tokens": tout, "estimated_cost_usd": round(cost, 6),
-                "unigpt_credits": round(credits, 8),
+                "unigpt_credits": round(credits, 8), "unigpt_reported_cost": round(reported, 8),
+                "proxy_cost_by_unit": {k: round(v, 8) for k, v in proxy.items()},
                 "latency_s": round(sum(e.get("latency_s") or 0 for e in self.ledger), 3)}

@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from pdfa11y.ir.models import IR_SCHEMA_VERSION
 from pdfa11y.ir.io import IRVersionError, ir_from_json, ir_to_json, migrate
 from pdfa11y.ir.models import BBox, ContentRef, DocumentIR, Element, PageIR, Role, SourceInfo, TableCellInfo, TextSpan
 from pdfa11y.ir.validation import validate_ir
@@ -81,7 +82,8 @@ def test_migration_and_unknown_version():
     raw = json.loads(ir_to_json(_doc()))
     raw["schema_version"] = "0.9.0"
     raw["routing"] = raw.pop("decisions")
-    assert migrate(raw)["schema_version"] == "1.0.0"
+    out = migrate(raw)  # 0.9 -> 1.0 -> 1.1 (current)
+    assert out["schema_version"] == IR_SCHEMA_VERSION and "decisions" in out and "routing" not in out
     with pytest.raises(IRVersionError):
         migrate({"schema_version": "7.0.0"})
 

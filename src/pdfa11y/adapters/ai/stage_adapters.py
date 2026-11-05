@@ -13,7 +13,7 @@ from typing import Literal, Optional
 from pydantic import BaseModel, Field
 
 from pdfa11y.adapters.ai import prompts as P
-from pdfa11y.adapters.ai.base import AIError, AIImage, AIRequest, AIUnavailable
+from pdfa11y.adapters.ai.base import AIBudgetExceeded, AIError, AIImage, AIRequest, AIUnavailable
 from pdfa11y.adapters.ai.gateway import AIGateway
 from pdfa11y.adapters.ai.render import crop_png, render_page_png
 from pdfa11y.adapters.structure.rule_based import RuleBasedStructure, RuleStructureParams, _join, _marker
@@ -71,7 +71,7 @@ class AltTextParams(AdapterParams):
     overwrite_existing: bool = False  # never overwrite author-provided alt unless explicitly enabled
     min_confidence: float = 0.5
     decorative_min_confidence: float = 0.85
-    max_figures: int = 50
+    max_figures: int = 300  # cost guard; magazines easily have 50+ figures
     render_px: int = 1600
 
 
@@ -125,6 +125,11 @@ class GenAIAltText(StageAdapter):
                 out, resp = gw.call("vlm", req, AltTextOut, stage="enrich")
             except AIUnavailable:
                 raise
+            except AIBudgetExceeded as exc:
+                counts["budget_stop"] = len(todo) - todo.index(e)
+                ir.add_issue("enrich.genai_budget_reached", f"{exc}; {counts['budget_stop']} figures not sent",
+                             Severity.WARNING, stage="enrich", requirement_ids=["PER-02"])
+                break
             except AIError as exc:
                 counts["errors"] += 1
                 ir.add_issue("enrich.genai_alt_failed", f"{e.id}: {exc}", Severity.WARNING, stage="enrich",
@@ -136,6 +141,8 @@ class GenAIAltText(StageAdapter):
                 e.artifact = ArtifactInfo(type="Layout", reason=f"VLM: decorative ({out.rationale[:120]})")
                 e.decorative = True
                 e.alt = None
+                if e.existing_objgen is not None:  # preserve mode: existing Figure tag -> artifact (writer)
+                    e.attributes["convert_to_artifact"] = True
                 e.provenance.append(_prov(self, "enrich", req, resp, "decorative"))
                 counts["decorative"] += 1
                 _move_to_root(ir, e)

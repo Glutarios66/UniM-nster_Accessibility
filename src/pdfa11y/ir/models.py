@@ -24,7 +24,7 @@ from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
-IR_SCHEMA_VERSION = "1.0.0"
+IR_SCHEMA_VERSION = "1.1.0"  # 1.1: generated navigation annotations, Reference role
 
 
 def utcnow() -> str:
@@ -124,6 +124,7 @@ class Role(str, enum.Enum):
     CODE = "Code"
     TOC = "TOC"
     TOCI = "TOCI"
+    REFERENCE = "Reference"
     ARTIFACT = "Artifact"  # pseudo-role: content marked as artifact, not a struct element
 
     @classmethod
@@ -202,6 +203,7 @@ class TextSpan(_Model):
     invisible: bool = False  # text render mode 3 (e.g. OCR layer)
     unicode_ok: bool = True  # False if glyphs lacked a Unicode mapping
     space_after: bool = False
+    source_artifact: bool = False  # every glyph was inside an /Artifact marked-content sequence of the source
 
 
 class Line(_Model):
@@ -254,6 +256,12 @@ class Annotation(_Model):
     dest: Optional[str] = None
     contents: Optional[str] = None
     existing_struct_parent: Optional[int] = None
+    # navigation links created by the pipeline (not present in the input PDF); materialised by the writer
+    generated: bool = False
+    nav_kind: Optional[str] = None  # "heading" | "figure" | "table" | "toc" | "url" | "email"
+    target_element_id: Optional[str] = None
+    target_page: Optional[int] = None
+    target_xy: Optional[tuple[float, float]] = None  # default user space (left, top) on target_page
 
 
 class Region(_Model):

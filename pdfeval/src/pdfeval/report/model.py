@@ -6,7 +6,7 @@ from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, Field
 
-REPORT_SCHEMA_VERSION = "1.0.0"
+REPORT_SCHEMA_VERSION = "1.1.0"  # 1.1: informatives Navigationsprofil
 RuleStatus = Literal["pass", "fail", "not_applicable", "inconclusive"]
 
 
@@ -96,3 +96,4 @@ class Report(BaseModel):
     limitations: list[str]
     manual_review: list[dict[str, Any]]
     deterministic_digest: str
+    navigation: dict[str, Any] = {}  # informativ, nicht Teil von T/S/Q (pdfeval.navigation)

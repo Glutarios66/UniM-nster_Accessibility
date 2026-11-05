@@ -121,15 +121,16 @@ def _pdf_version(path) -> str:
 
 class ConformanceGateParams(AdapterParams):
     claim: Literal["evidence_gated", "never"] = "evidence_gated"
-    profile: Literal["ua1"] = "ua1"
+    profile: Literal["auto", "ua1", "ua2"] = "auto"  # auto: ua2 for a PDF 2.0 output, ua1 otherwise
 
 
 class ConformanceGate(StageAdapter):
     name = "conformance_gate"
     stage = Stage.WRITE
     version = "1.0"
-    description = ("Adds pdfuaid:part=1 to a candidate copy and keeps it only if veraPDF ua1 reports full compliance "
-                   "for that exact file; otherwise no conformance metadata is written.")
+    description = ("Adds the PDF/UA identification (part 1, or part 2 rev 2024 for PDF 2.0) to a candidate copy and keeps "
+                   "it only if veraPDF (ua1 / ua2) reports full compliance for that exact file; otherwise no conformance "
+                   "metadata is written.")
     requires = ()  # degrades to 'no claim' when veraPDF is missing
     Params = ConformanceGateParams
 
@@ -139,7 +140,11 @@ class ConformanceGate(StageAdapter):
         out = ctx.output_pdf
         if out is None:
             return StageResult(ir=ir, status=StageStatus.SKIPPED, summary="no output PDF to gate")
-        claim: dict[str, Any] = {"claimed": False, "policy": params.claim, "profile": params.profile}
+        with pikepdf.open(out) as _p:
+            out_version = str(_p.pdf_version)
+        profile = params.profile if params.profile != "auto" else ("ua2" if out_version.startswith("2") else "ua1")
+        part = "2" if profile == "ua2" else "1"
+        claim: dict[str, Any] = {"claimed": False, "policy": params.claim, "profile": profile, "part": part}
         if params.claim == "never":
             claim["reason"] = "policy=never"
         elif not discover(ctx.settings.verapdf_bin).available:
@@ -148,9 +153,11 @@ class ConformanceGate(StageAdapter):
             cand = ctx.path("candidate_pdfua.pdf")
             with pikepdf.open(out) as pdf:
                 with pdf.open_metadata(set_pikepdf_as_editor=False) as meta:
-                    meta["pdfuaid:part"] = "1"
+                    meta["pdfuaid:part"] = part
+                    if part == "2":
+                        meta["pdfuaid:rev"] = "2024"
                 pdf.save(cand)
-            run = run_verapdf(cand, params.profile, "1.7", ctx.settings.verapdf_bin)
+            run = run_verapdf(cand, profile, out_version, ctx.settings.verapdf_bin)
             claim["candidate_validation"] = run.summary()
             if run.ran and run.compliant:
                 shutil.move(str(cand), str(out))
@@ -166,7 +173,7 @@ class ConformanceGate(StageAdapter):
             ir.stage_state["conformance"] = claim
         ctx.shared["conformance_claim"] = claim
         return StageResult(ir=ir, status=StageStatus.OK, outputs={"conformance": claim},
-                           summary=f"PDF/UA-1 identification {'ADDED' if claim['claimed'] else 'withheld'}: {claim.get('reason')}")
+                           summary=f"PDF/UA-{part} identification {'ADDED' if claim['claimed'] else 'withheld'}: {claim.get('reason')}")
 
 
 _ = Optional

@@ -35,6 +35,7 @@ Register it in `pipeline/registry.py::_load_builtin` (or call `register(cls)`).
 | layout | `PageIR.spans/lines/graphics/regions` with `op_index`/glyph ranges from `grounded.py`; `content_digest` | invent text |
 | structure | `ir.elements`/`root_id` forming a valid tree; every `ContentRef` points to an existing primitive and every primitive has at most one owner | write the PDF |
 | enrich | semantic attributes (alt, lang, list/table info, artifact decisions) with `Provenance` + `Evidence` | add content refs to non-existent primitives |
+| enrich (`navigation_links`) | may add *generated* `Annotation`s (`generated=True`, target element/page) and, in rebuild mode, `Link`/`Reference` elements that take over the reference spans | change page content; link to non-unique targets |
 | write | an output PDF built **only** from IR content refs; `ctx.output_pdf` | claim conformance (that is the gate's job) |
 | validate | `CheckResult`s appended via `_record(ctx, method, checks, meta)`; `not_run` when the method could not execute | modify the PDF or the IR semantics |
 

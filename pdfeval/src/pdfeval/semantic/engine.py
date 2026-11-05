@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import os
 import json
 import random
 import re
@@ -165,6 +166,7 @@ class SemanticEngine:
             cached = rec is not None
             err = None
             if rec is None:
+                self._check_budget()
                 for attempt in range(retries + 1):
                     try:
                         rep = self.provider.complete(SYSTEM_PROMPT, prompt, it.images, int(self.cfg.get("max_tokens", 1500)))
@@ -201,10 +203,42 @@ class SemanticEngine:
                               reason=f"geringe Modellkonfidenz {conf:.2f}")
         return ItemResult(it.item_id, it.page, it.element, "scored", med, scores, rng, best["rationale"], best["evidence"], conf)
 
+    def spent_credits(self) -> float:
+        """Credits of this run; the higher of the two uniGPT figures (docs table vs. response header) counts."""
+        tot = 0.0
+        for c in self.ledger:
+            if c["status"] != "ok" or c.get("cached"):
+                continue
+            pr = c.get("params") or {}
+            tot += max(pr.get("credits") or 0, pr.get("unigpt_reported_cost") or 0)
+            if pr.get("proxy_cost_unit") == "credits":
+                tot += pr.get("proxy_cost") or 0
+        return tot
+
+    def _check_budget(self) -> None:
+        cap = os.environ.get("PDFEVAL_MAX_CREDITS")
+        if cap not in (None, "") and self.spent_credits() >= float(cap):
+            raise ProviderUnavailable(f"Budget erreicht: {self.spent_credits():.4f} von {float(cap):.4f} Credits "
+                                      "(PDFEVAL_MAX_CREDITS); keine weiteren Aufrufe")
+
     def totals(self) -> dict[str, Any]:
         ok = [c for c in self.ledger if c["status"] == "ok"]
         return {"calls": len([c for c in ok if not c.get("cached")]), "cached_responses": len([c for c in ok if c.get("cached")]),
                 "invalid_outputs": len([c for c in self.ledger if c["status"] == "invalid"]),
                 "input_tokens": sum(c.get("input_tokens", 0) for c in ok), "output_tokens": sum(c.get("output_tokens", 0) for c in ok),
                 "cost_usd": round(sum(c.get("cost_usd") or 0 for c in ok), 6),
-                "credits": round(sum((c.get("params") or {}).get("credits") or 0 for c in ok if not c.get("cached")), 8)}
+                "credits": round(sum((c.get("params") or {}).get("credits") or 0 for c in ok if not c.get("cached")), 8),
+                "unigpt_reported_cost": round(sum((c.get("params") or {}).get("unigpt_reported_cost") or 0
+                                                  for c in ok if not c.get("cached")), 8),
+                "proxy_cost_by_unit": _by_unit([c for c in ok if not c.get("cached")])}
+
+
+def _by_unit(calls: list[dict[str, Any]]) -> dict[str, float]:
+    """Kosten laut LiteLLM-Proxy, getrennt nach Einheit (USD und uniGPT-Credits nie addieren)."""
+    out: dict[str, float] = {}
+    for c in calls:
+        p = c.get("params") or {}
+        if p.get("proxy_cost") is not None:
+            u = p.get("proxy_cost_unit") or "usd"
+            out[u] = round(out.get(u, 0) + p["proxy_cost"], 8)
+    return out

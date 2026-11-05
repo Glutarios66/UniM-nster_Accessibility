@@ -25,6 +25,7 @@ NUMBERED_HEADING_RE = re.compile(r"^\s*((\d+)(\.\d+)*)\.?\s+\S")
 PAGE_NUM_RE = re.compile(r"^\s*(page\s*)?[-–—]?\s*\d{1,4}\s*[-–—]?\s*(of\s*\d+)?\s*$|^\s*seite\s*\d+", re.I)
 BARE_NUM_RE = re.compile(r"^\s*(\d{1,3})\s+\S")
 SENT_END_RE = re.compile(r"[\.\!\?:;]\s*[\"”’)]?\s*$")
+FIGURE_MAX_LABEL_TEXT = 150  # characters of text a vector figure may absorb (PER-20)
 
 
 class RuleStructureParams(AdapterParams):
@@ -210,6 +211,28 @@ class _Analyzer:
                     evidence=[Evidence(kind="margin_band", value=sub, detail=reason)],
                     provenance=[self.prov("rule:artifact-margin-band")])
                 self.attach_spans(el, [self.spans[s] for s in ln.span_ids])
+        # text that the author marked as /Artifact *inside a form XObject* (InDesign/Acrobat running headers and
+        # footers). A form Do is one unsplittable unit, so tagging it would nest an Artifact inside tagged content
+        # (PDF/UA-1 7.1-1/-2); honour the author's decision when every span of that Do carries the mark.
+        for page in ir.pages:
+            by_op: dict[int, list[TextSpan]] = defaultdict(list)
+            for s in page.spans:
+                if s.in_form_xobject:
+                    by_op[s.op_index].append(s)
+            for op, ss in sorted(by_op.items()):
+                if not all(s.source_artifact for s in ss) or all(s.id in self.consumed_spans for s in ss):
+                    continue
+                h = page.height
+                b = BBox.union_all([s.bbox for s in ss])
+                margin = b is not None and (b.y0 > h * (1 - self.p.margin_ratio * 1.3) or b.y1 < h * self.p.margin_ratio * 1.3)
+                el = self.new_el(Role.ARTIFACT, self.artifact_root, artifact=ArtifactInfo(
+                    type="Pagination" if margin else "Layout",
+                    subtype=("Header" if b.y0 > h / 2 else "Footer") if margin and b is not None else None,
+                    reason="marked as artifact by the author inside a form XObject"),
+                    confidence=0.9, evidence=[Evidence(kind="source_artifact_mark", value="form",
+                                                       detail=f"op {op}: {len(ss)} spans")],
+                    provenance=[self.prov("rule:source-artifact-in-form")])
+                self.attach_spans(el, ss)
         # graphics in margin bands, repeated images, background shadings
         digests: dict[str, set[int]] = defaultdict(set)
         for page in ir.pages:
@@ -328,15 +351,27 @@ class _Analyzer:
             # vector clusters
             paths = [g for g in page.graphics if g.id not in self.consumed_graphics and g.kind in (GraphicKind.PATH, GraphicKind.FORM)]
             clusters = _cluster(paths, gap=6.0)
+            line_of = {sid: ln for ln in page.lines for sid in ln.span_ids}
             for cl in clusters:
                 bb = BBox.union_all([g.bbox for g in cl])
                 assert bb is not None
                 if len(cl) >= self.p.vector_figure_min_paths and bb.area >= self.p.vector_figure_min_area and \
                         not all(g.is_line for g in cl):
                     inside = [s for s in page.spans if s.id not in self.consumed_spans and bb.contains_point(s.bbox.cx, s.bbox.cy)]
-                    # do not swallow large amounts of body text (e.g. boxed paragraphs)
-                    if sum(len(s.text) for s in inside) > 400:
+                    # a text line that runs out of the cluster is body text crossing a background shape or frame
+                    crossing = [s for s in inside if s.id in line_of and not _inside(line_of[s.id].bbox, bb, tol=2.0)]
+                    sentences = {line_of[s.id].id for s in inside if s.id in line_of and s not in crossing
+                                 and len(line_of[s.id].text.split()) >= 4}
+                    # do not swallow body text: boxed paragraphs, info boxes, text on decorative shapes
+                    # (figure labels are short; PER-20: text inside a Figure cannot reflow)
+                    if sum(len(s.text) for s in inside) > 400 or len(sentences) >= 2 or \
+                            (crossing and len(crossing) >= 0.3 * len(inside)):
                         continue
+                    # infographics (numbers, labels, short phrases): more than label-length text stays outside the
+                    # Figure as real text so it can reflow (pdfeval PER-20 flags > 200 characters in a Figure;
+                    # 150 leaves room for differences in how spaces are counted)
+                    if len(" ".join(s.text.strip() for s in inside)) > FIGURE_MAX_LABEL_TEXT:
+                        inside = []
                     out[page.index].append({"bbox": bb, "graphics": cl, "spans": inside, "rule": "rule:vector-cluster-figure",
                                             "conf": 0.6, "caption": None})
                     for g in cl:
@@ -778,6 +813,10 @@ class _Analyzer:
 
 
 # ------------------------------------------------------------------ helpers
+
+def _inside(a: BBox, b: BBox, tol: float = 0.0) -> bool:
+    return a.x0 >= b.x0 - tol and a.x1 <= b.x1 + tol and a.y0 >= b.y0 - tol and a.y1 <= b.y1 + tol
+
 
 def _join(spans: list[TextSpan]) -> str:
     out = []

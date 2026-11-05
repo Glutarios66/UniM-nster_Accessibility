@@ -88,6 +88,12 @@ implementation (2026-11-03).
   veraPDF covers only the machine-checkable rules.
 * **Consequences.** A run may say "PDF/UA-1 identification added" only with
   validator evidence. If veraPDF is absent, nothing is claimed.
+* **Font hygiene (addendum).** Office exports often write an incomplete
+  `/CIDSet` (veraPDF 7.21.4.2-2), which alone blocks the identification. The
+  writer removes `/CIDSet` from font descriptors (`drop_cidsets`, default on):
+  it is optional and does not affect rendering or text. A file that declares
+  PDF/A-1, where CIDSet is mandatory, keeps it and gets the issue
+  `write.cidset_kept_pdfa1`.
 
 ## D7 — Target standard
 
@@ -160,3 +166,118 @@ different text, page size, fonts and layout). The held-out set must not be used
 for tuning. Its results are small-sample indications, not benchmark claims.
 Real-world PDFs (for example arXiv papers) can be added under
 `fixtures/external/`, which is ignored by git.
+
+## D13 — Navigation enhancement (beyond conformance)
+
+The `navigation_links` adapter (stage `enrich`, in all content pipelines, optional) adds links the
+source document lacks. They help every reader, not only screen-reader users: plain-text
+cross-references ("Kapitel 3.2", "Kap.9", "Abbildung 4", "Tabelle 2", "Section 2"), table-of-contents
+lines with dot leaders, and URLs or e-mail addresses written as text.
+
+- **Content is unchanged.** Links are annotations with `/Border [0 0 0]` and no appearance stream,
+  so the pages render pixel-identically (test `test_pages_visually_unchanged`, and the integrity check
+  in `pdfeval compare`). Changes to colour, size, layout or wording are out of scope: they would
+  change the author's document.
+- **Precision before recall.** A link is created only when the target is unique: exactly one heading
+  with that number, or exactly one caption "Abbildung 4". The following are never linked:
+  - references followed by "des/der/of" ("Kap. 7 des Antrags" points to another document);
+  - enumerations with a number that does not exist ("Kap. 7 und 12");
+  - ranges ("Kap. 6–7");
+  - self-references (the heading or caption itself);
+  - text already covered by a link;
+  - rotated pages.
+
+  Letter-spaced numbers ("Kap.1 0" = 10) are joined only when there is no word gap. Unresolved
+  references are reported as `enrich.nav_unresolved_reference`.
+- **Tagging.**
+  - `rebuild` mode: the reference words move into a new `Link` element (MCIDs + OBJR); inside `TOCI`
+    the chain is `TOCI > Reference > Link` (ISO 32005).
+  - `preserve` mode: the existing tree is kept, and the writer nests a `Link` (OBJR) into the element
+    that owns the text (with a `Reference` wrapper under `TOCI`).
+- **Destinations.** There are two:
+  - a page destination (`/D`, for all viewers);
+  - a structure destination (`/SD`, PDF/UA-2 8.8).
+
+  Bookmarks whose title uniquely names a heading also get `/SD`.
+- **Link text** for assistive technology (`/Contents`): "Gehe zu Abschnitt 7. Diskussion … (PDF-Seite 33)".
+- **Measured independently.** `pdfeval` reports a separate, informative *Navigationsprofil*. It is not
+  part of T/S/Q, because the 43 requirements do not demand cross-reference links.
+- **URLs broken across lines.**
+  - Joined only when unambiguous: a dot at the line end followed by a TLD-like start (`uni-muenster.` + `de/event/…`), or a slash followed by a lowercase ASCII path that is not a prose word.
+  - A URL broken at a hyphen is **not linked** and is reported as `enrich.nav_ambiguous_url_wrap`. The hyphen may be part of the URL (`behinderte-und-chronisch…`) or typographic hyphenation (`meldeangelegen-heiten`). A first version joined such URLs and produced truncated targets; the independent measurement in `pdfeval` caught this.
+- **Not yet covered:** footnote ↔ note links, bibliography citations ("[12]", "(Müller 2020)") and
+  page references ("S. 17"), which need printed page labels.
+
+## D14 — LiteLLM proxy as the single model endpoint
+
+* **Context.** Several providers (Claude, uniGPT, Ollama) each had their own client and their own
+  cost bookkeeping. There was no total across runs and tools, and no spending limit.
+* **Decision.**
+  - A LiteLLM **proxy** (`deploy/litellm/`) is an additional provider `litellm`. It runs as a separate
+    process; no LiteLLM code is imported into pdfa11y or pdfeval.
+  - The request logic for OpenAI-compatible endpoints lives once in `openai_compat.py`. `unigpt` and
+    `litellm` are thin subclasses of it.
+  - Model facts (vision, local/remote, reasoning budget, JSON mode, cost unit) come from the proxy's
+    `model_info`. When they are missing, the client is conservative: no images, treated as external.
+  - Consent, schema validation, grounding and the ledger stay in pdfa11y. The ledger also records
+    `served_by` (actual model and backend).
+* **Consequences.**
+  - **Budgets.** Spend and budgets are per virtual key (one per tool). They need the proxy's Postgres.
+  - **Units.** USD and uniGPT credits are never added up. Keys are restricted to models of one unit;
+    per-model budgets inside one key need a LiteLLM enterprise licence.
+  - **uniGPT cost.** uniGPT is itself a LiteLLM proxy, and our proxy uses the cost uniGPT reports
+    (1.0 per 1M tokens). This differs from the credit table in the uniGPT docs; both figures are recorded.
+  - **Supply chain.** Pinned version (1.105.3, ≥ 2 weeks old) and `--exclude-newer` for its dependencies.
+  - **Fallback.** The direct providers remain available.
+
+
+## D15 — Deterministic PDF/UA-1 repairs on the written file
+* **Context.** The batch run over the Test Files (2026-11-04) left 2/13 files without veraPDF UA-1
+  failures. Besides missing alt text, the blockers were small, mechanical defects: nested lists directly
+  under `LI`, irregular table grids, `TH` without `Scope`, skipped heading levels, links without
+  `/Contents`, unnamed optional-content configurations, incomplete `CharSet`s, `.notdef` references,
+  non-embedded Arial/Times, fonts without a Unicode mapping, and author `/Artifact` marks inside forms
+  that ended up nested in tagged content.
+* **Decision.**
+  - `adapters/writer/ua_fixups.py` repairs these on the finished structure tree. It runs in rebuild
+    *and* preserve mode, and each repair is counted in `write_mapping.json` (`ua_fixups`).
+  - **Tables.** Short rows are completed from cell geometry where the IR has boxes. Otherwise the last
+    cell gets a `ColSpan`.
+  - **Headings.** Gaps are closed and levels are never deepened.
+  - **Fonts.** Repairs never change appearance:
+    - A non-embedded font is embedded only if it is the same font program, either as a same-family
+      subset in the file or as an installed font with the same PostScript name. Widths must match the
+      `/Widths` array (≤ 1 unit), glyphs must have outlines, and the licence (`fsType`) must allow it.
+    - A `.notdef` reference is removed together with an equal TJ offset.
+  - **ToUnicode** (`tounicode.py`) is derived from the font's `cmap` or glyph names. The Mac
+    standard-glyph-order hypothesis is accepted only if OCR of the rendered glyphs agrees ≥ 0.85;
+    otherwise nothing is written and an ERROR issue is raised.
+  - **Author artifact marks in forms.** These are kept in the IR (`TextSpan.source_artifact`), and
+    form text marked by the author becomes an artifact.
+  - **Vector-cluster figures.** They no longer swallow body text: lines that leave the cluster, two or
+    more sentence-like lines, or more than 400 characters keep the text as text.
+* **Consequences.**
+  - Fonts that are neither in the file nor installed (e.g. proprietary corporate fonts) still need a
+    re-export from the source.
+  - pdfeval's integrity check compares glyphs that were unmapped in the original separately
+    (`unmapped_glyphs_recovered`), so a ToUnicode repair is not reported as invented text.
+
+## D16 Structural follow-up repairs after batch 2 (2026-11-05)
+
+Found in the batch-2 evaluation (`out/batch_unigpt_2026-11-04`) and fixed in `ua_fixups.py` / `tounicode.py`,
+deterministic, no AI:
+
+- **Caption placement (PER-04, UA-2 8.2.5.27):** a misplaced Caption goes into its Table (first/last child) or L
+  (first child only, PDF/UA-1 7.2-40); a Figure and its Caption are grouped in a `Sect`, because the Figure's Alt
+  would hide a Caption inside it. Several captions on one side become one Caption with P children. A
+  Caption with no Figure/Table/Formula/L next to it is retagged as P.
+- **Document root (PER-06, UA-2 8.2.5.2-1):** other root kids are moved into the single Document. A root without
+  Document gets one (isced: Part). `_tag_untagged_annotations` now falls back to the Document, not the root.
+- **Symbol-font PUA values (PER-19, UA-2 8.4.3):** ToUnicode values U+F0xx of Wingdings/Wingdings 2/Symbol are
+  replaced by the Unicode character from a small table of well-documented glyphs. Unknown codes are reported
+  (`write.pua_unmapped`), not guessed. CID 0 entries are dropped (they are never shown).
+- **Orphan MCIDs in form XObjects (PER-03, PER-06):** rebuild mode now also removes `/StructParents` from form
+  XObjects. A stale key 58 collided with a Link entry of the new ParentTree. MCIDs in forms that no MCR with
+  `/Stm` points to become `/Span` marked content (Lang/ActualText kept).
+- **Infographics (PER-20):** a vector-cluster Figure absorbs at most 150 characters of text
+  (`FIGURE_MAX_LABEL_TEXT`). Longer text stays outside as reflowable text, and the graphics stay a Figure.

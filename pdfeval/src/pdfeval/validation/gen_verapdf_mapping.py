@@ -17,7 +17,7 @@ from pathlib import Path
 
 import yaml
 
-MAPPING_VERSION = "1.0.0"
+MAPPING_VERSION = "1.1.0"
 PROFILES = {"ua2": "PDFUA-2-ISO32005.xml", "wt1a": "WTPDF-1-0-Accessibility.xml", "wt1r": "WTPDF-1-0-Reuse.xml",
             "ua1": "PDFUA-1.xml"}
 
@@ -69,14 +69,43 @@ CLAUSES: list[tuple[str, str | None, str]] = [
     ("8.11", "OPE-04", "XMP dc:title, DisplayDocTitle"),
     ("8.14", None, "Desc für eingebettete Dateien – keine der 43 Anforderungen"),
 ]
-# ISO 14289-1 (nur Vergleichsprofil ua1)
+# ISO 14289-1: Bewertungsprofil für PDF 1.x (seit 1.1.0; vorher nur Vergleich). Klauselpräfix -> Anforderung,
+# feiner pro Testnummer in UA1_TESTS (7.2 mischt Sprache, Tabellen, Listen und Inhaltsverzeichnis). Zuordnung
+# wie bei den entsprechenden Klauseln von ISO 14289-2 (CLAUSES).
 UA1_CLAUSES: list[tuple[str, str | None, str]] = [
-    ("5", None, "PDF/UA-1-Kennzeichnung"), ("6.2", None, "PDF/A-Kompatibilität"), ("7.1", "PER-06", "Allgemein"),
-    ("7.2", "UND-01", "Text/Sprache"), ("7.3", "PER-01", "Grafiken"), ("7.4", "PER-08", "Überschriften"),
-    ("7.5", "PER-13", "Tabellen"), ("7.6", "PER-11", "Listen"), ("7.7", "PER-14", "Formeln"), ("7.9", "PER-06", "Notes"),
-    ("7.10", None, "Optional Content"), ("7.11", None, "Eingebettete Dateien"), ("7.15", "ROB-01", "XFA"),
-    ("7.16", None, "Sicherheit"), ("7.18", "OPE-07", "Annotationen"), ("7.20", None, "XObjects"), ("7.21", "PER-19", "Fonts"),
+    ("5", None, "PDF/UA-1-Kennzeichnung – keine der 43 Anforderungen; Status separat berichtet"),
+    ("6.1", None, "Dateiheader PDF-1.n – keine der 43 Anforderungen"),
+    ("6.2", "PER-06", "MarkInfo /Marked"),
+    ("7.1", "PER-06", "Strukturbaum, Rollenmapping, /P-Einträge"),
+    ("7.2", "UND-01", "Natürliche Sprache"),
+    ("7.3", "PER-01", "Figure mit Alt/ActualText"),
+    ("7.4", "PER-08", "Überschriften"),
+    ("7.5", "PER-13", "Tabellenkopfzellen (Scope/Headers)"),
+    ("7.7", "PER-14", "Formeln"),
+    ("7.9", "PER-06", "Note-Struktur (ID)"),
+    ("7.10", None, "Optional Content – keine der 43 Anforderungen"),
+    ("7.11", None, "Eingebettete Dateien – keine der 43 Anforderungen"),
+    ("7.15", "ROB-01", "keine dynamischen XFA-Formulare"),
+    ("7.16", None, "Verschlüsselung – keine der 43 Anforderungen"),
+    ("7.18.1", "PER-06", "Annotationen in Annot-Elementen"),
+    ("7.18.2", None, "TrapNet unzulässig – keine der 43 Anforderungen"),
+    ("7.18.3", "OPE-08", "/Tabs /S"),
+    ("7.18.4", "ROB-01", "Widgets in Form"),
+    ("7.18.5", "OPE-07", "Link-Elemente und Linkbeschreibung"),
+    ("7.18.6", "PER-05", "Medien mit Alternativbeschreibung"),
+    ("7.18.8", "PER-03", "Druckermarke als Artefakt"),
+    ("7.20", "PER-03", "Form-XObjects im Strukturbaum, keine Referenz-XObjects"),
+    ("7.21", "PER-19", "Fonts: Einbettung, CMaps, Unicode-Abbildung, .notdef"),
 ]
+UA1_TESTS: dict[tuple[str, int], tuple[str | None, str]] = {
+    **{("7.1", t): ("PER-03", "Artefakte und getaggter Inhalt") for t in (1, 2, 3)},
+    **{("7.1", t): ("OPE-04", "XMP-Metadaten, dc:title, DisplayDocTitle") for t in (8, 9, 10)},
+    **{("7.2", t): ("PER-13", "Tabellenstruktur") for t in (*range(3, 17), 36, 37, 38, 39, 41, 42, 43)},
+    **{("7.2", t): ("PER-11", "Listenstruktur") for t in (17, 18, 19, 20, 40)},
+    **{("7.2", t): ("OPE-05", "Inhaltsverzeichnis-Struktur") for t in (26, 27, 28)},
+    ("7.18.1", 2): ("OPE-07", "Beschreibung (Contents) von Annotationen"),
+    ("7.18.1", 3): ("UND-08", "Formularfeld-Beschreibung (TU/Alt)"),
+}
 GROUP = [  # ISO/TS 32005 Table 5: Eltern-Kind-Paare -> spezifischste Anforderung
     ({"L", "LI", "Lbl", "LBody"}, "PER-11", "Listen-Containment"),
     ({"Table", "TR", "TH", "TD", "THead", "TBody", "TFoot"}, "PER-13", "Tabellen-Containment"),
@@ -142,7 +171,7 @@ def generate(out: Path) -> dict:
                 if spec == "ISO_32005":
                     req, basis = _containment(clause)
                 elif spec == "ISO_14289_1":
-                    req, basis = _clause_map(clause, UA1_CLAUSES) or (None, "nicht zugeordnet")
+                    req, basis = UA1_TESTS.get((clause, test)) or _clause_map(clause, UA1_CLAUSES) or (None, "nicht zugeordnet")
                 else:
                     req, basis = _clause_map(clause, CLAUSES) or (None, "keine Tabellenregel – nicht zugeordnet")
                 desc = (ru.find(f"{ns}description").text or "").strip().replace("\n", " ")

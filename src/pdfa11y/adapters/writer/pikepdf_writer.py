@@ -32,12 +32,15 @@ from pdfa11y.ports.stage import AdapterParams, Stage, StageAdapter, StageResult,
 
 class WriterParams(AdapterParams):
     mode: Literal["auto", "rebuild", "preserve", "metadata"] = "auto"
-    target: Literal["pdfua1"] = "pdfua1"  # writer semantics target (PDF 1.7 structure types)
+    # PDF/UA part: auto = PDF/UA-2 for PDF 2.0 input, PDF/UA-1 otherwise (see ua2.py)
+    target: Literal["auto", "pdfua1", "pdfua2"] = "auto"
     set_display_doc_title: bool = True
+    drop_cidsets: bool = True  # CIDSet is optional; Office exports often write incomplete ones (PDF/UA-1 7.21.4.2)
     set_tabs_order: bool = True
     figure_bbox: bool = True
     write_mapping_report: bool = True
     generate_bookmarks: bool = True
+    ua_fixups: bool = True  # deterministic PDF/UA-1 repairs on the written file (ua_fixups.py)
 
 
 class GroundingError(RuntimeError):
@@ -64,14 +67,34 @@ class PikePDFStructWriter(StageAdapter):
                             features={"usable_existing": ir.tagging.usable, "from_existing": len(from_existing)})
         out_path = ctx.path("output.pdf")
         with pikepdf.open(ctx.working_pdf) as pdf:
+            nav_created = _materialize_generated_annotations(pdf, ir) if mode != "metadata" else 0
             if mode == "rebuild":
                 report = _rebuild(pdf, ir, ctx, params)
             elif mode == "metadata":
                 report = {"mode": "metadata", "note": "document-level fixes only; content and structure untouched"}
             else:
                 report = _preserve(pdf, ir, params)
+            se_lookup = report.pop("_se_obj", None)
+            if nav_created:
+                report["navigation_links_written"] = nav_created
+                report["structure_destinations"] = _structure_destinations(pdf, ir, se_lookup)
+            if params.ua_fixups and mode != "metadata":
+                from pdfa11y.adapters.writer import ua_fixups
+                if se_lookup is not None:
+                    el_by_objgen = {se.objgen: ir.elements[eid] for eid, se in se_lookup.items() if eid in ir.elements}
+                else:
+                    el_by_objgen = {e.existing_objgen: e for e in ir.elements.values() if e.existing_objgen}
+                ua_fixups.apply(pdf, ir, report, el_by_objgen, pdfa_part=_pdfa_part(pdf), source_pdf=Path(ctx.working_pdf))
             _document_level(pdf, ir, params, report)
-            pdf.save(out_path, fix_metadata_version=True, object_stream_mode=pikepdf.ObjectStreamMode.generate)
+            if mode != "metadata":
+                report["outline_structure_destinations"] = _outline_structure_destinations(pdf, ir, se_lookup)
+            from pdfa11y.adapters.writer import ua2
+            report["pdfua_target"] = ua2.target(ir, params.target)
+            ir.stage_state["pdfua.target"] = report["pdfua_target"]
+            if mode != "metadata" and report["pdfua_target"] == "pdfua2":
+                ua2.apply(pdf, ir, report, se_lookup or {})
+            pdf.save(out_path, fix_metadata_version=True, object_stream_mode=pikepdf.ObjectStreamMode.generate,
+                     min_version="2.0" if report["pdfua_target"] == "pdfua2" else "")
         ctx.output_pdf = out_path
         artifacts = {"output_pdf": out_path}
         if params.write_mapping_report:
@@ -113,6 +136,12 @@ def _remove_existing_structure(pdf: pikepdf.Pdf) -> int:
         for a in page.obj.get("/Annots", []) or []:
             if isinstance(a, pikepdf.Dictionary) and "/StructParent" in a:
                 del a["/StructParent"]
+    # form XObjects keep their keys into the discarded ParentTree otherwise; the new ParentTree reuses those
+    # numbers for pages and annotations (stale key 58 of a nested form pointed to a Link element). Their
+    # MCIDs are removed by ua_fixups._strip_orphan_form_mcids.
+    for o in pdf.objects:
+        if isinstance(o, pikepdf.Stream) and o.get("/Subtype") == pikepdf.Name.Form and "/StructParents" in o:
+            del o["/StructParents"]
     return removed
 
 
@@ -292,6 +321,7 @@ def _rebuild(pdf: pikepdf.Pdf, ir: DocumentIR, ctx, params: WriterParams) -> dic
     stroot.ParentTree = pdf.make_indirect(pikepdf.Dictionary(Nums=nums))
     stroot.ParentTreeNextKey = next_key
     pdf.Root.StructTreeRoot = stroot
+    report["_se_obj"] = se_obj
 
     # 5. annotations not represented in the IR structure (non-link, widgets...)
     untagged = 0
@@ -517,6 +547,15 @@ def _convert_to_artifacts(pdf, ir: DocumentIR, items: list, root, changes) -> No
                             arr[m] = None
 
 
+def _document_se(root):
+    """The single top-level element (normally Document); the StructTreeRoot only if there is none."""
+    k = root.get("/K")
+    kids = list(k) if isinstance(k, pikepdf.Array) else [k] if k is not None else []
+    ses = [x for x in kids if isinstance(x, pikepdf.Dictionary) and "/S" in x]
+    docs = [x for x in ses if x.get("/S") == pikepdf.Name.Document]
+    return docs[0] if len(docs) == 1 else ses[0] if len(ses) == 1 else root
+
+
 def _tag_untagged_annotations(pdf, ir: DocumentIR, root, changes) -> None:
     """Add Link/Annot struct elements (OBJR) for annotations without StructParent."""
     spans = ir.span_index()
@@ -544,9 +583,22 @@ def _tag_untagged_annotations(pdf, ir: DocumentIR, root, changes) -> None:
             inside = [s for s in ir_page.spans if a_ir.rect.contains_point(s.bbox.cx, s.bbox.cy, tol=1.0)]
             owners = {by_mcid.get((ir_page.index, s.existing_mcid)) for s in inside if s.existing_mcid is not None}
             owners.discard(None)
-            parent = pdf.get_object(owners.pop()) if len(owners) == 1 else root.K if isinstance(root.K, pikepdf.Dictionary) else root
+            parent = pdf.get_object(owners.pop()) if len(owners) == 1 else _document_se(root)
             is_link = a.get("/Subtype") == pikepdf.Name.Link
             role = pikepdf.Name.Link if is_link else (pikepdf.Name.Form if a.get("/Subtype") == pikepdf.Name.Widget else pikepdf.Name.Annot)
+            if is_link and parent.get("/S") == pikepdf.Name.TOCI:
+                # ISO 32005: TOCI may not contain Link directly -> TOCI > Reference > Link
+                ref_se = pdf.make_indirect(pikepdf.Dictionary(Type=pikepdf.Name.StructElem, S=pikepdf.Name.Reference,
+                                                              P=parent, Pg=page.obj))
+                pk = parent.get("/K")
+                if isinstance(pk, pikepdf.Array):
+                    pk.append(ref_se)
+                elif pk is not None:
+                    parent.K = pikepdf.Array([pk, ref_se])
+                else:
+                    parent.K = ref_se
+                parent = ref_se
+                changes["toci_reference_wrappers"] += 1
             se = pdf.make_indirect(pikepdf.Dictionary(Type=pikepdf.Name.StructElem, S=role, P=parent, Pg=page.obj,
                                                       K=pikepdf.Dictionary(Type=pikepdf.Name.OBJR, Obj=a, Pg=page.obj)))
             k = parent.get("/K")
@@ -566,6 +618,130 @@ def _tag_untagged_annotations(pdf, ir: DocumentIR, root, changes) -> None:
             changes["annotations_tagged"] += 1
     root.ParentTreeNextKey = next_key
     _ = spans
+
+
+def _materialize_generated_annotations(pdf: pikepdf.Pdf, ir: DocumentIR) -> int:
+    """Create the navigation Link annotations proposed in the IR (adapter ``navigation_links``).
+
+    Invisible by construction: ``/Border [0 0 0]``, no appearance stream, no highlight change -
+    the rendered page content is unchanged (verified by the integrity check of the evaluator).
+    """
+    n = 0
+    for ir_page in ir.pages:
+        gen = [a for a in ir_page.annotations if a.generated and a.objgen is None]
+        if not gen:
+            continue
+        page = pdf.pages[ir_page.index]
+        if page.obj.get("/Annots") is None:
+            page.obj.Annots = pdf.make_indirect(pikepdf.Array())
+        annots = page.obj.Annots
+        for a in gen:
+            r = a.rect_user
+            if r is None:
+                continue
+            d = pikepdf.Dictionary(Type=pikepdf.Name.Annot, Subtype=pikepdf.Name.Link,
+                                   Rect=pikepdf.Array([round(r.x0, 2), round(r.y0, 2), round(r.x1, 2), round(r.y1, 2)]),
+                                   Border=pikepdf.Array([0, 0, 0]), F=4, P=page.obj,
+                                   Contents=pikepdf.String((a.contents or "")[:500]))
+            if a.uri:
+                d.A = pikepdf.Dictionary(S=pikepdf.Name.URI, URI=pikepdf.String(a.uri))
+            elif a.target_page is not None:
+                x, y = a.target_xy or (None, None)
+                dest = pikepdf.Array([pdf.pages[a.target_page].obj, pikepdf.Name.XYZ,
+                                      x if x is not None else None, y if y is not None else None, None])
+                d.A = pikepdf.Dictionary(S=pikepdf.Name.GoTo, D=dest)
+            else:
+                continue
+            obj = pdf.make_indirect(d)
+            annots.append(obj)
+            a.annot_index = len(annots) - 1
+            a.objgen = obj.objgen
+            n += 1
+    return n
+
+
+def _structure_destinations(pdf: pikepdf.Pdf, ir: DocumentIR, se_lookup: Optional[dict]) -> int:
+    """Add a structure destination (/SD, ISO 32000-2 12.3.2.3) next to the page destination."""
+    n = 0
+    for ir_page in ir.pages:
+        for a in ir_page.annotations:
+            if not (a.generated and a.objgen and a.target_element_id):
+                continue
+            t = ir.elements.get(a.target_element_id)
+            se = None
+            if se_lookup is not None:
+                se = se_lookup.get(a.target_element_id)
+            elif t is not None and t.existing_objgen:
+                try:
+                    se = pdf.get_object(t.existing_objgen)
+                except Exception:
+                    se = None
+            if se is None:
+                continue
+            act = pdf.get_object(a.objgen).get("/A")
+            if act is not None and act.get("/S") == pikepdf.Name.GoTo:
+                d = act.D
+                act.SD = pikepdf.Array([se, pikepdf.Name.XYZ, d[2], d[3], None])
+                n += 1
+    return n
+
+
+def _outline_structure_destinations(pdf: pikepdf.Pdf, ir: DocumentIR, se_lookup: Optional[dict]) -> int:
+    """Give bookmarks a structure destination (PDF/UA-2 8.8) when the title uniquely names a heading.
+
+    Applies to generated and existing outline items; the page destination is kept for older viewers.
+    """
+    import re as _re
+    import unicodedata as _ud
+    outlines = pdf.Root.get("/Outlines")
+    if outlines is None or outlines.get("/First") is None:
+        return 0
+
+    def norm(t: str) -> str:
+        t = _ud.normalize("NFKC", t or "").lower()
+        return _re.sub(r"[^\w]+", " ", t).strip()
+
+    heads: dict[str, list] = {}
+    for e in ir.elements.values():
+        if e.role.heading_level and e.text.strip() and e.pages:
+            heads.setdefault(norm(e.text), []).append(e)
+    page_idx = {p.objgen: i for i, p in enumerate(pdf.pages)}
+    n = 0
+    stack = [outlines.First]
+    seen: set = set()
+    while stack:
+        it = stack.pop()
+        if not isinstance(it, pikepdf.Dictionary) or it.objgen in seen:
+            continue
+        seen.add(it.objgen)
+        if it.get("/Next") is not None:
+            stack.append(it.Next)
+        if it.get("/First") is not None:
+            stack.append(it.First)
+        act = it.get("/A")
+        dest = it.get("/Dest") if act is None else (act.get("/D") if act.get("/S") == pikepdf.Name.GoTo else None)
+        if not isinstance(dest, pikepdf.Array) or len(dest) < 2 or (act is not None and "/SD" in act):
+            continue
+        cands = heads.get(norm(pdf_text(it.get("/Title"))), [])
+        if len(cands) != 1:
+            continue
+        h = cands[0]
+        if dest[0].is_indirect and page_idx.get(dest[0].objgen) not in (None, h.pages[0]):
+            continue
+        se = se_lookup.get(h.id) if se_lookup is not None else None
+        if se is None and h.existing_objgen:
+            try:
+                se = pdf.get_object(h.existing_objgen)
+            except Exception:
+                se = None
+        if se is None:
+            continue
+        sd = pikepdf.Array([se, *list(dest)[1:]])
+        it.A = pikepdf.Dictionary(S=pikepdf.Name.GoTo, D=dest, SD=sd)
+        if "/Dest" in it:
+            del it["/Dest"]
+        n += 1
+    return n
 
 
 def _document_level(pdf: pikepdf.Pdf, ir: DocumentIR, params: WriterParams, report: dict) -> None:
@@ -594,6 +770,8 @@ def _document_level(pdf: pikepdf.Pdf, ir: DocumentIR, params: WriterParams, repo
         # never write pdfuaid here: conformance identification is evidence-gated (conformance_gate)
         if "pdfuaid:part" in meta and not ir.stage_state.get("conformance.claim_allowed"):
             del meta["pdfuaid:part"]
+            if "pdfuaid:rev" in meta:
+                del meta["pdfuaid:rev"]
             report["removed_unverified_pdfua_claim"] = True
     if md.title:
         pdf.docinfo["/Title"] = pikepdf.String(md.title)
@@ -601,6 +779,47 @@ def _document_level(pdf: pikepdf.Pdf, ir: DocumentIR, params: WriterParams, repo
     report["lang"] = md.lang
     if params.generate_bookmarks:
         report["bookmarks_added"] = _bookmarks(pdf, ir)
+    if params.drop_cidsets:
+        _drop_cidsets(pdf, ir, report)
+
+
+def _pdfa_part(pdf: pikepdf.Pdf) -> str:
+    try:
+        with pdf.open_metadata(set_pikepdf_as_editor=False, update_docinfo=False) as meta:
+            return str(meta.get("pdfaid:part") or "")
+    except Exception:  # unreadable XMP: be conservative only about PDF/A-1
+        return ""
+
+
+def _drop_cidsets(pdf: pikepdf.Pdf, ir: DocumentIR, report: dict) -> None:
+    """Remove /CIDSet from CID font descriptors.
+
+    CIDSet is optional in ISO 32000-1/-2 and has no effect on rendering or text extraction. Word/Office exports
+    frequently write a CIDSet that does not list every glyph of the embedded subset, which violates PDF/UA-1
+    7.21.4.2 (veraPDF rule 7.21.4.2-2) and blocks the evidence-gated PDF/UA identification. Removing it is the
+    standard lossless fix. Exception: PDF/A-1 *requires* CIDSet for subset CID fonts, so a file that declares
+    PDF/A-1 keeps it and the issue is reported instead.
+    """
+    pdfa_part = _pdfa_part(pdf)
+    descriptors = [o for o in pdf.objects
+                   if isinstance(o, pikepdf.Dictionary) and o.get("/Type") == "/FontDescriptor" and "/CIDSet" in o]
+    if not descriptors:
+        return
+    names = [str(o.get("/FontName", "?")) for o in descriptors]
+    if pdfa_part == "1":
+        ir.add_issue("write.cidset_kept_pdfa1",
+                     f"CIDSet kept in {len(names)} font(s) because the file declares PDF/A-1 (CIDSet required there); "
+                     "PDF/UA-1 7.21.4.2 may fail if it is incomplete", Severity.WARNING, stage="write",
+                     requirement_ids=["ROB-05"])
+        report["cidsets_kept_pdfa1"] = len(names)
+        return
+    for o in descriptors:
+        del o["/CIDSet"]
+    report["cidsets_removed"] = len(names)
+    ir.add_decision(stage="write", rule="writer.font.drop_cidset", outcome="removed",
+                    reason="CIDSet is optional and often incomplete in Office exports (PDF/UA-1 7.21.4.2); "
+                           "removal does not change rendering or text",
+                    features={"fonts": names, "pdfaid_part": pdfa_part or None})
 
 
 def _bookmarks(pdf: pikepdf.Pdf, ir: DocumentIR) -> int:

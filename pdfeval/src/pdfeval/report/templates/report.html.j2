@@ -95,6 +95,23 @@
 <h2 id="manuell">Punkte für die menschliche Prüfung</h2>
 {% if r.manual_review %}<ul>{% for m in r.manual_review %}<li><a href="#{{ m.requirement_id }}">{{ m.rule_id }}</a>: {{ m.reason }}</li>{% endfor %}</ul>{% else %}<p>Keine.</p>{% endif %}
 
+<h2 id="navigation">Navigationsprofil (informativ)</h2>
+{% set n = r.navigation %}
+{% if n and not n.error %}
+<p class="note">{{ n.note }}</p>
+<table><caption class="note">Navigationshilfen im Dokument</caption>
+<thead><tr><th scope="col">Element</th><th scope="col">erkannt</th><th scope="col">mit eindeutigem Ziel</th><th scope="col">verlinkt</th><th scope="col">Ziel korrekt</th></tr></thead>
+<tbody>
+<tr><th scope="row">Querverweise (Kapitel, Abbildung, Tabelle)</th><td>{{ n.cross_references.detected }}</td><td>{{ n.cross_references.resolvable }}</td><td>{{ n.cross_references.linked }} ({{ pct(n.cross_references.linked_share) }})</td><td>{{ n.cross_references.correct_target }}</td></tr>
+<tr><th scope="row">Inhaltsverzeichnis-Einträge</th><td>{{ n.toc.detected }}</td><td>{{ n.toc.resolvable }}</td><td>{{ n.toc.linked }} ({{ pct(n.toc.linked_share) }})</td><td>{{ n.toc.correct_target }}</td></tr>
+<tr><th scope="row">URLs und E-Mail-Adressen</th><td>{{ n.urls.detected }}</td><td>–</td><td>{{ n.urls.linked }} ({{ pct(n.urls.linked_share) }})</td><td>{{ n.urls.correct_target }}</td></tr>
+<tr><th scope="row">Lesezeichen</th><td colspan="4">{{ "vorhanden (" ~ n.bookmarks.count ~ ")" if n.bookmarks.present else "keine" }}</td></tr>
+</tbody></table>
+<p>Anteil verlinkter Navigationsstellen insgesamt: <strong>{{ pct(n.linked_share) }}</strong>. Verweise ohne eindeutiges Ziel (zum Beispiel auf ein anderes Dokument, Bereiche wie „Kap. 6–7“): {{ n.cross_references.not_resolvable }}.</p>
+{% if n.unlinked_examples %}<details><summary>Nicht klickbare Verweise ({{ n.unlinked_examples|length }})</summary><ul>{% for x in n.unlinked_examples %}<li>{{ x }}</li>{% endfor %}</ul></details>{% endif %}
+{% if n.wrong_target_examples %}<details open><summary>Links mit falschem Ziel</summary><ul>{% for x in n.wrong_target_examples %}<li>{{ x }}</li>{% endfor %}</ul></details>{% endif %}
+{% else %}<p>Nicht ermittelt{% if n and n.error %} ({{ n.error }}){% endif %}.</p>{% endif %}
+
 <h2 id="integritaet">Integrität</h2>
 {% if r.integrity.performed %}
 <p>Status: <strong>{{ r.integrity.status }}</strong> (Original {{ r.integrity.original }}). Sichtbare Wörter fehlend: {{ r.integrity.text.missing }}, hinzugekommen: {{ r.integrity.text.extra }}, doppelt: {{ r.integrity.text.duplicated }}; unsichtbar ergänzt: {{ r.integrity.text.invisible_words_added }}.</p>

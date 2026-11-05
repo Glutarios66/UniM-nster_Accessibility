@@ -45,6 +45,9 @@ uv run pdfeval evaluate dokument.pdf --provider ollama --model qwen2.5vl:7b
 uv run pdfeval evaluate dokument.pdf --provider unigpt --model gemma-4-31B-it --allow-external
 uv run pdfeval evaluate dokument.pdf --provider unigpt --model DeepSeek-V4-Flash --allow-external   # zweites Urteil
 
+# über den LiteLLM-Proxy (../deploy/litellm/README.md): eigener Schlüssel PDFEVAL_LITELLM_KEY mit Budget
+uv run pdfeval evaluate dokument.pdf --provider litellm --model unigpt/DeepSeek-V4-Flash --allow-external
+
 # Batch mit CSV-Export und Sensitivitätsanalyse
 uv run pdfeval batch pdfs/ -o reports/ --csv batch.csv
 

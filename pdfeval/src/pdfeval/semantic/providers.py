@@ -1,4 +1,4 @@
-"""Modell-Provider für die GenAI-Evaluation (Anthropic via offiziellem SDK, Ollama lokal)."""
+"""Modell-Provider für die GenAI-Evaluation (Anthropic via offiziellem SDK, Ollama lokal, uniGPT, LiteLLM-Proxy)."""
 
 from __future__ import annotations
 
@@ -163,70 +163,82 @@ class OllamaProvider(Provider):
         raise ProviderError(f"Ollama-Anfrage fehlgeschlagen: {last}")
 
 
-# uniGPT (Universität Münster): OpenAI-kompatible Chat-Completions-API, https://gpt.uni-muenster.de/docs/
-# Bildfähigkeit live geprüft (2026-11-04): gpt-oss-120b beschreibt Bilder, die es nicht sieht (Halluzination),
-# mistral-small lehnt ab -> Bilder gehen ausschließlich an Modelle dieser Liste.
-UNIGPT_VISION_MODELS = {"gemma-4-31B-it", "DeepSeek-V4-Flash", "gemma-3-27b-it"}
-UNIGPT_REASONING_MODELS = {"DeepSeek-V4-Flash", "gpt-oss-120b"}  # verbrauchen Tokens für reasoning_content
-# Interne Verrechnung laut Doku: Credits je 1 Mio. Tokens (Eingabe, Ausgabe) – keine USD-Preise
-UNIGPT_CREDITS = {"gemma-4-31B-it": (0.09, 0.16), "DeepSeek-V4-Flash": (0.14, 0.28), "gpt-oss-120b": (0.15, 0.6)}
+class OpenAICompatibleProvider(Provider):
+    """Gemeinsamer Client für OpenAI-kompatible Chat-Completions-Endpunkte (uniGPT, LiteLLM-Proxy).
 
-
-class UniGPTProvider(Provider):
-    """uniGPT der Uni Münster. Entfernter Dienst: Übermittlung nur mit --allow-external (interne Modelle
-    verarbeiten laut Doku innerhalb der Universität; externe Modelle wie GPT/Claude/Gemini nicht)."""
-    name = "unigpt"
+    Unterklassen legen nur Endpunkt und Modellfakten fest. Strukturierte Ausgabe: ``json_object`` + Schema im
+    Prompt + clientseitige Prüfung (parse_reply); ``json_schema`` ließ gemma nach dem ersten String endlos
+    Leerraum erzeugen (Live-Test 2026-11-04). Bilder gehen nur an bildfähige Modelle; abgeschnittene oder
+    leere Antworten sind Fehler; Budget-Ablehnungen werden nicht wiederholt."""
+    name = "openai_compatible"
+    label = "OpenAI-kompatibler Endpunkt"
+    key_env = ""
+    url_env = ""
+    default_base_url = ""
+    json_mode_env = ""
+    api_version = "openai-compatible-1"
 
     @property
     def base_url(self) -> str:
-        return (self.opts.get("base_url") or os.environ.get("UNIGPT_BASE_URL") or "https://gpt.uni-muenster.de/v1").rstrip("/")
+        return (self.opts.get("base_url") or (os.environ.get(self.url_env) if self.url_env else None)
+                or self.default_base_url).rstrip("/")
 
     @property
     def _key(self) -> Optional[str]:
-        return os.environ.get("UNIGPT_API_KEY")
+        return os.environ.get(self.key_env) if self.key_env else None
 
-    @property
-    def vision(self) -> bool:
-        return self.model in UNIGPT_VISION_MODELS
+    def _headers(self) -> dict[str, str]:
+        return {"Authorization": f"Bearer {self._key}"}
+
+    def min_output_tokens(self) -> int:
+        return 0
+
+    def json_mode(self) -> str:
+        return self.opts.get("json_mode") or (os.environ.get(self.json_mode_env) if self.json_mode_env else None) \
+            or "json_object"
+
+    def account(self, d: dict, headers: Any, tin: int, tout: int) -> tuple[dict[str, Any], Optional[float]]:
+        return {}, None
+
+    def served_by(self, d: dict, headers: Any) -> str:
+        return d.get("model") or self.model
 
     def request_signature(self) -> str:
-        return json.dumps({"api": "unigpt-1", "json_mode": self.opts.get("json_mode") or os.environ.get("UNIGPT_JSON_MODE", "json_object"),
+        return json.dumps({"api": self.api_version, "json_mode": self.json_mode(),
                            "temperature": float(self.opts.get("temperature", 0.0))}, sort_keys=True)
 
     def available(self) -> tuple[bool, str]:
         if not self._key:
-            return False, "kein UNIGPT_API_KEY gesetzt"
+            return False, f"kein {self.key_env} gesetzt"
         try:
-            r = httpx.get(f"{self.base_url}/models", headers={"Authorization": f"Bearer {self._key}"}, timeout=10)
+            r = httpx.get(f"{self.base_url}/models", headers=self._headers(), timeout=10)
         except httpx.HTTPError as exc:
-            return False, f"uniGPT nicht erreichbar ({type(exc).__name__})"
+            return False, f"{self.label} nicht erreichbar ({type(exc).__name__})"
         if r.status_code in (401, 403):
-            return False, f"uniGPT lehnt den Schlüssel ab (HTTP {r.status_code})"
+            return False, f"{self.label} lehnt den Schlüssel ab (HTTP {r.status_code})"
         if r.status_code != 200:
-            return False, f"uniGPT /models: HTTP {r.status_code}"
+            return False, f"{self.label} /models: HTTP {r.status_code}"
         ids = [m.get("id") for m in r.json().get("data", [])]
         if self.model not in ids:
-            return False, f"Modell {self.model} für diesen Schlüssel nicht freigegeben ({ids})"
-        return True, f"uniGPT {self.model}"
+            return False, f"Modell {self.model} bei {self.label} nicht verfügbar ({ids})"
+        return True, f"{self.label} {self.model}"
 
     def complete(self, system: str, user: str, images: list[bytes], max_tokens: int) -> ModelReply:
         if not self._key:
-            raise ProviderUnavailable("kein UNIGPT_API_KEY gesetzt")
-        if images and self.model not in UNIGPT_VISION_MODELS:
-            raise ProviderUnavailable(f"{self.model} verarbeitet keine Bilder (bildfähig: {sorted(UNIGPT_VISION_MODELS)})")
+            raise ProviderUnavailable(f"kein {self.key_env} gesetzt")
+        if images and not self.vision:
+            raise ProviderUnavailable(f"{self.model} verarbeitet keine Bilder; nichts gesendet")
         content: Any = user
         if images:
             content = [{"type": "text", "text": user}] + [
-                {"type": "image_url", "image_url": {"url": "data:image/png;base64," + base64.b64encode(i).decode()}} for i in images]
-        if self.model in UNIGPT_REASONING_MODELS:
-            max_tokens = max(max_tokens, 4000)
+                {"type": "image_url", "image_url": {"url": "data:image/png;base64," + base64.b64encode(i).decode()}}
+                for i in images]
+        max_tokens = max(max_tokens, self.min_output_tokens())
         temp = float(self.opts.get("temperature", 0.0))
-        mode = self.opts.get("json_mode") or os.environ.get("UNIGPT_JSON_MODE", "json_object")
+        mode = self.json_mode()
         if mode == "json_schema":
             fmt = {"type": "json_schema", "json_schema": {"name": "rubric_score", "strict": True, "schema": RESULT_SCHEMA}}
         else:
-            # json_schema-Modus ließ gemma nach dem ersten String endlos Leerraum erzeugen (Live-Test 2026-11-04);
-            # json_object + Schema im Prompt + clientseitige Prüfung (parse_reply) ist robust.
             fmt = {"type": "json_object"}
             system = (system + "\n\nGib ausschließlich EIN kompaktes JSON-Objekt aus (kein Markdown, kein zusätzlicher "
                       "Leerraum), das diesem JSON-Schema entspricht: " + json.dumps(RESULT_SCHEMA, separators=(",", ":")))
@@ -238,20 +250,24 @@ class UniGPTProvider(Provider):
         for attempt in range(self.max_retries + 1):
             try:
                 r = httpx.post(f"{self.base_url}/chat/completions", json=body, timeout=self.timeout_s,
-                               headers={"Authorization": f"Bearer {self._key}"})
+                               headers=self._headers())
             except httpx.HTTPError as exc:
                 last = f"{type(exc).__name__}: {exc}"
                 time.sleep(min(2 ** attempt, 20))
                 continue
-            if r.status_code in (401, 403) or "not allowed" in r.text[:300]:
-                raise ProviderUnavailable(f"uniGPT HTTP {r.status_code}: {r.text[:200]}")
-            if r.status_code == 429 or r.status_code >= 500:  # 4 parallele Anfragen je Schlüssel
-                last = f"HTTP {r.status_code}: {r.text[:200]}"
+            head = (r.text or "")[:300]
+            if r.status_code in (400, 422, 429) and "budget" in head.lower():
+                raise ProviderUnavailable(f"{self.label}: Budget erschöpft (HTTP {r.status_code}): {head[:200]}")
+            if r.status_code in (401, 403) or "not allowed" in head:
+                raise ProviderUnavailable(f"{self.label} HTTP {r.status_code}: {head[:200]}")
+            if r.status_code == 429 or r.status_code >= 500:
+                last = f"HTTP {r.status_code}: {head[:200]}"
                 time.sleep(min(2 ** attempt, 20))
                 continue
             if r.status_code != 200:
-                raise ProviderError(f"uniGPT HTTP {r.status_code}: {r.text[:200]}")
+                raise ProviderError(f"{self.label} HTTP {r.status_code}: {head[:200]}")
             d = r.json()
+            headers = getattr(r, "headers", None) or {}
             choice = d["choices"][0]
             text = choice["message"].get("content") or ""
             if choice.get("finish_reason") == "length":
@@ -264,13 +280,120 @@ class UniGPTProvider(Provider):
                 raise ProviderError(f"leere Antwort (finish_reason={choice.get('finish_reason')}; Reasoning-Budget erschöpft?)")
             u = d.get("usage") or {}
             tin, tout = int(u.get("prompt_tokens") or 0), int(u.get("completion_tokens") or 0)
-            cr = UNIGPT_CREDITS.get(self.model)
-            return ModelReply(text, tin, tout, None, round(time.monotonic() - t0, 3), d.get("model") or self.model,
+            extra, cost = self.account(d, headers, tin, tout)
+            return ModelReply(text, tin, tout, cost, round(time.monotonic() - t0, 3), self.served_by(d, headers),
                               {"temperature": temp, "max_tokens": max_tokens, "response_format": mode,
                                "finish_reason": choice.get("finish_reason"),
                                "reasoning_tokens": (u.get("completion_tokens_details") or {}).get("reasoning_tokens"),
-                               "credits": round(tin / 1e6 * cr[0] + tout / 1e6 * cr[1], 8) if cr else None})
-        raise ProviderError(f"uniGPT-Anfrage fehlgeschlagen: {last}")
+                               **extra})
+        raise ProviderError(f"{self.label}-Anfrage fehlgeschlagen: {last}")
+
+
+def _header_cost(headers: Any) -> Optional[float]:
+    raw = headers.get("x-litellm-response-cost") if headers else None
+    try:
+        return float(raw) if raw not in (None, "", "None") else None
+    except ValueError:
+        return None
+
+
+# uniGPT (Universität Münster): OpenAI-kompatible Chat-Completions-API, https://gpt.uni-muenster.de/docs/
+# Bildfähigkeit live geprüft (2026-11-04): gpt-oss-120b beschreibt Bilder, die es nicht sieht (Halluzination),
+# mistral-small lehnt ab -> Bilder gehen ausschließlich an Modelle dieser Liste.
+UNIGPT_VISION_MODELS = {"gemma-4-31B-it", "DeepSeek-V4-Flash", "gemma-3-27b-it"}
+UNIGPT_REASONING_MODELS = {"DeepSeek-V4-Flash", "gpt-oss-120b"}  # verbrauchen Tokens für reasoning_content
+# Credits je 1 Mio. Tokens (Eingabe, Ausgabe) laut Doku (available-models). uniGPT meldet im Antwort-Header
+# selbst einen anderen Wert (Live-Test 2026-11-04: 1,0 je 1 Mio. Tokens für gemma) - beide werden protokolliert.
+UNIGPT_CREDITS = {"gemma-4-31B-it": (0.09, 0.16), "DeepSeek-V4-Flash": (0.14, 0.28), "gpt-oss-120b": (0.15, 0.6)}
+
+
+class UniGPTProvider(OpenAICompatibleProvider):
+    """uniGPT der Uni Münster. Entfernter Dienst: Übermittlung nur mit --allow-external (interne Modelle
+    verarbeiten laut Doku innerhalb der Universität; externe Modelle wie GPT/Claude/Gemini nicht)."""
+    name = "unigpt"
+    label = "uniGPT"
+    key_env = "UNIGPT_API_KEY"
+    url_env = "UNIGPT_BASE_URL"
+    default_base_url = "https://gpt.uni-muenster.de/v1"
+    json_mode_env = "UNIGPT_JSON_MODE"
+    api_version = "unigpt-1"
+
+    @property
+    def vision(self) -> bool:
+        return self.model in UNIGPT_VISION_MODELS
+
+    def min_output_tokens(self) -> int:
+        return 4000 if self.model in UNIGPT_REASONING_MODELS else 0
+
+    def account(self, d: dict, headers: Any, tin: int, tout: int) -> tuple[dict[str, Any], Optional[float]]:
+        cr = UNIGPT_CREDITS.get(self.model)
+        return {"credits": round(tin / 1e6 * cr[0] + tout / 1e6 * cr[1], 8) if cr else None,
+                "unigpt_reported_cost": _header_cost(headers)}, None
+
+
+class LiteLLMProvider(OpenAICompatibleProvider):
+    """LiteLLM-Proxy (deploy/litellm): eine Adresse für alle Modelle, Kosten und Budgets zentral.
+
+    Modellfakten kommen aus ``/model/info`` des Proxys (model_info in deploy/litellm/config.yaml):
+    supports_vision, data_stays_local, min_output_tokens, json_mode, cost_unit. Fehlen sie, gilt das Modell
+    als extern und nicht bildfähig. ``PDFEVAL_LITELLM_URL`` (Standard http://localhost:4000/v1) und
+    ``PDFEVAL_LITELLM_KEY`` (eigener virtueller Schlüssel der Bewertung) konfigurieren den Zugang.
+    Kein LiteLLM-Code wird importiert; der Proxy ist ein eigener Prozess."""
+    name = "litellm"
+    label = "LiteLLM-Proxy"
+    key_env = "PDFEVAL_LITELLM_KEY"
+    url_env = "PDFEVAL_LITELLM_URL"
+    default_base_url = "http://localhost:4000/v1"
+    json_mode_env = "PDFEVAL_LITELLM_JSON_MODE"
+    api_version = "litellm-proxy-1"
+
+    _info: Optional[dict[str, Any]] = None
+
+    def model_info(self) -> dict[str, Any]:
+        if self._info is None:
+            info: dict[str, Any] = {}
+            if self._key:
+                try:
+                    r = httpx.get(f"{self.base_url}/model/info", headers=self._headers(), timeout=10)
+                    if r.status_code == 200:
+                        for m in r.json().get("data", []):
+                            if m.get("model_name") == self.model:
+                                info = dict(m.get("model_info") or {})
+                                break
+                except (httpx.HTTPError, ValueError):
+                    info = {}
+            self._info = info
+        return self._info
+
+    @property
+    def local(self) -> bool:  # type: ignore[override]
+        return self.model_info().get("data_stays_local") is True
+
+    @property
+    def vision(self) -> bool:
+        return self.model_info().get("supports_vision") is True
+
+    def min_output_tokens(self) -> int:
+        try:
+            return int(self.model_info().get("min_output_tokens") or 0)
+        except (TypeError, ValueError):
+            return 0
+
+    def json_mode(self) -> str:
+        return (self.opts.get("json_mode") or os.environ.get(self.json_mode_env)
+                or self.model_info().get("json_mode") or "json_object")
+
+    def account(self, d: dict, headers: Any, tin: int, tout: int) -> tuple[dict[str, Any], Optional[float]]:
+        cost = _header_cost(headers)
+        unit = self.model_info().get("cost_unit") or "usd"
+        return ({"proxy_cost": cost, "proxy_cost_unit": unit,
+                 "proxy_model_id": headers.get("x-litellm-model-id") if headers else None},
+                cost if unit == "usd" else None)
+
+    def served_by(self, d: dict, headers: Any) -> str:
+        base = headers.get("x-litellm-model-api-base") if headers else None
+        m = d.get("model") or self.model
+        return f"{m} @ {base}" if base else m
 
 
 def build_provider(name: Optional[str], model: Optional[str], **opts) -> Optional[Provider]:
@@ -282,6 +405,10 @@ def build_provider(name: Optional[str], model: Optional[str], **opts) -> Optiona
         return OllamaProvider(model or "qwen2.5vl:7b", **opts)
     if name == "unigpt":
         return UniGPTProvider(model or "gemma-4-31B-it", **opts)
+    if name == "litellm":
+        if not model:
+            raise ProviderUnavailable("für --provider litellm ist --model nötig (model_name aus deploy/litellm/config.yaml)")
+        return LiteLLMProvider(model, **opts)
     return None
 
 
