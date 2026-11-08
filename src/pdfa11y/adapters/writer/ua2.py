@@ -26,6 +26,7 @@ reports compliance, as for PDF/UA-1.
 
 from __future__ import annotations
 
+import re
 from collections import defaultdict
 from typing import Any, Optional
 
@@ -75,12 +76,32 @@ def apply(pdf: pikepdf.Pdf, ir: DocumentIR, report: dict, se_by_id: dict) -> Non
     el_of = {se.objgen: ir.elements[eid] for eid, se in se_by_id.items() if eid in ir.elements and se.is_indirect}
     el_of.update({e.existing_objgen: e for e in ir.elements.values() if e.existing_objgen and e.existing_objgen not in el_of})
     _toci_refs(pdf, stroot, sd, changes, ir, el_of, se_by_id)
+    _formula_mathml(pdf, ir, se_by_id, changes)
     done = {k: v for k, v in changes.items() if v}
     report["ua2"] = done
     ir.stage_state["pdfua.target"] = "pdfua2"
     ir.add_decision(stage="write", rule="writer.pdfua2", outcome="applied",
                     reason="PDF 2.0 input -> PDF/UA-2 structure (namespaces, FENote, structure destinations)",
                     features=done)
+
+
+def _formula_mathml(pdf, ir: DocumentIR, se_by_id: dict, changes) -> None:
+    """MathML of a Formula as associated file (ISO 32000-2 14.13, AFRelationship Supplement; PDF/UA-2 8.2.5.29
+    recommends MathML for formulas). /Alt stays the spoken alternative."""
+    for eid, se in se_by_id.items():
+        el = ir.elements.get(eid)
+        mm = el.attributes.get("mathml") if el is not None and el.role == Role.FORMULA else None
+        if not mm:
+            continue
+        data = mm.encode("utf-8")
+        ef = pdf.make_stream(data, Type=N.EmbeddedFile, Subtype=N("/application#2Fmathml+xml"))
+        ef.Params = pikepdf.Dictionary(Size=len(data))
+        name = f"formula-{eid}.mml"
+        fs = pdf.make_indirect(pikepdf.Dictionary(Type=N.Filespec, F=pikepdf.String(name), UF=pikepdf.String(name),
+                                                  Desc=pikepdf.String("MathML of the formula"),
+                                                  AFRelationship=N.Supplement, EF=pikepdf.Dictionary(F=ef, UF=ef)))
+        se.AF = pikepdf.Array([fs])
+        changes["formula_mathml_af"] += 1
 
 
 # ---------------------------------------------------------------------------
@@ -304,10 +325,10 @@ def _toci_content(pdf, stroot, changes) -> None:
 
 
 def _norm(t: str) -> str:
-    import re
     import unicodedata
     t = unicodedata.normalize("NFKC", t or "").lower()
-    t = re.sub(r"(\.{2,}|…|\s)+\d+\s*$", "", t)  # dot leader + page number
+    # dot leader (+ page number) at the end; one character class, so no catastrophic backtracking
+    t = re.sub(r"(?:\.\.|…)[.…\s]*\d*\s*$", "", t)
     return re.sub(r"[^\w]+", "", t)
 
 
@@ -350,7 +371,7 @@ def _heading_by_text(ir: DocumentIR, text: str, se_by_id: dict, pdf):
 def _toci_refs(pdf, stroot, sd: _Destinations, changes, ir: Optional[DocumentIR] = None, el_of: Optional[dict] = None,
                se_by_id: Optional[dict] = None) -> None:
     roles = _Roles(stroot)
-    for se in _walk(stroot):
+    for se in list(_walk(stroot)):
         if roles.std(se) != "TOCI" or "/Ref" in se:
             continue
         targets = []
@@ -374,6 +395,20 @@ def _toci_refs(pdf, stroot, sd: _Destinations, changes, ir: Optional[DocumentIR]
             continue
         toc = se.get("/P")
         tk = _kids_raw(toc) if _is_se(toc) else []
+        text = _el_text(ir, el_of[se.objgen]) if ir is not None and el_of and se.objgen in el_of else None
+        pos = next((i for i, k in enumerate(tk) if _is_se(k) and k.objgen == se.objgen), None)
+        own = _kids_raw(se)
+        if text is not None and not re.sub(r"[\d\W_]+", "", text) and pos and roles.std(tk[pos - 1]) == "TOCI" \
+                and own and all(_is_se(k) for k in own):
+            # only dot leader / page number: the wrapped continuation line of the previous entry
+            prev = tk[pos - 1]
+            for k in own:
+                k.P = prev
+            prev.K = pikepdf.Array(_kids_raw(prev) + own)
+            rest = tk[:pos] + tk[pos + 1:]
+            toc.K = pikepdf.Array(rest) if len(rest) != 1 else rest[0]
+            changes["toci_continuation_merged"] += 1
+            continue
         if tk and tk[0].is_indirect and tk[0].objgen == se.objgen:
             # Word tags the title of the table of contents ("Inhaltsverzeichnis") as the first TOCI: it refers
             # to nothing. It is the TOC's title -> P placed before the TOC.

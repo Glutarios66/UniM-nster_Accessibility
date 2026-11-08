@@ -3,14 +3,15 @@ version: "1"
 strategy: hybrid
 description: >
   Native extraction + rule-based structure refined by an LLM (heading roles/levels, per-page
-  reading order; ID-grounded) + VLM alt text, then the same grounded writer and validators.
+  reading order; ID-grounded) + formulas (VLM LaTeX/speech cross-checked with PP-FormulaNet) + VLM alt text, then the same grounded writer and validators.
   Requires a configured LLM provider; without it the run is reported as 'unavailable'.
 steps:
   - {stage: parse, adapter: pikepdf_parser}
-  - {stage: text_recovery, adapter: tesseract_ocr, when: needs_ocr, fallback: [none]}
+  - {stage: text_recovery, adapter: paddleocr, when: needs_ocr, fallback: [tesseract_ocr, none], params: {dpi: 300, lang: deu+eng}}
   - {stage: layout, adapter: pdfminer_grounded}
   - {stage: structure, adapter: llm_refine, params: {min_role_confidence: 0.7, sections: true}}
   - {stage: enrich, adapter: rule_semantics}
+  - {stage: enrich, adapter: formula_recognition, optional: true, when: maybe_formulas, params: {recognizer: vlm, cross_check: true}}
   - {stage: enrich, adapter: genai_alt_text, optional: true, when: has_figures}
   - {stage: enrich, adapter: navigation_links, optional: true}
   - {stage: write, adapter: pikepdf_struct_writer, params: {mode: rebuild}}

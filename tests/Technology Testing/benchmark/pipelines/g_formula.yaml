@@ -1,0 +1,20 @@
+name: g_formula
+version: "1"
+strategy: hybrid
+description: >
+  Native extraction + rule-based structure refined by an LLM (heading roles/levels, per-page
+  reading order; ID-grounded) + formulas (VLM LaTeX/speech cross-checked with PP-FormulaNet) + VLM alt text, then the same grounded writer and validators.
+  Requires a configured LLM provider; without it the run is reported as 'unavailable'.
+steps:
+  - {stage: parse, adapter: pikepdf_parser}
+  - {stage: text_recovery, adapter: tesseract_ocr, when: needs_ocr, fallback: [none]}
+  - {stage: layout, adapter: pdfminer_grounded}
+  - {stage: structure, adapter: rule_based, params: {sections: true}}
+  - {stage: enrich, adapter: rule_semantics}
+  - {stage: enrich, adapter: formula_recognition, optional: true, params: {recognizer: vlm, cross_check: true}}
+  - {stage: enrich, adapter: navigation_links, optional: true}
+  - {stage: write, adapter: pikepdf_struct_writer, params: {mode: rebuild}}
+  - {stage: write, adapter: conformance_gate}
+  - {stage: validate, adapter: structural_checks}
+  - {stage: validate, adapter: verapdf, optional: true}
+  - {stage: validate, adapter: ground_truth, optional: true}

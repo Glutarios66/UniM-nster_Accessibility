@@ -1,0 +1,388 @@
+{
+ "ground_truth": "text layer of the born-digital page (pdfminer.six)",
+ "dpi": 200,
+ "docs": {
+  "Erstsemester": {
+   "Tesseract 5.5 (eng)": {
+    "aggregate": {
+     "precision": 0.6872,
+     "recall": 0.7062,
+     "f1": 0.6912,
+     "time_s": 0.9434,
+     "umlaut_recall": 0.0
+    },
+    "pages": [
+     {
+      "page": 1,
+      "time_s": 0.6794,
+      "words": 29,
+      "gt_words": 18,
+      "precision": 0.3103,
+      "recall": 0.5,
+      "f1": 0.383,
+      "umlaut_words_found": [
+       0,
+       5
+      ]
+     },
+     {
+      "page": 8,
+      "time_s": 0.7426,
+      "words": 109,
+      "gt_words": 109,
+      "precision": 0.8807,
+      "recall": 0.8807,
+      "f1": 0.8807,
+      "umlaut_words_found": [
+       0,
+       13
+      ]
+     },
+     {
+      "page": 16,
+      "time_s": 1.7583,
+      "words": 416,
+      "gt_words": 416,
+      "precision": 0.863,
+      "recall": 0.863,
+      "f1": 0.863,
+      "umlaut_words_found": [
+       0,
+       56
+      ]
+     },
+     {
+      "page": 24,
+      "time_s": 1.1657,
+      "words": 254,
+      "gt_words": 254,
+      "precision": 0.8898,
+      "recall": 0.8898,
+      "f1": 0.8898,
+      "umlaut_words_found": [
+       0,
+       28
+      ]
+     },
+     {
+      "page": 32,
+      "time_s": 0.3712,
+      "words": 63,
+      "gt_words": 78,
+      "precision": 0.4921,
+      "recall": 0.3974,
+      "f1": 0.4397,
+      "umlaut_words_found": [
+       0,
+       3
+      ]
+     }
+    ]
+   },
+   "Tesseract 5.5 (deu+eng)": {
+    "aggregate": {
+     "precision": 0.7966,
+     "recall": 0.8268,
+     "f1": 0.805,
+     "time_s": 1.2125,
+     "umlaut_recall": 0.8952
+    },
+    "pages": [
+     {
+      "page": 1,
+      "time_s": 0.8247,
+      "words": 28,
+      "gt_words": 18,
+      "precision": 0.4643,
+      "recall": 0.7222,
+      "f1": 0.5652,
+      "umlaut_words_found": [
+       4,
+       5
+      ]
+     },
+     {
+      "page": 8,
+      "time_s": 0.8924,
+      "words": 109,
+      "gt_words": 109,
+      "precision": 0.9908,
+      "recall": 0.9908,
+      "f1": 0.9908,
+      "umlaut_words_found": [
+       12,
+       13
+      ]
+     },
+     {
+      "page": 16,
+      "time_s": 2.2434,
+      "words": 416,
+      "gt_words": 416,
+      "precision": 0.988,
+      "recall": 0.988,
+      "f1": 0.988,
+      "umlaut_words_found": [
+       51,
+       56
+      ]
+     },
+     {
+      "page": 24,
+      "time_s": 1.5088,
+      "words": 254,
+      "gt_words": 254,
+      "precision": 0.9843,
+      "recall": 0.9843,
+      "f1": 0.9843,
+      "umlaut_words_found": [
+       24,
+       28
+      ]
+     },
+     {
+      "page": 32,
+      "time_s": 0.5932,
+      "words": 63,
+      "gt_words": 78,
+      "precision": 0.5556,
+      "recall": 0.4487,
+      "f1": 0.4965,
+      "umlaut_words_found": [
+       3,
+       3
+      ]
+     }
+    ]
+   },
+   "Apple Vision (ocrmac, accurate)": {
+    "aggregate": {
+     "precision": 0.8868,
+     "recall": 0.8494,
+     "f1": 0.8509,
+     "time_s": 0.4355,
+     "umlaut_recall": 0.9905
+    },
+    "pages": [
+     {
+      "page": 1,
+      "time_s": 0.3222,
+      "words": 22,
+      "gt_words": 18,
+      "precision": 0.8182,
+      "recall": 1.0,
+      "f1": 0.9,
+      "umlaut_words_found": [
+       5,
+       5
+      ]
+     },
+     {
+      "page": 8,
+      "time_s": 0.4131,
+      "words": 109,
+      "gt_words": 109,
+      "precision": 0.9908,
+      "recall": 0.9908,
+      "f1": 0.9908,
+      "umlaut_words_found": [
+       12,
+       13
+      ]
+     },
+     {
+      "page": 16,
+      "time_s": 0.7592,
+      "words": 416,
+      "gt_words": 416,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "umlaut_words_found": [
+       56,
+       56
+      ]
+     },
+     {
+      "page": 24,
+      "time_s": 0.5182,
+      "words": 254,
+      "gt_words": 254,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "umlaut_words_found": [
+       28,
+       28
+      ]
+     },
+     {
+      "page": 32,
+      "time_s": 0.1649,
+      "words": 32,
+      "gt_words": 78,
+      "precision": 0.625,
+      "recall": 0.2564,
+      "f1": 0.3636,
+      "umlaut_words_found": [
+       3,
+       3
+      ]
+     }
+    ]
+   }
+  },
+  "gesamtmitdb2518": {
+   "Tesseract 5.5 (eng)": {
+    "aggregate": {
+     "precision": 0.8462,
+     "recall": 0.8554,
+     "f1": 0.8507,
+     "time_s": 1.2344,
+     "umlaut_recall": 0.0
+    },
+    "pages": [
+     {
+      "page": 1,
+      "time_s": 0.5193,
+      "words": 55,
+      "gt_words": 53,
+      "precision": 0.8545,
+      "recall": 0.8868,
+      "f1": 0.8704,
+      "umlaut_words_found": [
+       0,
+       6
+      ]
+     },
+     {
+      "page": 3,
+      "time_s": 2.0324,
+      "words": 443,
+      "gt_words": 440,
+      "precision": 0.833,
+      "recall": 0.8386,
+      "f1": 0.8358,
+      "umlaut_words_found": [
+       0,
+       71
+      ]
+     },
+     {
+      "page": 4,
+      "time_s": 1.1516,
+      "words": 242,
+      "gt_words": 245,
+      "precision": 0.8512,
+      "recall": 0.8408,
+      "f1": 0.846,
+      "umlaut_words_found": [
+       0,
+       33
+      ]
+     }
+    ]
+   },
+   "Tesseract 5.5 (deu+eng)": {
+    "aggregate": {
+     "precision": 0.9801,
+     "recall": 0.9876,
+     "f1": 0.9837,
+     "time_s": 1.5426,
+     "umlaut_recall": 1.0
+    },
+    "pages": [
+     {
+      "page": 1,
+      "time_s": 0.5705,
+      "words": 55,
+      "gt_words": 53,
+      "precision": 0.9636,
+      "recall": 1.0,
+      "f1": 0.9815,
+      "umlaut_words_found": [
+       6,
+       6
+      ]
+     },
+     {
+      "page": 3,
+      "time_s": 2.4418,
+      "words": 441,
+      "gt_words": 440,
+      "precision": 0.9932,
+      "recall": 0.9955,
+      "f1": 0.9943,
+      "umlaut_words_found": [
+       71,
+       71
+      ]
+     },
+     {
+      "page": 4,
+      "time_s": 1.6156,
+      "words": 241,
+      "gt_words": 245,
+      "precision": 0.9834,
+      "recall": 0.9673,
+      "f1": 0.9753,
+      "umlaut_words_found": [
+       33,
+       33
+      ]
+     }
+    ]
+   },
+   "Apple Vision (ocrmac, accurate)": {
+    "aggregate": {
+     "precision": 0.9865,
+     "recall": 0.9905,
+     "f1": 0.9883,
+     "time_s": 0.5265,
+     "umlaut_recall": 1.0
+    },
+    "pages": [
+     {
+      "page": 1,
+      "time_s": 0.2362,
+      "words": 55,
+      "gt_words": 53,
+      "precision": 0.9636,
+      "recall": 1.0,
+      "f1": 0.9815,
+      "umlaut_words_found": [
+       6,
+       6
+      ]
+     },
+     {
+      "page": 3,
+      "time_s": 0.8376,
+      "words": 440,
+      "gt_words": 440,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "umlaut_words_found": [
+       71,
+       71
+      ]
+     },
+     {
+      "page": 4,
+      "time_s": 0.5058,
+      "words": 239,
+      "gt_words": 245,
+      "precision": 0.9958,
+      "recall": 0.9714,
+      "f1": 0.9835,
+      "umlaut_words_found": [
+       33,
+       33
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

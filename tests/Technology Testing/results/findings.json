@@ -1,0 +1,250 @@
+{
+ "summary": [
+  "Getestet wurden 8 Verarbeitungsschritte mit insgesamt 29 Technologie-Kandidaten auf zwei Testdokumenten: eine Broschüre mit Mehrspaltensatz (32 Seiten) und eine amtliche Bekanntmachung (4 Seiten). Für jeden Schritt galten ein festes Testprotokoll und eine vorab festgelegte Entscheidungsregel.",
+  "In vier Schritten ist die heutige Technologie von pdfa11y bereits die beste oder gleichwertig: Parsen (pikepdf), Rendering (pypdfium2), Strukturbasis (regelbasiert) und Validierung (veraPDF).",
+  "In zwei Schritten gibt es eine klar bessere Alternative. Für die Spracherkennung erreicht lingua 100 % Genauigkeit, das eigene Stoppwort-Verfahren nur 71 %. Für OCR ist Tesseract mit deutschem Sprachmodell nötig: Die Baseline-Pipeline nutzt nur Englisch und erkennt dabei 0 % der Umlautwörter.",
+  "Die KI-Strukturverbesserung (llm_refine) bringt messbar, aber wenig. gemma-4-31B-it verteilt die Überschriftenebenen besser (H6 von 67 auf 49, mehr H2/H3) und ist das günstigste der getesteten Modelle mit gemeldeten Kosten. Die Bild-Strukturerkennung (VLM) ist in der jetzigen Form nicht einsetzbar.",
+  "Alternativtexte: gemma-4-31B-it und gemma-3-27b-it liefern laut Bewertung gleichwertige Qualität. gemma-4 ist 40 % schneller. Mit Alternativtexten sind beide Dokumente PDF/UA-1-konform (veraPDF 0 Fehler).",
+  "Korrektur (Nachtest T6b, 2026-11-06): Die frühere Aussage, die Lesereihenfolge sei mit 0,56 die größte Schwäche und PyMuPDF (sort=True) mit 0,90 besser, beruhte auf einer fehlerhaften Referenz. Die Apple-Vision-OCR liest Doppelseiten und Spalten zeilenweise über den Spaltenabstand hinweg; Werkzeuge, die genauso falsch lesen, schnitten gut ab. Gegen eine von Hand geprüfte Referenz erreicht der Strukturbaum von pdfa11y 0,78 (Doppelseiten 0,99). Es bleibt ein konkreter Fehler: Auf Seite 8 verschmilzt die Zeilenbildung ein Wort der linken mit einem der rechten Spalte, dadurch kann XY-Cut die Spalten nicht trennen.",
+  "Kosten aller KI-Tests: Reparatur 0,11 Credits (uniGPT-Header) bzw. 0,03 (Doku-Tabelle), Bewertung 0,32 Credits. Gedeckelt waren 1,5 bzw. 0,8 Credits."
+ ],
+ "recommendation": [
+  [
+   "Parsen / Schreiben",
+   "pikepdf (unverändert)",
+   "schnellste Bibliothek (7 ms für 32 Seiten), als einzige vollständiger Lese- und Schreibzugriff auf Strukturbaum und Inhaltsoperatoren"
+  ],
+  [
+   "Textextraktion / Layout",
+   "pdfminer.six mit eigener Zeichenzuordnung (unverändert)",
+   "Wortgenauigkeit gleichwertig. Nur pdfminer liefert die Zuordnung Glyphe ↔ Operator, die das Tagging braucht. Lesereihenfolge: kein Fremdwerkzeug klar besser (T6b)"
+  ],
+  [
+   "OCR",
+   "Tesseract mit deu+eng; optional Apple Vision auf macOS",
+   "deu+eng: F1 0,81/0,98, Umlaute 90–100 %; nur eng: Umlaute 0 %. Apple Vision ist besser (F1 0,85/0,99) und 2–3× schneller, aber nur unter macOS verfügbar"
+  ],
+  [
+   "Spracherkennung",
+   "lingua 2.2, beschränkt auf die erwarteten Sprachen",
+   "100 % Genauigkeit gegenüber 71 % beim Stoppwort-Verfahren, 1,6 ms pro Segment, Apache-2.0-Lizenz"
+  ],
+  [
+   "Rendering",
+   "pypdfium2 (unverändert)",
+   "etwas schneller als PyMuPDF, Ergebnis praktisch gleich (2–5 % Pixel mit Kantenglättungs-Unterschieden), permissive Lizenz statt AGPL"
+  ],
+  [
+   "Strukturerkennung",
+   "regelbasiert + llm_refine mit gemma-4-31B-it",
+   "höchster T-Score in beiden Dokumenten, bessere Überschriftenebenen, 0,014 Credits für 32 Seiten. Vorhandene Tags nur bei intaktem Strukturbaum (bei beiden Testdokumenten defekt)"
+  ],
+  [
+   "Alternativtexte",
+   "gemma-4-31B-it",
+   "Bestwert 1,0 in allen drei Regeln, 74 s statt 123 s für 24 Bilder. Einstufung als dekorativ stichprobenartig prüfen"
+  ],
+  [
+   "Validierung",
+   "veraPDF (ua1/ua2) + pdfeval",
+   "veraPDF als einzige lokal lauffähige PDF/UA-Validierung, 1–1,7 s. pdfeval ergänzt Prüfungen, die veraPDF nicht abdeckt (Kontrast, Zielgröße, Überschriften, Abkürzungen)"
+  ]
+ ],
+ "protocol_intro": [
+  "Ziel: Für jeden Verarbeitungsschritt der Remediation die verfügbaren Technologien unter gleichen Bedingungen messen und je Schritt die beste auswählen. Bibliotheken ohne Anbindung in pdfa11y laufen über eigene Testskripte. Kandidaten innerhalb von pdfa11y (Strukturerkennung, KI-Modelle) laufen über eigens angelegte Pipelines, die sich nur in diesem einen Schritt unterscheiden.",
+  "Stichprobenseiten (T1–T5): Erstsemester 1, 8, 16, 24, 32; gesamtmitdb2518 alle 4 Seiten. Zeiten sind der Median aus 3 Wiederholungen (OCR und Pipelineläufe: 1 Lauf)."
+ ],
+ "protocol_table": [
+  [
+   "T1",
+   "PDF parsen",
+   "pikepdf, pypdf, PyMuPDF",
+   "–",
+   "Erfolg, Zeit, erkannte Eigenschaften, Zugriff auf Struktur und Operatoren",
+   "Lesen und Schreiben von Struktur und Operatoren, dann Zeit"
+  ],
+  [
+   "T2",
+   "Textextraktion",
+   "pdfminer.six, pdfplumber, PyMuPDF (normal und sort=True), pypdfium2, pypdf",
+   "Apple-Vision-OCR des Seitenbilds (200 dpi)",
+   "Wort-Precision, -Recall, -F1 (Mikro), Reihenfolge, unzugeordnete Zeichen, Zeit",
+   "höchster F1, dann Reihenfolge, dann Zeit"
+  ],
+  [
+   "T3",
+   "OCR",
+   "Tesseract eng, Tesseract deu+eng, Apple Vision",
+   "Textschicht der digital erzeugten Seite",
+   "Wort-F1, Umlaut-Recall, Zeit",
+   "höchster F1 bei Umlaut-Recall ≥ 0,95"
+  ],
+  [
+   "T4",
+   "Spracherkennung",
+   "pdfa11y-Stoppwörter, langdetect, lingua (8 und 75 Sprachen)",
+   "100 Segmente, von Hand beschriftet",
+   "Genauigkeit, ohne Antwort, Zeit",
+   "höchste Genauigkeit"
+  ],
+  [
+   "T5",
+   "Rendering",
+   "pypdfium2, PyMuPDF",
+   "gegenseitiger Pixelvergleich",
+   "Zeit, Anteil abweichender Pixel",
+   "Gleichwertigkeit, dann Zeit und Lizenz"
+  ],
+  [
+   "T6",
+   "Strukturerkennung",
+   "vorhandene Tags, regelbasiert, llm_refine (gemma-4-31B-it, Llama-3.3-70B, mistral-small, gpt-oss-120b), vlm_page_structure (gemma-4-31B-it)",
+   "veraPDF ua1, pdfeval deterministisch, Integrität",
+   "Konformität, T-Score, Strukturanforderungen, Rollen, Lesereihenfolge, Zeit, Credits",
+   "Integrität bestanden, höchster T, wenigste veraPDF-Fehler, dann Kosten"
+  ],
+  [
+   "T7",
+   "Alternativtexte",
+   "Bildunterschrift (ohne KI), gemma-4-31B-it, gemma-3-27b-it",
+   "pdfeval PER-01/02/03-S1, Bewerter DeepSeek-V4-Flash (quick)",
+   "Regelwerte, Bilder mit Alt, Zeit, Credits",
+   "höchster Mittelwert, dann Kosten"
+  ],
+  [
+   "T8",
+   "Validierung",
+   "veraPDF 1.30 (ua1, ua2, wt1a)",
+   "–",
+   "Laufzeit, Übereinstimmung mit pdfeval",
+   "Dokumentation (PAC läuft nur unter Windows)"
+  ]
+ ],
+ "protocol_rules": [
+  "Gleiche Eingaben und Stichprobenseiten für alle Kandidaten eines Tests; derselbe Rechner (macOS 26.6, Apple Silicon).",
+  "Fremde Bibliotheken laufen in einer isolierten Umgebung (scripts/benchenv.sh). Versionen sind mindestens 2 Wochen alt (Stand 2026-10-20), die Projektumgebung bleibt unverändert.",
+  "KI über uniGPT (Universität Münster) mit Freigabe für die Test Files. Kostendeckel: Reparatur 1,5 Credits gesamt und höchstens 0,30 pro Lauf, Bewertung 0,8 Credits.",
+  "Unabhängigkeit: Das bewertende Modell (DeepSeek-V4-Flash) erzeugt in keinem Test selbst Inhalte.",
+  "Jede Interpretation in diesem Dokument stützt sich auf die Rohdaten unter results/ und ist damit nachprüfbar."
+ ],
+ "T1": {
+  "result": "Alle drei Bibliotheken öffnen beide Dokumente fehlerfrei und erkennen Seitenzahl, Strukturbaum und Sprache gleich. pikepdf ist am schnellsten (7 ms gegenüber 14 ms bei PyMuPDF und 27 ms bei pypdf für 32 Seiten).",
+  "notes": [
+   "PyMuPDF zählt mehr Schriften (27 statt 13). Es zählt jede Schriftreferenz einzeln, auch dieselbe Schrift in Form-XObjects.",
+   "PyMuPDF bietet Strukturelemente nur über rohe xref-Zugriffe und hat keinen Parser für Inhaltsoperatoren. Es steht unter AGPL-3.0.",
+   "pypdf kann Strukturbaum und Operatoren lesen und schreiben, ist aber 3,6× langsamer als pikepdf."
+  ],
+  "decision": "pikepdf beibehalten."
+ },
+ "T2": {
+  "result": "Bei der amtlichen Bekanntmachung sind alle Extraktoren gleich genau (F1 0,993). In der Broschüre liegen PyMuPDF (sort=True), pypdfium2 und pypdf vorn (F1 0,996), pdfminer.six folgt mit 0,956. pypdfium2 ist mit 6 ms pro Seite am schnellsten, pdfminer.six braucht 69 ms.",
+  "notes": [
+   "Die niedrigere Precision von pdfminer.six ist kein Fehler: Auf Seite 32 liest pdfminer weißen, senkrecht gesetzten Impressumstext („GESTALTUNG …“, „COVERFOTO“), den die OCR-Referenz wegen der Drehung nicht enthält. pdfminer ist hier vollständiger als die Referenz.",
+   "Lesereihenfolge gegen die OCR-Referenz: PyMuPDF sort=True 0,90, pdfplumber 0,88, pdfminer 0,49. Diese Werte sind für Doppelseiten und Spalten nicht aussagekräftig, weil die Referenz zeilenweise über den Spaltenabstand liest (siehe T6b).",
+   "Die Reihenfolge, die pdfa11y in den Strukturbaum schreibt, ist gegen eine von Hand geprüfte Referenz 0,78 (T6b), nicht 0,56.",
+   "Keine der getesteten Alternativen liefert die Zuordnung jeder Glyphe zu ihrem Inhaltsoperator, auf der das Tagging von pdfa11y beruht."
+  ],
+  "decision": "pdfminer.six mit der eigenen Zeichenzuordnung beibehalten. Den Spaltenfehler der Zeilenbildung beheben (T6b)."
+ },
+ "T3": {
+  "result": "Apple Vision ist am genauesten (F1 0,85 Broschüre / 0,99 Bekanntmachung) und am schnellsten (0,4–0,5 s pro Seite). Tesseract mit deu+eng folgt mit 0,81 / 0,98. Tesseract mit nur eng erkennt kein einziges Wort mit Umlaut oder ß (Umlaut-Recall 0).",
+  "notes": [
+   "Die Baseline-Pipeline von pdfa11y ruft Tesseract derzeit mit lang: eng auf. Für deutsche Scans bedeutet das systematische Fehler genau an den Umlauten.",
+   "Das deutsche Tesseract-Modell (tessdata_fast) ist auf dem Rechner nicht installiert und wurde für den Test in einen eigenen Ordner geladen.",
+   "Apple Vision ist nur unter macOS verfügbar und eignet sich deshalb nicht als einzige Engine."
+  ],
+  "decision": "Tesseract mit deu+eng als plattformunabhängige Standardeinstellung (Sprachen aus der Dokumentsprache ableiten). Apple Vision als optionalen Adapter unter macOS aufnehmen."
+ },
+ "T4": {
+  "result": "lingua mit den 8 erwarteten Sprachen erkennt alle 84 bewertbaren Segmente richtig. langdetect und lingua mit allen 75 Sprachen machen je einen Fehler. Das Stoppwort-Verfahren von pdfa11y liegt bei 71 % und gibt bei 9 Segmenten gar keine Antwort.",
+  "notes": [
+   "Die Fehler des Stoppwort-Verfahrens betreffen kurze deutsche Texte (Überschriften, Listen, Fragen): Sie wurden als Englisch, Französisch, Portugiesisch oder gar nicht erkannt. Kurze Texte sind in Dokumenten aber die Regel.",
+   "Das betrifft auch pdfeval: PerEpi meldete zuvor Abschnitte als „erkannt en“.",
+   "Grenze des Tests: Beide Dokumente enthalten keinen englischen Fließtext. Das Erkennen eines echten Sprachwechsels ist hier nicht gemessen."
+  ],
+  "decision": "lingua übernehmen, beschränkt auf eine konfigurierbare Sprachliste (schneller und genauer als mit allen Sprachen). Das Stoppwort-Verfahren als Rückfall behalten."
+ },
+ "T5": {
+  "result": "pypdfium2 und PyMuPDF rendern praktisch gleich schnell (13 bzw. 14 ms pro Seite bei 150 dpi). Im Mittel weichen 2–5 % der Pixel ab, und zwar an Kanten und Kantenglättung, nicht am Inhalt.",
+  "decision": "pypdfium2 beibehalten: geringfügig schneller und mit permissiver Lizenz statt AGPL."
+ },
+ "T6": {
+  "result": "Die Struktur aller lauffähigen Varianten besteht die Integritätsprüfung (keine sichtbare Änderung). Die T-Scores liegen eng beieinander. llm_refine mit gemma-4-31B-it und gpt-oss-120b erreicht in der Broschüre den höchsten T (0,914), dicht dahinter Llama-3.3-70B (0,913); regelbasiert und mistral-small liegen bei 0,910. In der Bekanntmachung erreichen alle textbasierten Varianten außer Llama (0,931) denselben Wert von 0,939.",
+  "notes": [
+   "Vorhandene Tags: Bei beiden Dokumenten ist der Strukturbaum defekt (28 bzw. 15 Inhaltsblöcke ohne Gegenstück) und wird deshalb verworfen. Das ist richtig so; im Automatikmodus baut pdfa11y dann neu auf.",
+   "Überschriften: Die regelbasierte Erkennung macht in der Broschüre 67 H6. gemma-4 verteilt die Ebenen besser (H2 15, H3 10, H6 49), gpt-oss noch stärker (H2 22, H3 19, H6 35). In der Bekanntmachung macht gemma-4 aus den Paragraphen eine schlüssige H1/H2-Gliederung. Die Anforderung PER-08 (Überschriften) bleibt in der Broschüre trotzdem bei allen Varianten unerfüllt.",
+   "gpt-oss-120b schlägt 36 Element-IDs vor, die es nicht gibt (erfundene IDs). Sie werden verworfen, kosten aber Aufrufe und machen das Modell unzuverlässiger. Kosten: 3× gemma-4.",
+   "Llama-3.3-70B ist am langsamsten (359 s für die Broschüre) und verschlechtert die Bekanntmachung (PER-08 nicht erfüllt).",
+   "mistral-small ändert fast nichts (2 Rollenänderungen) und bringt deshalb keinen Gewinn.",
+   "Llama-3.3-70B und mistral-small liefen erst nach einer Korrektur in pdfa11y (siehe Abschnitt 3). uniGPT meldet für beide 0 Credits; ob sie wirklich kostenlos sind, ist nicht geprüft.",
+   "vlm_page_structure scheitert an der Broschüre: Die Modellantwort für eine Seite überschreitet 8 000 Tokens, und der ganze Lauf bricht nach 262 s ab. In der Bekanntmachung läuft sie durch, ist aber deutlich schlechter (T 0,838; PER-06, PER-08, PER-10 und PER-11 nicht erfüllt; 23 von 45 Bereichen nicht zuordenbar).",
+   "Lesereihenfolge: Keine KI-Variante verbessert sie (überall 0,561). Die vorgeschlagenen Umordnungen wurden von den Plausibilitätsprüfungen meist abgelehnt."
+  ],
+  "decision": "Regelbasiert mit llm_refine und gemma-4-31B-it als Standard für die Strukturerkennung. Vorhandene Tags weiter verwenden, wenn sie intakt sind. VLM-Seitenstruktur vorerst nicht einsetzen; zuerst Rückfall pro Seite und kleinere Teilanfragen nachrüsten."
+ },
+ "T7": {
+  "result": "Ohne KI bleiben alle 25 Bilder ohne Alternativtext; veraPDF meldet 7.3-1, und die Dokumente sind nicht konform. Mit gemma-4-31B-it oder gemma-3-27b-it sind beide Dokumente PDF/UA-1-konform. Der Bewerter vergibt gemma-4 in allen drei Regeln 1,0, gemma-3 im Mittel 0,986 (PER-01 0,958).",
+  "notes": [
+   "Ohne Alternativtexte sind die Regeln PER-01-S1 und PER-02-S1 nicht anwendbar, es gibt dann nichts zu bewerten. Der Mittelwert wird deshalb nur für die KI-Läufe angegeben. PER-03-S1 (Einstufung dekorativ/informativ) gilt dagegen für alle Läufe.",
+   "gemma-4 braucht 74 s für die 24 Bilder der Broschüre, gemma-3 123 s. Kosten gemma-4: 0,022 Credits. Für gemma-3 meldet uniGPT 0 Credits (nicht geprüft).",
+   "gemma-4 hat ein Gebäudefoto (Seite 11) als dekorativ eingestuft und ihm deshalb keinen Alternativtext gegeben. Die Einstufung ist vertretbar, sollte aber stichprobenartig geprüft werden.",
+   "Die Bewertung liegt nahe am Höchstwert und unterscheidet die beiden Modelle kaum. Die Beispiele am Ende des Abschnitts zeigen: gemma-3 beschreibt oft etwas mehr Bildinhalt, gemma-4 ist knapper.",
+   "Bewertet wurde mit 1 Lauf je Prüfobjekt (quick); einzelne Ausreißer sind nicht ausgeschlossen."
+  ],
+  "decision": "gemma-4-31B-it als Standard für Alternativtexte; gemma-3-27b-it als Ausweichmodell."
+ },
+ "T8": {
+  "result": "veraPDF braucht 1,0–1,7 s pro Profil und Dokument. Die Ergebnisse stimmen mit den deterministischen Prüfungen von pdfeval überein: Wo veraPDF fehlende Alternativtexte meldet (7.3-1), meldet pdfeval PER-01, und umgekehrt.",
+  "notes": [
+   "„5-1“ in der Liste ist die fehlende PDF/UA-Kennung. pdfa11y setzt sie nur, wenn veraPDF die Datei als konform bestätigt; sie fehlt deshalb immer, sobald eine andere Regel verletzt ist.",
+   "pdfeval findet zusätzlich, was veraPDF nicht prüft: Kontrast (PER-18), Zielgröße von Links (OPE-10), Abkürzungen (UND-04) und optisch erkennbare, aber nicht ausgezeichnete Überschriften (PER-08).",
+   "Die konformen Ausgaben bestehen ua1 und scheitern erwartungsgemäß an ua2 und wt1a, weil beide Dokumente PDF 1.7 sind.",
+   "PAC 2024 läuft nur unter Windows und konnte hier nicht automatisch mitgetestet werden."
+  ],
+  "decision": "veraPDF und pdfeval gemeinsam beibehalten. PAC-Prüfungen manuell ergänzen."
+ },
+ "defects": [
+  "Behoben in pdfa11y: Llama-3.3-70B und mistral-small lehnten bei uniGPT das Feld response_format ab (HTTP 422). Der Provider wiederholt die Anfrage jetzt einmal ohne dieses Feld; das JSON-Schema steht ohnehin im Prompt, und die Antwort wird lokal geprüft. Unit-Test ergänzt.",
+  "Offen, gefunden durch T6: vlm_page_structure bricht den ganzen Lauf ab, wenn die Antwort für eine Seite abgeschnitten wird. Nötig sind ein Rückfall pro Seite (regelbasiert) und kleinere Teilanfragen.",
+  "Offen, gefunden durch T3: Die Baseline-Pipeline ruft Tesseract nur mit eng auf (keine Umlaute).",
+  "Offen, gefunden durch T4: Die Stoppwort-Spracherkennung (pdfa11y, ähnlich in pdfeval) ist bei kurzen Texten unzuverlässig.",
+  "Offen, gefunden durch T6b: Die Zeilenbildung führt Wörter benachbarter Spalten bei schmalem Spaltenabstand (< 1,2 em) zu einer Zeile zusammen; XY-Cut trennt die Spalten dann nicht (Seite 8: 0,76 statt 0,91 bei Docling). Senkrechter Text (Seite 32) wird rückwärts in Einzelbuchstaben gelesen.",
+  "Behoben in den Testskripten: Bewertungsaufruf mit falschem Pfad (Bewertung über bench_eval.sh nachgeholt); leere Seiten gingen als 0 in den Mittelwert der Textextraktion ein (jetzt ausgenommen, Mikro-Mittel)."
+ ],
+ "limitations": [
+  "Zwei Dokumente sind eine kleine Stichprobe. Die Ergebnisse gelten für Dokumente dieses Typs und sind kein allgemeiner Beweis.",
+  "Die Referenz in T2 ist selbst eine OCR. Ihre Lücken (gedrehter Text) treffen alle Kandidaten, und ihre Reihenfolge ist für Doppelseiten und Spalten falsch; die Lesereihenfolge wird deshalb in T6b gegen eine von Hand geprüfte Referenz gemessen.",
+  "T4 enthält keinen englischen Fließtext; das Erkennen eines Sprachwechsels ist nicht gemessen.",
+  "KI-Läufe wurden je Konfiguration einmal ausgeführt, die semantische Bewertung mit 1 Lauf je Prüfobjekt. Kleine Unterschiede (z. B. T-Score 0,910 gegenüber 0,914) liegen im Bereich der Streuung.",
+  "Kosten für Modelle ohne Preis in der uniGPT-Doku und mit gemeldeten 0 Credits sind nicht verifiziert.",
+  "PAC 2024 konnte nicht automatisiert eingesetzt werden."
+ ],
+ "files": [
+  "PROTOKOLL.md: Testprotokoll (Ziele, Testfälle, Metriken, Entscheidungsregeln)",
+  "scripts/bench_libs.py: T1–T5 (Bibliotheken); scripts/benchenv.sh: isolierte Umgebung",
+  "scripts/bench_pipelines.sh, scripts/bench_eval.sh, scripts/bench_collect.py: T6–T8 (Pipelineläufe, Bewertung, Auswertung); scripts/spent.py: Kostendeckel",
+  "scripts/bench_report.py: erzeugt dieses PDF aus results/",
+  "pipelines/*.yaml: die Testpipelines (unterscheiden sich nur im getesteten Schritt)",
+  "results/*.json(l): Rohdaten aller Tests, T4_labels.json mit der Handbeschriftung, findings.json mit der Bewertung, environment.json mit den Versionen"
+ ],
+ "T6b": {
+  "result": "Gegen die von Hand geprüfte Referenz (Erstsemester, Seiten 1, 8, 16, 24, 32): baseline 0,78, opendataloader 0,80, docling 0,81, paddle_layout 0,69, doclayout_yolo 0,72.",
+  "notes": [
+   "Doppelseiten (16, 24) liest jede Variante praktisch richtig (0,95–1,00).",
+   "Seite 8 (zwei Spalten links, Zitat rechts): Docling 0,91, OpenDataLoader 0,85, regelbasiert 0,76, PaddleOCR-Layout und DocLayout-YOLO 0,61.",
+   "Seite 32 (Rückseite mit senkrechtem Bildnachweis): alle Varianten schwach; Ursache ist senkrechter Text, nicht die Reihenfolge der Blöcke.",
+   "Docling ist bei der Reihenfolge leicht vorn, verliert aber bei den Überschriften (116 × H1, keine Ebenen). Der Vorsprung beruht auf einer Seite und einem behebbaren Fehler der eigenen Zeilenbildung; deshalb wird Docling nicht als eigener Reihenfolge-Lieferant eingebaut."
+  ],
+  "decision": "Keine Fremdkomponente für die Lesereihenfolge. Den Spaltenfehler der Zeilenbildung beheben und danach erneut messen."
+ },
+ "T9": {
+  "result": "Formelbild -> LaTeX (5 Formeln, Referenz von Hand): gemma-4-31B-it 5/5 (mit Prompt v2) und Docling CodeFormula auf der PDF-Seite 5/5, PP-FormulaNet 4/5, pix2tex 2/5. Formeln finden: PP-DocLayout und Docling 5/5, DocLayout-YOLO 3/5. Sprechfassung: gemma-4 5/5.",
+  "notes": [
+   "Inhaltliche Richtigkeit von Hand geprüft; die automatische Normalisierung (exakt gleich nach Vereinheitlichung) ist eine Untergrenze.",
+   "Docling erkennt Formeln nur im Seitenkontext, nicht auf einem Bildausschnitt, und hält auch die Formelnummern für Formeln. Mit 397 s (inkl. Modell-Download) für eine Seite ist es für den Einsatz zu langsam.",
+   "PP-FormulaNet benennt in Formel 3 die Laufvariable um (i -> j). Der Abgleich mit dem VLM findet genau diese Abweichung; nur diese Formel wird zur Prüfung markiert.",
+   "pdfeval erkennt Formelbilder ohne Formula-Tag nicht: die Baseline erhält bei PER-14 'nicht anwendbar' statt 'nicht erfüllt'."
+  ],
+  "decision": "Kombination: PP-DocLayout findet Formeln, gemma-4 liefert LaTeX und Sprechfassung, PP-FormulaNet gleicht lokal ab; ohne KI PP-FormulaNet mit regelbasierter Sprechfassung (zur Prüfung markiert). MathML per latex2mathml (PDF/UA-2 als zugeordnete Datei)."
+ }
+}

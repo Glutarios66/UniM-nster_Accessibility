@@ -1,0 +1,233 @@
+{
+ "summary": {
+  "c_original": {
+   "n": 4,
+   "ok": 4,
+   "compliant": 2,
+   "failed_runs": 0,
+   "vera_rules": 0.75,
+   "vera_checks": 3.5,
+   "T": 0.9343,
+   "S": null,
+   "Q": null,
+   "ref_order": null,
+   "ref_role_f1": null,
+   "ref_heading_f1": null,
+   "wall_s_median": null,
+   "wall_s_total": 0,
+   "peak_rss_mb_max": null,
+   "credits": 0
+  },
+  "fa_auto": {
+   "n": 4,
+   "ok": 4,
+   "compliant": 4,
+   "failed_runs": 0,
+   "vera_rules": 0,
+   "vera_checks": 0,
+   "T": 0.9814,
+   "S": null,
+   "Q": null,
+   "ref_order": null,
+   "ref_role_f1": null,
+   "ref_heading_f1": null,
+   "wall_s_median": 5.4,
+   "wall_s_total": 37.7,
+   "peak_rss_mb_max": 1004.8,
+   "credits": 0
+  },
+  "fb_baseline": {
+   "n": 4,
+   "ok": 4,
+   "compliant": 3,
+   "failed_runs": 0,
+   "vera_rules": 0.5,
+   "vera_checks": 0.5,
+   "T": 0.9851,
+   "S": null,
+   "Q": null,
+   "ref_order": null,
+   "ref_role_f1": null,
+   "ref_heading_f1": null,
+   "wall_s_median": 8.0,
+   "wall_s_total": 97.9,
+   "peak_rss_mb_max": 1029.8,
+   "credits": 0
+  },
+  "fh_hybrid": {
+   "n": 4,
+   "ok": 4,
+   "compliant": 4,
+   "failed_runs": 0,
+   "vera_rules": 0,
+   "vera_checks": 0,
+   "T": 0.9925,
+   "S": null,
+   "Q": null,
+   "ref_order": null,
+   "ref_role_f1": null,
+   "ref_heading_f1": null,
+   "wall_s_median": 13.3,
+   "wall_s_total": 213.8,
+   "peak_rss_mb_max": 1029.1,
+   "credits": 0.0144
+  },
+  "fp_preserve": {
+   "n": 4,
+   "ok": 4,
+   "compliant": 4,
+   "failed_runs": 0,
+   "vera_rules": 0,
+   "vera_checks": 0,
+   "T": 0.9814,
+   "S": null,
+   "Q": null,
+   "ref_order": null,
+   "ref_role_f1": null,
+   "ref_heading_f1": null,
+   "wall_s_median": 5.2,
+   "wall_s_total": 35.5,
+   "peak_rss_mb_max": 1003.8,
+   "credits": 0
+  }
+ },
+ "versus_base": {
+  "c_original": {
+   "wins": {
+    "win": 1,
+    "loss": 2,
+    "tie": 1,
+    "detail": {
+     "ctl_beispiel": -1,
+     "ctl_perepi": 1,
+     "ctl_titel": 0,
+     "ctl_ueberschriften": -1
+    }
+   },
+   "T": {
+    "n": 4,
+    "mean_a": 0.9343,
+    "mean_b": 0.9851,
+    "median_diff": -0.0485,
+    "ci95_mean_diff": [
+     -0.1006,
+     -0.0011
+    ]
+   },
+   "vera_rules": {
+    "n": 4,
+    "mean_a": 0.75,
+    "mean_b": 0.5,
+    "median_diff": 0.5,
+    "ci95_mean_diff": [
+     -1.25,
+     1.5
+    ]
+   },
+   "ref_combined": null
+  },
+  "fa_auto": {
+   "wins": {
+    "win": 1,
+    "loss": 0,
+    "tie": 3,
+    "detail": {
+     "ctl_beispiel": 0,
+     "ctl_perepi": 1,
+     "ctl_titel": 0,
+     "ctl_ueberschriften": 0
+    }
+   },
+   "T": {
+    "n": 4,
+    "mean_a": 0.9814,
+    "mean_b": 0.9851,
+    "median_diff": 0.0,
+    "ci95_mean_diff": [
+     -0.0119,
+     0.0007
+    ]
+   },
+   "vera_rules": {
+    "n": 4,
+    "mean_a": 0,
+    "mean_b": 0.5,
+    "median_diff": 0.0,
+    "ci95_mean_diff": [
+     -1.5,
+     0
+    ]
+   },
+   "ref_combined": null
+  },
+  "fh_hybrid": {
+   "wins": {
+    "win": 1,
+    "loss": 0,
+    "tie": 3,
+    "detail": {
+     "ctl_beispiel": 0,
+     "ctl_perepi": 1,
+     "ctl_titel": 0,
+     "ctl_ueberschriften": 0
+    }
+   },
+   "T": {
+    "n": 4,
+    "mean_a": 0.9925,
+    "mean_b": 0.9851,
+    "median_diff": 0.0,
+    "ci95_mean_diff": [
+     0.0,
+     0.022
+    ]
+   },
+   "vera_rules": {
+    "n": 4,
+    "mean_a": 0,
+    "mean_b": 0.5,
+    "median_diff": 0.0,
+    "ci95_mean_diff": [
+     -1.5,
+     0
+    ]
+   },
+   "ref_combined": null
+  },
+  "fp_preserve": {
+   "wins": {
+    "win": 1,
+    "loss": 0,
+    "tie": 3,
+    "detail": {
+     "ctl_beispiel": 0,
+     "ctl_perepi": 1,
+     "ctl_titel": 0,
+     "ctl_ueberschriften": 0
+    }
+   },
+   "T": {
+    "n": 4,
+    "mean_a": 0.9814,
+    "mean_b": 0.9851,
+    "median_diff": 0.0,
+    "ci95_mean_diff": [
+     -0.0119,
+     0.0007
+    ]
+   },
+   "vera_rules": {
+    "n": 4,
+    "mean_a": 0,
+    "mean_b": 0.5,
+    "median_diff": 0.0,
+    "ci95_mean_diff": [
+     -1.5,
+     0
+    ]
+   },
+   "ref_combined": null
+  }
+ },
+ "base": "fb_baseline"
+}

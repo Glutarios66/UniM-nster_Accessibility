@@ -236,6 +236,76 @@ def diacritics_integrity(ctx: CheckContext, rule) -> list[Finding]:
     return out
 
 
+M_CR = "structural:content-order"
+# inline structure types: no word boundary of their own (a reader continues the surrounding block)
+INLINE = {"Span", "Link", "Em", "Strong", "Code", "Reference", "Quote", "Sub", "Annot", "BibEntry", "Ruby", "RB", "RT",
+          "RP", "Warichu", "WT", "WP", "Lbl"}
+
+
+def _block_owner(ctx: CheckContext, page: int, mcid) -> Optional[int]:
+    idx = ctx.elem_of_mcid(page, mcid)
+    while idx is not None and ctx.role(ctx.facts.elems[idx]) in INLINE and ctx.facts.elems[idx].parent is not None:
+        idx = ctx.facts.elems[idx].parent
+    return idx
+
+
+@check("word_breaks_content_order")
+def word_breaks_content_order(ctx: CheckContext, rule) -> list[Finding]:
+    """Word gaps inside a line that exist only geometrically (no space character in the content).
+
+    Readers that follow the characters (instead of inferring spaces from glyph positions) glue such words together.
+    A gap counts as a word gap when two consecutive glyphs of the same block element sit on the same baseline at least
+    0.25 em apart (pdfeval's own text extraction inserts a space from 0.15 em). Letter-spaced runs (wide gaps before
+    and after) and line ends are not counted."""
+    total = missing = 0
+    examples: list[str] = []
+    for p in ctx.facts.pages:
+        gl = [g for g in p.glyphs if not g.artifact and g.render_mode != 7 and not g.in_form]
+        vis = [(i, g) for i, g in enumerate(gl) if g.text.strip()]
+        # gap[k] between vis[k-1] and vis[k]: (word_gap?, real_space_between?, width)
+        gaps: list[tuple[bool, bool, float]] = [(False, False, 0.0)]
+        for k in range(1, len(vis)):
+            (ia, a), (ib, b) = vis[k - 1], vis[k]
+            size = max(a.size, 1.0)
+            space = any(not gl[j].text.strip() for j in range(ia + 1, ib)) or a.text.endswith(" ") or b.text.startswith(" ")
+            same_base = abs(a.bbox[1] - b.bbox[1]) <= 0.3 * size and a.upright and b.upright
+            w = b.bbox[0] - a.bbox[2]
+            gaps.append((same_base and 0.25 * size <= w <= 3 * size, space, w))
+        for k in range(1, len(vis)):
+            word_gap, space, w = gaps[k]
+            a, b = vis[k - 1][1], vis[k][1]
+            if not word_gap and not (space and gaps[k][2] >= 0):
+                continue
+            if a.mcid is None or b.mcid is None:
+                continue
+            total += 1
+            if space or not word_gap:
+                continue
+            prev_w = gaps[k - 1][2] if k > 1 and gaps[k - 1][0] else None
+            next_w = gaps[k + 1][2] if k + 1 < len(gaps) and gaps[k + 1][0] else None
+            if prev_w is not None and next_w is not None:
+                continue  # letter-spaced text: every glyph is set apart
+            if a.mcid != b.mcid and _block_owner(ctx, p.index, a.mcid) != _block_owner(ctx, p.index, b.mcid):
+                continue  # different blocks: a reader separates them anyway
+            missing += 1
+            if len(examples) < 8:
+                ia, ib = vis[k - 1][0], vis[k][0]
+                left = "".join(g.text for g in gl[max(0, ia - 15):ia + 1]).split()[-1:]
+                right = "".join(g.text for g in gl[ib:ib + 15]).split()[:1]
+                examples.append(f"„{''.join(left)}|{''.join(right)}“ (S. {p.index + 1})")
+    if total < 20:
+        return [Finding("not_applicable", "Zu wenig getaggter Text", M_CR)]
+    max_share = ctx.thresholds.get("word_break_max_glued_share", 0.01)
+    share = missing / total
+    ok = share <= max_share
+    return [Finding("pass" if ok else "fail",
+                    f"{missing} von {total} Wortabständen innerhalb von Zeilen sind nur geometrisch kodiert, ohne "
+                    f"Leerzeichen ({share:.1%}, Schwelle {max_share:.0%})", M_CR,
+                    evidence=", ".join(examples) or None,
+                    hint=None if ok else "Wortabstände sind nur als Verschiebung kodiert; echte Leerzeichen einfügen "
+                                         "oder ActualText mit Leerzeichen setzen (ISO 32000-1 14.8.2.5)")]
+
+
 @check("abbreviations_expanded")
 def abbreviations_expanded(ctx: CheckContext, rule) -> list[Finding]:
     lines = [l.text for p in ctx.facts.pages for l in p.lines if l.artifact_ratio <= 0.5 and not l.invisible]

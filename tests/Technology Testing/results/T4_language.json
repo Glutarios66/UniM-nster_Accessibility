@@ -1,0 +1,175 @@
+{
+ "segments": 100,
+ "labels": "manual (T4_labels.json)",
+ "detectors": {
+  "pdfa11y stopwords": {
+   "accuracy": 0.7143,
+   "n": 84,
+   "english_recall": 0.0,
+   "n_english": 0,
+   "no_answer": 9,
+   "time_ms_per_segment": 0.013,
+   "errors": [
+    {
+     "id": "Erstsemester-26",
+     "gold": "de",
+     "pred": "pt"
+    },
+    {
+     "id": "Erstsemester-x01",
+     "gold": "de",
+     "pred": null
+    },
+    {
+     "id": "Erstsemester-x02",
+     "gold": "de",
+     "pred": null
+    },
+    {
+     "id": "Erstsemester-x05",
+     "gold": "de",
+     "pred": "en"
+    },
+    {
+     "id": "Erstsemester-x08",
+     "gold": "de",
+     "pred": null
+    },
+    {
+     "id": "Erstsemester-x09",
+     "gold": "de",
+     "pred": null
+    },
+    {
+     "id": "Erstsemester-x12",
+     "gold": "de",
+     "pred": null
+    },
+    {
+     "id": "Erstsemester-x16",
+     "gold": "de",
+     "pred": "fr"
+    },
+    {
+     "id": "Erstsemester-x17",
+     "gold": "de",
+     "pred": "fr"
+    },
+    {
+     "id": "Erstsemester-x21",
+     "gold": "de",
+     "pred": null
+    },
+    {
+     "id": "Erstsemester-x22",
+     "gold": "de",
+     "pred": "fr"
+    },
+    {
+     "id": "Erstsemester-x23",
+     "gold": "de",
+     "pred": "fr"
+    },
+    {
+     "id": "Erstsemester-x24",
+     "gold": "de",
+     "pred": "nl"
+    },
+    {
+     "id": "Erstsemester-x25",
+     "gold": "de",
+     "pred": "fr"
+    },
+    {
+     "id": "Erstsemester-x26",
+     "gold": "de",
+     "pred": "fr"
+    },
+    {
+     "id": "Erstsemester-x27",
+     "gold": "de",
+     "pred": "fr"
+    },
+    {
+     "id": "Erstsemester-x28",
+     "gold": "de",
+     "pred": null
+    },
+    {
+     "id": "Erstsemester-x29",
+     "gold": "de",
+     "pred": "en"
+    },
+    {
+     "id": "Erstsemester-x30",
+     "gold": "de",
+     "pred": "fr"
+    },
+    {
+     "id": "Erstsemester-x35",
+     "gold": "de",
+     "pred": "fr"
+    },
+    {
+     "id": "Erstsemester-x36",
+     "gold": "de",
+     "pred": "fr"
+    },
+    {
+     "id": "Erstsemester-x37",
+     "gold": "de",
+     "pred": "fr"
+    },
+    {
+     "id": "Erstsemester-x38",
+     "gold": "de",
+     "pred": null
+    },
+    {
+     "id": "Erstsemester-x39",
+     "gold": "de",
+     "pred": null
+    }
+   ]
+  },
+  "langdetect 1.0.9": {
+   "accuracy": 0.9881,
+   "n": 84,
+   "english_recall": 0.0,
+   "n_english": 0,
+   "no_answer": 0,
+   "time_ms_per_segment": 3.156,
+   "errors": [
+    {
+     "id": "Erstsemester-x00",
+     "gold": "de",
+     "pred": "no"
+    }
+   ]
+  },
+  "lingua 2.2 (8 languages)": {
+   "accuracy": 1.0,
+   "n": 84,
+   "english_recall": 0.0,
+   "n_english": 0,
+   "no_answer": 0,
+   "time_ms_per_segment": 1.628,
+   "errors": []
+  },
+  "lingua 2.2 (75 languages)": {
+   "accuracy": 0.9881,
+   "n": 84,
+   "english_recall": 0.0,
+   "n_english": 0,
+   "no_answer": 0,
+   "time_ms_per_segment": 7.233,
+   "errors": [
+    {
+     "id": "Erstsemester-x14",
+     "gold": "de",
+     "pred": "la"
+    }
+   ]
+  }
+ }
+}

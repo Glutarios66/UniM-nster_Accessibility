@@ -248,6 +248,41 @@ def m_unicode_destroyed(pdf):
         raise NotApplicableMutation("keine einfachen Fonts")
 
 
+def m_spaces_as_kerning(pdf):
+    """Real spaces replaced by TJ displacement (as layout programs often do): same look, no word-break characters."""
+    n = 0
+    for page in pdf.pages:
+        fonts = page.obj.get("/Resources", {}).get("/Font") or {}
+        simple = {str(k) for k, f in fonts.items() if f.get("/Subtype") in (pikepdf.Name.Type1, pikepdf.Name.TrueType)}
+        out, font = [], None
+        for op in pikepdf.parse_content_stream(page):
+            if isinstance(op, pikepdf.ContentStreamInlineImage):
+                out.append(op)
+                continue
+            name = str(op.operator)
+            if name == "Tf":
+                font = str(op.operands[0])
+            if name in ("Tj", "TJ") and font in simple:
+                items = [op.operands[0]] if name == "Tj" else list(op.operands[0])
+                arr = []
+                for it in items:
+                    if isinstance(it, pikepdf.String) and b" " in bytes(it):
+                        chunks = bytes(it).split(b" ")
+                        for i, c in enumerate(chunks):
+                            if c:
+                                arr.append(pikepdf.String(c))
+                            if i < len(chunks) - 1:
+                                arr.append(-278)  # width of the removed space (1/1000 em)
+                                n += 1
+                    else:
+                        arr.append(it)
+                op = pikepdf.ContentStreamInstruction([pikepdf.Array(arr)], pikepdf.Operator("TJ"))
+            out.append(op)
+        page.obj.Contents = pdf.make_stream(pikepdf.unparse_content_stream(out))
+    if not n:
+        raise NotApplicableMutation("keine Leerzeichen in einfachen Fonts")
+
+
 def m_title_removed(pdf):
     if pdf.docinfo is not None and "/Title" in pdf.docinfo:
         del pdf.docinfo["/Title"]
@@ -344,6 +379,8 @@ MUTATIONS: list[Mutation] = [
              ["PER-03-D2"], m_content_as_artifact),
     Mutation("unicode_destroyed", "ToUnicode entfernt und Encoding auf unbekannte Glyphnamen gesetzt", "PER-19",
              ["PER-19-D1", "PER-19-D3", "PER-19-V1"], m_unicode_destroyed),
+    Mutation("spaces_as_kerning", "Leerzeichen durch TJ-Verschiebung ersetzt (Wortgrenzen nur geometrisch)", "UND-03",
+             ["UND-03-D2"], m_spaces_as_kerning),
     Mutation("title_removed", "Titel aus XMP und Info entfernt", "OPE-04", ["OPE-04-D1", "OPE-04-V1"], m_title_removed),
     Mutation("displaydoctitle_removed", "DisplayDocTitle entfernt", "OPE-04", ["OPE-04-D1", "OPE-04-V1"], m_displaydoctitle_removed),
     Mutation("tabs_removed", "/Tabs entfernt", "OPE-08", ["OPE-08-D1", "OPE-08-V1"], m_tabs_removed),

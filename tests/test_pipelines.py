@@ -52,7 +52,9 @@ def test_auto_routes_on_content(fixtures_dir, svc):
     broken = svc.process_file(fixtures_dir / "pilot" / "tagged_broken.pdf", "auto")
     assert broken.route["route"] != "preserve"
     two = svc.process_file(fixtures_dir / "pilot" / "two_column.pdf", "auto")
-    assert two.route["rule"] == "R2b.complex_without_genai" and two.route["fallback_from"] == "hybrid"
+    assert two.route["rule"] == "R4.default_deterministic"  # columns alone are no reason for GenAI
+    figure = svc.process_file(fixtures_dir / "pilot" / "report_figure.pdf", "auto")
+    assert figure.route["features"]["uncaptioned_figures"] == 0 or figure.route["rule"].startswith("R2")
     simple = svc.process_file(fixtures_dir / "pilot" / "german.pdf", "auto")
     assert simple.route["rule"] == "R4.default_deterministic"
     man = json.loads((simple.run_dir / "manifest.json").read_text())
@@ -152,3 +154,55 @@ def test_fix_metadata_only(fixtures_dir, svc):
         assert str(pdf.Root.Lang) == "de"
         assert "/StructTreeRoot" not in pdf.Root  # structure untouched
         assert pdf.Root.ViewerPreferences.DisplayDocTitle
+
+
+def test_auto_is_the_default_pipeline():
+    import inspect
+    from pdfa11y.application.services import Service
+    from pdfa11y import cli
+    for fn in (cli.process, cli.batch):
+        assert inspect.signature(fn).parameters["pipeline"].default.default == "auto"
+    assert inspect.signature(Service.process_file).parameters["pipeline"].default == "auto"
+
+
+def test_execution_report_auto_and_explicit():
+    from pdfa11y.pipeline.execution_report import build_execution_report, render_text
+    stage = {"stage": "structure", "adapter": "llm_refine", "status": "ok", "duration_s": 1.0, "params": {}, "fallback_from": None, "error": None, "summary": "x"}
+    failed = {**stage, "stage": "enrich", "adapter": "formula_recognition", "status": "failed", "error": "boom"}
+    m = {"run_id": "r", "pipeline": "auto", "status": "partial", "source": {"filename": "a.pdf"}, "stages": [stage, failed],
+         "route": {"pipeline": "baseline", "rule": "R2b.genai_benefit_without_genai", "reason": "no LLM", "fallback_from": "hybrid",
+                   "features": {"pages": 3, "complexity": "complex", "secret_internal": 1}},
+         "decisions": [{"stage": "route", "rule": "fallback", "outcome": "baseline", "reason": "preferred unavailable", "fallback": True}],
+         "ai": {"totals": {"calls": 2, "unigpt_credits": 0.01}, "roles": {"llm": {"model": "m1"}, "evaluator_vlm": {"model": "x"}}, "external_transmission_allowed": True},
+         "metrics": {"verapdf_compliant": True}}
+    r = build_execution_report(m)
+    assert r["requested_pipeline"] == "auto" and r["selected_pipeline"] == "baseline"
+    assert r["selection"]["mode"] == "automatic" and r["selection"]["fallback_from"] == "hybrid"
+    assert r["document_characteristics"] == {"pages": 3, "complexity": "complex"}
+    assert {f["rule"] for f in r["fallbacks"]} == {"fallback", "stage.optional_failed"}
+    assert r["genai"]["models"] == ["m1"] and r["genai"]["used"]
+    text = "\n".join(render_text(r))
+    assert "R2b.genai_benefit_without_genai" in text and "llm_refine" in text
+    e = build_execution_report({**m, "pipeline": "baseline", "route": None})
+    assert e["selection"]["mode"] == "explicit" and e["document_characteristics"] == {}
+
+
+def test_crashing_adapter_uses_its_fallback(fixtures_dir, svc, monkeypatch):
+    from pdfa11y.adapters.ocr.tesseract import TesseractOCR
+    from pdfa11y.pipeline.config import PipelineConfig
+
+    def boom(self, ir, ctx, params):
+        raise RuntimeError("tool crashed")
+    monkeypatch.setattr(TesseractOCR, "run", boom)
+    cfg = PipelineConfig.model_validate({"name": "t", "steps": [
+        {"stage": "parse", "adapter": "pikepdf_parser"},
+        {"stage": "text_recovery", "adapter": "tesseract_ocr", "when": "needs_ocr", "fallback": ["none"]},
+        {"stage": "layout", "adapter": "pdfminer_grounded"}, {"stage": "structure", "adapter": "rule_based"},
+        {"stage": "enrich", "adapter": "rule_semantics"}, {"stage": "write", "adapter": "pikepdf_struct_writer"}]})
+    import yaml
+    p = svc.settings.home / "crash.yaml"
+    p.write_text(yaml.safe_dump(cfg.model_dump(mode="json", exclude_none=True)))
+    r = svc.process_file(fixtures_dir / "pilot" / "scanned.pdf", str(p))
+    assert r.status != "failed"
+    man = json.loads((r.run_dir / "manifest.json").read_text())
+    assert any(d["rule"] == "adapter_crashed" for d in man["decisions"])

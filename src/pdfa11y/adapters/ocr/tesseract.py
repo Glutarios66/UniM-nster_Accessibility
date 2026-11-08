@@ -1,12 +1,10 @@
 """Text recovery for scanned pages with Tesseract (external process, Apache-2.0).
 
-For each page that needs OCR the page is rendered (pypdfium2), Tesseract
-produces a *text-only* PDF page (invisible text, render mode 3, embedded
-glyphless font with ToUnicode) plus TSV word confidences.  The text page's
-operators are appended to the original page content stream (scaled to the page)
-so that the original appearance is untouched and the invisible text is real,
-groundable content for the later stages.  The result is a new versioned
-working PDF; the source file is never modified.
+For each page that needs OCR the page is rendered (pypdfium2) and Tesseract returns words with boxes and
+confidences (TSV).  ``text_layer.add_text_layer`` turns them into the same invisible, embedded, Unicode-mapped text
+layer the other OCR adapters use.  Tesseract's own text-only PDF is not used: its font has no valid ToUnicode map and
+fails PDF/UA-1 7.21.7 (benchmark 2026-11-07).  The original appearance is untouched; the result is a new versioned
+working PDF, the source file is never modified.
 """
 
 from __future__ import annotations
@@ -20,6 +18,7 @@ from typing import Optional
 
 import pikepdf
 
+from pdfa11y.adapters.ocr.text_layer import Word, add_text_layer, glyphless_font
 from pdfa11y.infrastructure.capabilities import get_capability
 from pdfa11y.ir.models import DocumentIR, Severity
 from pdfa11y.ports.stage import AdapterParams, AdapterUnavailable, Stage, StageAdapter, StageResult, StageStatus
@@ -27,7 +26,7 @@ from pdfa11y.ports.stage import AdapterParams, AdapterUnavailable, Stage, StageA
 
 class OCRParams(AdapterParams):
     dpi: int = 300
-    lang: str = "eng"
+    lang: str = "deu+eng"  # languages without installed data are dropped (recorded as an issue)
     psm: int = 3
     timeout_s: int = 300
     min_mean_confidence: float = 60.0
@@ -44,9 +43,17 @@ class TesseractOCR(StageAdapter):
     def run(self, ir: Optional[DocumentIR], ctx, params: OCRParams) -> StageResult:  # type: ignore[override]
         assert ir is not None
         cap = get_capability("tesseract")
-        missing_langs = [l for l in params.lang.split("+") if l not in cap.info.get("languages", [])]
-        if missing_langs:
-            raise AdapterUnavailable(f"tesseract language data missing: {missing_langs}")
+        installed = cap.info.get("languages", [])
+        requested = params.lang.split("+")
+        langs = [l for l in requested if l in installed]
+        if not langs:
+            raise AdapterUnavailable(f"tesseract language data missing: {requested}")
+        if len(langs) < len(requested):
+            missing = [l for l in requested if l not in langs]
+            ir.add_issue("ocr.language_missing", f"tesseract language data missing for {missing}; running with {langs}, "
+                         "umlauts and special characters may be lost", Severity.WARNING, stage="text_recovery",
+                         requirement_ids=["PER-19"])
+        lang = "+".join(langs)
         pages = [p for p in ir.pages if p.features.needs_ocr]
         if not pages:
             return StageResult(ir=ir, status=StageStatus.SKIPPED, summary="no page needs OCR")
@@ -57,6 +64,7 @@ class TesseractOCR(StageAdapter):
         with tempfile.TemporaryDirectory(prefix="pdfa11y-ocr-") as td, pikepdf.open(ctx.working_pdf) as pdf:
             tdp = Path(td)
             doc = pdfium.PdfDocument(str(ctx.working_pdf))
+            font = glyphless_font(pdf)
             for p in pages:
                 if p.rotation:
                     skipped.append(p.index)
@@ -67,19 +75,18 @@ class TesseractOCR(StageAdapter):
                 png = tdp / f"p{p.index}.png"
                 img.save(png)
                 base = tdp / f"p{p.index}"
-                cmd = [ctx.settings.tesseract_bin, str(png), str(base), "-l", params.lang, "--psm", str(params.psm),
-                       "-c", "textonly_pdf=1", "pdf", "tsv"]
+                cmd = [ctx.settings.tesseract_bin, str(png), str(base), "-l", lang, "--psm", str(params.psm), "tsv"]
                 r = subprocess.run(cmd, capture_output=True, text=True, timeout=params.timeout_s)
-                if r.returncode != 0 or not (base.with_suffix(".pdf")).exists():
+                if r.returncode != 0 or not (base.with_suffix(".tsv")).exists():
                     raise RuntimeError(f"tesseract failed on page {p.index}: {r.stderr[-500:]}")
                 confs[p.index] = _mean_conf(base.with_suffix(".tsv"))
-                _merge_text_layer(pdf, p.index, base.with_suffix(".pdf"), img.width, img.height, params.dpi)
+                add_text_layer(pdf, p.index, _tsv_words(base.with_suffix(".tsv"), pdf.pages[p.index], params.dpi), font)
             doc.close()
             pdf.save(out_path)
         ctx.working_pdf = out_path
         h = hashlib.sha256(out_path.read_bytes()).hexdigest()
         ir.source.working_pdf_sha256 = h
-        ir.source.working_pdf_note = f"invisible OCR text layer added by tesseract {cap.version} ({params.lang}, {params.dpi} dpi)"
+        ir.source.working_pdf_note = f"invisible OCR text layer added by tesseract {cap.version} ({lang}, {params.dpi} dpi)"
         for p in pages:
             if p.index in confs:
                 p.features.needs_ocr = False
@@ -116,41 +123,20 @@ def _mean_conf(tsv: Path) -> float:
     return round(sum(vals) / len(vals), 2) if vals else 0.0
 
 
-def _merge_text_layer(pdf: pikepdf.Pdf, page_index: int, text_pdf: Path, img_w: int, img_h: int, dpi: int) -> None:
-    page = pdf.pages[page_index]
-    with pikepdf.open(text_pdf) as tp:
-        tpage = tp.pages[0]
-        tw, th = float(tpage.mediabox[2]) - float(tpage.mediabox[0]), float(tpage.mediabox[3]) - float(tpage.mediabox[1])
-        ops = list(pikepdf.parse_content_stream(tpage))
-        fonts = tpage.obj.Resources.get("/Font", {})
-        rename: dict[str, str] = {}
-        res = page.obj.get("/Resources")
-        if res is None:
-            page.obj.Resources = pikepdf.Dictionary()
-            res = page.obj.Resources
-        if "/Font" not in res:
-            res.Font = pikepdf.Dictionary()
-        for k, f in fonts.items():
-            new = f"/OCR{page_index}{str(k).lstrip('/').replace('-', '')}"
-            res.Font[new] = pdf.copy_foreign(f)
-            rename[str(k)] = new
-    new_ops = []
-    for op in ops:
-        if not isinstance(op, pikepdf.ContentStreamInlineImage) and str(op.operator) == "Tf":
-            operands = list(op.operands)
-            operands[0] = pikepdf.Name(rename.get(str(operands[0]), str(operands[0])))
-            op = pikepdf.ContentStreamInstruction(operands, op.operator)
-        new_ops.append(op)
-    mb = [float(v) for v in page.mediabox]
-    sx = (mb[2] - mb[0]) / tw
-    sy = (mb[3] - mb[1]) / th
-    orig = list(pikepdf.parse_content_stream(page))
-    q = pikepdf.ContentStreamInstruction([], pikepdf.Operator("q"))
-    Q = pikepdf.ContentStreamInstruction([], pikepdf.Operator("Q"))
-    cm = pikepdf.ContentStreamInstruction([sx, 0, 0, sy, mb[0], mb[1]], pikepdf.Operator("cm"))
-    combined = [q, *orig, Q, q, cm, *new_ops, Q]
-    page.obj.Contents = pdf.make_stream(pikepdf.unparse_content_stream(combined))
-    _ = (img_w, img_h, dpi)
+def _tsv_words(tsv: Path, page: pikepdf.Page, dpi: int) -> list[Word]:
+    """Word boxes (pixels, origin top left of the rendered crop box) -> PDF user space."""
+    cb = [float(v) for v in page.cropbox]
+    k = 72.0 / dpi
+    out = []
+    with open(tsv, newline="", encoding="utf-8") as fh:
+        for row in csv.DictReader(fh, delimiter="\t", quoting=csv.QUOTE_NONE):
+            text = (row.get("text") or "").strip()
+            if row.get("level") != "5" or not text:
+                continue
+            x, y, w, h = (float(row[c]) * k for c in ("left", "top", "width", "height"))
+            out.append(Word(text=text, x0=cb[0] + x, y0=cb[3] - y - h, x1=cb[0] + x + w, y1=cb[3] - y,
+                            conf=max(float(row.get("conf") or 0), 0.0) / 100))
+    return out
 
 
 class NoTextRecoveryParams(AdapterParams):

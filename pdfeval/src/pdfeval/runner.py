@@ -41,6 +41,14 @@ def standard_for(pdf_version: str, requested: str = "auto") -> str:
     return "ua2" if str(pdf_version or "").startswith("2") else "ua1"
 
 
+# Tiefe der GenAI-Bewertung: deep = Konfiguration (3 Läufe je Item, Median, Streuungskontrolle);
+# quick = 1 Lauf je Item (etwa ein Drittel der Aufrufe), ohne Streuungskontrolle. Lauf 0 ist in beiden Tiefen derselbe
+# Cache-Eintrag: ein späterer deep-Lauf verwendet die quick-Antworten wieder und ergänzt nur die Läufe 1 und 2.
+SEMANTIC_DEPTHS: dict[str, dict] = {"deep": {}, "quick": {"repeats": 1}}
+QUICK_LIMITATION = ("Schnelldurchlauf (--depth quick): 1 GenAI-Lauf je Item statt 3; die Streuung der Modellurteile ist "
+                    "nicht geprüft, einzelne Ausreißer gehen ungefiltert in S und Q ein. Für belastbare Werte --depth deep.")
+
+
 DISCLAIMER = ("Der Konformitätsstatus ist eine Aussage dieses Evaluationsframeworks über die 43 synthetisierten Anforderungen. "
               "Er ist KEINE PDF/UA- oder WCAG-Zertifizierung. WCAG 3 ist ein Arbeitsentwurf; Bronze/Silver/Gold werden nicht "
               "als offizielle Stufen verwendet.")
@@ -128,7 +136,7 @@ def evaluate(pdf: Path, original: Optional[Path] = None, *, provider: Optional[s
              allow_external: bool = False, generator_model: Optional[str] = None, cache_dir: Optional[Path] = None,
              scoring_path: Optional[Path] = None, catalog: Optional[Catalog] = None, use_verapdf: bool = True,
              verapdf_profiles: Optional[tuple[str, ...]] = None, scoring_profiles: Optional[tuple[str, ...]] = None,
-             standard: str = "auto") -> Report:
+             standard: str = "auto", depth: str = "quick") -> Report:
     pdf = Path(pdf)
     cat = catalog or default_catalog()
     cfg: ScoringConfig = load_scoring(scoring_path)
@@ -164,7 +172,10 @@ def evaluate(pdf: Path, original: Optional[Path] = None, *, provider: Optional[s
             reason, prov = f"Modell nicht verfügbar: {why}", None
         elif not prov.local and not (allow_external or os.environ.get("PDFEVAL_ALLOW_EXTERNAL", "").lower() in ("1", "true", "yes")):
             reason, prov = "externer Provider ohne Freigabe (--allow-external bzw. PDFEVAL_ALLOW_EXTERNAL=true)", None
-    engine = SemanticEngine(prov, {**cfg.semantic, "pass_threshold": cfg.semantic_pass_threshold,
+    if depth not in SEMANTIC_DEPTHS:
+        raise ValueError(f"unbekannte Tiefe {depth!r} (erlaubt: {', '.join(SEMANTIC_DEPTHS)})")
+    sem_cfg = {**cfg.semantic, **SEMANTIC_DEPTHS[depth]}
+    engine = SemanticEngine(prov, {**sem_cfg, "pass_threshold": cfg.semantic_pass_threshold,
                                    "max_items_default": cfg.sampling["max_items_default"]},
                             cache_dir or Path(os.environ.get("PDFEVAL_CACHE_DIR", ".pdfeval-cache")) / "semantic",
                             cfg.sampling["seed"], generator_model, reason)
@@ -233,7 +244,7 @@ def evaluate(pdf: Path, original: Optional[Path] = None, *, provider: Optional[s
                          "oder unter 'unmapped' (mit Begründung) bzw. 'not_in_mapping' aufgeführt."}
     sem_meta = {"enabled": engine.provider is not None or any(r.status in ("pass", "fail") for q in req_results for r in q.rules if r.test_type == "S"),
                 "provider": prov.describe() if prov else None, "unavailable_reason": reason if prov is None else None,
-                "template_version": TEMPLATE_VERSION, "repeats": cfg.semantic["repeats"], "max_score_range": cfg.semantic["max_score_range"],
+                "template_version": TEMPLATE_VERSION, "depth": depth, "repeats": sem_cfg["repeats"], "max_score_range": cfg.semantic["max_score_range"],
                 "generator_model": generator_model, "independence_warning": next((w for w in engine.warnings if "Unabhängigkeit" in w), None),
                 "warnings": engine.warnings, "totals": engine.totals(), "calls": engine.ledger,
                 "status": "real_model" if prov else "untested_no_model"}
@@ -254,7 +265,7 @@ def evaluate(pdf: Path, original: Optional[Path] = None, *, provider: Optional[s
                                  "Expected Outcome, Assessment Logic)", "quantitative (D) und qualitative (S) Tests",
                                  "deterministisch: pass/fail/N/A/inconclusive", "GenAI: Rubrik 0–4, Median aus Läufen",
                                  "Zusammenführung zu T, S, Q", "Bericht mit Technical, Semantic und Quality Score"]},
-        limitations=LIMITATIONS + (["GenAI-Evaluation lief nicht (kein Modell): S und Q sind nicht berechnet; semantische Regeln "
+        limitations=LIMITATIONS + ([QUICK_LIMITATION] if depth == "quick" and prov is not None else []) + (["GenAI-Evaluation lief nicht (kein Modell): S und Q sind nicht berechnet; semantische Regeln "
                                     "sind 'inconclusive'."] if prov is None else []),
         manual_review=manual, deterministic_digest=hashlib.sha256(det.encode()).hexdigest(),
         navigation=_navigation(facts, ctx))

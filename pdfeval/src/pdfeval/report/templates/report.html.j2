@@ -130,7 +130,7 @@
 <tr><th scope="row">Scoring-Konfiguration</th><td>{{ r.methodology.scoring_config_version }} (Digest {{ r.methodology.scoring_config_digest }})</td></tr>
 <tr><th scope="row">Stichprobe</th><td>Seed {{ r.methodology.sampling.seed }}, max. {{ r.methodology.sampling.max_pages }} Seiten / {{ r.methodology.sampling.max_items_default }} Items je Regel</td></tr>
 <tr><th scope="row">Werkzeuge</th><td>{% for k, v in r.methodology.versions.items() %}{{ k }} {{ v }}{% if not loop.last %}; {% endif %}{% endfor %}</td></tr>
-<tr><th scope="row">GenAI</th><td>Vorlage {{ r.semantic.template_version }}, {{ r.semantic.repeats }} Läufe je Item, Median; Spannweite &gt; {{ r.semantic.max_score_range }} → inconclusive</td></tr>
+<tr><th scope="row">GenAI</th><td>Vorlage {{ r.semantic.template_version }}, Tiefe {{ r.semantic.depth or 'deep' }}: {{ r.semantic.repeats }} {{ 'Lauf' if r.semantic.repeats == 1 else 'Läufe' }} je Item{% if r.semantic.repeats > 1 %}, Median; Spannweite &gt; {{ r.semantic.max_score_range }} → inconclusive{% else %} (Schnelldurchlauf, keine Streuungskontrolle){% endif %}</td></tr>
 <tr><th scope="row">Deterministischer Digest</th><td><code>{{ r.deterministic_digest }}</code></td></tr>
 </tbody></table>
 

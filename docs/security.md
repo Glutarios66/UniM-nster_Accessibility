@@ -26,8 +26,9 @@
   names and errors, but no document text. Logs do not contain document text.
 * API keys are read from the environment only (`.env` is git-ignored;
   `.env.example` contains no secrets).
-* The API has **no authentication**. Bind it to localhost (the default) or put
-  it behind an authenticating reverse proxy before exposing it.
+* The API requires an API key by default (`PDFA11Y_API_AUTH=required`, since 2026-11-06; `api/auth.py`). Keys are
+  stored as SHA-256 hashes; non-admin keys are limited to their own documents, allowed pipelines (no GenAI by
+  default), runs per day, pages per document and requests per minute. `PDFA11Y_API_AUTH=off` is for local use only.
 
 ## Known limitations (honest scope)
 
@@ -48,6 +49,7 @@
   convert verified decorative or pagination tags into artifacts.
 * The PDF/UA identification is based on veraPDF's machine-checkable rules
   only.
-* GenAI pipelines were verified against a scripted HTTP stand-in; no live model
-  was available in this environment, so **no real AI quality numbers exist
-  yet**.
+* GenAI quality numbers exist for uniGPT models only (gemma-4-31B-it for remediation, DeepSeek-V4-Flash as judge;
+  see technology-benchmark.md). The other providers were verified against scripted HTTP stand-ins only.
+* The current list of known limitations is in [limitations.md](limitations.md); the items above are the original
+  scope statement of 2026-11-03, partly superseded (formulas, TOCs and footnotes are now handled).

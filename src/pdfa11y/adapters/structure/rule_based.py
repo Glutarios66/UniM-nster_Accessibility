@@ -18,6 +18,8 @@ from pdfa11y.ir.models import (
 )
 from pdfa11y.ports.stage import AdapterParams, Stage, StageAdapter, StageResult, StageStatus
 
+TOC_ENTRY_RE = re.compile(r"(?:\.\s?){3,}\s*[0-9ivxlcdm]{1,6}\s*$|…+\s*[0-9ivxlcdm]{1,6}\s*$", re.I)
+TOC_MIN_ENTRIES = 3  # a single dotted line is no table of contents
 CAPTION_RE = re.compile(r"^\s*(figure|fig\.?|table|tab\.?|abbildung|abb\.|tabelle|chart|diagram|exhibit)\s*\d+[\.:]?", re.I)
 BULLET_RE = re.compile(r"^\s*([•◦▪▫‣⁃●○■□∙·\-–—*]|\(cid:\d+\)|[\uf0b7\uf0a7\uf076\uf0d8])\s+")
 ENUM_RE = re.compile(r"^\s*(\(?(\d{1,3}|[a-zA-Z]|[ivxlcdm]{1,6}|[IVXLCDM]{1,6})[\.\)])\s+")
@@ -44,7 +46,7 @@ class RuleStructureParams(AdapterParams):
 @dataclass
 class Block:
     lines: list[Line]
-    kind: str = "p"  # p|heading|list_item|caption
+    kind: str = "p"  # p|heading|list_item|caption|toc
     page: int = 0
     level: Optional[int] = None
     evidence: list[Evidence] = field(default_factory=list)
@@ -324,8 +326,10 @@ class _Analyzer:
                     for c in grid:
                         for s in c["spans"]:
                             self.consumed_spans.add(s.id)
+                    # the outer borders lie on (half outside) the table edge: compare with a slightly grown table box
+                    tbg = _grow(tb, 3)
                     rule_graphics = [g for g in page.graphics if g.id not in self.consumed_graphics and g.kind == GraphicKind.PATH
-                                     and tb.intersection_area(_grow(g.bbox, 1)) >= 0.8 * max(_grow(g.bbox, 1).area, 1e-6)]
+                                     and tbg.intersection_area(_grow(g.bbox, 1)) >= 0.8 * max(_grow(g.bbox, 1).area, 1e-6)]
                     out[page.index].append({"bbox": tb, "grid": grid, "nrows": nrows, "ncols": ncols,
                                             "rules": rule_graphics, "caption": None})
                     for g in rule_graphics:
@@ -423,9 +427,15 @@ class _Analyzer:
     def classify(self, blocks_by_page: dict[int, list[Block]]) -> None:
         body = self.body_size
         heading_blocks: list[Block] = []
+        toc_entries = sum(1 for bs in blocks_by_page.values() for b in bs for l in b.lines if TOC_ENTRY_RE.search(l.text))
         for pi, blocks in blocks_by_page.items():
             for b in blocks:
                 text = b.text.strip()
+                if toc_entries >= TOC_MIN_ENTRIES and TOC_ENTRY_RE.search(b.lines[0].text) \
+                        and sum(1 for l in b.lines if TOC_ENTRY_RE.search(l.text)) * 2 >= len(b.lines):
+                    b.kind = "toc"
+                    b.evidence.append(Evidence(kind="toc_dot_leader", value=len(b.lines)))
+                    continue
                 if CAPTION_RE.match(text) and len(text) < 400:
                     b.kind = "caption"
                     b.evidence.append(Evidence(kind="caption_regex", value=text[:30]))
@@ -580,6 +590,7 @@ class _Analyzer:
         def container() -> Element:
             return section_stack[-1][1] if (self.p.sections and section_stack) else self.root
 
+        current_toc: Optional[Element] = None
         for kind, obj in stream:
             if kind == "block":
                 b: Block = obj  # type: ignore[assignment]
@@ -587,6 +598,8 @@ class _Analyzer:
                     continue
                 if b.kind != "list_item":
                     current_list = []
+                if b.kind != "toc":
+                    current_toc = None
                 if b.kind == "heading":
                     lvl = b.level or 1
                     if self.p.sections:
@@ -599,6 +612,21 @@ class _Analyzer:
                     self.attach_spans(el, self._block_spans(b))
                 elif b.kind == "list_item":
                     self._list_item(b, container, current_list)
+                elif b.kind == "toc":
+                    if current_toc is None:
+                        current_toc = self.new_el(Role.TOC, container(), confidence=0.8, evidence=b.evidence,
+                                                  provenance=[self.prov("rule:toc-dot-leaders")])
+                    item: list[Line] = []
+                    for line in b.all_lines:  # one TOCI per entry; a wrapped title belongs to the entry it ends in
+                        item.append(line)
+                        if TOC_ENTRY_RE.search(line.text):
+                            toci = self.new_el(Role.TOCI, current_toc, confidence=0.8,
+                                               provenance=[self.prov("rule:toc-dot-leaders")])
+                            self.attach_spans(toci, [self.spans[s] for ln in item for s in ln.span_ids])
+                            item = []
+                    if item:
+                        toci = self.new_el(Role.TOCI, current_toc, confidence=0.6, provenance=[self.prov("rule:toc-dot-leaders")])
+                        self.attach_spans(toci, [self.spans[s] for ln in item for s in ln.span_ids])
                 elif b.kind == "caption":
                     el = self.new_el(Role.CAPTION, container(), evidence=b.evidence, confidence=0.6,
                                      provenance=[self.prov("rule:caption-regex-unassociated")])
@@ -741,7 +769,12 @@ class _Analyzer:
                     continue
                 inside = [s for s in page.spans if a.rect.contains_point(s.bbox.cx, s.bbox.cy, tol=1.0)]
                 owners = {span_owner[s.id].id for s in inside if s.id in span_owner}
-                if inside and len(owners) == 1:
+                in_artifact = any(self.elements[o].role == Role.ARTIFACT for o in owners)
+                if in_artifact:  # artifacts have no children: standalone Link, the text stays an artifact
+                    self.ir.add_issue("structure.link_in_artifact", "link annotation over artifact content; tagged "
+                                      "as standalone Link", Severity.WARNING, stage="structure", page=page.index,
+                                      requirement_ids=["OPE-07"])
+                if inside and len(owners) == 1 and not in_artifact:
                     parent = self.elements[owners.pop()]
                     link = Element(id=self._id(), role=Role.LINK, parent_id=parent.id, source_adapter=self.adapter.name,
                                    provenance=[self.prov("rule:link-annotation-overlap")],
@@ -756,9 +789,6 @@ class _Analyzer:
                     link.text = _join([self.spans[r.ref_id] for r in moved])
                     link.bbox = a.rect
                     parent.children.append(link.id)
-                    if parent.role in (Role.ARTIFACT,):
-                        self.ir.add_issue("structure.link_in_artifact", "link annotation over artifact content",
-                                          Severity.WARNING, stage="structure", page=page.index)
                 else:
                     # link without (unambiguous) text: attach to the root as standalone Link
                     link = self.new_el(Role.LINK, self.root, provenance=[self.prov("rule:link-annotation-standalone")],
@@ -767,7 +797,7 @@ class _Analyzer:
                     self.seq += 1
                     link.pages = [page.index]
                     link.bbox = a.rect
-                    if inside:
+                    if inside and not in_artifact:
                         self.ir.add_issue("structure.link_ambiguous", f"link {a.id} spans {len(owners)} elements",
                                           Severity.INFO, stage="structure", page=page.index, requirement_ids=["OPE-07"])
 

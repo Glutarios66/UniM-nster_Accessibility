@@ -1,0 +1,47 @@
+# split: dev | holdout | control | extended. ref: fremd getaggte Referenz. ai: Freigabe für uniGPT.
+root: Test Files
+documents:
+  # --- dev
+  - {id: beispiel,    file: "Beispiel-Dokument_Rev1.pdf", split: dev, type: tagged_defect, ref: "Beispiel-Dokument_Rev1_PDF-UA_erfuellt.pdf", ai: true}
+  - {id: perepi,      file: "00_Abschlussbericht_FuE-Vorhaben-PerEpi-Final (1).pdf", split: dev, type: report_footnotes, ref: "00_Abschlussbericht_FuE-Vorhaben-PerEpi-Final_Barrierefrei (1).pdf", ai: true}
+  - {id: gpt,         file: "GPT.pdf", split: dev, type: paper_formulas, ai: true}
+  - {id: erstsemester, file: "Informationen für Erstsemester.pdf", split: dev, type: brochure_multicolumn, ai: true}
+  - {id: db2518,      file: "gesamtmitdb2518.pdf", split: dev, type: official_gazette, ai: true}
+  - {id: isced,       file: "isced_2013_fields_of_education_code_list.pdf", split: dev, type: table_list_en, ai: true}
+  # --- holdout
+  - {id: titel,       file: "Beispiel_PDF-mit-Titel_ungetaggt_Rev1.0.0.pdf", split: holdout, type: image_text, ref: "Beispiel_PDF-mit-Titel_barrierefrei_Rev1.0.1.pdf", ai: true}
+  - {id: ueberschriften, file: "Beispiel_PDF-mit-Ueberschriften_ungetaggt_Rev1.0.0.pdf", split: holdout, type: tagged_defect, ref: "Beispiel_PDF-mit-Ueberschriften_barrierefrei_Rev1.0.1.pdf", ai: true}
+  - {id: db2516,      file: "gesamt_mit_db2516.pdf", split: holdout, type: official_gazette, ai: true}
+  - {id: db2522,      file: "gesamt_mit_db2522.pdf", split: holdout, type: official_gazette, ai: true}
+  - {id: db2632,      file: "gesamtmitdb2632.pdf", split: holdout, type: official_gazette, ai: true}
+  - {id: lehrreich,   file: "lehrreich_deutsch_web.pdf", split: holdout, type: brochure_multicolumn, ai: true}
+  - {id: wissen,      file: "wissen_leben_10_2026.pdf", split: holdout, type: newspaper_untagged, ai: true}
+  - {id: plagiate,    file: "info_plagiate_prueflinge.pdf", split: holdout, type: text_untagged, ai: true}
+  # --- control: bereits fremd remediiert
+  - {id: ctl_beispiel, file: "Beispiel-Dokument_Rev1_PDF-UA_erfuellt.pdf", split: control, type: remediated, ai: true}
+  - {id: ctl_perepi,  file: "00_Abschlussbericht_FuE-Vorhaben-PerEpi-Final_Barrierefrei (1).pdf", split: control, type: remediated, ai: true}
+  - {id: ctl_titel,   file: "Beispiel_PDF-mit-Titel_barrierefrei_Rev1.0.1.pdf", split: control, type: remediated, ai: true}
+  - {id: ctl_ueberschriften, file: "Beispiel_PDF-mit-Ueberschriften_barrierefrei_Rev1.0.1.pdf", split: control, type: remediated, ai: true}
+  # --- abgeleitet (derive_corpus.py); text_from: Quelle des bekannten Textes
+  - {id: scan_db2518_clean, derived: true, split: dev, type: scan_clean, text_from: "gesamtmitdb2518.pdf", ai: true}
+  - {id: scan_db2518_noisy, derived: true, split: dev, type: scan_noisy, text_from: "gesamtmitdb2518.pdf", ai: true}
+  - {id: scan_plagiate_clean, derived: true, split: holdout, type: scan_clean, text_from: "info_plagiate_prueflinge.pdf", ai: true}
+  - {id: scan_plagiate_noisy, derived: true, split: holdout, type: scan_noisy, text_from: "info_plagiate_prueflinge.pdf", ai: true}
+  - {id: gpt_pdf20,   derived: true, split: dev, type: pdf20, ai: true}
+  - {id: plagiate_pdf20, derived: true, split: holdout, type: pdf20, ai: true}
+  # --- erweitert: keine Freigabe für uniGPT, nur deterministische Konfigurationen
+  - {id: fx_memo, file: "../fixtures/eval/memo.pdf", split: extended, type: synthetic, ai: false}
+  - {id: fx_paper, file: "../fixtures/eval/paper.pdf", split: extended, type: synthetic, ai: false}
+  - {id: fx_scanned_memo, file: "../fixtures/eval/scanned_memo.pdf", split: extended, type: synthetic, ai: false}
+  - {id: fx_tagged_memo, file: "../fixtures/eval/tagged_memo.pdf", split: extended, type: synthetic, ai: false}
+  - {id: fx_german, file: "../fixtures/pilot/german.pdf", split: extended, type: synthetic, ai: false}
+  - {id: fx_nonembedded, file: "../fixtures/pilot/nonembedded_fonts.pdf", split: extended, type: synthetic, ai: false}
+  - {id: fx_report_figure, file: "../fixtures/pilot/report_figure.pdf", split: extended, type: synthetic, ai: false}
+  - {id: fx_rotated_form, file: "../fixtures/pilot/rotated_form.pdf", split: extended, type: synthetic, ai: false}
+  - {id: fx_scanned, file: "../fixtures/pilot/scanned.pdf", split: extended, type: synthetic, ai: false}
+  - {id: fx_table, file: "../fixtures/pilot/table.pdf", split: extended, type: synthetic, ai: false}
+  - {id: fx_tagged_broken, file: "../fixtures/pilot/tagged_broken.pdf", split: extended, type: synthetic, ai: false}
+  - {id: fx_tagged_partial, file: "../fixtures/pilot/tagged_partial.pdf", split: extended, type: synthetic, ai: false}
+  - {id: fx_two_column, file: "../fixtures/pilot/two_column.pdf", split: extended, type: synthetic, ai: false}
+  - {id: tp_test2, file: "../Test PDFs/test2.pdf", split: extended, type: untagged, ai: false}
+  - {id: tp_test5, file: "../Test PDFs/test5.pdf", split: extended, type: tagged, ai: false}

@@ -49,7 +49,38 @@ def _ai(role: str) -> Capability:
     return Capability(role, st["available"], st["detail"], None, st)
 
 
+def _external(name: str) -> Capability:
+    """External layout tools (adapters/structure/external.py). Heavy tools run in isolated environments via uv."""
+    import importlib.util
+    import os
+    import shutil
+    java = shutil.which("java")
+    if name == "java":
+        return Capability("java", bool(java), java or "java not on PATH")
+    if name == "opendataloader":
+        ok = bool(java) and importlib.util.find_spec("opendataloader_pdf") is not None
+        return Capability(name, ok, "opendataloader-pdf + Java" if ok else
+                          "needs Java 11+ and the extra: uv sync --extra opendataloader")
+    if name == "docling":
+        cmd = os.environ.get("PDFA11Y_DOCLING_CMD")
+        ok = (bool(cmd) or shutil.which("uv") is not None) and cmd not in ("false", "off")
+        return Capability(name, ok, cmd or "isolated environment via uv (docling==2.142.0; models downloaded on first run)")
+    if name == "doclayout_yolo":
+        w = os.environ.get("PDFA11Y_DOCLAYOUT_YOLO_WEIGHTS")
+        ok = bool(w) and os.path.exists(w) and shutil.which("uv") is not None
+        return Capability(name, ok, w if ok else "set PDFA11Y_DOCLAYOUT_YOLO_WEIGHTS to a trusted .pt weights file")
+    if name in ("easyocr", "paddleocr"):
+        env = "PDFA11Y_EASYOCR_CMD" if name == "easyocr" else "PDFA11Y_PADDLE_CMD"
+        cmd = os.environ.get(env)
+        ok = (bool(cmd) or shutil.which("uv") is not None) and cmd not in ("false", "off")  # "false" switches a tool off
+        pins = "easyocr==1.7.2" if name == "easyocr" else "paddleocr==3.7.0, paddlepaddle==3.3.1"
+        return Capability(name, ok, cmd or f"isolated environment via uv ({pins}; models downloaded on first run)")
+    return Capability(name, False, "unknown capability")
+
+
 def get_capability(name: str) -> Capability:
+    if name in ("java", "opendataloader", "docling", "doclayout_yolo", "easyocr", "paddleocr"):
+        return _external(name)
     if name == "tesseract":
         return _tesseract()
     if name == "verapdf":
@@ -60,7 +91,9 @@ def get_capability(name: str) -> Capability:
 
 
 def capabilities_report() -> dict[str, dict[str, Any]]:
-    return {n: asdict(get_capability(n)) for n in ("verapdf", "tesseract", "llm", "vlm", "evaluator_llm", "evaluator_vlm")}
+    return {n: asdict(get_capability(n)) for n in ("verapdf", "tesseract", "llm", "vlm", "evaluator_llm", "evaluator_vlm",
+                                                   "java", "opendataloader", "docling", "doclayout_yolo",
+                                                   "easyocr", "paddleocr")}
 
 
 def reset_capability_cache() -> None:

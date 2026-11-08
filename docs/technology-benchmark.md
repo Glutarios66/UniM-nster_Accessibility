@@ -1,0 +1,563 @@
+# Technologie-Benchmark und Auswahl der Pipelines
+
+Stand: 2026-11-08 · Code-Stand: Endkonfiguration vom 2026-11-07 (118 Tests bestanden) · Rechner: macOS, Apple
+Silicon · Protokoll: [`tests/Technology Testing/benchmark/PROTOCOL.md`](../tests/Technology%20Testing/benchmark/PROTOCOL.md)
+
+Dieser Bericht beantwortet drei Fragen:
+
+- **F1:** Welche Technologie ist je Verarbeitungsschritt die beste für `baseline`, `hybrid` und `preserve`?
+- **F2:** Wo verbessert GenAI (LLM/VLM) das Ergebnis messbar, und wo nicht?
+- **F3:** Wie gut wählt `auto` je Dokument die passende Pipeline?
+
+Er stützt sich auf zwei Messreihen:
+
+1. **Technologietest T1–T9** (2026-11-05/06). Einzelne Bibliotheken je Schritt, auf Stichprobenseiten.
+   Protokoll und Rohdaten: [`tests/Technology Testing/`](../tests/Technology%20Testing/PROTOKOLL.md).
+2. **Pipeline-Benchmark** (2026-11-07/08). Ganze Pipelines auf dem Gesamtkorpus mit Ablation, Holdout und Kontrollen.
+   Er wurde vorab protokolliert. 271 Remediationsläufe in 26 Konfigurationen.
+
+**Kennzeichnung.** Jede Zahl in diesem Bericht ist gemessen und lässt sich aus den genannten Dateien nachrechnen.
+Annahmen, Deutungen und Empfehlungen stehen in eigenen Absätzen und sind als **Deutung**, **Annahme** oder
+**Empfehlung** markiert.
+
+---
+
+## 1. Ergebnis in Kürze
+
+| | Ergebnis (gemessen, Hauptkorpus dev + Holdout, n = 14 Dokumente) |
+|---|---|
+| Hybrid gegenüber Baseline | 10 Siege, 1 Niederlage, 3 Gleichstände. veraPDF-konform 13 statt 4 von 14. Verletzte veraPDF-Regeln im Mittel 0,21 statt 1,50 (Wilcoxon exakt p = 0,0039). T-Score 0,973 statt 0,943 (p = 0,0039, 95-%-KI der Differenz [0,018; 0,042]). Q-Score 0,858 statt 0,827 (n = 8, KI [0,018; 0,044]) |
+| Preis dafür | Laufzeit im Mittel 132 s statt 40 s je Dokument, 0,017 Credits je Dokument |
+| Woher der Vorteil kommt | Fast ausschließlich von den KI-Alternativtexten (fehlende Alt-Texte sind die häufigste verbleibende Verletzung, PDF/UA-1 7.3) und von der Formelerkennung mit VLM. Die KI-Strukturverbesserung (`llm_refine`) bringt auf dem Holdout nichts Messbares (3 Siege, 3 Niederlagen, 2 Gleichstände; Q-Differenz 0,000) und kostet 44 s je Dokument |
+| GenAI ohne Vorteil | Bild-Strukturerkennung (VLM) ist schlechter als regelbasiert. Externe Layout-Werkzeuge (Docling, OpenDataLoader, DocLayout-YOLO, PP-DocLayout) verlieren gegen die eigene Regelstruktur auf 4 bis 6 von 6 Dokumenten |
+| Preserve | Erhält gute Strukturen: Auf den 4 Kontrolldokumenten bleiben Lesereihenfolge 0,999–1,0 und Rollen-F1 0,97–1,0 gegenüber dem eigenen Original. Der Neuaufbau erreicht dort nur 0,74–1,0. Preserve verweigert korrekt, wenn keine verwendbaren Tags da sind (11 von 14 Dokumenten) |
+| Auto | Trifft auf 12 von 14 Dokumenten die beste Pipeline. Mittlerer Regret 0,003, höchster 0,031 (T/Q-Skala). Gegenüber Baseline 10 : 1 : 3, gegenüber fest Hybrid 3 : 2 : 9 bei weniger Laufzeit (p = 0,0002) und weniger Credits (p = 0,0005) |
+| OCR | PaddleOCR Wort-F1 0,999 (Umlaute 100 %), EasyOCR 0,989, Tesseract deu+eng 0,976, Tesseract nur eng 0,837 (Umlaute 0 %) |
+| Formeln | VLM mit Gegenprüfung: 5 von 5 Formeln exakt richtig. Lokal (PP-FormulaNet): 3 von 5. Ohne Formelschritt: 0 Formeln ausgezeichnet |
+
+**Empfohlene Kombination (Abschnitt 9):** `auto` als Standard, darunter
+
+- **preserve**, wenn ein verwendbarer Strukturbaum vorhanden ist;
+- **hybrid**, wenn Abbildungen ohne Bildunterschrift oder Formeln vorhanden sind und KI freigegeben ist;
+- sonst **baseline**.
+
+Messbar besser wäre `hybrid` ohne `llm_refine`: gleiche Qualität, halbe Laufzeit. Das ist eine Empfehlung aus dem
+Holdout und noch nicht in die Standardkonfiguration übernommen (Abschnitt 9.2).
+
+---
+
+## 2. Verarbeitungsschritte und Kandidaten
+
+| Schritt (Masterarbeit) | `stage` in pdfa11y | Kandidaten | Art | Gemessen in |
+|---|---|---|---|---|
+| PDF Parsing | `parse` | pikepdf, pypdf, PyMuPDF | deterministisch | T1 |
+| Layout & Feature Extraction | `layout` | pdfminer.six (eigene Zeichenzuordnung), pdfplumber, PyMuPDF, pypdfium2, pypdf | deterministisch | T2, T6b |
+| Texterkennung bei Scans | `text_recovery` | Tesseract 5.5 (eng; deu+eng), Apple Vision, EasyOCR, PaddleOCR (PP-OCRv5) | trad. ML / Deep Learning | T3, Benchmark |
+| Document Structure Analysis | `structure` | regelbasiert (XY-Cut, Schriftmerkmale), vorhandene Tags, OpenDataLoader, Docling, DocLayout-YOLO, PP-DocLayout, `llm_refine` (LLM), `vlm_page_structure` (VLM) | heuristisch / ML / GenAI | T6, T6b, Benchmark |
+| Semantic Tagging & Enrichment: Sprache | `enrich` | Stoppwörter, langdetect, lingua | heuristisch / trad. ML | T4 |
+| Semantic Tagging & Enrichment: Alt-Text | `enrich` | Bildunterschrift als Fallback, gemma-4-31B-it, gemma-3-27b-it (VLM) | heuristisch / GenAI | T7, Benchmark |
+| Semantic Tagging & Enrichment: Formeln | `enrich` | Erkennen: PP-DocLayout, Docling, DocLayout-YOLO. LaTeX: pix2tex, PP-FormulaNet, Docling CodeFormula, gemma-4 (VLM). Sprechtext: regelbasiert, VLM | ML / GenAI | T9, Benchmark |
+| Structure Tree Construction & Reading Order | `write` | pikepdf-Writer (Neuaufbau / Preserve), OpenDataLoader-Tagged-PDF | deterministisch | T6, Benchmark |
+| Accessibility Remediation | `write` | deterministische PDF/UA-Reparaturen (`ua_fixups`), Metadaten-Reparatur (`fix_metadata`) | deterministisch | Benchmark (`p_fix`) |
+| Validation & Evaluation | `validate` | veraPDF 1.30 (ua1/ua2), pdfeval deterministisch (T), pdfeval semantisch (S, LLM-Bewerter) | deterministisch / GenAI | T8, Benchmark |
+| Rendering (Hilfsschritt) | – | pypdfium2, PyMuPDF | deterministisch | T5 |
+
+---
+
+## 3. Methodik
+
+### 3.1 Korpus
+
+Die Definition steht in [`corpus.yaml`](../tests/Technology%20Testing/benchmark/corpus.yaml). Dokumentfamilien
+bleiben zusammen, damit kein Geschwisterdokument Entwicklung und Prüfung verbindet. **Jedes Dokument zählt in den
+Hauptwerten genau einmal** (Abweichung 1).
+
+| Teil | Dokumente | Zweck |
+|---|---|---|
+| dev (6) | Beispiel-Dokument_Rev1, PerEpi-Abschlussbericht, GPT.pdf, Informationen für Erstsemester, gesamtmitdb2518, ISCED | Auswahl der Technologien und Router-Regeln |
+| Holdout (8) | Beispiel_PDF-mit-Titel, Beispiel_PDF-mit-Ueberschriften, db2516, db2522, db2632, lehrreich, wissen, Plagiate | nur Endkonfiguration, keine Änderung danach |
+| Kontrolle (4) | die fremd remediierten Fassungen („barrierefrei“, „PDF-UA_erfuellt“) von Beispiel, PerEpi, Titel, Überschriften | Prüfung, dass `preserve` gute Dokumente nicht verschlechtert |
+| Varianten (6, getrennt ausgewertet) | db2518 und Plagiate als Scan (sauber/verrauscht), GPT und Plagiate als PDF 2.0 | OCR, PDF/UA-2 |
+| erweitert (15, ohne KI) | 13 synthetische Fixtures, test2, test5 | Robustheit; für diese Dateien liegt keine KI-Freigabe vor |
+
+Die Scans sind gerenderte Seitenbilder (300 dpi; verrauscht: Rauschen, leichte Drehung, JPEG), keine echten
+Papierscans ([`derive_corpus.py`](../tests/Technology%20Testing/benchmark/derive_corpus.py)).
+
+### 3.2 Konfigurationen
+
+Jede Konfiguration weicht in genau einem Faktor von ihrer Vergleichsbasis ab (Ablation).
+
+| Gruppe | Konfigurationen | Basis |
+|---|---|---|
+| Struktur | `s_opendataloader`, `s_docling`, `s_doclayout_yolo`, `s_paddle_layout`, `w_odl_tagged` (OpenDataLoader schreibt selbst) | `b_baseline` |
+| GenAI-Ablation | `g_llm` (nur llm_refine), `g_alt` (nur Alt-Text), `g_formula` (nur VLM-Formeln), `g_full` (alle drei), `g_vlm` (Bild-Strukturerkennung) | `b_baseline` |
+| Formeln lokal | `f_local` (PP-FormulaNet ohne KI) | `b_baseline` |
+| Preserve | `p_det`, `p_ai`, `p_fix` (nur Metadaten) | `c_original` (unverändert) |
+| OCR | `o_tess_eng`, `o_tess_deu`, `o_easy`, `o_paddle` | Scan-Varianten |
+| Router | `a_auto` | Oracle |
+| Endkonfiguration | `fb_baseline`, `fh_hybrid`, `fp_preserve`, `fa_auto`, `fa_auto_noai`, `fh_nollm` (Hybrid ohne llm_refine) | `fb_baseline` |
+
+KI-Modelle (uniGPT): `llm` und `vlm` = gemma-4-31B-it. Bewerter = DeepSeek-V4-Flash. Der Bewerter erzeugt selbst
+keine Inhalte.
+
+### 3.3 Metriken
+
+| Gruppe | Metrik | Werkzeug | Unabhängig von pdfa11y? |
+|---|---|---|---|
+| Robustheit | Lauf erfolgreich, Status | Manifest | – |
+| Integrität | Seitenbild und sichtbare Wörter unverändert | pdfeval | ja (eigener Code, liest nur PDFs) |
+| Konformität | veraPDF konform, Zahl verletzter Regeln; Profil nach PDF-Version (ua1 / ua2) | veraPDF 1.30 | ja |
+| Anforderungen | T-Score (Anteil erfüllter maschinell prüfbarer Anforderungen, core 3 : supplemental 1), Blocker | pdfeval | gleicher Autor |
+| Semantik | S-Score (LLM-Bewertung je Regel), Q = 0,5 T + 0,5 S; bei einem Blocker (PER-06, PER-19) höchstens 0,40 | pdfeval + DeepSeek-V4-Flash, `--depth quick` | Modell unabhängig vom Erzeuger |
+| Struktur gegen Referenz | Rollen-Makro-F1, Überschriften-F1, Lesereihenfolge (SequenceMatcher über die Wortfolge des Strukturbaums) gegen die fremd getaggte Fassung | [`score_reference.py`](../tests/Technology%20Testing/benchmark/score_reference.py) | ja, Referenzen von Dritten |
+| OCR | Wort-F1, Umlaut-Recall gegen die Textschicht der Digitalfassung | [`score_special.py`](../tests/Technology%20Testing/benchmark/score_special.py) | ja |
+| Formeln | exakt richtig nach Normalisierung gegen die von Hand erstellte T9-Referenz (5 Formeln) | `score_special.py`, T9 | ja |
+| Effizienz | Wandzeit, Spitzen-RSS (`/usr/bin/time -l`), Credits | Manifest | – |
+
+### 3.4 Entscheidungsregel
+
+Je Dokument werden zwei Konfigurationen lexikografisch verglichen:
+
+1. Lauf erfolgreich und Integrität bestanden.
+2. veraPDF-konform.
+3. Weniger verletzte veraPDF-Regeln.
+4. Höherer Q-Score, falls für beide vorhanden, sonst höherer T-Score (ε = 0,005).
+5. Höherer Referenzwert (ε = 0,01).
+6. Bei Gleichstand: Kosten, dann Laufzeit.
+
+Ein Kandidat ersetzt die Basis nur, wenn er auf keinem Dokument die Schritte 1 oder 2 verschlechtert und mehr
+Dokumente gewinnt als verliert. **GenAI gilt als messbar besser**, wenn die Ablation ohne den KI-Anteil schlechter
+abschneidet.
+
+**Statistik:** gepaarter exakter Wilcoxon-Test auf Dokumentebene, dazu Bootstrap-95-%-KI der mittleren Differenz
+(10 000 Ziehungen, Seed 20261107). Bei n < 10 gibt es nur beschreibende Werte.
+
+### 3.5 Bedingungen
+
+- Läufe seriell, Cache aus.
+- GenAI läuft je Konfiguration **einmal** (Abweichung 2).
+- Kostendeckel: Reparatur 2,0 Credits, Bewertung 2,5 Credits.
+- Verbraucht wurden 0,96 Credits für alle Remediationsläufe des Benchmarks und 1,94 Credits für die semantische
+  Bewertung.
+
+### 3.6 Abweichungen vom Protokoll
+
+Die Abweichungen sind im Protokoll datiert und begründet.
+
+1. Inhaltsgleiche Varianten und Kontrollen gehen nicht in die Hauptwerte ein (vor jeder Auswertung).
+2. GenAI läuft einmal statt dreimal. Die KI-Schwankung ist deshalb nicht gemessen (vor jeder Auswertung).
+3. R1 wird nicht mechanisch nach der Vergleichsregel bewertet, weil der T-Score den Verlust von Tabellen nicht erkennt
+   (siehe 7.2).
+4. Mängel aus der Dev-Phase wurden behoben, bevor der Holdout lief:
+   - Tesseract-Textschicht;
+   - Fallback bei Absturz einer Technologie;
+   - Inhaltsverzeichnis im Neuaufbau;
+   - leere P und Tabellenkopfzellen in `preserve`.
+
+   Die Endkonfiguration lief deshalb zusätzlich auf dev (Vorher/Nachher, 5.2).
+5. **Neu (2026-11-08, nach der Auswertung):**
+   - Die Ground Truth der synthetischen Fixtures (`fixtures/manifest.json`) wurde den Läufen nicht übergeben. Der
+     Validator `ground_truth` meldet deshalb „no ground truth available“. Für den erweiterten Satz liegen nur
+     veraPDF und T-Score vor.
+   - Die Kontrollen wurden zusätzlich gegen ihr eigenes Original als Referenz gemessen (7.1). Das stand nicht im
+     Protokoll, ist aber rein deterministisch.
+
+---
+
+## 4. Ergebnisse der Einzeltests T1–T9
+
+Quelle: [`tests/Technology Testing/results/`](../tests/Technology%20Testing/results/), Testdokumente Erstsemester und
+gesamtmitdb2518 (T9: GPT.pdf), Stand 2026-11-05/06. Zeiten sind der Median aus 3 Läufen.
+
+| Test | Schritt | Gewählt | Messwert und Begründung |
+|---|---|---|---|
+| T1 | Parsen | pikepdf | 7 ms für 32 Seiten. Als einzige Bibliothek mit vollem Lese- und Schreibzugriff auf Strukturbaum und Inhaltsoperatoren |
+| T2/T6b | Text und Layout | pdfminer.six mit eigener Zeichenzuordnung | Wort-F1 gleichwertig mit den anderen Bibliotheken. Nur pdfminer liefert die Zuordnung Glyphe ↔ Operator, die das Tagging braucht. Lesereihenfolge gegen eine von Hand geprüfte Referenz 0,78 (Doppelseiten 0,99). Kein Fremdwerkzeug war klar besser (T6b) |
+| T3 | OCR | Tesseract deu+eng (damals) | F1 0,81/0,98, Umlaute 90–100 %. Nur eng: Umlaute 0 %. Im Benchmark von PaddleOCR übertroffen (6.1) |
+| T4 | Sprache | lingua 2.2 | Genauigkeit 100 % statt 71 % (Stoppwörter), 1,6 ms je Segment |
+| T5 | Rendering | pypdfium2 | gleichwertig mit PyMuPDF (2–5 % Pixel mit Unterschieden in der Kantenglättung), schneller, permissive Lizenz statt AGPL |
+| T6 | Struktur | regelbasiert (+ llm_refine mit gemma-4) | höchster T-Score. llm_refine verteilt Überschriftenebenen besser (H6 von 67 auf 49). Im Benchmark auf dem Holdout nicht bestätigt (8.3) |
+| T7 | Alt-Text | gemma-4-31B-it | Bestwert 1,0 in PER-01/02/03-S1, 74 s statt 123 s (gemma-3) für 24 Bilder |
+| T8 | Validierung | veraPDF + pdfeval | veraPDF als einzige lokal lauffähige PDF/UA-Prüfung (1–1,7 s). PAC läuft nur unter Windows |
+| T9 | Formeln | Erkennen: PP-DocLayout. LaTeX: gemma-4 (VLM), lokal PP-FormulaNet. Sprechtext: regelbasiert oder VLM | VLM 5/5 inhaltlich richtig, PP-FormulaNet 4/5, pix2tex und Docling schlechter |
+
+---
+
+## 5. Ergebnisse des Pipeline-Benchmarks: Entwicklung (dev)
+
+### 5.1 Ablation vor den Korrekturen (n = 6)
+
+Quelle: `results/matrix.csv`, Konfigurationen mit Präfix `b_`, `s_`, `g_`, `p_`, `w_`, `f_`, `a_`. Werte sind
+Mittel über 6 Dokumente. Die Referenzwerte stammen nur aus den 2 Dokumenten mit Referenz (Beispiel, PerEpi).
+
+| Konfiguration | Läufe ok | konform | veraPDF-Regeln | T | Reihenfolge | Rollen-F1 | Überschr.-F1 | Median s | Credits | gegen Baseline (+/−/=) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `c_original` (unverändert) | 6 | 0 | 9,50 | 0,718 | 0,988 | 0,897 | 1,000 | – | 0 | – |
+| `b_baseline` | 6 | 2 | 1,67 | 0,946 | 0,941 | 0,597 | 0,885 | 8,1 | 0 | Basis |
+| `s_opendataloader` | 6 | 1 | 2,33 | 0,911 | 0,936 | 0,431 | 0,692 | 8,9 | 0 | verliert |
+| `s_docling` | 6 | 1 | 2,33 | 0,914 | 0,805 | 0,611 | 0,833 | 20,7 | 0 | verliert |
+| `s_doclayout_yolo` | 6 | 2 | 2,00 | 0,888 | 0,915 | 0,385 | 0,800 | 18,0 | 0 | verliert |
+| `s_paddle_layout` | 6 | 2 | 2,00 | 0,885 | 0,908 | 0,368 | 0,723 | 21,8 | 0 | verliert |
+| `w_odl_tagged` | 6 | 0 | 5,33 | 0,853 | 0,940 | 0,431 | 0,692 | 8,5 | 0 | verliert auf allen 6 |
+| `f_local` (Formeln lokal) | 6 | 2 | 1,50 | 0,950 | 0,941 | 0,597 | 0,885 | 30,6 | 0 | +1 −0 =5 |
+| `g_llm` | 6 | 2 | 1,67 | 0,946 | 0,940 | 0,595 | 0,879 | 45,4 | 0,041 | +0 −0 =6 |
+| `g_alt` | 6 | 5 | 0,50 | 0,972 | 0,941 | 0,597 | 0,885 | 18,2 | 0,034 | +4 −0 =2 |
+| `g_formula` | 6 | 2 | 1,50 | 0,950 | 0,941 | 0,597 | 0,885 | 32,6 | 0,003 | +1 −0 =5 |
+| `g_full` | 6 | 5 | 0,50 | 0,971 | 0,940 | 0,595 | 0,879 | 74,0 | 0,066 | +4 −0 =2 |
+| `g_vlm` | 6 | 4 | 1,17 | 0,930 | 0,889 | 0,473 | 0,596 | 133,6 | 0,115 | +3 −3 |
+| `p_det` = `p_ai` | 3 (3 abgelehnt) | 3 | 0 | 0,926 | 0,987 | 0,901 | 0,925 | 5,7 | 0 | +1 −5 (Ablehnungen zählen als Niederlage) |
+| `p_fix` (nur Metadaten) | 6 | 0 | 6,83 | 0,779 | 0,988 | 0,897 | 1,000 | 4,3 | 0 | – |
+| `a_auto` | 6 | 5 | 0,50 | 0,943 | 0,987 | 0,901 | 0,925 | 23,1 | 0,055 | +4 −2 |
+
+Semantische Bewertung auf dev (Q, je Dokument; gpt hat einen Blocker, deshalb Q = 0,40 für alle):
+
+| Dokument | Baseline | g_alt | g_full |
+|---|---|---|---|
+| Beispiel | 0,936 | 0,922 | 0,919 |
+| PerEpi | 0,876 | 0,917 | 0,890 |
+| Erstsemester | 0,833 | 0,850 | 0,885 |
+| db2518 | 0,865 | 0,899 | 0,897 |
+| ISCED | 0,867 | 0,867 | 0,892 |
+
+Alt-Text-Regeln (PerEpi): PER-01-S1 von 0,50 auf 0,83, PER-02-S1 von 0,38 auf 0,75. Auf GPT: von 0,67 auf 1,0 bzw.
+von 0,17 auf 0,83.
+
+**Auswahl auf dev nach Regel:**
+
+- Alt-Text per VLM (`g_alt`) und Formeln per VLM (`g_formula`) werden übernommen.
+- `llm_refine` (g_full gegen g_alt: 2 Siege, 1 Niederlage, 3 Gleichstände) bleibt knapp nach Regel drin.
+- Externe Strukturwerkzeuge, `w_odl_tagged` und `g_vlm` werden verworfen.
+- Lokale Formeln (`f_local`) kommen in die Baseline, weil sie dort ohne KI gewinnen (+1, keine Niederlage).
+
+**Deutung:** Die Lesereihenfolge der Baseline (0,941) liegt unter der des Originals (0,988). Die Rollen-F1 (0,597)
+ist der größte Abstand zur Referenz: Inhaltsverzeichnis-Einträge und Fußnoten werden als P geschrieben. Daraus folgte
+die TOC-Erkennung (Abweichung 4).
+
+### 5.2 Vorher/Nachher der Endkonfiguration auf dev (n = 6)
+
+| Konfiguration | konform | veraPDF-Regeln | T | Reihenfolge | Rollen-F1 | Überschr.-F1 | Median s | max. RSS MB | Credits |
+|---|---|---|---|---|---|---|---|---|---|
+| `b_baseline` → `fb_baseline` | 2 → 2 | 1,67 → 1,50 | 0,946 → 0,950 | 0,941 → 0,941 | **0,597 → 0,839** | 0,885 → 0,885 | 8,1 → 33,7 | 709 → 8 663 | 0 |
+| `g_full` → `fh_hybrid` | 5 → 5 | 0,50 → 0,50 | 0,971 → 0,971 | 0,940 → 0,940 | 0,595 → 0,837 | 0,879 → 0,879 | 74,0 → 96,8 | 1 759 → 8 786 | 0,066 → 0,074 |
+| `p_det` → `fp_preserve` | 3 → 3 | 0 → 0 | **0,926 → 0,973** | 0,987 → 0,987 | 0,901 → 0,901 | 0,925 → 0,925 | 5,7 → 5,5 | 806 → 1 007 | 0 |
+| `a_auto` → `fa_auto` | 5 → 5 | 0,50 → 0,50 | 0,943 → 0,967 | 0,987 → 0,987 | 0,901 → 0,901 | 0,925 → 0,925 | 23,1 → 22,5 | 1 759 → 8 512 | 0,055 → 0,044 |
+
+Gemessen:
+
+- Die TOC-Erkennung hebt die Rollen-F1 des Neuaufbaus um 0,24, die Inhaltsverzeichnis-F1 von 0 auf 0,99.
+- Leere P als Artefakt und Kopfzellen-Erkennung heben den T-Score von `preserve` um 0,047. Auf ISCED wurden 45 leere
+  P entfernt.
+
+Kosten der Korrekturen: Der neue optionale Formelschritt der Baseline (`when: maybe_formulas`) startet auf jedem
+Dokument mit Abbildungen die Formelerkennung. Das macht die Baseline auf dev im Median 25 s langsamer (8,1 → 33,7 s). OCR läuft auf diesen digitalen Dokumenten nicht. Der Formelschritt
+lief auf 21 von 39 Baseline-Läufen und brauchte dabei bis zu 59 s. Formeln fand er nur in GPT.pdf. Der hohe RSS
+(8,7 GB) entsteht bei GPT.pdf durch PP-FormulaNet.
+
+---
+
+## 6. Varianten: OCR und PDF/UA-2
+
+### 6.1 OCR (Scan-Varianten von db2518 und Plagiate)
+
+| Technologie | F1 sauber | F1 verrauscht | Umlaut-Recall | Zeit je Dokument | max. RSS |
+|---|---|---|---|---|---|
+| Tesseract 5.5 eng | 0,837 | 0,807 | 0 | 13–17 s | 320 MB |
+| Tesseract 5.5 deu+eng | 0,976 | 0,954 | 0,93 / 1,0 | 13–17 s | 320 MB |
+| EasyOCR | 0,989 | 0,984 | 1,0 | 85–115 s | 5,6–12,5 GB |
+| **PaddleOCR (PP-OCRv5)** | **0,999** | **0,999** | 1,0 | ~225 s | 11–13 GB |
+| Endkonfiguration (PaddleOCR), Plagiate | 0,990 | 0,987 | 1,0 / 0,99 | 213–235 s | 11–13,5 GB |
+
+Werte für db2518, wenn nicht anders angegeben (`results/ocr.json`). Alle Scan-Varianten der Endkonfiguration sind
+veraPDF-konform (T 0,986–0,995). Auto wählt für sie korrekt R3 (Baseline). Hybrid ist dort gleich gut, weil Scans
+keine Abbildungen ohne Bildunterschrift enthalten.
+
+**Wahl:** PaddleOCR mit Tesseract deu+eng als Fallback. Die Fallback-Kette wurde mit einem simulierten Absturz
+geprüft (Test `test_crashing_adapter_uses_its_fallback`).
+
+**Abwägung:** PaddleOCR braucht etwa 11 GB RAM und 15-mal so lange wie Tesseract. Für Rechner mit wenig Speicher
+ist Tesseract deu+eng die gemessen zweitbeste Wahl. Sie verliert 2–4,5 Prozentpunkte F1.
+
+### 6.2 PDF 2.0 / PDF/UA-2
+
+- `plagiate_pdf20`: Hybrid konform nach ua2 (T 0,961), Baseline 2 Regeln verletzt (T 0,927).
+- `gpt_pdf20`: alle Pipelines mit 4 verletzten Regeln (gleich). Die Ursachen stammen aus dem Ausgangsdokument:
+  Formularfelder, nicht eingebettete Schrift, Audio-Anhang.
+- Die 6 Formeln von GPT tragen in PDF 2.0 MathML als Associated File.
+
+---
+
+## 7. Preserve und Kontrollen
+
+### 7.1 Keine Verschlechterung guter Dokumente (Kontrollen)
+
+Hier ist das jeweilige fremd remediierte Original selbst die Referenz. Gemessen wird, wie viel seiner Struktur
+erhalten bleibt (Abweichung 5).
+
+| Kontrolle | Original: konform / T | `preserve` (= `auto`): konform / T | Reihenfolge | Rollen-F1 | Überschr.-F1 | Neuaufbau `baseline`: konform / T | Reihenfolge | Rollen-F1 |
+|---|---|---|---|---|---|---|---|---|
+| Beispiel (PDF-UA_erfuellt) | nein (2 Regeln) / 0,884 | ja / 0,980 | 1,000 | 0,990 | 0,979 | ja / 0,979 | 0,921 | 0,739 |
+| PerEpi (Barrierefrei) | ja / 0,855 | ja / 0,946 | 0,999 | 0,967 | 0,872 | **nein (2 Regeln)** / 0,962 | 0,961 | 0,939 |
+| Titel (barrierefrei) | ja / 1,000 | ja / 1,000 | 1,000 | 1,000 | – | ja / 1,000 | 1,000 | 1,000 |
+| Überschriften (barrierefrei) | nein (1 Regel) / 0,998 | ja / 1,000 | 1,000 | 1,000 | 1,000 | ja / 1,000 | 0,726 | 0,770 |
+
+Gemessen:
+
+- `preserve` verschlechtert keine der 4 Kontrollen. Konformität und T steigen oder bleiben gleich, die Struktur
+  bleibt zu 97–100 % erhalten.
+- Der Neuaufbau verliert bei Überschriften ein Viertel der Lesereihenfolge.
+- Der Neuaufbau macht PerEpi nicht konform: Er verliert Alt-Texte, die das Original hatte.
+- Auto wählt auf allen 4 Kontrollen R1 (preserve).
+
+### 7.2 Preserve im Hauptkorpus
+
+- `preserve` lief nur auf 3 von 14 Dokumenten: Beispiel, PerEpi, ISCED.
+- Die übrigen 11 haben keine Tags oder einen unbrauchbaren Strukturbaum. Dort bricht `preserve` mit Absicht ab
+  (Exit-Code 2). Auto leitet diese Dokumente richtig weiter.
+- Wo `preserve` lief, ist es konform, T = 0,973 und mit Abstand am nächsten an der Referenz: Reihenfolge 0,987,
+  Rollen-F1 0,901, Überschriften-Ebenen 1,0 statt 0,0 beim Neuaufbau.
+
+Der Neuaufbau schreibt die Titelebene als H1 und Kapitel als H2, die Referenz Kapitel als H1. Die Ebenen sind dadurch
+durchgehend um eins verschoben. Das ist eine konsistente Konvention, kein Messfehler.
+
+**ISCED (Abweichung 3):**
+
+- Nach der Regel gewinnt der Neuaufbau: T 0,989 gegen 0,957.
+- Der Neuaufbau schreibt die 4 Tabellen des Dokuments aber als 70 P-Elemente. `preserve` behält sie.
+- pdfeval PER-13 erkennt den Verlust von Tabellen nicht. Für ISCED gibt es keine fremde Referenz.
+
+**Deutung:** Hier ist `preserve` inhaltlich die bessere Wahl, obwohl der T-Score dagegen spricht.
+
+### 7.3 Erweiterter Satz ohne KI (15 Dokumente)
+
+| Konfiguration | Läufe ok | konform | veraPDF-Regeln | T | Median s |
+|---|---|---|---|---|---|
+| `fb_baseline` | 15 | 12 | 0,53 | 0,971 | 11,1 |
+| `fp_preserve` | 2 (13 abgelehnt) | 2 | 0 | 0,924 | 4,5 |
+| `fa_auto_noai` | 15 | 12 | 0,53 | 0,963 | 10,7 |
+
+Kein Lauf ist abgestürzt. Auf den beiden synthetischen getaggten Fixtures (`tagged_memo`, `tagged_partial`) wählt
+Auto R1. `preserve` erreicht dort T 0,909 bzw. 0,939, der Neuaufbau 0,979 bzw. 0,985. Die vorhandenen Listen der
+Fixtures verletzen PER-11, und `preserve` repariert keine Listen. `test2` erkennt Auto korrekt als Fall mit
+KI-Nutzen, routet es aber ohne Freigabe zur Baseline (R2b).
+
+---
+
+## 8. Konventionell gegenüber GenAI
+
+### 8.1 Endkonfiguration auf dem Holdout (n = 8, nicht zur Auswahl genutzt)
+
+| Konfiguration | konform | veraPDF-Regeln | T | S | Q | Median s | max. RSS MB | Credits gesamt |
+|---|---|---|---|---|---|---|---|---|
+| Original | 0 | 8,38 | 0,698 | – | – | – | – | – |
+| `fb_baseline` | 2 | 1,50 | 0,937 | 0,716 | 0,827 | 35,6 | 1 452 | 0 |
+| `fh_hybrid` | **8** | **0** | **0,974** | 0,741 | **0,858** | 87,6 | 1 578 | 0,164 |
+| `fh_nollm` (Hybrid ohne llm_refine) | **8** | **0** | **0,974** | 0,743 | **0,858** | 43,9 | 1 442 | 0,104 |
+| `fa_auto` | **8** | **0** | **0,974** | (Route) | (Route) | 82,8 | 1 805 | 0,139 |
+| `fp_preserve` | 0 (8 abgelehnt) | – | – | – | – | 4,1 | 656 | 0 |
+
+Je Dokument (T / Q / veraPDF-Regeln):
+
+| Dokument | Baseline | Hybrid | Auto-Route |
+|---|---|---|---|
+| Titel | 1,000 / 0,875 / 0 | 1,000 / 0,875 / 0 | R4 Baseline |
+| Überschriften | 1,000 / 0,772 / 0 | 1,000 / 0,786 / 0 | R4 Baseline |
+| db2516 | 0,939 / 0,851 / 2 | 0,984 / 0,883 / 0 | R2 Hybrid |
+| db2522 | 0,883 / 0,783 / 2 | 0,929 / 0,844 / 0 | R2 Hybrid |
+| db2632 | 0,939 / 0,836 / 2 | 0,985 / 0,854 / 0 | R2 Hybrid |
+| lehrreich | 0,916 / 0,820 / 2 | 0,964 / 0,849 / 0 | R2 Hybrid |
+| wissen | 0,933 / 0,798 / 2 | 0,981 / 0,849 / 0 | R2 Hybrid |
+| Plagiate | 0,890 / 0,877 / 2 | 0,950 / 0,921 / 0 | R2 Hybrid |
+
+Die 2 verletzten Regeln der Baseline sind in allen 6 Fällen PDF/UA-1 7.3: Abbildung ohne Alt-Text.
+
+### 8.2 Gepaarte Vergleiche (dev + Holdout, n = 14; Q nur Holdout, n = 8)
+
+| Vergleich | Siege / Niederl. / gleich | ΔT (KI 95 %, p) | Δ veraPDF-Regeln (p) | ΔQ (KI 95 %) | Δ Zeit s (p) | Δ Credits (p) |
+|---|---|---|---|---|---|---|
+| Hybrid − Baseline | 10 / 1 / 3 | +0,030 [0,018; 0,042], p = 0,0039 | −1,29, p = 0,0039 | +0,031 [0,018; 0,044] | +93 (p = 0,0001) | +0,017 (p = 0,0001) |
+| Auto − Baseline | 10 / 1 / 3 | +0,028 [0,014; 0,041], p = 0,0049 | −1,29, p = 0,0039 | +0,029 [0,014; 0,044] | +74 (p = 0,013) | +0,013 (p = 0,0039) |
+| Auto − Hybrid | 3 / 2 / 9 | −0,002 [−0,007; 0,001] | 0 | −0,002 [−0,005; 0] | −19 (p = 0,0002) | −0,004 (p = 0,0005) |
+| Hybrid − Hybrid ohne llm_refine (nur Holdout) | 3 / 3 / 2 | +0,000 [0,000; 0,001] | 0 | −0,001 [−0,014; 0,011] | +68 | +0,008 |
+
+Die Auto-Läufe haben keine eigene semantische Bewertung. Sie übernehmen S aus dem Lauf ihrer Route (Protokoll). Die
+einzige Niederlage von Hybrid gegen Baseline ist Titel: gleicher Q, aber Rollen-F1 0 statt 1. llm_refine macht
+den einzigen Absatz zu einer Überschrift.
+
+### 8.3 Wo GenAI messbar hilft und wo nicht
+
+| Teilfunktion | GenAI-Verfahren | konventionelle Alternative | Befund (gemessen) | Urteil |
+|---|---|---|---|---|
+| Alternativtexte | VLM gemma-4 | Bildunterschrift als Alt-Text | Ohne KI bleiben auf 6 von 8 Holdout-Dokumenten Abbildungen ohne Alt-Text: nicht konform. Mit KI alle konform. Qualität laut Bewerter PER-01-S1 0,97, PER-02-S1 0,95 (Holdout, n = 6) | **GenAI klar besser.** Es gibt keine konventionelle Technik, die Bildinhalte beschreibt |
+| Formeln | VLM + PP-FormulaNet als Gegenprüfung | PP-FormulaNet allein | 5/5 gegen 3/5 exakt richtig (GPT.pdf). 2 Abweichungen zwischen beiden werden zur Prüfung markiert | **GenAI besser.** Lokal brauchbar als Ersatz ohne KI |
+| Struktur verfeinern | `llm_refine` (LLM, ID-gebunden) | regelbasiert | Holdout 3 : 3 : 2, ΔQ 0,000. Vorgeschlagene Lesereihenfolgen werden in 98 von 110 Fällen verworfen, weil sie keine gültige Permutation der Blöcke sind. Semantische Regeln: Überschriftenebenen (PER-08-S1) 0,52 → 0,73, Gruppierung nach Abschnitten (PER-07-S1) 0,61 → 0,47. Titel: Absatz wird fälschlich Überschrift | **kein messbarer Nutzen** bei +68 s und +0,008 Credits je Dokument |
+| Struktur aus dem Seitenbild | `vlm_page_structure` (VLM) | regelbasiert | dev: T 0,930 statt 0,946, Reihenfolge 0,889 statt 0,941, Rollen-F1 0,473 statt 0,597, 134 s, 0,115 Credits | **GenAI schlechter** |
+| Layout-Erkennung | Docling, DocLayout-YOLO, PP-DocLayout (Deep Learning) | regelbasiert | verlieren auf 4–6 von 6 Dokumenten, Rollen-F1 0,37–0,61 | konventionell (regelbasiert) besser |
+| OCR | PaddleOCR, EasyOCR (Deep Learning) | Tesseract (LSTM, trad. ML) | F1 0,999 / 0,989 / 0,976 | Deep Learning genauer, aber langsamer und speicherhungriger |
+| Sprache | – | lingua (trad. ML) | 100 % Genauigkeit | kein GenAI nötig |
+| Validierung | LLM-Bewerter (S-Score) | veraPDF, pdfeval T | S misst, was T nicht sieht (Qualität von Alt-Texten, Überschriften, Linktexte), ist aber eine Modellmeinung ohne Ground Truth | **ergänzend**, nicht als Ersatz |
+
+**Deutung:** GenAI lohnt sich dort, wo Inhalte *erzeugt* werden müssen, die im PDF nicht stehen: Bildbeschreibungen
+und die Bedeutung von Formelbildern. Wo die Information im PDF schon vorhanden ist (Text, Schrift, Position,
+vorhandene Tags), sind deterministische Verfahren gleich gut oder besser, schneller und reproduzierbar.
+
+---
+
+## 9. Auswahl je Schritt und Pipeline
+
+### 9.1 Endkonfiguration (eingefroren 2026-11-07, auf dem Holdout gemessen)
+
+| Schritt | `baseline` | `hybrid` | `preserve` | Beleg |
+|---|---|---|---|---|
+| Parsen | pikepdf | pikepdf | pikepdf | T1 |
+| OCR (nur Scanseiten) | PaddleOCR, Fallback Tesseract deu+eng, dann keine | wie baseline | – | 6.1 |
+| Layout / Text | pdfminer.six mit Zeichenzuordnung | wie baseline | wie baseline (Abgleich) | T2, T6b |
+| Struktur | regelbasiert (XY-Cut, Schrift, TOC, Listen, Tabellen) | regelbasiert + `llm_refine` | vorhandene Tags + geprüfte Verbesserungen (leere P → Artefakt, Kopfzellen → TH) | 5.1, 7 |
+| Sprache, Titel | lingua, Metadaten | wie baseline | wie baseline | T4 |
+| Alt-Text | Bildunterschrift, sonst keiner | VLM gemma-4 | VLM gemma-4, wenn freigegeben | T7, 8.3 |
+| Formeln | PP-DocLayout + PP-FormulaNet, regelbasierter Sprechtext (`maybe_formulas`) | VLM + PP-FormulaNet als Gegenprüfung | – | T9, 6.2 |
+| Strukturbaum schreiben | pikepdf-Writer, Neuaufbau + `ua_fixups` | wie baseline | pikepdf-Writer, Preserve-Modus | 5.1 |
+| Validierung | Strukturprüfungen + veraPDF (Profil nach PDF-Version) | wie baseline | wie baseline | T8 |
+
+**Router `auto`** (Standard): Die erste zutreffende Regel gilt.
+
+| Regel | Bedingung | Route |
+|---|---|---|
+| R0 | kein Text, auch nicht nach OCR | baseline |
+| R1 | Strukturbaum verwendbar | preserve |
+| R2 | GenAI-Nutzen (Abbildungen ohne Bildunterschrift oder ≥ 20 Zeichen in Mathe-Schriften) und LLM + VLM freigegeben | hybrid |
+| R2b | GenAI-Nutzen, aber keine Freigabe | baseline (als Rückfall vermerkt) |
+| R3 | Scanseiten | baseline |
+| R4 | sonst | baseline |
+
+Spalten und Tabellen lösen kein Hybrid mehr aus. Der Grund: `g_llm` brachte auf dev +0 −0 =6.
+
+Jeder Lauf schreibt `execution_report.json`. Darin stehen:
+
+- gewählte Pipeline mit Regel und Begründung;
+- Dokumentmerkmale;
+- Technologie je Schritt mit Status und Dauer;
+- Entscheidungen, Rückfälle und KI-Nutzung.
+
+### 9.2 Empfehlungen aus dem Holdout (noch nicht umgesetzt)
+
+**Empfehlung 1:** `llm_refine` aus `hybrid` nehmen.
+
+- Auf dem Holdout ist `fh_nollm` gleich gut wie `fh_hybrid`: 8/8 konform, T 0,974, Q 0,858.
+- `fh_nollm` ist im Median doppelt so schnell (44 s statt 88 s) und kostet 37 % weniger Credits.
+- Ohne llm_refine fällt die Fehlklassifikation auf Titel weg (Rollen-F1 1,0 statt 0,0).
+- Auf dev war llm_refine knapp vorn (2 : 1 : 3), zusammen mit dem Holdout 5 : 4 : 5.
+
+Weil der Holdout nicht zur Auswahl dienen sollte, ist das eine neue Entscheidung. Sie wäre als Abweichung 6 zu
+dokumentieren und auf einem frischen Korpus zu bestätigen.
+
+**Empfehlung 2:** die Bedingung `maybe_formulas` der Baseline enger fassen.
+
+- Derzeit löst jede Abbildung die Formelerkennung aus: im Median +25 s, Formeln nur in 1 von 14 Dokumenten.
+- Eine engere Bedingung (z. B. kleine, breite Abbildungen in Textzeilenhöhe) ist noch nicht gemessen.
+
+**Empfehlung 3:** R1 bei Dokumenten mit Listen- oder Tabellenmängeln prüfen.
+
+- Auf zwei synthetischen Fixtures war der Neuaufbau besser als `preserve` (7.3).
+- Bei ISCED ist es umgekehrt (7.2).
+- Eine Regel, die beides trennt, bräuchte eine Prüfung, die Tabellenverluste erkennt. pdfeval hat sie bisher nicht.
+
+### 9.3 Router (F3)
+
+| Menge | n | Treffer | schlechter als Oracle | mittlerer Regret | höchster Regret |
+|---|---|---|---|---|---|
+| dev + Holdout | 14 | 12 | 2 (ISCED, Überschriften) | 0,003 | 0,031 |
+| Varianten | 6 | 6 | 0 | 0 | 0 |
+| erweitert ohne KI | 15 | 13 | 2 (`tagged_memo`, `tagged_partial`) | 0,008 | 0,070 |
+
+Gemessen:
+
+- ISCED: Regret 0,031 nach T. Inhaltlich siehe 7.2.
+- Überschriften: Hybrid wäre um ΔQ 0,014 besser gewesen. Das Dokument hat keine Abbildungen, darum R4.
+- Auto ist nie besser als das Oracle. Es kann höchstens gleich gut sein, weil es eine der drei Pipelines ausführt.
+
+---
+
+## 10. Effizienz
+
+| | Baseline | Hybrid | Auto | Preserve |
+|---|---|---|---|---|
+| Median Wandzeit (Holdout) | 35,6 s | 87,6 s | 82,8 s | 4,1 s (Ablehnung) |
+| Median Wandzeit (dev) | 33,7 s | 96,8 s | 22,5 s | 5,5 s |
+| Spitzen-RSS digital | 1,0–1,5 GB (mit Formelerkennung), sonst 0,15–0,25 GB | 1,4–1,6 GB | wie Route | 0,13–1,0 GB |
+| Spitzen-RSS GPT.pdf (PP-FormulaNet) | 8,7 GB | 8,8 GB | 8,5 GB | – |
+| Spitzen-RSS Scans (PaddleOCR) | 11–13,5 GB | 13,3 GB | 13,4 GB | – |
+| Credits je Dokument (Holdout) | 0 | 0,021 | 0,017 | 0 |
+
+Die Credits sind die von uniGPT gemeldeten Kosten. Die Remediation des gesamten Benchmarks kostete 0,96 Credits.
+
+---
+
+## 11. Grenzen und Abwägungen
+
+1. **Gelegenheitskorpus.**
+   - 14 Hauptdokumente aus dem Hochschulkontext, keine Zufallsstichprobe.
+   - Amtliche Bekanntmachungen (db25xx, db2632) machen 4 von 14 aus und ähneln sich im Aufbau.
+   - Die Ergebnisse gelten für Dokumente dieses Typs.
+2. **Holdout nicht „nie gesehen“.** Der Code entstand früher an einzelnen Test Files. Die Holdout-Dokumente wurden
+   nur nicht zur Auswahl dieses Benchmarks genutzt.
+3. **GenAI einmal je Konfiguration.**
+   - Die Schwankung der KI ist nicht gemessen (Abweichung 2).
+   - Auf dev schwankte die semantische Bewertung bei identischer Struktur um bis zu ±0,05.
+   - Einzelne Unterschiede kleiner als das sind nicht belastbar. Der Hybrid-Vorteil beruht dagegen auf
+     veraPDF-Konformität (deterministisch) und ist davon nicht betroffen.
+4. **pdfeval stammt vom selben Autor wie pdfa11y.** Unabhängig sind veraPDF, die fremden Referenzen und die
+   OCR-/Formel-Ground-Truth. Bekannte blinde Flecken:
+   - PER-13 erkennt verlorene Tabellen nicht (ISCED).
+   - PER-11-D2 hält Formel-Nummern „(1) …“ für Listen. Das senkt den T-Score von Hybrid auf GPT.
+   - PER-14 bewertet Formelbilder ohne Tags als „nicht anwendbar“.
+5. **Wenige Referenzen.**
+   - Fremde Referenzen gibt es nur für 4 Dokumente (2 dev, 2 Holdout).
+   - Sie sind aus denselben Originalen entstanden. Das begünstigt `preserve`, das die Originalstruktur behält.
+6. **Q nur teilweise.**
+   - Semantisch bewertet ist der Holdout für Baseline, Hybrid und Hybrid ohne llm_refine.
+   - Auf dev wurden nur `b_baseline`, `g_alt` und `g_full` bewertet, vor den Korrekturen.
+   - Auto hat kein eigenes S.
+7. **Synthetische Scans.** Gerenderte Seitenbilder mit künstlichem Rauschen. Echte Papierscans (Schatten, Wölbung)
+   sind nicht dabei.
+8. **PAC fehlt.** PAC 2024 läuft nur unter Windows. veraPDF deckt den maschinell prüfbaren Teil von PDF/UA ab, aber
+   nicht alle PAC-Prüfungen.
+9. **Ressourcen.** PaddleOCR und PP-FormulaNet brauchen 9–13 GB RAM. Auf dem 1&1-Server ist Paddle deshalb aus, dort
+   gilt der Tesseract-Fallback.
+10. **Ebenen-Konvention.** Die Überschriftenebenen des Neuaufbaus sind gegenüber den Referenzen um eins verschoben
+    (5.1). Die Genauigkeit der Ebenen ist deshalb nicht Teil der Entscheidungsregel.
+11. **Fixture-Ground-Truth nicht ausgewertet** (Abweichung 5).
+12. **Ein Rechner, ein Lauf je Zeitmessung.** Die Zeiten zeigen Größenordnungen, keine Laufzeitverteilung.
+
+---
+
+## 12. Reproduktion
+
+```bash
+B="tests/Technology Testing/benchmark"
+uv run --with numpy --with pillow python "$B/derive_corpus.py"        # Scans, PDF 2.0
+uv run python "$B/run_matrix.py" dev                                   # Ablation (dev)
+uv run python "$B/run_matrix.py" final                                 # Endkonfiguration: dev, Holdout, Kontrollen
+uv run python "$B/run_matrix.py" ext                                   # erweiterter Satz ohne KI
+uv run --with pyyaml python "$B/eval_matrix.py"                        # pdfeval deterministisch + Referenzen
+uv run --with pyyaml python "$B/eval_matrix.py" --only '^fh_hybrid$' --semantic '^fh_hybrid$' \
+       --docs '^(titel|ueberschriften|db2516|db2522|db2632|lehrreich|wissen|plagiate)$'   # je Konfiguration
+uv run python "$B/score_special.py"                                    # OCR, Formeln
+cd "$B" && uv run --with scipy --with pyyaml python analyze.py --split holdout --base fb_baseline
+uv run --with scipy --with pyyaml python final_analysis.py             # results/final.json
+```
+
+Umgebung:
+
+- `TESSDATA_PREFIX=var/models/tessdata` (tessdata_fast 4.1.0: deu, eng, osd);
+- veraPDF 1.30;
+- uniGPT-Schlüssel in der nicht versionierten `.env`.
+
+Ergebnisdateien:
+
+- `results/runs.jsonl` (271 Läufe);
+- `results/matrix.csv` (alle Kennzahlen je Lauf);
+- `results/analysis_<split>.json`;
+- `results/final.json`;
+- `results/ocr.json`, `results/formula.json`.
+
+Die Ausgabe-PDFs liegen unter `var/bench/` und sind nicht versioniert, weil sie Dokumentinhalte enthalten.

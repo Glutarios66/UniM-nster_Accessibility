@@ -384,178 +384,49 @@ class VLMPageStructure(StageAdapter):
     Params = VLMPageParams
 
     def run(self, ir: Optional[DocumentIR], ctx, params: VLMPageParams) -> StageResult:  # type: ignore[override]
+        from pdfa11y.adapters.structure.regions import Region, RegionParams, build_from_regions
         assert ir is not None
         gw = _gateway(ctx)
         start = len(gw.ledger)
-        spans = ir.span_index()
-        ir.elements = {}
-        root = Element(id="v-root", role=Role.DOCUMENT, source_adapter=self.name)
-        ir.elements[root.id] = root
-        ir.root_id = root.id
-        n = [0]
-        seq = [0]
-        stats = {"regions": 0, "aligned": 0, "rejected_unaligned": 0, "lines_unclaimed": 0, "figures": 0,
-                 "artifacts": 0, "tables_from_rules": 0}
+        regions: dict[int, Optional[list[Region]]] = {}
         prov_last = None
-
-        def new(role: Role, parent: Element, **kw) -> Element:
-            n[0] += 1
-            el = Element(id=f"v{n[0]}", role=role, parent_id=parent.id, source_adapter=self.name, **kw)
-            ir.elements[el.id] = el
-            parent.children.append(el.id)
-            return el
-
-        def attach(el: Element, span_ids: list[str]) -> None:
-            for sid in span_ids:
-                s = spans[sid]
-                el.content.append(ContentRef(kind="span", ref_id=sid, page=s.page, seq=seq[0]))
-                seq[0] += 1
-                if s.page not in el.pages:
-                    el.pages.append(s.page)
-            sp = [spans[r.ref_id] for r in el.content if r.kind == "span"]
-            el.text = _join(sp)
-            el.bbox = BBox.union_all([s.bbox for s in sp])
-
-        table_lookup = None
-        if params.use_rule_tables:
-            table_lookup = _rule_tables(ir, ctx)
+        failed: list[str] = []
         for page in ir.pages[: params.max_pages]:
             png, W, H = render_page_png(ctx.working_pdf, page.index, max_px=params.render_px)
             req = AIRequest(purpose="page_structure", system=P.PAGE_SYSTEM, schema=P.PAGE_SCHEMA,
                             user_text=f"Page {page.index + 1} of {len(ir.pages)}. Return all regions in reading order.",
                             images=[AIImage(png)], max_tokens=8000, prompt_version=P.PAGE_VERSION)
-            out, resp = gw.call("vlm", req, PageOut, stage="structure")
+            try:
+                out, resp = gw.call("vlm", req, PageOut, stage="structure")
+            except AIError as exc:
+                # one unusable page (e.g. truncated answer) falls back to the rules; the document continues
+                regions[page.index] = None
+                failed.append(f"p{page.index + 1}: {type(exc).__name__}: {str(exc)[:80]}")
+                if isinstance(exc, AIBudgetExceeded):
+                    for rest in ir.pages[page.index + 1: params.max_pages]:
+                        regions[rest.index] = None
+                    break
+                continue
             prov_last = _prov(self, "structure", req, resp)
-            claimed: dict[str, int] = {}  # line id -> region index
-            region_lines: dict[int, list[str]] = {}
-            stats["regions"] += len(out.regions)
-            for ri, r in enumerate(out.regions):
+            regs = []
+            for r in out.regions:
                 if len(r.bbox) != 4:
-                    stats["rejected_unaligned"] += 1
                     continue
-                x0, y0, x1, y1 = [v / 1000 for v in r.bbox]
-                rb = BBox(x0=min(x0, x1) - params.bbox_pad, y0=min(y0, y1) - params.bbox_pad,
-                          x1=max(x0, x1) + params.bbox_pad, y1=max(y0, y1) + params.bbox_pad)
-                cand = []
-                for ln in page.lines:
-                    nb = BBox(x0=ln.bbox.x0 / page.width, y0=1 - ln.bbox.y1 / page.height,
-                              x1=ln.bbox.x1 / page.width, y1=1 - ln.bbox.y0 / page.height)
-                    if rb.contains_point(nb.cx, nb.cy):
-                        cand.append(ln)
-                region_lines[ri] = []
-                if r.role == "figure":
-                    region_lines[ri] = [l.id for l in cand]
-                    continue
-                if not cand:
-                    stats["rejected_unaligned"] += 1
-                    continue
-                # text check: region's first words must match the beginning of the candidate text
-                cand.sort(key=lambda l: (-l.bbox.cy, l.bbox.x0))
-                text = _norm(" ".join(l.text for l in cand))
-                ts = _norm(r.text_start)
-                sim = SequenceMatcher(None, ts, text[: max(len(ts), 1)]).ratio() if ts else 0.0
-                if ts and sim < params.min_text_similarity:
-                    # allow match anywhere at line starts (VLM may start mid-region)
-                    sim = max((SequenceMatcher(None, ts, _norm(l.text)[: len(ts)]).ratio() for l in cand), default=0)
-                if sim < params.min_text_similarity:
-                    stats["rejected_unaligned"] += 1
-                    ir.add_decision(stage="structure", rule="vlm.align.reject", outcome="rejected",
-                                    reason=f"region text not grounded (similarity {sim:.2f})",
-                                    features={"page": page.index, "role": r.role, "text_start": r.text_start[:40]})
-                    continue
-                stats["aligned"] += 1
-                for l in cand:
-                    if l.id not in claimed:
-                        claimed[l.id] = ri
-                        region_lines[ri].append(l.id)
-            lines_by_id = {l.id: l for l in page.lines}
-            used_graphics: set[str] = set()
-            current_list: Optional[Element] = None
-            for ri, r in enumerate(out.regions):
-                lids = region_lines.get(ri)
-                if lids is None:
-                    continue
-                sids = [sid for lid in lids for sid in lines_by_id[lid].span_ids]
-                if r.role != "list_item":
-                    current_list = None
-                if r.role in ("header", "footer", "page_number"):
-                    if not sids:
-                        continue
-                    el = new(Role.ARTIFACT, root, artifact=ArtifactInfo(
-                        type="Pagination", subtype="Header" if r.role == "header" else "Footer",
-                        reason=f"VLM region '{r.role}'"), confidence=r.confidence, provenance=[prov_last])
-                    attach(el, sids)
-                    stats["artifacts"] += 1
-                elif r.role == "figure":
-                    x0, y0, x1, y1 = [v / 1000 for v in r.bbox]
-                    fb = BBox(x0=x0 * page.width, y0=(1 - y1) * page.height, x1=x1 * page.width, y1=(1 - y0) * page.height)
-                    gs = [g for g in page.graphics if g.id not in used_graphics and g.kind != GraphicKind.SHADING and
-                          g.bbox.intersection_area(fb) >= 0.5 * max(g.bbox.area, 1e-6)]
-                    if not gs:
-                        stats["rejected_unaligned"] += 1
-                        continue
-                    fig = new(Role.FIGURE, root, confidence=r.confidence, provenance=[prov_last],
-                              alt=r.alt_text.strip() or None, attributes={"alt_source": "genai:page"})
-                    for g in gs:
-                        used_graphics.add(g.id)
-                        fig.content.append(ContentRef(kind="graphic", ref_id=g.id, page=page.index, seq=seq[0]))
-                        seq[0] += 1
-                    fig.pages = [page.index]
-                    free = [s for s in sids if s not in {x for lid in claimed if claimed[lid] != ri
-                                                         for x in lines_by_id[lid].span_ids}]
-                    for lid in lids:
-                        claimed.setdefault(lid, ri)
-                    attach(fig, free)
-                    fig.bbox = BBox.union_all([g.bbox for g in gs])
-                    stats["figures"] += 1
-                elif r.role == "table" and table_lookup is not None:
-                    t = table_lookup(page.index, sids)
-                    if t is not None:
-                        _graft_table(ir, t, root)
-                        stats["tables_from_rules"] += 1
-                    else:
-                        el = new(Role.P, root, confidence=0.4, needs_review=True, provenance=[prov_last],
-                                 evidence=[Evidence(kind="vlm_table_without_cells")])
-                        attach(el, sids)
-                elif r.role == "list_item":
-                    if current_list is None:
-                        current_list = new(Role.L, root, provenance=[prov_last], list_info=ListInfo())
-                    li = new(Role.LI, current_list, provenance=[prov_last])
-                    first = spans[sids[0]] if sids else None
-                    if first is not None and _marker(first.text + " x"):
-                        lbl = new(Role.LBL, li)
-                        attach(lbl, [sids[0]])
-                        sids = sids[1:]
-                    body = new(Role.LBODY, li)
-                    attach(body, sids)
-                else:
-                    role = {"title": Role.H1, "heading": Role.heading(max(1, min(6, r.level or 2))),
-                            "caption": Role.CAPTION}.get(r.role, Role.P)
-                    el = new(role, root, confidence=r.confidence, provenance=[prov_last],
-                             evidence=[Evidence(kind="vlm_region", value=r.role)])
-                    attach(el, sids)
-            # unclaimed lines: keep (never drop text), positioned geometrically, flagged
-            rest = [l for l in page.lines if l.id not in claimed]
-            if rest:
-                stats["lines_unclaimed"] += len(rest)
-                el = new(Role.P, root, confidence=0.2, needs_review=True,
-                         provenance=[Provenance(stage="structure", adapter=self.name, method="fallback:unclaimed-lines")])
-                attach(el, [sid for l in rest for sid in l.span_ids])
-            for g in page.graphics:
-                if g.id not in used_graphics and not _graphic_owned(ir, g.id):
-                    a = new(Role.ARTIFACT, root, artifact=ArtifactInfo(type="Layout", reason="not identified as figure by VLM"))
-                    a.content.append(ContentRef(kind="graphic", ref_id=g.id, page=page.index, seq=seq[0]))
-                    seq[0] += 1
-                    a.pages = [page.index]
-        prov = prov_last or Provenance(stage="structure", adapter=self.name, method="normalisation")
-        normalize_heading_levels(ir, prov)
-        regroup_sections(ir, prov)
-        assign_reading_order(ir)
-        if stats["lines_unclaimed"]:
-            ir.add_issue("structure.vlm_unclaimed_lines", f"{stats['lines_unclaimed']} text lines were not covered by "
-                         "aligned VLM regions; kept as low-confidence P", Severity.WARNING, stage="structure",
-                         requirement_ids=["PER-09"])
-        status = StageStatus.OK if stats["rejected_unaligned"] == 0 else StageStatus.PARTIAL
+                x0, y0, x1, y1 = [v / 1000 for v in r.bbox]  # normalized, origin top-left
+                regs.append(Region(role=r.role, level=r.level, text=r.text_start, confidence=r.confidence, alt=r.alt_text,
+                                   bbox=BBox(x0=min(x0, x1) * page.width, x1=max(x0, x1) * page.width,
+                                             y0=(1 - max(y0, y1)) * page.height, y1=(1 - min(y0, y1)) * page.height)))
+            regions[page.index] = regs
+        for page in ir.pages[params.max_pages:]:
+            regions[page.index] = None
+        prov = prov_last or Provenance(stage="structure", adapter=self.name, method="fallback:rules")
+        pad = params.bbox_pad * max((p.width for p in ir.pages), default=600)
+        stats = build_from_regions(ir, ctx, regions, RegionParams(adapter=self.name, decision_prefix="vlm", min_text_similarity=params.min_text_similarity,
+                                                                   pad=pad, use_rule_tables=params.use_rule_tables), prov)
+        if failed:
+            ir.add_issue("structure.vlm_pages_failed", f"{len(failed)} pages without VLM result (rule-based instead): "
+                         + "; ".join(failed[:5]), Severity.WARNING, stage="structure")
+        status = StageStatus.OK if stats["rejected_unaligned"] == 0 and not failed else StageStatus.PARTIAL
         return StageResult(ir=ir, status=status, counts=stats, usage=_usage(gw, start),
                            summary=", ".join(f"{k}={v}" for k, v in stats.items()))
 

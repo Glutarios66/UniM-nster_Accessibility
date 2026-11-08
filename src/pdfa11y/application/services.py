@@ -186,8 +186,12 @@ class Service:
         run_dir = self.storage.run_dir(run_id)
         cfg = self.resolve_pipeline(pipeline, opts)
         (run_dir / "pipeline.yaml").write_text(json.dumps(cfg.model_dump(mode="json"), indent=1), encoding="utf-8")
-        ctx = StageContext(run_id=run_id, work_dir=run_dir, source_pdf=src, settings=self.settings,
-                           ai=AIGateway(allow_external=self.settings.allow_external_ai))
+        settings = self.settings
+        if opts.get("deny_external_ai"):  # set by the REST API for keys without AI permission
+            import dataclasses
+            settings = dataclasses.replace(settings, allow_external_ai=False)
+        ctx = StageContext(run_id=run_id, work_dir=run_dir, source_pdf=src, settings=settings,
+                           ai=AIGateway(allow_external=settings.allow_external_ai))
         ctx.shared["source_filename"] = original_name
         if opts.get("ground_truth"):
             ctx.shared["ground_truth"] = opts["ground_truth"]
@@ -251,6 +255,10 @@ class Service:
         }
         (run_dir / "manifest.json").write_text(json.dumps(manifest, indent=1, default=str), encoding="utf-8")
         outcome.artifacts["manifest"] = str(run_dir / "manifest.json")
+        from pdfa11y.pipeline.execution_report import build_execution_report
+        (run_dir / "execution_report.json").write_text(json.dumps(build_execution_report(manifest), indent=1, default=str),
+                                                       encoding="utf-8")
+        outcome.artifacts["execution_report"] = str(run_dir / "execution_report.json")
         if outcome.output_pdf:
             outcome.artifacts["output_pdf"] = str(outcome.output_pdf)
         self._persist(run_id, outcome, metrics, run_dir)

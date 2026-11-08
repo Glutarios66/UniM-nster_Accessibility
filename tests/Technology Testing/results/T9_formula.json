@@ -1,0 +1,388 @@
+{
+ "doc": "GPT.pdf, Seite 6",
+ "recognition": [
+  {
+   "tool": "pix2tex",
+   "version": "0.1.4",
+   "load_s": 103.66,
+   "spent": null,
+   "exact": 2,
+   "n": 5,
+   "similarity": 0.863,
+   "s_per_formula": 0.25,
+   "items": [
+    {
+     "id": "f1",
+     "latex": "E=m c^{2}",
+     "exact": true,
+     "similarity": 1.0,
+     "mathml_ok": true,
+     "s": 0.17
+    },
+    {
+     "id": "f2",
+     "latex": "\\textstyle\\int_{0}^{\\pi}\\!S\\mathbf{i}\\Pi(X)\\,d X=2",
+     "exact": false,
+     "similarity": 0.744,
+     "mathml_ok": true,
+     "s": 0.29
+    },
+    {
+     "id": "f3",
+     "latex": "\\sum_{j=1}^{n}i={\\frac{n(n+1)}{2}}",
+     "exact": false,
+     "similarity": 0.958,
+     "mathml_ok": true,
+     "s": 0.26
+    },
+    {
+     "id": "f4",
+     "latex": "P(A\\mid B)={\\frac{P(B\\mid A)P(A)}{P(B)}}",
+     "exact": true,
+     "similarity": 1.0,
+     "mathml_ok": true,
+     "s": 0.3
+    },
+    {
+     "id": "f5",
+     "latex": "\\operatorname*{det}(A)=d Q-b c",
+     "exact": false,
+     "similarity": 0.615,
+     "mathml_ok": true,
+     "s": 0.21
+    }
+   ],
+   "label": "pix2tex 0.1.4",
+   "semantic_correct": 2,
+   "local": true,
+   "note": "Sin als 'S i Π(X)', det als 'dQ', Laufvariable j"
+  },
+  {
+   "tool": "paddle",
+   "version": "paddleocr 3.7.0 PP-FormulaNet_plus-M",
+   "load_s": 75.85,
+   "spent": null,
+   "exact": 3,
+   "n": 5,
+   "similarity": 0.917,
+   "s_per_formula": 1.18,
+   "items": [
+    {
+     "id": "f1",
+     "latex": "E=m c^{2}",
+     "exact": true,
+     "similarity": 1.0,
+     "mathml_ok": true,
+     "s": 1.49
+    },
+    {
+     "id": "f2",
+     "latex": "\\int\\limits_{0}^{\\pi}\\sin(x)d x=2",
+     "exact": true,
+     "similarity": 1.0,
+     "mathml_ok": true,
+     "s": 1.01
+    },
+    {
+     "id": "f3",
+     "latex": "\\sum_{j\\;=\\;1}^{n}j={\\frac{n(n+1)}{2}}",
+     "exact": false,
+     "similarity": 0.917,
+     "mathml_ok": true,
+     "s": 1.2
+    },
+    {
+     "id": "f4",
+     "latex": "\\begin{array}{r}{P(A\\mid B)=\\frac{P(B\\mid A)P(A)}{P(B)}}\\end{array}",
+     "exact": true,
+     "similarity": 1.0,
+     "mathml_ok": true,
+     "s": 1.31
+    },
+    {
+     "id": "f5",
+     "latex": "\\mathsf{d e t}(A)=\\mathsf{a}d-b c",
+     "exact": false,
+     "similarity": 0.667,
+     "mathml_ok": true,
+     "s": 0.88
+    }
+   ],
+   "label": "PP-FormulaNet_plus-M (PaddleOCR 3.7.0)",
+   "semantic_correct": 4,
+   "local": true,
+   "note": "Formel 3: Laufvariable i -> j umbenannt"
+  },
+  {
+   "tool": "docling",
+   "version": "docling 2.142.0 (CodeFormula enrichment)",
+   "load_s": 4.96,
+   "spent": null,
+   "exact": 0,
+   "n": 5,
+   "similarity": 0.0,
+   "s_per_formula": 16.86,
+   "items": [
+    {
+     "id": "f1",
+     "latex": "",
+     "exact": false,
+     "similarity": 0.0,
+     "mathml_ok": null,
+     "s": 83.9
+    },
+    {
+     "id": "f2",
+     "latex": "",
+     "exact": false,
+     "similarity": 0.0,
+     "mathml_ok": null,
+     "s": 0.1
+    },
+    {
+     "id": "f3",
+     "latex": "",
+     "exact": false,
+     "similarity": 0.0,
+     "mathml_ok": null,
+     "s": 0.09
+    },
+    {
+     "id": "f4",
+     "latex": "",
+     "exact": false,
+     "similarity": 0.0,
+     "mathml_ok": null,
+     "s": 0.09
+    },
+    {
+     "id": "f5",
+     "latex": "",
+     "exact": false,
+     "similarity": 0.0,
+     "mathml_ok": null,
+     "s": 0.1
+    }
+   ],
+   "label": "Docling CodeFormula (Bildausschnitt)",
+   "semantic_correct": 0,
+   "local": true,
+   "note": "Rasterausschnitt wird nicht als Formel erkannt (kein Ergebnis)"
+  },
+  {
+   "tool": "docling-pdf",
+   "version": "docling 2.142.0 CodeFormula (PDF input)",
+   "load_s": 396.96,
+   "spent": null,
+   "exact": 4,
+   "n": 5,
+   "similarity": 0.993,
+   "s_per_formula": 79.4,
+   "items": [
+    {
+     "id": "f1",
+     "latex": "E = m c ^ { 2 }",
+     "exact": true,
+     "similarity": 1.0,
+     "mathml_ok": true,
+     "s": null
+    },
+    {
+     "id": "f2",
+     "latex": "\\int _ { 0 } ^ { \\pi } \\sin ( x ) \\, d x = 2",
+     "exact": true,
+     "similarity": 1.0,
+     "mathml_ok": true,
+     "s": null
+    },
+    {
+     "id": "f3",
+     "latex": "\\sum _ { i = 1 } ^ { n } i = \\frac { n ( n + 1 ) } { 2 }",
+     "exact": true,
+     "similarity": 1.0,
+     "mathml_ok": true,
+     "s": null
+    },
+    {
+     "id": "f4",
+     "latex": "P ( A \\ | B ) = \\frac { P ( B \\ | A ) P ( A ) } { P ( B ) }",
+     "exact": false,
+     "similarity": 0.963,
+     "mathml_ok": true,
+     "s": null
+    },
+    {
+     "id": "f5",
+     "latex": "\\det ( A ) = a d - b c",
+     "exact": true,
+     "similarity": 1.0,
+     "mathml_ok": true,
+     "s": null
+    }
+   ],
+   "label": "Docling CodeFormula (PDF-Seite)",
+   "semantic_correct": 5,
+   "local": true,
+   "note": "5/5, aber auch die Nummern '(1) …' als Formel; 397 s/Seite inkl. Modell-Download"
+  },
+  {
+   "tool": "vlm:gemma-4-31B-it",
+   "version": "gemma-4-31B-it",
+   "load_s": 0.0,
+   "spent": {
+    "credits": 0.0020138,
+    "usd": 0.0
+   },
+   "exact": 1,
+   "n": 5,
+   "similarity": 0.842,
+   "s_per_formula": 1.13,
+   "items": [
+    {
+     "id": "f1",
+     "latex": "E = mc^2",
+     "exact": true,
+     "similarity": 1.0,
+     "mathml_ok": true,
+     "s": 0.99
+    },
+    {
+     "id": "f2",
+     "latex": "∫_{0}^{π} σιν(x) dx = 2",
+     "exact": false,
+     "similarity": 0.556,
+     "mathml_ok": true,
+     "s": 1.53
+    },
+    {
+     "id": "f3",
+     "latex": "∑_{i=1}^{n} i = \frac{n(n+1)}{2}",
+     "exact": false,
+     "similarity": 0.837,
+     "mathml_ok": true,
+     "s": 1.11
+    },
+    {
+     "id": "f4",
+     "latex": "P(A | B) = \frac{P(B | A)P(A)}{P(B)}",
+     "exact": false,
+     "similarity": 0.96,
+     "mathml_ok": true,
+     "s": 1.25
+    },
+    {
+     "id": "f5",
+     "latex": "\text{det}(A) = ad - bc",
+     "exact": false,
+     "similarity": 0.857,
+     "mathml_ok": true,
+     "s": 0.79
+    }
+   ],
+   "label": "gemma-4-31B-it, Prompt v1",
+   "semantic_correct": 1,
+   "local": false,
+   "note": "Unicode statt LaTeX ('σιν'), \\frac durch JSON-Escape verloren"
+  },
+  {
+   "tool": "vlm:gemma-4-31B-it",
+   "version": "gemma-4-31B-it",
+   "load_s": 0.0,
+   "spent": {
+    "credits": 0.0020153999999999997,
+    "usd": 0.0
+   },
+   "exact": 5,
+   "n": 5,
+   "similarity": 1.0,
+   "s_per_formula": 0.89,
+   "items": [
+    {
+     "id": "f1",
+     "latex": "E = mc^2",
+     "exact": true,
+     "similarity": 1.0,
+     "mathml_ok": true,
+     "s": 0.68
+    },
+    {
+     "id": "f2",
+     "latex": "\\int_{0}^{\\pi} \\sin(x) dx = 2",
+     "exact": true,
+     "similarity": 1.0,
+     "mathml_ok": true,
+     "s": 0.92
+    },
+    {
+     "id": "f3",
+     "latex": "\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}",
+     "exact": true,
+     "similarity": 1.0,
+     "mathml_ok": true,
+     "s": 0.86
+    },
+    {
+     "id": "f4",
+     "latex": "P(A | B) = \\frac{P(B | A)P(A)}{P(B)}",
+     "exact": true,
+     "similarity": 1.0,
+     "mathml_ok": true,
+     "s": 1.18
+    },
+    {
+     "id": "f5",
+     "latex": "\\det(A) = ad - bc",
+     "exact": true,
+     "similarity": 1.0,
+     "mathml_ok": true,
+     "s": 0.79
+    }
+   ],
+   "label": "gemma-4-31B-it, Prompt v2",
+   "semantic_correct": 5,
+   "local": false,
+   "note": "5/5; Sprechfassung 5/5; 0,002 Credits"
+  }
+ ],
+ "detection": {
+  "PP-DocLayout_plus-L": "5/5",
+  "Docling Layout": "5/5",
+  "DocLayout-YOLO": "3/5 (E=mc² und det(A) als Überschrift)"
+ },
+ "pipelines": [
+  {
+   "pipeline": "baseline",
+   "PER-14": "n/a (Formeln als Figure ohne Alt nicht erkannt)",
+   "S1": null,
+   "T": 0.9064,
+   "verapdf_ua1": [
+    "5-1",
+    "7.11-1",
+    "7.21.4.1-1",
+    "7.3-1"
+   ]
+  },
+  {
+   "pipeline": "formulas (ohne KI)",
+   "PER-14": "pass",
+   "S1": 0.9375,
+   "T": 0.9325,
+   "verapdf_ua1": [
+    "5-1",
+    "7.11-1",
+    "7.21.4.1-1"
+   ]
+  },
+  {
+   "pipeline": "hybrid (VLM + Abgleich)",
+   "PER-14": "pass",
+   "S1": 1.0,
+   "T": 0.9325,
+   "verapdf_ua1": [
+    "5-1",
+    "7.11-1",
+    "7.21.4.1-1"
+   ]
+  }
+ ]
+}

@@ -1,5 +1,10 @@
 # Capability matrix
 
+> **Historical (state of 2026-11-03/04).** Several rows are outdated: Tesseract `deu`, PaddleOCR/EasyOCR, lingua,
+> formulas, TOC detection, PDF/UA-2 writing, font embedding, uniGPT live runs and API authentication were added later.
+> The current state is in [technology-stack.md](technology-stack.md), [processing-pipeline.md](processing-pipeline.md)
+> and [limitations.md](limitations.md).
+
 The **Verified here** column says how each row was checked in this environment
 (macOS 26.6 arm64, Python 3.12, veraPDF 1.30, Tesseract 5.5 eng). "Tests"
 means automated pytest coverage; "run" means executed on fixtures or real PDFs

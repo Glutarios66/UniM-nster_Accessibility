@@ -1,0 +1,281 @@
+# Implementation
+
+Status: 2026-11-08. Implementation-level description of the main components of `pdfa11y`. Paths are relative to
+`src/pdfa11y/`. For the module overview see [architecture.md](architecture.md); for the stage semantics see
+[processing-pipeline.md](processing-pipeline.md). The evaluator `pdfeval` is documented in `pdfeval/README.md` and
+`pdfeval/docs/`.
+
+## 1. Stage adapter contract
+
+`ports/stage.py`
+
+- `StageAdapter` (abstract): class attributes `name`, `stage`, `version`, `description`, `requires` (capability
+  names), `uses_genai`, `deterministic`, `Params` (a Pydantic model with `extra="forbid"`).
+- The single method `run(ir, ctx, params) -> StageResult`.
+- `StageResult`: the new IR, `status` (`ok | partial | skipped | unavailable | failed`), `summary`, `counts`,
+  `artifacts`, `usage` (AI tokens/cost).
+- Raising `AdapterUnavailable` lets the engine try the next fallback.
+- `version` is part of the cache key and the manifest; it must be bumped on behavioural change.
+- How to write an adapter: [adapters.md](adapters.md).
+
+Registration: `pipeline/registry.py::_load_builtin` imports all built-in adapters (25 classes); `register(cls)` adds
+more. `validate_pipeline` checks adapter existence, stage match, parameter schemas, stage order and capabilities
+before a run.
+
+## 2. Pipeline engine
+
+`pipeline/engine.py::Engine`
+
+- **Step loop** (`run`): for each `StepConfig` in order:
+  1. Evaluate `when` (`_condition`: `always`, `needs_ocr`, `tagged`, `untagged`, `has_figures`, `has_tables`,
+     `maybe_formulas`, `complex`).
+  2. Try `[adapter, *fallback]`.
+  3. Record a `StageRecord`.
+- **Status aggregation.**
+  - A required step that fails sets the run to `failed`; a required unavailable step sets `unavailable`.
+  - An optional failure or unavailability sets `partial`.
+  - An optional step that raises is **rolled back**: the deep copy of the IR from before the step, the cache key and
+    the working PDF are restored, and a warning issue `<stage>.optional_failed` is added.
+- **Fallback semantics** (`_run_step`):
+  - missing capability → decision `capability`;
+  - `AdapterUnavailable` → `adapter_unavailable`;
+  - any other exception while further candidates exist → `adapter_crashed`;
+  - a successful fallback → `fallback`.
+- **IR validation** after `layout`, `structure`, `enrich` (`ir/validation.py::validate_ir`); failure fails the stage.
+- **Caching.**
+  - Key = SHA-256 of `upstream_key : stage : params_hash`.
+  - `params_hash` covers adapter name, version, parameters and `_code_hash()` (SHA-256 over all `.py` files of the
+    package).
+  - Only deterministic adapters in the cached stages are cached; the working PDF is cached alongside the IR.
+- **Routing.**
+  - For `kind: auto`, after the last `layout` step, `router.select_route` returns a `RouteDecision`.
+  - The engine appends the steps after `layout` of the selected pipeline and records `route` and `fallback`
+    decisions.
+- **Snapshots** after each step: `snapshots/NN_<stage>_<adapter>.json`.
+
+## 3. Intermediate Representation
+
+`ir/models.py` (schema 1.1.0), `ir/validation.py`, `ir/io.py`; documented in [ir.md](ir.md).
+
+- `DocumentIR` holds `source`, `metadata`, `tagging`, `fonts`, `profile`, `pages[]`, `elements{}` + `root_id`,
+  `original_elements{}` + `original_root_id`, `issues[]`, `decisions[]`, `history[]`, `stage_state{}`.
+- **Primitives:** `TextSpan` (page, `op_index`, `char_start`/`char_end`, bbox, nbox, font, flags), `GraphicObject`
+  (`op_start..op_end`), `Annotation` (`annot_index`, generated flag for navigation links).
+- **`Element`:**
+  - `role` (`Role` enum of ISO 32000-1 standard types plus `Artifact`);
+  - `content: list[ContentRef]`, `children`;
+  - `alt`, `actual_text`, `lang`, `heading_level`, `list_info`, `table_cell`, `table_shape`;
+  - `confidence`, `needs_review`, `provenance[]`, `evidence[]`, `existing_objgen`.
+- **Invariants checked by `validate_ir`:**
+  - unique IDs;
+  - valid pages and bboxes;
+  - `op_index` within the operator count;
+  - acyclic tree reachable from the root;
+  - content references resolve to the right page, and every primitive has exactly one owner;
+  - unique reading-order indices;
+  - table cells inside the table shape.
+- **I/O:**
+  - deterministic JSON (sorted keys), so diffs and hashes are stable;
+  - `migrate()` applies registered one-step migrations (0.9.0 → 1.0.0 → 1.1.0); unknown versions raise
+    `IRVersionError`.
+
+## 4. Grounded extraction
+
+`adapters/layout/grounded.py`
+
+- `parse_page_ops` parses a page's content stream with pikepdf; `content_digest` hashes the operator list.
+- `_Interpreter(PDFPageInterpreter)` executes exactly these operators and tags the current operator index.
+- `_Device(PDFPageAggregator)` collects `GlyphRec` (text, bbox, font, size, render mode, operator index, position in
+  operands, marked-content stack) and `GraphicRec` (kind, bbox, operator range).
+- Form XObjects are followed (with pdfminer's circular-reference protection); `in_form_xobject` is set.
+- `extract_char_maps` produces `OpCharMap`, the byte offset of every glyph inside a text-showing operator. The writer
+  uses it to split operators.
+- `iter_page_primitives(pdf, unrotated=...)` yields `PagePrimitives` per page. It is used by the parser (page
+  features), the layout adapter and the writer (verification).
+
+## 5. Rule-based structure
+
+`adapters/structure/rule_based.py`
+
+- `RuleBasedStructure.run` delegates to `_Analyzer.analyze`; see [processing-pipeline.md](processing-pipeline.md),
+  section 3.1.
+- **Module-level regular expressions** carry most of the domain knowledge (German and English):
+  - `TOC_ENTRY_RE`, `CAPTION_RE`, `BULLET_RE`, `ENUM_RE`;
+  - `NUMBERED_HEADING_RE`, `PAGE_NUM_RE`, `BARE_NUM_RE`, `SENT_END_RE`.
+- **Tunable parameters:** `RuleStructureParams`, among them `heading_size_ratio=1.12`, `margin_ratio=0.07`,
+  `min_figure_area_ratio=0.004`, `vector_figure_min_paths=4`.
+- **Tree utilities:** `adapters/structure/tree_ops.py` (`flatten_sections`, `normalize_heading_levels`,
+  `regroup_sections`, `assign_reading_order`, `resequence_content`). They are shared by the rule-based, LLM and
+  region-based adapters.
+
+## 6. Writer
+
+`adapters/writer/pikepdf_writer.py::PikePDFStructWriter`
+
+- `run` selects the mode, opens the working PDF and calls `_rebuild`, `_preserve` or metadata-only.
+- **Post-processing:**
+  - `footnotes.apply` (preserve);
+  - `ua_fixups.apply`;
+  - `_document_level` (MarkInfo, Lang, title, DisplayDocTitle, Tabs, bookmarks, CIDSet);
+  - `ua2.apply` for PDF 2.0 targets.
+- **Saving:** `object_stream_mode=generate`, `min_version="2.0"` for PDF/UA-2.
+- `content_tagger.tag_page` rewrites one page:
+  - `Owner` is a structure element or artifact; `TextClaim` is the glyph range of an owner;
+  - fragments are wrapped with `BDC /<role> <</MCID n>>` or `BDC /Artifact <<...>>` … `EMC`, respecting
+    `BOUNDARY_OPS`;
+  - `_split_text_op` splits `Tj`/`TJ`/`'`/`"` at glyph offsets;
+  - `marked_content_state_errors` verifies nesting after the rewrite.
+- `write_mapping.json` records per page: MCIDs, splits, majority-owner fallbacks, repairs (`ua_fixups` counters),
+  navigation links and structure destinations.
+- `GroundingError` is raised when the operator digest differs from the IR.
+
+## 7. GenAI integration
+
+`adapters/ai/`
+
+| File | Content |
+|---|---|
+| `base.py` | `AIProvider` port (`generate_json`, `configured`, `local`, `supports_vision`), `AIRequest` (purpose, system, user_text, schema, images, max_tokens, prompt_version; `prompt_hash`, `content_hash`), `AIResponse`, error types (`AIUnavailable`, `AIBudgetExceeded`, `AIRefusal`, `AIOutputInvalid`) |
+| `gateway.py` | Role configuration from env (`PDFA11Y_<ROLE>_PROVIDER/_MODEL/_EFFORT`), `provider_status`, `AIGateway.call` |
+| `openai_compat.py` | Shared Chat Completions client (JSON mode; retry without `response_format` on HTTP 422; `strip_fence`) |
+| `unigpt_provider.py`, `litellm_provider.py`, `openai_provider.py` | Thin subclasses; uniGPT records credits and the cost reported in its response header |
+| `anthropic_provider.py`, `ollama_provider.py` | Official SDK, native Ollama `/api/chat` with JSON-schema format |
+| `prompts.py` | Versioned system prompts and JSON schemas; `fence()` wraps document text as untrusted content |
+| `render.py` | pypdfium2 page renders and crops for VLM input |
+| `stage_adapters.py` | `GenAIAltText`, `LLMStructureRefiner`, `VLMPageStructure`, `GenAISemanticEvaluator` |
+
+`AIGateway.call(role, request, model_cls, stage)`:
+
+1. Resolves the provider. A remote provider without `PDFA11Y_ALLOW_EXTERNAL_AI=true` raises `AIUnavailable`.
+2. Checks the budget (`PDFA11Y_MAX_CREDITS`, `PDFA11Y_MAX_COST_USD`). Credits are the higher of uniGPT's documented
+   credits and the header-reported cost.
+3. Calls the provider and validates the answer with Pydantic. On a schema error it retries once with the error
+   message appended.
+4. Appends a ledger entry: role, stage, purpose, provider, model, prompt version and hash, content hash, number of
+   images, latency, usage, cost, status. No document text is stored; the ledger becomes `ai_calls.json`.
+
+GenAI adapters set `deterministic = False`, so they are never cached, and attach `Provenance(method="genai:<purpose>",
+model=…, prompt_hash="<version>:<hash>")` to every element they change.
+
+## 8. Formula recognition
+
+`adapters/enrich/formulas.py::FormulaRecognition` (stage `enrich`, version 1.0)
+
+1. Renders pages at 300 dpi and runs PP-DocLayout (`paddle_runner.py layout`) or uses formula regions of the
+   structure stage (`detector: structure`).
+2. Matches boxes to Figures (area overlap ≥ 0.6) or to text elements inside the box; inline formulas become Formula
+   children of the paragraph.
+3. Recognises LaTeX:
+   - `recognizer: vlm` uses the gateway with `FORMULA_SYSTEM` (`formula-1.0`); `fix_json_escapes` repairs LaTeX
+     backslashes lost to JSON escapes;
+   - `pp_formulanet` runs the local model;
+   - the cross-check compares `norm_latex` of both.
+4. Spoken text: VLM or `latex_speech.latex_to_speech`, a recursive reader for fractions, roots, scripts, sums,
+   integrals, limits, functions and Greek letters in English and German. The rule-based result is flagged for
+   review.
+5. MathML via `to_mathml` (latex2mathml); written as an associated file by `ua2.py` for PDF 2.0.
+
+## 9. OCR text layer
+
+`adapters/ocr/text_layer.py`
+
+- `glyphless_ttf()` builds a TrueType font with one empty glyph (fontTools). `glyphless_font` embeds it as
+  Type0/CIDFontType2, Identity-H, with a ToUnicode CMap mapping each UTF-16 code unit to itself.
+- `add_text_layer(pdf, page_words)` appends per page one content stream: `BT`, `3 Tr`, per word `Tf` with size = box
+  height, `Tz` so the advance fills the box width, `Tj`, then a space, `ET`.
+- Used by PaddleOCR, EasyOCR and (since 2026-11-07) Tesseract (`_tsv_words`).
+
+## 10. Validation components
+
+| Component | Implementation |
+|---|---|
+| `validation/structural.py::run_structural_checks` | Re-opens the output with pikepdf; `_Tree` indexes structure elements, MCRs, OBJRs; `_content_scan` walks content streams (incl. forms) to find painted content outside marked content; returns `CheckResult`s S01–S15 with requirement IDs of the internal catalogue |
+| `validation/verapdf.py` | `discover` (binary, version, profiles), `choose_profile` (by PDF version), `run_verapdf` (subprocess, JSON report), `to_checks` (clause → requirement map) |
+| `validation/stage_adapters.py::ConformanceGate` | Candidate copy with `pdfuaid:part`/`rev`; veraPDF run; keep or discard; `claim` recorded in the manifest |
+| `validation/evaluation.py` | `load_catalogue` (`config/requirements.yaml`), `aggregate` (checks → requirement status, conflicts), `compute_metrics` (incl. `experimental_wcag3_inspired_score`) |
+| `validation/ground_truth.py` | `extract_logical_structure`, `compare` (heading P/R/F1, Kendall-like order, language, counts) |
+
+## 11. Application service, manifests, reports
+
+`application/services.py::Service`
+
+- `ingest`:
+  - checks the header, size and page count;
+  - stores the file content-addressed;
+  - creates a `Document` row.
+- `execute_run`:
+  1. resolves the pipeline, including options such as `semantic_eval` and `no_ocr`;
+  2. runs the engine;
+  3. aggregates checks into `evaluation_report.json`;
+  4. writes `ai_calls.json`, `manifest.json` and `execution_report.json`;
+  5. persists stage rows and artifacts.
+- **`manifest.json` keys:** `run_id`, `pipeline`, `pipeline_hash`, `status`, `error`, `source`,
+  `output_pdf_sha256`, `rerun_of`, `from_stage`, `options`, `route`, `stages`, `metrics`, `decisions`,
+  `conformance_claim`, `ai`, `code` (package version, source hash), `environment` (dependency, veraPDF and Tesseract
+  versions), `artifacts`.
+- `execution_report.json` (`pipeline/execution_report.py`, schema 1.0) is derived from the manifest. The CLI prints
+  its text form (`render_text`).
+- `rerun` loads the latest snapshot at or before `from_stage` (or an edited IR) and executes the later stages.
+
+## 12. REST API and authentication
+
+`api/app.py::create_app`, `api/auth.py::KeyStore`; endpoint list in [api.md](api.md).
+
+- **Keys:**
+  - format `pa11y_<43 url-safe characters>`; only the SHA-256 is stored;
+  - sent as `X-API-Key` or `Authorization: Bearer`;
+  - `PDFA11Y_API_AUTH=required` by default (`off` for local use).
+- **Non-admin keys** see only their own documents, jobs and runs. They are limited to allowed pipelines (default
+  `auto`, `baseline`, `preserve`, `fix_metadata`, `evaluate`, i.e. no GenAI), runs per day, pages per document and
+  requests per minute.
+- Key management: `pdfa11y keys create|list|revoke`.
+
+## 13. Workers
+
+`workers/worker.py`
+
+- `WorkerPool` polls the database. A run is claimed atomically (`UPDATE … WHERE status='queued'`).
+- `run_isolated` executes it in a `multiprocessing` spawn subprocess with `PDFA11Y_RUN_TIMEOUT_S` (terminate, then
+  kill).
+- `recover_stale` resets runs whose worker died.
+- The API embeds a pool unless `PDFA11Y_EMBEDDED_WORKER=false`.
+
+## 14. Configuration
+
+All settings are environment variables, loaded from `.env` in the working directory (`infrastructure/settings.py`);
+the template is `.env.example`. The most relevant are listed below.
+
+| Variable | Default | Effect |
+|---|---|---|
+| `PDFA11Y_HOME`, `PDFA11Y_DATABASE_URL`, `PDFA11Y_STORAGE_DIR`, `PDFA11Y_CACHE_DIR` | `./var/...` | Paths |
+| `PDFA11Y_MAX_UPLOAD_MB`, `PDFA11Y_MAX_PAGES`, `PDFA11Y_RUN_TIMEOUT_S`, `PDFA11Y_WORKER_CONCURRENCY` | 100, 500, 1800, 2 | Limits |
+| `PDFA11Y_ALLOW_EXTERNAL_AI` | false | Consent for remote AI |
+| `PDFA11Y_LLM_PROVIDER/_MODEL`, `PDFA11Y_VLM_PROVIDER/_MODEL`, `PDFA11Y_EVAL_*` | none | AI roles |
+| `UNIGPT_API_KEY`, `UNIGPT_BASE_URL`, `ANTHROPIC_API_KEY`, … | – | Provider credentials (never committed) |
+| `PDFA11Y_MAX_CREDITS`, `PDFA11Y_MAX_COST_USD` | unset | Budget caps per run |
+| `PDFA11Y_VERAPDF_BIN`, `PDFA11Y_TESSERACT_BIN`, `TESSDATA_PREFIX` | PATH | External tools |
+| `PDFA11Y_PADDLE_CMD`, `PDFA11Y_EASYOCR_CMD`, `PDFA11Y_DOCLING_CMD`, `PDFA11Y_DOCLAYOUT_YOLO_CMD`, `PDFA11Y_DOCLAYOUT_YOLO_WEIGHTS` | isolated uv env | Heavy tools; `false`/`off` disables |
+| `PDFA11Y_API_AUTH` | required | API keys |
+| `PDFA11Y_AUTO_OUT` | `out` | CLI copy of remediated PDFs |
+
+## 15. Tests
+
+`tests/` (pytest; 118 tests passed on 2026-11-07, about 2 minutes). Fixtures are generated by `devtools/fixtures.py`.
+
+| File | Test functions | Covers |
+|---|---|---|
+| `test_pipelines.py` | 16 | Pipelines end to end, auto routing (R1, R2, R4), execution report, fallback after crash, batch/compare |
+| `test_ua_fixups.py` | 11 | Each deterministic PDF/UA repair |
+| `test_ir.py` | 9 | IR validation, JSON round trip, migrations |
+| `test_navigation.py` | 8 | Cross-reference, TOC and URL links; pages visually unchanged |
+| `test_tagging.py` | 7 | Content tagging, glyph-level split (pixel-identical rendering), MCID/ParentTree |
+| `test_litellm_provider.py`, `test_unigpt_provider.py` | 7, 6 | Provider clients against local HTTP stand-ins |
+| `test_api_auth.py`, `test_api.py` | 5, 2 | Keys, grants, quotas; API flow |
+| `test_external_structure.py`, `test_external_ocr.py` | 5, 2 | Region grounding, external tool adapters (stubbed commands) |
+| `test_formulas.py` | 5 | Formula matching, labels, speech, rollback on crash |
+| `test_ua2.py` | 5 | PDF/UA-2 conversion |
+| `test_genai.py` | 4 | GenAI adapters against a scripted Anthropic stand-in (`fake_anthropic.py`) |
+| `test_footnotes.py`, `test_fonts.py`, `test_layout.py`, `test_langdetect.py` | 3, 2, 2, 2 | Footnotes, font repairs, layout, language |
+
+pdfeval has its own suite (`pdfeval/tests`, 109 tests passed on 2026-11-08). Tests that use AI providers use local
+stand-ins; no test calls a real model.

@@ -12,7 +12,8 @@ evaluator_llm      PDFA11Y_EVAL_LLM_PROVIDER       PDFA11Y_EVAL_LLM_MODEL
 evaluator_vlm      PDFA11Y_EVAL_VLM_PROVIDER       PDFA11Y_EVAL_VLM_MODEL
 =================  ==============================  ===========================
 
-Providers: ``anthropic`` (remote), ``unigpt`` (remote, Uni Münster), ``ollama`` (local),
+Providers: ``anthropic`` (remote), ``unigpt`` (remote, Uni Münster), ``openai`` / ``gemini`` (remote, commercial),
+``ollama`` (local),
 ``litellm`` (a LiteLLM proxy in front of any of these; local/remote per model, see litellm_provider), ``none``.  Remote
 providers additionally require ``PDFA11Y_ALLOW_EXTERNAL_AI=true`` because
 document content would leave the machine.  Document text is never logged; the
@@ -72,6 +73,12 @@ def build_provider(role: str) -> Optional[AIProvider]:
     if cfg["provider"] == "litellm":
         from pdfa11y.adapters.ai.litellm_provider import LiteLLMProvider
         return LiteLLMProvider(cfg["model"], cfg["timeout_s"], cfg["max_retries"])
+    if cfg["provider"] in ("openai", "gpt"):
+        from pdfa11y.adapters.ai.openai_provider import OpenAIProvider
+        return OpenAIProvider(cfg["model"], cfg["timeout_s"], cfg["max_retries"])
+    if cfg["provider"] == "gemini":
+        from pdfa11y.adapters.ai.openai_provider import GeminiProvider
+        return GeminiProvider(cfg["model"], cfg["timeout_s"], cfg["max_retries"])
     return None
 
 

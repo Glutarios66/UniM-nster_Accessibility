@@ -16,12 +16,15 @@ from pathlib import Path
 from typing import Any, Literal, Optional
 
 import yaml
-from fastapi import Body, FastAPI, File, Form, HTTPException, Query, UploadFile
+from fastapi import Body, Depends, FastAPI, File, Form, HTTPException, Query, Request, UploadFile
+from fastapi.security import APIKeyHeader
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from pdfa11y import __version__
+from pdfa11y.api.auth import KeyStore
 from pdfa11y.application.services import InputError, Service
+from pdfa11y.infrastructure.db import ApiKey
 from pdfa11y.infrastructure.storage import safe_filename
 
 ARTIFACT_KINDS = ["output_pdf", "ir", "evaluation_report", "manifest", "verapdf_report", "write_mapping", "ai_calls",
@@ -76,8 +79,66 @@ def _opts(o: Optional[RunOptions]) -> dict[str, Any]:
     return {k: v for k, v in (o.model_dump() if o else {}).items() if v not in (None, False)}
 
 
-def create_app(service: Optional[Service] = None, embedded_worker: Optional[bool] = None) -> FastAPI:
+def create_app(service: Optional[Service] = None, embedded_worker: Optional[bool] = None,
+               auth: Optional[bool] = None) -> FastAPI:
     svc = service or Service()
+    auth_on = (svc.settings.api_auth != "off") if auth is None else auth
+    keys = KeyStore(svc.db)
+    header = APIKeyHeader(name="X-API-Key", auto_error=False, description="API key (pa11y_...)")
+
+    def current_key(request: Request, x_api_key: Optional[str] = Depends(header)) -> Optional[ApiKey]:
+        """None when authentication is off (local use); otherwise the valid, non-throttled key or 401/429."""
+        if not auth_on:
+            return None
+        plain = x_api_key
+        if not plain:
+            a = request.headers.get("authorization", "")
+            plain = a[7:].strip() if a.lower().startswith("bearer ") else None
+        k = keys.lookup(plain or "")
+        if k is None:
+            raise HTTPException(401, "missing or invalid API key (header X-API-Key)", headers={"WWW-Authenticate": "Bearer"})
+        if not keys.allow_request(k):
+            raise HTTPException(429, f"rate limit: {k.requests_per_minute} requests per minute")
+        return k
+
+    def admin_only(key: Optional[ApiKey]) -> None:
+        if key is not None and not key.admin:
+            raise HTTPException(403, "admin key required")
+
+    def check_doc(key: Optional[ApiKey], doc_id: str) -> None:
+        if key is not None and not keys.has(key, "document", doc_id):
+            raise HTTPException(404, "document not found")
+
+    def check_job(key: Optional[ApiKey], job_id: str) -> None:
+        if key is not None and not keys.has(key, "job", job_id):
+            raise HTTPException(404, "job not found")
+
+    def check_run(key: Optional[ApiKey], run_id: str) -> None:
+        if key is not None and not keys.owns_run(key, run_id):
+            raise HTTPException(404, "run not found")
+
+    def check_submit(key: Optional[ApiKey], pipelines: list[str], opts: dict, n_runs: int) -> dict:
+        """Pipelines allowed for the key, GenAI only with permission, daily quota; returns the run options."""
+        if key is None or key.admin:
+            return opts
+        allowed = keys.allowed_pipelines(key)
+        bad = [p for p in pipelines if allowed is not None and p not in allowed]
+        if bad:
+            raise HTTPException(403, f"pipeline(s) {bad} not allowed for this key; allowed: {sorted(allowed or [])}")
+        if not key.allow_ai:
+            from pdfa11y.pipeline.config import load_pipeline
+            from pdfa11y.pipeline.registry import get_adapter
+            for p in pipelines:
+                cfg = load_pipeline(p)
+                if any(getattr(get_adapter(st.adapter), "uses_genai", False) for st in cfg.steps if not st.optional):
+                    raise HTTPException(403, f"pipeline {p!r} needs GenAI, which this key may not use")
+            if opts.get("semantic_eval"):
+                raise HTTPException(403, "semantic_eval (GenAI) is not allowed for this key")
+            opts = {**opts, "deny_external_ai": True}
+        used = keys.runs_last_24h(key)
+        if used + n_runs > key.runs_per_day:
+            raise HTTPException(429, f"quota: {key.runs_per_day} runs per 24 h ({used} used)")
+        return opts
     use_worker = svc.settings.embedded_worker if embedded_worker is None else embedded_worker
     state: dict[str, Any] = {}
 
@@ -112,37 +173,48 @@ def create_app(service: Optional[Service] = None, embedded_worker: Optional[bool
                 fh.write(chunk)
         return dst
 
-    async def _ingest(upload: UploadFile):
+    async def _ingest(upload: UploadFile, key: Optional[ApiKey] = None):
         tmp = await _save_upload(upload)
         try:
-            return svc.ingest(tmp, upload.filename)
+            doc = svc.ingest(tmp, upload.filename)
         except InputError as exc:
             raise HTTPException(422, str(exc))
         finally:
             shutil.rmtree(tmp.parent, ignore_errors=True)
+        if key is not None:
+            if not key.admin and doc.page_count > key.max_pages:
+                raise HTTPException(413, f"document has {doc.page_count} pages; this key allows {key.max_pages}")
+            keys.grant(key, "document", doc.id)
+        return doc
 
     def _accepted(job, runs) -> JobAccepted:
         return JobAccepted(job_id=job.id, run_ids=[r.id for r in runs],
                            links={"job": f"/jobs/{job.id}", **{r.id: f"/runs/{r.id}" for r in runs}})
 
-    def _submit(kind, doc_ids, pipelines, options, repeats=1):
+    def _submit(kind, doc_ids, pipelines, options, repeats=1, key: Optional[ApiKey] = None):
+        for d in doc_ids:
+            check_doc(key, d)
+        options = check_submit(key, pipelines, options or {}, len(doc_ids) * len(pipelines) * max(1, repeats))
         try:
-            return svc.submit(kind, doc_ids, pipelines, options, repeats)
+            job, runs = svc.submit(kind, doc_ids, pipelines, options, repeats)
         except (InputError, KeyError) as exc:
             raise HTTPException(422, str(exc))
+        if key is not None:
+            keys.grant(key, "job", job.id)
+        return job, runs
 
     @app.get("/health", tags=["system"])
     def health():
         return {"status": "ok", "version": __version__, "embedded_worker": use_worker}
 
     @app.get("/capabilities", tags=["system"])
-    def capabilities():
+    def capabilities(key: Optional[ApiKey] = Depends(current_key)):
         from pdfa11y.infrastructure.capabilities import capabilities_report
         from pdfa11y.pipeline.registry import adapter_catalogue
         return {"capabilities": capabilities_report(), "adapters": adapter_catalogue()}
 
     @app.get("/pipelines", tags=["pipelines"])
-    def pipelines():
+    def pipelines(key: Optional[ApiKey] = Depends(current_key)):
         from pdfa11y.pipeline.config import list_pipeline_files, load_pipeline
         from pdfa11y.pipeline.registry import validate_pipeline
         out = []
@@ -154,7 +226,7 @@ def create_app(service: Optional[Service] = None, embedded_worker: Optional[bool
         return out
 
     @app.get("/pipelines/{name}", tags=["pipelines"])
-    def pipeline(name: str):
+    def pipeline(name: str, key: Optional[ApiKey] = Depends(current_key)):
         from pdfa11y.pipeline.config import load_pipeline
         try:
             return load_pipeline(name).model_dump(mode="json")
@@ -162,7 +234,7 @@ def create_app(service: Optional[Service] = None, embedded_worker: Optional[bool
             raise HTTPException(404, str(exc))
 
     @app.post("/pipelines/validate", tags=["pipelines"])
-    def validate(config: str = Body(..., media_type="text/plain", description="pipeline YAML")):
+    def validate(config: str = Body(..., media_type="text/plain", description="pipeline YAML"), key: Optional[ApiKey] = Depends(current_key)):
         from pdfa11y.pipeline.config import PipelineConfig
         from pdfa11y.pipeline.registry import validate_pipeline
         try:
@@ -174,68 +246,77 @@ def create_app(service: Optional[Service] = None, embedded_worker: Optional[bool
                 "hash": cfg.config_hash()}
 
     @app.post("/documents", tags=["documents"], status_code=201)
-    async def upload_document(file: UploadFile = File(...)):
-        doc = await _ingest(file)
+    async def upload_document(file: UploadFile = File(...), key: Optional[ApiKey] = Depends(current_key)):
+        doc = await _ingest(file, key)
         return {"id": doc.id, "sha256": doc.sha256, "filename": doc.filename, "pages": doc.page_count,
                 "pdf_version": doc.pdf_version}
 
     @app.get("/documents", tags=["documents"])
-    def documents():
-        return svc.list_documents()
+    def documents(key: Optional[ApiKey] = Depends(current_key)):
+        docs = svc.list_documents()
+        if key is not None and not key.admin:
+            mine = keys.object_ids(key, "document")
+            docs = [d for d in docs if d["id"] in mine]
+        return docs
 
     @app.post("/jobs/remediate", tags=["jobs"], status_code=202, response_model=JobAccepted)
     async def remediate(file: Optional[UploadFile] = File(None), document_id: Optional[str] = Form(None),
-                        pipeline: str = Form("auto"), options: str = Form("{}", description="RunOptions as JSON")):
+                        pipeline: str = Form("auto"), options: str = Form("{}", description="RunOptions as JSON"),
+                        key: Optional[ApiKey] = Depends(current_key)):
         if file is None and document_id is None:
             raise HTTPException(422, "provide file or document_id")
-        doc_id = (await _ingest(file)).id if file is not None else document_id
+        doc_id = (await _ingest(file, key)).id if file is not None else document_id
         opts = _opts(RunOptions.model_validate(json.loads(options or "{}")))
-        job, runs = _submit("remediate", [doc_id], [pipeline], opts)
+        job, runs = _submit("remediate", [doc_id], [pipeline], opts, key=key)
         return _accepted(job, runs)
 
     @app.post("/jobs/evaluate", tags=["jobs"], status_code=202, response_model=JobAccepted)
     async def evaluate(file: Optional[UploadFile] = File(None), document_id: Optional[str] = Form(None),
-                       options: str = Form("{}")):
+                       options: str = Form("{}"), key: Optional[ApiKey] = Depends(current_key)):
         if file is None and document_id is None:
             raise HTTPException(422, "provide file or document_id")
-        doc_id = (await _ingest(file)).id if file is not None else document_id
+        doc_id = (await _ingest(file, key)).id if file is not None else document_id
         opts = _opts(RunOptions.model_validate(json.loads(options or "{}")))
-        job, runs = _submit("evaluate", [doc_id], ["evaluate"], opts)
+        job, runs = _submit("evaluate", [doc_id], ["evaluate"], opts, key=key)
         return _accepted(job, runs)
 
     @app.post("/jobs/fix", tags=["jobs"], status_code=202, response_model=JobAccepted)
-    async def fix(file: Optional[UploadFile] = File(None), document_id: Optional[str] = Form(None)):
+    async def fix(file: Optional[UploadFile] = File(None), document_id: Optional[str] = Form(None), key: Optional[ApiKey] = Depends(current_key)):
         if file is None and document_id is None:
             raise HTTPException(422, "provide file or document_id")
-        doc_id = (await _ingest(file)).id if file is not None else document_id
-        job, runs = _submit("fix", [doc_id], ["fix_metadata"], {})
+        doc_id = (await _ingest(file, key)).id if file is not None else document_id
+        job, runs = _submit("fix", [doc_id], ["fix_metadata"], {}, key=key)
         return _accepted(job, runs)
 
     @app.post("/jobs/batch", tags=["jobs"], status_code=202, response_model=JobAccepted)
-    async def batch_upload(files: list[UploadFile] = File(...), pipeline: str = Form("auto"), options: str = Form("{}")):
-        ids = [(await _ingest(f)).id for f in files]
-        job, runs = _submit("batch", ids, [pipeline], _opts(RunOptions.model_validate(json.loads(options or "{}"))))
+    async def batch_upload(files: list[UploadFile] = File(...), pipeline: str = Form("auto"), options: str = Form("{}"),
+                           key: Optional[ApiKey] = Depends(current_key)):
+        ids = [(await _ingest(f, key)).id for f in files]
+        job, runs = _submit("batch", ids, [pipeline], _opts(RunOptions.model_validate(json.loads(options or "{}"))),
+                            key=key)
         return _accepted(job, runs)
 
     @app.post("/jobs/batch-documents", tags=["jobs"], status_code=202, response_model=JobAccepted)
-    def batch_docs(req: BatchRequest):
-        job, runs = _submit("batch", req.document_ids, [req.pipeline], _opts(req.options))
+    def batch_docs(req: BatchRequest, key: Optional[ApiKey] = Depends(current_key)):
+        job, runs = _submit("batch", req.document_ids, [req.pipeline], _opts(req.options), key=key)
         return _accepted(job, runs)
 
     @app.post("/jobs/compare", tags=["jobs"], status_code=202, response_model=JobAccepted)
-    def compare(req: CompareRequest):
-        job, runs = _submit("compare", [req.document_id], req.pipelines, _opts(req.options), req.repeats)
+    def compare(req: CompareRequest, key: Optional[ApiKey] = Depends(current_key)):
+        job, runs = _submit("compare", [req.document_id], req.pipelines, _opts(req.options), req.repeats, key=key)
         return _accepted(job, runs)
 
     @app.get("/jobs/{job_id}", tags=["jobs"])
-    def job(job_id: str):
+    def job(job_id: str, key: Optional[ApiKey] = Depends(current_key)):
+        check_job(key, job_id)
         try:
             return svc.get_job(job_id)
         except KeyError:
             raise HTTPException(404, "job not found")
 
     @app.get("/jobs/{job_id}/comparison", tags=["jobs"])
-    def job_comparison(job_id: str):
+    def job_comparison(job_id: str, key: Optional[ApiKey] = Depends(current_key)):
+        check_job(key, job_id)
         try:
             j = svc.get_job(job_id)
         except KeyError:
@@ -243,21 +324,24 @@ def create_app(service: Optional[Service] = None, embedded_worker: Optional[bool
         return {"job_id": job_id, "status": j["status"], "rows": svc.compare_runs([r["id"] for r in j["runs"]])}
 
     @app.get("/runs/{run_id}", tags=["runs"])
-    def run(run_id: str):
+    def run(run_id: str, key: Optional[ApiKey] = Depends(current_key)):
+        check_run(key, run_id)
         try:
             return svc.get_run(run_id)
         except KeyError:
             raise HTTPException(404, "run not found")
 
     @app.get("/runs/{run_id}/report", tags=["runs"])
-    def run_report(run_id: str):
+    def run_report(run_id: str, key: Optional[ApiKey] = Depends(current_key)):
+        check_run(key, run_id)
         try:
             return json.loads(svc.artifact_path(run_id, "evaluation_report").read_text())
         except KeyError:
             raise HTTPException(404, "no evaluation report (run not finished or failed)")
 
     @app.get("/runs/{run_id}/artifacts/{kind}", tags=["runs"])
-    def artifact(run_id: str, kind: str):
+    def artifact(run_id: str, kind: str, key: Optional[ApiKey] = Depends(current_key)):
+        check_run(key, run_id)
         if kind not in ARTIFACT_KINDS:
             raise HTTPException(400, f"unknown artifact kind; one of {ARTIFACT_KINDS}")
         try:
@@ -268,8 +352,12 @@ def create_app(service: Optional[Service] = None, embedded_worker: Optional[bool
         return FileResponse(p, media_type=media, filename=f"{run_id}-{p.name}")
 
     @app.post("/runs/{run_id}/rerun", tags=["runs"], status_code=202, response_model=JobAccepted)
-    def rerun(run_id: str, req: RerunRequest):
+    def rerun(run_id: str, req: RerunRequest, key: Optional[ApiKey] = Depends(current_key)):
         """Re-execute the stages after `from_stage` from the cached IR, optionally with reviewed IR edits."""
+        check_run(key, run_id)
+        rerun_opts = _opts(req.options)
+        if key is not None:
+            rerun_opts = check_submit(key, [req.pipeline or svc.get_run(run_id)["pipeline"]], rerun_opts, 1)
         from pdfa11y.ir.io import load_ir, save_ir
         from pdfa11y.ir.models import Provenance, Role
         from pdfa11y.ir.validation import validate_ir
@@ -296,15 +384,18 @@ def create_app(service: Optional[Service] = None, embedded_worker: Optional[bool
                     raise HTTPException(422, "edits produce invalid IR: " + "; ".join(v.errors[:5]))
                 ir_path = svc.storage.run_dir(run_id) / f"ir_edited_{len(list(svc.storage.run_dir(run_id).glob('ir_edited_*')))}.json"
                 save_ir(ir, ir_path)
-            new = svc.rerun(run_id, req.from_stage, req.pipeline, str(ir_path) if ir_path else None, _opts(req.options))
+            new = svc.rerun(run_id, req.from_stage, req.pipeline, str(ir_path) if ir_path else None, rerun_opts)
         except KeyError:
             raise HTTPException(404, "run not found")
         except InputError as exc:
             raise HTTPException(422, str(exc))
+        if key is not None:
+            keys.grant(key, "job", new.job_id)
         return JobAccepted(job_id=new.job_id, run_ids=[new.id], links={new.id: f"/runs/{new.id}"})
 
     @app.post("/experiments", tags=["experiments"], status_code=202)
-    def experiment(spec: dict[str, Any] = Body(..., description="experiment spec (see docs/experiments.md)")):
+    def experiment(spec: dict[str, Any] = Body(..., description="experiment spec (see docs/experiments.md)"), key: Optional[ApiKey] = Depends(current_key)):
+        admin_only(key)
         from pdfa11y.application.experiments import ExperimentSpec, run_experiment
         try:
             ExperimentSpec.model_validate(spec)
@@ -326,7 +417,8 @@ def create_app(service: Optional[Service] = None, embedded_worker: Optional[bool
         return {"name": spec["name"], "status": "accepted", "poll": f"/experiments/{spec['name']}"}
 
     @app.get("/experiments/{name}", tags=["experiments"])
-    def experiment_status(name: str):
+    def experiment_status(name: str, key: Optional[ApiKey] = Depends(current_key)):
+        admin_only(key)
         r = state.get("experiments", {}).get(name)
         if r is None:
             raise HTTPException(404, "unknown experiment (only experiments started by this API process)")

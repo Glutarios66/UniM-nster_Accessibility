@@ -6,7 +6,7 @@
 2. Evaluationskriterien als versionierte Regeln im ACT-Stil (`catalog/rules/*.yaml`): Applicability, Test Input, Expected Outcome, Assessment Logic, Normverweise.
 3. Quantitative (**D**) und qualitative (**S**) Tests.
 4. Deterministische Evaluation: `pass`, `fail`, `not_applicable` oder `inconclusive`. Grundlage sind eigene Prüfungen auf den PDF-Objekten sowie veraPDF (PDF/UA-2 + ISO/TS 32005, WTPDF).
-5. GenAI-Evaluation: Rubrik 0–4, Median aus 3 Läufen, Streuungsprüfung, Cache, Kosten.
+5. GenAI-Evaluation: Rubrik 0–4, standardmäßig 1 Lauf je Prüfobjekt; nur mit `--depth deep` Median aus 3 Läufen samt Streuungsprüfung. Cache, Kosten.
 6. Zusammenführung zu **T**, **S** und **Q** mit Coverage, Blocker-Begrenzung und Konformitätsstatus.
 7. Bericht als JSON (versioniertes Schema) und zugängliches HTML.
 

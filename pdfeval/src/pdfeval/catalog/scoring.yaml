@@ -1,5 +1,5 @@
 # Versionierte Bewertungs-Konfiguration. Jede Änderung -> neue config_version.
-config_version: "1.0.0"
+config_version: "1.1.0"
 weights: {core: 3, supplemental: 1}
 alpha: 0.5                       # Q = alpha*T + (1-alpha)*S
 semantic_pass_threshold: 0.75    # S-Regel pass, wenn Regelwert (Median/4 gemittelt) >= Schwelle
@@ -38,6 +38,7 @@ thresholds:
   outline_min_pages: 4
   summary_min_pages: 10
   reflow_text_coverage: 0.95
+  word_break_max_glued_share: 0.01
   target_size_pt: 18.0           # 24 CSS-px * 0,75 pt/px
   scanned_image_coverage: 0.5
 integrity:

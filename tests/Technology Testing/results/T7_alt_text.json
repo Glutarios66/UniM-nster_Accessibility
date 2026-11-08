@@ -1,0 +1,563 @@
+[
+ {
+  "config": "S2_rule_based",
+  "pipeline": "S2_rule_based",
+  "model": "-",
+  "doc": "Informationen für Erstsemester",
+  "rc": 0,
+  "t_repair": 14.7,
+  "status": "partial",
+  "error": null,
+  "structure_stage": {
+   "adapter": "rule_based",
+   "status": "ok",
+   "s": 0.398,
+   "summary": "Artifact=156, Document=1, Figure=24, H1=12, H2=8, H3=4, H4=5, H5=5, H6=67, L=6, LBody=6, LI=6, Lbl=6, Link=106, P=286, Sect=101"
+  },
+  "alt_stage": null,
+  "ai_calls": 0,
+  "credits_docs": 0,
+  "credits_header": 0,
+  "verapdf_failed_rules": [
+   "5-1",
+   "7.3-1"
+  ],
+  "verapdf_compliant": false,
+  "pdfua_identifier": false,
+  "roles": {
+   "H1": 12,
+   "H2": 8,
+   "H3": 4,
+   "H4": 5,
+   "H5": 5,
+   "H6": 67,
+   "P": 286,
+   "L": 6,
+   "LI": 6,
+   "Table": 0,
+   "TR": 0,
+   "Figure": 24,
+   "Caption": 0,
+   "TOC": 0,
+   "TOCI": 0,
+   "Link": 135,
+   "Artifact": 156
+  },
+  "figures": 24,
+  "figures_with_alt": 0,
+  "alt_sources": {
+   "none": 24
+  },
+  "reading_order_similarity": 0.561,
+  "T": 0.9099,
+  "integrity": "passed",
+  "standard": "ua1",
+  "struct_reqs": {
+   "PER-06": "pass",
+   "PER-07": "inconclusive",
+   "PER-08": "fail",
+   "PER-09": "inconclusive",
+   "PER-10": "inconclusive",
+   "PER-11": "inconclusive",
+   "PER-12": "not_applicable",
+   "PER-13": "not_applicable",
+   "OPE-05": "inconclusive",
+   "OPE-06": "inconclusive"
+  },
+  "struct_pass_share": 0.5,
+  "verapdf_runtime_s": {
+   "ua1": null,
+   "ua2": null
+  },
+  "pdfeval_det_fail_reqs": [
+   "OPE-10",
+   "PER-01",
+   "PER-08",
+   "PER-18",
+   "UND-04"
+  ],
+  "alt_rules": {
+   "PER-01-S1": {
+    "status": "not_applicable",
+    "score": null
+   },
+   "PER-02-S1": {
+    "status": "not_applicable",
+    "score": null
+   },
+   "PER-03-S1": {
+    "status": "pass",
+    "score": 1.0
+   }
+  },
+  "alt_score_mean": 1.0,
+  "eval_credits": 0.0750624,
+  "S": 0.7211
+ },
+ {
+  "config": "S2_rule_based",
+  "pipeline": "S2_rule_based",
+  "model": "-",
+  "doc": "gesamtmitdb2518",
+  "rc": 0,
+  "t_repair": 6.0,
+  "status": "partial",
+  "error": null,
+  "structure_stage": {
+   "adapter": "rule_based",
+   "status": "ok",
+   "s": 0.038,
+   "summary": "Artifact=6, Document=1, Figure=1, H1=1, H2=2, H3=2, H4=2, H5=1, H6=5, L=6, LBody=19, LI=19, Lbl=19, Link=1, P=8, Sect=13"
+  },
+  "alt_stage": null,
+  "ai_calls": 0,
+  "credits_docs": 0,
+  "credits_header": 0,
+  "verapdf_failed_rules": [
+   "5-1",
+   "7.3-1"
+  ],
+  "verapdf_compliant": false,
+  "pdfua_identifier": false,
+  "roles": {
+   "H1": 1,
+   "H2": 2,
+   "H3": 2,
+   "H4": 2,
+   "H5": 1,
+   "H6": 5,
+   "P": 8,
+   "L": 6,
+   "LI": 19,
+   "Table": 0,
+   "TR": 0,
+   "Figure": 1,
+   "Caption": 0,
+   "TOC": 0,
+   "TOCI": 0,
+   "Link": 1,
+   "Artifact": 6
+  },
+  "figures": 1,
+  "figures_with_alt": 0,
+  "alt_sources": {
+   "none": 1
+  },
+  "reading_order_similarity": 0.9147,
+  "T": 0.9385,
+  "integrity": "passed",
+  "standard": "ua1",
+  "struct_reqs": {
+   "PER-06": "pass",
+   "PER-07": "inconclusive",
+   "PER-08": "inconclusive",
+   "PER-09": "inconclusive",
+   "PER-10": "inconclusive",
+   "PER-11": "inconclusive",
+   "PER-12": "not_applicable",
+   "PER-13": "not_applicable",
+   "OPE-05": "inconclusive",
+   "OPE-06": "inconclusive"
+  },
+  "struct_pass_share": 1.0,
+  "verapdf_runtime_s": {
+   "ua1": null,
+   "ua2": null
+  },
+  "pdfeval_det_fail_reqs": [
+   "PER-01",
+   "UND-04"
+  ],
+  "alt_rules": {
+   "PER-01-S1": {
+    "status": "not_applicable",
+    "score": null
+   },
+   "PER-02-S1": {
+    "status": "not_applicable",
+    "score": null
+   },
+   "PER-03-S1": {
+    "status": "pass",
+    "score": 1.0
+   }
+  },
+  "alt_score_mean": 1.0,
+  "eval_credits": 0.0027994,
+  "S": 0.7905
+ },
+ {
+  "config": "A1_alt_gemma-4-31B-it",
+  "pipeline": "A_genai_alt_text",
+  "model": "gemma-4-31B-it",
+  "doc": "Informationen für Erstsemester",
+  "rc": 0,
+  "t_repair": 73.6,
+  "status": "partial",
+  "error": null,
+  "structure_stage": {
+   "adapter": "rule_based",
+   "status": "ok",
+   "s": 0.376,
+   "summary": "Artifact=156, Document=1, Figure=24, H1=12, H2=8, H3=4, H4=5, H5=5, H6=67, L=6, LBody=6, LI=6, Lbl=6, Link=106, P=286, Sect=101"
+  },
+  "alt_stage": {
+   "status": "ok",
+   "s": 58.674,
+   "summary": "figures=24, requested=24, alt_set=23, decorative=1, rejected=0, errors=0"
+  },
+  "ai_calls": 24,
+  "credits_docs": 0.00265337,
+  "credits_header": 0.0217788,
+  "verapdf_failed_rules": [],
+  "verapdf_compliant": true,
+  "pdfua_identifier": true,
+  "roles": {
+   "H1": 12,
+   "H2": 8,
+   "H3": 4,
+   "H4": 5,
+   "H5": 5,
+   "H6": 67,
+   "P": 286,
+   "L": 6,
+   "LI": 6,
+   "Table": 0,
+   "TR": 0,
+   "Figure": 23,
+   "Caption": 0,
+   "TOC": 0,
+   "TOCI": 0,
+   "Link": 135,
+   "Artifact": 157
+  },
+  "figures": 23,
+  "figures_with_alt": 23,
+  "alt_sources": {
+   "genai": 23
+  },
+  "reading_order_similarity": 0.561,
+  "T": 0.9583,
+  "integrity": "passed",
+  "standard": "ua1",
+  "struct_reqs": {
+   "PER-06": "pass",
+   "PER-07": "inconclusive",
+   "PER-08": "fail",
+   "PER-09": "inconclusive",
+   "PER-10": "inconclusive",
+   "PER-11": "inconclusive",
+   "PER-12": "not_applicable",
+   "PER-13": "not_applicable",
+   "OPE-05": "inconclusive",
+   "OPE-06": "inconclusive"
+  },
+  "struct_pass_share": 0.5,
+  "verapdf_runtime_s": {
+   "ua1": null,
+   "ua2": null
+  },
+  "pdfeval_det_fail_reqs": [
+   "OPE-10",
+   "PER-08",
+   "PER-18",
+   "UND-04"
+  ],
+  "alt_rules": {
+   "PER-01-S1": {
+    "status": "pass",
+    "score": 1.0
+   },
+   "PER-02-S1": {
+    "status": "pass",
+    "score": 1.0
+   },
+   "PER-03-S1": {
+    "status": "pass",
+    "score": 1.0
+   }
+  },
+  "alt_score_mean": 1.0,
+  "eval_credits": 0.107981,
+  "S": 0.7478
+ },
+ {
+  "config": "A1_alt_gemma-4-31B-it",
+  "pipeline": "A_genai_alt_text",
+  "model": "gemma-4-31B-it",
+  "doc": "gesamtmitdb2518",
+  "rc": 0,
+  "t_repair": 8.2,
+  "status": "partial",
+  "error": null,
+  "structure_stage": {
+   "adapter": "rule_based",
+   "status": "ok",
+   "s": 0.037,
+   "summary": "Artifact=6, Document=1, Figure=1, H1=1, H2=2, H3=2, H4=2, H5=1, H6=5, L=6, LBody=19, LI=19, Lbl=19, Link=1, P=8, Sect=13"
+  },
+  "alt_stage": {
+   "status": "ok",
+   "s": 2.2,
+   "summary": "figures=1, requested=1, alt_set=1, decorative=0, rejected=0, errors=0"
+  },
+  "ai_calls": 1,
+  "credits_docs": 9.768e-05,
+  "credits_header": 0.0008254,
+  "verapdf_failed_rules": [],
+  "verapdf_compliant": true,
+  "pdfua_identifier": true,
+  "roles": {
+   "H1": 1,
+   "H2": 2,
+   "H3": 2,
+   "H4": 2,
+   "H5": 1,
+   "H6": 5,
+   "P": 8,
+   "L": 6,
+   "LI": 19,
+   "Table": 0,
+   "TR": 0,
+   "Figure": 1,
+   "Caption": 0,
+   "TOC": 0,
+   "TOCI": 0,
+   "Link": 1,
+   "Artifact": 6
+  },
+  "figures": 1,
+  "figures_with_alt": 1,
+  "alt_sources": {
+   "genai": 1
+  },
+  "reading_order_similarity": 0.9147,
+  "T": 0.9846,
+  "integrity": "passed",
+  "standard": "ua1",
+  "struct_reqs": {
+   "PER-06": "pass",
+   "PER-07": "inconclusive",
+   "PER-08": "inconclusive",
+   "PER-09": "inconclusive",
+   "PER-10": "inconclusive",
+   "PER-11": "inconclusive",
+   "PER-12": "not_applicable",
+   "PER-13": "not_applicable",
+   "OPE-05": "inconclusive",
+   "OPE-06": "inconclusive"
+  },
+  "struct_pass_share": 1.0,
+  "verapdf_runtime_s": {
+   "ua1": null,
+   "ua2": null
+  },
+  "pdfeval_det_fail_reqs": [
+   "UND-04"
+  ],
+  "alt_rules": {
+   "PER-01-S1": {
+    "status": "pass",
+    "score": 1.0
+   },
+   "PER-02-S1": {
+    "status": "pass",
+    "score": 1.0
+   },
+   "PER-03-S1": {
+    "status": "pass",
+    "score": 1.0
+   }
+  },
+  "alt_score_mean": 1.0,
+  "eval_credits": 0.0289722,
+  "S": 0.8142
+ },
+ {
+  "config": "A2_alt_gemma-3-27b-it",
+  "pipeline": "A_genai_alt_text",
+  "model": "gemma-3-27b-it",
+  "doc": "Informationen für Erstsemester",
+  "rc": 0,
+  "t_repair": 122.8,
+  "status": "partial",
+  "error": null,
+  "structure_stage": {
+   "adapter": "rule_based",
+   "status": "ok",
+   "s": 0.384,
+   "summary": "Artifact=156, Document=1, Figure=24, H1=12, H2=8, H3=4, H4=5, H5=5, H6=67, L=6, LBody=6, LI=6, Lbl=6, Link=106, P=286, Sect=101"
+  },
+  "alt_stage": {
+   "status": "ok",
+   "s": 108.269,
+   "summary": "figures=24, requested=24, alt_set=24, decorative=0, rejected=0, errors=0"
+  },
+  "ai_calls": 24,
+  "credits_docs": 0,
+  "credits_header": 0,
+  "verapdf_failed_rules": [],
+  "verapdf_compliant": true,
+  "pdfua_identifier": true,
+  "roles": {
+   "H1": 12,
+   "H2": 8,
+   "H3": 4,
+   "H4": 5,
+   "H5": 5,
+   "H6": 67,
+   "P": 286,
+   "L": 6,
+   "LI": 6,
+   "Table": 0,
+   "TR": 0,
+   "Figure": 24,
+   "Caption": 0,
+   "TOC": 0,
+   "TOCI": 0,
+   "Link": 135,
+   "Artifact": 156
+  },
+  "figures": 24,
+  "figures_with_alt": 24,
+  "alt_sources": {
+   "genai": 24
+  },
+  "reading_order_similarity": 0.561,
+  "T": 0.9583,
+  "integrity": "passed",
+  "standard": "ua1",
+  "struct_reqs": {
+   "PER-06": "pass",
+   "PER-07": "inconclusive",
+   "PER-08": "fail",
+   "PER-09": "inconclusive",
+   "PER-10": "inconclusive",
+   "PER-11": "inconclusive",
+   "PER-12": "not_applicable",
+   "PER-13": "not_applicable",
+   "OPE-05": "inconclusive",
+   "OPE-06": "inconclusive"
+  },
+  "struct_pass_share": 0.5,
+  "verapdf_runtime_s": {
+   "ua1": null,
+   "ua2": null
+  },
+  "pdfeval_det_fail_reqs": [
+   "OPE-10",
+   "PER-08",
+   "PER-18",
+   "UND-04"
+  ],
+  "alt_rules": {
+   "PER-01-S1": {
+    "status": "pass",
+    "score": 0.9583
+   },
+   "PER-02-S1": {
+    "status": "pass",
+    "score": 1.0
+   },
+   "PER-03-S1": {
+    "status": "pass",
+    "score": 1.0
+   }
+  },
+  "alt_score_mean": 0.9861,
+  "eval_credits": 0.095199,
+  "S": 0.7573
+ },
+ {
+  "config": "A2_alt_gemma-3-27b-it",
+  "pipeline": "A_genai_alt_text",
+  "model": "gemma-3-27b-it",
+  "doc": "gesamtmitdb2518",
+  "rc": 0,
+  "t_repair": 9.8,
+  "status": "partial",
+  "error": null,
+  "structure_stage": {
+   "adapter": "rule_based",
+   "status": "ok",
+   "s": 0.04,
+   "summary": "Artifact=6, Document=1, Figure=1, H1=1, H2=2, H3=2, H4=2, H5=1, H6=5, L=6, LBody=19, LI=19, Lbl=19, Link=1, P=8, Sect=13"
+  },
+  "alt_stage": {
+   "status": "ok",
+   "s": 3.743,
+   "summary": "figures=1, requested=1, alt_set=1, decorative=0, rejected=0, errors=0"
+  },
+  "ai_calls": 1,
+  "credits_docs": 0,
+  "credits_header": 0,
+  "verapdf_failed_rules": [],
+  "verapdf_compliant": true,
+  "pdfua_identifier": true,
+  "roles": {
+   "H1": 1,
+   "H2": 2,
+   "H3": 2,
+   "H4": 2,
+   "H5": 1,
+   "H6": 5,
+   "P": 8,
+   "L": 6,
+   "LI": 19,
+   "Table": 0,
+   "TR": 0,
+   "Figure": 1,
+   "Caption": 0,
+   "TOC": 0,
+   "TOCI": 0,
+   "Link": 1,
+   "Artifact": 6
+  },
+  "figures": 1,
+  "figures_with_alt": 1,
+  "alt_sources": {
+   "genai": 1
+  },
+  "reading_order_similarity": 0.9147,
+  "T": 0.9846,
+  "integrity": "passed",
+  "standard": "ua1",
+  "struct_reqs": {
+   "PER-06": "pass",
+   "PER-07": "inconclusive",
+   "PER-08": "inconclusive",
+   "PER-09": "inconclusive",
+   "PER-10": "inconclusive",
+   "PER-11": "inconclusive",
+   "PER-12": "not_applicable",
+   "PER-13": "not_applicable",
+   "OPE-05": "inconclusive",
+   "OPE-06": "inconclusive"
+  },
+  "struct_pass_share": 1.0,
+  "verapdf_runtime_s": {
+   "ua1": null,
+   "ua2": null
+  },
+  "pdfeval_det_fail_reqs": [
+   "UND-04"
+  ],
+  "alt_rules": {
+   "PER-01-S1": {
+    "status": "pass",
+    "score": 1.0
+   },
+   "PER-02-S1": {
+    "status": "pass",
+    "score": 1.0
+   },
+   "PER-03-S1": {
+    "status": "pass",
+    "score": 1.0
+   }
+  },
+  "alt_score_mean": 1.0,
+  "eval_credits": 0.0066014,
+  "S": 0.8157
+ }
+]

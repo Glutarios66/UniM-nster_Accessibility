@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import Optional
 
-from pdfa11y.ir.models import DocumentIR, Evidence, Provenance, Role, Severity
+from pdfa11y.ir.models import ArtifactInfo, DocumentIR, Element, Evidence, Provenance, Role, Severity
 from pdfa11y.ports.stage import AdapterParams, Stage, StageAdapter, StageResult, StageStatus
 
 
@@ -52,6 +52,8 @@ class ExistingTagsStructure(StageAdapter):
             ir.add_issue("structure.untagged_in_existing", f"{uncovered} text spans are outside the existing tree",
                          Severity.WARNING, stage="structure", requirement_ids=["PER-06"])
         improved = self._improve(ir, ctx, params) if params.improve_roles else {}
+        if params.improve_roles:
+            improved["empty_paragraphs_removed"] = self._drop_empty_paragraphs(ir)
         empty_figs = [e.id for e in ir.elements.values() if e.role == Role.FIGURE and not e.alt]
         for eid in empty_figs:
             ir.elements[eid].evidence.append(Evidence(kind="existing_figure_without_alt"))
@@ -60,6 +62,59 @@ class ExistingTagsStructure(StageAdapter):
                                    f"improvements={improved}",
                            counts={"elements": len(ir.elements) - 1, "figures_without_alt": len(empty_figs),
                                    "uncovered_spans": uncovered, **improved})
+
+    def _drop_empty_paragraphs(self, ir: DocumentIR) -> int:
+        """P elements over marked content without any text or graphic: the tag stands for nothing a reader could use."""
+        n = 0
+        for el in ir.elements.values():
+            if el.role == Role.P and not el.content and not el.children and not el.alt and not el.actual_text \
+                    and el.attributes.get("mcids"):
+                el.attributes["convert_to_artifact"] = True
+                el.role = Role.ARTIFACT
+                el.artifact = ArtifactInfo(type="Layout", reason="empty marked content in an existing P")
+                el.evidence.append(Evidence(kind="existing_empty_paragraph"))
+                el.provenance.append(Provenance(stage="structure", adapter=self.name, adapter_version=self.version,
+                                                method="rule:empty-existing-paragraph"))
+                n += 1
+        return n
+
+    def _promote_table_headers(self, ir: DocumentIR, probe: DocumentIR) -> int:
+        """Tables without TH: first-row TD -> TH where the independent rule-based analysis sees header cells."""
+        header_spans = {c.ref_id for e in probe.elements.values() if e.role == Role.TH for c in e.content if c.kind == "span"}
+
+        def spans(eid: str) -> set[str]:
+            e = ir.elements[eid]
+            out = {c.ref_id for c in e.content if c.kind == "span"}
+            for c in e.children:
+                out |= spans(c)
+            return out
+
+        def rows(eid: str) -> list[Element]:
+            out = []
+            for c in ir.elements[eid].children:
+                e = ir.elements[c]
+                out += [e] if e.role == Role.TR else rows(c) if e.role in (Role.THEAD, Role.TBODY) else []
+            return out
+
+        n = 0
+        for table in [e for e in ir.elements.values() if e.role == Role.TABLE]:
+            trs = rows(table.id)
+            cells = [ir.elements[c] for tr in trs for c in tr.children]
+            if not trs or any(c.role == Role.TH for c in cells):
+                continue
+            first = [ir.elements[c] for c in trs[0].children if ir.elements[c].role == Role.TD]
+            text = [spans(c.id) for c in first]
+            filled = [s for s in text if s]
+            if len(filled) < 2 or sum(1 for s in filled if s <= header_spans) * 10 < len(filled) * 7:
+                continue
+            for c in first:
+                c.role = Role.TH
+                c.confidence = 0.8
+                c.evidence.append(Evidence(kind="existing_table_header_promoted"))
+                c.provenance.append(Provenance(stage="structure", adapter=self.name, adapter_version=self.version,
+                                               method="rule-comparison:table-header"))
+                n += 1
+        return n
 
     def _improve(self, ir: DocumentIR, ctx, params: ExistingTagsParams) -> dict[str, int]:
         """Compare with an independent rule-based analysis; change only generic roles whose content
@@ -75,7 +130,8 @@ class ExistingTagsStructure(StageAdapter):
             spans = frozenset(r.ref_id for r in e.content if r.kind == "span")
             if spans:
                 by_spans.setdefault(spans, e.id)
-        counts = {"roles_upgraded": 0, "alt_from_caption": 0, "decorative_existing_figures": 0}
+        counts = {"roles_upgraded": 0, "alt_from_caption": 0, "decorative_existing_figures": 0,
+                  "table_headers_promoted": self._promote_table_headers(ir, probe)}
         prov = Provenance(stage="structure", adapter=self.name, adapter_version=self.version,
                           method="rule-comparison:exact-mcid-content")
         for r in probe.elements.values():

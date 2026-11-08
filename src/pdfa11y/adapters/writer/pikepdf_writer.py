@@ -41,6 +41,7 @@ class WriterParams(AdapterParams):
     write_mapping_report: bool = True
     generate_bookmarks: bool = True
     ua_fixups: bool = True  # deterministic PDF/UA-1 repairs on the written file (ua_fixups.py)
+    footnotes: bool = True  # preserve mode: Lbl for note numbers, Link + Ref from reference marks (footnotes.py)
 
 
 class GroundingError(RuntimeError):
@@ -78,12 +79,15 @@ class PikePDFStructWriter(StageAdapter):
             if nav_created:
                 report["navigation_links_written"] = nav_created
                 report["structure_destinations"] = _structure_destinations(pdf, ir, se_lookup)
+            if se_lookup is not None:
+                el_by_objgen = {se.objgen: ir.elements[eid] for eid, se in se_lookup.items() if eid in ir.elements}
+            else:
+                el_by_objgen = {e.existing_objgen: e for e in ir.elements.values() if e.existing_objgen}
+            if params.footnotes and mode == "preserve":
+                from pdfa11y.adapters.writer import footnotes
+                footnotes.apply(pdf, ir, report, el_by_objgen, source_pdf=Path(ctx.working_pdf))
             if params.ua_fixups and mode != "metadata":
                 from pdfa11y.adapters.writer import ua_fixups
-                if se_lookup is not None:
-                    el_by_objgen = {se.objgen: ir.elements[eid] for eid, se in se_lookup.items() if eid in ir.elements}
-                else:
-                    el_by_objgen = {e.existing_objgen: e for e in ir.elements.values() if e.existing_objgen}
                 ua_fixups.apply(pdf, ir, report, el_by_objgen, pdfa_part=_pdfa_part(pdf), source_pdf=Path(ctx.working_pdf))
             _document_level(pdf, ir, params, report)
             if mode != "metadata":
@@ -93,6 +97,7 @@ class PikePDFStructWriter(StageAdapter):
             ir.stage_state["pdfua.target"] = report["pdfua_target"]
             if mode != "metadata" and report["pdfua_target"] == "pdfua2":
                 ua2.apply(pdf, ir, report, se_lookup or {})
+            _check_content_state(pdf, ir, report)
             pdf.save(out_path, fix_metadata_version=True, object_stream_mode=pikepdf.ObjectStreamMode.generate,
                      min_version="2.0" if report["pdfua_target"] == "pdfua2" else "")
         ctx.output_pdf = out_path
@@ -102,7 +107,8 @@ class PikePDFStructWriter(StageAdapter):
             mp.write_text(json.dumps(report, indent=1, sort_keys=True, default=str), encoding="utf-8")
             artifacts["write_mapping"] = mp
         status = StageStatus.OK
-        if report.get("unsplittable_conflicts") or report.get("default_artifact_text_ops"):
+        if report.get("unsplittable_conflicts") or report.get("default_artifact_text_ops") or \
+                report.get("marked_content_state_errors"):
             status = StageStatus.PARTIAL
         ir.stage_state["write.mode"] = mode
         ir.stage_state["write.summary"] = {k: v for k, v in report.items() if not isinstance(v, (dict, list))}
@@ -366,6 +372,22 @@ def _rebuild(pdf: pikepdf.Pdf, ir: DocumentIR, ctx, params: WriterParams) -> dic
     return report
 
 
+def _check_content_state(pdf: pikepdf.Pdf, ir: DocumentIR, report: dict) -> None:
+    """Every written page: no marked content inside path objects, balanced BDC/EMC (PAC aborts on such streams)."""
+    from pdfa11y.adapters.writer.content_tagger import marked_content_state_errors
+    bad = {}
+    for pi, page in enumerate(pdf.pages):
+        try:
+            errs = marked_content_state_errors(list(pikepdf.parse_content_stream(page)))
+        except Exception:  # noqa: BLE001 - unparsable stream: reported by the validators
+            continue
+        if errs:
+            bad[pi] = errs
+            ir.add_issue("write.marked_content_state", f"page {pi + 1}: {'; '.join(errs[:3])}", Severity.ERROR,
+                         stage="write", page=pi, requirement_ids=["PER-06"])
+    report["marked_content_state_errors"] = sum(len(v) for v in bad.values())
+
+
 def _attributes(d: pikepdf.Dictionary, el: Element, ir: DocumentIR, params: WriterParams) -> None:
     if el.alt:
         d.Alt = pikepdf.String(el.alt)
@@ -378,7 +400,7 @@ def _attributes(d: pikepdf.Dictionary, el: Element, ir: DocumentIR, params: Writ
     if el.title:
         d.T = pikepdf.String(el.title)
     attrs = []
-    if el.role == Role.FIGURE and params.figure_bbox and el.bbox is not None and el.pages:
+    if el.role in (Role.FIGURE, Role.FORMULA) and params.figure_bbox and el.bbox is not None and el.pages:
         bb = _to_user_space(el.bbox, ir.pages[el.pages[0]])
         attrs.append(pikepdf.Dictionary(O=pikepdf.Name.Layout, BBox=pikepdf.Array([round(v, 2) for v in bb]),
                                         Placement=pikepdf.Name.Block))
@@ -424,6 +446,48 @@ def _to_user_space(b, page: PageIR) -> tuple[float, float, float, float]:
 # ---------------------------------------------------------------------------
 
 
+def _has_layout_bbox(obj: pikepdf.Object) -> bool:
+    a = obj.get("/A")
+    items = list(a) if isinstance(a, pikepdf.Array) else [a] if a is not None else []
+    return any(isinstance(x, pikepdf.Dictionary) and "/BBox" in x for x in items)
+
+
+def _content_bbox(el: Element, ir: DocumentIR):
+    """Union of the graphics and spans an element owns on its first page (elements read from existing tags
+    carry no bbox of their own)."""
+    from pdfa11y.ir.models import BBox
+    page = ir.pages[el.pages[0]]
+    graphics = {g.id: g for g in page.graphics}
+    spans = {s.id: s for s in page.spans}
+    boxes = [graphics[r.ref_id].bbox for r in el.content if r.kind == "graphic" and r.ref_id in graphics] + \
+            [spans[r.ref_id].bbox for r in el.content if r.kind == "span" and r.ref_id in spans]
+    return BBox.union_all(boxes) if boxes else None
+
+
+def _add_layout_bbox(obj: pikepdf.Object, el: Element, ir: DocumentIR) -> bool:
+    """Existing Figure/Formula without a Layout BBox (preserve mode): add one from the grounded content box.
+    ISO 32000-1 14.8.5.4.3 requires it only across pages, but PAC checks every Figure and reflow/magnifiers use it."""
+    role = str(obj.get("/S", "")).lstrip("/")
+    if el.role not in (Role.FIGURE, Role.FORMULA) and role not in ("Figure", "Formula"):
+        return False
+    if not el.pages or _has_layout_bbox(obj):
+        return False
+    box = el.bbox or _content_bbox(el, ir)
+    if box is None:
+        return False
+    bb = _to_user_space(box, ir.pages[el.pages[0]])
+    layout = pikepdf.Dictionary(O=pikepdf.Name.Layout, BBox=pikepdf.Array([round(v, 2) for v in bb]),
+                                Placement=pikepdf.Name.Block)
+    a = obj.get("/A")
+    if a is None:
+        obj.A = layout
+    elif isinstance(a, pikepdf.Array):
+        a.append(layout)
+    else:
+        obj.A = pikepdf.Array([a, layout])
+    return True
+
+
 def _preserve(pdf: pikepdf.Pdf, ir: DocumentIR, params: WriterParams) -> dict[str, Any]:
     by_objgen: dict[tuple[int, int], pikepdf.Object] = {}
     root = pdf.Root.get("/StructTreeRoot")
@@ -453,6 +517,8 @@ def _preserve(pdf: pikepdf.Pdf, ir: DocumentIR, params: WriterParams) -> dict[st
             if el.confidence >= 0.7:
                 obj.S = pikepdf.Name("/" + el.role.value)
                 changes["role_changes"] += 1
+                if el.role == Role.TH and "/A" not in obj:
+                    obj.A = pikepdf.Dictionary(O=pikepdf.Name.Table, Scope=pikepdf.Name.Column)
             else:
                 changes["role_changes_rejected_low_confidence"] += 1
         if el.alt and (o is None or el.alt != o.alt):
@@ -464,6 +530,8 @@ def _preserve(pdf: pikepdf.Pdf, ir: DocumentIR, params: WriterParams) -> dict[st
         if el.lang and el.lang != ir.metadata.lang and (o is None or el.lang != o.lang):
             obj.Lang = pikepdf.String(el.lang)
             changes["lang_set"] += 1
+        if params.figure_bbox and _add_layout_bbox(obj, el, ir):
+            changes["figure_bbox_added"] += 1
         by_objgen[og] = obj
     from pdfa11y.adapters.writer.content_tagger import artifact_untagged_graphics, mcids_to_artifact
     _convert_to_artifacts(pdf, ir, to_artifact, root, changes)

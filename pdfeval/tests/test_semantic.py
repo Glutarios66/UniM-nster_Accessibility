@@ -160,3 +160,17 @@ def test_truncated_inputs_are_marked_for_the_model(docs):
     for it in BUILDERS["text_image"](ctx, {}):
         full = "\n".join(l.text for l in ctx.facts.pages[it.page].lines)
         assert len(full) <= 4000 or "KEIN Mangel" in it.data
+
+
+def test_quick_depth_one_run_and_deep_reuses_it(ctx, tmp_path):
+    from pdfeval.runner import SEMANTIC_DEPTHS
+    quick_cfg = {**CFG, **SEMANTIC_DEPTHS["quick"]}
+    prov = ScriptedProvider([ok(0), ok(4)])  # 1. Antwort weicht stark ab: quick sieht das nicht
+    out = SemanticEngine(prov, quick_cfg, tmp_path, 1).evaluate(_rule("PER-02-S1"), ctx)
+    n_items = len(out.items)
+    assert prov.calls == n_items and out.items[0].scores == [0] and out.status == "fail"
+    # deep danach: Lauf 0 kommt aus dem Cache, nur Läufe 1 und 2 werden neu angefragt
+    prov2 = ScriptedProvider([ok(4)])
+    out2 = SemanticEngine(prov2, {**CFG, **SEMANTIC_DEPTHS["deep"]}, tmp_path, 1).evaluate(_rule("PER-02-S1"), ctx)
+    assert prov2.calls == 2 * n_items and out2.items[0].scores == [0, 4, 4]
+    assert out2.items[0].status == "inconclusive"  # deep erkennt die Streuung

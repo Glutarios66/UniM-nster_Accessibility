@@ -5,10 +5,15 @@ layout) and inspects the IR profile plus available capabilities.  Rules are
 evaluated in order; the first matching rule wins.  Every evaluation is logged as
 a Decision with the features it used, including fallbacks when the preferred
 route is unavailable.
+
+The rules follow the benchmark in docs/technology-benchmark.md: usable tags are kept,
+and GenAI is chosen where it measurably helps (figures without a caption, formulas),
+not because a layout is complex.
 """
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -27,6 +32,15 @@ class RouteDecision:
     fallback_from: str | None = None
 
 
+MATH_FONT_RE = re.compile(r"(?:^|\+)(?:CMMI|CMSY|CMEX|MSBM|MSAM|STIXMath|STIX\w*Math|CambriaMath|LatinModernMath|XITSMath|"
+                          r"MathJax|AsanaMath)", re.I)
+
+
+def math_font_chars(ir: DocumentIR) -> int:
+    """Characters set in a math font; Symbol is left out, documents use it for bullets."""
+    return sum(len(s.text) for p in ir.pages for s in p.spans if MATH_FONT_RE.search(s.font_name or ""))
+
+
 def document_features(ir: DocumentIR) -> dict[str, Any]:
     pages = ir.pages
     n = max(len(pages), 1)
@@ -40,7 +54,6 @@ def document_features(ir: DocumentIR) -> dict[str, Any]:
         figures += sum(1 for g in p.graphics if g.kind in (GraphicKind.IMAGE, GraphicKind.INLINE_IMAGE)
                        and 0.01 * area < g.bbox.area and not (p.features.is_scanned and g.bbox.area > 0.5 * area))
     text = " ".join(l.text for p in pages for l in p.lines)
-    import re
     captions = len(re.findall(r"(?:^|\s)(?:figure|fig\.|abbildung|abb\.)\s*\d+", text, re.I))
     f = {
         "pages": len(pages),
@@ -55,6 +68,7 @@ def document_features(ir: DocumentIR) -> dict[str, Any]:
         "large_images": figures,
         "figure_captions": captions,
         "uncaptioned_figures": max(0, figures - captions),
+        "formula_candidates": math_font_chars(ir),
         "unmapped_unicode_ratio": round(sum(p.features.unmapped_unicode_chars for p in pages) /
                                         max(1, sum(p.features.char_count for p in pages)), 4),
         "text_chars": sum(p.features.char_count + p.features.invisible_text_chars for p in pages),
@@ -85,20 +99,20 @@ def select_route(ir: DocumentIR, cfg: RouterConfig, allow_external_ai: bool) -> 
                              "existing structure tree is complete and consistent; improve it instead of replacing", f)
     if f["already_tagged"]:
         f["tags_rejected_because"] = f["existing_tag_problems"]
-    complex_doc = (f["multi_column_pages"] >= cfg.multi_column_pages_min or f["table_candidate_pages"] >= cfg.tables_min
-                   or f["uncaptioned_figures"] >= cfg.uncaptioned_figures_min)
-    if complex_doc and cfg.prefer_genai_for_complex and "hybrid" in routes:
-        if genai_ok:
-            return RouteDecision("hybrid", routes["hybrid"], "R2.complex_with_genai",
-                                 "complex layout (columns/tables/uncaptioned figures) and a GenAI provider is enabled", f)
-        reason = ("complex layout would benefit from GenAI refinement, but no LLM provider is available"
-                  if not llm.available else "LLM configured but external transmission is not allowed (PDFA11Y_ALLOW_EXTERNAL_AI)")
-        return RouteDecision("baseline", routes["baseline"], "R2b.complex_without_genai", reason, f, fallback_from="hybrid")
+    genai_benefit = (f["uncaptioned_figures"] >= cfg.uncaptioned_figures_min or f["formula_candidates"] >= cfg.formula_chars_min)
+    if genai_benefit and cfg.prefer_genai and "hybrid" in routes:
+        if genai_ok and vlm_ok:
+            return RouteDecision("hybrid", routes["hybrid"], "R2.genai_benefit",
+                                 "figures without a caption or formulas, where GenAI measurably helps, and a provider is enabled", f)
+        reason = ("figures or formulas would benefit from GenAI, but no provider is available"
+                  if not (llm.available and vlm.available) else
+                  "GenAI configured but external transmission is not allowed (PDFA11Y_ALLOW_EXTERNAL_AI)")
+        return RouteDecision("baseline", routes["baseline"], "R2b.genai_benefit_without_genai", reason, f, fallback_from="hybrid")
     if f["ocr_pages"] or f["scanned_pages"]:
         return RouteDecision("baseline", routes["baseline"], "R3.scanned_after_ocr",
                              "scanned pages received an OCR text layer; deterministic structure inference", f)
     return RouteDecision("baseline", routes["baseline"], "R4.default_deterministic",
-                         "born-digital document without complexity triggers", f)
+                         "born-digital document; figures are captioned or absent, so GenAI adds nothing measurable", f)
 
 
 _ = Role

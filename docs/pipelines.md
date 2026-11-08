@@ -18,7 +18,7 @@ steps:                         # executed in order; stages must be non-decreasin
   - stage: text_recovery       # parse|text_recovery|layout|structure|enrich|write|validate
     adapter: tesseract_ocr     # registry name (see `pdfa11y capabilities`)
     params: {dpi: 300, lang: eng}   # validated against the adapter's Params model
-    when: needs_ocr            # always|needs_ocr|has_figures|has_tables|complex|tagged|untagged
+    when: needs_ocr            # always|needs_ocr|has_figures|has_tables|complex|tagged|untagged|maybe_formulas
     optional: false            # unavailable capability -> recorded, run continues (status partial)
     fallback: [none]           # alternative adapters tried in order; each use is recorded as a Decision
     timeout_s: 600             # informative; external processes and AI calls have their own bounded timeouts
@@ -26,10 +26,9 @@ steps:                         # executed in order; stages must be non-decreasin
 cache: {enabled: true, stages: [parse, text_recovery, layout]}
 router:                        # only for kind: auto
   routes: {baseline: baseline, hybrid: hybrid, preserve: preserve}
-  multi_column_pages_min: 1
-  tables_min: 1
   uncaptioned_figures_min: 1
-  prefer_genai_for_complex: true
+  formula_chars_min: 20
+  prefer_genai: true
 ```
 
 A stage may hold several steps (a chain). For example, `enrich` can be
@@ -40,11 +39,11 @@ A stage may hold several steps (a chain). For example, `enrich` can be
 
 | Name | Strategy | Structure | Enrich | Writer mode | Needs |
 |---|---|---|---|---|---|
-| `baseline` | deterministic | `rule_based` | `rule_semantics` | rebuild | nothing (veraPDF/Tesseract optional) |
-| `hybrid` | native + LLM/VLM | `llm_refine` (rules + LLM, ID-grounded) | `rule_semantics` + `genai_alt_text` (optional) | rebuild | `llm` role (else **unavailable**) |
+| `baseline` | deterministic | `rule_based` | `rule_semantics` + `formula_recognition` (optional, `maybe_formulas`) | rebuild | nothing (veraPDF, PaddleOCR/Tesseract optional) |
+| `hybrid` | native + LLM/VLM | `llm_refine` (rules + LLM, ID-grounded) | `rule_semantics` + `formula_recognition` (VLM + PP-FormulaNet, `maybe_formulas`) + `genai_alt_text` (optional) | rebuild | `llm` role (else **unavailable**) |
 | `image_first` | multimodal, experimental | `vlm_page_structure` (VLM regions aligned to lines/graphics) | `rule_semantics` | rebuild | `vlm` role (else **unavailable**) |
 | `preserve` | keep existing tags | `existing_tags` (+ verified improvements) | `rule_semantics` + `genai_alt_text` (optional) | preserve | a usable structure tree |
-| `auto` | routing | chosen by the router | chosen | chosen | — |
+| `auto` | routing (default) | chosen by the router | chosen | chosen | — |
 | `fix_metadata` | deterministic fixing | — | `rule_semantics` | metadata | — |
 | `evaluate` | evaluation only | — | — | — | — |
 

@@ -132,10 +132,21 @@ class Engine:
                 if skip_stages and step.stage in skip_stages or only_stages and step.stage not in only_stages:
                     i += 1
                     continue
+                # an optional step that crashes must not take the run down - nor leave a half-changed IR behind
+                before = ir.model_copy(deep=True) if step.optional and ir is not None else None
+                key_before, pdf_before = upstream_key, ctx.working_pdf
                 rec, ir, upstream_key = self._run_step(started_index + i, step, cfg, ctx, ir, upstream_key, artifacts)
                 records.append(rec)
                 if self.progress:
                     self.progress(rec)
+                if rec.status == StageStatus.FAILED.value and before is not None:
+                    ir, upstream_key, ctx.working_pdf = before, key_before, pdf_before
+                    ir.add_issue(f"{step.stage.value}.optional_failed", f"optional step {step.adapter} failed and was "
+                                 f"skipped: {(rec.error or '')[:300]}", Severity.WARNING, stage=step.stage.value)
+                    if status == "succeeded":
+                        status = "partial"
+                    i += 1
+                    continue
                 if rec.status == StageStatus.FAILED.value:
                     status = "failed"
                     error = rec.error
@@ -194,6 +205,11 @@ class Engine:
         if when == "has_tables":
             n = sum(1 for e in ir.elements.values() if e.role.value == "Table")
             return n > 0, f"tables={n}"
+        if when == "maybe_formulas":
+            from pdfa11y.pipeline.router import math_font_chars
+            figures = sum(1 for e in ir.elements.values() if e.role.value == "Figure")
+            math = math_font_chars(ir)
+            return figures > 0 or math > 0, f"figures={figures}, math_font_chars={math}"
         if when == "complex":
             return ir.profile.complexity == "complex", f"complexity={ir.profile.complexity}"
         return True, ""
@@ -254,6 +270,13 @@ class Engine:
             except Exception as exc:
                 tb = traceback.format_exc(limit=6)
                 log.error("stage %s/%s failed: %s", step.stage.value, name, exc)
+                if ci + 1 < len(candidates):  # a crash falls back like a missing tool; nothing was committed to ir
+                    last_error = f"{name}: {type(exc).__name__}: {exc}"
+                    if ir is not None:
+                        ir.add_decision(stage=step.stage.value, rule="adapter_crashed", outcome="fallback", reason=last_error[:300],
+                                        fallback=True, alternatives=candidates[ci + 1:])
+                    fallback_from = name
+                    continue
                 rec = StageRecord(idx, step.stage.value, name, adapter.version, StageStatus.FAILED.value, started, utcnow(),
                                   round(time.monotonic() - t0, 3), error=f"{type(exc).__name__}: {exc}",
                                   summary=tb[-1500:], params=params.model_dump(mode="json"))

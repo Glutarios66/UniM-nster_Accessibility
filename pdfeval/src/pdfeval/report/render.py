@@ -59,7 +59,7 @@ def batch_csv(reports: list[dict], path: Path) -> None:
     cols = ["file", "sha256", "pages", "tagged", "Q", "T", "S", "q_status", "coverage_core", "coverage_supplemental",
             "conformance_status", "headline_status", "integrity", "standard", "verapdf_compliant", "verapdf_failed_rules",
             "verapdf_ua2_compliant", "verapdf_ua2_failed_rules",
-            "semantic_status", "cost_usd"]
+            "semantic_status", "semantic_depth", "cost_usd"]
     for rid in req_ids:
         cols += [f"{rid}_status", f"{rid}_t", f"{rid}_s"]
     with open(path, "w", newline="", encoding="utf-8") as fh:
@@ -75,7 +75,7 @@ def batch_csv(reports: list[dict], path: Path) -> None:
                    "conformance_status": r["conformance_status"], "headline_status": r["headline_status"], "integrity": r["integrity"]["status"],
                    "standard": std, "verapdf_compliant": sp.get("compliant"), "verapdf_failed_rules": sp.get("failed_rules"),
                    "verapdf_ua2_compliant": ua2.get("compliant"), "verapdf_ua2_failed_rules": ua2.get("failed_rules"),
-                   "semantic_status": r["semantic"]["status"], "cost_usd": r["semantic"]["totals"]["cost_usd"]}
+                   "semantic_status": r["semantic"]["status"], "semantic_depth": r["semantic"].get("depth", "deep"), "cost_usd": r["semantic"]["totals"]["cost_usd"]}
             for q in r["requirements"]:
                 row[f"{q['id']}_status"] = q["status"]
                 row[f"{q['id']}_t"] = q["t_score"]

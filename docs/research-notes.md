@@ -1,0 +1,120 @@
+# Research notes for the Master's thesis
+
+Status: 2026-11-08. Knowledge from the implementation that is relevant for writing the thesis chapters. Each item is
+classified as follows:
+
+- **[F] Fact:** follows from code or specification; cite the source file or decision.
+- **[O] Observation:** measured result, with its evidence; cite the measurement.
+- **[H] Hypothesis:** a plausible explanation that has not been tested; do not present it as a finding.
+- **[P] Planned experiment:** would test a hypothesis; not done.
+
+Evidence abbreviations:
+- **TB** = [technology-benchmark.md](technology-benchmark.md);
+- **Dn / Pn** = [design-decisions.md](design-decisions.md);
+- **L-…** = [limitations.md](limitations.md).
+
+## 1. Design
+
+- **[F] Grounding as the central design principle.** Every semantic proposal must reference primitives that are tied
+  to content-stream operators (D2). This separates *analysis*, which may be heuristic or generative, from *writing*,
+  which is deterministic and verifiable. It is the architectural answer to the risk that GenAI invents content: an
+  invented ID or text has nothing to bind to.
+- **[F] Separation of remediation and evaluation.** pdfeval imports nothing from pdfa11y (pdfeval ADR-0001), and
+  pdfa11y validates the output PDF, not its own IR. This is what allows a claim like "the evaluation is not an
+  artefact of the remediation code". Limit: same author (L-EVAL-05).
+- **[F] Technologies are exchangeable per stage and per sub-function.** Ports and adapters with YAML pipelines (D1)
+  made the benchmark's one-factor ablations possible without code changes (TB 3.2). The author's requirement was
+  "best tool per sub-function", not "fewest technologies" (D23). This led to combinations such as PP-DocLayout for
+  formula *detection* while rejecting it for page *structure*.
+- **[F] Evidence-gated conformance claims** (D6, D17) operationalise the distinction between "tagged", "passes
+  machine-checkable rules" and "accessible".
+- **[F] Preserve before rebuild** (D8): the existing structure, when consistent, carries author knowledge that
+  heuristics cannot recover. The router's R1 encodes this.
+
+## 2. Implementation
+
+- **[F] Technical challenges and solutions:**
+  - Text operators shared by several logical elements are split at glyph level without changing rendering (D3,
+    pixel test).
+  - Marked content must not cross `q/Q`, `BT/ET` or path objects (D4). A violation inside a clipping path caused
+    PAC to abort ("Operator BDC not allowed"); a regression test now covers it ([development-log.md](development-log.md),
+    2026-11-06).
+  - OCR text layers are written by pdfa11y itself with a glyphless Identity-H font, so all OCR engines produce the
+    same kind of text layer and pass veraPDF (D22).
+  - Missing ToUnicode mappings are recovered only from exact sources, or from a hypothesis verified by OCR (D15).
+- **[F] Heavy or conflicting tools run in isolated processes** (`uv run --no-project --with …`). The reasons are
+  dependency conflicts (Docling pins typer < 0.27), licence separation (DocLayout-YOLO, AGPL) and memory. JSON is the
+  only interface.
+- **[O] Office exports.** Most born-digital Office exports need mechanical document-level repairs rather than new
+  semantics to reach veraPDF compliance (D15: 2/13 compliant before the repairs).
+
+## 3. Evaluation methodology
+
+- **[F] Two kinds of ground truth were available:**
+  - third-party remediated versions of 4 documents, a structural reference;
+  - text layers of the digital originals, an OCR reference.
+
+  Everything else is judged by validators (veraPDF), rule-based requirement checks (pdfeval T) or a GenAI judge
+  (pdfeval S).
+- **[F] Lexicographic comparison rule** (protocol): validator compliance outranks score differences. This avoids
+  trading a hard failure for a small semantic gain. Its weakness: it inherits the evaluator's blind spots
+  (L-EVAL-01, ISCED).
+- **[O] Validator compliance alone is misleading.** DocLayout-YOLO and paddle_layout were "compliant" on
+  gesamtmitdb2518 because they missed lists and the logo; a missed figure needs no alt text (D21, D22). Structure
+  metrics against references are needed in addition.
+- **[O] The choice of PDF/UA part changes scores.** Scoring PDF 1.7 files with PDF/UA-2 failed every file on the
+  namespace rule and capped Q via a blocker (D17). Scores before and after pdfeval mapping 1.1.0 are not comparable.
+- **[O] Reference quality matters.** An OCR-based reading-order reference gave a wrong conclusion: the reading order
+  looked like the main weakness, 0.56 vs 0.90 for PyMuPDF. Hand-checked regions corrected it to 0.78 (D23, T6b).
+- **[O] Single-run GenAI evaluation hides variance.** At depth `deep`, all three runs agreed for 77 % of items and 9 %
+  were inconclusive because of spread (D18). The benchmark used `quick`.
+
+## 4. Results (measured, see TB for full tables)
+
+- **[O] GenAI vs deterministic, per sub-function** (TB 8.3):
+  - GenAI clearly better where content must be *generated* that is not in the PDF: alt text (holdout: 8/8 instead
+    of 2/8 compliant) and formula semantics (5/5 instead of 3/5 exact).
+  - GenAI not better, or worse, where the information is already in the PDF:
+    - LLM structure refinement: holdout 3 : 3 : 2, ΔQ 0.000;
+    - VLM page structure: worse on all reference metrics;
+    - deep-learning layout detectors as structure source: lose against rules.
+- **[O] Hybrid vs baseline** (n = 14): T +0.030 (95 % CI 0.018–0.042, Wilcoxon p = 0.0039); failed veraPDF rules
+  −1.29 (p = 0.0039); runtime +93 s; 0.017 credits per document.
+- **[O] Router.** `auto` matches the best pipeline on 12/14 documents with mean regret 0.003. It is as good as always
+  using hybrid, but faster (p = 0.0002) and cheaper (p = 0.0005).
+- **[O] Preserve.** It keeps 97–100 % of the structure of third-party remediated controls; rebuilding them loses up
+  to a quarter of the reading order (TB 7.1).
+- **[O] OCR.** PaddleOCR F1 0.999 > EasyOCR 0.989 > Tesseract deu+eng 0.976 ≫ Tesseract eng 0.837 (0 % umlauts).
+  Language data matters more than the engine for German text.
+
+## 5. Discussion and limitations
+
+### Discussion points supported by evidence
+
+- **[O] Generation vs analysis.** GenAI adds value for *generation* (descriptions, transcription of formula images),
+  less for *analysis* of information already present (layout, order, roles). This suggests a division of labour:
+  deterministic structure, GenAI for missing content.
+- **[O] Automation reaches validator compliance more easily than semantic quality.** Compliance on the holdout is
+  8/8 with hybrid, but the semantic score S is only 0.74. Low S rules include summaries (UND-06-S1 ≈ 0), bookmarks matching
+  content (OPE-05-S1 ≈ 0.43) and grouping (PER-07-S1 0.47–0.68). Several of these concern author content that remediation should not change.
+- **[O] Existing tags are an asset.** Where they are usable, preserving them beats every rebuild in reference
+  metrics. Where they are partially wrong, neither strategy is clearly better (P3).
+- **[F] Cost of GenAI** is small in credits (≈ 0.02 per document) but large in runtime. It also adds a dependency on
+  a remote, changing model; reproducibility suffers (L-SEM-05).
+
+### Hypotheses (not tested)
+
+- **[H]** The low acceptance of LLM reading orders (12 of 110) is caused by the prompt design rather than model
+  capability: the prompt shows only part of the page's blocks but asks for a permutation of all blocks (L-SEM-02).
+- **[H]** A narrower `maybe_formulas` condition would remove most of the baseline's runtime increase without losing
+  formulas (P2).
+
+### Planned experiments (not done)
+
+- **[P]** Rerun `llm_refine` with a prompt that lists all top-level blocks of a page, then compare the acceptance
+  rate and Q against `fh_nollm` on a fresh corpus (tests the first hypothesis, decides P1).
+- **[P]** `--depth deep` for hybrid and baseline on the holdout, to measure GenAI variance (protocol deviation 2).
+- **[P]** Evaluation of the fixture ground truth for the extended set (protocol deviation 5).
+- **[P]** Human reference annotations (template in `pdfeval/reference/`) to validate the S scores. The thesis scope
+  excludes manual evaluation, so this would be future work.
+- **[P]** Real paper scans instead of rendered images; PAC 2024 runs on Windows.

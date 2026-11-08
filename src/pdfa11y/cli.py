@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from datetime import datetime
 import logging
 import shutil
 import sys
@@ -19,6 +20,8 @@ exp_app = typer.Typer(help="Controlled experiments (documents x pipelines x repe
 app.add_typer(pipelines_app, name="pipelines")
 app.add_typer(ir_app, name="ir")
 app.add_typer(exp_app, name="experiment")
+keys_app = typer.Typer(help="API keys for the REST API (pdfa11y serve): create, list, revoke.")
+app.add_typer(keys_app, name="keys")
 
 
 def _setup_logging(verbose: bool) -> None:
@@ -44,12 +47,31 @@ def _gt_for(path: Path, gt_manifest: Optional[Path]) -> Optional[dict]:
     return None
 
 
+def _auto_out_dir() -> Optional[Path]:
+    """Default folder for the remediated PDFs (PDFA11Y_AUTO_OUT, default "out"; "false"/"off"/"" disables)."""
+    import os
+    v = os.environ.get("PDFA11Y_AUTO_OUT", "out").strip()
+    return None if v.lower() in ("", "false", "off", "0", "no") else Path(v)
+
+
+def _publish_pdf(svc, run_id: str, source: Path, dest_dir: Path) -> Optional[Path]:
+    """Copy only the remediated PDF of a run to dest_dir under the source's file name (the run itself stays in var/)."""
+    try:
+        pdf = svc.artifact_path(run_id, "output_pdf")
+    except KeyError:
+        return None
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    target = dest_dir / source.name
+    shutil.copyfile(pdf, target)
+    return target
+
+
 def _print_summary(svc, rs, out: Optional[Path], as_json: bool) -> None:
     run = svc.get_run(rs.run_id)
     if out is not None:
         out.mkdir(parents=True, exist_ok=True)
         for kind, name in (("output_pdf", "remediated.pdf"), ("ir", "ir.json"), ("evaluation_report", "evaluation_report.json"),
-                           ("manifest", "manifest.json"), ("verapdf_report", "verapdf_report.json"),
+                           ("manifest", "manifest.json"), ("execution_report", "execution_report.json"), ("verapdf_report", "verapdf_report.json"),
                            ("write_mapping", "write_mapping.json")):
             try:
                 shutil.copyfile(svc.artifact_path(rs.run_id, kind), out / name)
@@ -60,8 +82,13 @@ def _print_summary(svc, rs, out: Optional[Path], as_json: bool) -> None:
         return
     m = run["metrics"] or {}
     typer.echo(f"run {rs.run_id}  status={run['status']}  pipeline={run['pipeline']}  ({run['duration_s']}s)")
-    if run["route"]:
-        typer.echo(f"  route: {run['route']['pipeline']} via {run['route']['rule']} - {run['route']['reason']}")
+    try:
+        from pdfa11y.pipeline.execution_report import render_text
+        report = json.loads(svc.artifact_path(rs.run_id, "execution_report").read_text(encoding="utf-8"))
+        for line in render_text(report):
+            typer.echo(line)
+    except KeyError:
+        pass
     for st in run["stages"]:
         flag = " (cache)" if st["cache_hit"] else ""
         typer.echo(f"  [{st['status']:>11}] {st['stage']:<13} {st['adapter']:<22} {st['duration_s']:>7.2f}s{flag}  "
@@ -102,6 +129,11 @@ def process(file: Path = typer.Argument(..., exists=True, dir_okay=False),
         opts["ground_truth"] = gt
     rs = svc.process_file(file, pipeline, opts)
     _print_summary(svc, rs, out, as_json)
+    auto = _auto_out_dir()
+    if out is None and auto is not None and not as_json:
+        target = _publish_pdf(svc, rs.run_id, file, auto / file.stem)
+        if target is not None:
+            typer.echo(f"  remediated PDF: {target}")
     raise typer.Exit(0 if rs.status in ("succeeded", "partial") else 2)
 
 
@@ -150,10 +182,23 @@ def batch(inputs: list[Path] = typer.Argument(..., help="PDF files and/or direct
     for p in inputs:
         files.extend(sorted(p.rglob("*.pdf")) if p.is_dir() else [p])
     doc_ids = [svc.ingest(f).id for f in files]
+    sources: dict[str, list[Path]] = {}
+    for d, f in zip(doc_ids, files):
+        sources.setdefault(d, []).append(f)  # identical content under several names: copy under each name
+    started = datetime.now().strftime("%Y-%m-%d_%H%M%S")
     job, runs = svc.submit("batch", doc_ids, [pipeline])
     typer.echo(f"job {job.id}: {len(runs)} runs queued; executing with {concurrency} workers ...")
     drain(svc, concurrency)
     j = svc.get_job(job.id)
+    auto = _auto_out_dir()
+    if auto is not None:
+        dest = auto / f"batch_{started}"
+        n = 0
+        for r in j["runs"]:
+            for src in sources.get(r["document_id"], []):
+                n += _publish_pdf(svc, r["id"], src, dest) is not None
+        if n and not as_json:
+            typer.echo(f"remediated PDFs ({n}) in {dest}")
     if as_json:
         typer.echo(json.dumps(j, indent=1, default=str))
         return
@@ -360,3 +405,48 @@ def cleanup(older_than_days: float = typer.Option(14.0)):
 
 if __name__ == "__main__":  # pragma: no cover
     sys.exit(app())
+
+
+# ---------------------------------------------------------------------------
+# API keys
+# ---------------------------------------------------------------------------
+
+
+@keys_app.command("create")
+def keys_create(name: str = typer.Option(..., "--name", help="who the key is for"),
+                admin: bool = typer.Option(False, help="full access (all documents, pipelines, experiments)"),
+                allow_ai: bool = typer.Option(False, help="GenAI pipelines/evaluation (costs credits)"),
+                pipelines: str = typer.Option("", help="comma-separated allowed pipelines (default: auto, baseline, "
+                                                       "preserve, fix_metadata, evaluate)"),
+                runs_per_day: int = typer.Option(50), max_pages: int = typer.Option(100),
+                requests_per_minute: int = typer.Option(60),
+                days: int = typer.Option(0, help="valid for N days (0 = no expiry)")):
+    """Create a key. The key is printed once; only its hash is stored."""
+    from datetime import timedelta
+    from pdfa11y.api.auth import KeyStore
+    from pdfa11y.infrastructure.db import now
+    k, plain = KeyStore(_svc().db).create(
+        name, admin=admin, allow_ai=allow_ai, pipelines=[p.strip() for p in pipelines.split(",") if p.strip()],
+        runs_per_day=runs_per_day, max_pages=max_pages, requests_per_minute=requests_per_minute,
+        expires=now() + timedelta(days=days) if days else None)
+    typer.echo(f"id:  {k.id}\nkey: {plain}\n(shown only once - store it safely)")
+
+
+@keys_app.command("list")
+def keys_list():
+    """All keys (without secrets)."""
+    from pdfa11y.api.auth import DEFAULT_PIPELINES, KeyStore
+    for k in KeyStore(_svc().db).list():
+        state = "revoked" if k.revoked else ("expired" if k.expires and k.expires < datetime.utcnow() else "active")
+        typer.echo(f"{k.id}  {k.prefix}...  {state:<8} {'admin' if k.admin else 'user ':<5} ai={k.allow_ai!s:<5} "
+                   f"runs/day={k.runs_per_day} pages={k.max_pages} rpm={k.requests_per_minute} "
+                   f"pipelines={','.join(k.pipelines or DEFAULT_PIPELINES)} last_used={k.last_used}  {k.name}")
+
+
+@keys_app.command("revoke")
+def keys_revoke(key_id: str = typer.Argument(...)):
+    """Revoke a key immediately."""
+    from pdfa11y.api.auth import KeyStore
+    ok = KeyStore(_svc().db).revoke(key_id)
+    typer.echo("revoked" if ok else "unknown key id")
+    raise typer.Exit(0 if ok else 1)

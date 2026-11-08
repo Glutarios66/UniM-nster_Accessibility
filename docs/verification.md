@@ -1,5 +1,8 @@
 # Verification log
 
+> **Historical (2026-11-03/04).** Later verification results are recorded in [development-log.md](development-log.md),
+> [evaluation.md](evaluation.md) and [technology-benchmark.md](technology-benchmark.md).
+
 **Environment:**
 * macOS 26.6.2 (arm64, 18 GB RAM), Python 3.12.15, uv 0.12.23;
 * veraPDF 1.30.0 (profiles ua1, ua2, wt1a, wt1r, plus PDF/A);

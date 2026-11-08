@@ -1,0 +1,288 @@
+# Processing pipeline
+
+Status: 2026-11-08. This document describes each processing stage as implemented. The engine and YAML mechanics are
+in [architecture.md](architecture.md) and [pipelines.md](pipelines.md); data structures in [ir.md](ir.md).
+
+## 0. Classes of operations
+
+Throughout this document every operation is labelled with one of four classes. The distinction matters for
+reproducibility (same input → same output?) and for the thesis question where GenAI adds value.
+
+| Class | Meaning | Reproducible | Examples |
+|---|---|---|---|
+| **Deterministic** | Follows from the PDF specification or exact data; no estimation | yes | ParentTree construction, ToUnicode from a font `cmap`, removing `/CIDSet` |
+| **Heuristic** | Hand-written rules with thresholds that estimate document semantics | yes (same code + parameters) | heading detection by font size, XY-cut reading order, caption regexes |
+| **Learned (non-generative ML)** | Trained models with fixed weights, run locally | yes in practice (CPU inference) | PaddleOCR, PP-DocLayout, PP-FormulaNet, lingua, Tesseract LSTM |
+| **GenAI** | LLM/VLM generating free text or structured proposals | no (sampling; models change server-side) | alt text, LLM structure refinement, formula LaTeX via VLM, semantic evaluation |
+
+GenAI output is never written directly: every proposal is validated against a JSON schema, grounded to existing IR
+primitives, and applied only above a confidence threshold. Rejected proposals are recorded as `Decision`s
+([architecture.md](architecture.md), section 4.1).
+
+## 1. PDF parsing (`parse`, optional `text_recovery`)
+
+**Objective.** Read the document without modifying it and decide which pages need text recovery.
+
+**Input / output.** Source PDF (read-only copy) → `DocumentIR` with `source`, `metadata`, `fonts`, `pages[]` (size,
+rotation, boxes, annotations, page features), `tagging`, `profile`, and the existing structure tree as
+`original_elements`.
+
+**Approach** (`adapters/parsing/pikepdf_parser.py::PikePDFParser`, deterministic):
+
+1. Open with pikepdf; record SHA-256, PDF version, page count, encryption, producer.
+2. Read metadata (Info + XMP title, language, `pdfuaid`, `DisplayDocTitle`, outlines) and fonts (subtype, embedded,
+   ToUnicode, pages).
+3. Read the existing `StructTreeRoot` (if any) into `original_elements`, resolving MCIDs per page and the ParentTree
+   (`_read_structure`).
+4. Run one grounded pdfminer pass (`grounded.iter_page_primitives`) for page features: visible and invisible
+   (render mode 3) characters, image coverage, existing MCIDs, text not covered by marked content.
+5. Classify pages: `is_scanned` = image coverage ≥ 0.5 and fewer than 10 visible characters; `needs_ocr` =
+   scanned and fewer than 10 invisible characters (parameters `scanned_image_coverage`, `min_visible_chars`).
+6. Assess the existing tree (`_check_parent_tree`): `usable` only if the ParentTree maps every MCID back, no content
+   MCID is unreferenced, no tree MCID is dangling, ≥ 99 % of text pages carry MCIDs, no visible glyph is outside
+   marked content, there are structure elements, and no non-standard role lacks a RoleMap entry. Every failed
+   condition is stored in `tagging.problems`.
+7. Profile: `category` = born_digital / scanned / mixed / empty.
+
+**Text recovery** (`when: needs_ocr`, learned): the default chain is `paddleocr` → `tesseract_ocr` → `none`.
+
+- PaddleOCR (PP-OCRv5) and EasyOCR return words with boxes from an isolated process.
+- Tesseract returns TSV word boxes.
+- In all three cases pdfa11y writes the invisible text layer itself (`adapters/ocr/text_layer.py::add_text_layer`):
+  - an embedded glyphless TrueType font as Type0/Identity-H, so `.notdef` is never used;
+  - ToUnicode 1:1;
+  - render mode 3, font size = box height, `Tz` scales the word to the box width;
+  - a real space after every word.
+- The result is a new **working PDF**; the original operators stay untouched.
+- If an engine is missing or crashes, the engine falls back to the next candidate and records `adapter_crashed` or
+  `capability` decisions.
+
+**Interactions.** Parse features drive the `needs_ocr` condition, the router (R0, R1, R3) and the `preserve` path
+(only a usable tree can be preserved).
+
+**Errors and limitations.**
+- Password-protected files raise an error.
+- OCR on rotated scanned pages is unsupported.
+- The scanned-page threshold is a heuristic: pages with a full-page image and a few words are classified as scanned.
+
+**Configuration.** `ParseParams`; OCR `dpi`, `lang` (Tesseract language codes; `deu+eng` default); `--no-ocr`.
+
+**Accessibility relevance.** PER-19 (real, Unicode-mappable text); without a text layer no structure can be built.
+
+## 2. Layout and feature extraction (`layout`)
+
+**Objective.** Turn every painted object into a grounded primitive with geometry and style.
+
+**Input / output.** IR + working PDF → per page `spans` (word level), `lines`, `graphics`, `regions`,
+`content_digest`, `layout_rotation`.
+
+**Approach** (`adapters/layout/grounded.py`, `pdfminer_layout.py::PdfminerGroundedLayout`):
+
+1. **Grounding (deterministic).**
+   - pikepdf parses the content stream into an operator list.
+   - pdfminer's interpreter is driven with exactly that list (custom `_Interpreter`/`_Device`).
+   - Every glyph, image, path and shading carries the index of the operator that painted it.
+   - For text-showing operators, the glyph's position inside the operands (TJ element, byte offset) is kept as
+     `OpCharMap`.
+   - A SHA-256 digest of the operator list is stored for the writer.
+2. **Spans (heuristic).** Glyphs are grouped into word spans at a gap of 0.18 em (`word_gap_em`). Each span records
+   `op_index`, `char_start`/`char_end`, font, size, bold/italic (font-name regexes), `existing_mcid`,
+   `in_form_xobject`, `invisible`, `unicode_ok`.
+3. **Lines (heuristic).** Spans with ≥ 50 % vertical overlap form lines (`line_overlap`).
+4. **Regions and columns (heuristic).** Recursive XY-cut (`xycut.py`). A vertical gutter of at least 1.2 em
+   (`col_gap_em`) is preferred over horizontal cuts, so columns are not interleaved. The leaf order is the base
+   reading order.
+5. **Rotation.** Pages whose glyphs are mostly perpendicular are analysed in unrotated user space (decision
+   `layout.unrotated_space`).
+6. **Existing structure.** Original elements are grounded to spans via MCIDs (`_ground_original_structure`).
+
+**Errors and limitations (observed).**
+- Line building can join words across a narrow gutter (< 1.2 em). XY-cut then finds no column gap: Erstsemester page 8
+  (T6b, D23).
+- Vertical text is read as single letters in reverse order (Erstsemester page 32, T6b).
+- Missing space characters in the source cannot be recovered (UND-03-D2, D23).
+
+**Accessibility relevance.** PER-09 (reading order), PER-19, and the precondition for every tag.
+
+## 3. Document structure analysis (`structure`)
+
+**Objective.** Propose a logical structure (roles, nesting, order) that refers only to existing primitives.
+
+**Input / output.** Layout IR → `elements{}` + `root_id` (Document root; artifacts as children of the root in the IR,
+never emitted as structure elements).
+
+### 3.1 Rule-based (`rule_based`, heuristic; default in baseline and hybrid)
+
+Sequence in `_Analyzer.analyze`:
+
+1. **Artifacts.**
+   - Lines in the top/bottom 7 % band (`margin_ratio`) that repeat on ≥ 2 pages (digits normalised) or match a
+     page-number pattern become `Pagination` artifacts.
+   - Text the author marked as `/Artifact` inside a Form XObject stays an artifact.
+   - Margin graphics, repeated images and background shadings become artifacts.
+2. **Tables.**
+   - Ruled tables from pdfplumber (lines strategy) with row/column spans.
+   - Header row = first row with all cells bold, or a ruled-background first row.
+3. **Figures.**
+   - Raster images above `min_figure_area_ratio` (0.4 % of the page).
+   - Vector clusters of ≥ 4 paths and ≥ 2500 pt².
+   - A cluster absorbs at most 150 characters of text (`FIGURE_MAX_LABEL_TEXT`), so body text stays reflowable.
+4. **Segmentation.** Lines are grouped into blocks.
+5. **Classification.**
+   - **Headings:** at most 3 lines and 160 characters, and either font size ≥ 1.12 × body size or (≥ 90 % bold, size
+     ≥ 0.95 × body, no sentence-final punctuation). Text starting with a list marker counts as a heading only if it
+     is numbered like "2.1" or larger than body text. Levels are ranked by
+     (size, bold), with numbering depth ("2.1.3") as tie-breaker. Then normalised: first heading H1, no skipped
+     levels.
+   - **List items:** bullets (including PUA/Wingdings code points), enumerators, bare numbers. Nesting comes from the
+     marker x-position.
+   - **Captions:** "Figure/Abbildung/Tabelle N" patterns.
+   - **TOC entries:** dot leaders + page number, at least 3 entries.
+6. **Continuations.** Paragraphs split across columns or pages are merged (`merge_continuations`).
+7. **Captions** are associated with the nearest figure or table.
+8. **Tree building.**
+   - One reading-ordered stream per page.
+   - `Sect` per heading (`sections: true`).
+   - `L > LI > Lbl/LBody`; `TOC > TOCI`; `Table > TR > TH/TD`.
+9. **Links.** Link annotations become `Link` elements over the covered words (OBJR in the writer).
+10. **Remaining content** and the reading order indices are assigned (`tree_ops.assign_reading_order`).
+
+Every element carries `Provenance` (`rule:<name>`) and `Evidence`, so errors can be attributed to rules.
+
+### 3.2 Existing tags (`existing_tags`, deterministic; preserve)
+
+- **Precondition.** Copies `original_elements`; fails (exit code 2 in the CLI) if no tree exists or
+  `tagging.usable` is false (`require_usable`).
+- **Verified improvements:**
+  - generic roles are upgraded only where the rule-based analysis matches the same MCID content (overlap ≥ 0.95);
+  - empty P (MCIDs but no text or children) become artifacts;
+  - a first table row becomes TH when the layout probe sees ≥ 70 % header-styled cells;
+  - decorative Figures become artifacts only at confidence ≥ 0.8.
+- **Uncovered text** is reported (`structure.untagged_in_existing`, PER-06), not re-tagged.
+
+### 3.3 LLM refinement (`llm_refine`, GenAI; hybrid)
+
+1. Runs the rule-based analysis without sections.
+2. Sends the top-level P, Caption and heading blocks in chunks of ≤ 120 to the `llm` role. Each block is sent as
+   `id | page | position | size | bold | role | text`, fenced as untrusted content.
+3. The model may change roles and propose a per-page order:
+   - **Role changes** are accepted at confidence ≥ 0.7.
+   - **Orders** are accepted only if they are a permutation of **all** top-level blocks of that page (including
+     figure, list and table groups) and have confidence ≥ 0.7.
+4. A failed chunk keeps the rule result (`llm.refine.chunk_failed`).
+5. Sections and heading levels are normalised afterwards.
+
+Measured on the benchmark corpus:
+- 98 of 110 order proposals in `fh_hybrid` were rejected as non-permutations
+  ([technology-benchmark.md](technology-benchmark.md), 8.3).
+- **Hypothesis, untested:** the prompt shows the model only the P/Caption/heading blocks of a chunk, but asks it to
+  order all blocks of the page.
+
+### 3.4 Region-based structure (external tools, VLM)
+
+`adapters/structure/regions.py::build_from_regions` maps typed regions from OpenDataLoader, Docling, DocLayout-YOLO,
+PP-DocLayout or the VLM (`vlm_page_structure`) onto pdfa11y lines:
+
+- **Matching:** geometric overlap **and** text similarity (`SequenceMatcher`); tables are taken from the
+  deterministic extractor.
+- **Order and levels:** detectors without reading order are ordered by XY-cut; heading levels are normalised.
+- **Fallback:** pages without a result fall back to the rule-based structure.
+- **Benchmark:** all region-based sources lost against `rule_based` on dev (5.1 in the benchmark).
+
+**Limitations of stage 3.** See [limitations.md](limitations.md):
+- borderless tables;
+- complex table headers;
+- heading-level offset against reference documents (title as H1);
+- notes and bibliography not structured in rebuild mode;
+- the T-score does not detect lost tables (ISCED).
+
+## 4. Semantic tagging and enrichment (`enrich`, chain)
+
+**Objective.** Add the semantic attributes that structure alone does not give: language, title, alternative texts,
+formula semantics, navigation.
+
+| Step | Class | What it does | Condition |
+|---|---|---|---|
+| `rule_semantics` | heuristic + learned | Document language (lingua, restricted to expected languages; stop words as fallback); passage `Lang` from 6 words at confidence ≥ 0.9; title from metadata > first H1 > largest line on page 1 > file name, generator placeholders ("Untitled", "Microsoft Word - …", file names) rejected; caption-derived alt text (`alt_text_fallback: caption`, flagged `needs_review`); very small or repeated images → artifact | always |
+| `formula_recognition` | learned (+ GenAI in hybrid) | PP-DocLayout finds formula boxes; boxes are matched to Figures or to text inside the box; LaTeX from the VLM (hybrid) or PP-FormulaNet (baseline); hybrid cross-checks both and flags disagreement (`enrich.formula_disagreement`); `/Alt` from the VLM or the deterministic reader `latex_speech.py`; MathML via latex2mathml; labels "(1) …" become the formula's Caption; inline formulas (detector confidence ≥ 0.75) become Formula children of the P | `maybe_formulas` (figures > 0 or math-font characters > 0) |
+| `genai_alt_text` | GenAI | For each Figure: page render + crop + surrounding text → `{decorative, alt_text, figure_type, confidence, rationale}`; author alt text is never overwritten (`overwrite_existing: false`); caption-derived alt is replaced; decorative only at confidence ≥ 0.85; below 0.5 nothing is applied | `has_figures` |
+| `navigation_links` | heuristic | Invisible links (no border, no appearance stream) for cross-references ("Kapitel 3.2", "Abbildung 4"), TOC lines and plain URLs/e-mails; only unique targets; skipped and unresolved candidates are counted | always (optional) |
+
+**Accessibility relevance.**
+- PER-01/02 (alt text), PER-03 (decorative), PER-14 (formulas), UND-01 (language), OPE-04 (title).
+- OPE-05/OPE-07 (navigation, links). The links are beyond conformance (D13).
+
+**Limitations.**
+- Without a VLM, figures without caption keep no alt text; this is the most frequent remaining veraPDF failure
+  (7.3).
+- Formula detection runs on every document with figures (cost: median +25 s in the baseline).
+- Spoken formula text from rules is unambiguous rather than natural.
+
+## 5. Structure tree construction and reading order (`write`)
+
+**Objective.** Write a tagged PDF whose marked content corresponds exactly to the IR.
+
+**Input / output.** IR + working PDF → `output.pdf`, `write_mapping.json`.
+
+**Modes** (`WriterParams.mode`):
+- `rebuild`: existing MCIDs and tags are replaced.
+- `preserve`: the existing tree is kept; only grounded changes to existing elements are applied.
+- `metadata`: document level only.
+- `auto`: preserve when ≥ 90 % of elements come from the existing tree.
+
+**Rebuild sequence** (`pikepdf_writer.py::_rebuild`, deterministic):
+
+1. **Claims.** Per page, the claims are derived from the IR content references, the only source of grounding.
+2. **Verification.** Per-glyph byte maps are re-derived and their alignment with the IR is verified. A digest
+   mismatch raises `GroundingError`.
+3. **Content stream rewrite** (`content_tagger.tag_page`):
+   - every painting operator ends up in exactly one marked-content sequence, either a structure MCID or `/Artifact`
+     with type/subtype;
+   - sequences never cross `q/Q`, `BT/ET`, `BX/EX` or existing `BMC/BDC/EMC`, and never start inside a path object
+     (D4);
+   - shared text operators are split at glyph level for simple and Identity-H/V fonts (D3); otherwise the majority
+     owner takes the operator and a warning is recorded.
+4. **Structure elements** in reading order, with:
+   - `/Alt`, `/ActualText`, `/Lang`;
+   - Figure `/BBox`;
+   - table attributes (Scope, ColSpan, RowSpan, Headers) and list attributes (`ListNumbering`).
+5. **ParentTree** (page arrays indexed by MCID, plus annotation keys), OBJR for links and annotations.
+6. **Remaining annotations** (non-link, widgets) are tagged as `Annot`/`Form` or attached to the Document.
+7. **Document level:**
+   - `MarkInfo`, `Lang`, XMP/Info title, `DisplayDocTitle`;
+   - `Tabs /S`;
+   - bookmarks from headings (multi-page);
+   - removal of `/CIDSet` (not for PDF/A-1).
+
+**Reading order** in the output is the order of structure elements in the tree, i.e. the IR order from stage 3
+(XY-cut, rule tree building, optional LLM permutation, or the existing tree in preserve).
+
+## 6. Accessibility remediation (inside `write`)
+
+Repairs on the written object graph. Each is deterministic, targets one veraPDF/Matterhorn condition, changes nothing
+visible, and is counted in `write_mapping.json`.
+
+| Module | Repairs (rule) |
+|---|---|
+| `ua_fixups.py` | LI children into LBody (7.2-20); short table rows completed by geometry or ColSpan (7.2-42/43); TH Scope (7.5-1); skipped heading levels closed up (7.4.2-1); annotation `/Contents` (7.18.1-2, 7.18.5-2); optional-content names (7.10); Type 1 `/CharSet` removal (7.21.4.2); `.notdef` references removed with an equal TJ offset (7.21.8); missing font programs embedded from a same-family subset or an installed font with the same PostScript name, if widths match and `fsType` allows (7.21.4.1); Wingdings/Symbol PUA → Unicode (UA-2 8.4.3); Caption placement (UA-2 8.2.5.27); single Document root (UA-2 8.2.5.2); P around Hn; orphan MCIDs in Form XObjects |
+| `tounicode.py` | ToUnicode CMaps for Identity-encoded TrueType CID fonts and simple fonts. Sources in order: font `cmap`, `post` glyph names, Mac standard order. The last is accepted only if OCR of the rendered glyphs agrees ≥ 0.85 (7.21.7) |
+| `footnotes.py` (preserve) | `Lbl` for the note number, Link + `/Ref` from the reference mark to the Note, one Note per footnote |
+| `ua2.py` (PDF 2.0 input) | Namespaces and `/NS`; RoleMap resolution; Note → FENote; structure destinations `/SD`; TOCI `/Ref`; MathML associated files for formulas |
+| `conformance_gate` (separate `write` step) | Adds `pdfuaid:part` 1 or 2 (rev 2024) to a candidate copy, keeps it only if veraPDF reports zero failures for that copy |
+
+**Implication.** These repairs explain most of the step from "tagged" to "veraPDF-compliant" for born-digital
+Office exports. They do not establish semantic correctness.
+
+## 7. Validation and evaluation (`validate`, and pdfeval)
+
+Validation runs on the **output PDF**, never on the IR.
+
+| Step | Class | What it checks |
+|---|---|---|
+| `structural_checks` | deterministic | S01–S15 (independent re-parse): tree and MarkInfo, roles, MCID/ParentTree/OBJR round trip, all content tagged or artifact (+ plausibility of the artifact share), Figure alt, heading hierarchy, paragraphs, lists, tables, annotations/links, language, title, fonts, bookmarks, text on image pages |
+| `verapdf` | deterministic | Official rules; profile `auto` = ua1 for PDF 1.x, ua2 for PDF 2.0; `wt1a`/`wt1r` on request; clause-level evidence |
+| `ground_truth` | deterministic | Against dataset annotations (headings F1 and order, language, list/table/figure counts) when a manifest is passed |
+| `genai_semantic_eval` | GenAI | Optional (`--semantic-eval`), separate `evaluator_vlm` role, rubric 0–3 |
+| **pdfeval** (separate package) | deterministic + GenAI | 43 requirements, 111 rules, T/S/Q, integrity against the original |
+
+Details, metrics and results: [evaluation.md](evaluation.md).

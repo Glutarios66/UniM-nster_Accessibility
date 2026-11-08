@@ -1,58 +1,201 @@
 # Evaluation
 
-Evaluation is separate from generation. Validation-stage adapters read the
-**output PDF** (not the IR) and contribute `CheckResult`s. These are aggregated
-per requirement of the catalogue (`config/requirements.yaml`, mapping in
-`requirements_mapping.md`) into `evaluation_report.json`.
+Status: 2026-11-08. This document describes how the framework is evaluated: tools, metrics, datasets, configurations
+and where results are recorded. Results are reported only where they come from executed runs. The main quantitative
+results are in [technology-benchmark.md](technology-benchmark.md).
 
-## Methods
+## 1. Objectives
+
+1. **Technical validity.** Is the output a well-formed tagged PDF that passes the machine-checkable PDF/UA rules?
+2. **Structural and semantic quality.** Do roles, order, headings, alt text and formulas match the document?
+3. **Comparison of approaches.** Deterministic, heuristic, learned and GenAI technologies per stage; `baseline` vs
+   `hybrid` vs `preserve` vs `auto` (thesis research questions F1–F3, benchmark protocol).
+4. **Efficiency.** Runtime, memory, AI cost.
+5. **Robustness.** Run success, fallbacks, behaviour on scanned, PDF 2.0, malformed and already tagged input.
+
+The thesis restricts evaluation to automated methods. No manual human evaluation is implemented. pdfeval contains a
+template for human reference annotations (`pdfeval/reference/`), but no such annotations exist.
+
+## 2. Evaluation architecture
+
+```mermaid
+flowchart LR
+    subgraph pdfa11y run
+        W["write"] --> V1["structural_checks<br/>S01–S15"]
+        W --> V2["verapdf<br/>ua1 / ua2"]
+        W --> V3["ground_truth<br/>(fixtures)"]
+        W --> V4["genai_semantic_eval<br/>(optional)"]
+        V1 & V2 & V3 & V4 --> AGG["aggregate →<br/>evaluation_report.json<br/>(internal catalogue)"]
+    end
+    OUT["output.pdf"] --> PE["pdfeval evaluate<br/>(43 requirements, T/S/Q,<br/>integrity vs original)"]
+    OUT --> REF["score_reference.py<br/>(role F1, heading F1, order<br/>vs third-party tagged PDF)"]
+    OUT --> SP["score_special.py<br/>(OCR F1, formulas vs T9)"]
+    W --> OUT
+```
+
+There are two evaluators with different purposes:
+
+| | Internal evaluation (pdfa11y) | pdfeval |
+|---|---|---|
+| Purpose | Feedback inside each run; conformance gate | Independent scoring for the thesis |
+| Code | `src/pdfa11y/adapters/validation/` | `pdfeval/` (no import of pdfa11y) |
+| Catalogue | 23 reconstructed requirements | 43 thesis requirements, 111 rules |
+| Methods | S01–S15, veraPDF, ground truth, optional GenAI judge (0–3) | 76 deterministic rules, 35 semantic rules (0–4), veraPDF mapping, integrity check |
+| Output | `evaluation_report.json` | `<name>.report.json` / `.html` with T, S, Q |
+
+The identifier collision between the two catalogues is documented in
+[accessibility-requirements.md](accessibility-requirements.md), section 1.
+
+## 3. Methods
+
+### 3.1 Technical validation (deterministic)
 
 | Method | What it checks | Limits |
 |---|---|---|
-| `structural:pikepdf` (S01–S15) | Tagged-PDF invariants, re-parsed from scratch (no writer imports): tree, roles, MCID↔tree↔ParentTree↔OBJR, all painted content tagged or artifact (with a plausibility check on artifact text), Figure alt, heading hierarchy, lists, tables, annotations, Lang, title, fonts, bookmarks, text availability | technical, not semantic |
-| `verapdf:<profile>` | Official PDF/UA-1, PDF/UA-2 or WTPDF rules, with an explicit profile. Per failed rule: clause, test, check count, contexts. Per clause without failures: `pass` if objects were checked, `not_applicable` if none were | machine-checkable subset only |
-| `ground_truth:manifest` | Against dataset annotations: heading precision/recall/F1 and order concordance, language, list/table/figure counts | only where annotations exist |
-| `genai:<provider>/<model>` | Separate evaluator role, rubric 0–3 per criterion: alt_text, reading_order, headings, figure_captions, tables, lists; with confidence, rationale, repeat variance, and a `same_model_as_remediation` flag | model judgement, **not** ground truth |
+| `structural:pikepdf` (S01–S15) | Re-parsed from scratch, without writer imports: tree, roles, MCID ↔ tree ↔ ParentTree ↔ OBJR, all painted content tagged or artifact (with plausibility of the artifact share), Figure alt, heading hierarchy, lists, tables, annotations, Lang, title, fonts, bookmarks, text availability | Technical, not semantic |
+| `verapdf:<profile>` | Official PDF/UA-1, PDF/UA-2 (+ ISO/TS 32005) or WTPDF rules with an explicit profile. Per failed rule: clause, test, check count, contexts | Machine-checkable subset only |
+| `ground_truth:manifest` | Against fixture annotations: heading precision/recall/F1 and order concordance, language, list/table/figure counts | Only where annotations exist |
+| pdfeval D rules | 76 deterministic rules on PDF objects (structure, text, interactive, content), including contrast (WCAG formula) and OCR comparison of the extractable text (PER-19-D3) | See `pdfeval/docs/evaluation-report.md`, section 3 |
+| pdfeval integrity | Rendered pages pixel-compared and visible words compared against the original; Q capped at 0.40 on failure | Requires the original |
 
-A method that cannot run produces a `not_run` check (`failure_kind:
-validator_unavailable`) and leaves its requirements `not_tested`. It never
-passes them.
+A method that cannot run produces `not_run` / `inconclusive` and never `pass`.
 
-## Check and requirement statuses
+### 3.2 Semantic evaluation (GenAI)
 
-* **Checks:** `pass`, `fail`, `warning`, `not_applicable`, `not_tested`,
-  `not_run`, `unsupported`, `inconclusive`.
-* **Failure kind:** `absent_feature`, `invalid_implementation`,
-  `inconclusive`, or `validator_unavailable`.
-* **Requirements:** a requirement fails if any applicable error-severity check
-  fails. It gets `warning` for warnings and `pass` only with at least one
-  passing executed check. Disagreement between methods is listed under
-  `conflicts`.
+| Method | Model and configuration | Output |
+|---|---|---|
+| pdfeval S rules | Default in this project: `DeepSeek-V4-Flash` via uniGPT; template `eval-template-1.1`; temperature 0.0; `response_format: json_object`; `max_tokens` 4000; depth `quick` (1 run per item; `deep` = median of 3 with a spread check, only on explicit request) | Rubric 0–4 per item; S = weighted mean; Q = 0.5 T + 0.5 S |
+| `genai_semantic_eval` (pdfa11y) | Role `evaluator_vlm` (not configured in this environment); prompt `eval-1.0`; criteria alt_text, reading_order, headings, figure_captions, tables, lists | Rubric 0–3, flag `same_model_as_remediation` |
 
-## Metrics (`metrics` in the report and the run manifest)
+Safeguards (pdfeval ADR-0004):
 
-* requirement counts per status;
-* structural and technical check pass rates;
-* veraPDF ran / profile / compliant / failed rules / failed checks;
-* mean semantic score (0–3);
-* critical failures (failed high-priority requirements);
-* per-stage timing;
-* AI calls, tokens and estimated cost;
-* issue counts;
-* elements needing review (intervention estimate);
-* `conformance_claimed`.
+- The evaluating model differs from the generating model (gemma-4-31B-it generates, DeepSeek-V4-Flash judges).
+- GenAI never overrides a deterministic `fail`.
+- Document content is fenced in `<pdf_data>`, and items with injection patterns are not sent.
+- Results are cached by content hash.
 
-`experimental_wcag3_inspired_score` is a weighted share of tested requirements
-(pass = 1, warning = 0.5, fail = 0; weights high = 3, medium = 2, low = 1). It
-is an **experimental research metric**, not a WCAG 3 Bronze, Silver or Gold
-rating, and it ignores untested requirements (check `requirements_not_tested`
-next to it).
+### 3.3 Reference-based structural metrics (benchmark)
 
-## Conformance
+`tests/Technology Testing/benchmark/score_reference.py` compares the structure tree of an output with a third-party
+tagged version of the same document (`pdfeval.facts.extract`):
 
-* PDF/UA identification (`pdfuaid:part=1`) is written only when veraPDF `ua1`
-  reports zero failures for the identified file (`conformance_gate`).
-* This means "passes the machine-checkable PDF/UA-1 rules of veraPDF X.Y". It
-  does not establish human-verified conformance: alt-text equivalence, reading
-  order and heading semantics are outside what veraPDF can check.
-* `/MarkInfo /Marked true` on its own is never treated as conformance.
+- role macro-F1;
+- heading F1;
+- heading-level accuracy;
+- reading order (difflib `SequenceMatcher` ratio of the word sequence of the tree).
+
+References exist for 4 documents.
+
+### 3.4 Performance
+
+- Wall time and peak RSS per run: `/usr/bin/time -l` in `run_matrix.py`.
+- Stage durations: `manifest.json` `stages[].duration_s`.
+- AI cost: tokens, uniGPT credits and reported cost per call in `ai_calls.json`; totals in `metrics.ai`.
+
+### 3.5 Robustness and reliability
+
+- **Run status:** `succeeded | partial | unavailable | failed`.
+- **Recorded events:** fallbacks (`Decision` with `fallback=true`), rollback of failed optional steps.
+- **Integrity:** pixel and word comparison against the original.
+- **Inputs:** scanned, PDF 2.0, already tagged, malformed and synthetic edge cases (fixtures) in the benchmark's
+  variant and extended sets.
+- **GenAI variance:** not measured in the benchmark (one run per configuration). pdfeval reports it with
+  `--depth deep`.
+
+### 3.6 Automated tests
+
+| Suite | Size | Last result |
+|---|---|---|
+| `tests/` (pdfa11y) | 101 test functions, 118 test cases | 118 passed, 2026-11-07 |
+| `pdfeval/tests/` | – | 109 passed, 2026-11-08 |
+| pdfeval mutation tests | 43 mutations | 42/43 detected, 43/43 monotone (`pdfeval/docs/validation/mutations.md`, 2026-11-04) |
+
+No test calls a real AI model; providers are tested against local HTTP stand-ins.
+
+## 4. Metrics
+
+### 4.1 Internal evaluation report
+
+Fields in `metrics` of `evaluation_report.json` and `manifest.json`:
+
+- requirement counts per status;
+- structural and technical pass rates;
+- veraPDF fields (ran, profile, compliant, failed rules, failed checks);
+- mean semantic score (0–3), critical failures;
+- stage timing, AI calls, tokens and cost;
+- issue counts and elements needing review;
+- `conformance_claimed`.
+
+`experimental_wcag3_inspired_score` is a weighted share of tested requirements (pass 1, warning 0.5, fail 0;
+weights 3/2/1 by priority). It is an **experimental research metric**, not a WCAG 3 rating, and ignores untested
+requirements.
+
+Check statuses are `pass`, `fail`, `warning`, `not_applicable`, `not_tested`, `not_run`, `unsupported` and
+`inconclusive`. Disagreeing methods are listed as `conflicts`.
+
+### 4.2 pdfeval scores
+
+Defined in `pdfeval/catalog/scoring.yaml` 1.1.0 and pdfeval ADR-0005.
+
+- **Rule scores.** Instance score per D rule = passed / (passed + failed). Per S rule = mean of item medians / 4.
+- **Aggregates.** T and S are weighted means over requirements (core 3, supplemental 1); Q = 0.5 T + 0.5 S.
+- **Exclusions.** N/A and inconclusive results are excluded from the denominator and lower the separately reported
+  coverage.
+- **Blocker cap.** A failing blocker (PER-06, PER-19) or `integrity_failed` caps Q at 0.40.
+- **Status.** `baseline_not_met`, `baseline_incomplete`, `baseline_met` or `baseline_met_plus`. This is a status of
+  the framework, not a certification.
+
+## 5. Datasets
+
+| Dataset | Content | Location | Use |
+|---|---|---|---|
+| Synthetic fixtures | `pilot` (9 files) and held-out `eval` (4 files) with ground-truth manifest | `fixtures/`, `pdfa11y fixtures` | Development, tests, benchmark "extended" set |
+| Test Files | 18 real documents (university brochures, official notices, reports, examples with third-party remediated versions) | `Test Files/` (not distributed) | Technology test T1–T9, pipeline benchmark |
+| Test PDFs | Further documents (`test2`, `test5` used in the benchmark without AI) | `Test PDFs/` | Benchmark extended set |
+| Derived variants | Rendered scans (300 dpi, clean and noisy), PDF 2.0 copies | `var/bench/corpus/` (`derive_corpus.py`) | OCR and PDF/UA-2 sub-tests |
+| arXiv 1706.03762 | 15-page LaTeX paper | `fixtures/external/` (git-ignored) | Robustness run, 2026-11-04 ([verification.md](verification.md)) |
+
+Consent: Test Files and their derived versions may be sent to uniGPT (consent of 2026-11-04). Fixtures, `test2` and
+`test5` were processed without AI.
+
+## 6. Recorded evaluations
+
+| Evaluation | Date | Configuration | Result document |
+|---|---|---|---|
+| README command verification, fixtures, arXiv run | 2026-11-03/04 | deterministic pipelines, no AI | [verification.md](verification.md) (historical: 39 tests then) |
+| pdfeval validation | 2026-11-04 | mutations, validator comparison, two-model agreement (32/37 items exact) | `pdfeval/docs/evaluation-report.md` |
+| Batch runs over Test Files | 2026-11-04/05 | baseline, hybrid with uniGPT | summarised in D15, D16 ([design-decisions.md](design-decisions.md)) |
+| Technology test T1–T9 | 2026-11-05/06 | per-stage libraries and models | `tests/Technology Testing/PROTOKOLL.md`, `results/`, [technology-benchmark.md](technology-benchmark.md) section 4 |
+| Pipeline benchmark | 2026-11-07/08 | 26 configurations, 271 runs, pre-registered protocol | [technology-benchmark.md](technology-benchmark.md); raw data `tests/Technology Testing/benchmark/results/` |
+
+Headline results of the pipeline benchmark (14 main documents, dev + holdout):
+
+- `hybrid` is veraPDF-compliant on 13/14 documents, `baseline` on 4/14 (Wilcoxon p = 0.0039). Q is 0.858 vs 0.827
+  (holdout, n = 8).
+- `auto` picks the best of the three pipelines on 12/14 documents (mean regret 0.003).
+- `preserve` keeps 97–100 % of the structure of 4 third-party remediated controls.
+
+## 7. Reproducibility
+
+- Every run stores:
+  - the pipeline configuration and its hash;
+  - the code version (package version, source hash);
+  - dependency, veraPDF and Tesseract versions;
+  - adapter versions and parameters per stage, decisions, AI models, prompt versions and hashes (`manifest.json`,
+    `ai_calls.json`).
+- The benchmark is re-runnable with the commands in [technology-benchmark.md](technology-benchmark.md), section 12.
+  Seeds for bootstrap statistics are fixed (20261107).
+- **Not reproducible bit-for-bit:**
+  - GenAI outputs: remote models, sampling, possible server-side model changes;
+  - runtimes, which depend on the machine and on model downloads.
+
+## 8. Limitations of the evaluation
+
+Details and evidence: [limitations.md](limitations.md), section "Evaluation".
+
+- pdfeval was written by the same author as pdfa11y. Independent are veraPDF, the third-party references and the
+  OCR/formula ground truth.
+- Semantic scores are judgements of one model at depth `quick`. Their agreement with humans is unknown.
+- Known blind spots: PER-13 does not detect lost tables; PER-11-D2 counts formula labels as lists; PER-14-D2 does not
+  see untagged formula images.
+- Small, opportunistic corpus (14 main documents), only 4 references, synthetic scans, no PAC.

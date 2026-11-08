@@ -1,113 +1,255 @@
 # Architecture
 
-## Two complementary views
+Status: describes the code as of 2026-11-08 (package `pdfa11y` 0.1.0, IR schema 1.1.0). Historical development is
+recorded in [development-log.md](development-log.md); the rationale of individual choices is in
+[design-decisions.md](design-decisions.md).
 
-### Functional view: the six processing stages (thesis Figure 11)
+## 1. Overview
 
-```
- source.pdf (immutable)
-     │
- ① PDF Parsing ──────────── adapters/parsing/pikepdf_parser.py
-     │  metadata, fonts, annotations, page features, scanned evidence,
-     │  existing StructTreeRoot + ParentTree consistency
-     │  (optional) Text recovery ── adapters/ocr/tesseract.py (invisible OCR layer -> new working PDF)
- ② Layout Extraction ────── adapters/layout/{grounded,pdfminer_layout,xycut}.py
-     │  glyphs -> word spans (op_index, glyph range), lines, graphics per operator unit,
-     │  XY-cut regions/columns, orientation handling
- ③ Structure Analysis ───── adapters/structure/{rule_based, existing_tags}.py
-     │                         adapters/ai/stage_adapters.py: llm_refine, vlm_page_structure
-     │  reading order, headings/levels, paragraphs (+continuations), lists, ruled tables,
-     │  figures + captions, artifacts, links
- ④ Semantic Enrichment ──── adapters/enrich/rule_semantics.py, ai: genai_alt_text
-     │  language, title, alt text policy, decorative verification
- ⑤ Structure Construction ─ adapters/writer/{pikepdf_writer, content_tagger}.py
-     │  BDC/EMC + MCIDs, StructElems, ParentTree, OBJR, attributes, metadata, bookmarks
-     │  conformance_gate: evidence-gated pdfuaid identification
- ⑥ Validation & Evaluation ─ adapters/validation/{structural, verapdf, ground_truth, evaluation}.py,
-        ai: genai_semantic_eval  -> requirement-level EvaluationReport
-```
+The repository contains two independent Python packages:
 
-Stages ② to ⑤ pass information through the **IR** (`ir/models.py`), which is
-versioned, validated and snapshotted after every stage. These are the "green
-transitions" of Figure 11, implemented as data rather than log messages.
-Integrated remediation tools would be adapters covering several stages. None
-is bundled; see `docs/decisions.md` D5.
-
-### Logical view: responsibilities (thesis Figure 13)
-
-```
-          ┌──────────────┐   ┌──────────────────┐
-          │  CLI (typer) │   │ REST API (FastAPI)│  api/app.py, cli.py
-          └──────┬───────┘   └────────┬─────────┘
-                 └──────────┬─────────┘
-                    Application services            application/services.py, experiments.py
-             (ingest, runs, rerun, compare, batch, experiments, manifests)
-                 │                         │
-      Orchestration / Engine        Job & run tracking           pipeline/engine.py, router.py
-  (conditions, fallbacks, routing,   (SQLAlchemy: documents,      infrastructure/db.py
-   caching, snapshots, timing)        jobs, runs, stages, artifacts)
-                 │                         │
-   Configurable pipelines (YAML)     Worker pool (spawned          config/pipelines/*.yaml
-   + adapter registry/capabilities    subprocess per run)           pipeline/{config,registry}.py
-                 │                                                  workers/worker.py
-   Stage adapters (ports & adapters) ─── IR ─── Artifact storage    adapters/*, ir/*, infrastructure/storage.py
-                 │
-   AI provider gateway (roles, consent, schema validation, ledger)   adapters/ai/{gateway,anthropic_provider,ollama_provider}.py
-   Evaluation (structural, veraPDF, ground truth, GenAI judge)       adapters/validation/*
-```
-
-Remediation, deterministic fixing and evaluation can each be called on their own:
-
-| Capability | CLI | API | Pipeline |
+| Package | Location | Role | Depends on the other? |
 |---|---|---|---|
-| End-to-end remediation | `pdfa11y process` | `POST /jobs/remediate` | `auto`, `baseline`, `hybrid`, `image_first`, `preserve` |
-| Deterministic fixing only | `pdfa11y fix` | `POST /jobs/fix` | `fix_metadata` |
-| Evaluation only | `pdfa11y evaluate` | `POST /jobs/evaluate` | `evaluate` |
+| **pdfa11y** | `src/pdfa11y/` | Remediation framework: parses a PDF, infers or reuses a logical structure, writes a tagged PDF, validates it. Exposed as CLI, REST API and worker processes. | No |
+| **pdfeval** | `pdfeval/src/pdfeval/` | Evaluation framework: scores *any* PDF against the 43 requirements of the thesis catalogue (deterministic T, semantic S, combined Q). | No (ADR-0001 in `pdfeval/docs/adr/`) |
 
-## The grounding invariant
+The separation is deliberate: the evaluator must not share code with the system it evaluates, so that evaluation
+results are not an artefact of the remediation code (see [design-decisions.md](design-decisions.md), D1, and
+pdfeval ADR-0001). pdfa11y also contains a smaller internal evaluation (structural checks, veraPDF, ground truth,
+optional GenAI judge) that runs inside each pipeline; see [evaluation.md](evaluation.md) for how the two relate.
 
-1. Analysis adapters may propose roles, order, alt text and grouping, but only
-   by referring to **existing IR primitives** (span, line, graphic and
-   annotation IDs).
-2. Spans are tied to `(page, op_index, glyph range)` of the pikepdf-parsed
-   content stream. Graphics are tied to operator ranges, and annotations to
-   `/Annots` indices.
-3. The writer (`pikepdf_writer`) is the only component that edits PDF objects.
-   It re-parses each page, checks the operator digest against the IR (and
-   refuses on mismatch), and wraps exactly the claimed operators or glyph
-   ranges.
-4. The independent checker (`validation/structural.py`, no writer imports)
-   then verifies:
-   * MCID ↔ structure ↔ ParentTree round trip;
-   * that all painted content is tagged or marked as artifact;
-   * nesting, roles, alt text, tables, lists, links, language, title, fonts
-     and bookmarks.
+Architectural style of pdfa11y: a **modular monolith with ports and adapters**. Each processing stage is a port
+(`ports/stage.py::StageAdapter`); every technology is an adapter registered by name
+(`pipeline/registry.py`). Pipelines are declarative YAML files that select one adapter (plus fallbacks) per step.
+All entry points share one application service (`application/services.py::Service`).
 
-## Run lifecycle
-
+```mermaid
+flowchart TB
+    subgraph Entry["Entry points"]
+        CLI["CLI (typer)<br/>cli.py"]
+        API["REST API (FastAPI)<br/>api/app.py + api/auth.py"]
+        WK["Worker pool<br/>workers/worker.py"]
+    end
+    SVC["Application service<br/>application/services.py · experiments.py"]
+    ENG["Pipeline engine<br/>pipeline/engine.py"]
+    RT["Router (auto)<br/>pipeline/router.py"]
+    CFG["Pipeline YAML + validation<br/>config/pipelines/*.yaml · pipeline/config.py · registry.py"]
+    AD["Stage adapters<br/>adapters/*"]
+    IR["Intermediate Representation<br/>ir/models.py · validation.py · io.py"]
+    AI["AI gateway<br/>adapters/ai/gateway.py"]
+    EXT["External tools<br/>veraPDF · Tesseract · Java/OpenDataLoader ·<br/>isolated uv envs (PaddleOCR, EasyOCR, Docling, DocLayout-YOLO)"]
+    DB[("SQLite / SQLAlchemy<br/>infrastructure/db.py")]
+    ST[("Content-addressed storage<br/>infrastructure/storage.py")]
+    CLI --> SVC
+    API --> SVC
+    WK --> SVC
+    SVC --> ENG
+    SVC --> DB
+    SVC --> ST
+    ENG --> CFG
+    ENG --> RT
+    ENG --> AD
+    AD <--> IR
+    AD --> AI
+    AD --> EXT
+    AI --> PROV["Providers: unigpt · anthropic · openai · gemini · ollama · litellm"]
 ```
-POST /jobs/remediate ──> documents (sha256, immutable copy) ──> runs(status=queued)
-worker: claim (atomic) ──> spawn subprocess ──> Service.execute_run
-   engine: parse ─> [OCR] ─> layout ─> (auto: route) ─> structure ─> enrich ─> write ─> gate ─> validate
-   outputs per run dir: output.pdf, ir.json, snapshots/*.json, evaluation_report.json,
-                        verapdf_report.json, write_mapping.json, ai_calls.json, manifest.json
-DB: runs(status, metrics, route), stage_runs(timing, status, cache_hit, usage), artifacts(sha256)
+
+## 2. Module responsibilities
+
+| Module | Responsibility | Key types / functions |
+|---|---|---|
+| `cli.py` | Command line (`process`, `fix`, `evaluate`, `batch`, `compare`, `rerun`, `show`, `inspect`, `capabilities`, `pipelines`, `ir`, `experiment`, `serve`, `worker`, `fixtures`, `cleanup`, `keys`) | `process`, `_print_summary`, `_publish_pdf` |
+| `api/app.py`, `api/auth.py` | REST API (21 routes), API keys with grants, quotas and rate limit | `create_app`, `KeyStore` |
+| `application/services.py` | Ingest, job/run creation, run execution, manifests, reruns, comparisons | `Service.execute_run`, `Service.rerun` |
+| `application/experiments.py` | Experiment matrix (documents × pipelines × repeats) | `run_experiment` |
+| `workers/worker.py` | DB-backed queue, one spawned subprocess per run with hard timeout | `WorkerPool`, `run_isolated`, `recover_stale` |
+| `pipeline/config.py` | Pydantic schema of pipeline YAML, step conditions, router section | `PipelineConfig`, `StepConfig`, `RouterConfig`, `CONDITIONS` |
+| `pipeline/registry.py` | Adapter registry, capability check, static pipeline validation | `register`, `validate_pipeline` |
+| `pipeline/engine.py` | Executes steps: conditions, capability checks, fallbacks, caching, IR validation, snapshots, auto-routing | `Engine.run`, `Engine._run_step` |
+| `pipeline/router.py` | Content-driven choice of baseline / hybrid / preserve | `document_features`, `select_route`, `math_font_chars` |
+| `pipeline/execution_report.py` | Human/machine-readable report per run | `build_execution_report`, `render_text` |
+| `ports/stage.py` | Stage enum, adapter base class, result type | `Stage`, `StageAdapter`, `StageResult` |
+| `ir/` | Typed, versioned IR; invariant validation; JSON I/O with migrations | `DocumentIR`, `validate_ir`, `migrate` |
+| `adapters/parsing/` | Stage 1 | `PikePDFParser` |
+| `adapters/ocr/` | Optional text recovery | `PaddleOCRText`, `EasyOCRText`, `TesseractOCR`, `text_layer.add_text_layer` |
+| `adapters/layout/` | Stage 2: grounded glyph/graphic extraction, lines, XY-cut regions | `grounded.iter_page_primitives`, `PdfminerGroundedLayout`, `xycut` |
+| `adapters/structure/` | Stage 3: rule-based, existing tags, external layout tools | `RuleBasedStructure`, `ExistingTagsStructure`, `regions.build_from_regions` |
+| `adapters/enrich/` | Stage 4: language, title, alt-text policy, formulas, navigation links | `RuleSemantics`, `FormulaRecognition`, `NavigationLinks` |
+| `adapters/ai/` | GenAI adapters and providers | `GenAIAltText`, `LLMStructureRefiner`, `VLMPageStructure`, `GenAISemanticEvaluator`, `AIGateway` |
+| `adapters/writer/` | Stage 5: content tagging, structure tree, PDF/UA repairs, PDF/UA-2, footnotes, ToUnicode | `PikePDFStructWriter`, `content_tagger.tag_page`, `ua_fixups.apply`, `ua2.apply` |
+| `adapters/validation/` | Stage 6: independent structural checker, veraPDF, ground truth, conformance gate, report aggregation | `run_structural_checks`, `run_verapdf`, `ConformanceGate`, `aggregate` |
+| `adapters/external/` | Runner scripts executed in isolated environments (no pdfa11y imports) | `paddle_runner.py`, `docling_runner.py`, ... |
+| `infrastructure/` | Settings (`.env`), capability discovery, database, storage | `get_settings`, `get_capability`, `Database`, `LocalStorage` |
+| `devtools/` | Synthetic fixtures, structure-tree inspector | `generate_all`, `structure_tree` |
+
+Implementation-level detail per module: [implementation.md](implementation.md).
+
+## 3. Processing architecture
+
+### 3.1 Stages
+
+The engine knows seven stage identifiers (`ports/stage.py::STAGE_ORDER`). They map onto the seven processing stages
+used in the thesis as follows; the full description of each stage is in
+[processing-pipeline.md](processing-pipeline.md).
+
+| Thesis stage | Engine stage(s) | Default adapters |
+|---|---|---|
+| 1 PDF Parsing | `parse` (+ optional `text_recovery`) | `pikepdf_parser`; OCR `paddleocr` → `tesseract_ocr` → `none` |
+| 2 Layout and Feature Extraction | `layout` | `pdfminer_grounded` |
+| 3 Document Structure Analysis | `structure` | `rule_based`, `existing_tags`, `llm_refine` |
+| 4 Semantic Tagging and Enrichment | `enrich` (chain) | `rule_semantics`, `formula_recognition`, `genai_alt_text`, `navigation_links` |
+| 5 Structure Tree Construction and Reading Order | `write` | `pikepdf_struct_writer` |
+| 6 Accessibility Remediation | `write` (inside the writer) | `ua_fixups`, `tounicode`, `footnotes`, `ua2`, `conformance_gate` |
+| 7 Validation and Evaluation | `validate` | `structural_checks`, `verapdf`, `ground_truth`; separately `pdfeval` |
+
+Stages 5 and 6 are one engine stage because the repairs operate on the written PDF object graph; they are separate
+modules, not separate adapters.
+
+### 3.2 Data flow
+
+```mermaid
+flowchart LR
+    SRC["source.pdf<br/>(read-only, SHA-256)"] --> P["parse"]
+    P -->|DocumentIR: metadata, fonts,<br/>page features, existing tree| O{"needs_ocr?"}
+    O -->|yes| OCR["text_recovery<br/>→ working.pdf with<br/>invisible text layer"]
+    O -->|no| L
+    OCR --> L["layout"]
+    L -->|spans, lines, graphics,<br/>regions, content digest| R{"auto?"}
+    R -->|router| S
+    R -->|fixed pipeline| S["structure"]
+    S -->|elements tree<br/>(proposed)| E["enrich chain"]
+    E -->|alt, lang, title,<br/>formulas, links| W["write"]
+    W -->|output.pdf + write_mapping.json| G["conformance_gate"]
+    G --> V["validate"]
+    V --> REP["evaluation_report.json<br/>verapdf_report.json"]
+    W -.->|operator digest check| L
 ```
 
-## Automatic routing rules (`pipeline/router.py`)
+All information between stages travels in the **IR** (`ir/models.py`, documented in [ir.md](ir.md)). After the
+`layout`, `structure` and `enrich` stages the engine validates the IR (`ir/validation.py`); an invalid IR fails the
+stage and is never written. After every stage a snapshot is written (`snapshots/NN_<stage>_<adapter>.json`), which
+enables reruns from any stage (`pdfa11y rerun`, `POST /runs/{id}/rerun`).
 
-These are evaluated after parse, OCR and layout; the first match wins. Each
-decision is stored with the features it used.
+### 3.3 Supported processing approaches
+
+| Pipeline | Approach | GenAI | Status |
+|---|---|---|---|
+| `auto` (default) | Prelude parse → OCR → layout, then the router selects one of the three below | depending on route | implemented |
+| `baseline` | Deterministic/heuristic rebuild of the structure tree | no | implemented |
+| `hybrid` | Baseline + LLM structure refinement + VLM formulas + VLM alt text | yes (LLM, VLM) | implemented |
+| `preserve` | Keep a usable existing structure tree; selective verified repairs | optional (VLM alt text) | implemented |
+| `image_first` | VLM segments rendered pages; regions aligned to PDF lines | yes (VLM) | experimental; rejected in the benchmark |
+| `opendataloader`, `docling`, `doclayout_yolo`, `paddle_layout` | External layout model as structure source, grounded by pdfa11y | no | implemented; rejected in the benchmark |
+| `opendataloader_tagged` | External tool writes the tagged PDF itself | no | implemented; rejected in the benchmark |
+| `easyocr`, `paddleocr`, `formulas` | Baseline variants (OCR engine, local formulas) | no | implemented |
+| `fix_metadata` | Document-level fixes only | no | implemented |
+| `evaluate` | Validation only | no | implemented |
+
+"Rejected in the benchmark" means measured worse than the default on the benchmark corpus
+([technology-benchmark.md](technology-benchmark.md)); the pipelines remain available for comparison.
+
+## 4. Core invariants
+
+### 4.1 Grounding
+
+1. Analysis adapters (rules, external layout tools, LLM, VLM) may propose roles, order, alt text and grouping only
+   by referring to **existing IR primitives** (span, line, graphic and annotation IDs).
+2. Spans are tied to `(page, op_index, glyph range)` of the content stream parsed by pikepdf; graphics to operator
+   ranges; annotations to `/Annots` indices (`adapters/layout/grounded.py`).
+3. The writer is the only component that modifies PDF objects. It re-parses each page, compares the operator digest
+   with the IR and refuses to write on mismatch (`GroundingError`), then wraps exactly the claimed operators or
+   glyph ranges in marked content.
+4. The independent checker (`adapters/validation/structural.py`, which imports nothing from the writer) verifies the
+   MCID ↔ structure ↔ ParentTree round trip and that all painted content is tagged or an artifact.
+
+Consequence: model output cannot introduce text that is not in the PDF; an invented ID or text has nothing to bind
+to and is rejected (recorded as a `Decision`).
+
+### 4.2 No silent substitution
+
+A missing capability or a crashing adapter leads either to a declared fallback (recorded as `Decision` with
+`fallback=true` and in the stage record's `fallback_from`) or to the run status `unavailable` / `failed`. An
+optional step that fails is rolled back to the IR before the step (`Engine.run`). The status `partial` signals that
+an optional step did not apply.
+
+### 4.3 Evidence-gated conformance claims
+
+The writer never writes a PDF/UA identification. `conformance_gate` adds `pdfuaid:part` to a candidate copy and keeps
+it only if veraPDF (`ua1` for PDF 1.x, `ua2` for PDF 2.0) reports zero failed rules for that exact file. This claim
+covers the machine-checkable rules only (see [accessibility-requirements.md](accessibility-requirements.md)).
+
+## 5. Automatic routing
+
+The router runs once, after the `layout` step of the `auto` prelude (`Engine.run`). It computes document features
+(`router.document_features`) and evaluates rules in order; the first match wins. The rule set was revised on
+2026-11-07 based on the pipeline benchmark ([technology-benchmark.md](technology-benchmark.md), decision D25).
 
 | Rule | Condition | Route |
 |---|---|---|
-| R0 | no text even after OCR | baseline (graphics only) |
-| R1 | existing tree usable (ParentTree consistent, no untagged visible text, standard roles) | preserve |
-| R2 | complex (multi-column, ruled tables, or uncaptioned figures) **and** a GenAI provider is available with consent | hybrid |
-| R2b | complex but no provider / no consent | baseline, recorded as a fallback from hybrid |
-| R3 | scanned pages (OCR layer added) | baseline |
-| R4 | otherwise | baseline |
+| R0 `no_text` | no text even after OCR | baseline (graphics only) |
+| R1 `usable_existing_tags` | existing tree usable (`TaggingState.usable`: ParentTree consistent, no untagged MCIDs, no dangling MCIDs, ≥ 99 % of text pages tagged, no untagged visible glyphs, only standard or role-mapped roles) | preserve |
+| R2 `genai_benefit` | (uncaptioned large images ≥ `uncaptioned_figures_min` **or** characters in math fonts ≥ `formula_chars_min`) and LLM **and** VLM available with consent | hybrid |
+| R2b `genai_benefit_without_genai` | the same benefit, but no provider or no consent | baseline, recorded as fallback from hybrid |
+| R3 `scanned_after_ocr` | scanned or OCR pages | baseline |
+| R4 `default_deterministic` | otherwise | baseline |
 
-Per page, the `needs_ocr` condition decides OCR (image coverage ≥ 50 %, < 10
-visible characters). Pages with perpendicular text are analysed in unrotated
-user space; that decision is also recorded.
+"Uncaptioned figures" is a heuristic: number of images covering more than 1 % of the page area minus the number of
+caption-like strings ("Abbildung 3", "Fig. 2", ...) in the text (`document_features`). The feature `complexity` is
+still computed and stored, but no longer used for routing.
+
+Every run writes `execution_report.json` (`pipeline/execution_report.py`): requested and selected pipeline, rule and
+reason, document characteristics, technology and status per stage, decisions, fallbacks and GenAI usage.
+
+## 6. Run lifecycle and persistence
+
+```mermaid
+sequenceDiagram
+    participant C as Client (CLI/API)
+    participant S as Service
+    participant DB as Database
+    participant W as Worker
+    participant E as Engine
+    C->>S: ingest(file)
+    S->>DB: Document (sha256, immutable copy in storage)
+    C->>S: submit(pipeline, options)
+    S->>DB: Job + Run(status=queued)
+    W->>DB: atomic claim (UPDATE ... WHERE status='queued')
+    W->>W: spawn subprocess (hard timeout)
+    W->>S: execute_run(run_id)
+    S->>E: Engine.run(pipeline, context)
+    E-->>S: RunOutcome (status, stages, IR, artifacts, route)
+    S->>DB: Run status, metrics, StageRun rows, Artifact rows
+    S-->>C: run dir: output.pdf, ir.json, snapshots/, manifest.json,<br/>execution_report.json, evaluation_report.json,<br/>verapdf_report.json, write_mapping.json, ai_calls.json
+```
+
+- Database tables (`infrastructure/db.py`): `Document`, `Job`, `Run`, `StageRun`, `Artifact`, `ApiKey`, `KeyGrant`.
+  SQLite by default; PostgreSQL via `PDFA11Y_DATABASE_URL` (not tested).
+- Storage (`infrastructure/storage.py`): content-addressed, read-only sources (`storage/sources/<sha256>.pdf`), one
+  directory per run. An S3 adapter exists only as the `ArtifactStorage` protocol, not as an implementation.
+- Caching (`Engine._cache_get/_cache_put`): IR and working PDF of the stages `parse`, `text_recovery`, `layout`,
+  keyed by source hash, upstream key, adapter name, version, parameters and a hash of the package source. Adapters
+  with `deterministic = False` (all GenAI adapters) are never cached.
+- The CLI additionally copies remediated PDFs to `out/` (`PDFA11Y_AUTO_OUT`, default `out`).
+
+## 7. Cross-cutting concerns
+
+| Concern | Mechanism | Where |
+|---|---|---|
+| Configuration | Environment variables, `.env` loaded at start | `infrastructure/settings.py`, `.env.example` |
+| Capability discovery | Probes binaries, isolated environments, AI roles; cached | `infrastructure/capabilities.py` |
+| Consent for external AI | `PDFA11Y_ALLOW_EXTERNAL_AI=true` required for remote providers | `adapters/ai/gateway.py` |
+| Cost control | `PDFA11Y_MAX_CREDITS`, `PDFA11Y_MAX_COST_USD` checked before each AI call | `AIGateway._check_budget` |
+| Provenance | `Provenance` and `Evidence` on every element; `Decision` list; `history` per stage | `ir/models.py` |
+| Logging | Python logging; document text is not logged; AI ledger stores hashes, not content | `cli._setup_logging`, `AIGateway.call` |
+| Isolation of heavy or differently licensed tools | Separate `uv run --no-project --with <tool>==<version>` processes exchanging JSON | `adapters/external/`, `adapters/structure/external.py` |
+| Security of inputs | `%PDF-` header check, size and page limits, spawned processes with timeout, prompt fencing | [security.md](security.md) |
+
+## 8. Related documents
+
+- [processing-pipeline.md](processing-pipeline.md): each stage in detail.
+- [ir.md](ir.md): IR schema.
+- [pipelines.md](pipelines.md): YAML reference.
+- [adapters.md](adapters.md): how to write an adapter.
+- [api.md](api.md): REST API.
+- [technology-stack.md](technology-stack.md): libraries, tools and models.

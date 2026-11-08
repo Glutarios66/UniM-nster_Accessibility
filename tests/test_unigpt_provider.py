@@ -74,3 +74,20 @@ def test_reasoning_model_gets_larger_budget(sent):
 def test_missing_key_is_unavailable(monkeypatch):
     monkeypatch.delenv("UNIGPT_API_KEY", raising=False)
     assert UniGPTProvider("gemma-4-31B-it").configured()[0] is False
+
+
+def test_backend_rejecting_response_format_is_retried_without_it(monkeypatch):
+    monkeypatch.setenv("UNIGPT_API_KEY", "sk-test")
+    calls = []
+
+    def fake_post(url, json=None, headers=None, timeout=None):
+        calls.append(dict(json))
+        if "response_format" in json:
+            r = _Resp("", status=422)
+            r.text = '{"error":{"message":"Failed to deserialize the JSON body: response_format: missing field `value`"}}'
+            return r
+        return _Resp('{"x": 2}')
+    monkeypatch.setattr(httpx, "post", fake_post)
+    r = UniGPTProvider("Llama-3.3-70B").generate_json(_req())
+    assert r.data == {"x": 2} and len(calls) == 2 and "response_format" not in calls[1]
+    assert r.params["response_format"].startswith("none")

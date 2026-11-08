@@ -2,15 +2,17 @@ name: baseline
 version: "1"
 strategy: deterministic
 description: >
-  Deterministic baseline (no AI). PDF-native grounded extraction, rule-based structure and
-  semantics, real tagging (MCID/ParentTree), evidence-gated conformance identification,
-  structural + veraPDF validation. OCR (Tesseract) only for pages without a text layer.
+  Baseline without GenAI. PDF-native grounded extraction, rule-based structure and semantics,
+  local formula recognition, real tagging (MCID/ParentTree), evidence-gated conformance
+  identification, structural + veraPDF validation. OCR only for pages without a text layer
+  (PaddleOCR, Tesseract deu+eng as fallback). Selection: docs/technology-benchmark.md.
 steps:
   - {stage: parse, adapter: pikepdf_parser}
-  - {stage: text_recovery, adapter: tesseract_ocr, when: needs_ocr, fallback: [none], params: {dpi: 300, lang: eng}}
+  - {stage: text_recovery, adapter: paddleocr, when: needs_ocr, fallback: [tesseract_ocr, none], params: {dpi: 300, lang: deu+eng}}
   - {stage: layout, adapter: pdfminer_grounded}
   - {stage: structure, adapter: rule_based, params: {sections: true}}
   - {stage: enrich, adapter: rule_semantics, params: {alt_text_fallback: caption}}
+  - {stage: enrich, adapter: formula_recognition, optional: true, when: maybe_formulas, params: {recognizer: pp_formulanet, cross_check: false, speech: rules}}
   - {stage: enrich, adapter: navigation_links, optional: true}
   - {stage: write, adapter: pikepdf_struct_writer, params: {mode: rebuild}}
   - {stage: write, adapter: conformance_gate, params: {claim: evidence_gated}}

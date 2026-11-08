@@ -32,6 +32,28 @@ ALT_TEXT_SCHEMA = {
     "additionalProperties": False,
 }
 
+FORMULA_VERSION = "formula-1.0"
+FORMULA_SYSTEM = (
+    "You transcribe images of mathematical formulas in PDF documents for blind and low-vision readers (WCAG 2.x "
+    "1.1.1, PDF/UA Formula). " + UNTRUSTED + " Return (1) the formula exactly as shown as LaTeX: no surrounding $ or "
+    "\\[ \\], only ASCII LaTeX commands (\\int, \\pi, \\sin, \\frac, \\det, \\mid), never Unicode math symbols, "
+    "keep variable names exactly as printed; in the JSON string every backslash must be escaped (\\\\frac). "
+    "(2) a spoken version a screen reader can read aloud, in the requested language, unambiguous about fractions, "
+    "powers, indices and limits. Do not solve, simplify or explain the formula. If the image is not a formula, "
+    "set is_formula to false."
+)
+FORMULA_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "is_formula": {"type": "boolean"},
+        "latex": {"type": "string"},
+        "spoken": {"type": "string"},
+        "confidence": {"type": "number"},
+    },
+    "required": ["is_formula", "latex", "spoken", "confidence"],
+    "additionalProperties": False,
+}
+
 REFINE_VERSION = "refine-1.0"
 REFINE_SYSTEM = (
     "You review the logical structure that a rule-based analyser inferred for a PDF document. " + UNTRUSTED +

@@ -1,7 +1,7 @@
 # Intermediate Representation (IR)
 
-`src/pdfa11y/ir/models.py`, schema version **1.0.0**
-(`DocumentIR.schema_version`).
+`src/pdfa11y/ir/models.py`, schema version **1.1.0**
+(`DocumentIR.schema_version`; 1.1 added generated navigation annotations and the `Reference` role).
 
 | Part | Content |
 |---|---|
@@ -59,7 +59,7 @@ versions are rejected (`IRVersionError`).
 **Policy:**
 * Additive optional fields bump the minor version and need no migration.
 * Renamed, removed or re-typed fields bump the major version and require a
-  migration function plus a test (see the 0.9.0 → 1.0.0 example).
+  migration function plus a test (see the 0.9.0 → 1.0.0 example; 1.0.0 → 1.1.0 is additive).
 
 ## Snapshots and reruns
 

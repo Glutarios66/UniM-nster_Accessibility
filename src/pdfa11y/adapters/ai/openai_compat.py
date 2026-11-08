@@ -139,6 +139,16 @@ class OpenAICompatibleProvider(AIProvider):
                 last = f"HTTP {r.status_code}: {text_head[:200]}"
                 time.sleep(min(2 ** attempt, 20))
                 continue
+            if r.status_code in (400, 422) and "response_format" in (r.text or "") and "response_format" in body:
+                # some backends behind the gateway (uniGPT: Llama-3.3-70B, mistral-small; 2026-11-05) reject
+                # response_format; the schema is in the system prompt and the reply is validated locally anyway
+                if mode == "json_schema":
+                    body["messages"][0]["content"] = (req.system + "\n\nReturn ONLY one compact JSON object (no markdown) "
+                                                      "that validates against this JSON schema: "
+                                                      + json.dumps(req.schema, separators=(",", ":")))
+                del body["response_format"]
+                mode = "none (backend rejected response_format)"
+                continue
             if r.status_code != 200:
                 raise AIUnavailable(f"{self.label} HTTP {r.status_code}: {text_head[:200]}")
             data = r.json()

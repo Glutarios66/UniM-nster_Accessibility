@@ -1,0 +1,18 @@
+name: tt_S1_existing_tags
+version: "1"
+strategy: preserve
+description: >
+  For documents with a usable existing structure tree: keep it, repair document-level
+  properties, add missing alt text (caption-derived or VLM if available) without rewriting
+  content streams.
+steps:
+  - {stage: parse, adapter: pikepdf_parser}
+  - {stage: layout, adapter: pdfminer_grounded}
+  - {stage: structure, adapter: existing_tags}
+  - {stage: enrich, adapter: rule_semantics}
+  - {stage: enrich, adapter: navigation_links, optional: true}
+  - {stage: write, adapter: pikepdf_struct_writer, params: {mode: preserve}}
+  - {stage: write, adapter: conformance_gate}
+  - {stage: validate, adapter: structural_checks}
+  - {stage: validate, adapter: verapdf, optional: true}
+  - {stage: validate, adapter: ground_truth, optional: true}

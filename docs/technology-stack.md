@@ -1,0 +1,110 @@
+# Technology stack
+
+Status: 2026-11-08. Versions in the column "Version" were read from the installed environment
+(`importlib.metadata`, `verapdf --version`, `tesseract --version`, `pdfa11y capabilities`) on the development machine
+(macOS, Apple Silicon, Python 3.12.15). Pins of isolated environments are taken from the source code that starts them.
+"Used" means exercised by a default pipeline or by tests; "configured only" means integrated but not used in any
+measurement.
+
+Comparative measurements that justify the choices are in [technology-benchmark.md](technology-benchmark.md) (T1–T9 and
+the pipeline benchmark). Licences: [licensing.md](licensing.md).
+
+## 1. PDF processing libraries (in-process)
+
+| Technology | Version | Purpose | Stage | Integration | Selection rationale (source) | Limitations | Status |
+|---|---|---|---|---|---|---|---|
+| **pikepdf** (qpdf) | 10.17.0 | Object model, content-stream parse/unparse, writing structure trees, metadata | parse, write, validate | `adapters/parsing/pikepdf_parser.py`, `adapters/writer/*`, `adapters/validation/structural.py` | T1: only candidate with full read/write access to structure tree and content operators; 7 ms for 32 pages (D5, T1) | No layout/text geometry of its own | used |
+| **pdfminer.six** | 20260107 | Glyph decoding, fonts, encodings, glyph geometry | layout (also parse page features) | Interpreter driven operator by operator with pikepdf's operator list (`adapters/layout/grounded.py`) | Only library whose interpreter can be driven per operator, giving the glyph ↔ operator mapping needed for tagging (D2, T2) | Slow on large documents; Form XObject text cannot be split per glyph (D3) | used |
+| **pdfplumber** | 0.11.10 | Ruled-table detection (lines strategy) | structure | `adapters/structure/rule_based.py` | Line-based table finder on top of pdfminer (D5) | Borderless tables are not detected | used |
+| **pypdfium2** (PDFium) | 5.14.0 | Rendering pages to images | OCR input, VLM input, formula/layout input, visual tests | `adapters/ai/render.py`, OCR and external adapters | T5: equivalent to PyMuPDF, faster, permissive licence | – | used |
+| **fontTools** | 4.67.0 | Glyphless OCR font; reading `cmap`/`post` for ToUnicode repair | text_recovery, write | `adapters/ocr/text_layer.py`, `adapters/writer/tounicode.py`, `ua_fixups.py` | Undocumented beyond the D15/D22 descriptions | – | used |
+| **Pillow** | 13.0.0 | Image handling | various | – | Undocumented | – | used |
+| PyMuPDF | – | – | – | – | Rejected: AGPL-3.0 licence (D5) | – | not used |
+| pypdf | – | – | – | measured in T1/T2 only | No operator mapping (T1, T2) | – | not used |
+
+## 2. Text recovery (OCR)
+
+| Technology | Version / model | Purpose | Integration | Measured (benchmark, scan variants) | Limitations | Status |
+|---|---|---|---|---|---|---|
+| **PaddleOCR** | paddleocr 3.7.0, paddlepaddle 3.3.1; model PP-OCRv5 (latin) | Default OCR in `baseline`, `hybrid`, `auto` | Isolated uv environment (`adapters/external/paddle_runner.py`), words + boxes as JSON; pdfa11y writes the text layer (`text_layer.add_text_layer`) | Word F1 0.999, umlaut recall 1.0, ~225 s/document, 11–13 GB RSS | High memory; disabled on the public server | used (default) |
+| **Tesseract** | 5.5.3 (local), language data tessdata_fast 4.1.0 `deu`, `eng`, `osd` in `var/models/tessdata` | Fallback OCR | External process, TSV output; text layer written by pdfa11y (`adapters/ocr/tesseract.py`) | deu+eng F1 0.976; eng only F1 0.837 with 0 % umlauts | Needs `deu` language data (`TESSDATA_PREFIX`); missing languages are dropped with issue `ocr.language_missing` | used (fallback) |
+| **EasyOCR** | 1.7.2 (PyTorch) | Alternative OCR (pipeline `easyocr`) | Isolated environment (`easyocr_runner.py`) | F1 0.989 | 5.6–12.5 GB RSS | used in benchmark only |
+| Apple Vision (ocrmac) | – | Reference OCR in T2/T3 | test scripts only | T3: better than Tesseract | macOS only | not integrated |
+
+## 3. Layout and structure analysis
+
+| Technology | Version / model | Purpose | Integration | Measured | Status |
+|---|---|---|---|---|---|
+| **Own rule set** (XY-cut, font statistics, regular expressions) | pdfa11y 0.1.0 | Columns, headings, lists, TOC, captions, figures, artifacts, tables | `adapters/layout/xycut.py`, `adapters/structure/rule_based.py` | Best structure source in the benchmark | used (default) |
+| OpenDataLoader PDF | 2.5.15 (Java), optional extra `opendataloader` | Regions + reading order; alternative writer | `adapters/structure/external.py`, `adapters/writer/opendataloader_writer.py` | Lost on 5/6 dev documents; as writer lost on 6/6 | implemented, rejected |
+| Docling | 2.142.0 (isolated environment) | Layout model + reading order | `docling_runner.py` | Lost on 5/6 | implemented, rejected |
+| DocLayout-YOLO | 0.0.4, weights `doclayout_yolo_docstructbench_imgsz1024.pt` (user-supplied, `PDFA11Y_DOCLAYOUT_YOLO_WEIGHTS`) | Region detection | `doclayout_yolo_runner.py` | Lost on 4/6 | implemented, rejected |
+| PP-DocLayout | PP-DocLayout_plus-L (PaddleOCR 3.7.0) | Region detection (`paddle_layout`); formula boxes (`formula_recognition`) | `paddle_runner.py layout` | As structure source lost on 4/6; as formula detector 5/5 (T9) | used for formulas |
+
+## 4. Semantic enrichment
+
+| Technology | Version / model | Purpose | Integration | Measured | Status |
+|---|---|---|---|---|---|
+| **lingua** (lingua-language-detector) | 2.2.0 | Document and passage language | `adapters/enrich/langdetect.py`, default of `rule_semantics.lang_detector` | T4: 100 % accuracy vs 71 % (stop words) on 84 segments | used |
+| Stop-word identifier | own | Fallback language detection | `langdetect.detect_language` | T4: 71 % | fallback |
+| **PP-FormulaNet** | PP-FormulaNet_plus-M | Formula image → LaTeX without AI; cross-check of the VLM | `paddle_runner.py formula` | T9: 4/5; benchmark: 3/5 exact | used |
+| **latex2mathml** | 3.81.1 | LaTeX → MathML (associated file in PDF/UA-2) | `adapters/enrich/formulas.py::to_mathml` | – | used |
+| Own LaTeX reader | `latex_speech.py` | Deterministic spoken text for formulas (en, de) | `formula_recognition` with `speech: rules` | not separately measured | used (baseline) |
+
+## 5. Generative AI
+
+Access to all models goes through `adapters/ai/gateway.py::AIGateway` (roles, consent, budget, schema validation,
+ledger). Roles: `llm`, `vlm`, `evaluator_llm`, `evaluator_vlm`.
+
+| Model | Provider | Role(s) | Where used | Evidence | Status |
+|---|---|---|---|---|---|
+| **gemma-4-31B-it** | uniGPT (Universität Münster, OpenAI-compatible) | `llm`, `vlm` | `llm_refine`, `genai_alt_text`, `formula_recognition` (VLM), `vlm_page_structure` | T6, T7, T9, pipeline benchmark | used (default of `unigpt` provider) |
+| **DeepSeek-V4-Flash** | uniGPT | evaluator in pdfeval | semantic rules (S) of pdfeval | pdfeval evaluation report, pipeline benchmark | used for evaluation only |
+| gemma-3-27b-it | uniGPT | `vlm` | T7 comparison | T7 | measured, not default |
+| Llama-3.3-70B, mistral-small, gpt-oss-120b | uniGPT | `llm` | T6 comparison | T6 | measured, not default |
+| claude-opus-5-5 (default model of the provider) | Anthropic SDK (`anthropic` 2.4.0) | any | – | tests with a scripted HTTP stand-in only (`tests/fake_anthropic.py`) | configured only |
+| GPT / Gemini | OpenAI-compatible endpoints | any | – | none | configured only |
+| Ollama models (default `qwen2.5vl:3b`) | local Ollama | any | – | not executed (Ollama not installed) | configured only |
+| LiteLLM proxy | `deploy/litellm/` (LiteLLM 1.105.3, separate process) | any | – | provider tests | configured, optional |
+
+Model parameters: the uniGPT client sends JSON-mode requests and retries once without `response_format` when a
+model rejects it (D20). Prompt versions are constants in `adapters/ai/prompts.py`: `alt-1.1`, `formula-1.0`,
+`refine-1.0`, `page-1.0`, `eval-1.0`. Each call records `prompt_version`, `prompt_hash` and `content_hash` in
+`ai_calls.json`.
+
+## 6. Validation and evaluation
+
+| Technology | Version | Purpose | Integration | Status |
+|---|---|---|---|---|
+| **veraPDF** | 1.30.0 (Java; OpenJDK 26.0.2.1 locally; 1.30.3 on the server) | PDF/UA-1 (`ua1`), PDF/UA-2 + ISO/TS 32005 (`ua2`), WTPDF 1.0 (`wt1a`, `wt1r`) | External process (`adapters/validation/verapdf.py`), profile chosen by PDF version | used |
+| Own structural checker | pdfa11y | Checks S01–S15 on the output PDF (independent of the writer) | `adapters/validation/structural.py` | used |
+| **pdfeval** | 1.0.0 framework, catalogue 1.1.0 (43 requirements, 111 rules) | Requirement-level evaluation T/S/Q | separate package, CLI `pdfeval` | used |
+| PAC 2024 | – | – | not integrated (Windows only) | not used |
+| Apache Tika | 3.3.3 | Considered as independent reader view | rejected after measurement (D23) | not used |
+
+## 7. Application infrastructure
+
+| Technology | Version | Purpose | Where |
+|---|---|---|---|
+| FastAPI / Uvicorn | 0.162.0 / 0.54.0 | REST API, OpenAPI | `api/app.py` |
+| python-multipart | 0.0.33 | Uploads | `api/app.py` |
+| Typer | 0.27.3 | CLI | `cli.py` |
+| Pydantic | 2.14.2 | IR models, YAML and parameter validation, AI output schemas | everywhere |
+| SQLAlchemy | 2.1.7 | Job/run tracking, API keys | `infrastructure/db.py` |
+| httpx | 0.28.1 | HTTP clients for OpenAI-compatible providers and Ollama | `adapters/ai/*` |
+| PyYAML | 6.0.3 | Pipeline files | `pipeline/config.py` |
+| uv | 0.12.23 | Environment, lockfile, isolated tool environments | `pyproject.toml`, `uv.lock` |
+| reportlab | 5.1.0 (dev) | Synthetic fixtures | `devtools/fixtures.py` |
+| pytest (+ pytest-timeout) | 9.2.0 | Tests | `tests/` |
+| Caddy, systemd | server only | HTTPS reverse proxy and services for the public API | `deploy/server/` |
+| Docker / compose | – | `Dockerfile`, `docker-compose.yml` provided | not built or tested |
+
+## 8. How heavy tools are isolated
+
+Docling, DocLayout-YOLO, EasyOCR and PaddleOCR have dependency sets that conflict with the project (for example
+Docling pins `typer < 0.27`, D21) or are much larger. They run as
+`uv run --no-project --with <tool>==<version> python <runner>.py` in a separate process
+(`adapters/structure/external.py::_run_isolated`, `adapters/ocr/external_ocr.py`). The runner scripts in
+`adapters/external/` import nothing from pdfa11y and exchange JSON files. `PDFA11Y_<TOOL>_CMD` can point to a prepared
+Python interpreter; the values `false`/`off` disable a tool (`infrastructure/capabilities.py`). DocLayout-YOLO
+(AGPL-3.0) stays in its own process for licence separation.

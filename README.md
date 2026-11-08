@@ -90,6 +90,7 @@ API:
 | `write_mapping.json` | element → MCID mapping |
 | `ai_calls.json` | ledger: hashes, usage and cost, no document text |
 | `manifest.json` | code and dependency versions, pipeline config, stage timings, decisions, route |
+| `execution_report.json` | selected pipeline and reason, document characteristics, technology per stage, decisions, fallbacks |
 
 ## Enabling GenAI
 
@@ -122,20 +123,18 @@ silently substituting it.
 
 ## Documentation
 
-* [Architecture](docs/architecture.md): Figure 11 stages / Figure 13
-  responsibilities, grounding invariant, routing rules.
-* [Decisions log](docs/decisions.md).
-* [IR schema and migration](docs/ir.md).
-* [Pipeline configuration reference](docs/pipelines.md).
-* [Adapter implementation guide](docs/adapters.md).
-* [Evaluation methods and metrics](docs/evaluation.md) ·
-  [Requirements → checks mapping](docs/requirements_mapping.md).
-* [Capability matrix](docs/capabilities.md).
-* [REST API](docs/api.md) · [openapi.json](docs/openapi.json).
-* [Experiments and datasets](docs/experiments.md).
-* [Security and limitations](docs/security.md) ·
-  [Licensing](docs/licensing.md).
-* [Verification log](docs/verification.md): commands, exit codes and results.
+Index: [docs/README.md](docs/README.md). Main documents:
+
+* [Architecture](docs/architecture.md) · [Processing pipeline](docs/processing-pipeline.md) ·
+  [Implementation](docs/implementation.md) · [Technology stack](docs/technology-stack.md).
+* [Design decisions](docs/design-decisions.md) · [Limitations](docs/limitations.md).
+* [Accessibility requirements](docs/accessibility-requirements.md) · [Evaluation](docs/evaluation.md) ·
+  [Technology benchmark](docs/technology-benchmark.md) (German).
+* [Research notes](docs/research-notes.md) · [Development log](docs/development-log.md).
+* Reference: [IR](docs/ir.md), [pipelines](docs/pipelines.md), [adapters](docs/adapters.md), [REST API](docs/api.md),
+  [experiments](docs/experiments.md), [security](docs/security.md), [licensing](docs/licensing.md),
+  [user guide (German)](docs/ANLEITUNG.md).
+* Historical: [verification log](docs/verification.md), [capability matrix](docs/capabilities.md).
 
 ## Repository layout
 

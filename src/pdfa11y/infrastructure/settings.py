@@ -44,6 +44,8 @@ class Settings:
     tesseract_bin: str = "tesseract"
     # GenAI: external transmission of document content must be explicitly enabled.
     allow_external_ai: bool = False
+    # REST API: "required" (every request except /health and the docs needs an API key) or "off" (local use)
+    api_auth: str = "required"
     log_level: str = "INFO"
     extra: dict[str, str] = field(default_factory=dict)
 
@@ -66,6 +68,7 @@ def get_settings() -> Settings:
         verapdf_bin=os.environ.get("PDFA11Y_VERAPDF_BIN", "verapdf"),
         tesseract_bin=os.environ.get("PDFA11Y_TESSERACT_BIN", "tesseract"),
         allow_external_ai=_env_bool("PDFA11Y_ALLOW_EXTERNAL_AI", False),
+        api_auth=os.environ.get("PDFA11Y_API_AUTH", "required").strip().lower(),
         log_level=os.environ.get("PDFA11Y_LOG_LEVEL", "INFO"),
     )
 

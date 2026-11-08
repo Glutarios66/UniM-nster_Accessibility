@@ -40,15 +40,17 @@ def _init() -> None:
 app.add_typer(cat_app, name="catalog")
 
 
-def _eval_opts(provider, model, allow_external, generator_model, no_verapdf, standard="auto"):
+def _eval_opts(provider, model, allow_external, generator_model, no_verapdf, standard="auto", depth="quick"):
     return dict(provider=provider, model=model, allow_external=allow_external, generator_model=generator_model,
-                use_verapdf=not no_verapdf, standard=standard)
+                use_verapdf=not no_verapdf, standard=standard, depth=depth)
 
 
 ProviderOpt = typer.Option(None, help="GenAI-Provider: anthropic | ollama | unigpt | litellm (sonst nur technischer Teil)")
 ModelOpt = typer.Option(None, help="Bewertendes Modell, z. B. claude-opus-5-5, qwen2.5vl:7b, gemma-4-31B-it oder DeepSeek-V4-Flash")
 ExtOpt = typer.Option(False, "--allow-external", help="Übermittlung von Dokumentinhalten an externe Provider erlauben")
 GenOpt = typer.Option(None, help="Erzeugendes Modell (falls bekannt) – Gleichheit mit dem Bewertungsmodell wird gewarnt")
+DepthOpt = typer.Option("quick", "--depth", help="GenAI-Bewertung: quick = 1 Lauf je Item (schnell, ca. 1/3 der Kosten, "
+                        "ohne Streuungskontrolle), deep = 3 Läufe je Item mit Median und Streuungskontrolle")
 StdOpt = typer.Option("auto", "--standard", help="Bewertungsmaßstab: auto (PDF 1.x -> PDF/UA-1, PDF 2.0 -> PDF/UA-2), ua1, ua2")
 NoVeraOpt = typer.Option(False, "--no-verapdf", help="veraPDF nicht ausführen (Validator-Regeln werden inconclusive)")
 
@@ -58,12 +60,12 @@ def evaluate(pdf: Path = typer.Argument(..., exists=True, dir_okay=False),
              original: Optional[Path] = typer.Option(None, "--original", exists=True, dir_okay=False, help="Original für die Integritätsprüfung"),
              out: Path = typer.Option(Path("reports"), "--out", "-o"), provider: Optional[str] = ProviderOpt,
              model: Optional[str] = ModelOpt, allow_external: bool = ExtOpt, generator_model: Optional[str] = GenOpt,
-             no_verapdf: bool = NoVeraOpt, standard: str = StdOpt, verbose: bool = typer.Option(False, "-v")):
+             no_verapdf: bool = NoVeraOpt, standard: str = StdOpt, depth: str = DepthOpt, verbose: bool = typer.Option(False, "-v")):
     """Ein PDF prüfen; schreibt <name>.report.json und <name>.report.html."""
     logging.basicConfig(level=logging.INFO if verbose else logging.WARNING)
     from pdfeval.report.render import write_outputs
     from pdfeval.runner import evaluate as run
-    rep = run(pdf, original, **_eval_opts(provider, model, allow_external, generator_model, no_verapdf, standard))
+    rep = run(pdf, original, **_eval_opts(provider, model, allow_external, generator_model, no_verapdf, standard, depth))
     paths = write_outputs(rep, out)
     s = rep.scores
     fmt = lambda v: "–" if v is None else f"{v:.3f}"
@@ -79,7 +81,7 @@ def evaluate(pdf: Path = typer.Argument(..., exists=True, dir_okay=False),
 @app.command()
 def batch(inputs: list[Path] = typer.Argument(..., help="PDF-Dateien oder Verzeichnisse"), out: Path = typer.Option(Path("reports"), "--out", "-o"),
           csv_name: str = typer.Option("batch.csv", "--csv"), provider: Optional[str] = ProviderOpt, model: Optional[str] = ModelOpt,
-          allow_external: bool = ExtOpt, no_verapdf: bool = NoVeraOpt, standard: str = StdOpt, sensitivity: bool = typer.Option(True, help="Sensitivitätsanalyse anhängen")):
+          allow_external: bool = ExtOpt, no_verapdf: bool = NoVeraOpt, standard: str = StdOpt, depth: str = DepthOpt, sensitivity: bool = typer.Option(True, help="Sensitivitätsanalyse anhängen")):
     """Mehrere PDFs prüfen; CSV-Export und Sensitivitätsanalyse der Rangfolge."""
     from pdfeval.catalog import load_scoring
     from pdfeval.report.render import batch_csv, write_outputs
@@ -91,7 +93,7 @@ def batch(inputs: list[Path] = typer.Argument(..., help="PDF-Dateien oder Verzei
     reports = []
     for f in files:
         try:
-            rep = run(f, **_eval_opts(provider, model, allow_external, None, no_verapdf, standard))
+            rep = run(f, **_eval_opts(provider, model, allow_external, None, no_verapdf, standard, depth))
         except Exception as exc:  # Datei unlesbar -> im Batch melden, nicht verschlucken
             typer.echo(f"  FEHLER {f}: {type(exc).__name__}: {exc}", err=True)
             continue
@@ -114,7 +116,7 @@ def batch(inputs: list[Path] = typer.Argument(..., help="PDF-Dateien oder Verzei
 @app.command()
 def compare(before: Path = typer.Argument(..., exists=True), after: Path = typer.Argument(..., exists=True),
             out: Path = typer.Option(Path("reports"), "--out", "-o"), provider: Optional[str] = ProviderOpt, model: Optional[str] = ModelOpt,
-            allow_external: bool = ExtOpt, no_verapdf: bool = NoVeraOpt, standard: str = StdOpt,
+            allow_external: bool = ExtOpt, no_verapdf: bool = NoVeraOpt, standard: str = StdOpt, depth: str = DepthOpt,
             semantic_after_only: bool = typer.Option(False, "--semantic-after-only",
                                                      help="semantische (KI-)Prüfung nur für das nachher-PDF; das "
                                                           "Original wird nur technisch geprüft (halbe Kosten)")):
@@ -122,10 +124,10 @@ def compare(before: Path = typer.Argument(..., exists=True), after: Path = typer
     from pdfeval.report.render import compare_markdown, compare_reports, write_outputs
     from pdfeval.runner import evaluate as run
     if semantic_after_only:
-        rb = run(before, **_eval_opts("none", None, False, None, no_verapdf, standard))
+        rb = run(before, **_eval_opts("none", None, False, None, no_verapdf, standard, depth))
     else:
-        rb = run(before, **_eval_opts(provider, model, allow_external, None, no_verapdf, standard))
-    ra = run(after, before, **_eval_opts(provider, model, allow_external, None, no_verapdf, standard))
+        rb = run(before, **_eval_opts(provider, model, allow_external, None, no_verapdf, standard, depth))
+    ra = run(after, before, **_eval_opts(provider, model, allow_external, None, no_verapdf, standard, depth))
     write_outputs(rb, out, f"{before.stem}.before")
     write_outputs(ra, out, f"{after.stem}.after")
     cmp = compare_reports(json.loads(rb.model_dump_json()), json.loads(ra.model_dump_json()))

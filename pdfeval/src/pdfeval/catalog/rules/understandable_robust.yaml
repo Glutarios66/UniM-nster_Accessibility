@@ -99,6 +99,18 @@ rules:
     expected_outcome: Keine freistehenden Akzentzeichen neben Buchstaben (z. B. "a¨"), keine U+FFFD, kein cid-Platzhalter, Text ist NFC-stabil.
     assessment_logic: {implementation: diacritics_integrity, description: Instanz je Seite.}
     references: {wcag22: [], wcag3: ["Diacritics available"], pdfua2: ["8.4"], wtpdf: []}
+  - rule_id: UND-03-D2
+    requirement_id: UND-03
+    tier: supplemental
+    test_type: D
+    version: 1.0.0
+    title: Wortabstände innerhalb von Zeilen sind als echte Leerzeichen kodiert
+    applicability: Getaggte Dokumente mit mindestens 20 Wortabständen in getaggtem Text.
+    test_input: [Glyphen in Inhaltsreihenfolge mit Position, MCID und Strukturzuordnung]
+    expected_outcome: Höchstens 1 % der Wortabstände innerhalb von Zeilen bestehen nur aus einer Verschiebung ohne Leerzeichen (Leser, die den Zeichen statt der Geometrie folgen, verkleben sonst die Wörter).
+    assessment_logic: {implementation: word_breaks_content_order, description: "Eine Instanz je Dokument. Wortabstand = zwei aufeinanderfolgende sichtbare Glyphen auf derselben Grundlinie mit 0,25–3 em Abstand oder mit Leerraumzeichen dazwischen. Gezählt wird ein Abstand ohne Leerraumzeichen, wenn beide Glyphen getaggt sind und zum selben Block-Element gehören (Inline-Elemente wie Span/Link zählen zum umgebenden Block). Sperrsatz (breite Abstände vor und nach der Glyphe) und Zeilenenden zählen nicht."}
+    references: {wcag22: ["1.3.1"], wcag3: ["Text available"], pdfua2: [], wtpdf: []}
+    remediation: Echte Leerzeichen (U+0020) zwischen Wörtern einfügen oder ActualText setzen (ISO 32000-1 14.8.2.5).
   - rule_id: UND-03-S1
     requirement_id: UND-03
     tier: supplemental

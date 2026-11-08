@@ -6,7 +6,7 @@ import json
 from datetime import datetime, timezone
 from typing import Any, Optional
 
-from sqlalchemy import JSON, Float, ForeignKey, Integer, String, Text, create_engine, event, select, update
+from sqlalchemy import JSON, Float, ForeignKey, Integer, String, Text, UniqueConstraint, create_engine, event, select, update
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
 
@@ -90,6 +90,36 @@ class Artifact(Base):
     sha256: Mapped[str] = mapped_column(String(64))
     size_bytes: Mapped[int] = mapped_column(Integer)
     media_type: Mapped[str] = mapped_column(String(60))
+
+
+class ApiKey(Base):
+    """API key of the public REST API. Only the SHA-256 of the secret is stored."""
+    __tablename__ = "api_keys"
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    name: Mapped[str] = mapped_column(String(200))
+    key_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    prefix: Mapped[str] = mapped_column(String(20))  # first characters, for recognising a key in lists/logs
+    admin: Mapped[bool] = mapped_column(default=False)
+    allow_ai: Mapped[bool] = mapped_column(default=False)
+    pipelines: Mapped[list[Any]] = mapped_column(default=list)  # allowed pipelines; empty = DEFAULT_PIPELINES
+    runs_per_day: Mapped[int] = mapped_column(Integer, default=50)
+    max_pages: Mapped[int] = mapped_column(Integer, default=100)
+    requests_per_minute: Mapped[int] = mapped_column(Integer, default=60)
+    created: Mapped[datetime] = mapped_column(default=now)
+    expires: Mapped[Optional[datetime]] = mapped_column(nullable=True)
+    revoked: Mapped[Optional[datetime]] = mapped_column(nullable=True)
+    last_used: Mapped[Optional[datetime]] = mapped_column(nullable=True)
+
+
+class KeyGrant(Base):
+    """Which key may see which document / job (documents are deduplicated by content, so ownership is a grant)."""
+    __tablename__ = "key_grants"
+    __table_args__ = (UniqueConstraint("key_id", "kind", "object_id"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    key_id: Mapped[str] = mapped_column(ForeignKey("api_keys.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(10))  # document | job
+    object_id: Mapped[str] = mapped_column(String(40), index=True)
+    created: Mapped[datetime] = mapped_column(default=now)
 
 
 class Database:

@@ -1,0 +1,19 @@
+name: o_tess_eng
+version: "1"
+strategy: deterministic
+description: >
+  Deterministic baseline (no AI). PDF-native grounded extraction, rule-based structure and
+  semantics, real tagging (MCID/ParentTree), evidence-gated conformance identification,
+  structural + veraPDF validation. OCR (Tesseract) only for pages without a text layer.
+steps:
+  - {stage: parse, adapter: pikepdf_parser}
+  - {stage: text_recovery, adapter: tesseract_ocr, when: needs_ocr, fallback: [none], params: {dpi: 300, lang: eng}}
+  - {stage: layout, adapter: pdfminer_grounded}
+  - {stage: structure, adapter: rule_based, params: {sections: true}}
+  - {stage: enrich, adapter: rule_semantics, params: {alt_text_fallback: caption}}
+  - {stage: enrich, adapter: navigation_links, optional: true}
+  - {stage: write, adapter: pikepdf_struct_writer, params: {mode: rebuild}}
+  - {stage: write, adapter: conformance_gate, params: {claim: evidence_gated}}
+  - {stage: validate, adapter: structural_checks}
+  - {stage: validate, adapter: verapdf, optional: true, params: {profile: auto}}
+  - {stage: validate, adapter: ground_truth, optional: true}

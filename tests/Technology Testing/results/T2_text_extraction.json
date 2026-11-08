@@ -1,0 +1,795 @@
+{
+ "reference": "Apple Vision OCR (ocrmac, accurate, de-DE/en-US) of the page rendered at 200 dpi",
+ "docs": {
+  "Erstsemester": {
+   "pdfminer.six (pdfa11y)": {
+    "aggregate": {
+     "precision": 0.9326,
+     "recall": 0.9796,
+     "f1": 0.9555,
+     "order_similarity": 0.4926,
+     "time_s_per_page": 0.0685,
+     "empty_pages": 0,
+     "unmapped": 0,
+     "pua": 0,
+     "errors": 0
+    },
+    "pages": [
+     {
+      "page": 1,
+      "time_s": 0.0531,
+      "words": 18,
+      "ref_words": 22,
+      "precision": 1.0,
+      "recall": 0.8182,
+      "f1": 0.9,
+      "order_similarity": 0.9,
+      "unmapped": 0,
+      "pua": 0
+     },
+     {
+      "page": 8,
+      "time_s": 0.0626,
+      "words": 109,
+      "ref_words": 109,
+      "precision": 0.9908,
+      "recall": 0.9908,
+      "f1": 0.9908,
+      "order_similarity": 0.1376,
+      "unmapped": 0,
+      "pua": 0
+     },
+     {
+      "page": 16,
+      "time_s": 0.0999,
+      "words": 416,
+      "ref_words": 416,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "order_similarity": 0.5144,
+      "unmapped": 0,
+      "pua": 0
+     },
+     {
+      "page": 24,
+      "time_s": 0.0727,
+      "words": 254,
+      "ref_words": 254,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "order_similarity": 0.5472,
+      "unmapped": 0,
+      "pua": 0
+     },
+     {
+      "page": 32,
+      "time_s": 0.054,
+      "words": 78,
+      "ref_words": 32,
+      "precision": 0.2564,
+      "recall": 0.625,
+      "f1": 0.3636,
+      "order_similarity": 0.3636,
+      "unmapped": 0,
+      "pua": 0
+     }
+    ]
+   },
+   "pdfplumber": {
+    "aggregate": {
+     "precision": 0.9843,
+     "recall": 0.9796,
+     "f1": 0.9819,
+     "order_similarity": 0.8777,
+     "time_s_per_page": 0.0788,
+     "empty_pages": 0,
+     "unmapped": 0,
+     "pua": 0,
+     "errors": 0
+    },
+    "pages": [
+     {
+      "page": 1,
+      "time_s": 0.0633,
+      "words": 18,
+      "ref_words": 22,
+      "precision": 1.0,
+      "recall": 0.8182,
+      "f1": 0.9,
+      "order_similarity": 0.9,
+      "unmapped": 0,
+      "pua": 0
+     },
+     {
+      "page": 8,
+      "time_s": 0.0732,
+      "words": 109,
+      "ref_words": 109,
+      "precision": 0.9908,
+      "recall": 0.9908,
+      "f1": 0.9908,
+      "order_similarity": 0.945,
+      "unmapped": 0,
+      "pua": 0
+     },
+     {
+      "page": 16,
+      "time_s": 0.1143,
+      "words": 416,
+      "ref_words": 416,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "order_similarity": 0.9808,
+      "unmapped": 0,
+      "pua": 0
+     },
+     {
+      "page": 24,
+      "time_s": 0.0882,
+      "words": 254,
+      "ref_words": 254,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "order_similarity": 1.0,
+      "unmapped": 0,
+      "pua": 0
+     },
+     {
+      "page": 32,
+      "time_s": 0.0551,
+      "words": 32,
+      "ref_words": 32,
+      "precision": 0.625,
+      "recall": 0.625,
+      "f1": 0.625,
+      "order_similarity": 0.5625,
+      "unmapped": 0,
+      "pua": 0
+     }
+    ]
+   },
+   "PyMuPDF": {
+    "aggregate": {
+     "precision": 0.9904,
+     "recall": 0.994,
+     "f1": 0.9922,
+     "order_similarity": 0.6216,
+     "time_s_per_page": 0.0096,
+     "empty_pages": 0,
+     "unmapped": 0,
+     "pua": 0,
+     "errors": 0
+    },
+    "pages": [
+     {
+      "page": 1,
+      "time_s": 0.0128,
+      "words": 18,
+      "ref_words": 22,
+      "precision": 1.0,
+      "recall": 0.8182,
+      "f1": 0.9,
+      "order_similarity": 0.9,
+      "unmapped": 0,
+      "pua": 0
+     },
+     {
+      "page": 8,
+      "time_s": 0.0105,
+      "words": 109,
+      "ref_words": 109,
+      "precision": 0.9908,
+      "recall": 0.9908,
+      "f1": 0.9908,
+      "order_similarity": 0.5872,
+      "unmapped": 0,
+      "pua": 0
+     },
+     {
+      "page": 16,
+      "time_s": 0.01,
+      "words": 416,
+      "ref_words": 416,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "order_similarity": 0.5312,
+      "unmapped": 0,
+      "pua": 0
+     },
+     {
+      "page": 24,
+      "time_s": 0.0101,
+      "words": 254,
+      "ref_words": 254,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "order_similarity": 0.5827,
+      "unmapped": 0,
+      "pua": 0
+     },
+     {
+      "page": 32,
+      "time_s": 0.0044,
+      "words": 39,
+      "ref_words": 32,
+      "precision": 0.8205,
+      "recall": 1.0,
+      "f1": 0.9014,
+      "order_similarity": 0.507,
+      "unmapped": 0,
+      "pua": 0
+     }
+    ]
+   },
+   "PyMuPDF sort=True": {
+    "aggregate": {
+     "precision": 0.9988,
+     "recall": 0.994,
+     "f1": 0.9964,
+     "order_similarity": 0.8953,
+     "time_s_per_page": 0.0131,
+     "empty_pages": 0,
+     "unmapped": 0,
+     "pua": 0,
+     "errors": 0
+    },
+    "pages": [
+     {
+      "page": 1,
+      "time_s": 0.0064,
+      "words": 18,
+      "ref_words": 22,
+      "precision": 1.0,
+      "recall": 0.8182,
+      "f1": 0.9,
+      "order_similarity": 0.9,
+      "unmapped": 0,
+      "pua": 0
+     },
+     {
+      "page": 8,
+      "time_s": 0.0119,
+      "words": 109,
+      "ref_words": 109,
+      "precision": 0.9908,
+      "recall": 0.9908,
+      "f1": 0.9908,
+      "order_similarity": 0.9083,
+      "unmapped": 0,
+      "pua": 0
+     },
+     {
+      "page": 16,
+      "time_s": 0.0231,
+      "words": 416,
+      "ref_words": 416,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "order_similarity": 0.9808,
+      "unmapped": 0,
+      "pua": 0
+     },
+     {
+      "page": 24,
+      "time_s": 0.0179,
+      "words": 254,
+      "ref_words": 254,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "order_similarity": 1.0,
+      "unmapped": 0,
+      "pua": 0
+     },
+     {
+      "page": 32,
+      "time_s": 0.0062,
+      "words": 32,
+      "ref_words": 32,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "order_similarity": 0.6875,
+      "unmapped": 0,
+      "pua": 0
+     }
+    ]
+   },
+   "pypdfium2": {
+    "aggregate": {
+     "precision": 0.9988,
+     "recall": 0.994,
+     "f1": 0.9964,
+     "order_similarity": 0.6358,
+     "time_s_per_page": 0.0057,
+     "empty_pages": 0,
+     "unmapped": 0,
+     "pua": 0,
+     "errors": 0
+    },
+    "pages": [
+     {
+      "page": 1,
+      "time_s": 0.0023,
+      "words": 18,
+      "ref_words": 22,
+      "precision": 1.0,
+      "recall": 0.8182,
+      "f1": 0.9,
+      "order_similarity": 0.9,
+      "unmapped": 0,
+      "pua": 0
+     },
+     {
+      "page": 8,
+      "time_s": 0.0064,
+      "words": 109,
+      "ref_words": 109,
+      "precision": 0.9908,
+      "recall": 0.9908,
+      "f1": 0.9908,
+      "order_similarity": 0.5963,
+      "unmapped": 0,
+      "pua": 0
+     },
+     {
+      "page": 16,
+      "time_s": 0.007,
+      "words": 416,
+      "ref_words": 416,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "order_similarity": 0.5337,
+      "unmapped": 0,
+      "pua": 0
+     },
+     {
+      "page": 24,
+      "time_s": 0.0074,
+      "words": 254,
+      "ref_words": 254,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "order_similarity": 0.5866,
+      "unmapped": 0,
+      "pua": 0
+     },
+     {
+      "page": 32,
+      "time_s": 0.0055,
+      "words": 32,
+      "ref_words": 32,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "order_similarity": 0.5625,
+      "unmapped": 0,
+      "pua": 0
+     }
+    ]
+   },
+   "pypdf": {
+    "aggregate": {
+     "precision": 0.9988,
+     "recall": 0.994,
+     "f1": 0.9964,
+     "order_similarity": 0.6327,
+     "time_s_per_page": 0.0417,
+     "empty_pages": 0,
+     "unmapped": 0,
+     "pua": 0,
+     "errors": 0
+    },
+    "pages": [
+     {
+      "page": 1,
+      "time_s": 0.035,
+      "words": 18,
+      "ref_words": 22,
+      "precision": 1.0,
+      "recall": 0.8182,
+      "f1": 0.9,
+      "order_similarity": 0.9,
+      "unmapped": 0,
+      "pua": 0
+     },
+     {
+      "page": 8,
+      "time_s": 0.0418,
+      "words": 109,
+      "ref_words": 109,
+      "precision": 0.9908,
+      "recall": 0.9908,
+      "f1": 0.9908,
+      "order_similarity": 0.5872,
+      "unmapped": 0,
+      "pua": 0
+     },
+     {
+      "page": 16,
+      "time_s": 0.0514,
+      "words": 416,
+      "ref_words": 416,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "order_similarity": 0.5312,
+      "unmapped": 0,
+      "pua": 0
+     },
+     {
+      "page": 24,
+      "time_s": 0.0455,
+      "words": 254,
+      "ref_words": 254,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "order_similarity": 0.5827,
+      "unmapped": 0,
+      "pua": 0
+     },
+     {
+      "page": 32,
+      "time_s": 0.0348,
+      "words": 32,
+      "ref_words": 32,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "order_similarity": 0.5625,
+      "unmapped": 0,
+      "pua": 0
+     }
+    ]
+   }
+  },
+  "gesamtmitdb2518": {
+   "pdfminer.six (pdfa11y)": {
+    "aggregate": {
+     "precision": 0.9905,
+     "recall": 0.9959,
+     "f1": 0.9932,
+     "order_similarity": 0.9615,
+     "time_s_per_page": 0.0249,
+     "empty_pages": 1,
+     "unmapped": 0,
+     "pua": 0,
+     "errors": 1
+    },
+    "pages": [
+     {
+      "page": 1,
+      "time_s": 0.0187,
+      "words": 53,
+      "ref_words": 55,
+      "precision": 1.0,
+      "recall": 0.9636,
+      "f1": 0.9815,
+      "order_similarity": 0.9074,
+      "unmapped": 0,
+      "pua": 0
+     },
+     {
+      "page": 2,
+      "empty": true,
+      "time_s": 0.0073
+     },
+     {
+      "page": 3,
+      "time_s": 0.0471,
+      "words": 440,
+      "ref_words": 440,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "order_similarity": 0.9977,
+      "unmapped": 0,
+      "pua": 0
+     },
+     {
+      "page": 4,
+      "time_s": 0.0267,
+      "words": 245,
+      "ref_words": 239,
+      "precision": 0.9714,
+      "recall": 0.9958,
+      "f1": 0.9835,
+      "order_similarity": 0.9793,
+      "unmapped": 0,
+      "pua": 0
+     }
+    ]
+   },
+   "pdfplumber": {
+    "aggregate": {
+     "precision": 0.9905,
+     "recall": 0.9959,
+     "f1": 0.9932,
+     "order_similarity": 0.9822,
+     "time_s_per_page": 0.0384,
+     "empty_pages": 1,
+     "unmapped": 0,
+     "pua": 0,
+     "errors": 1
+    },
+    "pages": [
+     {
+      "page": 1,
+      "time_s": 0.0228,
+      "words": 53,
+      "ref_words": 55,
+      "precision": 1.0,
+      "recall": 0.9636,
+      "f1": 0.9815,
+      "order_similarity": 0.963,
+      "unmapped": 0,
+      "pua": 0
+     },
+     {
+      "page": 2,
+      "empty": true,
+      "time_s": 0.0078
+     },
+     {
+      "page": 3,
+      "time_s": 0.0797,
+      "words": 440,
+      "ref_words": 440,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "order_similarity": 1.0,
+      "unmapped": 0,
+      "pua": 0
+     },
+     {
+      "page": 4,
+      "time_s": 0.0433,
+      "words": 245,
+      "ref_words": 239,
+      "precision": 0.9714,
+      "recall": 0.9958,
+      "f1": 0.9835,
+      "order_similarity": 0.9835,
+      "unmapped": 0,
+      "pua": 0
+     }
+    ]
+   },
+   "PyMuPDF": {
+    "aggregate": {
+     "precision": 0.9905,
+     "recall": 0.9959,
+     "f1": 0.9932,
+     "order_similarity": 0.98,
+     "time_s_per_page": 0.0029,
+     "empty_pages": 1,
+     "unmapped": 0,
+     "pua": 0,
+     "errors": 1
+    },
+    "pages": [
+     {
+      "page": 1,
+      "time_s": 0.0022,
+      "words": 53,
+      "ref_words": 55,
+      "precision": 1.0,
+      "recall": 0.9636,
+      "f1": 0.9815,
+      "order_similarity": 0.963,
+      "unmapped": 0,
+      "pua": 0
+     },
+     {
+      "page": 2,
+      "empty": true,
+      "time_s": 0.0015
+     },
+     {
+      "page": 3,
+      "time_s": 0.0047,
+      "words": 440,
+      "ref_words": 440,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "order_similarity": 0.9977,
+      "unmapped": 0,
+      "pua": 0
+     },
+     {
+      "page": 4,
+      "time_s": 0.0031,
+      "words": 245,
+      "ref_words": 239,
+      "precision": 0.9714,
+      "recall": 0.9958,
+      "f1": 0.9835,
+      "order_similarity": 0.9793,
+      "unmapped": 0,
+      "pua": 0
+     }
+    ]
+   },
+   "PyMuPDF sort=True": {
+    "aggregate": {
+     "precision": 0.9905,
+     "recall": 0.9959,
+     "f1": 0.9932,
+     "order_similarity": 0.9883,
+     "time_s_per_page": 0.0072,
+     "empty_pages": 1,
+     "unmapped": 0,
+     "pua": 0,
+     "errors": 1
+    },
+    "pages": [
+     {
+      "page": 1,
+      "time_s": 0.0032,
+      "words": 53,
+      "ref_words": 55,
+      "precision": 1.0,
+      "recall": 0.9636,
+      "f1": 0.9815,
+      "order_similarity": 0.9815,
+      "unmapped": 0,
+      "pua": 0
+     },
+     {
+      "page": 2,
+      "empty": true,
+      "time_s": 0.0014
+     },
+     {
+      "page": 3,
+      "time_s": 0.0152,
+      "words": 440,
+      "ref_words": 440,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "order_similarity": 1.0,
+      "unmapped": 0,
+      "pua": 0
+     },
+     {
+      "page": 4,
+      "time_s": 0.009,
+      "words": 245,
+      "ref_words": 239,
+      "precision": 0.9714,
+      "recall": 0.9958,
+      "f1": 0.9835,
+      "order_similarity": 0.9835,
+      "unmapped": 0,
+      "pua": 0
+     }
+    ]
+   },
+   "pypdfium2": {
+    "aggregate": {
+     "precision": 0.9905,
+     "recall": 0.9959,
+     "f1": 0.9932,
+     "order_similarity": 0.98,
+     "time_s_per_page": 0.0019,
+     "empty_pages": 1,
+     "unmapped": 0,
+     "pua": 0,
+     "errors": 1
+    },
+    "pages": [
+     {
+      "page": 1,
+      "time_s": 0.0014,
+      "words": 53,
+      "ref_words": 55,
+      "precision": 1.0,
+      "recall": 0.9636,
+      "f1": 0.9815,
+      "order_similarity": 0.963,
+      "unmapped": 0,
+      "pua": 0
+     },
+     {
+      "page": 2,
+      "empty": true,
+      "time_s": 0.0007
+     },
+     {
+      "page": 3,
+      "time_s": 0.0035,
+      "words": 440,
+      "ref_words": 440,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "order_similarity": 0.9977,
+      "unmapped": 0,
+      "pua": 0
+     },
+     {
+      "page": 4,
+      "time_s": 0.0021,
+      "words": 245,
+      "ref_words": 239,
+      "precision": 0.9714,
+      "recall": 0.9958,
+      "f1": 0.9835,
+      "order_similarity": 0.9793,
+      "unmapped": 0,
+      "pua": 0
+     }
+    ]
+   },
+   "pypdf": {
+    "aggregate": {
+     "precision": 0.9905,
+     "recall": 0.9959,
+     "f1": 0.9932,
+     "order_similarity": 0.98,
+     "time_s_per_page": 0.0153,
+     "empty_pages": 1,
+     "unmapped": 0,
+     "pua": 0,
+     "errors": 1
+    },
+    "pages": [
+     {
+      "page": 1,
+      "time_s": 0.0105,
+      "words": 53,
+      "ref_words": 55,
+      "precision": 1.0,
+      "recall": 0.9636,
+      "f1": 0.9815,
+      "order_similarity": 0.963,
+      "unmapped": 0,
+      "pua": 0
+     },
+     {
+      "page": 2,
+      "empty": true,
+      "time_s": 0.0052
+     },
+     {
+      "page": 3,
+      "time_s": 0.0293,
+      "words": 440,
+      "ref_words": 440,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "order_similarity": 0.9977,
+      "unmapped": 0,
+      "pua": 0
+     },
+     {
+      "page": 4,
+      "time_s": 0.0161,
+      "words": 245,
+      "ref_words": 239,
+      "precision": 0.9714,
+      "recall": 0.9958,
+      "f1": 0.9835,
+      "order_similarity": 0.9793,
+      "unmapped": 0,
+      "pua": 0
+     }
+    ]
+   }
+  }
+ }
+}

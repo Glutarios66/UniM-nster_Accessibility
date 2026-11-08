@@ -59,6 +59,7 @@ CASES = {
     "UND-01-D2": ("good", "mut_lang_wrong", "untagged"),
     "UND-01-D3": ("good", "german_en", "untagged"),
     "UND-03-D1": ("good", "mut_unicode_destroyed", "scanned"),
+    "UND-03-D2": ("good", "mut_spaces_as_kerning", "untagged"),
     "UND-04-D1": ("minimal", "good", None),
     "UND-07-D1": (None, "defects", "good"),
     "UND-08-D1": ("good", "defects", "minimal"),

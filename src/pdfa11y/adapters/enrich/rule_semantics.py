@@ -15,7 +15,7 @@ from __future__ import annotations
 import re
 from typing import Literal, Optional
 
-from pdfa11y.adapters.enrich.langdetect import detect_language
+from pdfa11y.adapters.enrich.langdetect import detect
 from pdfa11y.ir.models import ArtifactInfo, DocumentIR, Evidence, Provenance, Role, Severity
 from pdfa11y.ports.stage import AdapterParams, Stage, StageAdapter, StageResult, StageStatus
 
@@ -28,6 +28,10 @@ class RuleSemanticsParams(AdapterParams):
     default_lang: Optional[str] = None  # used only when detection fails (recorded as such)
     min_lang_confidence: float = 0.35
     element_lang_min_words: int = 25
+    # lingua (default; technology test T4: 100 % vs 71 %) or the stop-word lists (fallback when lingua is missing)
+    lang_detector: Literal["lingua", "stopwords"] = "lingua"
+    element_lang_min_words_lingua: int = 6  # lingua is reliable on short passages
+    element_lang_min_conf_lingua: float = 0.9
     alt_text_fallback: Literal["caption", "none"] = "caption"
     title_from_heading: bool = True
     decorative_max_area_ratio: float = 0.0015
@@ -50,7 +54,7 @@ class RuleSemantics(StageAdapter):
         body = " ".join(e.text for e in ir.elements.values() if e.role in (Role.P, Role.LBODY, Role.TD) and e.text)[:20000]
         if not body.strip():  # no structure stage ran (metadata-only fixing): use page lines
             body = " ".join(l.text for p in ir.pages for l in p.lines)[:20000]
-        lang, conf, nwords = detect_language(body)
+        lang, conf, nwords, method = detect(body, params.lang_detector)
         md = ir.metadata
         if md.lang and md.lang_source == "catalog":
             if lang and conf >= params.min_lang_confidence and md.lang.split("-")[0].lower() != lang:
@@ -59,13 +63,13 @@ class RuleSemantics(StageAdapter):
             ir.add_decision(stage="enrich", rule="lang.keep_existing", outcome=md.lang,
                             reason="existing catalog /Lang retained", features={"detected": lang, "confidence": conf})
         elif lang and conf >= params.min_lang_confidence:
-            md.lang, md.lang_source, md.lang_confidence = lang, "detected:stopwords", conf
-            ir.add_decision(stage="enrich", rule="lang.detect", outcome=lang, reason=f"stop-word identifier over {nwords} words",
+            md.lang, md.lang_source, md.lang_confidence = lang, f"detected:{method}", conf
+            ir.add_decision(stage="enrich", rule="lang.detect", outcome=lang, reason=f"{method} over {nwords} words",
                             features={"confidence": conf})
         elif lang and nwords >= 8 and conf > 0:
-            md.lang, md.lang_source, md.lang_confidence = lang, "detected:stopwords:low-confidence", conf
+            md.lang, md.lang_source, md.lang_confidence = lang, f"detected:{method}:low-confidence", conf
             ir.add_decision(stage="enrich", rule="lang.detect_low_confidence", outcome=lang,
-                            reason=f"short text ({nwords} words); best stop-word match used", features={"confidence": conf})
+                            reason=f"short text ({nwords} words); best {method} match used", features={"confidence": conf})
             ir.add_issue("enrich.lang_low_confidence", f"language '{lang}' detected with low confidence {conf}",
                          Severity.WARNING, stage="enrich", requirement_ids=["UND-01"])
         elif params.default_lang:
@@ -76,13 +80,15 @@ class RuleSemantics(StageAdapter):
             ir.add_issue("enrich.lang_unknown", "document language could not be determined", Severity.ERROR,
                          stage="enrich", requirement_ids=["UND-01"])
         if md.lang:
+            min_words, min_conf = ((params.element_lang_min_words_lingua, params.element_lang_min_conf_lingua)
+                                   if method == "lingua" else (params.element_lang_min_words, 0.6))
             for el in ir.elements.values():
-                if el.role in (Role.P, Role.LBODY, Role.QUOTE) and len(el.text.split()) >= params.element_lang_min_words:
-                    l2, c2, _ = detect_language(el.text)
-                    if l2 and l2 != md.lang.split("-")[0] and c2 >= 0.6:
+                if el.role in (Role.P, Role.LBODY, Role.QUOTE) and len(el.text.split()) >= min_words:
+                    l2, c2, _, _ = detect(el.text, method)
+                    if l2 and l2 != md.lang.split("-")[0] and c2 >= min_conf:
                         el.lang = l2
-                        el.provenance.append(self.prov("rule:element-language"))
-                        el.evidence.append(Evidence(kind="lang_detect", value={"lang": l2, "conf": c2}))
+                        el.provenance.append(self.prov(f"{method}:element-language"))
+                        el.evidence.append(Evidence(kind="lang_detect", value={"lang": l2, "conf": c2, "method": method}))
                         counts["element_lang"] += 1
 
         # --- title -------------------------------------------------------

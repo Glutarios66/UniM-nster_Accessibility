@@ -360,6 +360,34 @@ def artifact_untagged_graphics(ops: list) -> tuple[list, int, int]:
     return out, wrapped, untagged_text
 
 
+def marked_content_state_errors(ops: list) -> list[str]:
+    """Marked-content operators where ISO 32000-1 forbids them: inside a path object (between the first path
+    construction operator and the painting operator) or unbalanced BDC/EMC."""
+    from pdfa11y.adapters.layout.grounded import PATH_CONSTRUCT_OPS
+    errors: list[str] = []
+    in_path = False
+    depth = 0
+    for i, op in enumerate(ops):
+        name = _name(op)
+        if name in PATH_CONSTRUCT_OPS:
+            in_path = True
+        elif name in PATH_PAINT_OPS:
+            in_path = False
+        elif name in ("BDC", "BMC", "EMC", "MP", "DP"):
+            if in_path:
+                errors.append(f"op {i}: {name} inside a path object")
+            if name in ("BDC", "BMC"):
+                depth += 1
+            elif name == "EMC":
+                depth -= 1
+                if depth < 0:
+                    errors.append(f"op {i}: EMC without BDC")
+                    depth = 0
+    if depth:
+        errors.append(f"{depth} marked-content sequence(s) not closed")
+    return errors
+
+
 def mcids_to_artifact(ops: list, mcids: set[int]) -> tuple[list, int]:
     """Replace ``BDC <</MCID n>>`` for the given MCIDs by ``/Artifact BMC`` (content unchanged)."""
     out = []

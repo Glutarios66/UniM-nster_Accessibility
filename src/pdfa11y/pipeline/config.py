@@ -13,7 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from pdfa11y.ports.stage import STAGE_ORDER, Stage
 
-CONDITIONS = {"always", "needs_ocr", "has_figures", "has_tables", "complex", "tagged", "untagged"}
+CONDITIONS = {"always", "needs_ocr", "has_figures", "has_tables", "complex", "tagged", "untagged", "maybe_formulas"}
 
 
 class StepConfig(BaseModel):
@@ -37,10 +37,9 @@ class StepConfig(BaseModel):
 class RouterConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
     routes: dict[str, str]  # route name -> pipeline name
-    multi_column_pages_min: int = 1
-    tables_min: int = 1
     uncaptioned_figures_min: int = 1
-    prefer_genai_for_complex: bool = True
+    formula_chars_min: int = 20  # characters in math fonts
+    prefer_genai: bool = True
 
 
 class CacheConfig(BaseModel):

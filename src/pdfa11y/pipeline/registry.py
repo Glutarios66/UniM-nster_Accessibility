@@ -35,6 +35,7 @@ def _load_builtin() -> None:
     from pdfa11y.adapters.ai.stage_adapters import (
         GenAIAltText, GenAISemanticEvaluator, LLMStructureRefiner, VLMPageStructure,
     )
+    from pdfa11y.adapters.enrich.formulas import FormulaRecognition
     from pdfa11y.adapters.enrich.navigation import NavigationLinks
     from pdfa11y.adapters.enrich.rule_semantics import RuleSemantics
     from pdfa11y.adapters.layout.pdfminer_layout import PdfminerGroundedLayout
@@ -45,12 +46,18 @@ def _load_builtin() -> None:
     from pdfa11y.adapters.validation.stage_adapters import (
         ConformanceGate, GroundTruthValidator, StructuralValidator, VeraPDFValidator,
     )
+    from pdfa11y.adapters.ocr.external_ocr import EasyOCRText, PaddleOCRText
+    from pdfa11y.adapters.structure.external import (
+        DocLayoutYoloStructure, DoclingStructure, OpenDataLoaderStructure, PaddleLayoutStructure,
+    )
+    from pdfa11y.adapters.writer.opendataloader_writer import OpenDataLoaderTaggedWriter
     from pdfa11y.adapters.writer.pikepdf_writer import PikePDFStructWriter
 
     for cls in (PikePDFParser, TesseractOCR, NoTextRecovery, PdfminerGroundedLayout, RuleBasedStructure,
                 ExistingTagsStructure, LLMStructureRefiner, VLMPageStructure, RuleSemantics, GenAIAltText,
                 PikePDFStructWriter, ConformanceGate, StructuralValidator, VeraPDFValidator, GroundTruthValidator,
-                GenAISemanticEvaluator, NavigationLinks):
+                GenAISemanticEvaluator, NavigationLinks, OpenDataLoaderStructure, DoclingStructure, DocLayoutYoloStructure,
+                OpenDataLoaderTaggedWriter, EasyOCRText, PaddleOCRText, PaddleLayoutStructure, FormulaRecognition):
         register(cls)
 
 
