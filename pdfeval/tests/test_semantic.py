@@ -129,13 +129,32 @@ def test_stratified_sampling_is_reproducible():
 
 
 def test_genai_cannot_override_deterministic_fail(docs, monkeypatch):
-    """End-to-end: mit Modell, das immer 4 vergibt, bleibt ein D-Fail ein Fail."""
+    """End-to-end: mit Modell, das immer 4 vergibt, bleibt ein D-Fail ein Fail (Vorfilter aus, damit das Modell
+    das Platzhalter-Item tatsächlich bewertet)."""
     import pdfeval.runner as runner
+    from pdfeval.catalog import load_scoring
+    cfg = load_scoring()
+    cfg.semantic["prefilter"] = False
+    monkeypatch.setattr(runner, "load_scoring", lambda *a, **k: cfg)
     monkeypatch.setattr(runner, "build_provider", lambda *a, **k: ScriptedProvider([ok(4)]))
     rep = runner.evaluate(docs["mut_alt_placeholder"], use_verapdf=False)
     q = next(x for x in rep.requirements if x.id == "PER-01")
     assert rule(rep, "PER-01-S1").status == "pass" and rule(rep, "PER-01-D1").status == "fail" and q.status == "fail"
     assert rep.scores["S"] is not None and rep.scores["Q"] is not None
+
+
+def test_placeholder_alt_is_scored_without_model(docs, monkeypatch):
+    """Vorfilter (config 1.2.0): ein Platzhalter-Alternativtext ist Rubrikstufe 0 von PER-01-S1/PER-02-S1; das
+    Modell wird dafür nicht gefragt, auch wenn es eine 4 vergeben würde."""
+    import pdfeval.runner as runner
+    prov = ScriptedProvider([ok(4)])
+    monkeypatch.setattr(runner, "build_provider", lambda *a, **k: prov)
+    rep = runner.evaluate(docs["mut_alt_placeholder"], use_verapdf=False)
+    s1 = rule(rep, "PER-01-S1")
+    det = [i for i in s1.semantic.items if i.method == "deterministic"]
+    assert det and all(i.median == 0 and i.runs == 0 for i in det) and s1.status == "fail"
+    assert rep.scores["S_basis"]["items_deterministic"] >= len(det)
+    assert not any(c["item"] == det[0].item_id and c["rule"] == "PER-01-S1" for c in rep.semantic["calls"])
 
 
 def test_truncated_inputs_are_marked_for_the_model(docs):
@@ -169,8 +188,66 @@ def test_quick_depth_one_run_and_deep_reuses_it(ctx, tmp_path):
     out = SemanticEngine(prov, quick_cfg, tmp_path, 1).evaluate(_rule("PER-02-S1"), ctx)
     n_items = len(out.items)
     assert prov.calls == n_items and out.items[0].scores == [0] and out.status == "fail"
-    # deep danach: Lauf 0 kommt aus dem Cache, nur Läufe 1 und 2 werden neu angefragt
+    # full danach (feste Wiederholung): Lauf 0 kommt aus dem Cache, nur Läufe 1 und 2 werden neu angefragt
     prov2 = ScriptedProvider([ok(4)])
-    out2 = SemanticEngine(prov2, {**CFG, **SEMANTIC_DEPTHS["deep"]}, tmp_path, 1).evaluate(_rule("PER-02-S1"), ctx)
+    out2 = SemanticEngine(prov2, {**CFG, **SEMANTIC_DEPTHS["full"]}, tmp_path, 1).evaluate(_rule("PER-02-S1"), ctx)
     assert prov2.calls == 2 * n_items and out2.items[0].scores == [0, 4, 4]
-    assert out2.items[0].status == "inconclusive"  # deep erkennt die Streuung
+    assert out2.items[0].status == "inconclusive"  # full erkennt die Streuung
+    # deep (adaptiv) danach: eine 0 ist eindeutig (nicht an der Grenze 2/3) -> kein weiterer Lauf
+    prov3 = ScriptedProvider([ok(4)])
+    out3 = SemanticEngine(prov3, {**CFG, **SEMANTIC_DEPTHS["deep"]}, tmp_path, 1).evaluate(_rule("PER-02-S1"), ctx)
+    assert prov3.calls == 0 and out3.items[0].scores == [0] and out3.items[0].runs == 1
+
+
+def test_adaptive_repeats_only_at_the_pass_boundary(ctx, tmp_path):
+    """deep = adaptiv: eindeutige Urteile (0, 1, 4) bleiben bei einem Lauf; Urteile an der Grenze (2, 3) und
+    Urteile mit niedriger Konfidenz werden bis zu 3-mal erhoben (Median, Streuungskontrolle)."""
+    from pdfeval.runner import SEMANTIC_DEPTHS
+    cfg = {**CFG, **SEMANTIC_DEPTHS["deep"], "adaptive_borderline_scores": [2, 3], "adaptive_min_confidence": 0.6,
+           "adaptive_verify_scores": []}
+    for first, conf, expected_calls in ((4, 0.9, 1), (1, 0.9, 1), (3, 0.9, 3), (2, 0.9, 3), (4, 0.3, 3)):
+        prov = ScriptedProvider([ok(first, conf)])
+        out = SemanticEngine(prov, cfg, tmp_path / f"{first}-{conf}", 1).evaluate(_rule("PER-02-S1"), ctx)
+        n = len(out.items)
+        assert prov.calls == expected_calls * n, (first, conf, prov.calls)
+        assert out.items[0].runs == expected_calls and out.items[0].borderline == (first in (2, 3))
+
+
+def test_semantic_skipped_when_integrity_caps_q(docs, monkeypatch):
+    """config 1.2.0: integrity_failed caps Q at 0.40; with alpha*T >= 0.40 no S can change Q, so no model calls
+    (unless --semantic-when-capped)."""
+    import pdfeval.runner as runner
+    prov = ScriptedProvider([ok(4)])
+    monkeypatch.setattr(runner, "build_provider", lambda *a, **k: prov)
+    rep = runner.evaluate(docs["good"], docs["minimal"], use_verapdf=False)
+    assert rep.integrity["status"] == "integrity_failed" and rep.scores["T"] >= 0.8
+    assert prov.calls == 0 and rep.semantic["skipped"] and rep.scores["Q"] == 0.4 and rep.scores["q_status"] == "capped"
+    rep2 = runner.evaluate(docs["good"], docs["minimal"], use_verapdf=False, semantic_when_capped=True)
+    assert prov.calls > 0 and rep2.semantic["skipped"] is None and rep2.scores["Q"] == 0.4
+
+
+def test_quick_depth_caps_items_per_rule(ctx, tmp_path):
+    from pdfeval.runner import SEMANTIC_DEPTHS
+    prov = ScriptedProvider([ok(4)])
+    out = SemanticEngine(prov, {**CFG, **SEMANTIC_DEPTHS["quick"], "max_items_cap": 1}, tmp_path, 1).evaluate(_rule("PER-02-S1"), ctx)
+    assert out.sampled_items <= 1
+
+
+def test_number_only_heading_prefilter_pattern():
+    from pdfeval.semantic.inputs import NUMBER_ONLY
+    assert all(NUMBER_ONLY.match(t) for t in ("3", "3.2", "1.2.3", "IV.", "ii.", "1)"))
+    assert not any(NUMBER_ONLY.match(t) for t in ("2.1 Daten", "Einleitung", "CV", "XL", "C"))
+
+
+def test_top_score_gets_one_confirmation_run(ctx, tmp_path):
+    """adaptive_verify_scores [4]: a 4 is confirmed by a second run; a deviation by more than one step triggers the
+    third run and the spread check (validation 2026-11-10: first-run 4s later scored 0 and 2)."""
+    from pdfeval.runner import SEMANTIC_DEPTHS
+    cfg = {**CFG, **SEMANTIC_DEPTHS["deep"], "adaptive_borderline_scores": [2, 3], "adaptive_min_confidence": 0.6,
+           "adaptive_verify_scores": [4]}
+    prov = ScriptedProvider([ok(4), ok(4)] * 20)
+    out = SemanticEngine(prov, cfg, tmp_path / "stable", 1).evaluate(_rule("PER-02-S1"), ctx)
+    assert out.items[0].runs == 2 and out.items[0].scores == [4, 4] and out.items[0].status == "scored"
+    prov = ScriptedProvider([ok(4), ok(0), ok(4)] * 20)
+    out = SemanticEngine(prov, cfg, tmp_path / "unstable", 1).evaluate(_rule("PER-02-S1"), ctx)
+    assert out.items[0].runs == 3 and out.items[0].scores == [4, 0, 4] and out.items[0].status == "inconclusive"

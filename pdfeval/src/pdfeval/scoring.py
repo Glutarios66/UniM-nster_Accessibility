@@ -41,7 +41,8 @@ def weighted(values: list[tuple[float, Optional[float]]]) -> Optional[float]:
 
 
 def compute(requirements: list[dict], cfg, integrity_failed: bool = False, alpha: Optional[float] = None,
-            weights: Optional[dict[str, float]] = None) -> dict[str, Any]:
+            weights: Optional[dict[str, float]] = None, s_skipped: bool = False) -> dict[str, Any]:
+    """s_skipped: GenAI was skipped because a cap fixes Q regardless of S (runner._q_fixed_without_s)."""
     """requirements: [{'id','tier','blocker','report_only','status','t_score','s_score','applicable','tested', 'rules':[...]}]"""
     a = cfg.alpha if alpha is None else alpha
     w = weights or cfg.weights
@@ -57,7 +58,14 @@ def compute(requirements: list[dict], cfg, integrity_failed: bool = False, alpha
     cov["technical"] = round(sum(1 for r in app_all if r["technical_tested"]) / len(app_all), 4) if app_all else None
     cov["semantic"] = round(sum(1 for r in app_all if r["semantic_tested"]) / len(app_all), 4) if app_all else None
     notes = []
-    if T is None or S is None:
+    blocker_fail = [r["id"] for r in requirements if r["id"] in cfg.blocker_requirements and
+                    any(x["test_type"] == "D" and x["status"] == "fail" for x in r["rules"])]
+    caps = ([cfg.blocker_cap] if blocker_fail else []) + ([cfg.integrity_cap] if integrity_failed else [])
+    if S is None and s_skipped and T is not None and caps and a * T >= min(caps):
+        Q = round(min(caps), 4)
+        q_status = "capped"
+        notes.append(f"Q = {Q} unabhängig von S (Deckel greift, α·T ≥ Deckel); GenAI-Bewertung übersprungen")
+    elif T is None or S is None:
         Q = None
         q_status = "not_computable"
         notes.append("Q nicht berechenbar: " + ("T fehlt" if T is None else "S fehlt (keine konklusive GenAI-Bewertung)"))
@@ -67,8 +75,6 @@ def compute(requirements: list[dict], cfg, integrity_failed: bool = False, alpha
         if cov["core"] is not None and cov["core"] < cfg.coverage_min_core:
             q_status = "provisional"
             notes.append(f"Core-Coverage {cov['core']:.0%} < {cfg.coverage_min_core:.0%}: Q vorläufig")
-    blocker_fail = [r["id"] for r in requirements if r["id"] in cfg.blocker_requirements and
-                    any(x["test_type"] == "D" and x["status"] == "fail" for x in r["rules"])]
     if Q is not None and blocker_fail and Q > cfg.blocker_cap:
         Q = cfg.blocker_cap
         notes.append(f"Blocker-Fail {blocker_fail}: Q auf {cfg.blocker_cap} begrenzt")

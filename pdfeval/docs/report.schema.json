@@ -512,6 +512,25 @@
      ],
      "default": null,
      "title": "Reason"
+    },
+    "method": {
+     "default": "genai",
+     "enum": [
+      "genai",
+      "deterministic"
+     ],
+     "title": "Method",
+     "type": "string"
+    },
+    "runs": {
+     "default": 0,
+     "title": "Runs",
+     "type": "integer"
+    },
+    "borderline": {
+     "default": false,
+     "title": "Borderline",
+     "type": "boolean"
     }
    },
    "required": [
@@ -524,7 +543,7 @@
  },
  "properties": {
   "report_schema_version": {
-   "default": "1.0.0",
+   "default": "1.2.0",
    "title": "Report Schema Version",
    "type": "string"
   },
@@ -599,6 +618,12 @@
   "deterministic_digest": {
    "title": "Deterministic Digest",
    "type": "string"
+  },
+  "navigation": {
+   "additionalProperties": true,
+   "default": {},
+   "title": "Navigation",
+   "type": "object"
   }
  },
  "required": [

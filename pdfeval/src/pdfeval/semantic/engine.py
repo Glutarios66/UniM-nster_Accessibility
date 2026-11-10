@@ -1,4 +1,16 @@
-"""GenAI-basierte Evaluation: Rubrik 0–4, 3 Läufe/Median, Streuung, Cache, Kosten, Injection-Schutz."""
+"""GenAI-basierte Evaluation: Rubrik 0–4, Median der Läufe, Streuung, Cache, Kosten, Injection-Schutz.
+
+Wiederholungen (scoring.yaml semantic.repeat_policy):
+* ``fixed``: jedes Item ``repeats``-mal (bis config 1.1.0 das Verhalten von --depth deep; heute --depth full);
+* ``adaptive`` (Standard seit 1.2.0): ein Lauf; weitere Läufe bis ``repeats`` nur, wenn das Urteil an der
+  Bestehensgrenze liegt (``adaptive_borderline_scores``) oder die Modellkonfidenz unter ``adaptive_min_confidence``.
+  Urteile aus ``adaptive_verify_scores`` (Höchstnote 4) bekommen einen Bestätigungslauf; weicht er um mehr als eine
+  Stufe ab, folgt der dritte (Validierung 2026-11-10: zwei Items mit 4 im ersten Lauf hatten danach 0 bzw. 2).
+  Begründung: In der Validierung 2026-11-04 lagen 37/37 (gemma-4) bzw. 29/37 (DeepSeek) Items in allen drei Läufen
+  gleich; zusätzliche Läufe ändern das Ergebnis nur dort, wo ein Rubrikschritt über pass/fail entscheidet.
+Deterministische Vorfilter (``semantic.prefilter``): Items, deren Daten allein eine in der Rubrik genannte Stufe
+festlegen (``Item.prefilter``), werden ohne Modellaufruf bewertet und als ``method = deterministic`` ausgewiesen.
+"""
 
 from __future__ import annotations
 
@@ -44,6 +56,9 @@ class ItemResult:
     evidence: Optional[str] = None
     confidence: Optional[float] = None
     reason: Optional[str] = None
+    method: str = "genai"  # genai | deterministic
+    runs: int = 0          # Modellläufe (0 bei deterministic)
+    borderline: bool = False  # Urteil an der Bestehensgrenze (Rubrikstufen aus adaptive_borderline_scores)
 
 
 @dataclass
@@ -94,6 +109,7 @@ class SemanticEngine:
         self.unavailable_reason = unavailable_reason
         self.ledger: list[dict] = []
         self.warnings: list[str] = []
+        self.stats = {"items_genai": 0, "items_deterministic": 0, "items_repeated": 0, "items_borderline": 0}
         if provider is not None and generator_model and generator_model.strip().lower() == provider.model.lower():
             self.warnings.append(f"Bewertendes Modell ({provider.model}) entspricht dem erzeugenden Modell – Unabhängigkeit verletzt.")
 
@@ -132,6 +148,8 @@ class SemanticEngine:
         if not items:
             return SemanticOutcome("not_applicable", None, [], 0, 0, reason="Regel nicht anwendbar (keine Prüfobjekte)")
         k = rule.semantic.max_items or self.cfg.get("max_items_default", 6)
+        if self.cfg.get("max_items_cap"):
+            k = min(k, int(self.cfg["max_items_cap"]))  # --depth quick: kleinere Stichprobe je Regel
         sampled = sample_items(items, k, f"{self.seed}:{rule.rule_id}:{ctx.facts.sha256}")
         if self.provider is None:
             return SemanticOutcome("inconclusive", None, [ItemResult(i.item_id, i.page, i.element, "inconclusive",
@@ -148,7 +166,15 @@ class SemanticEngine:
             status = "inconclusive" if status == "pass" else status  # unvollständige Stichprobe kann nicht bestanden sein
         return SemanticOutcome(status, score, results, len(items), len(sampled))
 
+    def _borderline(self, score: float) -> bool:
+        return score in {float(x) for x in self.cfg.get("adaptive_borderline_scores", [2, 3])}
+
     def _item(self, rule, it: Item) -> ItemResult:
+        if it.prefilter is not None and self.cfg.get("prefilter", True):
+            sc, why = it.prefilter
+            self.stats["items_deterministic"] += 1
+            return ItemResult(it.item_id, it.page, it.element, "scored", float(sc), [int(sc)], 0, why, None, 1.0,
+                              method="deterministic", runs=0, borderline=self._borderline(float(sc)))
         if INJECTION_RE.search(it.data):
             self.warnings.append(f"{rule.rule_id} {it.item_id}: Anweisungsmuster im PDF-Inhalt erkannt – nicht automatisch bewertet.")
             return ItemResult(it.item_id, it.page, it.element, "inconclusive",
@@ -157,6 +183,8 @@ class SemanticEngine:
             return ItemResult(it.item_id, it.page, it.element, "inconclusive",
                               reason=f"Modell {self.provider.model} wertet keine Bilder aus; Item braucht Bildeingabe")
         repeats = int(self.cfg.get("repeats", 3))
+        adaptive = self.cfg.get("repeat_policy", "fixed") == "adaptive"
+        min_conf_repeat = float(self.cfg.get("adaptive_min_confidence", 0.0))
         retries = int(self.cfg.get("max_invalid_retries", 2))
         prompt = build_prompt(rule, it)
         parsed_runs = []
@@ -190,18 +218,33 @@ class SemanticEngine:
                                 "cost_usd": 0.0 if cached else (rec.get("cost") or 0.0), "latency_s": rec.get("latency"),
                                 "prompt_version": f"{TEMPLATE_VERSION}/{rule.semantic.prompt_version}"})
             parsed_runs.append(parse_reply(rec["text"]))
+            if adaptive and repeats > 1:
+                first = parsed_runs[0]
+                uncertain = self._borderline(float(first["score"])) or first["confidence"] < min_conf_repeat
+                verify = float(first["score"]) in {float(x) for x in self.cfg.get("adaptive_verify_scores", [])}
+                if run == 0 and not uncertain and not verify:
+                    break  # eindeutiges Urteil: weitere Läufe würden pass/fail nicht ändern
+                if run == 1 and not uncertain and abs(parsed_runs[1]["score"] - first["score"]) <= 1:
+                    break  # Höchstnote durch einen zweiten Lauf bestätigt (falsche 4 verdeckt eine Barriere)
+        self.stats["items_genai"] += 1
+        if len(parsed_runs) > 1:
+            self.stats["items_repeated"] += 1
         scores = [r["score"] for r in parsed_runs]
         med = float(statistics.median(scores))
         rng = max(scores) - min(scores)
         best = min(parsed_runs, key=lambda r: abs(r["score"] - med))
         conf = statistics.median(r["confidence"] for r in parsed_runs)
+        border = self._borderline(med)
+        if border:
+            self.stats["items_borderline"] += 1
+        kw = dict(method="genai", runs=len(parsed_runs), borderline=border)
         if rng > int(self.cfg.get("max_score_range", 1)):
             return ItemResult(it.item_id, it.page, it.element, "inconclusive", med, scores, rng, best["rationale"], best["evidence"], conf,
-                              reason=f"hohe Streuung der Läufe (Spannweite {rng})")
+                              reason=f"hohe Streuung der Läufe (Spannweite {rng})", **kw)
         if conf < float(self.cfg.get("min_confidence", 0.0)):
             return ItemResult(it.item_id, it.page, it.element, "inconclusive", med, scores, rng, best["rationale"], best["evidence"], conf,
-                              reason=f"geringe Modellkonfidenz {conf:.2f}")
-        return ItemResult(it.item_id, it.page, it.element, "scored", med, scores, rng, best["rationale"], best["evidence"], conf)
+                              reason=f"geringe Modellkonfidenz {conf:.2f}", **kw)
+        return ItemResult(it.item_id, it.page, it.element, "scored", med, scores, rng, best["rationale"], best["evidence"], conf, **kw)
 
     def spent_credits(self) -> float:
         """Credits of this run; the higher of the two uniGPT figures (docs table vs. response header) counts."""
@@ -230,7 +273,7 @@ class SemanticEngine:
                 "credits": round(sum((c.get("params") or {}).get("credits") or 0 for c in ok if not c.get("cached")), 8),
                 "unigpt_reported_cost": round(sum((c.get("params") or {}).get("unigpt_reported_cost") or 0
                                                   for c in ok if not c.get("cached")), 8),
-                "proxy_cost_by_unit": _by_unit([c for c in ok if not c.get("cached")])}
+                "proxy_cost_by_unit": _by_unit([c for c in ok if not c.get("cached")]), **self.stats}
 
 
 def _by_unit(calls: list[dict[str, Any]]) -> dict[str, float]:

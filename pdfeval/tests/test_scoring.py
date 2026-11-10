@@ -83,3 +83,15 @@ def test_wcag_contrast_reference_values():
     assert round(contrast_ratio((0, 0, 0), (1, 1, 1)), 2) == 21.0
     assert round(contrast_ratio((1, 0, 0), (1, 1, 1)), 2) == 4.0
     assert round(contrast_ratio((0x77 / 255,) * 3, (1, 1, 1)), 2) == 4.48  # #777 auf Weiß knapp unter 4,5:1
+
+
+def test_q_capped_without_s_when_s_cannot_change_it():
+    """config 1.2.0: GenAI was skipped because a cap fixes Q (alpha*T >= cap): Q = cap, q_status 'capped'."""
+    rows = [req("PER-06", "core", [D("fail", 0.9)], blocker=True), req("PER-02", "core", [S("inconclusive")])]
+    r = compute(rows, CFG, s_skipped=True)
+    assert r["Q"] == CFG.blocker_cap and r["q_status"] == "capped"
+    # without the skip flag a missing S still means: Q not computable
+    assert compute(rows, CFG)["Q"] is None
+    # alpha*T below the cap: S would matter, so no Q without S
+    low = [req("PER-06", "core", [D("fail", 0.5)], blocker=True), req("PER-02", "core", [S("inconclusive")])]
+    assert compute(low, CFG, s_skipped=True)["Q"] is None

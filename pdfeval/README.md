@@ -6,7 +6,7 @@
 2. Evaluationskriterien als versionierte Regeln im ACT-Stil (`catalog/rules/*.yaml`): Applicability, Test Input, Expected Outcome, Assessment Logic, Normverweise.
 3. Quantitative (**D**) und qualitative (**S**) Tests.
 4. Deterministische Evaluation: `pass`, `fail`, `not_applicable` oder `inconclusive`. Grundlage sind eigene Prüfungen auf den PDF-Objekten sowie veraPDF (PDF/UA-2 + ISO/TS 32005, WTPDF).
-5. GenAI-Evaluation: Rubrik 0–4, standardmäßig 1 Lauf je Prüfobjekt; nur mit `--depth deep` Median aus 3 Läufen samt Streuungsprüfung. Cache, Kosten.
+5. GenAI-Evaluation: Rubrik 0–4. Standard `--depth quick`: 1 Lauf je Prüfobjekt, höchstens 3 Prüfobjekte je Regel. `--depth deep`: adaptiv, weitere Läufe (bis 3, Median, Streuungsprüfung) nur bei Urteilen an der Bestehensgrenze oder niedriger Konfidenz; eine Höchstnote 4 bekommt einen Bestätigungslauf. `--depth full`: immer 3 Läufe. Deterministische Vorfilter, Überspringen bei festem Q, Cache, Kosten (ADR-0010).
 6. Zusammenführung zu **T**, **S** und **Q** mit Coverage, Blocker-Begrenzung und Konformitätsstatus.
 7. Bericht als JSON (versioniertes Schema) und zugängliches HTML.
 
@@ -88,6 +88,9 @@ Q = α·T + (1 − α)·S, α = 0,5
   - `baseline_met`;
   - `baseline_met_plus`: zusätzlich alle Supplemental-Regeln bestanden.
 - **GenAI** überstimmt nie ein deterministisches `fail`.
+- **Q durch Deckel festgelegt** (config 1.2.0): Greift ein Deckel und ist α·T ≥ Deckel, ist Q für jedes S gleich dem Deckel. Die GenAI-Bewertung entfällt dann (`q_status: capped`); erzwingen mit `--semantic-when-capped`.
+- **Grundlage von S** (`scores.S_basis`): Zahl der bewerteten Items, davon per GenAI bzw. deterministisch, an der Bestehensgrenze (Rubrik 2 oder 3) und wiederholt.
+- **Lesart:** Q ist kompensatorisch. Hauptergebnisse sind T, S mit seiner Grundlage und der Konformitätsstatus.
 
 ## Neue Regel ergänzen
 

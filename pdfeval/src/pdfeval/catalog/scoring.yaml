@@ -1,5 +1,5 @@
 # Versionierte Bewertungs-Konfiguration. Jede Änderung -> neue config_version.
-config_version: "1.1.0"
+config_version: "1.2.0"           # 1.2.0: adaptive Wiederholung, Vorfilter, S-Überspringen bei festem Q, kleinere quick-Stichprobe
 weights: {core: 3, supplemental: 1}
 alpha: 0.5                       # Q = alpha*T + (1-alpha)*S
 semantic_pass_threshold: 0.75    # S-Regel pass, wenn Regelwert (Median/4 gemittelt) >= Schwelle
@@ -9,7 +9,14 @@ blocker_requirements: [PER-06, PER-19]
 blocker_cap: 0.40                # Blocker-Fail begrenzt Q
 integrity_cap: 0.40              # integrity_failed begrenzt Q ebenfalls (ADR-0006)
 semantic:
-  repeats: 3                     # Läufe je Item; Median zählt
+  repeats: 3                     # höchstens so viele Läufe je Item; Median zählt
+  repeat_policy: adaptive        # adaptive: weitere Läufe nur an der Bestehensgrenze; fixed: immer `repeats` (--depth full)
+  adaptive_borderline_scores: [2, 3]   # Rubrikstufen beiderseits der Bestehensgrenze (0,75 * 4 = 3)
+  adaptive_min_confidence: 0.6   # darunter wird auch ein eindeutiges Urteil wiederholt
+  adaptive_verify_scores: [4]    # Höchstnote: ein Bestätigungslauf, bei Abweichung > 1 Stufe ein dritter
+  prefilter: true                # deterministische Vorfilter (Item.prefilter) ohne Modellaufruf
+  skip_when_q_capped: true       # GenAI überspringen, wenn ein Deckel Q unabhängig von S festlegt
+  reasoning_effort: null         # z. B. low; null = nicht senden (Modellstandard). Änderung nur nach Validierung
   max_score_range: 1             # Spannweite > 1 Rubrikstufe -> inconclusive
   max_invalid_retries: 2         # ungültiges JSON -> bis zu 2 Wiederholungen, danach inconclusive
   min_confidence: 0.0            # optional: geringe Modellkonfidenz -> inconclusive (0 = aus)
@@ -18,6 +25,7 @@ sampling:
   seed: 20261104
   max_pages: 5                   # Seiten-Stichprobe für seitenbasierte Regeln (WCAG-EM-angelehnt)
   max_items_default: 6
+  max_items_quick: 3             # --depth quick: höchstens so viele Items je Regel
   always_include_first_page: true
 thresholds:
   contrast_normal: 4.5

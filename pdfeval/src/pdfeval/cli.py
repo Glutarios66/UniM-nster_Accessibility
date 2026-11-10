@@ -40,17 +40,18 @@ def _init() -> None:
 app.add_typer(cat_app, name="catalog")
 
 
-def _eval_opts(provider, model, allow_external, generator_model, no_verapdf, standard="auto", depth="quick"):
+def _eval_opts(provider, model, allow_external, generator_model, no_verapdf, standard="auto", depth="quick",
+               semantic_when_capped=None):
     return dict(provider=provider, model=model, allow_external=allow_external, generator_model=generator_model,
-                use_verapdf=not no_verapdf, standard=standard, depth=depth)
+                use_verapdf=not no_verapdf, standard=standard, depth=depth, semantic_when_capped=semantic_when_capped)
 
 
 ProviderOpt = typer.Option(None, help="GenAI-Provider: anthropic | ollama | unigpt | litellm (sonst nur technischer Teil)")
 ModelOpt = typer.Option(None, help="Bewertendes Modell, z. B. claude-opus-5-5, qwen2.5vl:7b, gemma-4-31B-it oder DeepSeek-V4-Flash")
 ExtOpt = typer.Option(False, "--allow-external", help="Übermittlung von Dokumentinhalten an externe Provider erlauben")
 GenOpt = typer.Option(None, help="Erzeugendes Modell (falls bekannt) – Gleichheit mit dem Bewertungsmodell wird gewarnt")
-DepthOpt = typer.Option("quick", "--depth", help="GenAI-Bewertung: quick = 1 Lauf je Item (schnell, ca. 1/3 der Kosten, "
-                        "ohne Streuungskontrolle), deep = 3 Läufe je Item mit Median und Streuungskontrolle")
+DepthOpt = typer.Option("quick", "--depth", help="GenAI-Bewertung: quick = 1 Lauf je Item, kleinere Stichprobe; "
+                        "deep = adaptiv (bis 3 Läufe nur bei Urteilen an der Bestehensgrenze); full = immer 3 Läufe je Item")
 StdOpt = typer.Option("auto", "--standard", help="Bewertungsmaßstab: auto (PDF 1.x -> PDF/UA-1, PDF 2.0 -> PDF/UA-2), ua1, ua2")
 NoVeraOpt = typer.Option(False, "--no-verapdf", help="veraPDF nicht ausführen (Validator-Regeln werden inconclusive)")
 
@@ -60,12 +61,15 @@ def evaluate(pdf: Path = typer.Argument(..., exists=True, dir_okay=False),
              original: Optional[Path] = typer.Option(None, "--original", exists=True, dir_okay=False, help="Original für die Integritätsprüfung"),
              out: Path = typer.Option(Path("reports"), "--out", "-o"), provider: Optional[str] = ProviderOpt,
              model: Optional[str] = ModelOpt, allow_external: bool = ExtOpt, generator_model: Optional[str] = GenOpt,
-             no_verapdf: bool = NoVeraOpt, standard: str = StdOpt, depth: str = DepthOpt, verbose: bool = typer.Option(False, "-v")):
+             no_verapdf: bool = NoVeraOpt, standard: str = StdOpt, depth: str = DepthOpt, verbose: bool = typer.Option(False, "-v"),
+             semantic_when_capped: bool = typer.Option(False, "--semantic-when-capped",
+                                                       help="GenAI auch ausführen, wenn ein Deckel Q bereits festlegt")):
     """Ein PDF prüfen; schreibt <name>.report.json und <name>.report.html."""
     logging.basicConfig(level=logging.INFO if verbose else logging.WARNING)
     from pdfeval.report.render import write_outputs
     from pdfeval.runner import evaluate as run
-    rep = run(pdf, original, **_eval_opts(provider, model, allow_external, generator_model, no_verapdf, standard, depth))
+    rep = run(pdf, original, **_eval_opts(provider, model, allow_external, generator_model, no_verapdf, standard, depth,
+                                          semantic_when_capped or None))
     paths = write_outputs(rep, out)
     s = rep.scores
     fmt = lambda v: "–" if v is None else f"{v:.3f}"
@@ -73,6 +77,12 @@ def evaluate(pdf: Path = typer.Argument(..., exists=True, dir_okay=False),
                f"Coverage core={fmt(s['coverage']['core'])} supp={fmt(s['coverage']['supplemental'])}")
     typer.echo(f"  Status: {rep.headline_status}  (Konformität: {rep.conformance_status}; Integrität: {rep.integrity['status']})")
     typer.echo(f"  GenAI: {rep.semantic['status']}" + (f" – {rep.semantic['unavailable_reason']}" if rep.semantic["unavailable_reason"] else ""))
+    b = s.get("S_basis") or {}
+    if b.get("items_scored"):
+        typer.echo(f"  S beruht auf {b['items_scored']} Items ({b['items_genai']} GenAI, {b['items_deterministic']} deterministisch; "
+                   f"{b['items_borderline']} an der Bestehensgrenze, {b['items_repeated']} wiederholt)")
+    if rep.semantic.get("skipped"):
+        typer.echo(f"  GenAI übersprungen: {rep.semantic['skipped']}")
     for n in s["notes"]:
         typer.echo(f"  Hinweis: {n}")
     typer.echo(f"  Bericht: {paths['html']}  |  {paths['json']}")

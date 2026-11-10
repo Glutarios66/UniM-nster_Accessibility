@@ -6,7 +6,7 @@ from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, Field
 
-REPORT_SCHEMA_VERSION = "1.1.0"  # 1.1: informatives Navigationsprofil
+REPORT_SCHEMA_VERSION = "1.2.0"  # 1.1: informatives Navigationsprofil; 1.2: Item-Methode/Läufe/Grenzfall, scores.S_basis, q_status capped
 RuleStatus = Literal["pass", "fail", "not_applicable", "inconclusive"]
 
 
@@ -33,6 +33,9 @@ class SemanticItemOut(BaseModel):
     evidence: Optional[str] = None
     confidence: Optional[float] = None
     reason: Optional[str] = None
+    method: Literal["genai", "deterministic"] = "genai"
+    runs: int = 0
+    borderline: bool = False
 
 
 class SemanticDetail(BaseModel):

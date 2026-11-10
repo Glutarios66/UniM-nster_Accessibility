@@ -6,7 +6,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Callable, Optional
 
-from pdfeval.checks.base import CheckContext
+from pdfeval.checks.base import CheckContext, is_placeholder_alt
 from pdfeval.checks.text import ABBR, ROMAN, _runs
 
 PAGE_SCALE = 1.2
@@ -21,6 +21,15 @@ class Item:
     data: str  # untrusted PDF-derived text (fenced in the prompt)
     images: list[bytes] = field(default_factory=list)
     context_note: str = ""  # trusted description of what the data is
+    # deterministic verdict (rubric score, reason) when the data alone decides the item; set only where the rubric
+    # names the case explicitly, so no model call is needed (scoring.yaml semantic.prefilter)
+    prefilter: Optional[tuple[int, str]] = None
+
+
+# a heading that is only a number ("3.2", "IV.", "1)"): rubric OPE-06-S1 level 0 names exactly this case
+NUMBER_ONLY = re.compile(r"^\s*(?:(?:\d+[.)]?|(?:[IVXLC]{1,5}|[ivxlc]{1,5})[.)])\s*)+$")  # roman only with "." or ")"
+PLACEHOLDER_ALT_REASON = ("deterministisch: Platzhalter-Alternativtext (leer, Dateiname, 'Bild' o. Ä.) = Rubrikstufe 0, "
+                          "ohne Modellaufruf")
 
 
 Builder = Callable[[CheckContext, dict], list[Item]]
@@ -95,7 +104,8 @@ def alt_meaningful(ctx, params) -> list[Item]:
     for e, alt, loc in _figures(ctx, True):
         imgs = [_crop(ctx, loc[0], loc[1])] if loc else []
         items.append(Item(f"fig#{e.idx}", loc[0] if loc else e.page, ctx.elem_label(e.idx), f"Alternativtext: {alt}", imgs,
-                          "Bild: Ausschnitt der Abbildung (falls verfügbar). Daten: der hinterlegte Alternativtext."))
+                          "Bild: Ausschnitt der Abbildung (falls verfügbar). Daten: der hinterlegte Alternativtext.",
+                          prefilter=(0, PLACEHOLDER_ALT_REASON) if is_placeholder_alt(alt) else None))
     return items
 
 
@@ -106,7 +116,8 @@ def alt_equivalence(ctx, params) -> list[Item]:
         imgs = [_crop(ctx, loc[0], loc[1])] if loc else []
         items.append(Item(f"fig#{e.idx}", loc[0] if loc else e.page, ctx.elem_label(e.idx),
                           f"Alternativtext: {alt}\nBildunterschrift: {_caption_of(ctx, e.idx) or '(keine)'}\nKontext:\n{_neighbour_text(ctx, e.idx)}",
-                          imgs, "Bild: Ausschnitt der Abbildung. Daten: Alternativtext, Unterschrift, umgebender Text."))
+                          imgs, "Bild: Ausschnitt der Abbildung. Daten: Alternativtext, Unterschrift, umgebender Text.",
+                          prefilter=(0, PLACEHOLDER_ALT_REASON) if is_placeholder_alt(alt) else None))
     return items
 
 
@@ -397,9 +408,12 @@ def heading_descriptive(ctx, params) -> list[Item]:
                 follow.append(_et(ctx, j, 200))
             if sum(len(x) for x in follow) > 450:
                 break
+        raw = ctx.facts.elem_text(i, 200).strip()
         items.append(Item(f"heading#{i}", (ctx.facts.elem_pages(i) or [None])[0], ctx.elem_label(i),
                           f"Überschrift: {_et(ctx, i, 150)}\nFolgender Inhalt: {_clip(' '.join(follow), 500)}", [],
-                          "Daten: Überschrift und Anfang des zugehörigen Abschnitts."))
+                          "Daten: Überschrift und Anfang des zugehörigen Abschnitts.",
+                          prefilter=(0, "deterministisch: Überschrift besteht nur aus einer Nummer = Rubrikstufe 0, "
+                                        "ohne Modellaufruf") if raw and NUMBER_ONLY.match(raw) else None))
     return items
 
 

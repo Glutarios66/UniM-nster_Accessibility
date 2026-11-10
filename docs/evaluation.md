@@ -64,7 +64,7 @@ A method that cannot run produces `not_run` / `inconclusive` and never `pass`.
 
 | Method | Model and configuration | Output |
 |---|---|---|
-| pdfeval S rules | Default in this project: `DeepSeek-V4-Flash` via uniGPT; template `eval-template-1.1`; temperature 0.0; `response_format: json_object`; `max_tokens` 4000; depth `quick` (1 run per item; `deep` = median of 3 with a spread check, only on explicit request) | Rubric 0–4 per item; S = weighted mean; Q = 0.5 T + 0.5 S |
+| pdfeval S rules | Default in this project: `DeepSeek-V4-Flash` via uniGPT; template `eval-template-1.1`; temperature 0.0; `response_format: json_object`; `max_tokens` 4000; scoring config 1.2.0 (pdfeval ADR-0010): depth `quick` = 1 run per item, at most 3 items per rule; `deep` = adaptive (up to 3 runs only for scores at the pass boundary 2/3 or confidence < 0.6; a top score 4 gets one confirmation run); `full` = 3 fixed runs. Deterministic prefilter for placeholder alt texts and number-only headings (rubric level 0); GenAI skipped when a cap fixes Q (α·T ≥ cap) | Rubric 0–4 per item; S = weighted mean; Q = 0.5 T + 0.5 S; `scores.S_basis` reports what S rests on |
 | `genai_semantic_eval` (pdfa11y) | Role `evaluator_vlm` (not configured in this environment); prompt `eval-1.0`; criteria alt_text, reading_order, headings, figure_captions, tables, lists | Rubric 0–3, flag `same_model_as_remediation` |
 
 Safeguards (pdfeval ADR-0004):
@@ -107,7 +107,7 @@ References exist for 4 documents.
 | Suite | Size | Last result |
 |---|---|---|
 | `tests/` (pdfa11y) | 109 test functions, 126 test cases | 126 passed, 2026-11-08 |
-| `pdfeval/tests/` | – | 109 passed, 2026-11-08 |
+| `pdfeval/tests/` | – | 116 passed, 2026-11-10 |
 | pdfeval mutation tests | 43 mutations | 42/43 detected, 43/43 monotone (`pdfeval/docs/validation/mutations.md`, 2026-11-04) |
 
 No test calls a real AI model; providers are tested against local HTTP stand-ins.
@@ -167,6 +167,7 @@ Consent: Test Files and their derived versions may be sent to uniGPT (consent of
 | Batch runs over Test Files | 2026-11-04/05 | baseline, hybrid with uniGPT | summarised in D15, D16 ([design-decisions.md](design-decisions.md)) |
 | Technology test T1–T9 | 2026-11-05/06 | per-stage libraries and models | `tests/Technology Testing/PROTOKOLL.md`, `results/`, [technology-benchmark.md](technology-benchmark.md) section 4 |
 | Pipeline benchmark | 2026-11-07/08 | 26 configurations, 271 runs, pre-registered protocol | [technology-benchmark.md](technology-benchmark.md); raw data `tests/Technology Testing/benchmark/results/` |
+| Cheaper semantic evaluation (pdfeval config 1.2.0) | 2026-11-10 | 3 remediated Test Files (`fh_hybrid`: Titel, Überschriften, db2516), judge DeepSeek-V4-Flash, one run per variant: quick 1.1.0 vs 1.2.0, `reasoning_effort` low vs default, deep (adaptive) vs full; ≈ 0.24 credits | pdfeval ADR-0010; `tests/Technology Testing/benchmark/results/semantic_efficiency.json` |
 | Image-first with four VLMs (addendum, not pre-registered) | 2026-11-08 | `image_first`, prompt `page-1.1`; gemma-4-31B-it (uniGPT), gpt-5.5, claude-opus-5-5, gemini-3.5-flash; 11 digital Test Files, one run each; veraPDF, pdfeval T, reference metrics, no semantic evaluation | [technology-benchmark.md](technology-benchmark.md) section 13; `results/vision.json` |
 
 Headline results of the pipeline benchmark (14 main documents, dev + holdout):

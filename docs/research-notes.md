@@ -111,6 +111,14 @@ Evidence abbreviations:
   the table match and author artifacts in form XObjects (R-09, R-10, R-12) were integration errors, found only
   when stronger models ran.
 
+- **[O] Most GenAI evaluation calls do not change the verdict.** Fixed triple runs agreed on 37/37 (gemma-4) and
+  29/37 (DeepSeek) items (pdfeval validation 2026-11-04). Repeating only scores at the pass boundary and confirming
+  top scores used 23 instead of 39 calls on one document and found the same unstable items (ADR-0010).
+- **[O] Unstable judgements started at the top score.** The two items with spread > 1 on Überschriften were scored 4
+  in the first run and 0 or 2 in a later run (one document, 13 items). Which judgement is correct is unknown.
+- **[H]** Single-run evaluation misses mainly unstable top scores, i.e. the errors that would hide a barrier; this is
+  the reason for the confirmation run, not a measured property of the judge.
+
 ### Hypotheses (not tested)
 
 - **[H]** The low acceptance of LLM reading orders (12 of 110) is caused by the prompt design rather than model

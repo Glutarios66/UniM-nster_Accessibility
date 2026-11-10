@@ -218,3 +218,27 @@ thesis relevance.
 - Public reachability tested again with Let's Encrypt over `cit-nat`: still not reachable from the internet
   (L-OPS-08); Caddy back on its internal CA.
 
+## 2026-11-10 Cheaper semantic evaluation in pdfeval (scoring config 1.2.0, ADR-0010)
+
+- **Motivation (measured):** the semantic evaluation cost a median of 30 calls and 0.046 credits per document in the
+  benchmark, about three times the `hybrid` remediation (0.017).
+- **Changes (pdfeval).**
+  - Adaptive repeats for `--depth deep`: further runs only for scores at the pass boundary (2, 3) or confidence
+    below 0.6; a top score 4 gets one confirmation run. `--depth full` keeps 3 fixed runs.
+  - Runner in phases: deterministic rules and integrity first; GenAI skipped when a cap fixes Q (α·T ≥ cap),
+    `q_status: capped`, override `--semantic-when-capped`.
+  - Deterministic prefilter where a rubric names the case as level 0 (placeholder alt text in PER-01-S1/PER-02-S1,
+    number-only heading in OPE-06-S1).
+  - `quick` samples at most 3 items per rule.
+  - Report: item `method`, `runs`, `borderline`; `scores.S_basis`; report schema 1.2.0; two new limitations on the
+    compensatory Q and instance counting in T.
+  - Optional `reasoning_effort` for OpenAI-compatible providers (off by default).
+- **Validation:** 3 remediated Test Files, DeepSeek-V4-Flash, ≈ 0.24 credits (ADR-0010, `semantic_efficiency.py`).
+  quick: db2516 79 → 51 calls; deep vs full: 23 vs 39 calls with the same 2 unstable items found; skipping would
+  have saved 12 % of the benchmark's semantic calls; `reasoning_effort: low` saved 7 % credits at 87 % exact item
+  agreement and stays off. The first adaptive rule (without confirmation of 4s) missed both unstable items; the
+  confirmation run was added because of this.
+- **Tests:** pdfeval 116 passed, pdfa11y 126 passed.
+- **Documentation:** pdfeval ADR-0010 and README; evaluation.md §3.2/§3.6/§6; limitations L-EVAL-11 to L-EVAL-13;
+  research notes.
+

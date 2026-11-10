@@ -203,9 +203,16 @@ class OpenAICompatibleProvider(Provider):
     def served_by(self, d: dict, headers: Any) -> str:
         return d.get("model") or self.model
 
+    def reasoning_effort(self) -> Optional[str]:
+        """Optional OpenAI-style ``reasoning_effort`` (low/medium/high); None = not sent (model default).
+        Live check 2026-11-10, uniGPT DeepSeek-V4-Flash: "low" halved the reasoning tokens of a test prompt."""
+        return self.opts.get("reasoning_effort") or os.environ.get("PDFEVAL_REASONING_EFFORT") or None
+
     def request_signature(self) -> str:
-        return json.dumps({"api": self.api_version, "json_mode": self.json_mode(),
-                           "temperature": float(self.opts.get("temperature", 0.0))}, sort_keys=True)
+        sig = {"api": self.api_version, "json_mode": self.json_mode(), "temperature": float(self.opts.get("temperature", 0.0))}
+        if self.reasoning_effort():
+            sig["reasoning_effort"] = self.reasoning_effort()  # different effort = different cache entry
+        return json.dumps(sig, sort_keys=True)
 
     def available(self) -> tuple[bool, str]:
         if not self._key:
@@ -245,6 +252,8 @@ class OpenAICompatibleProvider(Provider):
         body = {"model": self.model, "max_tokens": max_tokens, "temperature": temp,
                 "messages": [{"role": "system", "content": system}, {"role": "user", "content": content}],
                 "response_format": fmt}
+        if self.reasoning_effort():
+            body["reasoning_effort"] = self.reasoning_effort()
         t0 = time.monotonic()
         last = None
         for attempt in range(self.max_retries + 1):
@@ -283,6 +292,7 @@ class OpenAICompatibleProvider(Provider):
             extra, cost = self.account(d, headers, tin, tout)
             return ModelReply(text, tin, tout, cost, round(time.monotonic() - t0, 3), self.served_by(d, headers),
                               {"temperature": temp, "max_tokens": max_tokens, "response_format": mode,
+                               "reasoning_effort": self.reasoning_effort() or "not sent (model default)",
                                "finish_reason": choice.get("finish_reason"),
                                "reasoning_tokens": (u.get("completion_tokens_details") or {}).get("reasoning_tokens"),
                                **extra})

@@ -67,7 +67,7 @@ barrierefreier PDFs anderen Technologien überlegen ist, wo sie gleichwertig ist
 
 | Aspekt | Befund (gemessen bzw. aus dem Code) | Quelle |
 |---|---|---|
-| Kosten | Credits je Dokument: Hybrid 0,021, Auto 0,017 (Holdout). Gesamter Benchmark: 0,96 Credits Remediation, 1,94 Credits semantische Bewertung | TB 3.5, 10 |
+| Kosten | Credits je Dokument: Hybrid 0,021, Auto 0,017 (Holdout). Gesamter Benchmark: 0,96 Credits Remediation, 1,94 Credits semantische Bewertung. Seit pdfeval-Konfiguration 1.2.0 (2026-11-10, ADR-0010) weniger Bewertungsaufrufe: db2516 79 → 51 in `quick`; `deep` 23 statt 39 Aufrufe auf einem Dokument | TB 3.5, 10 |
 | Laufzeit | Hybrid im Mittel +93 s je Dokument gegenüber der Baseline (p = 0,0001). Davon `llm_refine` +68 s ohne messbaren Nutzen. Hybrid ohne `llm_refine`: Median 44 s statt 88 s bei gleicher Qualität | TB 8.1, 8.2, 9.2 |
 | Gezielter Einsatz | `auto` nutzt GenAI nur bei Abbildungen ohne Bildunterschrift oder Formeln (R2). Ergebnis: gleich gut wie immer Hybrid (3 : 2 : 9), aber schneller (p = 0,0002) und günstiger (p = 0,0005) | TB 8.2, 9.3 |
 | Schutz vor erfundenen Inhalten | Jeder Vorschlag durchläuft drei Stufen: JSON-Schema (ein Wiederholungsversuch), Bindung an existierende IR-IDs, Konfidenzschwelle. Abgelehnte Vorschläge werden als Decision oder Evidence protokolliert | `ai/gateway.py`, architecture.md §4.1 |

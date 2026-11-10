@@ -14,7 +14,8 @@ STATUS_LABEL = {"pass": "✓ bestanden", "fail": "✗ nicht bestanden", "not_app
                 "inconclusive": "? nicht entscheidbar", "baseline_met": "Baseline erfüllt", "baseline_met_plus": "Baseline erfüllt (+)",
                 "baseline_not_met": "Baseline nicht erfüllt", "baseline_incomplete": "Baseline unvollständig",
                 "integrity_failed": "Integrität verletzt"}
-Q_LABEL = {"computed": "berechnet", "provisional": "vorläufig", "not_computable": "nicht berechenbar"}
+Q_LABEL = {"computed": "berechnet", "provisional": "vorläufig", "not_computable": "nicht berechenbar",
+           "capped": "durch Deckel festgelegt (S übersprungen)"}
 
 
 def _fmt(v: Optional[float]) -> str:
