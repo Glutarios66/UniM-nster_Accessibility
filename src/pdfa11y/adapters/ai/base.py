@@ -76,6 +76,10 @@ class AIResponse:
 class AIProvider(abc.ABC):
     name: str = "abstract"
     local: bool = False  # True when no document data leaves the machine
+    # Coordinate convention the model follows reliably for image bounding boxes: "norm1000" (0-1000 of the image,
+    # origin top-left) or "pixels" (pixel coordinates of the image as sent). Live check 2026-11-08: Claude returned
+    # pixels although 0-1000 was requested; gpt-5.5, gemini-3.5-flash and gemma-4 followed 0-1000.
+    bbox_units: str = "norm1000"
 
     def __init__(self, model: str, timeout_s: float = 120.0, max_retries: int = 3, **opts: Any):
         self.model = model

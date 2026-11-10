@@ -19,6 +19,7 @@ the date of the state it describes.
 | [accessibility-requirements.md](accessibility-requirements.md) | Mapping of the 43 thesis requirements (WCAG 2.2, WCAG 3 draft, PDF/UA-2, WTPDF) to components, status and validation | Design, Evaluation |
 | [evaluation.md](evaluation.md) | Evaluation objectives, architecture, methods, metrics, datasets, reproducibility | Evaluation |
 | [technology-benchmark.md](technology-benchmark.md) | Technology and pipeline benchmark with all measured results (in German) | Evaluation, Results |
+| [GenAI Analyse.md](GenAI%20Analyse.md) | Where GenAI is better, equal or worse than other technologies in remediation and evaluation, from measured results (in German) | Results, Discussion |
 | [limitations.md](limitations.md) | Known limitations with evidence, mitigation and status | Discussion |
 | [research-notes.md](research-notes.md) | Facts, observations, hypotheses and planned experiments, by thesis chapter | all |
 | [development-log.md](development-log.md) | Chronological development record | Implementation (process) |
@@ -52,6 +53,12 @@ the date of the state it describes.
 - `../pdfeval/docs/evaluation-report.md`: validation of the evaluator (mutations, validator comparison, model
   agreement).
 - `../pdfeval/docs/catalog-discrepancies.md`: discrepancies found in thesis Table 3.
+
+## Figures
+
+- `../Architektur Grafiken/`: architecture figures (overview, stages 1–7, routing, GenAI integration) as SVG, PDF
+  and PNG. They are generated from `_build/build_figures.py`, and their content is taken from processing-pipeline.md,
+  architecture.md, evaluation.md and the code. The figure index and suggested captions are in `README.md` (German).
 
 ## Experimental artefacts
 

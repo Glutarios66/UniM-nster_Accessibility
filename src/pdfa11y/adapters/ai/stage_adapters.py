@@ -391,9 +391,14 @@ class VLMPageStructure(StageAdapter):
         regions: dict[int, Optional[list[Region]]] = {}
         prov_last = None
         failed: list[str] = []
+        try:
+            units = getattr(gw.provider("vlm"), "bbox_units", "norm1000")
+        except AIError:
+            units = "norm1000"  # the call below raises the same error and the page falls back to the rules
+        pixel_guard = 0
         for page in ir.pages[: params.max_pages]:
             png, W, H = render_page_png(ctx.working_pdf, page.index, max_px=params.render_px)
-            req = AIRequest(purpose="page_structure", system=P.PAGE_SYSTEM, schema=P.PAGE_SCHEMA,
+            req = AIRequest(purpose="page_structure", system=P.page_system(units, W, H), schema=P.PAGE_SCHEMA,
                             user_text=f"Page {page.index + 1} of {len(ir.pages)}. Return all regions in reading order.",
                             images=[AIImage(png)], max_tokens=8000, prompt_version=P.PAGE_VERSION)
             try:
@@ -409,10 +414,18 @@ class VLMPageStructure(StageAdapter):
                 continue
             prov_last = _prov(self, "structure", req, resp)
             regs = []
+            boxes = [r.bbox for r in out.regions if len(r.bbox) == 4]
+            # a model asked for 0-1000 that answers in pixels shows values clearly above 1000 (render_px > 1000)
+            page_px = units == "pixels" or (bool(boxes) and max(max(b) for b in boxes) > 1050)
+            if page_px and units != "pixels":
+                pixel_guard += 1
             for r in out.regions:
                 if len(r.bbox) != 4:
                     continue
-                x0, y0, x1, y1 = [v / 1000 for v in r.bbox]  # normalized, origin top-left
+                if page_px:  # pixels of the image, origin top-left
+                    x0, y0, x1, y1 = r.bbox[0] / W, r.bbox[1] / H, r.bbox[2] / W, r.bbox[3] / H
+                else:  # 0-1000 normalised, origin top-left
+                    x0, y0, x1, y1 = [v / 1000 for v in r.bbox]
                 regs.append(Region(role=r.role, level=r.level, text=r.text_start, confidence=r.confidence, alt=r.alt_text,
                                    bbox=BBox(x0=min(x0, x1) * page.width, x1=max(x0, x1) * page.width,
                                              y0=(1 - max(y0, y1)) * page.height, y1=(1 - min(y0, y1)) * page.height)))
@@ -423,12 +436,17 @@ class VLMPageStructure(StageAdapter):
         pad = params.bbox_pad * max((p.width for p in ir.pages), default=600)
         stats = build_from_regions(ir, ctx, regions, RegionParams(adapter=self.name, decision_prefix="vlm", min_text_similarity=params.min_text_similarity,
                                                                    pad=pad, use_rule_tables=params.use_rule_tables), prov)
+        if pixel_guard:
+            stats["pages_pixel_boxes_detected"] = pixel_guard
+            ir.add_decision(stage="structure", rule="vlm.bbox.pixels_detected", outcome=f"{pixel_guard} pages",
+                            reason="0-1000 boxes were requested but values above 1000 came back; read as image pixels",
+                            features={"provider_units": units})
         if failed:
             ir.add_issue("structure.vlm_pages_failed", f"{len(failed)} pages without VLM result (rule-based instead): "
                          + "; ".join(failed[:5]), Severity.WARNING, stage="structure")
         status = StageStatus.OK if stats["rejected_unaligned"] == 0 and not failed else StageStatus.PARTIAL
-        return StageResult(ir=ir, status=status, counts=stats, usage=_usage(gw, start),
-                           summary=", ".join(f"{k}={v}" for k, v in stats.items()))
+        return StageResult(ir=ir, status=status, counts=stats, usage=_usage(gw, start), outputs={"bbox_units": units},
+                           summary=", ".join(f"{k}={v}" for k, v in stats.items()) + f", bbox_units={units}")
 
 
 def _graphic_owned(ir: DocumentIR, gid: str) -> bool:
@@ -445,9 +463,11 @@ def _rule_tables(ir: DocumentIR, ctx):
     def lookup(page: int, sids: list[str]):
         sset = set(sids)
         for t in tables:
-            if not t.pages or t.pages[0] != page:
+            refs = [r for d in _subtree(tmp, t.id) for r in tmp.elements[d].content]
+            first_page = t.pages[0] if t.pages else min((r.page for r in refs), default=None)  # Table has no own content
+            if first_page != page:
                 continue
-            tspans = {r.ref_id for d in _subtree(tmp, t.id) for r in tmp.elements[d].content}
+            tspans = {r.ref_id for r in refs}
             if tspans and len(tspans & sset) >= 0.5 * len(tspans):
                 return tmp, t.id
         return None

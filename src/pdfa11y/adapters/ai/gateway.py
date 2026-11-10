@@ -59,6 +59,21 @@ def _role_config(role: str) -> dict[str, Any]:
             "max_retries": int(os.environ.get("PDFA11Y_AI_MAX_RETRIES", "3"))}
 
 
+# Providers for which REST API users may supply their own key (X-AI-Key); key variable and default model.
+# The key is used for the remediation roles llm and vlm only; the evaluator roles keep the server configuration,
+# so the judge stays independent of the generating model.
+BYOK_PROVIDERS = {"openai": ("OPENAI_API_KEY", "gpt-5.5"), "anthropic": ("ANTHROPIC_API_KEY", "claude-opus-5-5"),
+                  "gemini": ("GEMINI_API_KEY", "gemini-3.5-flash")}
+
+
+def byok_env(provider: str, model: Optional[str], key: str) -> dict[str, str]:
+    """Environment overrides that make the remediation roles of one run use the user's provider and key."""
+    key_env, default = BYOK_PROVIDERS[provider]
+    m = model or default
+    return {"PDFA11Y_LLM_PROVIDER": provider, "PDFA11Y_LLM_MODEL": m,
+            "PDFA11Y_VLM_PROVIDER": provider, "PDFA11Y_VLM_MODEL": m, key_env: key}
+
+
 def build_provider(role: str) -> Optional[AIProvider]:
     cfg = _role_config(role)
     if cfg["provider"] == "anthropic":
@@ -165,8 +180,11 @@ class AIGateway:
                                             + str(exc)[:500] + "\nReturn a corrected JSON object only.")
             raise AIOutputInvalid(f"schema validation failed twice: {entry.get('validation_error')}")
         except AIError as exc:
+            from pdfa11y.infrastructure.secrets import redact
+            msg = redact(str(exc))
+            exc.args = (msg,)  # the redacted text also reaches the IR issues of the calling adapter
             entry["status"] = type(exc).__name__
-            entry["error"] = str(exc)[:300]
+            entry["error"] = msg[:300]
             raise
         finally:
             with self._lock:

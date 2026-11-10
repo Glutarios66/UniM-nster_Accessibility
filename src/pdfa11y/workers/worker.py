@@ -4,6 +4,10 @@ Each run executes in a fresh spawned subprocess (crash isolation, hard
 timeout via terminate).  Worker threads claim queued runs atomically from the
 database, so several worker processes (or the API's embedded worker) can share
 one queue.
+
+Runs with a user-supplied AI key (``options.byok``, see ``infrastructure/secrets.py``) get the key from the
+in-process vault when they are claimed; it reaches only the run's child process, as a start argument. A worker
+without the key (another process, or after a restart) fails the run with a message instead of running it.
 """
 
 from __future__ import annotations
@@ -21,7 +25,13 @@ from pdfa11y.infrastructure.db import Database
 log = logging.getLogger("pdfa11y.worker")
 
 
-def _child(run_id: str) -> None:
+def _child(run_id: str, env: Optional[dict] = None) -> None:
+    if env:
+        from pdfa11y.infrastructure.secrets import register
+        os.environ.update(env)  # this process only: remediation roles use the user's provider and key
+        for k, v in env.items():
+            if k.endswith("_API_KEY"):
+                register(v)
     logging.basicConfig(level=os.environ.get("PDFA11Y_LOG_LEVEL", "WARNING"),
                         format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     logging.getLogger("pdfminer").setLevel(logging.ERROR)
@@ -36,9 +46,10 @@ def _child(run_id: str) -> None:
         raise
 
 
-def run_isolated(run_id: str, timeout_s: int, mark_failed: Callable[[str, str], None]) -> str:
+def run_isolated(run_id: str, timeout_s: int, mark_failed: Callable[[str, str], None],
+                 env: Optional[dict] = None) -> str:
     ctx = mp.get_context("spawn")
-    p = ctx.Process(target=_child, args=(run_id,), name=f"pdfa11y-{run_id}")
+    p = ctx.Process(target=_child, args=(run_id, env), name=f"pdfa11y-{run_id}")
     p.start()
     p.join(timeout_s)
     if p.is_alive():
@@ -77,10 +88,27 @@ class WorkerPool:
                     return
                 self._stop.wait(self.poll_s)
                 continue
+            env = None
+            byok = self._byok(rid)
+            if byok:
+                from pdfa11y.infrastructure.secrets import VAULT
+                env = VAULT.take(byok.get("ref", ""))
+                if env is None:
+                    self.mark_failed(rid, "the AI key supplied for this run is no longer available (it is kept only in "
+                                          "the memory of the API process that accepted the job); submit the job again")
+                    with self._lock:
+                        self.processed += 1
+                    continue
             log.info("worker %s executing %s", wname, rid)
-            run_isolated(rid, self.timeout_s, self.mark_failed)
+            run_isolated(rid, self.timeout_s, self.mark_failed, env)
             with self._lock:
                 self.processed += 1
+
+    def _byok(self, run_id: str) -> Optional[dict]:
+        from pdfa11y.infrastructure.db import Run
+        with self.db.session() as s:
+            run = s.get(Run, run_id)
+            return (run.options or {}).get("byok") if run is not None else None
 
     def start(self, drain: bool = False) -> None:
         for i in range(self.concurrency):

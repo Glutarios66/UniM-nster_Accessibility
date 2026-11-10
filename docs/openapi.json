@@ -41,7 +41,12 @@
        }
       }
      }
-    }
+    },
+    "security": [
+     {
+      "APIKeyHeader": []
+     }
+    ]
    }
   },
   "/pipelines": {
@@ -60,7 +65,12 @@
        }
       }
      }
-    }
+    },
+    "security": [
+     {
+      "APIKeyHeader": []
+     }
+    ]
    }
   },
   "/pipelines/{name}": {
@@ -70,6 +80,11 @@
     ],
     "summary": "Pipeline",
     "operationId": "pipeline_pipelines__name__get",
+    "security": [
+     {
+      "APIKeyHeader": []
+     }
+    ],
     "parameters": [
      {
       "name": "name",
@@ -141,7 +156,12 @@
        }
       }
      }
-    }
+    },
+    "security": [
+     {
+      "APIKeyHeader": []
+     }
+    ]
    }
   },
   "/documents": {
@@ -160,7 +180,12 @@
        }
       }
      }
-    }
+    },
+    "security": [
+     {
+      "APIKeyHeader": []
+     }
+    ]
    },
    "post": {
     "tags": [
@@ -197,7 +222,12 @@
        }
       }
      }
-    }
+    },
+    "security": [
+     {
+      "APIKeyHeader": []
+     }
+    ]
    }
   },
   "/jobs/remediate": {
@@ -237,7 +267,15 @@
        }
       }
      }
-    }
+    },
+    "security": [
+     {
+      "APIKeyHeader": []
+     },
+     {
+      "UserAIKey": []
+     }
+    ]
    }
   },
   "/jobs/evaluate": {
@@ -277,7 +315,12 @@
        }
       }
      }
-    }
+    },
+    "security": [
+     {
+      "APIKeyHeader": []
+     }
+    ]
    }
   },
   "/jobs/fix": {
@@ -317,7 +360,12 @@
        }
       }
      }
-    }
+    },
+    "security": [
+     {
+      "APIKeyHeader": []
+     }
+    ]
    }
   },
   "/jobs/batch": {
@@ -358,7 +406,15 @@
        }
       }
      }
-    }
+    },
+    "security": [
+     {
+      "APIKeyHeader": []
+     },
+     {
+      "UserAIKey": []
+     }
+    ]
    }
   },
   "/jobs/batch-documents": {
@@ -399,7 +455,15 @@
        }
       }
      }
-    }
+    },
+    "security": [
+     {
+      "APIKeyHeader": []
+     },
+     {
+      "UserAIKey": []
+     }
+    ]
    }
   },
   "/jobs/compare": {
@@ -440,7 +504,15 @@
        }
       }
      }
-    }
+    },
+    "security": [
+     {
+      "APIKeyHeader": []
+     },
+     {
+      "UserAIKey": []
+     }
+    ]
    }
   },
   "/jobs/{job_id}": {
@@ -450,6 +522,11 @@
     ],
     "summary": "Job",
     "operationId": "job_jobs__job_id__get",
+    "security": [
+     {
+      "APIKeyHeader": []
+     }
+    ],
     "parameters": [
      {
       "name": "job_id",
@@ -490,6 +567,11 @@
     ],
     "summary": "Job Comparison",
     "operationId": "job_comparison_jobs__job_id__comparison_get",
+    "security": [
+     {
+      "APIKeyHeader": []
+     }
+    ],
     "parameters": [
      {
       "name": "job_id",
@@ -530,6 +612,11 @@
     ],
     "summary": "Run",
     "operationId": "run_runs__run_id__get",
+    "security": [
+     {
+      "APIKeyHeader": []
+     }
+    ],
     "parameters": [
      {
       "name": "run_id",
@@ -570,6 +657,11 @@
     ],
     "summary": "Run Report",
     "operationId": "run_report_runs__run_id__report_get",
+    "security": [
+     {
+      "APIKeyHeader": []
+     }
+    ],
     "parameters": [
      {
       "name": "run_id",
@@ -610,6 +702,11 @@
     ],
     "summary": "Artifact",
     "operationId": "artifact_runs__run_id__artifacts__kind__get",
+    "security": [
+     {
+      "APIKeyHeader": []
+     }
+    ],
     "parameters": [
      {
       "name": "run_id",
@@ -660,6 +757,11 @@
     "summary": "Rerun",
     "description": "Re-execute the stages after `from_stage` from the cached IR, optionally with reviewed IR edits.",
     "operationId": "rerun_runs__run_id__rerun_post",
+    "security": [
+     {
+      "APIKeyHeader": []
+     }
+    ],
     "parameters": [
      {
       "name": "run_id",
@@ -744,7 +846,12 @@
        }
       }
      }
-    }
+    },
+    "security": [
+     {
+      "APIKeyHeader": []
+     }
+    ]
    }
   },
   "/experiments/{name}": {
@@ -754,6 +861,11 @@
     ],
     "summary": "Experiment Status",
     "operationId": "experiment_status_experiments__name__get",
+    "security": [
+     {
+      "APIKeyHeader": []
+     }
+    ],
     "parameters": [
      {
       "name": "name",
@@ -1198,6 +1310,35 @@
        }
       ],
       "title": "Ground Truth"
+     },
+     "ai_provider": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "openai",
+         "anthropic",
+         "gemini"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ai Provider"
+     },
+     "ai_model": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9._:/\\-]{1,80}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ai Model",
+      "description": "model of ai_provider (default per provider, see docs/api.md)"
      }
     },
     "type": "object",
@@ -1242,6 +1383,20 @@
      "type"
     ],
     "title": "ValidationError"
+   }
+  },
+  "securitySchemes": {
+   "APIKeyHeader": {
+    "type": "apiKey",
+    "description": "API key (pa11y_...)",
+    "in": "header",
+    "name": "X-API-Key"
+   },
+   "UserAIKey": {
+    "type": "apiKey",
+    "description": "optional own provider key for options.ai_provider (OpenAI, Anthropic, Gemini); kept in memory for the run only, never stored",
+    "in": "header",
+    "name": "X-AI-Key"
    }
   }
  }

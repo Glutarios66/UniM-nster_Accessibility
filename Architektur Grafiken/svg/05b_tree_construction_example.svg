@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="796" viewBox="0 0 1000 796" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">
+<rect width="1000" height="796" fill="#FFFFFF"/>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4F5A66"/></marker></defs>
+<rect x="40" y="24" width="48" height="48" rx="9" fill="#1C2530"/><text x="64" y="57" font-size="24" font-weight="700" fill="#FFFFFF" text-anchor="middle">5</text>
+<text x="102.0" y="50.0" font-size="24" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Structure Tree Construction: before and after (schematic)</tspan></text>
+<text x="102.0" y="71.0" font-size="13.5" fill="#56616D" xml:space="preserve" style="white-space:pre"><tspan>One page in rebuild mode: content stream, structure tree and ParentTree (</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.2">content_tagger.tag_page</tspan><tspan>,</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.2"> pikepdf_writer._rebuild</tspan><tspan>)</tspan></text>
+<line x1="40" y1="90" x2="960" y2="90" stroke="#C9D1DA" stroke-width="1.2"/>
+<rect x="40" y="106.0" width="920" height="70.2" rx="9" fill="#FFFFFF" stroke="#56616D" stroke-width="1.4"/>
+<path d="M57 119 H78 L87 128 V157 H57 Z" fill="#FFFFFF" stroke="#56616D" stroke-width="1.6"/><path d="M78 119 V128 H87" fill="none" stroke="#56616D" stroke-width="1.4"/><line x1="63" y1="134" x2="80" y2="134" stroke="#56616D" stroke-width="1.6"/><line x1="63" y1="141" x2="75" y2="141" stroke="#56616D" stroke-width="1.6"/><line x1="63" y1="148" x2="80" y2="148" stroke="#56616D" stroke-width="1.6"/>
+<rect x="102" y="118.0" width="58.0" height="21" rx="4" fill="#56616D"/><text x="131.0" y="133.0" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle" letter-spacing="1.2">INPUT</text>
+<text x="170.0" y="135.2" font-size="16.5" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Claims from the IR for this page</tspan></text>
+<text x="102.0" y="161.7" font-size="14.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>H1 = glyphs of “Results”, P = glyphs of “The data …” (same TJ operator), Figure =</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="13.1"> /Im1 Do</tspan><tspan>, page number = Pagination artifact.</tspan></text>
+<rect x="40" y="190.2" width="330" height="164.2" rx="7" fill="#FBFCFD" stroke="#C9D1DA" stroke-width="1.3"/>
+<text x="51.0" y="214.0" font-size="13.5" fill="#56616D" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Content stream before</tspan></text>
+<text x="51" y="233.4" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" xml:space="preserve" style="white-space:pre"><tspan fill="#1C2530">BT /F1 11 Tf</tspan></text>
+<text x="51" y="251.4" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" xml:space="preserve" style="white-space:pre"><tspan fill="#1C2530">[(Results) -900 (The data show)] TJ</tspan></text>
+<text x="51" y="269.4" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" xml:space="preserve" style="white-space:pre"><tspan fill="#1C2530">ET</tspan></text>
+<text x="51" y="287.4" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" xml:space="preserve" style="white-space:pre"><tspan fill="#1C2530">q 200 0 0 120 72 400 cm</tspan></text>
+<text x="51" y="305.4" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" xml:space="preserve" style="white-space:pre"><tspan fill="#1C2530">/Im1 Do</tspan></text>
+<text x="51" y="323.4" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" xml:space="preserve" style="white-space:pre"><tspan fill="#1C2530">Q</tspan></text>
+<text x="51" y="341.4" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" xml:space="preserve" style="white-space:pre"><tspan fill="#1C2530">BT (Page 3) Tj ET</tspan></text>
+<rect x="386" y="190.2" width="574" height="182.2" rx="7" fill="#FBFCFD" stroke="#C9D1DA" stroke-width="1.3"/>
+<text x="397.0" y="214.0" font-size="13.5" fill="#56616D" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>after: every painted object in one sequence</tspan></text>
+<text x="397" y="233.4" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" xml:space="preserve" style="white-space:pre"><tspan fill="#1C2530">BT /F1 11 Tf</tspan></text>
+<text x="397" y="251.4" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" xml:space="preserve" style="white-space:pre"><tspan fill="#2B5D9B" font-weight="700">/H1 &lt;&lt;/MCID 0&gt;&gt; BDC</tspan><tspan fill="#1C2530"> [(Results)] TJ </tspan><tspan fill="#2B5D9B" font-weight="700">EMC</tspan></text>
+<text x="397" y="269.4" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" xml:space="preserve" style="white-space:pre"><tspan fill="#2B5D9B" font-weight="700">/P &lt;&lt;/MCID 1&gt;&gt; BDC</tspan><tspan fill="#1C2530"> [-900 (The data …)] TJ </tspan><tspan fill="#2B5D9B" font-weight="700">EMC</tspan></text>
+<text x="397" y="287.4" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" xml:space="preserve" style="white-space:pre"><tspan fill="#1C2530">ET</tspan></text>
+<text x="397" y="305.4" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" xml:space="preserve" style="white-space:pre"><tspan fill="#1C2530">q 200 0 0 120 72 400 cm</tspan></text>
+<text x="397" y="323.4" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" xml:space="preserve" style="white-space:pre"><tspan fill="#2B5D9B" font-weight="700">/Figure &lt;&lt;/MCID 2&gt;&gt; BDC</tspan><tspan fill="#1C2530"> /Im1 Do </tspan><tspan fill="#2B5D9B" font-weight="700">EMC</tspan></text>
+<text x="397" y="341.4" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" xml:space="preserve" style="white-space:pre"><tspan fill="#1C2530">Q</tspan></text>
+<text x="397" y="359.4" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" xml:space="preserve" style="white-space:pre"><tspan fill="#56616D" font-weight="700">/Artifact &lt;&lt;/Type /Pagination&gt;&gt; BDC</tspan><tspan fill="#1C2530"> BT (Page 3) Tj ET </tspan><tspan fill="#56616D" font-weight="700">EMC</tspan></text>
+<rect x="40" y="384.4" width="330" height="188" rx="7" fill="#FBFCFD" stroke="#C9D1DA" stroke-width="1.3"/>
+<text x="51.0" y="406.4" font-size="13.5" fill="#56616D" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Structure tree</tspan></text>
+<rect x="56.0" y="418.4" width="101.6" height="19" rx="4" fill="#FBF0DF" stroke="#D9B57A" stroke-width="1.2"/>
+<text x="63.0" y="432.4" font-size="12" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>StructTreeRoot</tspan></text>
+<path d="M64.0 437.4 V451.9 H80.0" fill="none" stroke="#B4BEC9" stroke-width="1.3"/>
+<rect x="80.0" y="442.4" width="73.9" height="19" rx="4" fill="#FBF0DF" stroke="#D9B57A" stroke-width="1.2"/>
+<text x="87.0" y="456.4" font-size="12" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>Document</tspan></text>
+<path d="M88.0 461.4 V475.9 H104.0" fill="none" stroke="#B4BEC9" stroke-width="1.3"/>
+<rect x="104.0" y="466.4" width="89.0" height="19" rx="4" fill="#FBF0DF" stroke="#D9B57A" stroke-width="1.2"/>
+<text x="111.0" y="480.4" font-size="12" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>H1 · MCID 0</tspan></text>
+<path d="M88.0 461.4 V499.9 H104.0" fill="none" stroke="#B4BEC9" stroke-width="1.3"/>
+<rect x="104.0" y="490.4" width="82.4" height="19" rx="4" fill="#FBF0DF" stroke="#D9B57A" stroke-width="1.2"/>
+<text x="111.0" y="504.4" font-size="12" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>P · MCID 1</tspan></text>
+<path d="M88.0 461.4 V523.9 H104.0" fill="none" stroke="#B4BEC9" stroke-width="1.3"/>
+<rect x="104.0" y="514.4" width="141.7" height="19" rx="4" fill="#FBF0DF" stroke="#D9B57A" stroke-width="1.2"/>
+<text x="111.0" y="528.4" font-size="12" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>Figure · MCID 2 · /Alt</tspan></text>
+<path d="M64.0 437.4 V547.9 H80.0" fill="none" stroke="#B4BEC9" stroke-width="1.3"/>
+<text x="80.0" y="552.4" font-size="12" fill="#56616D" font-style="italic" xml:space="preserve" style="white-space:pre"><tspan>Artifact: no structure element</tspan></text>
+<rect x="386" y="384.4" width="574" height="182.2" rx="7" fill="#FBFCFD" stroke="#C9D1DA" stroke-width="1.3"/>
+<text x="397.0" y="408.2" font-size="13.5" fill="#56616D" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>ParentTree: MCID → element (round trip)</tspan></text>
+<text x="397" y="427.7" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" xml:space="preserve" style="white-space:pre"><tspan fill="#1C2530">ParentTree /Nums [ 0 [ H1 P Figure ] ]</tspan></text>
+<text x="397" y="445.7" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" xml:space="preserve" style="white-space:pre"><tspan fill="#56616D">key 0 = page 0 (/StructParents 0)</tspan></text>
+<text x="397" y="463.7" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" xml:space="preserve" style="white-space:pre"><tspan fill="#56616D">array index = MCID → element</tspan></text>
+<text x="397" y="481.7" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" xml:space="preserve" style="white-space:pre"><tspan fill="#1C2530"></tspan></text>
+<text x="397" y="499.7" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" xml:space="preserve" style="white-space:pre"><tspan fill="#1C2530">Reading order = order of the elements in</tspan></text>
+<text x="397" y="517.7" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" xml:space="preserve" style="white-space:pre"><tspan fill="#1C2530">the tree = IR order from stage 3 (XY-cut,</tspan></text>
+<text x="397" y="535.7" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" xml:space="preserve" style="white-space:pre"><tspan fill="#1C2530">rule tree, accepted LLM order, or the</tspan></text>
+<text x="397" y="553.7" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" xml:space="preserve" style="white-space:pre"><tspan fill="#1C2530">existing tree in preserve)</tspan></text>
+<rect x="40" y="594.4" width="920" height="129.3" rx="9" fill="#EDF2F7" stroke="#1C2530" stroke-width="2.2"/>
+<path d="M57 607.41 H78 L87 616.41 V645.41 H57 Z" fill="#FFFFFF" stroke="#1C2530" stroke-width="1.6"/><path d="M78 607.41 V616.41 H87" fill="none" stroke="#1C2530" stroke-width="1.4"/><line x1="63" y1="622.41" x2="80" y2="622.41" stroke="#1C2530" stroke-width="1.6"/><line x1="63" y1="629.41" x2="75" y2="629.41" stroke="#1C2530" stroke-width="1.6"/><line x1="63" y1="636.41" x2="80" y2="636.41" stroke="#1C2530" stroke-width="1.6"/>
+<rect x="102" y="606.4" width="71.5" height="21" rx="4" fill="#1C2530"/><text x="137.7" y="621.4" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle" letter-spacing="1.2">RESULT</text>
+<text x="183.5" y="623.6" font-size="16.5" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Tagged page</tspan></text>
+<text x="103.0" y="650.1" font-size="14.5" fill="#56616D">•</text><text x="115.8" y="650.1" font-size="14.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>the shared TJ operator is split at a glyph boundary into two sequences (H1, P); rendering is unchanged because text-space</tspan></text><text x="115.8" y="669.8" font-size="14.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>advances are cumulative</tspan></text><text x="103.0" y="689.5" font-size="14.5" fill="#56616D">•</text><text x="115.8" y="689.5" font-size="14.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>the image gets its own sequence inside q/Q; the page number becomes a Pagination artifact</tspan></text><text x="103.0" y="709.2" font-size="14.5" fill="#56616D">•</text><text x="115.8" y="709.2" font-size="14.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>MCID 0, 1, 2 point to H1, P, Figure through the ParentTree; artifacts have no structure element</tspan></text>
+<line x1="40" y1="737.7" x2="960" y2="737.7" stroke="#C9D1DA" stroke-width="1"/>
+<text x="40.0" y="760.7" font-size="13" fill="#56616D" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Operation class:</tspan></text>
+<rect x="158.0" y="745.7" width="20" height="20" rx="5" fill="#2B5D9B"/><text x="168.0" y="760.1" font-size="12.4" font-weight="700" fill="#FFFFFF" text-anchor="middle">D</text>
+<text x="184.0" y="760.7" font-size="13" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>Deterministic</tspan></text>
+<rect x="283.9" y="745.7" width="20" height="20" rx="5" fill="#B06500"/><text x="293.9" y="760.1" font-size="12.4" font-weight="700" fill="#FFFFFF" text-anchor="middle">H</text>
+<text x="309.9" y="760.7" font-size="13" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>Heuristic</tspan></text>
+<rect x="385.1" y="745.7" width="20" height="20" rx="5" fill="#18795C"/><text x="395.1" y="760.1" font-size="12.4" font-weight="700" fill="#FFFFFF" text-anchor="middle">L</text>
+<text x="411.1" y="760.7" font-size="13" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>Learned model</tspan></text>
+<rect x="521.9" y="745.7" width="20" height="20" rx="5" fill="#7A3B98"/><text x="531.9" y="760.1" font-size="12.4" font-weight="700" fill="#FFFFFF" text-anchor="middle">G</text>
+<text x="547.9" y="760.7" font-size="13" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>GenAI</tspan></text>
+</svg>

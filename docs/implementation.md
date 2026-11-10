@@ -107,6 +107,15 @@ before a run.
 - **Tree utilities:** `adapters/structure/tree_ops.py` (`flatten_sections`, `normalize_heading_levels`,
   `regroup_sections`, `assign_reading_order`, `resequence_content`). They are shared by the rule-based, LLM and
   region-based adapters.
+- **Region-based structure** (`regions.py::build_from_regions`): every span has exactly one owner. A table region
+  that matches a rule-based table (≥ 50 % of its cell spans) owns all cell spans of that table, also those outside
+  the detector's box; other regions and the fallback P for unclaimed lines skip them. The table's page is taken from
+  its cells, because the `Table` element itself has no content (fix of 2026-11-08; before, no table region was ever
+  matched and tables were written as P).
+- **Author artifacts in form XObjects** (`regions.py`, `_RuleReference.form_artifacts`): if a page has text that the
+  author marked as /Artifact inside a form XObject, the rule pass's Artifact elements holding such spans are grafted
+  first and their spans reserved like table spans (stat `form_artifacts_from_rules`). A form `Do` cannot be split,
+  so tagging part of it would nest an Artifact inside tagged content (PDF/UA-1 7.1-1/-2). Fix of 2026-11-08 (R-12).
 
 ## 6. Writer
 
@@ -135,14 +144,14 @@ before a run.
 
 | File | Content |
 |---|---|
-| `base.py` | `AIProvider` port (`generate_json`, `configured`, `local`, `supports_vision`), `AIRequest` (purpose, system, user_text, schema, images, max_tokens, prompt_version; `prompt_hash`, `content_hash`), `AIResponse`, error types (`AIUnavailable`, `AIBudgetExceeded`, `AIRefusal`, `AIOutputInvalid`) |
+| `base.py` | `AIProvider` port (`generate_json`, `configured`, `local`, `supports_vision`, `bbox_units`: `norm1000` by default, `pixels` for Anthropic), `AIRequest` (purpose, system, user_text, schema, images, max_tokens, prompt_version; `prompt_hash`, `content_hash`), `AIResponse`, error types (`AIUnavailable`, `AIBudgetExceeded`, `AIRefusal`, `AIOutputInvalid`) |
 | `gateway.py` | Role configuration from env (`PDFA11Y_<ROLE>_PROVIDER/_MODEL/_EFFORT`), `provider_status`, `AIGateway.call` |
-| `openai_compat.py` | Shared Chat Completions client (JSON mode; retry without `response_format` on HTTP 422; `strip_fence`) |
-| `unigpt_provider.py`, `litellm_provider.py`, `openai_provider.py` | Thin subclasses; uniGPT records credits and the cost reported in its response header |
+| `openai_compat.py` | Shared Chat Completions client (JSON mode; retry without `response_format` on HTTP 422; `strip_fence`; hook `sampling_params` for output limit and temperature) |
+| `unigpt_provider.py`, `litellm_provider.py`, `openai_provider.py` | Thin subclasses; uniGPT records credits and the cost reported in its response header. `OpenAIProvider`: reasoning models (`gpt-5*`, `o1/o3/o4`) get `max_completion_tokens`, no `temperature`, at least 16 000 output tokens. `GeminiProvider`: strips the `models/` prefix of `/models`; Gemini 3 without `temperature`; Gemini 2.5/3 at least 16 000 output tokens (live check 2026-11-08). OpenAI and Gemini compute no cost (`cost_usd` = None) |
 | `anthropic_provider.py`, `ollama_provider.py` | Official SDK, native Ollama `/api/chat` with JSON-schema format |
-| `prompts.py` | Versioned system prompts and JSON schemas; `fence()` wraps document text as untrusted content |
+| `prompts.py` | Versioned system prompts and JSON schemas; `fence()` wraps document text as untrusted content; `page_system(units, w, h)` builds the page-structure prompt (`page-1.1`) with 0-1000 or pixel coordinates |
 | `render.py` | pypdfium2 page renders and crops for VLM input |
-| `stage_adapters.py` | `GenAIAltText`, `LLMStructureRefiner`, `VLMPageStructure`, `GenAISemanticEvaluator` |
+| `stage_adapters.py` | `GenAIAltText`, `LLMStructureRefiner`, `VLMPageStructure` (asks each provider for its `bbox_units`; reads values > 1050 as pixels if 0-1000 was requested, Decision `vlm.bbox.pixels_detected`), `GenAISemanticEvaluator` |
 
 `AIGateway.call(role, request, model_cls, stage)`:
 
@@ -229,6 +238,12 @@ model=…, prompt_hash="<version>:<hash>")` to every element they change.
   `auto`, `baseline`, `preserve`, `fix_metadata`, `evaluate`, i.e. no GenAI), runs per day, pages per document and
   requests per minute.
 - Key management: `pdfa11y keys create|list|revoke`.
+- **Own AI keys** (`_byok`, D27): header `X-AI-Key` with `options.ai_provider` (`openai`, `anthropic`, `gemini`) and
+  optional `options.ai_model` (pattern `^[A-Za-z0-9._:/\-]{1,80}$`). Checks: both or neither (422), `allow_ai` (403),
+  embedded worker (503). `gateway.byok_env` builds the overrides for the roles `llm` and `vlm`
+  (`PDFA11Y_LLM_*`, `PDFA11Y_VLM_*` and the provider key variable); `secrets.VAULT.put(env, uses=n_runs)` returns a
+  reference that alone is stored in `options.byok`. The vault entry is discarded if submission fails.
+  `/capabilities` reports `own_ai_keys`; reruns with an own key are rejected (422).
 
 ## 13. Workers
 
@@ -239,6 +254,12 @@ model=…, prompt_hash="<version>:<hash>")` to every element they change.
   kill).
 - `recover_stale` resets runs whose worker died.
 - The API embeds a pool unless `PDFA11Y_EMBEDDED_WORKER=false`.
+- For runs with `options.byok`, `WorkerPool._loop` takes the environment overrides from `secrets.VAULT` and passes
+  them to `run_isolated(..., env)`; `_child` sets them in its own environment and registers the key values for
+  `secrets.redact`. Without a vault entry the run is marked failed with a resubmit message.
+- `infrastructure/secrets.py`: `SecretVault` (reference → overrides, use count, expiry `PDFA11Y_BYOK_TTL_S`,
+  default 6 h), `register`, `redact` (registered values and the shapes `sk-…`, `AIza…`, `pa11y_…`).
+  `AIGateway.call` redacts every `AIError` text before it enters the ledger or reaches the adapter.
 
 ## 14. Configuration
 
@@ -253,6 +274,7 @@ the template is `.env.example`. The most relevant are listed below.
 | `PDFA11Y_LLM_PROVIDER/_MODEL`, `PDFA11Y_VLM_PROVIDER/_MODEL`, `PDFA11Y_EVAL_*` | none | AI roles |
 | `UNIGPT_API_KEY`, `UNIGPT_BASE_URL`, `ANTHROPIC_API_KEY`, … | – | Provider credentials (never committed) |
 | `PDFA11Y_MAX_CREDITS`, `PDFA11Y_MAX_COST_USD` | unset | Budget caps per run |
+| `PDFA11Y_BYOK_TTL_S` | 21600 | How long a user's own AI key waits in memory for its run |
 | `PDFA11Y_VERAPDF_BIN`, `PDFA11Y_TESSERACT_BIN`, `TESSDATA_PREFIX` | PATH | External tools |
 | `PDFA11Y_PADDLE_CMD`, `PDFA11Y_EASYOCR_CMD`, `PDFA11Y_DOCLING_CMD`, `PDFA11Y_DOCLAYOUT_YOLO_CMD`, `PDFA11Y_DOCLAYOUT_YOLO_WEIGHTS` | isolated uv env | Heavy tools; `false`/`off` disables |
 | `PDFA11Y_API_AUTH` | required | API keys |
@@ -260,7 +282,7 @@ the template is `.env.example`. The most relevant are listed below.
 
 ## 15. Tests
 
-`tests/` (pytest; 118 tests passed on 2026-11-07, about 2 minutes). Fixtures are generated by `devtools/fixtures.py`.
+`tests/` (pytest; 126 tests passed on 2026-11-08, about 2 minutes). Fixtures are generated by `devtools/fixtures.py`.
 
 | File | Test functions | Covers |
 |---|---|---|
@@ -271,10 +293,11 @@ the template is `.env.example`. The most relevant are listed below.
 | `test_tagging.py` | 7 | Content tagging, glyph-level split (pixel-identical rendering), MCID/ParentTree |
 | `test_litellm_provider.py`, `test_unigpt_provider.py` | 7, 6 | Provider clients against local HTTP stand-ins |
 | `test_api_auth.py`, `test_api.py` | 5, 2 | Keys, grants, quotas; API flow |
+| `test_api_byok.py` | 4 | Own AI keys: validation (403/422/503), key used by the run and found in no stored file, worker without the key, redaction |
 | `test_external_structure.py`, `test_external_ocr.py` | 5, 2 | Region grounding, external tool adapters (stubbed commands) |
 | `test_formulas.py` | 5 | Formula matching, labels, speech, rollback on crash |
 | `test_ua2.py` | 5 | PDF/UA-2 conversion |
-| `test_genai.py` | 4 | GenAI adapters against a scripted Anthropic stand-in (`fake_anthropic.py`) |
+| `test_genai.py` | 8 | GenAI adapters against a scripted Anthropic stand-in (`fake_anthropic.py`); pixel/0-1000 box conventions, table regions with rule cells, author artifacts in form XObjects, OpenAI/Gemini request parameters |
 | `test_footnotes.py`, `test_fonts.py`, `test_layout.py`, `test_langdetect.py` | 3, 2, 2, 2 | Footnotes, font repairs, layout, language |
 
 pdfeval has its own suite (`pdfeval/tests`, 109 tests passed on 2026-11-08). Tests that use AI providers use local

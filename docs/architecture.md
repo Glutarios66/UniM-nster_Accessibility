@@ -80,7 +80,7 @@ flowchart TB
 | `adapters/writer/` | Stage 5: content tagging, structure tree, PDF/UA repairs, PDF/UA-2, footnotes, ToUnicode | `PikePDFStructWriter`, `content_tagger.tag_page`, `ua_fixups.apply`, `ua2.apply` |
 | `adapters/validation/` | Stage 6: independent structural checker, veraPDF, ground truth, conformance gate, report aggregation | `run_structural_checks`, `run_verapdf`, `ConformanceGate`, `aggregate` |
 | `adapters/external/` | Runner scripts executed in isolated environments (no pdfa11y imports) | `paddle_runner.py`, `docling_runner.py`, ... |
-| `infrastructure/` | Settings (`.env`), capability discovery, database, storage | `get_settings`, `get_capability`, `Database`, `LocalStorage` |
+| `infrastructure/` | Settings (`.env`), capability discovery, database, storage, in-memory user AI keys | `get_settings`, `get_capability`, `Database`, `LocalStorage`, `secrets.VAULT`, `secrets.redact` |
 | `devtools/` | Synthetic fixtures, structure-tree inspector | `generate_all`, `structure_tree` |
 
 Implementation-level detail per module: [implementation.md](implementation.md).
@@ -231,6 +231,10 @@ sequenceDiagram
   keyed by source hash, upstream key, adapter name, version, parameters and a hash of the package source. Adapters
   with `deterministic = False` (all GenAI adapters) are never cached.
 - The CLI additionally copies remediated PDFs to `out/` (`PDFA11Y_AUTO_OUT`, default `out`).
+- Runs with a user's own AI key carry only `byok: {ref, provider, model}` in `Run.options`. When the embedded worker
+  claims such a run, it takes the key from `secrets.VAULT` and passes it to the spawned child as a start argument;
+  the child sets it as the provider's environment variable for itself only. Without the key (other worker process,
+  restart, expiry) the run fails with a message to resubmit (D27).
 
 ## 7. Cross-cutting concerns
 
@@ -239,7 +243,8 @@ sequenceDiagram
 | Configuration | Environment variables, `.env` loaded at start | `infrastructure/settings.py`, `.env.example` |
 | Capability discovery | Probes binaries, isolated environments, AI roles; cached | `infrastructure/capabilities.py` |
 | Consent for external AI | `PDFA11Y_ALLOW_EXTERNAL_AI=true` required for remote providers | `adapters/ai/gateway.py` |
-| Cost control | `PDFA11Y_MAX_CREDITS`, `PDFA11Y_MAX_COST_USD` checked before each AI call | `AIGateway._check_budget` |
+| Cost control | `PDFA11Y_MAX_CREDITS`, `PDFA11Y_MAX_COST_USD` checked before each AI call; on a public server additionally the budget of the LiteLLM virtual key for the shared uniGPT key | `AIGateway._check_budget`, `deploy/server/litellm/` |
+| User AI keys (REST API) | `X-AI-Key` for OpenAI, Anthropic, Gemini; kept in the API process's memory, passed to the run's child process as a start argument, never stored; redacted from AI errors (D27) | `api/app.py::_byok`, `infrastructure/secrets.py`, `workers/worker.py` |
 | Provenance | `Provenance` and `Evidence` on every element; `Decision` list; `history` per stage | `ir/models.py` |
 | Logging | Python logging; document text is not logged; AI ledger stores hashes, not content | `cli._setup_logging`, `AIGateway.call` |
 | Isolation of heavy or differently licensed tools | Separate `uv run --no-project --with <tool>==<version>` processes exchanging JSON | `adapters/external/`, `adapters/structure/external.py` |

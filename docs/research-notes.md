@@ -102,12 +102,25 @@ Evidence abbreviations:
 - **[F] Cost of GenAI** is small in credits (≈ 0.02 per document) but large in runtime. It also adds a dependency on
   a remote, changing model; reproducibility suffers (L-SEM-05).
 
+- **[O] Model strength helps the image path, but not beyond hybrid.** With claude-opus-5-5 or gpt-5.5 instead of
+  gemma-4, 83–86 % of page regions align with PDF text (63 %) and 9–10 of 11 documents are compliant (8). T stays
+  below hybrid (0.958 vs 0.971); role macro F1 stays at 0.28 against 0.84 for rules (TB 13).
+- **[O] Reading order is the strength of the page image.** On the three reference documents the VLM path gives the
+  best order of all configurations (0.941 Claude, 0.936 gpt-5.5, 0.882 rules, 0.869 hybrid; one run, 3 documents).
+- **[O] Part of the measured weakness of VLM structure came from the pipeline around the model.** Pixel boxes,
+  the table match and author artifacts in form XObjects (R-09, R-10, R-12) were integration errors, found only
+  when stronger models ran.
+
 ### Hypotheses (not tested)
 
 - **[H]** The low acceptance of LLM reading orders (12 of 110) is caused by the prompt design rather than model
   capability: the prompt shows only part of the page's blocks but asks for a permutation of all blocks (L-SEM-02).
 - **[H]** A narrower `maybe_formulas` condition would remove most of the baseline's runtime increase without losing
   formulas (P2).
+
+- **[H]** The low role F1 of the VLM path is a schema limit rather than a model limit: no TOC role, no table
+  cells, and heading levels decided per page. Supported by gpt-5.5 and Claude reaching identical role F1 (0.282).
+- **[H]** Rule roles combined with the VLM reading order could beat both sources alone.
 
 ### Planned experiments (not done)
 
@@ -118,3 +131,6 @@ Evidence abbreviations:
 - **[P]** Human reference annotations (template in `pdfeval/reference/`) to validate the S scores. The thesis scope
   excludes manual evaluation, so this would be future work.
 - **[P]** Real paper scans instead of rendered images; PAC 2024 runs on Windows.
+- **[P]** Page-region schema with a TOC role and table cells; rerun image-first with Claude and gpt-5.5 (and
+  Gemini with a paid quota) on all 14 main documents.
+- **[P]** Rerun the region-based benchmark configurations measured before R-09/R-12 (L-EVAL-10).

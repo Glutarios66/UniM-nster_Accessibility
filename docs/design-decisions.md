@@ -55,6 +55,8 @@ Status values:
 | D23 | Best tool per sub-function; lingua; reading-order reference corrected | 2026-11-06 | accepted | yes | T4, T6b |
 | D24 | Mathematical formulas | 2026-11-06 | accepted | yes | T9 |
 | D25 | Pipeline benchmark: technology per stage, router by measured GenAI benefit | 2026-11-08 | accepted | yes | [technology-benchmark.md](technology-benchmark.md) |
+| D26 | Bounding-box convention per VLM provider in `vlm_page_structure` | 2026-11-08 | accepted | yes | live probe with a synthetic page, image-first experiment |
+| D27 | AI keys on the public server: shared uniGPT key behind LiteLLM, users' own commercial keys directly to the provider | 2026-11-08 | accepted (implemented; deployed on the university VM 2026-11-09) | yes | LiteLLM docs and issue #17115; local proxy check 2026-11-08; `tests/test_api_byok.py` |
 | P1 | Remove `llm_refine` from `hybrid` | 2026-11-08 | proposed | yes | D25 |
 | P2 | Narrow the `maybe_formulas` condition of the baseline | 2026-11-08 | proposed | undocumented | D25 |
 | P3 | Refine R1 for documents whose existing lists or tables are defective | 2026-11-08 | proposed | undocumented | D25 |
@@ -655,6 +657,70 @@ semantic (VLM classifies Figure crops) or using a layout detector, is not built 
   PaddleOCR needs about 11 GB RAM.
 * **Status.** Accepted. Every run writes `execution_report.json` (pipeline, rule, reason, characteristics,
   technology per stage, fallbacks).
+
+## D26 Bounding-box convention per VLM provider (2026-11-08)
+
+* **Context.** The image-first experiment ran `vlm_page_structure` with four VLMs. On Beispiel, Claude
+  (claude-opus-5-5) recognised the text correctly, but 26 of 44 regions could not be aligned to PDF lines.
+* **Evidence.** A synthetic page (990 × 1400 px, four boxes at known positions) was sent with the unchanged prompt
+  `page-1.0`, which asks for 0-1000 coordinates:
+  - gpt-5.5, gemini-3.5-flash and gemma-4-31B-it answered in 0-1000. Gemini and gemma deviated from the truth by
+    at most 5 units; gpt-5.5 placed two right edges too far left (heading 483 instead of 507, paragraph 666 instead
+    of 774), the other values within 2 units;
+  - Claude answered in pixels of the image (e.g. figure 520, 300, 902, 561 for the true 520, 300, 900, 560 px).
+* **Decision.**
+  - Every provider declares the convention it follows reliably (`AIProvider.bbox_units`: `norm1000` by default,
+    `pixels` for Anthropic).
+  - The prompt (`page-1.1`, `prompts.page_system`) asks for exactly that convention and gives the pixel size of the
+    image when pixels are requested. The 0-1000 wording is unchanged from `page-1.0`.
+  - If 0-1000 was requested but values above 1050 come back, they are read as pixels. This is recorded as Decision
+    `vlm.bbox.pixels_detected`.
+* **Result.** Claude on Beispiel: 40 of 44 regions aligned, no unclaimed lines (before: 18 aligned, 26 unclaimed).
+  The probe with the pixel prompt deviated by at most 4 units on the 0-1000 scale.
+* **Alternatives.** A single pixel convention for all providers was not chosen: gemma-4 and Gemini followed 0-1000
+  reliably, and changing their prompt would have invalidated the earlier `g_vlm` runs for comparison. Other options
+  were not considered.
+* **Consequence.** The convention is a property of the provider class, not of the model. Other Claude models are
+  assumed to behave the same; this is not measured.
+
+## D27 AI keys on the public server (2026-11-08)
+
+* **Context.** The REST API will run publicly (later on a university VM). The author decided:
+  - one uniGPT key serves all users;
+  - keys for OpenAI, Anthropic and Gemini are not placed on the server; users may supply their own.
+* **Evidence.**
+  - LiteLLM accepts a provider key in the request body for any deployment
+    ([client-side credentials](https://docs.litellm.ai/docs/proxy/clientside_auth), read 2026-11-08).
+  - [Issue #17115](https://github.com/BerriAI/litellm/issues/17115) reports that requests without their own key could
+    be routed with another client's key. It was closed as stale on 2026-06-03 without a fix.
+  - LiteLLM does not store request content in its spend logs by default (`store_prompts_in_spend_logs`).
+* **Decision.**
+  - **uniGPT through LiteLLM** (`deploy/server/litellm/`): the uniGPT key lives only in the proxy's environment. The
+    API holds a virtual key with a credit budget per period. The proxy configuration contains only the uniGPT models;
+    `store_prompts_in_spend_logs: false` and `disable_error_logs: true`.
+  - **Own keys directly to the provider** (`X-AI-Key` with `options.ai_provider`): they never pass the proxy. They
+    stay in the API process's memory (`secrets.VAULT`) and are handed to the run's child process as a start argument.
+    They are not written to the database, the run directory, the ledger or a log, and AI error texts are redacted.
+  - Own keys apply to the remediation roles `llm` and `vlm` only. The evaluator roles keep the server's model, so
+    the judge stays independent of the generator.
+  - Using GenAI still needs `allow_ai` on the API key, also with an own key.
+* **Why LiteLLM for uniGPT but not for own keys.**
+  - For the shared key the proxy gives what the direct provider cannot: one budget across all users, the provider
+    key kept away from the API process, central spend records.
+  - For own keys the user pays, so a shared budget is pointless. Routing them through the proxy would only add the
+    exposure described in issue #17115.
+* **Alternatives.**
+  - Everything through LiteLLM with client-side keys: rejected because of issue #17115.
+  - Everything direct, without the proxy: possible (`unigpt` provider and `PDFA11Y_MAX_CREDITS` per run). Rejected
+    because there is no cap across users and runs, and the uniGPT key would sit in the API's environment.
+  - Storing users' keys encrypted per API key: not considered, because nothing requires persistence.
+* **Consequences.**
+  - Own keys need the embedded worker (503 otherwise) and are lost on a restart (the run fails with a message).
+  - Reruns with own keys are not supported.
+  - A per-user cost budget does not exist; per user there are only runs per day and the per-run cap.
+  - Status: code and tests implemented; deployed on the university VM on 2026-11-09 (reachable only from the
+    university network, L-OPS-08). Virtual key and spend recording checked live; exhausting the budget not tested
+    (L-OPS-06, L-OPS-07).
 
 ## P1 Remove `llm_refine` from `hybrid` (proposed, 2026-11-08)
 

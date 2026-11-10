@@ -62,6 +62,10 @@ class OpenAICompatibleProvider(AIProvider):
     def min_output_tokens(self) -> int:
         return 0
 
+    def sampling_params(self, max_tokens: int) -> dict[str, Any]:
+        """Output limit and sampling fields of the request body (some models reject ``max_tokens``/``temperature``)."""
+        return {"max_tokens": max_tokens, "temperature": float(self.opts.get("temperature", 0.0))}
+
     def json_mode(self) -> str:
         return self.opts.get("json_mode") or (os.environ.get(self.json_mode_env) if self.json_mode_env else None) \
             or "json_object"
@@ -108,7 +112,7 @@ class OpenAICompatibleProvider(AIProvider):
                                                            + base64.b64encode(im.data).decode("ascii")}}
                 for im in req.images]
         max_tokens = max(req.max_tokens, self.min_output_tokens())
-        temperature = float(self.opts.get("temperature", 0.0))
+        sampling = self.sampling_params(max_tokens)
         mode = self.json_mode()
         system = req.system
         if mode == "json_schema":
@@ -117,7 +121,7 @@ class OpenAICompatibleProvider(AIProvider):
             fmt = {"type": "json_object"}
             system = (req.system + "\n\nReturn ONLY one compact JSON object (no markdown, no extra whitespace) "
                       "that validates against this JSON schema: " + json.dumps(req.schema, separators=(",", ":")))
-        body = {"model": self.model, "max_tokens": max_tokens, "temperature": temperature,
+        body = {"model": self.model, **sampling,
                 "messages": [{"role": "system", "content": system}, {"role": "user", "content": content}],
                 "response_format": fmt}
         last = None
@@ -177,4 +181,5 @@ class OpenAICompatibleProvider(AIProvider):
                                  **extra},
                           cost_usd=cost, request_id=data.get("id"), stop_reason=choice.get("finish_reason"),
                           served_by=self.served_by(data, headers),
-                          params={"temperature": temperature, "max_tokens": max_tokens, "response_format": mode})
+                          params={"temperature": sampling.get("temperature", "not sent (model default)"),
+                                  "max_tokens": max_tokens, "response_format": mode})

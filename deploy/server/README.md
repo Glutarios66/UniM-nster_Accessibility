@@ -1,4 +1,47 @@
-# Öffentliche pdfa11y-API auf dem 1&1-Server
+# Server der pdfa11y-API
+
+## Neuer Server: Uni-OpenStack-VM (seit 2026-11-09)
+
+**Stand:** läuft, aber **nur aus dem Uni-Netz erreichbar** (auch über Uni-VPN). Aus dem Internet ist die VM nicht
+erreichbar. Geprüft am 2026-11-09 (ivv2-nat) und 2026-11-10 (cit-nat): Let's Encrypt meldete „Unable to contact …“, und
+öffentliche IPv4-Adressen (Floating IPs) sind für das Projekt gesperrt („create_floatingip is disallowed by
+policy“). Für eine öffentliche API muss die Uni **„Netze mit öffentlich erreichbaren Adressen“** freischalten.
+Bis dahin bleibt der alte 1&1-Server (unten) in Betrieb.
+
+- **Adresse (nur Uni-Netz):** https://2001-4cf0-8-8010--3af.sslip.io (Zertifikat der internen Caddy-CA, daher
+  Browser-Warnung; `curl -k`). Nach der Freischaltung die Zeile `tls internal` in `/etc/caddy/Caddyfile` entfernen
+  und `systemctl reload caddy` ausführen, dann holt Caddy ein Let's-Encrypt-Zertifikat.
+- **SSH:** `ssh pdfa11y-uni` (Alias in `~/.ssh/config`, Benutzer `ubuntu`, Schlüssel `~/.ssh/id_ed25519`).
+- **Code aktualisieren:** `deploy/server/update.sh` (Standardziel `pdfa11y-uni`; Positivliste der Dateien).
+- **Admin-Schlüssel:** `sudo cat /root/pdfa11y-admin-key.txt` (nur root).
+
+| Bereich | Einrichtung |
+|---|---|
+| OpenStack | Projekt `u_pdf_accessibility` (bis 2026-11-10 `d_pdf_accessibility`, Betreuer Jonathan), Region `wwu1`; VM `pdfa11y-api`, Flavor `xlarge` (8 vCPU, 16 GB), Ubuntu 24.04 |
+| Speicher | Boot-Volume `pdfa11y-root` 45 GB (`replicated_gold`); Daten-Volume `pdfa11y-data` 100 GB (`replicated_bronze`) unter `/srv/data`, eingebunden als `/var/lib/pdfa11y` |
+| Netz | `cit-nat` (seit 2026-11-10, vorher `ivv2-nat`), Port `pdfa11y-cit`: IPv6 `2001:4cf0:8:8010::3af`, IPv4 intern `10.0.242.81` (ausgehend per NAT); Karte `ens8`, Netplan `/etc/netplan/60-cit-nat.yaml`. Eigene Netze, Router und Floating IPs sind für das Projekt nicht erlaubt |
+| Firewall (OpenStack) | Gruppe `pdfa11y-api`: 22 nur aus `128.176.0.0/16` und `2001:4cf0::/32`; 80 und 443 für alle |
+| Firewall (Host, ufw) | dieselben Regeln als zweite Ebene; eingehend sonst alles gesperrt |
+| SSH | nur Schlüssel, kein Root-Login, nur Benutzer `ubuntu`, `MaxAuthTries 3`; fail2ban |
+| Updates | `unattended-upgrades` aktiv |
+| pdfa11y | Benutzer `pdfa11y` ohne Login; Code `/opt/pdfa11y/app` (für den Dienst schreibgeschützt), Daten und Caches `/var/lib/pdfa11y`, Einstellungen `/etc/pdfa11y/env` (root:pdfa11y, 640) |
+| Werkzeuge | Java 21, veraPDF 1.30.3 (`/opt/verapdf`, vom alten Server übernommen), Tesseract 5 (deu, eng), uv 0.13.7 (offizielles Release, Prüfsumme geprüft), Caddy 2.6.2 |
+| Dienste | `pdfa11y-api` (nur 127.0.0.1:8000, systemd-Härtung, `MemoryMax=14G`), `caddy`, `pdfa11y-cleanup.timer` (7 Tage) |
+| KI (seit 2026-11-09) | uniGPT über LiteLLM 1.105.3 + Postgres 16.4 (Docker, nur 127.0.0.1:4000). Server-Schlüssel nur in `/etc/pdfa11y/litellm.env` (root, 600). Virtueller Schlüssel `pdfa11y-api`: 10 Credits je 30 Tage, 60 Anfragen/min, nur gemma-4 und DeepSeek-V4-Flash. Obergrenze je Lauf 0,25 Credits bzw. 2 USD (eigene Schlüssel). Eigene Schlüssel der Nutzer (`X-AI-Key`) gehen direkt zum Anbieter |
+| Grenzen | Schlüsselpflicht, KI nur für Schlüssel mit `--allow-ai`, 25 MB, 200 Seiten, 1 Lauf gleichzeitig, 1800 s pro Lauf |
+| Eingeschaltet | PaddleOCR, Docling, EasyOCR (isolierte uv-Umgebungen, Modelle beim ersten Einsatz) |
+
+Geprüft am 2026-11-09: Testlauf `fixtures/pilot/german.pdf` mit `auto` → `baseline`, veraPDF-konform; ohne oder mit
+falschem Schlüssel 401; nach außen lauschen nur 22, 80, 443. KI: `hybrid` auf dem Test File
+„Beispiel_PDF-mit-Titel“ erfolgreich und konform, 1 Aufruf gemma-4 über den Proxy, 0,000564 Credits (im Lauf und
+im Proxy-Budget gleich); `X-AI-Key` ohne `ai_provider` und umgekehrt → 422.
+
+Verbrauch ansehen (auf der VM): `sudo bash -c 'set -a; . /etc/pdfa11y/litellm.env; curl -s -H "Authorization: Bearer $LITELLM_MASTER_KEY" "http://127.0.0.1:4000/key/info?key=$(grep ^PDFA11Y_LITELLM_KEY= /etc/pdfa11y/env | cut -d= -f2-)"'`
+oder Dashboard per Tunnel: `ssh -L 4000:127.0.0.1:4000 pdfa11y-uni`, dann `http://localhost:4000/ui`.
+
+---
+
+## Alter Server: 1&1 (weiter in Betrieb)
 
 **Adresse:** https://82-165-179-189.sslip.io
 
@@ -52,7 +95,7 @@ curl -H "X-API-Key: pa11y_..." -F file=@datei.pdf $U/jobs/evaluate              
 ## Code aktualisieren (vom Mac)
 
 ```bash
-deploy/server/update.sh      # überträgt nur Code, installiert Abhängigkeiten, startet die API neu
+PDFA11Y_SERVER=root@82.165.179.189 deploy/server/update.sh   # überträgt nur Code, installiert Abhängigkeiten, startet die API neu
 ```
 
 ## Logs und Fehlersuche (auf dem Server)
@@ -64,6 +107,54 @@ tail -f /var/log/caddy/pdfa11y-access.log
 journalctl -u caddy -n 50               # Zertifikat und HTTPS
 ```
 
+## KI auf dem Server (vorbereitet, noch nicht eingerichtet)
+
+Stand 2026-11-08. Die Dateien liegen in [`litellm/`](litellm/). Auf diesem und auf dem späteren Uni-Server gilt
+dieselbe Aufteilung:
+
+| Anbieter | Schlüssel | Weg |
+|---|---|---|
+| uniGPT (gemma-4 für die Reparatur, DeepSeek-V4-Flash für die Bewertung) | ein Server-Schlüssel für alle Nutzer, nur in `/etc/pdfa11y/litellm.env` | pdfa11y → LiteLLM-Proxy (127.0.0.1:4000) → uniGPT, mit Budget |
+| OpenAI, Anthropic, Gemini | bringen Nutzer selbst mit (Header `X-AI-Key`), liegen **nie** auf dem Server | pdfa11y → Anbieter direkt, Schlüssel nur im Speicher des Laufs |
+
+```
+Internet ─443─> Caddy ─> pdfa11y-api (127.0.0.1:8000)
+                           ├─ uniGPT-Pipelines ─> LiteLLM (127.0.0.1:4000) + Postgres ─> uniGPT
+                           └─ X-AI-Key ────────────────────────────────────────────────> OpenAI / Anthropic / Gemini
+```
+
+**Warum uniGPT über LiteLLM, eigene Schlüssel aber direkt:**
+
+- Der uniGPT-Schlüssel liegt nur beim Proxy. Die API kennt nur einen virtuellen Schlüssel mit Budget. Wird die API
+  kompromittiert, ist der Schaden auf dieses Budget begrenzt.
+- Der Proxy zählt alle uniGPT-Kosten zentral und stoppt am Monatsbudget, unabhängig von der Zahl der Nutzer.
+- Nutzer-Schlüssel gehen nicht durch den Proxy: In LiteLLM ist ein Fehler offen, bei dem Anfragen mit dem
+  Schlüssel eines anderen Clients geroutet werden konnten ([Issue #17115](https://github.com/BerriAI/litellm/issues/17115),
+  ohne Fix geschlossen). Für sie bringt der Proxy auch keinen Budget-Vorteil, die Kosten trägt der Nutzer.
+
+**Einrichten (auf dem Server, als root):**
+
+```bash
+# 1. Docker installieren (Ubuntu 24.04), danach:
+install -m 600 /dev/null /etc/pdfa11y/litellm.env
+nano /etc/pdfa11y/litellm.env          # Vorlage: litellm/litellm.env.example
+cd /opt/pdfa11y/app/deploy/server/litellm
+docker compose --env-file /etc/pdfa11y/litellm.env up -d
+# 2. virtuellen Schlüssel mit Budget anlegen (Budget in uniGPT-Credits, Beispielwert)
+BUDGET=20 PERIOD=30d ./create_key.sh
+# 3. Zeilen aus litellm/pdfa11y.env.ai.example in /etc/pdfa11y/env übernehmen, dann
+systemctl restart pdfa11y-api
+# 4. KI für Schlüssel freigeben
+$P keys create --name "Lehrstuhl X" --allow-ai --pipelines auto,baseline,hybrid,preserve,evaluate
+```
+
+Ohne `--allow-ai` bleibt ein Schlüssel ohne KI, auch mit eigenem `X-AI-Key`. Das Proxy-Dashboard öffnest du per
+Tunnel: `ssh -L 4000:127.0.0.1:4000 root@<server>`, dann `http://localhost:4000/ui` (Master-Key).
+
+Geprüft am 2026-11-08 nur lokal: LiteLLM 1.105.3 lädt `litellm/config.yaml`, pdfa11y liest die Modell-Infos und
+erhält von uniGPT eine Antwort samt Kosten in Credits. Ohne Postgres, also ohne Budgets: Docker war lokal nicht
+installiert. Budgets und Schlüssel sind damit **nicht live getestet**.
+
 ## Eigene Domain (später)
 
 1. Bei 1&1 einen A-Eintrag anlegen, z. B. `api.deine-domain.de` → `82.165.179.189`.
@@ -72,5 +163,5 @@ journalctl -u caddy -n 50               # Zertifikat und HTTPS
 ## Noch offen
 
 - **Datenschutzerklärung und Impressum.** Wenn Fremde Dokumente hochladen, sind sie Pflicht (DSGVO).
-- **KI für ausgewählte Schlüssel.** Dafür bräuchte der Server einen KI-Zugang, der dafür ausdrücklich erlaubt ist, also **nicht** deinen persönlichen uniGPT-Schlüssel.
+- **KI auf dem Server einrichten** (Abschnitt „KI auf dem Server“). Entscheidung des Autors (2026-11-08): Ein uniGPT-Schlüssel gilt für alle Nutzer. Ob ein persönlicher Schlüssel dafür genutzt werden darf, regeln die uniGPT-Nutzungsbedingungen. Ein Dienst-Schlüssel der Uni wäre die sauberere Lösung.
 - **Mehr Arbeitsspeicher** (8–16 GB), falls PaddleOCR, Docling oder Formelerkennung auch auf dem Server laufen sollen.

@@ -186,8 +186,13 @@ PP-DocLayout or the VLM (`vlm_page_structure`) onto pdfa11y lines:
 - **Matching:** geometric overlap **and** text similarity (`SequenceMatcher`); tables are taken from the
   deterministic extractor.
 - **Order and levels:** detectors without reading order are ordered by XY-cut; heading levels are normalised.
+- **Ownership:** every span has one owner. Matched rule tables and the rule pass's artifacts for author-marked
+  /Artifact text in form XObjects are reserved before the other regions are built (R-09, R-12 in
+  [limitations.md](limitations.md)); lines no aligned region covers become a low-confidence P.
 - **Fallback:** pages without a result fall back to the rule-based structure.
-- **Benchmark:** all region-based sources lost against `rule_based` on dev (5.1 in the benchmark).
+- **Benchmark:** all region-based sources lost against `rule_based` on dev (5.1 in the benchmark; measured before
+  R-09/R-12, see L-EVAL-10). With claude-opus-5-5 or gpt-5.5 the VLM path reached T 0.958/0.957 against hybrid 0.971
+  and the best reading order on the reference documents (TB 13).
 
 **Limitations of stage 3.** See [limitations.md](limitations.md):
 - borderless tables;
@@ -248,7 +253,8 @@ formula semantics, navigation.
    - table attributes (Scope, ColSpan, RowSpan, Headers) and list attributes (`ListNumbering`).
 5. **ParentTree** (page arrays indexed by MCID, plus annotation keys), OBJR for links and annotations.
 6. **Remaining annotations** (non-link, widgets) are tagged as `Annot`/`Form` or attached to the Document.
-7. **Document level:**
+7. **Document level** (in all modes; in `PikePDFStructWriter.run` it runs after `footnotes` and `ua_fixups` of
+   stage 6 and before `ua2`):
    - `MarkInfo`, `Lang`, XMP/Info title, `DisplayDocTitle`;
    - `Tabs /S`;
    - bookmarks from headings (multi-page);

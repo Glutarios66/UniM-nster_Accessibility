@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1142" viewBox="0 0 1000 1142" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">
+<rect width="1000" height="1142" fill="#FFFFFF"/>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4F5A66"/></marker></defs>
+<rect x="40" y="24" width="48" height="48" rx="9" fill="#1C2530"/><text x="64" y="57" font-size="24" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="102.0" y="50.0" font-size="24" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Layout and Feature Extraction</tspan></text>
+<text x="102.0" y="71.0" font-size="13.5" fill="#56616D" xml:space="preserve" style="white-space:pre"><tspan>Engine step</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.2"> layout</tspan><tspan> · adapter</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.2"> pdfminer_grounded</tspan><tspan> (</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.2">grounded.py</tspan><tspan>,</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.2"> pdfminer_layout.py</tspan><tspan>,</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.2"> xycut.py</tspan><tspan>)</tspan></text>
+<line x1="40" y1="90" x2="960" y2="90" stroke="#C9D1DA" stroke-width="1.2"/>
+<rect x="40" y="106.0" width="920" height="70.2" rx="9" fill="#FFFFFF" stroke="#56616D" stroke-width="1.4"/>
+<path d="M57 119 H78 L87 128 V157 H57 Z" fill="#FFFFFF" stroke="#56616D" stroke-width="1.6"/><path d="M78 119 V128 H87" fill="none" stroke="#56616D" stroke-width="1.4"/><line x1="63" y1="134" x2="80" y2="134" stroke="#56616D" stroke-width="1.6"/><line x1="63" y1="141" x2="75" y2="141" stroke="#56616D" stroke-width="1.6"/><line x1="63" y1="148" x2="80" y2="148" stroke="#56616D" stroke-width="1.6"/>
+<rect x="102" y="118.0" width="58.0" height="21" rx="4" fill="#56616D"/><text x="131.0" y="133.0" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle" letter-spacing="1.2">INPUT</text>
+<text x="170.0" y="135.2" font-size="16.5" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Working PDF + DocumentIR from stage 1</tspan></text>
+<text x="102.0" y="161.7" font-size="14.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>Page geometry and features; the existing structure tree as</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="13.1"> original_elements</tspan><tspan>.</tspan></text>
+<path d="M 65.0 177.2 L 65.0 203.2" fill="none" stroke="#4F5A66" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="40" y="204.2" width="530" height="81.2" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
+<rect x="40" y="204.2" width="6" height="81.2" rx="3" fill="#B06500"/>
+<circle cx="65" cy="224.8" r="12.5" fill="#B06500"/><text x="65" y="229.4" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+<rect x="537.0" y="212.2" width="22" height="22" rx="5" fill="#B06500"/><text x="548.0" y="228.0" font-size="13.6" font-weight="700" fill="#FFFFFF" text-anchor="middle">H</text>
+<text x="86.0" y="230.8" font-size="16" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Check the text direction</tspan></text>
+<text x="86.0" y="254.1" font-size="14.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>Pages whose glyphs are mostly perpendicular are analysed in unrotated</tspan></text><text x="86.0" y="273.8" font-size="14.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>user space (Decision</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="13.1"> layout.unrotated_space</tspan><tspan>).</tspan></text>
+<path d="M 65.0 286.4 L 65.0 300.4" fill="none" stroke="#4F5A66" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="40" y="301.4" width="530" height="81.2" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
+<rect x="40" y="301.4" width="6" height="81.2" rx="3" fill="#2B5D9B"/>
+<circle cx="65" cy="322.0" r="12.5" fill="#2B5D9B"/><text x="65" y="326.6" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+<rect x="537.0" y="309.4" width="22" height="22" rx="5" fill="#2B5D9B"/><text x="548.0" y="325.2" font-size="13.6" font-weight="700" fill="#FFFFFF" text-anchor="middle">D</text>
+<text x="86.0" y="328.0" font-size="16" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Parse the content stream</tspan></text>
+<text x="86.0" y="351.3" font-size="14.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>pikepdf turns each page's content stream into an operator list. Its</tspan></text><text x="86.0" y="371.1" font-size="14.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>SHA-256 digest is stored as</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="13.1"> content_digest</tspan><tspan> for the writer. (a)</tspan></text>
+<path d="M 65.0 383.6 L 65.0 397.6" fill="none" stroke="#4F5A66" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="40" y="398.6" width="530" height="120.6" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
+<rect x="40" y="398.6" width="6" height="120.6" rx="3" fill="#2B5D9B"/>
+<circle cx="65" cy="419.2" r="12.5" fill="#2B5D9B"/><text x="65" y="423.8" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+<rect x="537.0" y="406.6" width="22" height="22" rx="5" fill="#2B5D9B"/><text x="548.0" y="422.4" font-size="13.6" font-weight="700" fill="#FFFFFF" text-anchor="middle">D</text>
+<text x="86.0" y="425.2" font-size="16" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Interpret exactly these operators</tspan></text>
+<text x="86.0" y="448.5" font-size="14.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>pdfminer's interpreter is driven with the pikepdf list (own interpreter and</tspan></text><text x="86.0" y="468.3" font-size="14.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>device). Every glyph, image, path and shading keeps the index of the</tspan></text><text x="86.0" y="488.0" font-size="14.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>operator that painted it; glyph positions inside the operands are kept as</tspan></text><text x="86.0" y="507.7" font-size="14.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="13.1">OpCharMap</tspan><tspan>.</tspan></text>
+<path d="M 65.0 520.2 L 65.0 534.2" fill="none" stroke="#4F5A66" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="40" y="535.2" width="530" height="100.9" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
+<rect x="40" y="535.2" width="6" height="100.9" rx="3" fill="#B06500"/>
+<circle cx="65" cy="555.8" r="12.5" fill="#B06500"/><text x="65" y="560.4" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
+<rect x="537.0" y="543.2" width="22" height="22" rx="5" fill="#B06500"/><text x="548.0" y="559.0" font-size="13.6" font-weight="700" fill="#FFFFFF" text-anchor="middle">H</text>
+<text x="86.0" y="561.9" font-size="16" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Group glyphs into word spans</tspan></text>
+<text x="86.0" y="585.2" font-size="14.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>A gap &gt; 0.18 em (</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="13.1">word_gap_em</tspan><tspan>) starts a new span. A span records</tspan></text><text x="86.0" y="604.9" font-size="14.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="13.1">op_index</tspan><tspan>, glyph range, font, size, bold/italic, existing MCID, Form</tspan></text><text x="86.0" y="624.6" font-size="14.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>XObject, invisible,</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="13.1"> unicode_ok</tspan><tspan>. (b)</tspan></text>
+<path d="M 65.0 637.1 L 65.0 651.1" fill="none" stroke="#4F5A66" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="40" y="652.1" width="530" height="61.5" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
+<rect x="40" y="652.1" width="6" height="61.5" rx="3" fill="#B06500"/>
+<circle cx="65" cy="672.7" r="12.5" fill="#B06500"/><text x="65" y="677.3" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">5</text>
+<rect x="537.0" y="660.1" width="22" height="22" rx="5" fill="#B06500"/><text x="548.0" y="676.0" font-size="13.6" font-weight="700" fill="#FFFFFF" text-anchor="middle">H</text>
+<text x="86.0" y="678.8" font-size="16" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Build lines</tspan></text>
+<text x="86.0" y="702.1" font-size="14.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>Spans with ≥ 50 % vertical overlap (</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="13.1">line_overlap</tspan><tspan>) form a line. (c)</tspan></text>
+<path d="M 65.0 714.6 L 65.0 728.6" fill="none" stroke="#4F5A66" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="40" y="729.6" width="530" height="100.9" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
+<rect x="40" y="729.6" width="6" height="100.9" rx="3" fill="#B06500"/>
+<circle cx="65" cy="750.2" r="12.5" fill="#B06500"/><text x="65" y="754.8" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">6</text>
+<rect x="537.0" y="737.6" width="22" height="22" rx="5" fill="#B06500"/><text x="548.0" y="753.4" font-size="13.6" font-weight="700" fill="#FFFFFF" text-anchor="middle">H</text>
+<text x="86.0" y="756.3" font-size="16" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Find regions and columns</tspan></text>
+<text x="86.0" y="779.6" font-size="14.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>Recursive XY-cut. A vertical gutter ≥ 1.2 em (</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="13.1">col_gap_em</tspan><tspan>) is preferred</tspan></text><text x="86.0" y="799.3" font-size="14.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>over horizontal cuts, so columns are not interleaved. The leaf order is</tspan></text><text x="86.0" y="819.0" font-size="14.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>the base reading order. (d)</tspan></text>
+<path d="M 65.0 831.5 L 65.0 845.5" fill="none" stroke="#4F5A66" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="40" y="846.5" width="530" height="61.5" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
+<rect x="40" y="846.5" width="6" height="61.5" rx="3" fill="#2B5D9B"/>
+<circle cx="65" cy="867.1" r="12.5" fill="#2B5D9B"/><text x="65" y="871.7" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">7</text>
+<rect x="537.0" y="854.5" width="22" height="22" rx="5" fill="#2B5D9B"/><text x="548.0" y="870.4" font-size="13.6" font-weight="700" fill="#FFFFFF" text-anchor="middle">D</text>
+<text x="86.0" y="873.2" font-size="16" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Ground the existing structure</tspan></text>
+<text x="86.0" y="896.5" font-size="14.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>Original structure elements are linked to spans through their MCIDs.</tspan></text>
+<rect x="596" y="204.2" width="364" height="169.5" rx="7" fill="#FBFCFD" stroke="#C9D1DA" stroke-width="1.3"/>
+<text x="607.0" y="228.0" font-size="13.5" fill="#56616D" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>a · Operator list of one page (schematic)</tspan></text>
+<text x="607" y="247.9" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.5" xml:space="preserve" style="white-space:pre"><tspan fill="#56616D">#0  </tspan><tspan fill="#1C2530">BT</tspan></text>
+<text x="607" y="266.7" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.5" xml:space="preserve" style="white-space:pre"><tspan fill="#56616D">#1  </tspan><tspan fill="#1C2530">/F1 11 Tf</tspan></text>
+<text x="607" y="285.4" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.5" xml:space="preserve" style="white-space:pre"><tspan fill="#56616D">#2  </tspan><tspan fill="#2B5D9B" font-weight="700">[(Results) -250 (show)] TJ</tspan></text>
+<text x="607" y="304.2" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.5" xml:space="preserve" style="white-space:pre"><tspan fill="#56616D">#3  </tspan><tspan fill="#1C2530">ET</tspan></text>
+<text x="607" y="322.9" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.5" xml:space="preserve" style="white-space:pre"><tspan fill="#56616D">#4  </tspan><tspan fill="#1C2530">q 200 0 0 120 72 400 cm</tspan></text>
+<text x="607" y="341.7" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.5" xml:space="preserve" style="white-space:pre"><tspan fill="#56616D">#5  </tspan><tspan fill="#2B5D9B" font-weight="700">/Im1 Do</tspan></text>
+<text x="607" y="360.4" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.5" xml:space="preserve" style="white-space:pre"><tspan fill="#56616D">#6  </tspan><tspan fill="#1C2530">Q</tspan></text>
+<text x="607.0" y="363.7" font-size="12" fill="#1C2530" xml:space="preserve" style="white-space:pre"></text>
+<rect x="596" y="385.65999999999997" width="364" height="150" rx="7" fill="#FBFCFD" stroke="#C9D1DA" stroke-width="1.3"/>
+<text x="607.0" y="407.7" font-size="13.5" fill="#56616D" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>b · Glyphs of operator #2 → word spans</tspan></text>
+<rect x="614" y="429.65999999999997" width="15" height="21" rx="2" fill="#FFFFFF" stroke="#2B5D9B" stroke-width="1.1"/><text x="621.5" y="445.15999999999997" font-size="13" text-anchor="middle" fill="#1C2530">R</text>
+<rect x="630" y="429.65999999999997" width="15" height="21" rx="2" fill="#FFFFFF" stroke="#2B5D9B" stroke-width="1.1"/><text x="637.5" y="445.15999999999997" font-size="13" text-anchor="middle" fill="#1C2530">e</text>
+<rect x="646" y="429.65999999999997" width="15" height="21" rx="2" fill="#FFFFFF" stroke="#2B5D9B" stroke-width="1.1"/><text x="653.5" y="445.15999999999997" font-size="13" text-anchor="middle" fill="#1C2530">s</text>
+<rect x="662" y="429.65999999999997" width="15" height="21" rx="2" fill="#FFFFFF" stroke="#2B5D9B" stroke-width="1.1"/><text x="669.5" y="445.15999999999997" font-size="13" text-anchor="middle" fill="#1C2530">u</text>
+<rect x="678" y="429.65999999999997" width="15" height="21" rx="2" fill="#FFFFFF" stroke="#2B5D9B" stroke-width="1.1"/><text x="685.5" y="445.15999999999997" font-size="13" text-anchor="middle" fill="#1C2530">l</text>
+<rect x="694" y="429.65999999999997" width="15" height="21" rx="2" fill="#FFFFFF" stroke="#2B5D9B" stroke-width="1.1"/><text x="701.5" y="445.15999999999997" font-size="13" text-anchor="middle" fill="#1C2530">t</text>
+<rect x="710" y="429.65999999999997" width="15" height="21" rx="2" fill="#FFFFFF" stroke="#2B5D9B" stroke-width="1.1"/><text x="717.5" y="445.15999999999997" font-size="13" text-anchor="middle" fill="#1C2530">s</text>
+<rect x="748" y="429.65999999999997" width="15" height="21" rx="2" fill="#FFFFFF" stroke="#2B5D9B" stroke-width="1.1"/><text x="755.5" y="445.15999999999997" font-size="13" text-anchor="middle" fill="#1C2530">s</text>
+<rect x="764" y="429.65999999999997" width="15" height="21" rx="2" fill="#FFFFFF" stroke="#2B5D9B" stroke-width="1.1"/><text x="771.5" y="445.15999999999997" font-size="13" text-anchor="middle" fill="#1C2530">h</text>
+<rect x="780" y="429.65999999999997" width="15" height="21" rx="2" fill="#FFFFFF" stroke="#2B5D9B" stroke-width="1.1"/><text x="787.5" y="445.15999999999997" font-size="13" text-anchor="middle" fill="#1C2530">o</text>
+<rect x="796" y="429.65999999999997" width="15" height="21" rx="2" fill="#FFFFFF" stroke="#2B5D9B" stroke-width="1.1"/><text x="803.5" y="445.15999999999997" font-size="13" text-anchor="middle" fill="#1C2530">w</text>
+<path d="M728 439.65999999999997 H745" stroke="#B06500" stroke-width="1.4" marker-end="url(#ah)" fill="none"/>
+<text x="727.0" y="423.7" font-size="11" fill="#B06500" xml:space="preserve" style="white-space:pre"><tspan>-250 = 0.25 em</tspan></text>
+<rect x="611" y="459.65999999999997" width="117" height="14" rx="3" fill="#FBF0DF" stroke="#B06500" stroke-width="1.2"/>
+<rect x="745" y="459.65999999999997" width="69" height="14" rx="3" fill="#FBF0DF" stroke="#B06500" stroke-width="1.2"/>
+<text x="611.0" y="491.7" font-size="12" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>span A: op #2, glyphs 0–6 · span B: op #2, glyphs 7–10</tspan></text>
+<text x="611.0" y="509.7" font-size="12" fill="#B06500" xml:space="preserve" style="white-space:pre"><tspan>gap &gt; 0.18 em → new span</tspan></text>
+<rect x="596" y="547.66" width="364" height="128" rx="7" fill="#FBFCFD" stroke="#C9D1DA" stroke-width="1.3"/>
+<text x="607.0" y="569.7" font-size="13.5" fill="#56616D" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>c · Word spans → lines</tspan></text>
+<rect x="618" y="592.66" width="48" height="13" rx="2.5" fill="#FBF0DF" stroke="#B06500" stroke-width="1.1"/>
+<rect x="673" y="592.66" width="70" height="13" rx="2.5" fill="#FBF0DF" stroke="#B06500" stroke-width="1.1"/>
+<rect x="750" y="592.66" width="36" height="13" rx="2.5" fill="#FBF0DF" stroke="#B06500" stroke-width="1.1"/>
+<rect x="793" y="592.66" width="58" height="13" rx="2.5" fill="#FBF0DF" stroke="#B06500" stroke-width="1.1"/>
+<rect x="858" y="592.66" width="44" height="13" rx="2.5" fill="#FBF0DF" stroke="#B06500" stroke-width="1.1"/>
+<rect x="612" y="587.66" width="294" height="25" rx="4" fill="none" stroke="#B06500" stroke-width="1.2" stroke-dasharray="4 3"/>
+<rect x="618" y="624.66" width="62" height="13" rx="2.5" fill="#FBF0DF" stroke="#B06500" stroke-width="1.1"/>
+<rect x="687" y="624.66" width="30" height="13" rx="2.5" fill="#FBF0DF" stroke="#B06500" stroke-width="1.1"/>
+<rect x="724" y="620.66" width="74" height="13" rx="2.5" fill="#FBF0DF" stroke="#B06500" stroke-width="1.1"/>
+<rect x="805" y="624.66" width="40" height="13" rx="2.5" fill="#FBF0DF" stroke="#B06500" stroke-width="1.1"/>
+<rect x="612" y="619.66" width="237" height="25" rx="4" fill="none" stroke="#B06500" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="611.0" y="665.7" font-size="12" fill="#B06500" xml:space="preserve" style="white-space:pre"><tspan>line = spans with ≥ 50 % vertical overlap</tspan></text>
+<rect x="596" y="687.66" width="364" height="214" rx="7" fill="#FBFCFD" stroke="#C9D1DA" stroke-width="1.3"/>
+<text x="607.0" y="709.7" font-size="13.5" fill="#56616D" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>d · Recursive XY-cut → regions, base order</tspan></text>
+<rect x="614" y="723.66" width="150" height="166" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.3"/>
+<rect x="628" y="735.66" width="122" height="11" rx="2" fill="#1C2530" opacity="0.75"/>
+<rect x="626" y="763.66" width="58" height="7" rx="1.5" fill="#56616D" opacity="0.55"/>
+<rect x="626" y="777.66" width="58" height="7" rx="1.5" fill="#56616D" opacity="0.55"/>
+<rect x="626" y="791.66" width="44" height="7" rx="1.5" fill="#56616D" opacity="0.55"/>
+<rect x="626" y="805.66" width="58" height="7" rx="1.5" fill="#56616D" opacity="0.55"/>
+<rect x="626" y="819.66" width="58" height="7" rx="1.5" fill="#56616D" opacity="0.55"/>
+<rect x="626" y="833.66" width="44" height="7" rx="1.5" fill="#56616D" opacity="0.55"/>
+<rect x="626" y="847.66" width="58" height="7" rx="1.5" fill="#56616D" opacity="0.55"/>
+<rect x="626" y="861.66" width="58" height="7" rx="1.5" fill="#56616D" opacity="0.55"/>
+<rect x="694" y="763.66" width="58" height="7" rx="1.5" fill="#56616D" opacity="0.55"/>
+<rect x="694" y="777.66" width="58" height="7" rx="1.5" fill="#56616D" opacity="0.55"/>
+<rect x="694" y="791.66" width="44" height="7" rx="1.5" fill="#56616D" opacity="0.55"/>
+<rect x="694" y="805.66" width="58" height="7" rx="1.5" fill="#56616D" opacity="0.55"/>
+<rect x="694" y="819.66" width="58" height="7" rx="1.5" fill="#56616D" opacity="0.55"/>
+<rect x="694" y="833.66" width="44" height="7" rx="1.5" fill="#56616D" opacity="0.55"/>
+<rect x="694" y="847.66" width="58" height="7" rx="1.5" fill="#56616D" opacity="0.55"/>
+<rect x="694" y="861.66" width="58" height="7" rx="1.5" fill="#56616D" opacity="0.55"/>
+<line x1="618" y1="755.66" x2="760" y2="755.66" stroke="#B06500" stroke-width="1.6" stroke-dasharray="5 3"/>
+<line x1="689" y1="759.66" x2="689" y2="883.66" stroke="#B06500" stroke-width="1.6" stroke-dasharray="5 3"/>
+<circle cx="762" cy="733.66" r="9" fill="#B06500"/><text x="762" y="737.9599999999999" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+<circle cx="654" cy="880.66" r="9" fill="#B06500"/><text x="654" y="884.9599999999999" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+<circle cx="722" cy="880.66" r="9" fill="#B06500"/><text x="722" y="884.9599999999999" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="780.0" y="739.9" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>1st cut: horizontal (no vertical</tspan></text><text x="780.0" y="756.9" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>gutter crosses the heading)</tspan></text><text x="780.0" y="773.9" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>2nd cut: vertical gutter ≥ 1.2</tspan></text><text x="780.0" y="790.9" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>em</tspan></text><text x="780.0" y="807.9" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>leaf order 1 → 2 → 3 = base</tspan></text><text x="780.0" y="824.9" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>reading order</tspan></text>
+<rect x="40" y="924.0" width="920" height="31.8" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
+<rect x="40" y="924.0" width="6" height="31.8" rx="3" fill="#2B5D9B"/>
+<rect x="932.0" y="931.0" width="18" height="18" rx="5" fill="#2B5D9B"/><text x="941.0" y="944.0" font-size="11.2" font-weight="700" fill="#FFFFFF" text-anchor="middle">D</text>
+<text x="56.0" y="944.2" font-size="13.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>Engine: IR validation (</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.2">validate_ir</tspan><tspan>) after the step; an invalid IR fails the stage and is never written</tspan></text>
+<path d="M 65.0 909.0 L 65.0 923.0" fill="none" stroke="#4F5A66" stroke-width="1.6" marker-end="url(#ah)"/>
+<path d="M 65.0 955.8 L 65.0 978.8" fill="none" stroke="#4F5A66" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="40" y="979.8" width="920" height="89.9" rx="9" fill="#EDF2F7" stroke="#1C2530" stroke-width="2.2"/>
+<path d="M57 992.8200000000003 H78 L87 1001.8200000000003 V1030.8200000000002 H57 Z" fill="#FFFFFF" stroke="#1C2530" stroke-width="1.6"/><path d="M78 992.8200000000003 V1001.8200000000003 H87" fill="none" stroke="#1C2530" stroke-width="1.4"/><line x1="63" y1="1007.8200000000003" x2="80" y2="1007.8200000000003" stroke="#1C2530" stroke-width="1.6"/><line x1="63" y1="1014.8200000000003" x2="75" y2="1014.8200000000003" stroke="#1C2530" stroke-width="1.6"/><line x1="63" y1="1021.8200000000003" x2="80" y2="1021.8200000000003" stroke="#1C2530" stroke-width="1.6"/>
+<rect x="102" y="991.8" width="71.5" height="21" rx="4" fill="#1C2530"/><text x="137.7" y="1006.8" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle" letter-spacing="1.2">RESULT</text>
+<text x="183.5" y="1009.0" font-size="16.5" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Grounded primitives per page in the IR</tspan></text>
+<text x="103.0" y="1035.5" font-size="14.5" fill="#56616D">•</text><text x="115.8" y="1035.5" font-size="14.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="13.1">spans</tspan><tspan> (word level) ·</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="13.1"> lines</tspan><tspan> ·</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="13.1"> graphics</tspan><tspan> (images, paths, shadings) ·</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="13.1"> regions</tspan><tspan> ·</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="13.1"> content_digest</tspan><tspan> ·</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="13.1"> layout_rotation</tspan></text><text x="103.0" y="1055.2" font-size="14.5" fill="#56616D">•</text><text x="115.8" y="1055.2" font-size="14.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>every span ↔ (page,</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="13.1"> op_index</tspan><tspan>, glyph range): later stages refer to these IDs, and the writer can tag exactly these glyphs</tspan></text>
+<line x1="40" y1="1083.7" x2="960" y2="1083.7" stroke="#C9D1DA" stroke-width="1"/>
+<text x="40.0" y="1106.7" font-size="13" fill="#56616D" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Operation class:</tspan></text>
+<rect x="158.0" y="1091.7" width="20" height="20" rx="5" fill="#2B5D9B"/><text x="168.0" y="1106.1" font-size="12.4" font-weight="700" fill="#FFFFFF" text-anchor="middle">D</text>
+<text x="184.0" y="1106.7" font-size="13" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>Deterministic</tspan></text>
+<rect x="283.9" y="1091.7" width="20" height="20" rx="5" fill="#B06500"/><text x="293.9" y="1106.1" font-size="12.4" font-weight="700" fill="#FFFFFF" text-anchor="middle">H</text>
+<text x="309.9" y="1106.7" font-size="13" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>Heuristic</tspan></text>
+<rect x="385.1" y="1091.7" width="20" height="20" rx="5" fill="#18795C"/><text x="395.1" y="1106.1" font-size="12.4" font-weight="700" fill="#FFFFFF" text-anchor="middle">L</text>
+<text x="411.1" y="1106.7" font-size="13" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>Learned model</tspan></text>
+<rect x="521.9" y="1091.7" width="20" height="20" rx="5" fill="#7A3B98"/><text x="531.9" y="1106.1" font-size="12.4" font-weight="700" fill="#FFFFFF" text-anchor="middle">G</text>
+<text x="547.9" y="1106.7" font-size="13" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>GenAI</tspan></text>
+</svg>

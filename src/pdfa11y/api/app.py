@@ -39,6 +39,10 @@ class RunOptions(BaseModel):
     no_cache: bool = False
     no_conformance_claim: bool = False
     ground_truth: Optional[dict[str, Any]] = None
+    # bring your own key: provider of the key sent in the X-AI-Key header (remediation roles llm and vlm only)
+    ai_provider: Optional[Literal["openai", "anthropic", "gemini"]] = None
+    ai_model: Optional[str] = Field(None, pattern=r"^[A-Za-z0-9._:/\-]{1,80}$",
+                                    description="model of ai_provider (default per provider, see docs/api.md)")
 
 
 class JobAccepted(BaseModel):
@@ -85,6 +89,9 @@ def create_app(service: Optional[Service] = None, embedded_worker: Optional[bool
     auth_on = (svc.settings.api_auth != "off") if auth is None else auth
     keys = KeyStore(svc.db)
     header = APIKeyHeader(name="X-API-Key", auto_error=False, description="API key (pa11y_...)")
+    ai_key_header = APIKeyHeader(name="X-AI-Key", auto_error=False, scheme_name="UserAIKey",
+                                 description="optional own provider key for options.ai_provider (OpenAI, Anthropic, "
+                                             "Gemini); kept in memory for the run only, never stored")
 
     def current_key(request: Request, x_api_key: Optional[str] = Depends(header)) -> Optional[ApiKey]:
         """None when authentication is off (local use); otherwise the valid, non-throttled key or 401/429."""
@@ -191,14 +198,42 @@ def create_app(service: Optional[Service] = None, embedded_worker: Optional[bool
         return JobAccepted(job_id=job.id, run_ids=[r.id for r in runs],
                            links={"job": f"/jobs/{job.id}", **{r.id: f"/runs/{r.id}" for r in runs}})
 
-    def _submit(kind, doc_ids, pipelines, options, repeats=1, key: Optional[ApiKey] = None):
+    def _byok(key: Optional[ApiKey], options: dict, ai_key: Optional[str], n_runs: int) -> tuple[dict, Optional[str]]:
+        """Validate a user-supplied AI key; put it into the in-memory vault and keep only a reference in the options."""
+        provider, model = options.pop("ai_provider", None), options.pop("ai_model", None)
+        if not ai_key and not provider:
+            return options, None
+        if not ai_key or not provider:
+            raise HTTPException(422, "an own AI key needs both the X-AI-Key header and options.ai_provider")
+        if key is not None and not key.admin and not key.allow_ai:
+            raise HTTPException(403, "this key may not use GenAI, also not with an own AI key")
+        if not use_worker:
+            raise HTTPException(503, "own AI keys need the API's embedded worker (PDFA11Y_EMBEDDED_WORKER=true)")
+        from pdfa11y.adapters.ai.gateway import BYOK_PROVIDERS, byok_env
+        from pdfa11y.infrastructure.secrets import VAULT
+        model = model or BYOK_PROVIDERS[provider][1]
+        ref = VAULT.put(byok_env(provider, model, ai_key.strip()), uses=n_runs)
+        return {**options, "byok": {"ref": ref, "provider": provider, "model": model}}, ref
+
+    def _submit(kind, doc_ids, pipelines, options, repeats=1, key: Optional[ApiKey] = None,
+                ai_key: Optional[str] = None):
         for d in doc_ids:
             check_doc(key, d)
-        options = check_submit(key, pipelines, options or {}, len(doc_ids) * len(pipelines) * max(1, repeats))
+        n_runs = len(doc_ids) * len(pipelines) * max(1, repeats)
+        options, ref = _byok(key, dict(options or {}), ai_key, n_runs)
         try:
+            options = check_submit(key, pipelines, options, n_runs)
             job, runs = svc.submit(kind, doc_ids, pipelines, options, repeats)
         except (InputError, KeyError) as exc:
+            if ref:
+                from pdfa11y.infrastructure.secrets import VAULT
+                VAULT.discard(ref)
             raise HTTPException(422, str(exc))
+        except HTTPException:
+            if ref:
+                from pdfa11y.infrastructure.secrets import VAULT
+                VAULT.discard(ref)
+            raise
         if key is not None:
             keys.grant(key, "job", job.id)
         return job, runs
@@ -211,7 +246,10 @@ def create_app(service: Optional[Service] = None, embedded_worker: Optional[bool
     def capabilities(key: Optional[ApiKey] = Depends(current_key)):
         from pdfa11y.infrastructure.capabilities import capabilities_report
         from pdfa11y.pipeline.registry import adapter_catalogue
-        return {"capabilities": capabilities_report(), "adapters": adapter_catalogue()}
+        from pdfa11y.adapters.ai.gateway import BYOK_PROVIDERS
+        return {"capabilities": capabilities_report(), "adapters": adapter_catalogue(),
+                "own_ai_keys": {"available": use_worker, "header": "X-AI-Key", "roles": ["llm", "vlm"],
+                                "providers": {p: {"default_model": m} for p, (_, m) in BYOK_PROVIDERS.items()}}}
 
     @app.get("/pipelines", tags=["pipelines"])
     def pipelines(key: Optional[ApiKey] = Depends(current_key)):
@@ -262,12 +300,12 @@ def create_app(service: Optional[Service] = None, embedded_worker: Optional[bool
     @app.post("/jobs/remediate", tags=["jobs"], status_code=202, response_model=JobAccepted)
     async def remediate(file: Optional[UploadFile] = File(None), document_id: Optional[str] = Form(None),
                         pipeline: str = Form("auto"), options: str = Form("{}", description="RunOptions as JSON"),
-                        key: Optional[ApiKey] = Depends(current_key)):
+                        key: Optional[ApiKey] = Depends(current_key), ai_key: Optional[str] = Depends(ai_key_header)):
         if file is None and document_id is None:
             raise HTTPException(422, "provide file or document_id")
         doc_id = (await _ingest(file, key)).id if file is not None else document_id
         opts = _opts(RunOptions.model_validate(json.loads(options or "{}")))
-        job, runs = _submit("remediate", [doc_id], [pipeline], opts, key=key)
+        job, runs = _submit("remediate", [doc_id], [pipeline], opts, key=key, ai_key=ai_key)
         return _accepted(job, runs)
 
     @app.post("/jobs/evaluate", tags=["jobs"], status_code=202, response_model=JobAccepted)
@@ -290,20 +328,23 @@ def create_app(service: Optional[Service] = None, embedded_worker: Optional[bool
 
     @app.post("/jobs/batch", tags=["jobs"], status_code=202, response_model=JobAccepted)
     async def batch_upload(files: list[UploadFile] = File(...), pipeline: str = Form("auto"), options: str = Form("{}"),
-                           key: Optional[ApiKey] = Depends(current_key)):
+                           key: Optional[ApiKey] = Depends(current_key), ai_key: Optional[str] = Depends(ai_key_header)):
         ids = [(await _ingest(f, key)).id for f in files]
         job, runs = _submit("batch", ids, [pipeline], _opts(RunOptions.model_validate(json.loads(options or "{}"))),
-                            key=key)
+                            key=key, ai_key=ai_key)
         return _accepted(job, runs)
 
     @app.post("/jobs/batch-documents", tags=["jobs"], status_code=202, response_model=JobAccepted)
-    def batch_docs(req: BatchRequest, key: Optional[ApiKey] = Depends(current_key)):
-        job, runs = _submit("batch", req.document_ids, [req.pipeline], _opts(req.options), key=key)
+    def batch_docs(req: BatchRequest, key: Optional[ApiKey] = Depends(current_key),
+                   ai_key: Optional[str] = Depends(ai_key_header)):
+        job, runs = _submit("batch", req.document_ids, [req.pipeline], _opts(req.options), key=key, ai_key=ai_key)
         return _accepted(job, runs)
 
     @app.post("/jobs/compare", tags=["jobs"], status_code=202, response_model=JobAccepted)
-    def compare(req: CompareRequest, key: Optional[ApiKey] = Depends(current_key)):
-        job, runs = _submit("compare", [req.document_id], req.pipelines, _opts(req.options), req.repeats, key=key)
+    def compare(req: CompareRequest, key: Optional[ApiKey] = Depends(current_key),
+                ai_key: Optional[str] = Depends(ai_key_header)):
+        job, runs = _submit("compare", [req.document_id], req.pipelines, _opts(req.options), req.repeats, key=key,
+                            ai_key=ai_key)
         return _accepted(job, runs)
 
     @app.get("/jobs/{job_id}", tags=["jobs"])
@@ -356,6 +397,8 @@ def create_app(service: Optional[Service] = None, embedded_worker: Optional[bool
         """Re-execute the stages after `from_stage` from the cached IR, optionally with reviewed IR edits."""
         check_run(key, run_id)
         rerun_opts = _opts(req.options)
+        if rerun_opts.get("ai_provider") or rerun_opts.get("ai_model"):
+            raise HTTPException(422, "own AI keys are not supported for reruns; submit a new job")
         if key is not None:
             rerun_opts = check_submit(key, [req.pipeline or svc.get_run(run_id)["pipeline"]], rerun_opts, 1)
         from pdfa11y.ir.io import load_ir, save_ir

@@ -35,6 +35,7 @@ FALLBACK_BETA = "server-side-fallback-2026-07-01"
 class AnthropicProvider(AIProvider):
     name = "anthropic"
     local = False
+    bbox_units = "pixels"  # Claude answers image boxes in pixels of the image (live check 2026-11-08)
 
     def configured(self) -> tuple[bool, str]:
         try:

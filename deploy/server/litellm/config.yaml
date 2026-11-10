@@ -1,0 +1,37 @@
+# LiteLLM-Proxy der öffentlichen pdfa11y-API: nur uniGPT, mit dem Server-Schlüssel für alle Nutzer.
+# Feldbedeutungen wie in deploy/litellm/config.yaml (model_info wird von pdfa11y über /model/info gelesen).
+#
+# Bewusst NICHT hier: OpenAI, Anthropic, Gemini. Deren Schlüssel bringen Nutzer selbst mit; pdfa11y ruft diese
+# Anbieter direkt auf. So erreicht kein Nutzer-Schlüssel den Proxy (LiteLLM-Issue #17115: Anfragen ohne eigenen
+# Schlüssel konnten mit dem Schlüssel eines anderen Clients geroutet werden; ohne Fix geschlossen).
+
+model_list:
+  - model_name: unigpt/gemma-4-31B-it          # Reparatur (Rollen llm, vlm)
+    litellm_params:
+      model: openai/gemma-4-31B-it
+      api_base: https://gpt.uni-muenster.de/v1
+      api_key: os.environ/UNIGPT_API_KEY
+      input_cost_per_token: 0.00000009
+      output_cost_per_token: 0.00000016
+    model_info: {supports_vision: true, data_stays_local: false, json_mode: json_object, cost_unit: credits}
+
+  - model_name: unigpt/DeepSeek-V4-Flash       # semantische Bewertung (Rollen evaluator_llm, evaluator_vlm)
+    litellm_params:
+      model: openai/DeepSeek-V4-Flash
+      api_base: https://gpt.uni-muenster.de/v1
+      api_key: os.environ/UNIGPT_API_KEY
+      input_cost_per_token: 0.00000014
+      output_cost_per_token: 0.00000028
+    model_info: {supports_vision: true, data_stays_local: false, min_output_tokens: 6000, json_mode: json_object,
+                 cost_unit: credits}
+
+litellm_settings:
+  drop_params: true
+  request_timeout: 300
+  num_retries: 0               # Wiederholungen macht pdfa11y selbst
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY      # nur zur Verwaltung, nie in /etc/pdfa11y/env
+  database_url: os.environ/DATABASE_URL
+  store_prompts_in_spend_logs: false             # keine Dokumentinhalte in der Proxy-Datenbank (Standard, hier fest)
+  disable_error_logs: true                       # Fehlerprotokolle können Anfrageteile enthalten

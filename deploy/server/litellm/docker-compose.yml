@@ -1,0 +1,40 @@
+# LiteLLM-Proxy für die öffentliche pdfa11y-API (Server-Variante).
+#   cd /opt/pdfa11y/app/deploy/server/litellm && docker compose --env-file /etc/pdfa11y/litellm.env up -d
+#
+# * Nur an 127.0.0.1 gebunden: von außen nicht erreichbar (Dashboard nur per SSH-Tunnel, siehe README).
+# * Geheimnisse nur in /etc/pdfa11y/litellm.env (root, 600). Diese Datei liegt nie im Repository.
+# * Auf dem Server liegt nur der uniGPT-Schlüssel. OpenAI-, Anthropic- und Gemini-Schlüssel bringen Nutzer selbst
+#   mit (Header X-AI-Key); diese Anfragen gehen direkt von pdfa11y zum Anbieter, nicht über diesen Proxy.
+services:
+  db:
+    image: postgres:16.4
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: litellm
+      POSTGRES_USER: litellm
+      POSTGRES_PASSWORD: ${LITELLM_DB_PASSWORD:?LITELLM_DB_PASSWORD in /etc/pdfa11y/litellm.env setzen}
+    volumes:
+      - litellm_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U litellm -d litellm"]
+      interval: 5s
+      retries: 10
+
+  litellm:
+    image: ghcr.io/berriai/litellm:v1.105.3     # feste Version (siehe deploy/litellm/README.md, Sicherheit)
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:4000:4000"
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+    environment:
+      DATABASE_URL: postgresql://litellm:${LITELLM_DB_PASSWORD}@db:5432/litellm
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?LITELLM_MASTER_KEY in /etc/pdfa11y/litellm.env setzen}
+      UNIGPT_API_KEY: ${UNIGPT_API_KEY:?UNIGPT_API_KEY in /etc/pdfa11y/litellm.env setzen}
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+
+volumes:
+  litellm_db:

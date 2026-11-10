@@ -106,7 +106,7 @@ References exist for 4 documents.
 
 | Suite | Size | Last result |
 |---|---|---|
-| `tests/` (pdfa11y) | 101 test functions, 118 test cases | 118 passed, 2026-11-07 |
+| `tests/` (pdfa11y) | 109 test functions, 126 test cases | 126 passed, 2026-11-08 |
 | `pdfeval/tests/` | – | 109 passed, 2026-11-08 |
 | pdfeval mutation tests | 43 mutations | 42/43 detected, 43/43 monotone (`pdfeval/docs/validation/mutations.md`, 2026-11-04) |
 
@@ -167,6 +167,7 @@ Consent: Test Files and their derived versions may be sent to uniGPT (consent of
 | Batch runs over Test Files | 2026-11-04/05 | baseline, hybrid with uniGPT | summarised in D15, D16 ([design-decisions.md](design-decisions.md)) |
 | Technology test T1–T9 | 2026-11-05/06 | per-stage libraries and models | `tests/Technology Testing/PROTOKOLL.md`, `results/`, [technology-benchmark.md](technology-benchmark.md) section 4 |
 | Pipeline benchmark | 2026-11-07/08 | 26 configurations, 271 runs, pre-registered protocol | [technology-benchmark.md](technology-benchmark.md); raw data `tests/Technology Testing/benchmark/results/` |
+| Image-first with four VLMs (addendum, not pre-registered) | 2026-11-08 | `image_first`, prompt `page-1.1`; gemma-4-31B-it (uniGPT), gpt-5.5, claude-opus-5-5, gemini-3.5-flash; 11 digital Test Files, one run each; veraPDF, pdfeval T, reference metrics, no semantic evaluation | [technology-benchmark.md](technology-benchmark.md) section 13; `results/vision.json` |
 
 Headline results of the pipeline benchmark (14 main documents, dev + holdout):
 
@@ -174,6 +175,15 @@ Headline results of the pipeline benchmark (14 main documents, dev + holdout):
   (holdout, n = 8).
 - `auto` picks the best of the three pipelines on 12/14 documents (mean regret 0.003).
 - `preserve` keeps 97–100 % of the structure of 4 third-party remediated controls.
+
+Headline results of the image-first addendum (11 documents; TB 13):
+
+- claude-opus-5-5: 10/11 compliant, T 0.958, reading order 0.941 (3 reference documents), 3.70 USD reported.
+- gpt-5.5: 9/11 compliant (Erstsemester measured before fix R-12), T 0.957, reading order 0.936, about 8.77 USD
+  (estimated from tokens with third-party list prices).
+- hybrid on the same documents: 10/11, T 0.971, reading order 0.869. Role macro F1 of all VLM runs 0.25–0.28 vs
+  0.84 for rules.
+- gemini-3.5-flash: not evaluated (free-tier quota; 12 of 112 pages answered).
 
 ## 7. Reproducibility
 

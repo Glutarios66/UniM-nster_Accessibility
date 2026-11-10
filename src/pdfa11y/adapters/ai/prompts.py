@@ -82,14 +82,23 @@ REFINE_SCHEMA = {
     "additionalProperties": False,
 }
 
-PAGE_VERSION = "page-1.0"
-PAGE_SYSTEM = (
-    "You analyse the layout of one rendered PDF page for accessibility tagging. " + UNTRUSTED +
-    " Return every content region in logical reading order. Coordinates: bbox [x0, y0, x1, y1] in a 0-1000 "
-    "normalised system with origin at the TOP-LEFT of the page image. For text regions copy the first words "
-    "exactly as printed in 'text_start' (max 12 words). Use 'header', 'footer' and 'page_number' for running "
-    "page furniture. For figures give a short alternative text."
-)
+PAGE_VERSION = "page-1.1"  # 1.1: coordinate convention per provider (page_system); wording otherwise as page-1.0
+_PAGE_COORDS = {
+    "norm1000": "Coordinates: bbox [x0, y0, x1, y1] in a 0-1000 normalised system with origin at the TOP-LEFT of "
+                "the page image.",
+    "pixels": "Coordinates: bbox [x0, y0, x1, y1] in pixels of the page image ({w} x {h} px) with origin at the "
+              "TOP-LEFT.",
+}
+
+
+def page_system(units: str = "norm1000", w: int = 0, h: int = 0) -> str:
+    return ("You analyse the layout of one rendered PDF page for accessibility tagging. " + UNTRUSTED +
+            " Return every content region in logical reading order. " + _PAGE_COORDS[units].format(w=w, h=h) +
+            " For text regions copy the first words exactly as printed in 'text_start' (max 12 words). Use 'header', "
+            "'footer' and 'page_number' for running page furniture. For figures give a short alternative text.")
+
+
+PAGE_SYSTEM = page_system()  # 0-1000 variant (page-1.0 wording)
 PAGE_SCHEMA = {
     "type": "object",
     "properties": {

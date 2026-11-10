@@ -19,7 +19,7 @@ After each such change:
    | Change | Update |
    |---|---|
    | Module structure, data flow, engine, routing | `docs/architecture.md` |
-   | Stage behaviour, algorithms, thresholds | `docs/processing-pipeline.md` |
+   | Stage behaviour, algorithms, thresholds | `docs/processing-pipeline.md` and the affected figure in `Architektur Grafiken/_build/build_figures.py` (regenerate) |
    | Classes, functions, configuration variables, tests | `docs/implementation.md` |
    | Libraries, tools, models, versions | `docs/technology-stack.md` (and `docs/licensing.md` for new licences) |
    | Significant decision | `docs/design-decisions.md`: new entry and a register row |
@@ -57,7 +57,9 @@ After each such change:
 
 ## Working rules carried over from the project
 
-- Secrets (`.env`, the uniGPT key) are never printed, committed or copied to the server.
+- Secrets (`.env`, the uniGPT key, other provider keys) are never printed or committed. The uniGPT key may go to a
+  server only into the root-only `/etc/pdfa11y/litellm.env` and only after confirmation (author's decision
+  2026-11-08, D27). OpenAI, Anthropic and Gemini keys never go to a server; users supply their own.
 - **AI use:**
   - Test Files and their derived versions may be sent to uniGPT;
   - other documents and other providers need the author's consent first;

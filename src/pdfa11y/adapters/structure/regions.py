@@ -94,12 +94,23 @@ class _RuleReference:
     def table_for(self, page: int, sids: list[str]) -> Optional[str]:
         sset = set(sids)
         for t in self.tables:
-            if not t.pages or t.pages[0] != page:
+            refs = [r for d in _subtree(self.ir, t.id) for r in self.ir.elements[d].content]
+            # the Table element itself carries no content and therefore no pages; its page is that of its cells
+            first_page = t.pages[0] if t.pages else min((r.page for r in refs), default=None)
+            if first_page != page:
                 continue
-            tspans = {r.ref_id for d in _subtree(self.ir, t.id) for r in self.ir.elements[d].content}
+            tspans = {r.ref_id for r in refs}
             if tspans and len(tspans & sset) >= 0.5 * len(tspans):
                 return t.id
         return None
+
+    def form_artifacts(self, page: int) -> list[str]:
+        """Rule artifacts on ``page`` that hold author-marked /Artifact text inside a form XObject (whether the rule
+        pass took it by the author's mark or earlier by a margin-band rule)."""
+        sp = self.ir.span_index()
+        return [e.id for e in self.ir.elements.values() if e.role == Role.ARTIFACT and page in e.pages
+                and any(c.kind == "span" and c.ref_id in sp and sp[c.ref_id].in_form_xobject
+                        and sp[c.ref_id].source_artifact for c in e.content)]
 
     def page_blocks(self, page: int) -> list[str]:
         root = self.ir.elements[self.ir.root_id]
@@ -177,8 +188,11 @@ def build_from_regions(ir: DocumentIR, ctx, regions: dict[int, Optional[list[Reg
         parent.children.append(el.id)
         return el
 
+    owned: set[str] = set()  # spans already given to an element (each span has exactly one owner)
+
     def attach(el: Element, span_ids: list[str]) -> None:
         for sid in span_ids:
+            owned.add(sid)
             s = spans[sid]
             el.content.append(ContentRef(kind="span", ref_id=sid, page=s.page, seq=seq[0]))
             seq[0] += 1
@@ -236,6 +250,37 @@ def build_from_regions(ir: DocumentIR, ctx, regions: dict[int, Optional[list[Reg
                     claimed[ln.id] = ri
                     region_lines[ri].append(ln.id)
         lines_by_id = {ln.id: ln for ln in page.lines}
+        # tables first: a matched rule table owns all of its cell spans, also those outside the detector's box
+        # (the match needs only >= 50 % overlap); no other region may claim them, otherwise content has two owners
+        table_of: dict[int, str] = {}
+        table_spans: set[str] = set()
+        if params.use_rule_tables:
+            for ri, r in enumerate(regs):
+                if r.role != "table" or region_lines.get(ri) is None:
+                    continue
+                tid = rules().table_for(page.index, [sid for lid in region_lines[ri] for sid in lines_by_id[lid].span_ids])
+                if tid is None:
+                    continue
+                tsp = {c.ref_id for d in _subtree(rules().ir, tid) for c in rules().ir.elements[d].content
+                       if c.kind == "span"}
+                if tsp & table_spans:
+                    continue  # the same rule table matched twice; the first region keeps it
+                table_of[ri] = tid
+                table_spans |= tsp
+        # text the author marked as /Artifact inside a form XObject: a form Do is one unsplittable unit, so giving
+        # part of it to a tagged region nests an Artifact inside tagged content (PDF/UA-1 7.1-1/-2). The rule pass
+        # (rule_based.py, "rule:source-artifact-in-form") already honours the mark; take its artifacts over
+        # (regression 2026-11-08: Erstsemester, veraPDF 7.1-1/-2 in every VLM run, none in the rule runs).
+        if any(s.in_form_xobject and s.source_artifact for s in page.spans):
+            for aid in rules().form_artifacts(page.index):
+                asp = {c.ref_id for c in rules().ir.elements[aid].content if c.kind == "span"}
+                if not asp or asp & table_spans:
+                    continue
+                _graft(ir, rules().ir, aid, root, f"ra{page.index}-")
+                table_spans |= asp  # reserved like table spans: no region may claim them
+                owned |= asp
+                stats["artifacts"] += 1
+                stats["form_artifacts_from_rules"] = stats.get("form_artifacts_from_rules", 0) + 1
         used_graphics: set[str] = set()
         current_list: Optional[Element] = None
         current_group: Optional[str] = None
@@ -243,7 +288,7 @@ def build_from_regions(ir: DocumentIR, ctx, regions: dict[int, Optional[list[Reg
             lids = region_lines.get(ri)
             if lids is None:
                 continue
-            sids = [sid for lid in lids for sid in lines_by_id[lid].span_ids]
+            sids = [sid for lid in lids for sid in lines_by_id[lid].span_ids if sid not in table_spans]
             if r.role != "list_item":
                 current_list, current_group = None, None
             ev = [Evidence(kind=f"{params.adapter}_region", value=r.role)]
@@ -276,10 +321,14 @@ def build_from_regions(ir: DocumentIR, ctx, regions: dict[int, Optional[list[Reg
                 fig.bbox = BBox.union_all([g.bbox for g in gs])
                 stats["figures"] += 1
             elif r.role == "table" and params.use_rule_tables:
-                tid = rules().table_for(page.index, sids)
+                tid = table_of.get(ri)
                 if tid is not None:
                     _graft(ir, rules().ir, tid, root, f"rt{ri}p{page.index}-")
+                    owned.update(c.ref_id for d in _subtree(rules().ir, tid) for c in rules().ir.elements[d].content
+                                 if c.kind == "span")
                     stats["tables_from_rules"] += 1
+                elif not sids:
+                    continue
                 else:
                     el = new(Role.P, root, confidence=0.4, needs_review=True, provenance=[prov],
                              evidence=ev + [Evidence(kind="table_without_cells")])
@@ -305,12 +354,12 @@ def build_from_regions(ir: DocumentIR, ctx, regions: dict[int, Optional[list[Reg
                 attach(el, sids)
                 if r.role == "formula":
                     el.attributes["region_role"] = "formula"  # for formula_recognition(detector=structure)
-        rest = [ln for ln in page.lines if ln.id not in claimed]
+        rest = [ln for ln in page.lines if any(sid not in owned for sid in ln.span_ids)]
         if rest:
             stats["lines_unclaimed"] += len(rest)
             el = new(Role.P, root, confidence=0.2, needs_review=True,
                      provenance=[Provenance(stage="structure", adapter=params.adapter, method="fallback:unclaimed-lines")])
-            attach(el, [sid for ln in rest for sid in ln.span_ids])
+            attach(el, [sid for ln in rest for sid in ln.span_ids if sid not in owned])
         for g in page.graphics:
             if g.id not in used_graphics and not graphic_owned(g.id):
                 a = new(Role.ARTIFACT, root, artifact=ArtifactInfo(type="Layout", reason=f"not identified as figure by {params.adapter}"))

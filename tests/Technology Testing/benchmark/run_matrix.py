@@ -32,7 +32,19 @@ CONFIGS = {
     "fa_auto_noai": ("auto", False), "fh_nollm": (str(LOCAL / "fh_nollm.yaml"), True),
     "o_tess_eng": (str(LOCAL / "o_tess_eng.yaml"), False), "o_tess_deu": (str(LOCAL / "o_tess_deu.yaml"), False),
     "o_easy": (str(LOCAL / "o_easy.yaml"), False), "o_paddle": (str(LOCAL / "o_paddle.yaml"), False),
+    # Bildbasierte Strukturanalyse (image_first) mit verschiedenen VLM-Anbietern (Nachtrag 2026-11-08)
+    "v_gemma": ("image_first", True), "v_openai": ("image_first", True), "v_anthropic": ("image_first", True),
+    "v_gemini": ("image_first", True),
 }
+# Umgebungsvariablen je Konfiguration (überschreiben .env). Freigabe für OpenAI, Anthropic und Gemini: Auftrag des
+# Autors vom 2026-11-08, nur für die Test Files.
+ENV = {
+    "v_gemma": {"PDFA11Y_VLM_PROVIDER": "unigpt", "PDFA11Y_VLM_MODEL": "gemma-4-31B-it"},
+    "v_openai": {"PDFA11Y_VLM_PROVIDER": "openai", "PDFA11Y_VLM_MODEL": "gpt-5.5"},
+    "v_anthropic": {"PDFA11Y_VLM_PROVIDER": "anthropic", "PDFA11Y_VLM_MODEL": "claude-opus-5-5"},
+    "v_gemini": {"PDFA11Y_VLM_PROVIDER": "gemini", "PDFA11Y_VLM_MODEL": "gemini-3.5-flash", "PDFA11Y_AI_MAX_RETRIES": "6"},
+}
+USD_CAP_PER_RUN = 3.0
 DIGITAL = lambda d: d["type"] not in ("scan_clean", "scan_noisy")
 SCAN = lambda d: d["type"] in ("scan_clean", "scan_noisy")
 PHASES = {  # phase -> [(configs, doc filter, repeats)]
@@ -44,6 +56,8 @@ PHASES = {  # phase -> [(configs, doc filter, repeats)]
     "final": [(["fb_baseline", "fh_hybrid", "fp_preserve", "fa_auto"], lambda d: d["split"] in ("dev", "holdout", "control"), 1),
               (["fh_nollm"], lambda d: d["split"] == "holdout" and DIGITAL(d) and d["type"] != "pdf20", 1)],
     "ext": [(["fb_baseline", "fp_preserve", "fa_auto_noai"], lambda d: d["split"] == "extended", 1)],
+    "vision": [(["v_gemma", "v_openai", "v_anthropic", "v_gemini"],
+                lambda d: d["split"] in ("dev", "holdout") and DIGITAL(d) and d["type"] != "pdf20", 1)],
 }
 
 
@@ -85,6 +99,8 @@ def run_one(cfg: str, d: dict, rep: int, dry: bool) -> None:
         print("BUDGET EXHAUSTED", cfg, name, flush=True)
         return
     env["PDFA11Y_MAX_CREDITS"] = f"{left:.6f}"
+    if cfg in ENV:
+        env.update(ENV[cfg], PDFA11Y_MAX_COST_USD=str(USD_CAP_PER_RUN), PDFA11Y_AI_TIMEOUT_S="300")
     cmd = ["/usr/bin/time", "-l", "uv", "run", "--quiet", "pdfa11y", "process", str(doc_path(d)), "-p", pipeline, "-o", str(out), "--no-cache"]
     t0 = time.time()
     try:

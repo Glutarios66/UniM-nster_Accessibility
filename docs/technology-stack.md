@@ -62,14 +62,16 @@ ledger). Roles: `llm`, `vlm`, `evaluator_llm`, `evaluator_vlm`.
 | **DeepSeek-V4-Flash** | uniGPT | evaluator in pdfeval | semantic rules (S) of pdfeval | pdfeval evaluation report, pipeline benchmark | used for evaluation only |
 | gemma-3-27b-it | uniGPT | `vlm` | T7 comparison | T7 | measured, not default |
 | Llama-3.3-70B, mistral-small, gpt-oss-120b | uniGPT | `llm` | T6 comparison | T6 | measured, not default |
-| claude-opus-5-5 (default model of the provider) | Anthropic SDK (`anthropic` 2.4.0) | any | – | tests with a scripted HTTP stand-in only (`tests/fake_anthropic.py`) | configured only |
-| GPT / Gemini | OpenAI-compatible endpoints | any | – | none | configured only |
+| claude-opus-5-5 (default model of the provider) | Anthropic SDK (`anthropic` 2.4.0) | `vlm` | `vlm_page_structure` (image-first experiment) | live check and experiment 2026-11-08 (`v_anthropic`); tests with a scripted stand-in (`tests/fake_anthropic.py`) | experimental (image-first only) |
+| gpt-5.5 (served as `gpt-5.5-2026-04-23`) | OpenAI Chat Completions | `vlm` | `vlm_page_structure` (image-first experiment) | live check and experiment 2026-11-08 (`v_openai`) | experimental (image-first only) |
+| gemini-3.5-flash | Gemini OpenAI-compatible endpoint | `vlm` | `vlm_page_structure` (image-first experiment) | live check and experiment 2026-11-08 (`v_gemini`): free-tier quota exhausted after 12 of 112 pages (HTTP 429), not evaluated (TB 13.2); `gemini-3.1-pro-preview` returned HTTP 429 (no quota for the key) | experimental (image-first only) |
 | Ollama models (default `qwen2.5vl:3b`) | local Ollama | any | – | not executed (Ollama not installed) | configured only |
-| LiteLLM proxy | `deploy/litellm/` (LiteLLM 1.105.3, separate process) | any | – | provider tests | configured, optional |
+| LiteLLM proxy | `deploy/litellm/` (local), `deploy/server/litellm/` (public server, uniGPT only; D27); LiteLLM 1.105.3, separate process | any | – | provider tests; server config checked locally 2026-11-08 without Postgres (model info, one uniGPT call) | configured, optional; server setup prepared, not deployed |
 
 Model parameters: the uniGPT client sends JSON-mode requests and retries once without `response_format` when a
-model rejects it (D20). Prompt versions are constants in `adapters/ai/prompts.py`: `alt-1.1`, `formula-1.0`,
-`refine-1.0`, `page-1.0`, `eval-1.0`. Each call records `prompt_version`, `prompt_hash` and `content_hash` in
+model rejects it (D20). OpenAI reasoning models and Gemini 3 are sent without `temperature`, OpenAI with
+`max_completion_tokens` (see implementation.md §7). Prompt versions are constants in `adapters/ai/prompts.py`: `alt-1.1`, `formula-1.0`,
+`refine-1.0`, `page-1.1` (coordinate convention per provider; until 2026-11-08 `page-1.0`), `eval-1.0`. Each call records `prompt_version`, `prompt_hash` and `content_hash` in
 `ai_calls.json`.
 
 ## 6. Validation and evaluation

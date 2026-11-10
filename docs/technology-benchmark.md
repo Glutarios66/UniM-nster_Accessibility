@@ -561,3 +561,132 @@ Ergebnisdateien:
 - `results/ocr.json`, `results/formula.json`.
 
 Die Ausgabe-PDFs liegen unter `var/bench/` und sind nicht versioniert, weil sie Dokumentinhalte enthalten.
+
+---
+
+## 13. Nachtrag 2026-11-08: `image_first` mit vier VLMs
+
+Dieser Nachtrag ist **kein Teil des eingefrorenen Protokolls** (Abschnitte 1–12). Er prüft, wie gut die
+Seitenstruktur aus dem gerenderten Seitenbild mit stärkeren externen Modellen wird. Bisher gab es dazu nur gemma-4
+über uniGPT (5.1, L-SEM-04). Die Einwilligung für OpenAI, Anthropic und Gemini vom 2026-11-08 gilt nur für die Test
+Files und nur für dieses Experiment.
+
+### 13.1 Aufbau
+
+- **Pipeline:** `image_first` ([pipelines.md](pipelines.md)). `vlm_page_structure` rendert jede Seite im Speicher
+  (`render_px` 1400) und lässt das VLM Regionen mit Rolle, Box, Textanfang und Alt-Text liefern.
+  `build_from_regions` bindet sie an die PDF-Zeilen (Geometrie + Textähnlichkeit ≥ 0,55). Tabellenzellen kommen aus
+  der Regelstruktur.
+- **Prompt:** `page-1.1` (Boxen in 0–1000; für Anthropic in Pixeln des Bildes, D26).
+- **Dokumente:** 11 digitale Test Files aus dev und Holdout, 112 Seiten (ohne Scans, PDF 2.0 und Kontrollen).
+  Referenzwerte gibt es nur für Beispiel, Titel und Überschriften.
+- **Vergleich:** `fb_baseline` und `fh_hybrid` aus dem Benchmark (Abschnitt 9), dieselben Dokumente.
+- **Ein Lauf je Konfiguration und Dokument**, ohne semantische Bewertung (nur pdfeval T, veraPDF 1.30,
+  Referenzmetriken).
+- **Budget:** `PDFA11Y_MAX_COST_USD` = 3 $ je Lauf; Zeitlimit 300 s je Anfrage.
+- **Werkzeug:** `run_matrix.py vision`, `eval_matrix.py`, `vision_analysis.py` → `results/vision.json`.
+
+| Konfiguration | Modell (geliefert) | Provider |
+|---|---|---|
+| `v_gemma` | gemma-4-31B-it | uniGPT |
+| `v_openai` | gpt-5.5 (gpt-5.5-2026-04-23) | OpenAI-API |
+| `v_anthropic` | claude-opus-5-5 | Anthropic-API |
+| `v_gemini` | gemini-3.5-flash | Gemini-API (OpenAI-kompatibel) |
+
+**Vor dem Lauf behobene Fehler** (alle mit Regressionstest, implementation.md §5/§7):
+
+1. OpenAI lehnte `max_tokens` ab; Gemini-Modelle galten wegen des Präfixes `models/` als nicht verfügbar (R-11).
+2. Claude liefert Pixel- statt 0–1000-Boxen; auf Beispiel waren nur 18 von 44 Regionen gebunden, danach 40 (R-10,
+   D26).
+3. Tabellenregionen bekamen nie Zellen, weil das regelbasierte `Table`-Element keine eigenen Seiten hat (R-09). Das
+   betrifft auch frühere Benchmark-Konfigurationen mit Regionen (L-EVAL-10).
+4. **Während der Auswertung:** Text, den der Autor in einem Form-XObject als Artefakt markiert hat, kam in getaggte
+   Regionen (veraPDF 7.1-1/-2 auf Erstsemester in allen VLM-Läufen). Der Regionenweg übernimmt jetzt die Artefakte des
+   Regel-Passes (R-12). Erstsemester wurde danach für `v_anthropic` und `v_gemma` neu gerechnet. Der Lauf von
+   `v_openai` auf Erstsemester stammt **von vor dieser Korrektur** (nicht wiederholt, ≈ 2,34 $). db2516, db2518 und
+   db2522 enthalten ebenfalls solche Spans. Ihre VLM-Läufe waren schon vorher konform und wurden nicht wiederholt.
+
+Ersetzte Läufe liegen unter `var/bench/superseded/` (`v_anthropic_page-1.0`, `*_tables-bug`,
+`*_form-artifact-bug`).
+
+### 13.2 Ergebnis
+
+Mittelwerte über 11 Dokumente, Referenzwerte über 3 Dokumente. Quelle: `results/vision.json`, Läufe vom 2026-11-08.
+
+| Kennzahl | `fb_baseline` | `fh_hybrid` | `v_gemma` | `v_openai` | `v_anthropic` |
+|---|---|---|---|---|---|
+| veraPDF-konform | 4/11 | **10/11** | 8/11 | 9/11 ¹ | **10/11** |
+| verletzte veraPDF-Regeln (Mittel) | 1,36 | **0,27** | 0,64 | 0,55 ¹ | **0,27** |
+| T (pdfeval) | 0,944 | **0,971** | 0,942 | 0,957 | 0,958 |
+| Lesereihenfolge (Referenz) | 0,882 | 0,869 | 0,902 | 0,936 | **0,941** |
+| Rollen-Makro-F1 (Referenz) | **0,836** | 0,537 | 0,252 | 0,282 | 0,282 |
+| Überschriften-F1 (Referenz) | 0,527 | 0,549 | 0,453 | **0,584** | **0,584** |
+| gebundene VLM-Regionen | – | – | 0,63 | 0,83 | **0,86** |
+| nicht abgedeckte Zeilen | – | – | 2441 | 476 | 300 |
+| Seiten mit Regel-Fallback | – | – | 3 | 0 | 0 |
+| Abbildungen / H1 / TOC | 102 / 81 / 1 | 100 / 81 / 1 | 44 / 147 / 0 | 73 / 147 / 0 | 79 / 101 / 0 |
+| Median Laufzeit je Dokument | 15 s | 39 s | 59 s | 149 s | 43 s |
+| Kosten (11 Dokumente) | 0 | 0,16 Credits | 0,14 Credits | ≈ 8,77 $ ² | 3,70 $ ³ |
+
+¹ Erstsemester vor der Korrektur R-12 (veraPDF 7.1-1/-2 und 5-1). Nach der Korrektur wurde der Lauf nicht wiederholt.
+Bei Claude und gemma verschwand 7.1 durch die Korrektur vollständig. Für OpenAI ist das zu erwarten, aber nicht
+gemessen.
+² Geschätzt aus den gemeldeten Tokens (0,230 M Eingabe, 0,254 M Ausgabe) mit Listenpreisen aus Drittquellen
+(5 $ / 30 $ je 1 M Tokens; [apidog](https://apidog.com/blog/gpt-5-5-pricing/),
+[G2](https://www.g2.com/articles/openai-api-pricing)). Nicht vom Anbieter bestätigt.
+³ Vom Provider-Adapter aus den Tokens berechnet (Preistabelle in `anthropic_provider.py`: 4 $ / 20 $ je 1 M; 0,294 M Eingabe, 0,126 M Ausgabe).
+
+Die Token-Summen stehen je Konfiguration in `results/vision.json` (`tok_in`, `tok_out`).
+
+**Gemini (ausgeschlossen).** Der Gemini-Schlüssel ist ein kostenloser Tarif. Nach wenigen Seiten antwortete die API
+mit HTTP 429 („You exceeded your current quota“). Nur 12 von 112 Seiten (11 %) haben ein Gemini-Ergebnis; die übrigen
+fielen auf die Regelstruktur zurück. `vision_analysis.py` schließt Konfigurationen mit weniger als 95 % VLM-Seiten aus
+den Mittelwerten aus. Vollständig mit Gemini lief nur Beispiel (3 Seiten): 37 von 44 Regionen gebunden, T 0,968,
+Lesereihenfolge 0,874, Rollen-F1 0,406, Überschriften-F1 0,968, konform. Auf demselben Dokument erreichten Claude
+0,921 und gpt-5.5 0,905 in der Lesereihenfolge. Ein Dokument reicht für keinen Vergleich. Gemini ist für diese
+Aufgabe **nicht bewertet**. Die gemeldeten Tokens (17,2 k Eingabe, 11,2 k Ausgabe) ergeben mit Drittquellen-Preisen
+(1,50 $ / 9 $ je 1 M; [apidog](https://apidog.com/blog/gemini-3-5-flash-pricing/),
+[CloudZero](https://www.cloudzero.com/blog/gemini-pricing/),
+[MetaCTO](https://www.metacto.com/blogs/the-true-cost-of-google-gemini-a-guide-to-api-pricing-and-integration))
+etwa 0,13 $. Der kostenlose Tarif berechnet nichts.
+
+### 13.3 Befunde
+
+1. **Stärkere VLMs verbessern den Bildweg deutlich, aber nicht über Hybrid.**
+   - Claude und gpt-5.5 binden 83–86 % der Regionen an Textzeilen (gemma 63 %). Sie lassen 300–476 statt 2441
+     Zeilen unabgedeckt und brauchen keinen Seiten-Fallback.
+   - Bei der Konformität erreicht Claude den Hybrid-Wert (10/11). Beim T-Score bleiben alle VLMs unter Hybrid
+     (0,958 gegen 0,971).
+2. **Lesereihenfolge ist die Stärke des Bildwegs.** Auf den drei Referenzdokumenten liegen Claude (0,941) und
+   gpt-5.5 (0,936) über Regel (0,882) und Hybrid (0,869). Das beruht auf 3 Dokumenten und einem Lauf; die Streuung
+   ist nicht gemessen.
+3. **Rollen sind die Schwäche.** Die Rollen-F1 liegt bei 0,25–0,28 gegen 0,84 für die Regelstruktur. Gemessen sind
+   zwei Ursachen:
+   - Das Region-Schema hat keine TOC-Rolle. Inhaltsverzeichnisse werden P oder L (TOC-Zählung 0 gegenüber 1).
+   - Die Überschriften sind flacher: gemma und gpt-5.5 setzen 147 H1, die Regelstruktur 81.
+4. **Abbildungen.** Die VLMs melden 44–79 Abbildungen, die Regelstruktur 102. Nicht gemeldete Grafiken werden
+   Layout-Artefakte. Ob das richtig ist (dekorativ oder übersehen), ist **nicht ausgewertet**.
+5. **Tabellen ohne Linien bleiben ohne Zellen.** ISCED: Die VLMs erkennen die Tabellen. Der Regelextraktor findet aber
+   keine Zellen, deshalb werden sie P mit `table_without_cells`. Das Schema lässt das VLM keine Zellen liefern.
+6. **Kosten und Zeit.**
+   - Claude war schneller (Median 43 s) und günstiger (3,70 $) als gpt-5.5 (149 s, ≈ 8,77 $).
+   - gpt-5.5 ist ein Reasoning-Modell; es erzeugte etwa doppelt so viele Ausgabe-Tokens (0,254 M gegen 0,126 M).
+   - Hybrid kostet 0,16 Credits und erreicht Konformität und T besser.
+7. **Ein Teil der Fehler lag in der Pipeline, nicht im Modell.** Pixelboxen, Tabellenzuordnung und Form-XObject-
+   Artefakte waren Fehler im regionenbasierten Aufbau (R-09, R-10, R-12). Sie hatten die frühere Bewertung des
+   Bildwegs (5.1) mit verschlechtert.
+
+**Urteil nach der Entscheidungsregel (3.4):** `image_first` bleibt **nicht Standard**. Kein VLM schlägt Hybrid in T
+oder Konformität. Die externen Modelle kosten Dollar je Seite, Hybrid nur uniGPT-Credits (die Einheiten sind nicht
+direkt vergleichbar). Als
+Ergänzung ist die Lesereihenfolge aus dem Seitenbild ein Kandidat. Ihr Nutzen ist mit 3 Referenzdokumenten aber nicht
+belastbar (Vorschläge in [limitations.md](limitations.md), L-SEM-04).
+
+### 13.4 Reproduktion
+
+```bash
+B="tests/Technology Testing/benchmark"
+uv run python "$B/run_matrix.py" vision --only '^v_(gemma|openai|anthropic|gemini)$'   # braucht die Schlüssel in .env
+cd "$B" && uv run --with pyyaml python eval_matrix.py --only '^v_'
+uv run --with scipy --with pyyaml python vision_analysis.py                          # results/vision.json
+```

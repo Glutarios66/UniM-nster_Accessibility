@@ -1,5 +1,8 @@
 # LiteLLM-Proxy für pdfa11y und pdfeval
 
+> Dieser Ordner ist für den lokalen Rechner. Die Variante für die öffentliche API (nur uniGPT, eigene Schlüssel der
+> Nutzer direkt zum Anbieter) liegt in [`deploy/server/litellm/`](../server/litellm/), siehe D27.
+
 Ein lokaler Proxy vor allen KI-Modellen. Beide Werkzeuge rufen nur noch
 `http://localhost:4000/v1` auf, und zwar jeweils mit einem eigenen Schlüssel. Welche Modelle es
 gibt und was sie kosten, steht an einer Stelle: in [`config.yaml`](config.yaml).

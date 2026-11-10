@@ -52,3 +52,33 @@ curl -s localhost:8000/jobs/job-XXXX/comparison | jq .rows
 # evaluation only, explicit PDF/UA-2 profile
 curl -s -X POST localhost:8000/jobs/evaluate -F file=@some.pdf -F 'options={"validation_profile":"ua2"}'
 ```
+
+## Own AI keys (`X-AI-Key`)
+
+Status: implemented 2026-11-08 (`api/app.py::_byok`, `infrastructure/secrets.py`, `workers/worker.py`).
+
+A client may send its own provider key for OpenAI, Anthropic or Gemini with a remediation job
+(`/jobs/remediate`, `/jobs/batch`, `/jobs/batch-documents`, `/jobs/compare`):
+
+- header `X-AI-Key: <provider key>`;
+- `options.ai_provider`: `openai` | `anthropic` | `gemini` (required together with the header);
+- `options.ai_model`: optional; defaults `gpt-5.5`, `claude-opus-5-5`, `gemini-3.5-flash` (`gateway.BYOK_PROVIDERS`).
+
+Behaviour:
+
+- The key replaces the server configuration for the remediation roles `llm` and `vlm` of these runs only. The
+  evaluator roles (`semantic_eval`) keep the server's models, so the judge stays independent of the generator.
+- The API key must have GenAI permission (`allow_ai`); otherwise **403**. Header without provider (or the reverse):
+  **422**. API without embedded worker: **503**. Reruns with an own key: **422** (submit a new job).
+- The key is never stored: the run options keep only `byok: {ref, provider, model}`. The key stays in the memory of
+  the API process until the embedded worker claims the run and is then passed to that run's child process only.
+  After a restart, or after `PDFA11Y_BYOK_TTL_S` (default 6 h) without being claimed, the run fails with
+  "the AI key supplied for this run is no longer available"; resubmit it.
+- AI error messages are redacted before they reach the ledger or the IR issues.
+- `GET /capabilities` lists the providers and default models under `own_ai_keys`.
+- Per-run caps apply as usual (`PDFA11Y_MAX_COST_USD`).
+
+```bash
+curl -s -X POST $U/jobs/remediate -H "X-API-Key: pa11y_…" -H "X-AI-Key: sk-ant-…" \
+     -F file=@doc.pdf -F pipeline=hybrid -F 'options={"ai_provider":"anthropic"}'
+```
