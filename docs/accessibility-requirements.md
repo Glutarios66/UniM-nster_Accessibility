@@ -67,7 +67,7 @@ Working Draft; references to it are informative.
 | PER-16 | Orientation and input purpose | 1.3.4, 1.3.5 / 8.10 | – | evaluated only | PER-16-D1, -D2, -S1 | No form remediation |
 | PER-17 | Colour-independent meaning | 1.4.1 | – | evaluated only | PER-17-D1, -S1 | Changing appearance is out of scope (D13) |
 | PER-18 | Text and non-text contrast | 1.4.3, 1.4.11 | – | evaluated only | PER-18-D1, -D2 | Out of scope (appearance unchanged by design) |
-| PER-19 | Text representation, Unicode, OCR (blocker) | 1.4.5, 1.3.1 / 8.4 | OCR text layer (PaddleOCR → Tesseract); `tounicode.py`; PUA → Unicode; font embedding from file or system (`ua_fixups._embed_missing_fonts`) | partial | PER-19-D1…D3, -S1, -V1; S13, S15; ua1 7.21 | Fonts neither in the file nor installed cannot be embedded (GPT.pdf keeps 7.21.4.1, Q capped at 0.40) |
+| PER-19 | Text representation, Unicode, OCR (blocker) | 1.4.5, 1.3.1 / 8.4 | OCR text layer (PaddleOCR → Tesseract); `tounicode.py` (missing and incomplete ToUnicode); PUA → Unicode; font embedding from file or system (`ua_fixups._embed_missing_fonts`) | partial | PER-19-D1…D3, -S1, -V1; S13, S15; ua1 7.21 | Fonts neither in the file nor installed cannot be embedded (GPT.pdf keeps 7.21.4.1, Q capped at 0.40) |
 | PER-20 | Resize, reflow, text customisation | 1.4.4, 1.4.10, 1.4.12 / 8.2 | Indirect: real text instead of text in figures (vector figures absorb ≤ 150 characters) | partial | PER-20-D1 | Reflow of the PDF itself is not changed |
 | PER-21 | Audio control, hover/focus content | 1.4.2, 1.4.13 | – | evaluated only | PER-21-D1, -S1 | – |
 
@@ -90,7 +90,7 @@ Working Draft; references to it are informative.
 
 | ID | Requirement | WCAG 2.2 / PDF/UA-2 | pdfa11y component and approach | Status | Validation | Known limitations |
 |---|---|---|---|---|---|---|
-| UND-01 | Document and passage language | 3.1.1, 3.1.2 / 8.2, 8.4 | `rule_semantics` with lingua (document `Lang`; element `Lang` from 6 words at confidence ≥ 0.9) | remediated | UND-01-D1…D3, -S1, -V1; S11; ua1 7.2 | Languages restricted to a configured set |
+| UND-01 | Document and passage language | 3.1.1, 3.1.2 / 8.2, 8.4 | `rule_semantics` with lingua (document `Lang`; element `Lang` from 6 words at confidence ≥ 0.9); generated alt texts in the document language or with Figure `Lang` (D29) | remediated | UND-01-D1…D3, -S1, -V1; S11; ua1 7.2 | Languages restricted to a configured set; a wrong catalog `/Lang` is kept (L-SEM-15) |
 | UND-02 | Numerical interpretation | – | – | evaluated only | UND-02-S1 | – |
 | UND-03 | Diacritics and character semantics | – / 8.4 | OCR with German language data (umlaut recall 1.0 with PaddleOCR); OCR text layer writes real spaces | partial | UND-03-D1, -D2, -S1 | Missing spaces in source PDFs are not repaired (D23) |
 | UND-04 | Abbreviations and expansions | 3.1.4 (AAA) / 8.2 | IR field `Element.expansion` and writer support for `/E` | infrastructure only | UND-04-D1, -S1 | No component detects abbreviations or sets expansions |

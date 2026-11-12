@@ -11,6 +11,10 @@ appearance stream, so the rendered pages stay pixel-identical):
   trailing page number) -> the heading with the same number or title;
 * **URLs and e-mail addresses** written as plain text -> URI / mailto links.
 
+TOC entries that the source already links are not linked again. The existing link is marked with the heading it
+belongs to (``nav_kind = "toc_existing"``); the writer checks its destination and corrects it when it misses the
+heading (other page, whole page, or not just above the heading; see ``pikepdf_writer._retarget_toc_links``).
+
 Precision before recall: a link is only created when the target is *unique*
 (exactly one heading with that number, exactly one caption "Abbildung 4"), the
 reference does not point into itself, the text is not already covered by an
@@ -49,7 +53,12 @@ CAPTION_RE = {
 }
 URL_RE = re.compile(r"^(?:https?://|www\.)[^\s<>\"]+\.[^\s<>\"]+$", re.I)
 EMAIL_RE = re.compile(r"^[\w.+-]+@[\w-]+(?:\.[\w-]+)+$")
-TOC_LINE_RE = re.compile(r"^\s*(?:(\d{1,3}(?:\.\d{1,3})*)\.?\s+)?(.+?)\s*(?:\.{3,}|…+|\s{2,}|\t)\s*([0-9ivxlcdm]{1,6})\s*$", re.I)
+# dot leaders "...." or spaced ". . . ." (LaTeX \dotfill / tocloft)
+TOC_LEADER = r"(?:\.\s?){3,}"
+TOC_LINE_RE = re.compile(r"^\s*(?:(\d{1,3}(?:\.\d{1,3})*)\.?\s+)?(.+?)\s*(?:" + TOC_LEADER + r"|…+|\s{2,}|\t)\s*([0-9ivxlcdm]{1,6})\s*$", re.I)
+# TOCI entries with the page number first ("11 Die Universität Münster kurz vorgestellt"); the number is a page
+# number, not a section number, so the heading is matched by title only
+TOC_LEAD_ENTRY_RE = re.compile(r"^\s*[0-9ivxlcdm]{1,4}\s+(.+?)\s*$", re.I)
 SOURCE_ROLES = {Role.P, Role.LBODY, Role.LI, Role.TD, Role.TH, Role.TOCI, Role.SPAN, Role.NOTE, Role.QUOTE,
                 Role.CAPTION}
 LEAD_PUNCT = "([{„\"'«‚<"
@@ -61,6 +70,7 @@ class NavigationParams(AdapterParams):
     toc: bool = True
     urls: bool = True
     max_existing_overlap: float = 0.3  # skip when an existing link covers this share of the candidate
+    url_slug_hyphen: bool = True  # join URLs broken at a hyphen inside slug paths (_slug_hyphen)
 
 
 def auto_write_mode(ir: DocumentIR) -> str:
@@ -158,13 +168,30 @@ PROSE = {"und", "oder", "sowie", "bzw", "auf", "unter", "über", "in", "im", "an
          "the", "and", "or", "for", "to", "of", "at", "on", "via", "bei", "per", "ist", "sind", "wird", "werden"}
 
 
-def _join_wrapped_url(toks: list[TextSpan], i: int) -> tuple[list[TextSpan], str, int, bool]:
+SLUG_WORD = re.compile(r"[a-zäöüß]{2,}$")
+
+
+def _slug_hyphen(raw: str, cont: str) -> bool:
+    """A line-end hyphen inside a slug path is part of the URL: the segment before the break already has two
+    hyphen-joined words and the continuation consists of hyphen-joined words as well."""
+    if "/" not in raw.split("//", 1)[-1]:
+        return False  # no path: a hyphen in a host name is not decided here
+    seg = raw.rsplit("/", 1)[-1][:-1]  # last path segment without the line-end hyphen
+    words = seg.split("-")
+    first = cont.strip("/").split("/", 1)[0].split("-")
+    return (len(words) >= 3 and all(SLUG_WORD.match(w) for w in words)
+            and len(first) >= 2 and all(SLUG_WORD.match(w) for w in first))
+
+
+def _join_wrapped_url(toks: list[TextSpan], i: int, slug: bool = True) -> tuple[list[TextSpan], str, int, bool]:
     """Join a URL broken at a line end. Returns (tokens, url, next_index, ambiguous).
 
     * '…' + '.' at the line end + TLD-like start ('de/…')        -> joined (the dot belongs to the URL)
     * '…/' + lowercase ASCII path that is not a prose word         -> joined
     * '…-' + continuation                                          -> ambiguous: real hyphen ('behinderte-und-') or
-      typographic hyphenation ('meldeangelegen-heiten') cannot be told apart without fetching -> not linked
+      typographic hyphenation ('meldeangelegen-heiten') cannot be told apart without fetching -> not linked,
+      except for slug paths (``_slug_hyphen``): the broken path segment already joins >= 2 words with hyphens and
+      the continuation does too ('referat-fuer-behinderte-und-' + 'chronisch-kranke-studierende') -> joined
     """
     raw = toks[i].text.strip().lstrip(LEAD_PUNCT)
     used, j = [toks[i]], i + 1
@@ -176,6 +203,9 @@ def _join_wrapped_url(toks: list[TextSpan], i: int) -> tuple[list[TextSpan], str
             break
         core = nxt if nxt.endswith("/") else nxt.rstrip(TRAIL_PUNCT)
         if raw.endswith("-") and URL_CONT_RE.match(core):
+            if slug and _slug_hyphen(raw, core):
+                joined = raw + nxt
+                return used + [toks[j]], (joined if joined.endswith("/") else joined.rstrip(TRAIL_PUNCT)), j + 1, False
             return used + [toks[j]], raw + nxt, j + 1, True
         if raw.endswith(".") and CONT_TLD_RE.match(core):
             raw += nxt
@@ -216,7 +246,8 @@ class NavigationLinks(StageAdapter):
         spans = ir.span_index()
         c = {k: 0 for k in ("heading", "figure", "table", "toc", "url", "email", "refs_found", "no_target",
                             "ambiguous_target", "self_reference", "already_linked", "skipped_rotated", "annotations",
-                            "external_reference", "range_reference", "url_wrapped", "url_ambiguous_wrap")}
+                            "external_reference", "range_reference", "url_wrapped", "url_ambiguous_wrap",
+                            "toc_existing_checked")}
         lang_de = (ir.metadata.lang or "").lower().startswith("de")
 
         # ---- targets (unique only) -------------------------------------------------
@@ -261,6 +292,24 @@ class NavigationLinks(StageAdapter):
             if ub is None:
                 return pg, (ir.pages[pg].mediabox[0], ir.pages[pg].mediabox[3])
             return pg, (round(ub.x0, 2), round(min(ub.y1 + 6, ir.pages[pg].mediabox[3]), 2))
+
+        def mark_existing_toc_link(line: list[TextSpan], t: Element) -> bool:
+            """An existing internal link covers this TOC line: remember which heading it must reach."""
+            pg = line[0].page
+            b = BBox.union_all([s.bbox for s in line])
+            best, area = None, 0.0
+            for a in ir.pages[pg].annotations:
+                if a.generated or a.subtype != "Link" or a.uri or a.objgen is None:
+                    continue
+                ov = b.intersection_area(a.rect)
+                if ov > area:
+                    best, area = a, ov
+            if best is None or area < params.max_existing_overlap * max(b.area, 1e-6) or best.target_element_id:
+                return False
+            best.target_page, best.target_xy = target_point(t)
+            best.target_element_id, best.nav_kind = t.id, "toc_existing"
+            c["toc_existing_checked"] += 1
+            return True
 
         def label(kind: str, num: Optional[str], t: Optional[Element]) -> str:
             names = {"heading": ("Abschnitt", "Section"), "figure": ("Abbildung", "Figure"),
@@ -329,6 +378,35 @@ class NavigationLinks(StageAdapter):
                 holder.children.append(link.id)
             return True
 
+        # ---- TOC entries whose existing links the structure stage already placed under the TOCI ---------------
+        if params.toc:
+            annots = {a.id: a for pg in ir.pages for a in pg.annotations}
+            for el in [e for e in ir.elements.values() if e.role == Role.TOCI and e.text]:
+                txt = re.sub(r"\s+", " ", el.text).strip()
+                m = TOC_LINE_RE.match(txt)
+                if m:
+                    num, title = m.group(1), m.group(2)
+                    t = (head_by_num.get(num) if num else None) or head_by_title.get(_norm(title))
+                elif (ml := TOC_LEAD_ENTRY_RE.match(txt)):
+                    t = head_by_title.get(_norm(ml.group(1)))
+                else:
+                    continue
+                if t is None or t.id == el.id:
+                    continue
+                stack, refs = [el.id], []
+                while stack:
+                    x = ir.elements[stack.pop()]
+                    refs += [r.ref_id for r in x.content if r.kind == "annotation"]
+                    stack += x.children
+                for rid in refs:
+                    a = annots.get(rid)
+                    if a is None or a.generated or a.subtype != "Link" or a.uri or a.objgen is None or a.target_element_id:
+                        continue
+                    a.target_page, a.target_xy = target_point(t)
+                    a.target_element_id, a.nav_kind = t.id, "toc_existing"
+                    c["toc_existing_checked"] += 1
+                    used.update(r.ref_id for r in el.content if r.kind == "span")
+
         # ---- scan source elements ---------------------------------------------------
         for el in list(ir.elements.values()):
             if el.role not in SOURCE_ROLES or not el.content:
@@ -344,12 +422,15 @@ class NavigationLinks(StageAdapter):
                 for line in _lines(toks):
                     ltxt = " ".join(s.text for s in line)
                     m = TOC_LINE_RE.match(ltxt)
-                    if not m or not (el.role == Role.TOCI or re.search(r"\.{3,}|…", ltxt)):
+                    if not m or not (el.role == Role.TOCI or re.search(TOC_LEADER + "|…", ltxt)):
                         continue
                     num, title = m.group(1), m.group(2)
                     t = head_by_num.get(num) if num else None
                     t = t or head_by_title.get(_norm(title))
                     if t is not None and t.id != el.id and not any(s.id in used for s in line):
+                        if mark_existing_toc_link(line, t):
+                            toc_hit = True  # the TOC entry is handled; no cross-reference scan of it
+                            continue
                         toc_hit = make_link(el, line, "toc", target=t) or toc_hit
                 if toc_hit:
                     continue
@@ -385,7 +466,7 @@ class NavigationLinks(StageAdapter):
                 if params.urls:
                     w = tok.text.strip().lstrip(LEAD_PUNCT).rstrip(TRAIL_PUNCT)
                     if URL_RE.match(w) and tok.id not in used:
-                        url_toks, full, j, amb = _join_wrapped_url(toks, i)
+                        url_toks, full, j, amb = _join_wrapped_url(toks, i, params.url_slug_hyphen)
                         if amb:
                             c["url_ambiguous_wrap"] += 1
                             unresolved_urls.append(f"{full[:80]} (S. {tok.page + 1})")
@@ -412,7 +493,8 @@ class NavigationLinks(StageAdapter):
                         features={**c, "mode": mode})
         linked = c["heading"] + c["figure"] + c["table"] + c["toc"] + c["url"] + c["email"]
         summary = (f"links={linked} (refs: heading={c['heading']}, figure={c['figure']}, table={c['table']}; "
-                   f"toc={c['toc']}, url={c['url']}, email={c['email']}); unresolved={c['no_target']}, "
+                   f"toc={c['toc']}, url={c['url']}, email={c['email']}); existing_toc_links_checked={c['toc_existing_checked']}, "
+                   f"unresolved={c['no_target']}, "
                    f"ambiguous={c['ambiguous_target']}, external={c['external_reference']}, range={c['range_reference']}, "
                    f"already_linked={c['already_linked']}, "
                    f"mode={mode}")

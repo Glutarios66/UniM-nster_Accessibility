@@ -84,3 +84,47 @@ def detect(text: str, method: str = "lingua") -> tuple[str | None, float, int, s
     if method == "lingua" and lingua_available():
         return (*detect_language_lingua(text), "lingua")
     return (*detect_language(text), "stopwords")
+
+
+# ---------------------------------------------------------------------------
+# Language of generated alternative text (D29)
+# ---------------------------------------------------------------------------
+
+ALT_LANG_MIN_WORDS = 4  # shorter alt texts ("Logo der Universität") are left alone: too little text to judge
+ALT_LANG_MIN_CONFIDENCE = 0.9  # lingua confidence for "this alt text is in another language"
+
+
+def primary(tag: str | None) -> str:
+    return (tag or "").split("-")[0].strip().lower()
+
+
+def prompt_language(ir, min_confidence: float = 0.35, method: str = "lingua") -> tuple[str | None, str]:
+    """Language to ask a model for, before ``rule_semantics`` has run.
+
+    Same precedence as ``rule_semantics``: the catalog /Lang, else the language detected in the page text with at
+    least ``min_confidence``.  Returns (tag, source); (None, "unknown") when neither is available.
+    """
+    md = ir.metadata
+    if md.lang:
+        return md.lang, md.lang_source or "catalog"
+    text = " ".join(l.text for p in ir.pages for l in p.lines)[:20000]
+    lang, conf, _, used = detect(text, method)
+    if lang and conf >= min_confidence:
+        return lang, f"detected:{used}"
+    return None, "unknown"
+
+
+def alt_language_mismatch(alt: str | None, doc_lang: str | None, min_words: int = ALT_LANG_MIN_WORDS,
+                          min_confidence: float = ALT_LANG_MIN_CONFIDENCE) -> tuple[str, float] | None:
+    """(language, confidence) when ``alt`` is clearly not in ``doc_lang``; None when it is, or when unsure.
+
+    Only lingua is used: the stop-word identifier is not reliable for one or two sentences.  Unknown document
+    language, short alt text, lingua missing or a confidence below ``min_confidence`` all return None.
+    """
+    want = primary(doc_lang)
+    if not alt or not want or want not in LINGUA_LANGS or not lingua_available():
+        return None
+    lang, conf, words = detect_language_lingua(alt)
+    if lang is None or words < min_words or lang == want or conf < min_confidence:
+        return None
+    return lang, conf

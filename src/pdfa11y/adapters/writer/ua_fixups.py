@@ -18,11 +18,15 @@ CharSet (Type 1)            7.21.4.2-1             optional /CharSet removed (no
 missing font programs       7.21.4.1-1             embedded: same-family subset in the file or the
                                                    installed font with the same PostScript name
 missing ToUnicode           7.21.7-1               see tounicode.py (font cmap / glyph names / OCR-verified)
+incomplete ToUnicode        7.21.7-1               missing codes of simple fonts from their glyph names (tounicode.py)
 symbol-font PUA values      UA-2 8.4.3 (PER-19)    ToUnicode PUA values of Wingdings/Symbol -> real Unicode
 caption placement           UA-2 8.2.5.27 (PER-04) Caption + its Figure in a Sect / into its Table or L;
                                                    captions without a neighbouring target -> P
 document root               UA-2 8.2.5.2 (PER-06)  root kids moved into the single Document (or wrapped)
 orphan MCIDs in forms       7.1 / PER-03, PER-06   MCIDs no MCR points to are removed (stale /StructParents)
+embedded-file names         7.11-1                 /UF from /F (or /F from /UF) of file specifications with /EF
+painting without a path     ISO 32000-2 8.2 (Fig. 9) f/B/S... with no current path paint nothing: removed, and a
+                                                   marked-content sequence without MCID that becomes empty
 ==========================  =====================  ==========================================
 """
 
@@ -154,10 +158,13 @@ def apply(pdf: pikepdf.Pdf, ir: DocumentIR, report: dict, el_by_objgen: dict, pd
     _fix_oc_names(pdf, changes)
     _drop_charsets(pdf, ir, changes, pdfa_part)
     _fix_notdef(pdf, changes)
+    _fix_empty_paint(pdf, ir, changes)
+    _fix_filespecs(pdf, ir, changes)
     _embed_missing_fonts(pdf, ir, changes)
     from pdfa11y.adapters.writer import tounicode
     tounicode.repair(pdf, ir, source_pdf, changes)
     tounicode.repair_simple(pdf, ir, changes)
+    tounicode.repair_incomplete(pdf, ir, changes)
     tounicode.repair_pua(pdf, ir, changes)
     done ={k: v for k, v in changes.items() if v}
     report["ua_fixups"] = done
@@ -934,6 +941,131 @@ def _fix_notdef(pdf, changes) -> None:
 
 
 # ---------------------------------------------------------------------------
+# ISO 32000-2 8.2 / Figure 9: a path-painting operator is only allowed in a path object. PAC reports 'operator "f"
+# not allowed in this current state'. WeasyPrint 68 writes "J j M f" / "... B" without any path (Test PDFs/test5.pdf,
+# 393 operators). Painting an empty path paints nothing, so removing the operator does not change the page.
+# ---------------------------------------------------------------------------
+
+def _filespecs(pdf) -> list:
+    """File specification dictionaries with an embedded file (/EF), direct or indirect, reachable from the catalog
+    (EmbeddedFiles name tree, FileAttachment annotations, /AF arrays, structure elements)."""
+    out, seen = [], set()
+    stack = [pdf.Root]
+    while stack:
+        o = stack.pop()
+        if isinstance(o, (pikepdf.Dictionary, pikepdf.Stream)):
+            key = o.objgen if o.is_indirect else None
+            if key is not None:
+                if key in seen:
+                    continue
+                seen.add(key)
+            if isinstance(o, pikepdf.Dictionary) and "/EF" in o and isinstance(o.get("/EF"), pikepdf.Dictionary):
+                out.append(o)
+            if isinstance(o, pikepdf.Stream):
+                continue
+            for k, v in o.items():
+                if k in ("/Parent", "/P", "/Pg", "/Prev", "/Last", "/Dest", "/D", "/SD"):
+                    continue
+                stack.append(v)
+        elif isinstance(o, pikepdf.Array):
+            stack.extend(o)
+    return out
+
+
+def _fix_filespecs(pdf, ir: DocumentIR, changes) -> None:
+    """PDF/UA-1 7.11-1: a file specification of an embedded file needs non-empty /F and /UF. The missing one is
+    filled from the other (same file name; /F as an ASCII form of the name)."""
+    import unicodedata
+    for fs in _filespecs(pdf):
+        f_name = pdf_text(fs.get("/F")) if fs.get("/F") is not None else ""
+        uf_name = pdf_text(fs.get("/UF")) if fs.get("/UF") is not None else ""
+        if not f_name and not uf_name:
+            ir.add_issue("write.filespec_unnamed", "embedded file without a file name (/F, /UF); a name cannot be "
+                         "derived", Severity.WARNING, stage="write", requirement_ids=["ROB-04"])
+            continue
+        done = False
+        if not uf_name:
+            fs.UF = pikepdf.String(f_name)
+            changes["filespec_uf_added"] += 1
+            done = True
+        if not f_name:
+            ascii_name = unicodedata.normalize("NFKD", uf_name).encode("ascii", "ignore").decode() or "attachment"
+            fs.F = pikepdf.String(ascii_name)
+            changes["filespec_f_added"] += 1
+            done = True
+        ef = fs.EF
+        if "/UF" not in ef and "/F" in ef:
+            ef.UF = ef.F
+        if done:
+            ir.add_decision(stage="write", rule="writer.filespec.names", outcome="completed",
+                            reason="file specification of an embedded file completed with /F and /UF (PDF/UA-1 7.11-1)",
+                            features={"file": uf_name or f_name})
+
+
+PATH_CONSTRUCT = {"m", "l", "c", "v", "y", "h", "re"}
+PATH_PAINT = {"S", "s", "f", "F", "f*", "B", "B*", "b", "b*", "n"}
+
+
+def _mc_without_mcid(ins) -> bool:
+    """BMC, or BDC with an inline property list that has no /MCID (a named property resource is left alone)."""
+    name = str(ins.operator)
+    if name == "BMC":
+        return True
+    if name == "BDC" and len(ins.operands) >= 2:
+        props = ins.operands[1]
+        return isinstance(props, pikepdf.Dictionary) and "/MCID" not in props
+    return False
+
+
+def _fix_empty_paint(pdf, ir: DocumentIR, changes) -> None:
+    for owner, res, is_page in list(_streams(pdf)):
+        try:
+            ops = _parse(owner, is_page)
+        except Exception:
+            continue
+        state, drop = "page", set()
+        for i, ins in enumerate(ops):
+            name = str(ins.operator)
+            if name == "BT":
+                state = "text"
+            elif name == "ET":
+                state = "page"
+            elif name in PATH_CONSTRUCT:
+                if state == "page":
+                    state = "path"
+            elif name in PATH_PAINT:
+                if state == "path":
+                    state = "page"
+                elif state == "page":
+                    drop.add(i)
+        if not drop:
+            continue
+        # keep everything except the dropped operators; a marked-content sequence without MCID whose whole
+        # content was dropped (BDC <dropped...> EMC) goes as well
+        cleaned: list = []   # (original index, instruction)
+        emptied = 0
+        for i, ins in enumerate(ops):
+            if i in drop:
+                continue
+            if str(ins.operator) == "EMC" and cleaned and _mc_without_mcid(cleaned[-1][1]):
+                start = cleaned[-1][0]
+                if all(j in drop for j in range(start + 1, i)) and i > start + 1:
+                    cleaned.pop()
+                    emptied += 1
+                    continue
+            cleaned.append((i, ins))
+        _write(pdf, owner, is_page, [ins for _, ins in cleaned])
+        changes["empty_path_paint_removed"] += len(drop)
+        changes["empty_marked_content_removed"] += emptied
+    if changes.get("empty_path_paint_removed"):
+        ir.add_decision(stage="write", rule="writer.content.empty_path_paint", outcome="removed",
+                        reason="path-painting operators without a current path (paint nothing; not allowed by "
+                               "ISO 32000-2 8.2) removed",
+                        features={"operators": changes["empty_path_paint_removed"],
+                                  "empty_marked_content": changes["empty_marked_content_removed"]})
+
+
+# ---------------------------------------------------------------------------
 # 7.21.4.1-1 embed missing font programs
 # ---------------------------------------------------------------------------
 
@@ -1072,27 +1204,82 @@ def _embed_missing_fonts(pdf, ir: DocumentIR, changes) -> None:
              and o.is_indirect}
     embedded_tt = [f for f in fonts.values() if f.get("/Subtype") == N.TrueType and _has_program(f.get("/FontDescriptor"))
                    and "/FontFile2" in f.FontDescriptor]
+    from pdfa11y.adapters.writer import std_fonts
+    dr_fonts = _dr_font_objgens(pdf)
     for og, codes in used.items():
         f = fonts.get(og)
-        if f is None or f.get("/Subtype") != N.TrueType or _has_program(f.get("/FontDescriptor")):
+        if f is None or _has_program(f.get("/FontDescriptor")):
             continue
+        if f.get("/Subtype") == N.Type1 and std_fonts.substitute_for(str(f.get("/BaseFont", ""))):
+            _embed_standard(pdf, ir, f, codes, dr_fonts, changes)  # D30: Helvetica/Times/Courier -> Liberation
+            continue
+        if f.get("/Subtype") != N.TrueType:
+            continue
+        all_codes = codes
         codes = {c for c in codes if c != 32} or codes  # a space needs no outline, but keep it if it is all there is
         enc = _encoding_map(f.get("/Encoding"))
         fd = f.get("/FontDescriptor")
         if enc is None or not isinstance(fd, pikepdf.Dictionary) or int(fd.get("/Flags", 32)) & 4:
             ir.add_issue("write.font_not_embedded", f"{f.get('/BaseFont')}: symbolic or custom-encoded font is not "
                          "embedded and cannot be repaired automatically", Severity.ERROR, stage="write",
-                         requirement_ids=["ROB-05"])
+                         requirement_ids=["ROB-04"])
             continue
         name = _base(str(f.get("/BaseFont", "")))
         if _same_family(f, name, codes, enc, embedded_tt, changes):
             continue
         if _from_system(pdf, f, name, codes, enc, changes):
             continue
+        if std_fonts.substitute_for(name) and _embed_standard(pdf, ir, f, all_codes, dr_fonts, changes, report=False):
+            continue  # Arial/Times New Roman/Courier New not installed: Liberation (D30)
         ir.add_issue("write.font_not_embedded", f"font program of {name} is not embedded and no identical font is "
                      "available (re-export the source with embedded fonts)", Severity.ERROR, stage="write",
-                     requirement_ids=["ROB-05"])
+                     requirement_ids=["ROB-04"])
         changes["fonts_not_embeddable"] += 1
+
+
+def _dr_font_objgens(pdf) -> set:
+    """Font objects of the AcroForm default resources: the viewer sets newly typed form text with them."""
+    af = pdf.Root.get("/AcroForm")
+    dr = af.get("/DR") if isinstance(af, pikepdf.Dictionary) else None
+    fonts = dr.get("/Font") if isinstance(dr, pikepdf.Dictionary) else None
+    return {f.objgen for f in (fonts.values() if isinstance(fonts, pikepdf.Dictionary) else [])
+            if isinstance(f, pikepdf.Dictionary) and f.is_indirect}
+
+
+def _embed_standard(pdf, ir: DocumentIR, f, codes: set[int], dr_fonts: set, changes, report: bool = True) -> bool:
+    """Embed the Liberation substitute of a standard font if every shown glyph keeps its width (D30)."""
+    from pdfa11y.adapters.writer import std_fonts
+    name = _base(str(f.get("/BaseFont", "")))
+    reason, plan = std_fonts.check(f, codes)
+    if reason:
+        if report:
+            ir.add_issue("write.font_not_embedded", f"{name}: standard font is not embedded; substitute not used "
+                         f"({reason})", Severity.ERROR, stage="write", requirement_ids=["ROB-04"])
+            changes["fonts_not_embeddable"] += 1
+        return False
+    target = f
+    if f.objgen in dr_fonts:  # keep the form default font as it is; only the rendering streams get the subset
+        target = pdf.make_indirect(pikepdf.Dictionary({k: f[k] for k in f.keys()}))
+        for _owner, res, _ in _streams(pdf):
+            fr = res.get("/Font") if isinstance(res, pikepdf.Dictionary) else None
+            for key in (list(fr.keys()) if isinstance(fr, pikepdf.Dictionary) else []):
+                v = fr.get(key)
+                if isinstance(v, pikepdf.Dictionary) and v.is_indirect and v.objgen == f.objgen:
+                    fr[key] = target
+    try:
+        std_fonts.embed(pdf, target, plan)
+    except Exception as exc:  # noqa: BLE001 - leave the font as it was
+        ir.add_issue("write.font_not_embedded", f"{name}: substitute could not be embedded ({exc})", Severity.ERROR,
+                     stage="write", requirement_ids=["ROB-04"])
+        changes["fonts_not_embeddable"] += 1
+        return False
+    changes["fonts_embedded_substitute"] += 1
+    ir.add_decision(stage="write", rule="writer.font.substitute", outcome=plan["stem"],
+                    reason=f"{name} was not embedded (PDF/UA-1 7.21.4.1); metric-compatible substitute embedded, "
+                           f"all {len(codes)} shown codes keep their advance width",
+                    features={"font": name, "substitute": plan["stem"], "codes": len(codes),
+                              "form_default_font_kept": target is not f})
+    return True
 
 
 def _same_family(f, name: str, codes: set[int], enc: dict, candidates: list, changes) -> bool:

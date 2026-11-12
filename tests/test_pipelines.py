@@ -85,10 +85,12 @@ def test_scanned_page_gets_ocr_text_layer(fixtures_dir, svc):
 
 
 @requires_verapdf
-def test_verapdf_results_and_evidence_gated_claim(fixtures_dir, svc):
+def test_verapdf_results_and_evidence_gated_claim(fixtures_dir, svc, monkeypatch, tmp_path):
     good = svc.process_file(fixtures_dir / "pilot" / "report_figure.pdf", "baseline")
     assert good.metrics["verapdf_ran"] and good.metrics["verapdf_compliant"] is True
     assert good.metrics["conformance_claimed"] is True
+    # without the bundled substitutes (D30) the standard fonts of this fixture cannot be embedded
+    monkeypatch.setattr("pdfa11y.adapters.writer.std_fonts.FONT_DIR", tmp_path / "no-fonts")
     bad = svc.process_file(fixtures_dir / "pilot" / "nonembedded_fonts.pdf", "baseline")
     assert bad.metrics["conformance_claimed"] is False
     rep = json.loads((bad.run_dir / "evaluation_report.json").read_text())
@@ -96,6 +98,16 @@ def test_verapdf_results_and_evidence_gated_claim(fixtures_dir, svc):
     import pikepdf
     with pikepdf.open(bad.output_pdf) as pdf:
         assert pdf.open_metadata().get("pdfuaid:part") is None
+
+
+@requires_verapdf
+def test_standard_fonts_become_compliant_with_liberation(fixtures_dir, svc):
+    """D30: Helvetica, Helvetica-Bold and Helvetica-Oblique (bullets as WinAnsi code 127) get Liberation Sans."""
+    rs = svc.process_file(fixtures_dir / "pilot" / "nonembedded_fonts.pdf", "baseline")
+    assert rs.metrics["verapdf_compliant"] is True and rs.metrics["conformance_claimed"] is True
+    run = svc.get_run(rs.run_id)
+    subs = sorted(d["outcome"] for d in run["decisions"] if d["rule"] == "writer.font.substitute")
+    assert subs == ["LiberationSans-Bold", "LiberationSans-Italic", "LiberationSans-Regular"]
 
 
 def test_missing_validator_reported_as_not_run(fixtures_dir, monkeypatch):

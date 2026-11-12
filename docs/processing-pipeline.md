@@ -126,6 +126,12 @@ Sequence in `_Analyzer.analyze`:
 3. **Figures.**
    - Raster images above `min_figure_area_ratio` (0.4 % of the page).
    - Vector clusters of ≥ 4 paths and ≥ 2500 pt².
+   - **Vector logo candidates** (only with `vector_logo_candidates`, which `llm_refine` sets in `hybrid`): a cluster
+     with fewer paths but ≥ 2500 pt², < 60 % of the page, not a line, not over a raster image (≥ 10 % overlap), and a
+     path of ≥ 16 operators (an outlined logo; a rule or border has 1-5) becomes a candidate Figure without text and
+     without caption. `genai_alt_text` keeps
+     it only if the VLM returns an alt text with confidence ≥ 0.7 and does not call it decorative; otherwise, and
+     when no VLM step ran, it is written as the artifact it was before (`pikepdf_writer._revert_unconfirmed_candidates`).
    - A cluster absorbs at most 150 characters of text (`FIGURE_MAX_LABEL_TEXT`), so body text stays reflowable.
 4. **Segmentation.** Lines are grouped into blocks.
 5. **Classification.**
@@ -137,7 +143,9 @@ Sequence in `_Analyzer.analyze`:
    - **List items:** bullets (including PUA/Wingdings code points), enumerators, bare numbers. Nesting comes from the
      marker x-position.
    - **Captions:** "Figure/Abbildung/Tabelle N" patterns.
-   - **TOC entries:** dot leaders + page number, at least 3 entries.
+   - **TOC entries:** dot leaders + page number, at least 3 entries; or (brochures) lines that start with a page number
+     and carry an internal link of the source, at least 3 on the page and the majority of the block
+     (`toc_linked_entries`). A numbered line then starts the next TOCI.
 6. **Continuations.** Paragraphs split across columns or pages are merged (`merge_continuations`).
 7. **Captions** are associated with the nearest figure or table.
 8. **Tree building.**
@@ -190,6 +198,9 @@ PP-DocLayout or the VLM (`vlm_page_structure`) onto pdfa11y lines:
   /Artifact text in form XObjects are reserved before the other regions are built (R-09, R-12 in
   [limitations.md](limitations.md)); lines no aligned region covers become a low-confidence P.
 - **Fallback:** pages without a result fall back to the rule-based structure.
+- **Alt text language (`vlm_page_structure`, D29):** the page prompt (`page-1.2`) names the document language
+  (catalog `/Lang`, else lingua over the page text, Decision `vlm.prompt_language`); the VLM's figure alt texts then
+  pass the same language check as in `genai_alt_text`.
 - **Benchmark:** all region-based sources lost against `rule_based` on dev (5.1 in the benchmark; measured before
   R-09/R-12, see L-EVAL-10). With claude-opus-5-5 or gpt-5.5 the VLM path reached T 0.958/0.957 against hybrid 0.971
   and the best reading order on the reference documents (TB 13).
@@ -210,8 +221,8 @@ formula semantics, navigation.
 |---|---|---|---|
 | `rule_semantics` | heuristic + learned | Document language (lingua, restricted to expected languages; stop words as fallback); passage `Lang` from 6 words at confidence ≥ 0.9; title from metadata > first H1 > largest line on page 1 > file name, generator placeholders ("Untitled", "Microsoft Word - …", file names) rejected; caption-derived alt text (`alt_text_fallback: caption`, flagged `needs_review`); very small or repeated images → artifact | always |
 | `formula_recognition` | learned (+ GenAI in hybrid) | PP-DocLayout finds formula boxes; boxes are matched to Figures or to text inside the box; LaTeX from the VLM (hybrid) or PP-FormulaNet (baseline); hybrid cross-checks both and flags disagreement (`enrich.formula_disagreement`); `/Alt` from the VLM or the deterministic reader `latex_speech.py`; MathML via latex2mathml; labels "(1) …" become the formula's Caption; inline formulas (detector confidence ≥ 0.75) become Formula children of the P | `maybe_formulas` (figures > 0 or math-font characters > 0) |
-| `genai_alt_text` | GenAI | For each Figure: page render + crop + surrounding text → `{decorative, alt_text, figure_type, confidence, rationale}`; author alt text is never overwritten (`overwrite_existing: false`); caption-derived alt is replaced; decorative only at confidence ≥ 0.85; below 0.5 nothing is applied | `has_figures` |
-| `navigation_links` | heuristic | Invisible links (no border, no appearance stream) for cross-references ("Kapitel 3.2", "Abbildung 4"), TOC lines and plain URLs/e-mails; only unique targets; skipped and unresolved candidates are counted | always (optional) |
+| `genai_alt_text` | GenAI | For each Figure: page render + crop + surrounding text → `{decorative, alt_text, figure_type, confidence, rationale}`; author alt text is never overwritten (`overwrite_existing: false`); caption-derived alt is replaced; decorative only at confidence ≥ 0.85; below 0.5 nothing is applied. The prompt names the document language. **Language check (D29):** an accepted alt text of ≥ 4 words that lingua assigns to another language with confidence ≥ 0.9 gets one text-only translation request (`alt-lang-1.0`); the translation is used only if lingua no longer sees another language and it is at most twice as long (+40 characters); otherwise the alt text stays and the Figure gets `/Lang` of its language. If the alt text is in the language of the page text and only the catalog `/Lang` differs, nothing is translated (Figure `/Lang` only) | `has_figures` |
+| `navigation_links` | heuristic | Invisible links (no border, no appearance stream) for cross-references ("Kapitel 3.2", "Abbildung 4"), TOC lines and plain URLs/e-mails; only unique targets; skipped and unresolved candidates are counted. TOC entries that the source already links are not linked again: the link is marked with its heading, and the writer corrects its destination when it lies on another page, is a whole-page destination or is not between 2 pt below and 36 pt above the heading's top (own rule; PAC's tolerance is unpublished); TOC leaders `...` and `. . .` (since 2026-11-10) | always (optional) |
 
 **Accessibility relevance.**
 - PER-01/02 (alt text), PER-03 (decorative), PER-14 (formulas), UND-01 (language), OPE-04 (title).
@@ -270,8 +281,8 @@ visible, and is counted in `write_mapping.json`.
 
 | Module | Repairs (rule) |
 |---|---|
-| `ua_fixups.py` | LI children into LBody (7.2-20); short table rows completed by geometry or ColSpan (7.2-42/43); TH Scope (7.5-1); skipped heading levels closed up (7.4.2-1); annotation `/Contents` (7.18.1-2, 7.18.5-2); optional-content names (7.10); Type 1 `/CharSet` removal (7.21.4.2); `.notdef` references removed with an equal TJ offset (7.21.8); missing font programs embedded from a same-family subset or an installed font with the same PostScript name, if widths match and `fsType` allows (7.21.4.1); Wingdings/Symbol PUA → Unicode (UA-2 8.4.3); Caption placement (UA-2 8.2.5.27); single Document root (UA-2 8.2.5.2); P around Hn; orphan MCIDs in Form XObjects |
-| `tounicode.py` | ToUnicode CMaps for Identity-encoded TrueType CID fonts and simple fonts. Sources in order: font `cmap`, `post` glyph names, Mac standard order. The last is accepted only if OCR of the rendered glyphs agrees ≥ 0.85 (7.21.7) |
+| `ua_fixups.py` | LI children into LBody (7.2-20); short table rows completed by geometry or ColSpan (7.2-42/43); TH Scope (7.5-1); skipped heading levels closed up (7.4.2-1); annotation `/Contents` (7.18.1-2, 7.18.5-2); optional-content names (7.10); Type 1 `/CharSet` removal (7.21.4.2); `.notdef` references removed with an equal TJ offset (7.21.8); missing font programs embedded from a same-family subset or an installed font with the same PostScript name, if widths match and `fsType` allows (7.21.4.1); Wingdings/Symbol PUA → Unicode (UA-2 8.4.3); Caption placement (UA-2 8.2.5.27); single Document root (UA-2 8.2.5.2); P around Hn; orphan MCIDs in Form XObjects; `/F` and `/UF` of embedded-file specifications completed from each other (7.11-1); path-painting operators without a current path removed (ISO 32000-2 8.2, PAC "operator not allowed in this current state"), with a marked-content sequence without MCID that held only them |
+| `tounicode.py` | ToUnicode CMaps for Identity-encoded TrueType CID fonts and simple fonts. Sources in order: font `cmap`, `post` glyph names, Mac standard order. The last is accepted only if OCR of the rendered glyphs agrees ≥ 0.85 (7.21.7). Simple Type 1 fonts whose existing ToUnicode misses codes are completed from their glyph names (`/Differences` or the program's built-in encoding), only for glyphs present in the embedded program; names outside the Adobe Glyph List only from `TEX_GLYPH_UNICODE` (wasysym faces), others reported (since 2026-11-10) |
 | `footnotes.py` (preserve) | `Lbl` for the note number, Link + `/Ref` from the reference mark to the Note, one Note per footnote |
 | `ua2.py` (PDF 2.0 input) | Namespaces and `/NS`; RoleMap resolution; Note → FENote; structure destinations `/SD`; TOCI `/Ref`; MathML associated files for formulas |
 | `conformance_gate` (separate `write` step) | Adds `pdfuaid:part` 1 or 2 (rev 2024) to a candidate copy, keeps it only if veraPDF reports zero failures for that copy |

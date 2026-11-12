@@ -239,6 +239,131 @@ def repair_simple(pdf: pikepdf.Pdf, ir: DocumentIR, changes: dict) -> None:
 
 
 # ---------------------------------------------------------------------------
+# simple Type 1 fonts WITH a ToUnicode CMap that misses codes the font can show (PDF/UA-1 7.21.7-1, PAC "Character in a
+# text object cannot be mapped to Unicode"). Example: pdfTeX writes a ToUnicode for wasy10 (wasysym) without the
+# glyph /blacksmiley, because the name is not in the Adobe Glyph List (Test PDFs/test2.pdf, 2026-11-10).
+# ---------------------------------------------------------------------------
+
+# Glyph names of TeX symbol fonts that are not in the Adobe Glyph List, mapped only where the Unicode character name
+# describes the same symbol (wasysym: \smiley, \blacksmiley, \frownie). Unknown names are reported, never guessed.
+TEX_GLYPH_UNICODE: dict[str, str] = {
+    "smiley": "☺",       # WHITE SMILING FACE
+    "blacksmiley": "☻",  # BLACK SMILING FACE
+    "frownie": "☹",      # WHITE FROWNING FACE
+}
+
+
+def _type1_builtin_encoding(font: pikepdf.Dictionary) -> dict[int, str]:
+    """Code -> glyph name from the clear-text part of an embedded Type 1 program (``dup <code> /<name> put``)."""
+    fd = font.get("/FontDescriptor")
+    ff = fd.get("/FontFile") if isinstance(fd, pikepdf.Dictionary) else None
+    if not isinstance(ff, pikepdf.Stream):
+        return {}
+    data = ff.read_bytes()
+    n1 = int(ff.get("/Length1", len(data)))
+    clear = data[:n1].decode("latin-1", "replace")
+    if re.search(r"/Encoding\s+StandardEncoding\s+def", clear):
+        from fontTools.encodings.StandardEncoding import StandardEncoding
+        return {i: n for i, n in enumerate(StandardEncoding) if n != ".notdef"}
+    return {int(c): n for c, n in re.findall(r"dup\s+(\d+)\s*/([^\s/]+)\s+put", clear) if 0 <= int(c) < 256}
+
+
+def _simple_font_glyph_names(font: pikepdf.Dictionary) -> dict[int, str]:
+    """Code -> glyph name of a simple font: base encoding (named or built-in) overlaid with /Differences."""
+    enc = font.get("/Encoding")
+    base_enc = enc.get("/BaseEncoding") if isinstance(enc, pikepdf.Dictionary) else enc
+    names: dict[int, str] = {}
+    if isinstance(base_enc, pikepdf.Name):
+        lst = _base_names(base_enc)
+        names = {i: n for i, n in enumerate(lst or []) if n and n != ".notdef"}
+    elif font.get("/Subtype") in (N.Type1, N.MMType1):
+        names = _type1_builtin_encoding(font)
+    if isinstance(enc, pikepdf.Dictionary) and "/Differences" in enc:
+        cur = 0
+        for x in enc.Differences:
+            if isinstance(x, pikepdf.Name):
+                if 0 <= cur < 256:
+                    names[cur] = str(x).lstrip("/")
+                cur += 1
+            else:
+                try:
+                    cur = int(x)
+                except Exception:
+                    continue
+    return names
+
+
+def _type1_glyphs(font: pikepdf.Dictionary) -> Optional[set[str]]:
+    """Glyph names present in the embedded Type 1 program (CharStrings); None if there is no readable program.
+    A subset contains only the glyphs it can paint, so this rules out codes whose base-encoding name has no glyph
+    (e.g. StandardEncoding names in a MnSymbol subset)."""
+    fd = font.get("/FontDescriptor")
+    ff = fd.get("/FontFile") if isinstance(fd, pikepdf.Dictionary) else None
+    if not isinstance(ff, pikepdf.Stream):
+        return None
+    try:
+        from fontTools import t1Lib
+        t1 = t1Lib.T1Font.__new__(t1Lib.T1Font)
+        t1.data, t1.encoding = ff.read_bytes(), "ascii"
+        t1.parse()
+        return set(t1.font["CharStrings"].keys()) - {".notdef"}
+    except Exception:
+        return None
+
+
+def _shown_codes(font: pikepdf.Dictionary) -> set[int]:
+    """Codes FirstChar..LastChar with a non-zero width (the font can paint them)."""
+    try:
+        first = int(font.get("/FirstChar", 0))
+        widths = [float(w) for w in font.get("/Widths") or []]
+    except Exception:
+        return set()
+    return {first + i for i, w in enumerate(widths) if w}
+
+
+def repair_incomplete(pdf: pikepdf.Pdf, ir: DocumentIR, changes: dict) -> None:
+    from fontTools import agl
+    for f in pdf.objects:
+        if not (isinstance(f, pikepdf.Dictionary) and f.get("/Type") == N.Font
+                and f.get("/Subtype") in (N.Type1, N.MMType1) and isinstance(f.get("/ToUnicode"), pikepdf.Stream)):
+            continue
+        try:
+            mapping, width = parse_cmap(f.ToUnicode.read_bytes())
+        except Exception:
+            continue
+        if width != 1:
+            continue
+        glyphs = _type1_glyphs(f)
+        if not glyphs:
+            continue  # without the font program the glyph behind a code cannot be confirmed: nothing is written
+        names = _simple_font_glyph_names(f)
+        missing = sorted(c for c in _shown_codes(f) & set(names) if not mapping.get(c) and names[c] in glyphs)
+        if not missing:
+            continue
+        added, unknown = {}, []
+        for c in missing:
+            n = names[c]
+            u = agl.toUnicode(n) or TEX_GLYPH_UNICODE.get(n, "")
+            if u and not all(0xE000 <= ord(ch) <= 0xF8FF for ch in u):
+                added[c] = u
+            else:
+                unknown.append(f"{c}:/{n}")
+        base = str(f.get("/BaseFont", ""))
+        if unknown:
+            ir.add_issue("write.tounicode_incomplete", f"{base}: glyphs without a known Unicode value (ActualText "
+                         f"needed): {unknown[:8]}", Severity.WARNING, stage="write", requirement_ids=["ROB-04", "PER-19"])
+        if not added:
+            continue
+        mapping.update(added)
+        f.ToUnicode = pdf.make_stream(_cmap_bytes(mapping, width))
+        changes["tounicode_entries_completed"] += len(added)
+        ir.add_decision(stage="write", rule="writer.font.tounicode_completed", outcome="added",
+                        reason="ToUnicode CMap completed from the font's glyph names (Adobe Glyph List or the TeX "
+                               "symbol table TEX_GLYPH_UNICODE)",
+                        features={"font": base, "codes": {str(c): f"/{names[c]} -> U+{ord(u[0]):04X}" for c, u in added.items()}})
+
+
+# ---------------------------------------------------------------------------
 # PDF/UA-2 8.4.3 (PER-19): symbol fonts whose ToUnicode maps to the Private Use Area (U+F0xx = 0xF000 + code).
 # Only well-documented glyphs of the Microsoft symbol fonts are mapped; anything else is reported, not guessed.
 # ---------------------------------------------------------------------------

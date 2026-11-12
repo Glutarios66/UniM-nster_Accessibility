@@ -16,6 +16,7 @@ from pdfa11y.adapters.ai import prompts as P
 from pdfa11y.adapters.ai.base import AIBudgetExceeded, AIError, AIImage, AIRequest, AIUnavailable
 from pdfa11y.adapters.ai.gateway import AIGateway
 from pdfa11y.adapters.ai.render import crop_png, render_page_png
+from pdfa11y.adapters.enrich.langdetect import alt_language_mismatch, detect, prompt_language
 from pdfa11y.adapters.structure.rule_based import RuleBasedStructure, RuleStructureParams, _join, _marker
 from pdfa11y.adapters.structure.tree_ops import (
     assign_reading_order, flatten_sections, normalize_heading_levels, regroup_sections, resequence_content,
@@ -71,8 +72,10 @@ class AltTextParams(AdapterParams):
     overwrite_existing: bool = False  # never overwrite author-provided alt unless explicitly enabled
     min_confidence: float = 0.5
     decorative_min_confidence: float = 0.85
+    candidate_min_confidence: float = 0.7  # vector logo candidates: stricter, and any "decorative" keeps the artifact
     max_figures: int = 300  # cost guard; magazines easily have 50+ figures
     render_px: int = 1600
+    check_language: bool = True  # D29: alt text clearly in another language -> one translation, else /Lang
 
 
 class GenAIAltText(StageAdapter):
@@ -101,6 +104,7 @@ class GenAIAltText(StageAdapter):
         todo = todo[: params.max_figures]
         renders: dict[int, bytes] = {}
         spans = ir.span_index()
+        body_lang = text_language(ir) if params.check_language and todo else None  # D29: wrong catalog /Lang
         counts = {"figures": len(figs), "requested": len(todo), "alt_set": 0, "decorative": 0, "rejected": 0, "errors": 0}
         for e in todo:
             pg = e.pages[0]
@@ -136,6 +140,13 @@ class GenAIAltText(StageAdapter):
                              element_id=e.id, requirement_ids=["PER-02"])
                 continue
             alt = out.alt_text.strip()
+            if is_vector_logo_candidate(e):
+                if out.decorative or out.confidence < params.candidate_min_confidence or not alt or len(alt) > 1000:
+                    revert_candidate(ir, e, f"VLM did not confirm (decorative={out.decorative}, "
+                                            f"confidence={out.confidence})")
+                    counts["candidates_rejected"] = counts.get("candidates_rejected", 0) + 1
+                    continue
+                counts["candidates_confirmed"] = counts.get("candidates_confirmed", 0) + 1
             if out.decorative and out.confidence >= params.decorative_min_confidence and not e.caption_id:
                 e.role = Role.ARTIFACT
                 e.artifact = ArtifactInfo(type="Layout", reason=f"VLM: decorative ({out.rationale[:120]})")
@@ -162,6 +173,8 @@ class GenAIAltText(StageAdapter):
             e.provenance.append(_prov(self, "enrich", req, resp))
             e.evidence.append(Evidence(kind="genai_rationale", detail=out.rationale[:500]))
             counts["alt_set"] += 1
+            if params.check_language:
+                ensure_alt_language(ir, e, gw, self, "enrich", ir.metadata.lang, counts, body_lang)
         status = StageStatus.OK if counts["errors"] == 0 else StageStatus.PARTIAL
         return StageResult(ir=ir, status=status, counts=counts, usage=_usage(gw, start),
                            summary=", ".join(f"{k}={v}" for k, v in counts.items()))
@@ -179,12 +192,92 @@ def _context_text(ir: DocumentIR, fig: Element, spans) -> str:
     return f"[before] {before} [after] {after}"
 
 
+def is_vector_logo_candidate(el: Element) -> bool:
+    return el.role == Role.FIGURE and any(ev.kind == "rule:vector-logo-candidate" for ev in el.evidence)
+
+
+def revert_candidate(ir: DocumentIR, el: Element, reason: str) -> None:
+    """An unconfirmed vector logo candidate becomes the artifact it was before (rule result kept)."""
+    el.role = Role.ARTIFACT
+    el.artifact = ArtifactInfo(type="Layout", reason=f"unclassified vector graphic; logo candidate not confirmed: {reason}")
+    el.alt = None
+    _move_to_root(ir, el)
+    ir.add_decision(stage="enrich", rule="genai.logo_candidate.reject", outcome="kept_artifact", reason=reason[:200],
+                    features={"element": el.id})
+
+
 def _move_to_root(ir: DocumentIR, el: Element) -> None:
     if el.parent_id and el.parent_id != ir.root_id:
         ir.elements[el.parent_id].children.remove(el.id)
         el.parent_id = ir.root_id
         ir.elements[ir.root_id].children.append(el.id)
     el.reading_order = None
+
+
+class AltLangOut(BaseModel):
+    alt_text: str = Field(max_length=1200)
+
+
+def text_language(ir: DocumentIR) -> Optional[str]:
+    """Language of the page text (lingua, confidence >= 0.35), independent of the catalog /Lang."""
+    text = " ".join(l.text for p in ir.pages for l in p.lines)[:20000]
+    lang, conf, _, _ = detect(text)
+    return lang if lang and conf >= 0.35 else None
+
+
+def ensure_alt_language(ir: DocumentIR, el: Element, gw: AIGateway, adapter: StageAdapter, stage: str,
+                        doc_lang: Optional[str], counts: dict, body_lang: Optional[str] = None) -> None:
+    """A generated alt text that is clearly in another language than the document (D29).
+
+    One text-only request translates it; the translation is kept only if lingua no longer sees another language
+    and its length stays plausible.  Otherwise the alt text stays as it was and the Figure gets /Lang of the
+    language it is written in, so that it is at least announced correctly.  If the alt text is in the language of
+    the page text and only the document /Lang says otherwise (a wrong catalog /Lang), nothing is translated: the
+    Figure only gets /Lang.  Never raises.
+    """
+    mm = alt_language_mismatch(el.alt, doc_lang)
+    if mm is None:
+        return
+    found, conf = mm
+    old = el.alt or ""
+    counts["alt_lang_mismatch"] = counts.get("alt_lang_mismatch", 0) + 1
+    feats = {"element": el.id, "detected": found, "confidence": conf, "document": doc_lang, "text": body_lang}
+    if body_lang and body_lang == found:
+        el.lang = found
+        counts["alt_lang_tagged"] = counts.get("alt_lang_tagged", 0) + 1
+        ir.add_decision(stage=stage, rule="genai.alt.language", outcome="kept_with_lang",
+                        reason=f"alt text is in the language of the page text ('{found}'); document /Lang "
+                               f"'{doc_lang}' differs, so it is not translated; Figure /Lang set", features=feats)
+        return
+    req = AIRequest(purpose="alt_text_language", system=P.ALT_LANG_SYSTEM, schema=P.ALT_LANG_SCHEMA, max_tokens=1000,
+                    user_text=f"Requested language: {doc_lang}\n" + P.fence(f"Alternative text: {old}"),
+                    prompt_version=P.ALT_LANG_VERSION)
+    new, reason, resp = "", "", None
+    try:
+        out, resp = gw.call("vlm", req, AltLangOut, stage=stage)
+        new = out.alt_text.strip()
+    except AIError as exc:  # includes budget and unavailability: the alt text stays, the stage continues
+        reason = f"translation failed: {type(exc).__name__}"
+    if new and not reason:
+        if len(new) > 1000 or len(new) > 2 * len(old) + 40:
+            reason = "translation length implausible"
+        elif alt_language_mismatch(new, doc_lang) is not None:
+            reason = "translation still in another language"
+    if new and not reason:
+        el.alt = new
+        el.attributes["alt_translated_from"] = found
+        el.provenance.append(_prov(adapter, stage, req, resp, f"alt text translated from {found}"))
+        counts["alt_lang_translated"] = counts.get("alt_lang_translated", 0) + 1
+        ir.add_decision(stage=stage, rule="genai.alt.language", outcome="translated",
+                        reason=f"alt text was in '{found}', document is '{doc_lang}'", features=feats)
+        return
+    el.lang = found
+    counts["alt_lang_tagged"] = counts.get("alt_lang_tagged", 0) + 1
+    ir.add_decision(stage=stage, rule="genai.alt.language", outcome="kept_with_lang", fallback=True,
+                    reason=f"{reason or 'empty translation'}; Figure /Lang set to '{found}'", features=feats)
+    ir.add_issue("enrich.alt_language_mismatch", f"{el.id}: alt text is in '{found}', document is '{doc_lang}' "
+                 f"({reason or 'empty translation'}); /Lang set on the Figure", Severity.WARNING, stage=stage,
+                 element_id=el.id, requirement_ids=["UND-01", "PER-02"])
 
 
 # ---------------------------------------------------------------------------
@@ -211,7 +304,8 @@ class RefineOut(BaseModel):
 
 
 class RefineParams(AdapterParams):
-    base: RuleStructureParams = Field(default_factory=lambda: RuleStructureParams(sections=False))
+    # vector logo candidates are only created here: genai_alt_text (VLM) confirms them, otherwise they stay artifacts
+    base: RuleStructureParams = Field(default_factory=lambda: RuleStructureParams(sections=False, vector_logo_candidates=True))
     min_role_confidence: float = 0.7
     min_order_confidence: float = 0.7
     max_blocks_per_call: int = 120
@@ -371,6 +465,8 @@ class VLMPageParams(AdapterParams):
     bbox_pad: float = 0.01
     use_rule_tables: bool = True  # cell structure for VLM-detected tables via the deterministic table extractor
     max_pages: int = 100
+    language_in_prompt: bool = True  # D29: document language in the user text (prompt page-1.2)
+    check_language: bool = True  # D29: alt text clearly in another language -> one translation, else /Lang
 
 
 class VLMPageStructure(StageAdapter):
@@ -396,10 +492,16 @@ class VLMPageStructure(StageAdapter):
         except AIError:
             units = "norm1000"  # the call below raises the same error and the page falls back to the rules
         pixel_guard = 0
+        lang, lang_source = prompt_language(ir) if params.language_in_prompt else (None, "off")
+        lang_line = f" Document language: {lang}. Write every alt_text in this language." if lang else ""
+        if params.language_in_prompt:
+            ir.add_decision(stage="structure", rule="vlm.prompt_language", outcome=lang or "none",
+                            reason=f"document language for the alt texts ({lang_source})", features={"source": lang_source})
         for page in ir.pages[: params.max_pages]:
             png, W, H = render_page_png(ctx.working_pdf, page.index, max_px=params.render_px)
             req = AIRequest(purpose="page_structure", system=P.page_system(units, W, H), schema=P.PAGE_SCHEMA,
-                            user_text=f"Page {page.index + 1} of {len(ir.pages)}. Return all regions in reading order.",
+                            user_text=f"Page {page.index + 1} of {len(ir.pages)}. Return all regions in reading order."
+                                      + lang_line,
                             images=[AIImage(png)], max_tokens=8000, prompt_version=P.PAGE_VERSION)
             try:
                 out, resp = gw.call("vlm", req, PageOut, stage="structure")
@@ -436,6 +538,11 @@ class VLMPageStructure(StageAdapter):
         pad = params.bbox_pad * max((p.width for p in ir.pages), default=600)
         stats = build_from_regions(ir, ctx, regions, RegionParams(adapter=self.name, decision_prefix="vlm", min_text_similarity=params.min_text_similarity,
                                                                    pad=pad, use_rule_tables=params.use_rule_tables), prov)
+        if params.check_language and lang:
+            body_lang = text_language(ir)
+            for el in [e for e in ir.elements.values() if e.role == Role.FIGURE and e.alt
+                       and e.attributes.get("alt_source") == self.name]:
+                ensure_alt_language(ir, el, gw, self, "structure", lang, stats, body_lang)
         if pixel_guard:
             stats["pages_pixel_boxes_detected"] = pixel_guard
             ir.add_decision(stage="structure", rule="vlm.bbox.pixels_detected", outcome=f"{pixel_guard} pages",

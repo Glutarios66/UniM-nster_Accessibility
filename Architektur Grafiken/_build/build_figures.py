@@ -900,7 +900,7 @@ def fig03a():
           "all cells bold, or a ruled background."]),
         ("Detect figures", "H",
          ["Raster images > 0.4 % of the page; vector clusters of ≥ 4 paths and ≥ 2500 pt²; a cluster absorbs at "
-          "most 150 characters of text."]),
+          "most 150 characters of text. hybrid: single complex paths (logos) as candidates the VLM must confirm."]),
         ("Segment lines into blocks", "H", []),
         ("Classify blocks", "H", ["Headings, list items, captions, TOC entries (rules on the right)."]),
         ("Merge continuations", "H", ["Paragraphs split across columns or pages."]),
@@ -931,7 +931,8 @@ def fig03a():
              "",
              "**Caption**: “Figure / Abbildung / Tabelle N”.",
              "",
-             "**TOC entry**: dot leaders + page number, at least 3 entries."]
+             "**TOC entry**: dot leaders + page number, at least 3 entries; or page number first with an internal "
+             "link (≥ 3 lines)."]
     s5y, s5h = ys[4]
     rh = panel(None, 0, 0, RW, "Classification rules (step 5)", rules, draw=False)
     ry = max(top, s5y + s5h / 2 - rh / 2)
@@ -1093,7 +1094,8 @@ def fig04():
         ("navigation_links", "H", "always", True,
          ["• invisible links (no border, no appearance stream) for cross-references (“Kapitel 3.2”, “Abbildung 4”), "
           "TOC lines and plain URLs / e-mail addresses",
-          "• only unique targets; skipped and unresolved candidates are counted; written by the writer"]),
+          "• only unique targets; skipped and unresolved candidates are counted; written by the writer",
+          "• existing TOC links: destination corrected by the writer when it misses the heading"]),
     ]
     ys = []
     for i, (t, c, cond, opt, b) in enumerate(steps, 1):
@@ -1302,7 +1304,8 @@ def fig06():
         ("`ua_fixups.py`: structure", "D", False,
          ["LI children into LBody (7.2-20) · short table rows completed by geometry or ColSpan (7.2-42/43) · "
           "TH Scope (7.5-1) · skipped heading levels closed up (7.4.2-1) · Caption placement (UA-2 8.2.5.27) · "
-          "P around Hn · single Document root (UA-2 8.2.5.2) · orphan MCIDs in Form XObjects"]),
+          "P around Hn · single Document root (UA-2 8.2.5.2) · orphan MCIDs in Form XObjects · painting "
+          "operators without a path removed (ISO 32000-2 8.2) · embedded files get /F and /UF (7.11)"]),
         ("`ua_fixups.py`: objects and fonts", "D", False,
          ["annotation `/Contents` (7.18.1-2, 7.18.5-2) · optional-content names (7.10) · Type 1 `/CharSet` removed "
           "(7.21.4.2) · `.notdef` references removed, advance kept by a TJ offset (7.21.8) · missing font programs "
@@ -1311,7 +1314,7 @@ def fig06():
         ("`tounicode.py` (called from `ua_fixups`)", "DL", False,
          ["ToUnicode CMaps for Identity-encoded TrueType CID fonts and simple fonts. Sources in order: font `cmap` → "
           "`post` glyph names → Mac standard order, the last accepted only if OCR of the rendered glyphs agrees "
-          "≥ 0.85 (7.21.7). Wingdings / Symbol PUA values → Unicode (UA-2 8.4.3)."]),
+          "≥ 0.85 (7.21.7). Incomplete ToUnicode of Type 1 fonts completed from glyph names present in the program. Wingdings / Symbol PUA values → Unicode (UA-2 8.4.3)."]),
         ("Document level (stage 5)", "D", False,
          ["MarkInfo, Lang, title, DisplayDocTitle, Tabs, bookmarks, `/CIDSet` removal; an unverified `pdfuaid` "
           "claim already in the file is removed."]),

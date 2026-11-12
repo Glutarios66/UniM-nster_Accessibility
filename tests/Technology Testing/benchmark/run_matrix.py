@@ -35,6 +35,10 @@ CONFIGS = {
     # Bildbasierte Strukturanalyse (image_first) mit verschiedenen VLM-Anbietern (Nachtrag 2026-11-08)
     "v_gemma": ("image_first", True), "v_openai": ("image_first", True), "v_anthropic": ("image_first", True),
     "v_gemini": ("image_first", True),
+    # Regressionsprüfung 2026-11-11: dieselbe Codebasis mit (on) und ohne (off) TOC aus verlinkten Einträgen,
+    # Slug-Bindestrich-URLs und VLM-bestätigte Vektor-Logos
+    "xb_off": (str(LOCAL / "x_base_off.yaml"), False), "xb_on": ("baseline", False),
+    "xh_off": (str(LOCAL / "x_hyb_off.yaml"), True), "xh_on": ("hybrid", True),
 }
 # Umgebungsvariablen je Konfiguration (überschreiben .env). Freigabe für OpenAI, Anthropic und Gemini: Auftrag des
 # Autors vom 2026-11-08, nur für die Test Files.
@@ -56,6 +60,8 @@ PHASES = {  # phase -> [(configs, doc filter, repeats)]
     "final": [(["fb_baseline", "fh_hybrid", "fp_preserve", "fa_auto"], lambda d: d["split"] in ("dev", "holdout", "control"), 1),
               (["fh_nollm"], lambda d: d["split"] == "holdout" and DIGITAL(d) and d["type"] != "pdf20", 1)],
     "ext": [(["fb_baseline", "fp_preserve", "fa_auto_noai"], lambda d: d["split"] == "extended", 1)],
+    "regress": [(["xb_off", "xb_on", "xh_off", "xh_on"],
+                 lambda d: d["split"] in ("dev", "holdout") and DIGITAL(d) and d["type"] != "pdf20", 1)],
     "vision": [(["v_gemma", "v_openai", "v_anthropic", "v_gemini"],
                 lambda d: d["split"] in ("dev", "holdout") and DIGITAL(d) and d["type"] != "pdf20", 1)],
 }

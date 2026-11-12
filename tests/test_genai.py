@@ -50,6 +50,7 @@ def responder_factory(state):
             regs = state["regions"].pop(0) if state["regions"] else []
             m = re.search(r"in pixels of the page image \((\d+) x (\d+) px\)", sysmsg)
             state.setdefault("page_prompts", []).append("pixels" if m else "norm1000")
+            state.setdefault("page_users", []).append(user)
             if m and not state.get("raw_boxes"):  # the scripted boxes are 0-1000; answer like Claude, in pixels
                 w, h = int(m.group(1)), int(m.group(2))
                 regs = [dict(r, bbox=[r["bbox"][0] * w / 1000, r["bbox"][1] * h / 1000,
@@ -130,6 +131,8 @@ def test_image_first_rejects_ungrounded_regions(fixtures_dir, monkeypatch, genai
     tree = json.dumps(structure_tree(rs.output_pdf))
     assert "Completely invented" not in tree and "Leitfaden" in tree
     assert state["page_prompts"] == ["pixels"]  # Claude is asked for pixel coordinates of the image
+    assert "Document language: de" in state["page_users"][0]  # D29: alt texts in the document language
+    assert any(d["rule"] == "vlm.prompt_language" and d["outcome"].startswith("de") for d in decisions)
     assert "bbox_units=pixels" in s["summary"]
 
 
@@ -246,3 +249,246 @@ def test_refusal_is_reported(fixtures_dir, monkeypatch, genai_env):
                     AltTextOut, stage="enrich")
     assert gw.ledger[-1]["status"] == "AIRefusal"
     assert os.environ["ANTHROPIC_API_KEY"] == "test-key-not-real"
+
+
+def _logo_pdf(path, lang="de"):
+    """Page with one complex vector path (an outlined logo: many curve segments) and some body text."""
+    import pikepdf
+    pdf = pikepdf.new()
+    curves = " ".join(f"{100 + i * 4} {700 + (i % 5) * 15} {104 + i * 4} {760 - (i % 3) * 10} {108 + i * 4} "
+                      f"{700 + (i % 4) * 20} c" for i in range(30))  # about 125 x 60 pt (> 2500 pt²)
+    font = pdf.make_indirect(pikepdf.Dictionary(Type=pikepdf.Name.Font, Subtype=pikepdf.Name.Type1,
+                                                BaseFont=pikepdf.Name.Helvetica, Encoding=pikepdf.Name.WinAnsiEncoding))
+    body = (f"q 0 0 0.6 rg 100 700 m {curves} h f Q "
+            "BT /F1 12 Tf 72 600 Td (Willkommen an der Universitaet. Hier beginnt der Text der Broschuere.) Tj ET").encode()
+    pdf.pages.append(pikepdf.Page(pikepdf.Dictionary(Type=pikepdf.Name.Page, MediaBox=[0, 0, 595, 842],
+                                                     Resources=pikepdf.Dictionary(Font=pikepdf.Dictionary(F1=font)),
+                                                     Contents=pdf.make_stream(body))))
+    pdf.Root.Lang = pikepdf.String(lang)
+    pdf.save(path)
+    return path
+
+
+@pytest.mark.parametrize("decorative,expect_figure", [(False, True), (True, False)])
+def test_vector_logo_candidate_needs_vlm_confirmation(tmp_path, monkeypatch, genai_env, svc, decorative, expect_figure):
+    """A single complex path is a Figure only if the VLM gives an alt text and does not call it decorative;
+    otherwise it stays the artifact it was before candidates existed."""
+    def respond(body):
+        sysmsg = _system_text(body)
+        if "alternative text for figures" in sysmsg:
+            return {"decorative": decorative, "alt_text": "" if decorative else "Logo der Universität",
+                    "figure_type": "logo", "confidence": 0.9, "rationale": "logo"}
+        if "rule-based analyser" in sysmsg:
+            return {"blocks": [], "page_orders": [], "notes": ""}
+        raise AssertionError("unexpected prompt")
+    with FakeAnthropic(respond) as fake:
+        monkeypatch.setenv("ANTHROPIC_BASE_URL", fake.url)
+        rs = svc.process_file(_logo_pdf(tmp_path / f"logo_{decorative}.pdf"), "hybrid", {"no_cache": True})
+    assert rs.output_pdf is not None, rs.error
+    from pdfa11y.devtools.inspect import structure_tree
+    tree = json.dumps(structure_tree(rs.output_pdf))
+    assert ("Logo der Universit" in tree) == expect_figure
+    assert ('"Figure"' in tree) == expect_figure
+    run = svc.get_run(rs.run_id)
+    assert any(d["rule"] == "genai.logo_candidate.reject" for d in run["decisions"]) == (not expect_figure)
+
+
+def test_vector_logo_candidate_not_created_without_vlm(tmp_path, svc):
+    """baseline: no VLM can confirm, so a complex single path stays an artifact (no Figure without alt text)."""
+    rs = svc.process_file(_logo_pdf(tmp_path / "logo_base.pdf"), "baseline", {"no_cache": True})
+    from pdfa11y.devtools.inspect import structure_tree
+    assert '"Figure"' not in json.dumps(structure_tree(rs.output_pdf))
+
+
+def test_vector_figures_reserve_their_content(tmp_path, svc):
+    """Regression (2026-11-11): detect_figures must reserve a vector cluster's graphics and label text (otherwise the
+    label also became a P: "content owned by both"), and a logo candidate's graphics only (its text stays a P)."""
+    import pikepdf
+    from pathlib import Path
+    from pdfa11y.adapters.structure.rule_based import RuleBasedStructure, RuleStructureParams, _Analyzer
+    from pdfa11y.ir.io import load_ir
+    pdf = pikepdf.new()
+    font = pdf.make_indirect(pikepdf.Dictionary(Type=pikepdf.Name.Font, Subtype=pikepdf.Name.Type1,
+                                                BaseFont=pikepdf.Name.Helvetica, Encoding=pikepdf.Name.WinAnsiEncoding))
+    shapes = " ".join(f"0.9 0.5 0.1 rg {100 + k * 30} 640 25 25 re f" for k in range(5))
+    curves = " ".join(f"{100 + i * 4} {300 + (i % 5) * 15} {104 + i * 4} {360 - (i % 3) * 10} {108 + i * 4} "
+                      f"{300 + (i % 4) * 20} c" for i in range(30))
+    body = (f"q {shapes} Q BT /F1 9 Tf 110 648 Td (Studienberatung) Tj ET "
+            f"q 0 0 0.6 rg 100 300 m {curves} h f Q BT /F1 9 Tf 110 330 Td (Logo) Tj ET "
+            "BT /F1 12 Tf 72 500 Td (Hier beginnt der Text der Seite mit einem ganzen Satz.) Tj ET").encode()
+    pdf.pages.append(pikepdf.Page(pikepdf.Dictionary(Type=pikepdf.Name.Page, MediaBox=[0, 0, 595, 842],
+                                                     Resources=pikepdf.Dictionary(Font=pikepdf.Dictionary(F1=font)),
+                                                     Contents=pdf.make_stream(body))))
+    src = tmp_path / "figs.pdf"
+    pdf.save(src)
+    rs = svc.process_file(src, "baseline", {"no_cache": True})
+    assert rs.status in ("succeeded", "partial"), rs.error
+    snap = sorted(Path(rs.run_dir, "snapshots").glob("*layout*.json"))[0]
+    ir = load_ir(snap)
+
+    class Ctx:
+        working_pdf, work_dir, shared, settings, ai = src, tmp_path, {}, None, None
+    a = _Analyzer(ir, Ctx(), RuleStructureParams(vector_logo_candidates=True), RuleBasedStructure())
+    figs = a.detect_figures()[0]
+    cluster = next(f for f in figs if f["rule"] == "rule:vector-cluster-figure")
+    cand = next(f for f in figs if f["rule"] == "rule:vector-logo-candidate")
+    assert cluster["spans"] and all(s.id in a.consumed_spans for s in cluster["spans"])
+    assert all(g.id in a.consumed_graphics for g in cluster["graphics"] + cand["graphics"])
+    logo_text = [s for s in ir.pages[0].spans if s.text == "Logo"]
+    assert logo_text and not cand["spans"] and all(s.id not in a.consumed_spans for s in logo_text)
+
+
+def test_vector_cluster_figure_owns_its_label_once(tmp_path, svc):
+    """Regression (2026-11-11): a vector cluster Figure (>= 4 paths) with a short label inside must reserve its
+    graphics and label text; otherwise the label also became a P (IR validation: content owned twice)."""
+    import pikepdf
+    pdf = pikepdf.new()
+    font = pdf.make_indirect(pikepdf.Dictionary(Type=pikepdf.Name.Font, Subtype=pikepdf.Name.Type1,
+                                                BaseFont=pikepdf.Name.Helvetica, Encoding=pikepdf.Name.WinAnsiEncoding))
+    shapes = " ".join(f"0.9 0.5 0.1 rg {100 + k * 30} 640 25 25 re f" for k in range(5))
+    body = (f"q {shapes} Q BT /F1 9 Tf 110 648 Td (Studienberatung) Tj ET "
+            "BT /F1 12 Tf 72 500 Td (Hier beginnt der Text der Seite mit einem ganzen Satz.) Tj ET").encode()
+    pdf.pages.append(pikepdf.Page(pikepdf.Dictionary(Type=pikepdf.Name.Page, MediaBox=[0, 0, 595, 842],
+                                                     Resources=pikepdf.Dictionary(Font=pikepdf.Dictionary(F1=font)),
+                                                     Contents=pdf.make_stream(body))))
+    pdf.Root.Lang = pikepdf.String("de")
+    src = tmp_path / "cluster.pdf"
+    pdf.save(src)
+    rs = svc.process_file(src, "baseline", {"no_cache": True})
+    assert rs.status in ("succeeded", "partial") and rs.output_pdf is not None, rs.error
+    from pdfa11y.devtools.inspect import structure_tree
+    assert '"Figure"' in json.dumps(structure_tree(rs.output_pdf))
+
+
+def test_vector_logo_candidate_not_over_photos(tmp_path, svc):
+    """Regression (lehrreich p. 27): a decorative shape behind photos is no logo candidate - the VLM crop would show
+    the photos and the alt text would describe them."""
+    import pikepdf
+    from pathlib import Path
+    from pdfa11y.adapters.structure.rule_based import RuleBasedStructure, RuleStructureParams, _Analyzer
+    from pdfa11y.ir.io import load_ir
+    pdf = pikepdf.new()
+    img = pdf.make_stream(b"\x80" * (20 * 20 * 3), Type=pikepdf.Name.XObject, Subtype=pikepdf.Name.Image, Width=20,
+                          Height=20, ColorSpace=pikepdf.Name.DeviceRGB, BitsPerComponent=8)
+    curves = " ".join(f"{100 + i * 4} {300 + (i % 5) * 15} {104 + i * 4} {360 - (i % 3) * 10} {108 + i * 4} "
+                      f"{300 + (i % 4) * 20} c" for i in range(30))
+    body = f"q 1 0.8 0.9 rg 100 300 m {curves} h f Q q 60 0 0 60 120 305 cm /Im0 Do Q".encode()
+    pdf.pages.append(pikepdf.Page(pikepdf.Dictionary(Type=pikepdf.Name.Page, MediaBox=[0, 0, 595, 842],
+                                                     Resources=pikepdf.Dictionary(XObject=pikepdf.Dictionary(Im0=img)),
+                                                     Contents=pdf.make_stream(body))))
+    src = tmp_path / "shape_photo.pdf"
+    pdf.save(src)
+    rs = svc.process_file(src, "baseline", {"no_cache": True})
+    ir = load_ir(sorted(Path(rs.run_dir, "snapshots").glob("*layout*.json"))[0])
+
+    class Ctx:
+        working_pdf, work_dir, shared, settings, ai = src, tmp_path, {}, None, None
+    figs = _Analyzer(ir, Ctx(), RuleStructureParams(vector_logo_candidates=True), RuleBasedStructure()).detect_figures()
+    assert not any(f["rule"] == "rule:vector-logo-candidate" for f in figs.get(0, []))
+
+
+# ---------------------------------------------------------------------------
+# D29: language of generated alt text
+# ---------------------------------------------------------------------------
+
+EN_ALT = "Round blue emblem of the university with a stylised building and the name written underneath."
+DE_ALT = "Rundes blaues Emblem der Universität mit einem stilisierten Gebäude und dem Namen darunter."
+
+
+def test_alt_language_mismatch_detection():
+    from pdfa11y.adapters.enrich.langdetect import alt_language_mismatch
+    found = alt_language_mismatch(EN_ALT, "de-DE")
+    assert found is not None and found[0] == "en" and found[1] >= 0.9
+    assert alt_language_mismatch(DE_ALT, "de") is None
+    assert alt_language_mismatch(EN_ALT, "en-US") is None
+    assert alt_language_mismatch("Logo of Münster", "de") is None  # fewer than 4 words: not judged
+    assert alt_language_mismatch(EN_ALT, None) is None  # unknown document language: not judged
+
+
+def test_prompt_language_prefers_catalog_then_detection():
+    from types import SimpleNamespace as NS
+
+    from pdfa11y.adapters.enrich.langdetect import prompt_language
+    text = "Die Universität begrüßt alle neuen Studierenden und wünscht einen guten Start in das Studium."
+    pages = [NS(lines=[NS(text=text)])]
+    assert prompt_language(NS(metadata=NS(lang="en-GB", lang_source="catalog"), pages=pages)) == ("en-GB", "catalog")
+    lang, src = prompt_language(NS(metadata=NS(lang=None, lang_source=None), pages=pages))
+    assert lang == "de" and src.startswith("detected:")
+    assert prompt_language(NS(metadata=NS(lang=None, lang_source=None), pages=[])) == (None, "unknown")
+
+
+@pytest.mark.parametrize("translation,expect", [(DE_ALT, "translated"), (EN_ALT, "kept_with_lang")])
+def test_alt_text_in_other_language_is_translated_or_tagged(tmp_path, monkeypatch, genai_env, svc, translation, expect):
+    """An English alt text in a German document gets one translation request; a translation that is still English
+    is not used, and the Figure gets /Lang en instead."""
+    seen = []
+
+    def respond(body):
+        sysmsg = _system_text(body)
+        if "alternative text for figures" in sysmsg:
+            return {"decorative": False, "alt_text": EN_ALT, "figure_type": "logo", "confidence": 0.9, "rationale": "logo"}
+        if "translate the alternative text" in sysmsg:
+            seen.append(body["messages"][0]["content"][-1]["text"])
+            return {"alt_text": translation}
+        if "rule-based analyser" in sysmsg:
+            return {"blocks": [], "page_orders": [], "notes": ""}
+        raise AssertionError("unexpected prompt")
+    with FakeAnthropic(respond) as fake:
+        monkeypatch.setenv("ANTHROPIC_BASE_URL", fake.url)
+        rs = svc.process_file(_logo_pdf(tmp_path / f"lang_{expect}.pdf"), "hybrid", {"no_cache": True})
+    assert rs.output_pdf is not None, rs.error
+    assert len(seen) == 1 and "Requested language: de" in seen[0] and EN_ALT in seen[0]
+    run = svc.get_run(rs.run_id)
+    d = [x for x in run["decisions"] if x["rule"] == "genai.alt.language"]
+    assert len(d) == 1 and d[0]["outcome"] == expect
+    alt, lang = _single_figure(rs.output_pdf)
+    if expect == "translated":
+        assert alt == DE_ALT and lang is None
+    else:
+        assert alt == EN_ALT and str(lang) == "en"
+
+
+def _single_figure(path):
+    """(/Alt, /Lang or None) of the only Figure in the structure tree."""
+    import pikepdf
+    with pikepdf.open(path) as pdf:
+        figs = []
+
+        def walk(e, depth=0):
+            if depth > 40:
+                return
+            if str(e.get("/S")) == "/Figure":
+                figs.append(e)
+            k = e.get("/K")
+            for c in (list(k) if isinstance(k, pikepdf.Array) else [k]):
+                if isinstance(c, pikepdf.Dictionary) and "/S" in c:
+                    walk(c, depth + 1)
+        walk(pdf.Root.StructTreeRoot)
+        assert len(figs) == 1
+        lang = figs[0].get("/Lang")
+        return str(figs[0].get("/Alt")), (str(lang) if lang is not None else None)
+
+
+def test_alt_text_in_page_language_is_not_translated_to_a_wrong_catalog_lang(tmp_path, monkeypatch, genai_env, svc):
+    """Catalog /Lang en, German page text, German alt text: the alt text is right, the /Lang is not. No translation
+    request; the Figure gets /Lang de."""
+    calls = []
+
+    def respond(body):
+        sysmsg = _system_text(body)
+        if "alternative text for figures" in sysmsg:
+            return {"decorative": False, "alt_text": DE_ALT, "figure_type": "logo", "confidence": 0.9, "rationale": "logo"}
+        if "translate the alternative text" in sysmsg:
+            calls.append(1)
+            return {"alt_text": EN_ALT}
+        if "rule-based analyser" in sysmsg:
+            return {"blocks": [], "page_orders": [], "notes": ""}
+        raise AssertionError("unexpected prompt")
+    with FakeAnthropic(respond) as fake:
+        monkeypatch.setenv("ANTHROPIC_BASE_URL", fake.url)
+        rs = svc.process_file(_logo_pdf(tmp_path / "wrong_catalog.pdf", lang="en"), "hybrid", {"no_cache": True})
+    assert rs.output_pdf is not None, rs.error
+    assert calls == []
+    assert _single_figure(rs.output_pdf) == (DE_ALT, "de")
+    d = [x for x in svc.get_run(rs.run_id)["decisions"] if x["rule"] == "genai.alt.language"]
+    assert len(d) == 1 and d[0]["outcome"] == "kept_with_lang"

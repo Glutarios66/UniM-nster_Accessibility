@@ -119,6 +119,17 @@ Evidence abbreviations:
 - **[H]** Single-run evaluation misses mainly unstable top scores, i.e. the errors that would hide a barrier; this is
   the reason for the confirmation run, not a measured property of the judge.
 
+- **[O] GenAI as a confirmer of rule candidates is safe only with a geometric guard.** Of five VLM confirmations of
+  vector logo candidates, four were correct logos; one was a decorative shape behind photos, which the VLM
+  "confirmed" by describing the photos in the crop. The guard (no candidates over raster images) is a rule, not a
+  model property (D28).
+- **[O] Existing TOC links are often whole-page destinations.** In the InDesign brochure 25 of 35 TOC links pointed
+  to the whole page; PAC flags exactly this (R-14, D28).
+- **[O] A VLM writes alt text in English unless it is told the language.** In stored image-first runs (prompt
+  without a language, `page-1.0`/`page-1.1`), 79 of 279 checked alt texts were in another language than the document
+  (gemma-4 32/97, gpt-5.5 28/71, claude-opus-5-5 19/102, gemini-3.5-flash 0/9); in `genai_alt_text`, whose prompt
+  names the language, 0 of 1594 (D29, `results/alt_language.json`).
+
 ### Hypotheses (not tested)
 
 - **[H]** The low acceptance of LLM reading orders (12 of 110) is caused by the prompt design rather than model

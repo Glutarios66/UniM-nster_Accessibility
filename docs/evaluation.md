@@ -106,7 +106,7 @@ References exist for 4 documents.
 
 | Suite | Size | Last result |
 |---|---|---|
-| `tests/` (pdfa11y) | 109 test functions, 126 test cases | 126 passed, 2026-11-08 |
+| `tests/` (pdfa11y) | 125 test functions, 146 test cases | 146 passed, 2026-11-12 |
 | `pdfeval/tests/` | – | 116 passed, 2026-11-10 |
 | pdfeval mutation tests | 43 mutations | 42/43 detected, 43/43 monotone (`pdfeval/docs/validation/mutations.md`, 2026-11-04) |
 
@@ -167,6 +167,8 @@ Consent: Test Files and their derived versions may be sent to uniGPT (consent of
 | Batch runs over Test Files | 2026-11-04/05 | baseline, hybrid with uniGPT | summarised in D15, D16 ([design-decisions.md](design-decisions.md)) |
 | Technology test T1–T9 | 2026-11-05/06 | per-stage libraries and models | `tests/Technology Testing/PROTOKOLL.md`, `results/`, [technology-benchmark.md](technology-benchmark.md) section 4 |
 | Pipeline benchmark | 2026-11-07/08 | 26 configurations, 271 runs, pre-registered protocol | [technology-benchmark.md](technology-benchmark.md); raw data `tests/Technology Testing/benchmark/results/` |
+| Alt text language (D29) | 2026-11-12 | scan of all stored runs with pdfa11y's own rule (lingua, ≥ 4 words, confidence ≥ 0.9; no AI); image-first after the change on info_plagiate (gemma-4-31B-it, uniGPT, one run); a second document was not evaluable (uniGPT HTTP 503) | D29; `tests/Technology Testing/benchmark/alt_language_scan.py`, `results/alt_language.json` |
+| Regression check of the brochure changes (D28) | 2026-11-11/12 | same code with and without the changes; `baseline` and `hybrid` on the 14 digital main documents (dev + holdout), one run each; veraPDF, pdfeval T, element counts; ≈ 0.4 credits | `tests/Technology Testing/benchmark/results/regress.json`; D28 |
 | Cheaper semantic evaluation (pdfeval config 1.2.0) | 2026-11-10 | 3 remediated Test Files (`fh_hybrid`: Titel, Überschriften, db2516), judge DeepSeek-V4-Flash, one run per variant: quick 1.1.0 vs 1.2.0, `reasoning_effort` low vs default, deep (adaptive) vs full; ≈ 0.24 credits | pdfeval ADR-0010; `tests/Technology Testing/benchmark/results/semantic_efficiency.json` |
 | Image-first with four VLMs (addendum, not pre-registered) | 2026-11-08 | `image_first`, prompt `page-1.1`; gemma-4-31B-it (uniGPT), gpt-5.5, claude-opus-5-5, gemini-3.5-flash; 11 digital Test Files, one run each; veraPDF, pdfeval T, reference metrics, no semantic evaluation | [technology-benchmark.md](technology-benchmark.md) section 13; `results/vision.json` |
 

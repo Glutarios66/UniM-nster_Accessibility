@@ -1,0 +1,145 @@
+{
+ "rule": "alt_language_mismatch (lingua, >= 4 words, confidence >= 0.9)",
+ "groups": {
+  "genai_alt_text | alt-1.1 | unigpt/gemma-3-27b-it": {
+   "runs": 2,
+   "alt_texts": 25,
+   "checked": 25,
+   "other_language": 0,
+   "examples": []
+  },
+  "genai_alt_text | alt-1.1 | unigpt/gemma-4-31B-it": {
+   "runs": 129,
+   "alt_texts": 1571,
+   "checked": 1569,
+   "other_language": 0,
+   "examples": []
+  },
+  "vlm_page_structure | page-1.0 | gemini/gemini-3.5-flash": {
+   "runs": 1,
+   "alt_texts": 1,
+   "checked": 0,
+   "other_language": 0,
+   "examples": []
+  },
+  "vlm_page_structure | page-1.0 | openai/gpt-5.5": {
+   "runs": 1,
+   "alt_texts": 1,
+   "checked": 1,
+   "other_language": 1,
+   "examples": [
+    {
+     "run": "run-0d740474ff26",
+     "document_lang": "en-DE",
+     "alt": "Symbol eines PDF-Dokuments mit Barrierefreiheits-Icon."
+    }
+   ]
+  },
+  "vlm_page_structure | page-1.0 | unigpt/gemma-4-31B-it": {
+   "runs": 6,
+   "alt_texts": 45,
+   "checked": 40,
+   "other_language": 10,
+   "examples": [
+    {
+     "run": "run-59d734de61cf",
+     "document_lang": "de-DE",
+     "alt": "Infographic showing key statistics of the University of Münster: Founded 1780, 250 university buildi"
+    },
+    {
+     "run": "run-59d734de61cf",
+     "document_lang": "de-DE",
+     "alt": "View of a university building with a dome, surrounded by autumn trees and a paved area."
+    },
+    {
+     "run": "run-59d734de61cf",
+     "document_lang": "de-DE",
+     "alt": "Exterior view of a university building with a green lawn and trees."
+    }
+   ]
+  },
+  "vlm_page_structure | page-1.1 | anthropic/claude-opus-5-5": {
+   "runs": 9,
+   "alt_texts": 106,
+   "checked": 102,
+   "other_language": 19,
+   "examples": [
+    {
+     "run": "run-2e1541cb5e10",
+     "document_lang": "de",
+     "alt": "Two women researchers smiling, beside a stack of books crossed out with a large white X"
+    },
+    {
+     "run": "run-2e1541cb5e10",
+     "document_lang": "de",
+     "alt": "Puzzle pieces labelled with the word translation in several languages"
+    },
+    {
+     "run": "run-2e1541cb5e10",
+     "document_lang": "de",
+     "alt": "Group photo of the student advisory office team in a hallway"
+    }
+   ]
+  },
+  "vlm_page_structure | page-1.1 | gemini/gemini-3.5-flash": {
+   "runs": 3,
+   "alt_texts": 10,
+   "checked": 9,
+   "other_language": 0,
+   "examples": []
+  },
+  "vlm_page_structure | page-1.1 | openai/gpt-5.5": {
+   "runs": 6,
+   "alt_texts": 73,
+   "checked": 70,
+   "other_language": 27,
+   "examples": [
+    {
+     "run": "run-42b99973361f",
+     "document_lang": "en-DE",
+     "alt": "Dokumentsymbol mit Barrierefreiheits-Personenlogo"
+    },
+    {
+     "run": "run-bbe2137e7608",
+     "document_lang": "de",
+     "alt": "Two women beside a tall stack of books marked with a large white X."
+    },
+    {
+     "run": "run-bbe2137e7608",
+     "document_lang": "de",
+     "alt": "Soldiers and civilians at night with a Turkish flag in front of a monument."
+    }
+   ]
+  },
+  "vlm_page_structure | page-1.1 | unigpt/gemma-4-31B-it": {
+   "runs": 6,
+   "alt_texts": 62,
+   "checked": 57,
+   "other_language": 22,
+   "examples": [
+    {
+     "run": "run-2e005e252a0a",
+     "document_lang": "de",
+     "alt": "Flowchart showing the process of handling suspected plagiarism, from initial accusation to final dec"
+    },
+    {
+     "run": "run-2ee87155bf77",
+     "document_lang": "de-DE",
+     "alt": "Infographic showing key statistics of the University of Münster: Founded 1780, 250 university buildi"
+    },
+    {
+     "run": "run-2ee87155bf77",
+     "document_lang": "de-DE",
+     "alt": "View of a university building with a dome, surrounded by autumn trees and a paved area."
+    }
+   ]
+  },
+  "vlm_page_structure | page-1.2 | unigpt/gemma-4-31B-it": {
+   "runs": 1,
+   "alt_texts": 5,
+   "checked": 5,
+   "other_language": 0,
+   "examples": []
+  }
+ }
+}

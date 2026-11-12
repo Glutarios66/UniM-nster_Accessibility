@@ -20,6 +20,8 @@ from pdfa11y.ports.stage import AdapterParams, Stage, StageAdapter, StageResult,
 
 TOC_ENTRY_RE = re.compile(r"(?:\.\s?){3,}\s*[0-9ivxlcdm]{1,6}\s*$|…+\s*[0-9ivxlcdm]{1,6}\s*$", re.I)
 TOC_MIN_ENTRIES = 3  # a single dotted line is no table of contents
+# brochures (InDesign): "6 Grußworte", "11 Die Universität ..." - page number first, no leaders, each entry linked
+TOC_LEAD_RE = re.compile(r"^\s*[0-9ivxlcdm]{1,4}\s+\S", re.I)
 CAPTION_RE = re.compile(r"^\s*(figure|fig\.?|table|tab\.?|abbildung|abb\.|tabelle|chart|diagram|exhibit)\s*\d+[\.:]?", re.I)
 BULLET_RE = re.compile(r"^\s*([•◦▪▫‣⁃●○■□∙·\-–—*]|\(cid:\d+\)|[\uf0b7\uf0a7\uf076\uf0d8])\s+")
 ENUM_RE = re.compile(r"^\s*(\(?(\d{1,3}|[a-zA-Z]|[ivxlcdm]{1,6}|[IVXLCDM]{1,6})[\.\)])\s+")
@@ -41,6 +43,11 @@ class RuleStructureParams(AdapterParams):
     merge_continuations: bool = True  # merge paragraphs split across columns/pages
     vector_figure_min_paths: int = 4
     vector_figure_min_area: float = 2500.0
+    # single complex vector paths (logos with outlined lettering) become *candidate* Figures that a VLM must confirm
+    # (genai_alt_text); unconfirmed candidates go back to artifacts (pikepdf_writer). Off unless a VLM step follows.
+    vector_logo_candidates: bool = False
+    toc_linked_entries: bool = True  # TOC from lines that start with a page number and carry an internal link
+    vector_logo_min_ops: int = 16  # path operators of the unit; a rule or border has 1-5
 
 
 @dataclass
@@ -382,6 +389,22 @@ class _Analyzer:
                         self.consumed_graphics.add(g.id)
                     for s in inside:
                         self.consumed_spans.add(s.id)
+                elif self.p.vector_logo_candidates and bb.area >= self.p.vector_figure_min_area and \
+                        bb.area < 0.6 * area and not all(g.is_line for g in cl) and \
+                        max(g.op_end - g.op_start for g in cl) >= self.p.vector_logo_min_ops:
+                    inside = [s for s in page.spans if s.id not in self.consumed_spans and bb.contains_point(s.bbox.cx, s.bbox.cy)]
+                    if len(" ".join(s.text.strip() for s in inside)) > FIGURE_MAX_LABEL_TEXT:
+                        continue  # text on a shape, not a logo
+                    if any(g.kind in (GraphicKind.IMAGE, GraphicKind.INLINE_IMAGE) and
+                           g.bbox.intersection_area(bb) >= 0.1 * bb.area for g in page.graphics):
+                        # a shape behind or around photos (lehrreich p. 27): the VLM crop would show the photos
+                        # and describe them, not the shape
+                        continue
+                    # the candidate takes no text: if it goes back to an artifact, its text must stay tagged as before
+                    out[page.index].append({"bbox": bb, "graphics": cl, "spans": [], "rule": "rule:vector-logo-candidate",
+                                            "conf": 0.4, "caption": None, "candidate": True})
+                    for g in cl:  # only the graphics are reserved; the text stays free for its own P
+                        self.consumed_graphics.add(g.id)
         return out
 
     # -- paragraph segmentation ------------------------------------------
@@ -424,17 +447,37 @@ class _Analyzer:
         return blocks
 
     # -- classification ---------------------------------------------------
+    def _linked_toc_lines(self, pi: int, blocks: list[Block]) -> set[int]:
+        """ids of lines that start with a page number and carry an internal link (no URI) of the source."""
+        links = [a.rect for a in self.ir.pages[pi].annotations if a.subtype == "Link" and not a.uri and a.dest]
+        if not links or not self.p.toc_linked_entries:
+            return set()
+        out = set()
+        for b in blocks:
+            for l in b.lines:
+                if TOC_LEAD_RE.match(l.text) and len(l.text) <= 160 and \
+                        any(l.bbox.intersection_area(r) >= 0.5 * max(l.bbox.area, 1e-6) for r in links):
+                    out.add(id(l))
+        return out if len(out) >= TOC_MIN_ENTRIES else set()
+
     def classify(self, blocks_by_page: dict[int, list[Block]]) -> None:
         body = self.body_size
         heading_blocks: list[Block] = []
         toc_entries = sum(1 for bs in blocks_by_page.values() for b in bs for l in b.lines if TOC_ENTRY_RE.search(l.text))
         for pi, blocks in blocks_by_page.items():
+            linked = self._linked_toc_lines(pi, blocks)
             for b in blocks:
                 text = b.text.strip()
                 if toc_entries >= TOC_MIN_ENTRIES and TOC_ENTRY_RE.search(b.lines[0].text) \
                         and sum(1 for l in b.lines if TOC_ENTRY_RE.search(l.text)) * 2 >= len(b.lines):
                     b.kind = "toc"
                     b.evidence.append(Evidence(kind="toc_dot_leader", value=len(b.lines)))
+                    continue
+                n_linked = sum(1 for l in b.lines if id(l) in linked)
+                if linked and id(b.lines[0]) in linked and n_linked * 2 > len(b.lines):
+                    b.kind = "toc"
+                    b.evidence.append(Evidence(kind="toc_linked_entries", value=n_linked,
+                                               detail="lines start with a page number and carry an internal link"))
                     continue
                 if CAPTION_RE.match(text) and len(text) < 400:
                     b.kind = "caption"
@@ -550,8 +593,8 @@ class _Analyzer:
                 cands = (tables_by_page.get(pi, []) if is_table_cap else figures_by_page.get(pi, []))
                 best, best_d = None, 1e9
                 for obj in cands:
-                    if obj["caption"] is not None:
-                        continue
+                    if obj["caption"] is not None or obj.get("candidate"):
+                        continue  # a candidate may become an artifact again: never give it a caption
                     ob = obj["bbox"]
                     if _x_overlap(ob, b.bbox) <= 0:
                         continue
@@ -617,9 +660,16 @@ class _Analyzer:
                         current_toc = self.new_el(Role.TOC, container(), confidence=0.8, evidence=b.evidence,
                                                   provenance=[self.prov("rule:toc-dot-leaders")])
                     item: list[Line] = []
+                    lead = any(ev.kind == "toc_linked_entries" for ev in b.evidence)
                     for line in b.all_lines:  # one TOCI per entry; a wrapped title belongs to the entry it ends in
+                        if lead and item and TOC_LEAD_RE.match(line.text):
+                            # page number first: a numbered line starts the next entry
+                            toci = self.new_el(Role.TOCI, current_toc, confidence=0.8,
+                                               provenance=[self.prov("rule:toc-linked-entries")])
+                            self.attach_spans(toci, [self.spans[s] for ln in item for s in ln.span_ids])
+                            item = []
                         item.append(line)
-                        if TOC_ENTRY_RE.search(line.text):
+                        if not lead and TOC_ENTRY_RE.search(line.text):
                             toci = self.new_el(Role.TOCI, current_toc, confidence=0.8,
                                                provenance=[self.prov("rule:toc-dot-leaders")])
                             self.attach_spans(toci, [self.spans[s] for ln in item for s in ln.span_ids])

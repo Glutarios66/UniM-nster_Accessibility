@@ -33,6 +33,19 @@ ALT_TEXT_SCHEMA = {
 }
 
 FORMULA_VERSION = "formula-1.0"
+ALT_LANG_VERSION = "alt-lang-1.0"
+ALT_LANG_SYSTEM = (
+    "You translate the alternative text of a figure in a PDF document into the requested language. " + UNTRUSTED +
+    " Keep the meaning exactly: do not add, remove or interpret information. Keep proper names, numbers and text "
+    "quoted from the figure as they are. Return only the translated alternative text."
+)
+ALT_LANG_SCHEMA = {
+    "type": "object",
+    "properties": {"alt_text": {"type": "string"}},
+    "required": ["alt_text"],
+    "additionalProperties": False,
+}
+
 FORMULA_SYSTEM = (
     "You transcribe images of mathematical formulas in PDF documents for blind and low-vision readers (WCAG 2.x "
     "1.1.1, PDF/UA Formula). " + UNTRUSTED + " Return (1) the formula exactly as shown as LaTeX: no surrounding $ or "
@@ -82,7 +95,7 @@ REFINE_SCHEMA = {
     "additionalProperties": False,
 }
 
-PAGE_VERSION = "page-1.1"  # 1.1: coordinate convention per provider (page_system); wording otherwise as page-1.0
+PAGE_VERSION = "page-1.2"  # 1.1: coordinate convention per provider; 1.2: document language in the user text (D29)
 _PAGE_COORDS = {
     "norm1000": "Coordinates: bbox [x0, y0, x1, y1] in a 0-1000 normalised system with origin at the TOP-LEFT of "
                 "the page image.",

@@ -194,3 +194,46 @@ def test_wingdings_pua_mapped_to_unicode():
     m, width = T.parse_cmap(f.ToUnicode.read_bytes())
     assert width == 2 and m[0x85] == "☐" and m[0x86] == ""  # unknown code is kept and reported
     assert ch["pua_symbols_mapped_to_unicode"] == 1
+
+
+def test_painting_without_path_removed():
+    """ISO 32000-2 8.2 (PAC: operator "f" not allowed in this current state). WeasyPrint 68 writes "J j M f" and
+    "... B" without a path (Test PDFs/test5.pdf). They paint nothing: removed, together with an Artifact sequence
+    that contained only them. Valid paths, MCID sequences and pre-existing empty sequences stay."""
+    pdf = pikepdf.new()
+    pdf.add_blank_page(page_size=(200, 200))
+    content = (b"q 1 w 0 J 0 j 4 M f Q "                                   # empty fill at page level
+               b"0 J 0 j 4 M /Artifact <</Type /Layout>> BDC B EMC "         # as in test5: Artifact holds only it
+               b"/Artifact <</Type /Layout>> BDC 1 w f EMC "                 # Artifact keeps "1 w": not emptied
+               b"/Artifact BMC EMC "                                         # already empty: not ours, kept
+               b"/P <</MCID 0>> BDC f EMC "                                  # tagged sequence: operator removed only
+               b"0 0 1 rg 10 10 50 50 re f "                                 # valid path: kept
+               b"20 20 m 80 80 l S")
+    pdf.pages[0].obj.Contents = pdf.make_stream(content)
+    ir, changes = _ir(), defaultdict(int)
+    U._fix_empty_paint(pdf, ir, changes)
+    ops = [str(i.operator) for i in pikepdf.parse_content_stream(pdf.pages[0])]
+    assert changes["empty_path_paint_removed"] == 4 and changes["empty_marked_content_removed"] == 1
+    assert ops.count("f") == 1 and ops.count("S") == 1 and "B" not in ops
+    assert ops.count("BMC") == 1 and ops.count("BDC") == 2  # pre-existing empty BMC, the "1 w" and MCID sequences
+    assert any(d.rule == "writer.content.empty_path_paint" for d in ir.decisions)
+
+
+def test_embedded_file_specs_get_f_and_uf():
+    """PDF/UA-1 7.11-1 (PAC: "F" or "UF" key missing in file specification). GPT.pdf embeds sample_tone.wav with
+    /F only. /UF is filled from /F; a direct file specification with /UF only gets an ASCII /F."""
+    pdf = pikepdf.new()
+    pdf.add_blank_page()
+    data = pdf.make_stream(b"RIFF....WAVE", Type=pikepdf.Name.EmbeddedFile)
+    fs1 = pdf.make_indirect(pikepdf.Dictionary(Type=pikepdf.Name.Filespec, F=pikepdf.String("sample_tone.wav"),
+                                               EF=pikepdf.Dictionary(F=data)))
+    pdf.Root.Names = pikepdf.Dictionary(EmbeddedFiles=pikepdf.Dictionary(Names=[pikepdf.String("sample_tone.wav"), fs1]))
+    fs2 = pikepdf.Dictionary(Type=pikepdf.Name.Filespec, UF=pikepdf.String("Übersicht.csv"), EF=pikepdf.Dictionary(F=data))
+    pdf.pages[0].obj.Annots = pdf.make_indirect(pikepdf.Array([pdf.make_indirect(pikepdf.Dictionary(
+        Type=pikepdf.Name.Annot, Subtype=pikepdf.Name.FileAttachment, Rect=[0, 0, 10, 10], FS=fs2))]))
+    ir, changes = _ir(), defaultdict(int)
+    U._fix_filespecs(pdf, ir, changes)
+    assert str(fs1.UF) == "sample_tone.wav" and fs1.EF.UF.objgen == data.objgen
+    a = pdf.pages[0].obj.Annots[0]
+    assert str(a.FS.F) == "Ubersicht.csv" and str(a.FS.UF) == "Übersicht.csv"
+    assert changes["filespec_uf_added"] == 1 and changes["filespec_f_added"] == 1

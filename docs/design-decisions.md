@@ -57,6 +57,8 @@ Status values:
 | D25 | Pipeline benchmark: technology per stage, router by measured GenAI benefit | 2026-11-08 | accepted | yes | [technology-benchmark.md](technology-benchmark.md) |
 | D26 | Bounding-box convention per VLM provider in `vlm_page_structure` | 2026-11-08 | accepted | yes | live probe with a synthetic page, image-first experiment |
 | D27 | AI keys on the public server: shared uniGPT key behind LiteLLM, users' own commercial keys directly to the provider | 2026-11-08 | accepted (implemented; deployed on the university VM 2026-11-09) | yes | LiteLLM docs and issue #17115; local proxy check 2026-11-08; `tests/test_api_byok.py` |
+| D28 | Brochure structure: TOC from linked entries, VLM-confirmed vector logos, slug-hyphen URLs; GenAI only where it cannot make the result worse | 2026-11-11 | accepted | yes | regression check `results/regress.json` (14 documents, with/without) |
+| D29 | Alt text in the document language: language in the image-first prompt; check of every generated alt text with one translation or Figure `/Lang` | 2026-11-12 | accepted | yes | scan of stored runs `results/alt_language.json`; two image-first runs 2026-11-12 |
 | P1 | Remove `llm_refine` from `hybrid` | 2026-11-08 | proposed | yes | D25 |
 | P2 | Narrow the `maybe_formulas` condition of the baseline | 2026-11-08 | proposed | undocumented | D25 |
 | P3 | Refine R1 for documents whose existing lists or tables are defective | 2026-11-08 | proposed | undocumented | D25 |
@@ -265,6 +267,7 @@ lines with dot leaders, and URLs or e-mail addresses written as text.
 - **URLs broken across lines.**
   - Joined only when unambiguous: a dot at the line end followed by a TLD-like start (`uni-muenster.` + `de/event/…`), or a slash followed by a lowercase ASCII path that is not a prose word.
   - A URL broken at a hyphen is **not linked** and is reported as `enrich.nav_ambiguous_url_wrap`. The hyphen may be part of the URL (`behinderte-und-chronisch…`) or typographic hyphenation (`meldeangelegen-heiten`). A first version joined such URLs and produced truncated targets; the independent measurement in `pdfeval` caught this.
+    *Revised 2026-11-11 (D28):* inside a slug path the hyphen is taken as part of the URL when the broken segment already joins ≥ 3 words with hyphens and the continuation joins ≥ 2 (`_slug_hyphen`; `referat-fuer-behinderte-und-` + `chronisch-kranke-studierende`). Everything else stays unlinked.
 - **Not yet covered:** footnote ↔ note links, bibliography citations ("[12]", "(Müller 2020)") and
   page references ("S. 17"), which need printed page labels.
 
@@ -721,6 +724,78 @@ semantic (VLM classifies Figure crops) or using a layout detector, is not built 
   - Status: code and tests implemented; deployed on the university VM on 2026-11-09 (reachable only from the
     university network, L-OPS-08). Virtual key and spend recording checked live; exhausting the budget not tested
     (L-OPS-06, L-OPS-07).
+
+## D28 Brochure structure and "GenAI where it cannot make it worse" (2026-11-11)
+
+* **Context.** PAC and a manual look at "Informationen für Erstsemester" (a brochure) showed three gaps: the TOC
+  (page number first, no leaders, every entry linked) was no TOC; the university logo on the cover (one outlined
+  vector path) was an artifact; `www.asta.ms/...` was not linked because the URL breaks at a hyphen. The author asked
+  to use more GenAI where it is certain not to make results worse.
+* **Decision.**
+  - **TOC from linked entries** (rule, deterministic): lines that start with a page number and carry an internal
+    link of the source, ≥ 3 per page and the majority of the block, form TOC > TOCI (`toc_linked_entries`).
+  - **Vector logo candidates** (GenAI, hybrid only): a single complex path (≥ 16 operators, ≥ 2500 pt², not over a
+    photo) becomes a candidate Figure that takes no text and no caption. It stays a Figure only if the VLM returns an
+    alt text with confidence ≥ 0.7 and does not call it decorative; otherwise, or when no VLM step ran, the writer
+    writes it as the artifact it was before. baseline never creates candidates (a Figure without alt text would
+    fail PDF/UA 7.3).
+  - **Slug-hyphen URLs** (rule): the hyphen at a line break counts as part of the URL only if the broken path segment
+    joins ≥ 3 words with hyphens and the continuation ≥ 2 (revises D13).
+* **How "not worse" is ensured.** GenAI decides only cases the rules settled by default (residual vector graphic ->
+  artifact); any failure or doubt restores the rule result; the safety net is in the writer. Measured: the same code
+  with and without the changes on the 14 digital main documents (`baseline` and `hybrid`, one run each).
+* **Result (2026-11-11/12, `results/regress.json`).**
+  - No document became worse in veraPDF compliance, failed rules or pdfeval T (threshold -0.005); 12 of 14
+    identical in `baseline`, 10 of 14 in `hybrid`.
+  - Erstsemester: TOC with 35 entries; 25 of its source links pointed to the whole page and now point to the heading
+    (writer retarget, R-14); the AStA URL is linked. T -0.0005: the new link adds two target-size instances
+    (WCAG 2.5.8) that fail like the other URL links on that page.
+  - GPT.pdf: its TOC on page 1 (11 linked entries) is recognised for the first time.
+  - Logos confirmed by the VLM: university logo (Erstsemester p. 1, wissen p. 11), newspaper logo (wissen p. 11);
+    4 candidates in lehrreich rejected as decorative.
+  - A first candidate rule produced a wrong Figure: a decorative shape behind two photos (lehrreich p. 27) was
+    "confirmed" with a description of the photos. Candidates over raster images are now excluded; test added.
+  - A first implementation also broke the reservation of vector-cluster content (IR validation failed on
+    Erstsemester and lehrreich in both variants); fixed and covered by a test before the measurement was repeated.
+* **Limits.** "Not worse" is measured on 14 documents with one run per variant; in `hybrid` the remaining
+  differences include VLM variance (an Erstsemester photo was decorative in one run, described in the other). The
+  quality of the VLM alt texts was checked by looking at the four confirmed logos, not by a metric.
+
+## D29 Alt text in the document language (2026-11-12)
+
+* **Context.** The author asked in which language alt texts are generated. `genai_alt_text` names the document
+  language in its prompt; the image-first page prompt (`page-1.1`) did not, and the document language was only
+  determined after that stage.
+* **Measurement before the change** (`tests/Technology Testing/benchmark/alt_language_scan.py`,
+  `results/alt_language.json`; all stored runs; alt texts of ≥ 4 words; "other language" = lingua confidence ≥ 0.9
+  for a language other than the document `/Lang`): see the result table below.
+* **Decision.**
+  - `vlm_page_structure` names the document language in the user text (`page-1.2`): the catalog `/Lang`, else
+    lingua over the page text (`prompt_language`).
+  - Every generated alt text (`genai_alt_text`, `vlm_page_structure`) is checked with lingua
+    (`alt_language_mismatch`). If it is clearly in another language, one text-only request translates it
+    (`alt-lang-1.0`). The translation is used only if lingua no longer sees another language and its length is
+    plausible; otherwise the alt text stays and the Figure gets `/Lang` of the language it is written in.
+  - If the alt text is in the language of the page text and only the catalog `/Lang` differs, it is not translated
+    (that would follow a wrong `/Lang`, L-SEM-15); the Figure gets `/Lang`.
+* **Why this cannot make a result worse.** The check fires only at confidence ≥ 0.9 and ≥ 4 words; any failure,
+  doubt or implausible translation keeps the original alt text and adds a correct `/Lang`. A translation request is
+  made only for alt texts that were in the wrong language.
+* **Why translation and not a new image request.** A new page request in image-first would also return new regions;
+  a text-only translation keeps the content the VLM saw and is cheap. Its meaning is not checked (L-SEM-16).
+* **Rationale for the thresholds.** At ≥ 0.9 and ≥ 4 words the check did not fire on any of the stored
+  `genai_alt_text` alt texts, whose prompt already names the language (see results).
+* **Results.**
+
+  | Measurement | Source | Result |
+  |---|---|---|
+  | Stored `genai_alt_text` alt texts (`alt-1.1`, language in the prompt) | `results/alt_language.json`, 131 runs | 0 of 1594 checked alt texts in another language |
+  | Stored image-first alt texts before D29 (`page-1.0`/`page-1.1`) | same | 79 of 279: gemma-4 32/97, gpt-5.5 28/71, claude-opus-5-5 19/102, gemini-3.5-flash 0/9 |
+  | image-first after D29 (`page-1.2`), info_plagiate_prueflinge, gemma-4-31B-it via uniGPT, one run, 2026-11-12 | run-6bf9aa1a91d7 | 5 of 5 alt texts German, no translation needed; the stored runs before had 2 of 2 in English |
+  | same, wissen_leben_10_2026 | run-7c8a76127ccb, run-2860e6171c87 | **not evaluable**: uniGPT answered HTTP 503 ("no healthy" backend) for 9 and then 11 of 11 pages; the 2 alt texts received were German |
+
+  The translation path and the `/Lang` fallback ran only in tests (scripted provider); on real documents they were
+  not triggered. Whether the corpus-wide share drops is **not evaluated** (one document).
 
 ## P1 Remove `llm_refine` from `hybrid` (proposed, 2026-11-08)
 

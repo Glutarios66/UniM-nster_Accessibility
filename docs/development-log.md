@@ -242,3 +242,106 @@ thesis relevance.
 - **Documentation:** pdfeval ADR-0010 and README; evaluation.md §3.2/§3.6/§6; limitations L-EVAL-11 to L-EVAL-13;
   research notes.
 
+## 2026-11-10 Incomplete ToUnicode of Type 1 fonts (PAC finding on test2)
+
+- **Trigger:** PAC reported "Character in a text object cannot be mapped to Unicode" for the emojis in a table of
+  `Test PDFs/test2.pdf` after `pdfa11y batch "Test PDFs/" -p auto`.
+- **Cause:** pdfTeX wrote a ToUnicode CMap for `wasy10` (wasysym) without code 45 `/blacksmiley`, a name outside the
+  Adobe Glyph List; 16 glyphs on page 7, already so in the source. None of the existing repairs applied (they only
+  handle fonts without ToUnicode or PUA values). veraPDF showed the same as 7.21.7-1 (16 checks).
+- **Change:** `tounicode.repair_incomplete` (called from `ua_fixups`). A first version also mapped 18 codes of a
+  MnSymbol12 subset from its StandardEncoding names, although those glyphs are not in the subset; the repair now maps
+  only codes whose glyph exists in the embedded Type 1 program (fontTools `t1Lib`) and skips fonts without a readable
+  program.
+- **Result (test2, `auto`, external AI off):** 16 × U+263B, no unmappable characters (pdfminer), 7.21.7 gone.
+  Remaining veraPDF failures: 7.21.5-1 (MnSymbol12 widths, new L-WR-07), 7.3 (two figures without alt text, because
+  the rerun had no AI), 5-1 (consequence).
+- **Tests:** 3 new tests in `test_fonts.py`; pdfa11y 129 passed.
+- **Documentation:** processing-pipeline (`tounicode.py` row), implementation, limitations (R-13, L-WR-07), figure 06.
+
+## 2026-11-10 Existing TOC links that miss their heading (PAC "TOCI" warning)
+
+- **Trigger:** PAC 2024 warned often that "TOCI" elements link to an incorrect destination.
+- **Analysis (PAC documentation and own measurement):** PAC matches a TOCI to the heading with the same text and warns
+  for whole-page destinations or coordinates outside a tolerance; it skips links without a GoTo action. pdfa11y's own
+  TOC links already pointed 6 pt above the heading, but existing source links were kept as they were. test2
+  (hyperref): two links on the bottom of the previous page; test1: one link about 100 pt above its heading; test6:
+  all within a few points. LaTeX's spaced leaders (`. . .`) were not recognised as TOC lines.
+- **Change:** `navigation_links` marks existing TOC links with their heading (`nav_kind = "toc_existing"`, also for
+  links the structure stage already placed under a TOCI); `pikepdf_writer._retarget_toc_links` resolves the
+  destination (explicit or named) and corrects it when it misses the heading (other page, whole page, outside
+  -2/+36 pt); a corrected link gets a GoTo action and a structure destination. `_structure_destinations` now
+  resolves named destinations (a first version crashed on them). TOC leader pattern accepts `. . .`.
+- **Result (reruns without AI):** test2 18 checked, 2 corrected; test1 8 checked, 1 corrected; test6 20 checked,
+  none changed. test1 and test6 stay veraPDF-compliant. PAC itself was not rerun (Windows only).
+- **Tests:** new navigation test; pdfa11y 130 passed.
+- **Documentation:** processing-pipeline, implementation, limitations (R-14, L-WR-08), figure 04.
+
+## 2026-11-10 Painting operators without a path (PAC parsing error on test5)
+
+- **Trigger:** PAC reported 'Error while parsing the document: operator "f" not allowed in this current state' for
+  `Test PDFs/test5.pdf` (no AI for this file).
+- **Cause:** the source (WeasyPrint 68.0, creator "ChatGPT") contains 393 path-painting operators without a path
+  (`J j M f`, `J j M B`); pdfa11y copied them and wrapped each in an Artifact sequence. Not caused by pdfa11y.
+- **Change:** `ua_fixups._fix_empty_paint` removes painting operators that have no current path (they paint nothing)
+  and Artifact/BMC sequences without MCID whose whole content was such an operator; MCID sequences keep their markers.
+- **Result (test5, `auto`, external AI off):** 393 operators and 393 empty Artifact sequences removed, no state errors
+  left, all 25 pages pixel-identical to the source. Remaining veraPDF failures: 7.3 (one figure without alt text,
+  no AI) and 5-1 (consequence).
+- **Tests:** new test in `test_ua_fixups.py`; pdfa11y 131 passed.
+- **Documentation:** processing-pipeline (`ua_fixups.py` row), implementation, limitations (R-15), figure 06.
+
+## 2026-11-10 Embedded-file names (PAC finding on GPT.pdf)
+
+- **Trigger:** PAC reported '"F" or "UF" key missing in file specification' for embedded files in GPT.pdf after
+  `pdfa11y batch "Test Files/" -p auto`.
+- **Cause:** the source embeds `sample_tone.wav` in the EmbeddedFiles name tree with /F only; pdfa11y copied it.
+  veraPDF: 7.11-1 (2 checks).
+- **Change:** `ua_fixups._fix_filespecs` completes /F and /UF of every file specification with /EF (direct or
+  indirect, name tree, annotations, /AF) from each other and adds /UF to the /EF dictionary.
+- **Result (GPT.pdf, `auto`, external AI off):** /UF = "sample_tone.wav", 7.11 gone. Remaining: 7.21.4.1 (Helvetica,
+  a non-embedded Type 1 font in a form-field appearance; new L-WR-09) and 5-1.
+- **Tests:** new test in `test_ua_fixups.py`; pdfa11y 132 passed.
+
+## 2026-11-11/12 Brochure structure: TOC, logos, wrapped URLs (D28)
+
+- **Trigger:** Erstsemester (brochure): logo on p. 1 not a Figure, TOC on p. 3 not a TOC, `www.asta.ms/...` on p. 24
+  without a Link (PAC). The author asked for more GenAI where it cannot make results worse.
+- **Changes.**
+  - `rule_based`: TOC from lines with a leading page number and an internal source link (`toc_linked_entries`);
+    vector logo candidates (`vector_logo_candidates`, set by `llm_refine`), no text, no caption, not over photos.
+  - `genai_alt_text`: candidates kept only with a VLM alt text (confidence >= 0.7, not decorative); otherwise
+    `revert_candidate`; writer safety net `_revert_unconfirmed_candidates`.
+  - `navigation_links`: slug-hyphen URLs (`url_slug_hyphen`); TOCI entries with the page number first are matched by
+    title for the existing-link check.
+  - Benchmark: phase `regress` (`xb_off/xb_on/xh_off/xh_on`, generated off-variants of baseline/hybrid),
+    `regress_analysis.py`.
+- **Bugs found on the way:** (1) the new candidate branch had moved the reservation of vector-cluster graphics and
+  label text out of the cluster branch; IR validation failed on Erstsemester and lehrreich in both variants (the
+  first measurement was discarded, `var/bench/superseded/regress_reservation-bug/`); fixed, test added that fails on
+  the old code. (2) A decorative shape behind photos was "confirmed" with an alt text describing the photos
+  (lehrreich p. 27); candidates over raster images are excluded, test added; three runs repeated
+  (`var/bench/superseded/regress_logo-over-photo/`).
+- **Result:** no document worse in compliance, failed veraPDF rules or T (14 documents, baseline and hybrid);
+  details in D28 and `results/regress.json`.
+- **Tests:** pdfa11y 141 passed.
+- **Documentation:** D28, D13 note, processing-pipeline, implementation, evaluation, limitations (R-17-R-19,
+  L-WR-10), figures 03a/04.
+
+
+## 2026-11-12 Alt text in the document language (D29)
+
+- **Trigger:** question of the author in which language alt texts are generated. A scan of the stored runs showed
+  that image-first alt texts were often in English in German documents; `genai_alt_text` was not affected.
+- **Changes.**
+  - `vlm_page_structure`: document language in the user text (`page-1.2`, `prompt_language`, Decision
+    `vlm.prompt_language`).
+  - `genai_alt_text` and `vlm_page_structure`: `ensure_alt_language` checks every generated alt text with lingua
+    (`alt_language_mismatch`); clearly another language → one text-only translation (`alt-lang-1.0`), used only if
+    verified; otherwise Figure `/Lang`. No translation when the alt text matches the page text and only the catalog
+    `/Lang` differs (Beispiel-Dokument, `/Lang en-DE` over German text).
+  - Benchmark: `alt_language_scan.py` → `results/alt_language.json` (no AI calls).
+- **Result:** see D29 and evaluation.md.
+- **Tests:** pdfa11y 146 passed.
+- **Documentation:** D29, processing-pipeline, implementation, technology-stack (prompt versions), evaluation,
+  limitations (L-SEM-15, L-SEM-16, R-20), research-notes.

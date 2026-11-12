@@ -67,6 +67,7 @@ class PikePDFStructWriter(StageAdapter):
                             else "IR structure was (re)inferred; existing tags (if any) are replaced",
                             features={"usable_existing": ir.tagging.usable, "from_existing": len(from_existing)})
         out_path = ctx.path("output.pdf")
+        _revert_unconfirmed_candidates(ir)
         with pikepdf.open(ctx.working_pdf) as pdf:
             nav_created = _materialize_generated_annotations(pdf, ir) if mode != "metadata" else 0
             if mode == "rebuild":
@@ -76,8 +77,11 @@ class PikePDFStructWriter(StageAdapter):
             else:
                 report = _preserve(pdf, ir, params)
             se_lookup = report.pop("_se_obj", None)
-            if nav_created:
-                report["navigation_links_written"] = nav_created
+            if mode != "metadata":
+                report["toc_links_retargeted"] = _retarget_toc_links(pdf, ir)
+            if nav_created or report.get("toc_links_retargeted"):
+                if nav_created:
+                    report["navigation_links_written"] = nav_created
                 report["structure_destinations"] = _structure_destinations(pdf, ir, se_lookup)
             if se_lookup is not None:
                 el_by_objgen = {se.objgen: ir.elements[eid] for eid, se in se_lookup.items() if eid in ir.elements}
@@ -728,12 +732,102 @@ def _materialize_generated_annotations(pdf: pikepdf.Pdf, ir: DocumentIR) -> int:
     return n
 
 
-def _structure_destinations(pdf: pikepdf.Pdf, ir: DocumentIR, se_lookup: Optional[dict]) -> int:
-    """Add a structure destination (/SD, ISO 32000-2 12.3.2.3) next to the page destination."""
+# An existing TOC link is accepted when its destination is on the heading's page and its top lies between 2 pt below
+# and 36 pt above the heading's top edge (own rule; PAC 2024 warns outside an unpublished tolerance and for
+# whole-page destinations). Generated links point 6 pt above the heading (navigation.target_point).
+TOC_DEST_BELOW_PT = 2.0
+TOC_DEST_ABOVE_PT = 36.0
+TARGET_POINT_OFFSET_PT = 6.0
+
+
+def _resolve_dest(pdf: pikepdf.Pdf, d):
+    """Explicit destination array of a /Dest or GoTo /D value (named destinations via /Dests or the name tree)."""
+    if isinstance(d, (pikepdf.String, pikepdf.Name)):
+        key = str(d).lstrip("/") if isinstance(d, pikepdf.Name) else str(d)
+        found = None
+        dests = pdf.Root.get("/Dests")
+        if isinstance(dests, pikepdf.Dictionary):
+            found = dests.get("/" + key)
+        names = pdf.Root.get("/Names")
+        if found is None and isinstance(names, pikepdf.Dictionary) and names.get("/Dests") is not None:
+            try:
+                found = pikepdf.NameTree(names.Dests).get(key)
+            except Exception:
+                found = None
+        d = found.get("/D") if isinstance(found, pikepdf.Dictionary) else found
+    return d if isinstance(d, pikepdf.Array) and len(d) >= 2 else None
+
+
+def _dest_page_top(pdf: pikepdf.Pdf, d: pikepdf.Array) -> tuple[Optional[int], Optional[float]]:
+    page_idx = {p.objgen: i for i, p in enumerate(pdf.pages)}
+    pg = page_idx.get(d[0].objgen) if d[0].is_indirect else (int(d[0]) if isinstance(d[0], int) else None)
+    kind = str(d[1])
+    top = None
+    try:
+        if kind == "/XYZ" and len(d) > 3 and d[3] is not None:
+            top = float(d[3])
+        elif kind in ("/FitH", "/FitBH") and len(d) > 2 and d[2] is not None:
+            top = float(d[2])
+        elif kind == "/FitR" and len(d) > 5:
+            top = float(d[5])
+    except (TypeError, ValueError):
+        top = None
+    return pg, top  # top None: the destination is the whole page (/Fit, /FitB, /XYZ without top)
+
+
+def _revert_unconfirmed_candidates(ir: DocumentIR) -> None:
+    """Safety net: a vector logo candidate (rule_based) that no VLM confirmed (step skipped, failed, over budget) is
+    written as the artifact it was before candidates existed."""
+    from pdfa11y.adapters.ai.stage_adapters import is_vector_logo_candidate, revert_candidate
+    for el in list(ir.elements.values()):
+        if is_vector_logo_candidate(el) and not (el.alt and el.attributes.get("alt_source") == "genai"):
+            revert_candidate(ir, el, "no VLM confirmation before writing")
+
+
+def _retarget_toc_links(pdf: pikepdf.Pdf, ir: DocumentIR) -> int:
+    """Correct existing TOC links whose destination misses the heading of their entry (see TOC_DEST_*)."""
     n = 0
     for ir_page in ir.pages:
         for a in ir_page.annotations:
-            if not (a.generated and a.objgen and a.target_element_id):
+            if a.generated or a.nav_kind != "toc_existing" or a.objgen is None or a.target_page is None:
+                continue
+            try:
+                obj = pdf.get_object(a.objgen)
+            except Exception:
+                continue
+            act = obj.get("/A")
+            raw = obj.get("/Dest") if act is None else (act.get("/D") if act.get("/S") == pikepdf.Name.GoTo else None)
+            if raw is None and act is not None:
+                continue  # not a GoTo link (e.g. URI, JavaScript): left alone
+            d = _resolve_dest(pdf, raw) if raw is not None else None
+            pg, top = _dest_page_top(pdf, d) if d is not None else (None, None)
+            x, y = a.target_xy or (None, None)
+            head_top = y - TARGET_POINT_OFFSET_PT if y is not None else None
+            ok = (pg == a.target_page and top is not None and head_top is not None
+                  and head_top - TOC_DEST_BELOW_PT <= top <= head_top + TOC_DEST_ABOVE_PT)
+            if ok:
+                continue
+            new = pikepdf.Array([pdf.pages[a.target_page].obj, pikepdf.Name.XYZ, x, y, None])
+            obj.A = pikepdf.Dictionary(S=pikepdf.Name.GoTo, D=new)
+            if "/Dest" in obj:
+                del obj["/Dest"]
+            n += 1
+            ir.add_decision(stage="write", rule="writer.toc_link.retarget", outcome="corrected",
+                            reason="TOC link did not lead to its heading (other page, whole page or outside "
+                                   f"-{TOC_DEST_BELOW_PT:g}/+{TOC_DEST_ABOVE_PT:g} pt of the heading's top)",
+                            features={"annotation": a.id, "heading": a.target_element_id, "old_page": None if pg is None else pg + 1,
+                                      "old_top": top, "new_page": a.target_page + 1, "new_top": y,
+                                      "named": isinstance(raw, (pikepdf.String, pikepdf.Name))})
+    return n
+
+
+def _structure_destinations(pdf: pikepdf.Pdf, ir: DocumentIR, se_lookup: Optional[dict]) -> int:
+    """Add a structure destination (/SD, ISO 32000-2 12.3.2.3) next to the page destination (generated links and
+    TOC links whose destination was corrected)."""
+    n = 0
+    for ir_page in ir.pages:
+        for a in ir_page.annotations:
+            if not (a.objgen and a.target_element_id and (a.generated or a.nav_kind == "toc_existing")):
                 continue
             t = ir.elements.get(a.target_element_id)
             se = None
@@ -748,8 +842,12 @@ def _structure_destinations(pdf: pikepdf.Pdf, ir: DocumentIR, se_lookup: Optiona
                 continue
             act = pdf.get_object(a.objgen).get("/A")
             if act is not None and act.get("/S") == pikepdf.Name.GoTo:
-                d = act.D
-                act.SD = pikepdf.Array([se, pikepdf.Name.XYZ, d[2], d[3], None])
+                d = _resolve_dest(pdf, act.get("/D"))  # existing links may use a named destination
+                if d is None:
+                    continue
+                left = d[2] if str(d[1]) == "/XYZ" and len(d) > 2 else None
+                top = _dest_page_top(pdf, d)[1]
+                act.SD = pikepdf.Array([se, pikepdf.Name.XYZ, left, top, None])
                 n += 1
     return n
 

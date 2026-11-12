@@ -236,7 +236,12 @@ def _toks_lines(lines):
 
 
 @pytest.mark.parametrize("lines,expect", [
-    ([["https://www.asta.ms/referat-fuer-behinderte-und-"], ["chronisch-kranke-studierende/", "Die"]], "AMBIGUOUS"),
+    # slug path (2026-11-10): hyphen-joined words before and after the break -> the hyphen belongs to the URL
+    ([["https://www.asta.ms/referat-fuer-behinderte-und-"], ["chronisch-kranke-studierende/", "Die"]],
+     "https://www.asta.ms/referat-fuer-behinderte-und-chronisch-kranke-studierende/"),
+    # typographic hyphenation of a word stays ambiguous (not linked)
+    ([["https://www.uni-muenster.de/meldeangelegen-"], ["heiten", "Die"]], "AMBIGUOUS"),
+    ([["https://www.uni.de/studium/bewerbung-"], ["und-zulassung", "Die"]], "AMBIGUOUS"),
     ([["https://www.uni-muenster.de/ZSB/"], ["einfuehrungen", "Die"]], "https://www.uni-muenster.de/ZSB/einfuehrungen"),
     ([["https://www.uni-muenster.de/ZSB/"], ["und", "weitere"]], "https://www.uni-muenster.de/ZSB/"),
     ([["https://indico.uni-muenster.de/event/4505/"], ["11", "Uhr"]], "https://indico.uni-muenster.de/event/4505/"),
@@ -253,3 +258,108 @@ def test_wrapped_urls(lines, expect):
         assert amb
     else:
         assert not amb and full == (expect or "https://www.asta.ms"), full
+
+
+# --- existing TOC links with wrong destinations (PAC 2024: "TOCI" elements are correctly linked to headings) -------
+
+def _make_toc_with_links(path: Path) -> Path:
+    """Page 1: TOC whose entries already carry links; 'Einleitung' is correct, 'Methodik' points to the wrong page,
+    'Daten' to the whole page (/Fit). Leaders are spaced dots as LaTeX writes them."""
+    from reportlab.lib.pagesizes import A4
+    from reportlab.pdfgen import canvas
+    c = canvas.Canvas(str(path), pagesize=A4)
+    c.setTitle("TOC-Linktest")
+    W, H = A4
+    c.setFont("Helvetica-Bold", 16)
+    c.drawString(72, H - 90, "Inhaltsverzeichnis")
+    c.setFont("Helvetica", 11)
+    for k, (t, pg, key) in enumerate([("1 Einleitung", "2", "d_einl"), ("2 Methodik", "2", "d_meth"), ("3 Daten", "3", "d_dat")]):
+        y = H - 130 - k * 18
+        c.drawString(72, y, t)
+        c.drawString(250, y, ". " * 20)
+        c.drawRightString(W - 72, y, pg)
+        c.linkRect("", key, (70, y - 3, W - 70, y + 11), relative=0, thickness=0)
+    c.showPage()
+    c.setFont("Helvetica-Bold", 16)
+    c.drawString(72, H - 90, "1 Einleitung")
+    c.bookmarkPage("d_einl", fit="XYZ", left=72, top=H - 70)          # 20 pt above the heading: correct
+    c.setFont("Helvetica", 11)
+    c.drawString(72, H - 120, "Der Bericht beginnt mit einer kurzen Einleitung in das Thema.")
+    c.setFont("Helvetica-Bold", 16)
+    c.drawString(72, H - 300, "2 Methodik")
+    c.setFont("Helvetica", 11)
+    c.drawString(72, H - 330, "Die Methodik wird in mehreren Schritten beschrieben.")
+    c.showPage()
+    c.bookmarkPage("d_meth", fit="XYZ", left=72, top=H - 40)          # wrong: page 3 instead of page 2
+    c.bookmarkPage("d_dat", fit="Fit")                                 # whole page instead of the heading
+    c.setFont("Helvetica-Bold", 16)
+    c.drawString(72, H - 400, "3 Daten")
+    c.setFont("Helvetica", 11)
+    c.drawString(72, H - 430, "Die Daten stammen aus einer Befragung im Jahr 2025.")
+    c.save()
+    return path
+
+
+def test_existing_toc_links_are_retargeted_to_their_headings(tmp_path):
+    from pdfa11y.application.services import Service
+    src = _make_toc_with_links(tmp_path / "toc_links.pdf")
+    rs = Service().process_file(src, "baseline", {"no_cache": True})
+    assert rs.output_pdf is not None, rs.error
+    run = Service().get_run(rs.run_id)
+    nav = next(s for s in run["stages"] if s["adapter"] == "navigation_links")
+    assert "existing_toc_links_checked=3" in nav["summary"]
+    fixed = [d for d in run["decisions"] if d["rule"] == "writer.toc_link.retarget"]
+    assert sorted(d["features"]["new_page"] for d in fixed) == [2, 3]  # Methodik and Daten; Einleitung untouched
+    H = 841.89
+    with pikepdf.open(rs.output_pdf) as pdf:
+        idx = {p.objgen: i for i, p in enumerate(pdf.pages)}
+        dests = {}
+        for a in pdf.pages[0].obj.Annots:
+            if a.get("/Subtype") != pikepdf.Name.Link:
+                continue
+            act = a.get("/A")
+            d = act.D if act is not None else a.get("/Dest")
+            dests[round(float(a.Rect[3]))] = d
+        meth = next(d for y, d in dests.items() if abs(y - (H - 130 - 18 + 11)) < 2)
+        dat = next(d for y, d in dests.items() if abs(y - (H - 130 - 36 + 11)) < 2)
+        assert idx[meth[0].objgen] == 1 and str(meth[1]) == "/XYZ" and H - 300 <= float(meth[3]) <= H - 300 + 36
+        assert idx[dat[0].objgen] == 2 and str(dat[1]) == "/XYZ" and H - 400 <= float(dat[3]) <= H - 400 + 36
+
+
+def _make_brochure_toc(path: Path) -> Path:
+    """Brochure TOC (InDesign style): page number first, no leaders, every entry linked to its page."""
+    from reportlab.lib.pagesizes import A4
+    from reportlab.pdfgen import canvas
+    c = canvas.Canvas(str(path), pagesize=A4)
+    c.setTitle("Broschüre")
+    W, H = A4
+    c.setFont("Helvetica-Bold", 20)
+    c.drawString(72, H - 90, "Inhalt")
+    c.setFont("Helvetica", 11)
+    entries = [("2", "Grußworte", "b1"), ("3", "Studienstart", "b2"), ("4", "Beratung und Hilfe", "b3")]
+    for k, (pg, t, key) in enumerate(entries):
+        y = H - 130 - k * 16
+        c.drawString(72, y, f"{pg} {t}")
+        c.linkRect("", key, (70, y - 3, 300, y + 11), relative=0, thickness=0)
+    c.showPage()
+    for pg, t, key in entries:
+        c.setFont("Helvetica-Bold", 18)
+        c.drawString(72, H - 90, t)
+        c.bookmarkPage(key, fit="XYZ", left=72, top=H - 70)
+        c.setFont("Helvetica", 11)
+        c.drawString(72, H - 120, f"Auf dieser Seite steht der Abschnitt {t} mit einigen erklärenden Sätzen.")
+        c.showPage()
+    c.save()
+    return path
+
+
+def test_brochure_toc_with_leading_page_numbers(tmp_path):
+    """Regression (Erstsemester p. 3): a TOC with the page number first and linked entries becomes TOC > TOCI."""
+    from pdfa11y.application.services import Service
+    rs = Service().process_file(_make_brochure_toc(tmp_path / "toc_brochure.pdf"), "baseline", {"no_cache": True})
+    assert rs.output_pdf is not None, rs.error
+    from pdfa11y.devtools.inspect import structure_tree
+    tree = json.dumps(structure_tree(rs.output_pdf))
+    assert '"TOC"' in tree and tree.count('"TOCI"') == 3
+    nav = next(s for s in Service().get_run(rs.run_id)["stages"] if s["adapter"] == "navigation_links")
+    assert "existing_toc_links_checked=3" in nav["summary"]

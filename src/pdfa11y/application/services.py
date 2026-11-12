@@ -272,8 +272,9 @@ class Service:
         snaps = sorted((prev_dir / "snapshots").glob("*.json"))
         chosen = None
         for p in snaps:
-            st = p.stem.split("_")[1]
-            if STAGE_ORDER.index(Stage(st)) <= STAGE_ORDER.index(stage):
+            rest = p.stem.split("_", 1)[1] if "_" in p.stem else ""  # "01_text_recovery_paddleocr" -> stage text_recovery
+            st = next((s for s in STAGE_ORDER if rest.startswith(s.value + "_")), None)
+            if st is not None and STAGE_ORDER.index(st) <= STAGE_ORDER.index(stage):
                 chosen = p
         if ir_override:
             chosen = Path(ir_override)
