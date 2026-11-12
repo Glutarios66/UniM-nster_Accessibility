@@ -10,6 +10,7 @@
 | FastAPI, Starlette, Uvicorn, Typer, Pydantic, SQLAlchemy, httpx, PyYAML | library | MIT / BSD | permissive |
 | anthropic SDK | library | MIT | permissive; API use is governed by Anthropic's terms |
 | reportlab (dev only, fixtures) | dev dependency | BSD | fixtures embed the Bitstream Vera fonts (Bitstream Vera licence, redistributable) |
+| Liberation Fonts 2.1.5 (`src/pdfa11y/resources/fonts`) | bundled data; subsets embedded in output PDFs | SIL Open Font License 1.1 | redistribution and embedding allowed; files unmodified, licence text `LICENSE-OFL.txt` shipped alongside; Reserved Font Names (Liberation, Arimo, Tinos, Cousine) not used for modified versions (D30) |
 | veraPDF | external process | GPL-3.0+ or MPL-2.0 | invoked as a separate program, not linked |
 | Tesseract | external process | Apache-2.0 | — |
 | Ollama + models | external service | MIT (Ollama); model licences vary | check each model's licence before research use |

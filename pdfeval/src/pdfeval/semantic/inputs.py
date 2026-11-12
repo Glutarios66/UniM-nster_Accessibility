@@ -279,6 +279,90 @@ def table_headers(ctx, params) -> list[Item]:
     return items
 
 
+TABLE_CAPTION = re.compile(r"^\s*(table|tab\.?|tabelle)\s*\d+", re.I)
+LIST_MARKER = re.compile(r"^(?:[•·▪◦\-–*]|\(?[0-9]{1,3}[.)]?|\(?[a-zA-Z][.)]|[ivxIVX]{1,4}[.)])$")
+GRID_SHORT_SEGMENT = 30  # characters
+PAGES_PER_ITEM = 4
+
+
+def _grid_bands(ctx: CheckContext, page) -> list[str]:
+    """Text bands of a page in which >= 2 text segments stand side by side (gap > 1.2 x font size) outside any
+    Table element: the visible signature of a table whose cells are not tagged. Invisible OCR text counts, artifacts
+    do not. Own method of pdfeval (glyph geometry + structure tree); it only selects pages for the model."""
+    glyphs = []
+    for g in page.glyphs:
+        if not g.text.strip() or g.artifact:
+            continue
+        owner = ctx.elem_of_mcid(page.index, g.mcid)
+        if owner is not None and "Table" in ctx.ancestors_roles(owner):
+            continue
+        glyphs.append(g)
+    bands: list[list] = []
+    for g in sorted(glyphs, key=lambda g: -(g.bbox[1] + g.bbox[3]) / 2):
+        cy = (g.bbox[1] + g.bbox[3]) / 2
+        band = next((b for b in bands if abs(b[0] - cy) <= max(2.0, 0.3 * g.size)), None)
+        if band is None:
+            bands.append([cy, [g]])
+        else:
+            band[1].append(g)
+    out = []
+    for _, gs in bands:
+        gs.sort(key=lambda g: g.bbox[0])
+        segs, cur = [], [gs[0]]
+        for a, b in zip(gs, gs[1:]):
+            if b.bbox[0] - a.bbox[2] > 1.2 * max(b.size, 6.0):
+                segs.append(cur)
+                cur = []
+            cur.append(b)
+        segs.append(cur)
+        texts = ["".join((" " if k and sg[k].bbox[0] - sg[k - 1].bbox[2] > 0.15 * max(sg[k].size, 1.0) else "") + x.text
+                         for k, x in enumerate(sg)).strip() for sg in segs]
+        if texts and LIST_MARKER.match(texts[0]):
+            texts = texts[1:]  # "1." / "•" before an item is no column
+        # two columns of running text are no grid: at least one short segment (a cell, a number, a label)
+        if len(texts) >= 2 and min(len(t) for t in texts) <= GRID_SHORT_SEGMENT:
+            out.append(" | ".join(texts))
+    return out
+
+
+@builder("tables_tagged")
+def tables_tagged(ctx, params) -> list[Item]:
+    """Pages that show table-like text outside Table elements (>= 3 bands) or a table caption: are all visible data
+    tables tagged? Pages are ranked by the number of such bands and bundled, PAGES_PER_ITEM per item, so that the
+    small quick sample still sees the most suspicious pages. Grids that are fully tagged are left to PER-13-S1."""
+    tables_on: dict[int, list] = {}
+    for t in ctx.elems_with_role("Table"):
+        pages = ctx.facts.elem_pages(t.idx)
+        if pages:
+            tables_on.setdefault(pages[0], []).append(t)
+    cands = []
+    for p in ctx.facts.pages:
+        bands = _grid_bands(ctx, p)
+        caption = [l.text for l in p.lines if TABLE_CAPTION.match(l.text or "")]
+        if len(bands) >= 3 or caption:
+            cands.append((len(bands), p.index, bands, caption))
+    cands.sort(key=lambda c: (-c[0], c[1]))
+    items = []
+    for k in range(0, len(cands), PAGES_PER_ITEM):
+        group = sorted(cands[k:k + PAGES_PER_ITEM], key=lambda c: c[1])
+        parts = []
+        for nb, pi, bands, caption in group:
+            tagged = tables_on.get(pi, [])
+            desc = "".join(f"\n  - Table, Beginn: {_et(ctx, t.children[0], 70) if t.children else ''}" for t in tagged[:6])
+            parts.append(f"Seite {pi + 1}: als Table getaggt: {len(tagged)}{desc}\n"
+                         f"  Beschriftungen 'Table/Tabelle N': {'; '.join(c[:60] for c in caption[:6]) or '(keine)'}\n"
+                         f"  Zeilen mit nebeneinanderstehendem Text außerhalb von Table ({nb}, Auszug):\n" +
+                         "\n".join("    " + b[:120] for b in bands[:15]))
+        pages = [c[1] for c in group]
+        items.append(Item("pages " + ",".join(str(pi + 1) for pi in pages), pages[0], None, _clip("\n\n".join(parts), 6000),
+                          [_page_png(ctx, pi) for pi in pages],
+                          f"Bilder: die Seiten {', '.join(str(pi + 1) for pi in pages)} in dieser Reihenfolge. Daten: je Seite "
+                          "Zahl und Beginn der als Table getaggten Tabellen sowie Textzeilen, deren Teile nebeneinander "
+                          "stehen, aber zu keinem Table-Element gehören (Kandidaten, nicht zwingend Tabellen). Bewerte "
+                          "alle gezeigten Seiten zusammen."))
+    return items
+
+
 @builder("formula")
 def formula(ctx, params) -> list[Item]:
     items = []

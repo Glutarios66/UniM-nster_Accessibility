@@ -59,6 +59,8 @@ Status values:
 | D27 | AI keys on the public server: shared uniGPT key behind LiteLLM, users' own commercial keys directly to the provider | 2026-11-08 | accepted (implemented; deployed on the university VM 2026-11-09) | yes | LiteLLM docs and issue #17115; local proxy check 2026-11-08; `tests/test_api_byok.py` |
 | D28 | Brochure structure: TOC from linked entries, VLM-confirmed vector logos, slug-hyphen URLs; GenAI only where it cannot make the result worse | 2026-11-11 | accepted | yes | regression check `results/regress.json` (14 documents, with/without) |
 | D29 | Alt text in the document language: language in the image-first prompt; check of every generated alt text with one translation or Figure `/Lang` | 2026-11-12 | accepted | yes | scan of stored runs `results/alt_language.json`; two image-first runs 2026-11-12 |
+| D30 | Non-embedded standard fonts replaced by an embedded Liberation subset when every shown glyph keeps its width | 2026-11-12 | accepted | yes | width comparison Liberation vs Adobe core metrics; baseline over 14 Test Files vs `xb_on`; `tests/test_fonts.py` |
+| D31 | LLM table structure in `hybrid` (`genai_tables`): cells from text-segment IDs, applied only behind drawn cues; pdfeval PER-13-S2 for untagged visible tables | 2026-11-12 | accepted | yes | technology-benchmark.md §14; GPT.pdf end to end; regression `results/regress_tables.json`; pdfeval ADR-0011 |
 | P1 | Remove `llm_refine` from `hybrid` | 2026-11-08 | proposed | yes | D25 |
 | P2 | Narrow the `maybe_formulas` condition of the baseline | 2026-11-08 | proposed | undocumented | D25 |
 | P3 | Refine R1 for documents whose existing lists or tables are defective | 2026-11-08 | proposed | undocumented | D25 |
@@ -796,6 +798,74 @@ semantic (VLM classifies Figure crops) or using a layout detector, is not built 
 
   The translation path and the `/Lang` fallback ran only in tests (scripted provider); on real documents they were
   not triggered. Whether the corpus-wide share drops is **not evaluated** (one document).
+
+## D30 Standard fonts: metric-compatible Liberation substitute (2026-11-12)
+
+* **Context.** GPT.pdf failed PDF/UA-1 only because a choice field shows its value ("Digital PDF") in a
+  non-embedded Helvetica (7.21.4.1; clause 5 followed because the identification was withheld). PDF allows the 14
+  standard fonts to stay non-embedded, PDF/UA does not. The existing repair only handled TrueType fonts found in the
+  file or installed on the machine (L-WR-09). The author asked for a general solution, not one for this file.
+* **Decision.**
+  - Bundle Liberation Sans, Serif and Mono 2.1.5 (SIL OFL 1.1, `src/pdfa11y/resources/fonts`) and embed a TrueType
+    subset in place of a non-embedded Helvetica, Times or Courier (all four styles) and their Arial / Times New Roman
+    / Courier New names (`std_fonts.py`); for TrueType fonts of these names, only when no installed font matches.
+  - **Guard:** every code the document shows must map to a glyph of the substitute, and that glyph must have the
+    advance width the document was laid out with (the font's /Widths, else the Adobe core metrics shipped with
+    pdfminer.six) within 1/1000 em. Otherwise nothing changes and `write.font_not_embedded` is reported.
+  - The font becomes non-symbolic TrueType with `/WinAnsiEncoding` and `/Differences` in AGL names wherever the
+    original encoding shows another glyph (7.21.6); `/Widths` come from the embedded program (7.21.5). Unused
+    WinAnsi codes are read as bullet (ISO 32000-1 Annex D.2, note 6; reportlab writes "•" as code 127).
+  - A font object that is also the AcroForm default font (`/DR`) is copied first; `/DR` stays unchanged.
+* **Why the guard.** Measured with the Adobe metrics: Liberation Mono equals Courier in all 229 Latin glyphs;
+  Liberation Sans and Serif differ from Helvetica and Times in 5 glyphs (divide, plusminus, macron, mu,
+  periodcentered; 3-5 per style). With the guard no text moves; only glyph shapes change slightly
+  (Liberation Sans is drawn like Arial).
+* **Not chosen.** Converting text to outlines (no longer text); removing the appearance and setting
+  `NeedAppearances` (no fixed appearance); fonts installed on the machine only (the server has none of them).
+* **Results (2026-11-12).**
+  - GPT.pdf `baseline`, no AI: veraPDF PDF/UA-1 compliant (before: 7.21.4.1, 5), identification added; page 8
+    differs only inside the field text ("Digital PDF", about 45 x 9 pt in a 3x rendering), same position.
+  - `baseline` over the 14 Test Files against `xb_on` (2026-11-11): no document worse in failed veraPDF rules;
+    GPT.pdf better; the other 13 contain no non-embedded standard font and are unchanged.
+  - Synthetic fixture `nonembedded_fonts.pdf` (Helvetica, -Bold, -Oblique): compliant (test).
+  - GPT.pdf with `-p auto` (route `hybrid`, gemma-4-31B-it via uniGPT, one run): veraPDF compliant, 20 of 20
+    applicable requirements passed, identification added.
+* **Limits.** Symbol and ZapfDingbats are not covered; text that uses one of the 5 differing glyphs keeps the
+  original font; `/DR` keeps the non-embedded font, so text a user types into a form field later is set in it
+  (L-WR-11).
+
+## D31 LLM table structure behind drawn cues; pdfeval checks for untagged tables (2026-11-12)
+
+* **Context.** PAC showed two of the three tables on p. 4 of GPT.pdf as single P. The rule detector needs ruling
+  lines in both directions. In the experiment of technology-benchmark.md §14 (GPT.pdf, 5 reference tables),
+  gemma-4-31B-it and DeepSeek-V4-Flash rebuilt all tables exactly from the page's text segments; Docling TableFormer
+  found all tables but no merged cells; line-based tools found 1 or 2. pdfeval did not notice the missing tables
+  (L-EVAL-14). The author asked for both: tables in pdfa11y with GenAI where it cannot make results worse, and a
+  pdfeval check.
+* **Decision (pdfa11y).** New optional step `genai_tables` in `hybrid` after `llm_refine` (processing-pipeline.md
+  §3.3a): one text-only `llm` call (gemma-4) per candidate page; cells reference segment IDs. A new table needs valid,
+  unique IDs, ≥ 2 × 2 cells, confidence ≥ 0.7, a data cell, consistent geometry, text from paragraphs or list parts
+  only, and a **drawn cue** (ruling/fill ≥ 60 % of the width, "Table N" caption, or scan). An existing rule table is
+  revised only with the same text and rows and without losing a header position.
+* **Why the cue.** In the experiment the only false positive of gemma-4, DeepSeek and Docling was a two-column link
+  list without lines (p. 7); all 5 reference tables had a cue. Tables drawn without any line, fill or caption stay
+  undetected (L-SEM-17); that is the conservative side.
+* **Why text only.** gemma-4 without the image reached the same result as with it (TB 14) at lower cost.
+* **Why gemma-4, not Docling.** Docling missed the merged cells and the second header row, adds an isolated
+  environment and found the TOC as a table; gemma-4 is already the `llm` role of `hybrid`. Docling remains measured
+  as an alternative.
+* **Decision (pdfeval).** PER-13-S2 with the page image and the judge model (DeepSeek-V4-Flash), catalogue 1.2.0
+  (pdfeval ADR-0011). The judge is a different model with the image, so pdfa11y's tables are not judged by the method
+  that produced them.
+* **Results (2026-11-12, one run each).**
+  - GPT.pdf `hybrid`: 5 of 5 tables, cell accuracy 1.0, header F1 1.0, merged cells 2/2, no false positive; the
+    p. 12 index tagged as a table (ambiguous in the reference); p. 11 index rejected (every cell marked as header);
+    veraPDF compliant, 20 of 20 applicable requirements passed (`run-84992fe5c1d9`).
+  - pdfeval on GPT.pdf: PER-13-S2 0.125 before, 0.5 after (p. 11 index judged as an untagged table); PER-13-S1 0.25
+    before, 1.0 after (ADR-0011).
+  - Regression over the 14 Test Files: see below.
+* **Limits.** One synthetic document for the table quality; `/Headers` is not written (Scope only); the router does not
+  choose `hybrid` because of tables; model variance not measured.
 
 ## P1 Remove `llm_refine` from `hybrid` (proposed, 2026-11-08)
 

@@ -17,7 +17,8 @@ the pipeline benchmark). Licences: [licensing.md](licensing.md).
 | **pdfminer.six** | 20260107 | Glyph decoding, fonts, encodings, glyph geometry | layout (also parse page features) | Interpreter driven operator by operator with pikepdf's operator list (`adapters/layout/grounded.py`) | Only library whose interpreter can be driven per operator, giving the glyph ↔ operator mapping needed for tagging (D2, T2) | Slow on large documents; Form XObject text cannot be split per glyph (D3) | used |
 | **pdfplumber** | 0.11.10 | Ruled-table detection (lines strategy) | structure | `adapters/structure/rule_based.py` | Line-based table finder on top of pdfminer (D5) | Borderless tables are not detected | used |
 | **pypdfium2** (PDFium) | 5.14.0 | Rendering pages to images | OCR input, VLM input, formula/layout input, visual tests | `adapters/ai/render.py`, OCR and external adapters | T5: equivalent to PyMuPDF, faster, permissive licence | – | used |
-| **fontTools** | 4.67.0 | Glyphless OCR font; reading `cmap`/`post` for ToUnicode repair | text_recovery, write | `adapters/ocr/text_layer.py`, `adapters/writer/tounicode.py`, `ua_fixups.py` | Undocumented beyond the D15/D22 descriptions | – | used |
+| **Liberation Fonts** | 2.1.5 | Metric-compatible substitutes for non-embedded standard fonts | write | `adapters/writer/std_fonts.py`, `resources/fonts` | Free (SIL OFL 1.1) and designed to match the metrics of Arial/Helvetica, Times and Courier; checked: Mono identical to Courier, Sans/Serif differ from Helvetica/Times in 5 glyphs (D30) | substitute used only when all shown glyphs keep their width; shapes differ slightly; no Symbol/ZapfDingbats | used |
+| **fontTools** | 4.67.0 | Glyphless OCR font; reading `cmap`/`post` for ToUnicode repair; subsetting the Liberation substitutes | text_recovery, write | `adapters/ocr/text_layer.py`, `adapters/writer/tounicode.py`, `ua_fixups.py` | Undocumented beyond the D15/D22 descriptions | – | used |
 | **Pillow** | 13.0.0 | Image handling | various | – | Undocumented | – | used |
 | PyMuPDF | – | – | – | – | Rejected: AGPL-3.0 licence (D5) | – | not used |
 | pypdf | – | – | – | measured in T1/T2 only | No operator mapping (T1, T2) | – | not used |
@@ -38,6 +39,8 @@ the pipeline benchmark). Licences: [licensing.md](licensing.md).
 | **Own rule set** (XY-cut, font statistics, regular expressions) | pdfa11y 0.1.0 | Columns, headings, lists, TOC, captions, figures, artifacts, tables | `adapters/layout/xycut.py`, `adapters/structure/rule_based.py` | Best structure source in the benchmark | used (default) |
 | OpenDataLoader PDF | 2.5.15 (Java), optional extra `opendataloader` | Regions + reading order; alternative writer | `adapters/structure/external.py`, `adapters/writer/opendataloader_writer.py` | Lost on 5/6 dev documents; as writer lost on 6/6 | implemented, rejected |
 | Docling | 2.142.0 (isolated environment) | Layout model + reading order | `docling_runner.py` | Lost on 5/6 | implemented, rejected |
+| Docling TableFormer | 2.142.0, mode `accurate` | Table structure (experiment) | `tests/Technology Testing/benchmark/tables/docling_tables_runner.py` | GPT.pdf: 5/5 tables with own OCR, cell accuracy 0.984, header F1 0.714, merged cells 0/2, 2 false positives (TB 14) | experiment only |
+| PaddleOCR TableRecognitionPipelineV2 | 3.7.0 (`paddleocr[doc-parser]`) | Table structure (experiment) | `tests/Technology Testing/benchmark/tables/paddle_tables_runner.py` | GPT.pdf: 4/5, cell accuracy 0.754, no header cells (TB 14) | experiment only |
 | DocLayout-YOLO | 0.0.4, weights `doclayout_yolo_docstructbench_imgsz1024.pt` (user-supplied, `PDFA11Y_DOCLAYOUT_YOLO_WEIGHTS`) | Region detection | `doclayout_yolo_runner.py` | Lost on 4/6 | implemented, rejected |
 | PP-DocLayout | PP-DocLayout_plus-L (PaddleOCR 3.7.0) | Region detection (`paddle_layout`); formula boxes (`formula_recognition`) | `paddle_runner.py layout` | As structure source lost on 4/6; as formula detector 5/5 (T9) | used for formulas |
 
@@ -80,7 +83,7 @@ model rejects it (D20). OpenAI reasoning models and Gemini 3 are sent without `t
 |---|---|---|---|---|
 | **veraPDF** | 1.30.0 (Java; OpenJDK 26.0.2.1 locally; 1.30.3 on the server) | PDF/UA-1 (`ua1`), PDF/UA-2 + ISO/TS 32005 (`ua2`), WTPDF 1.0 (`wt1a`, `wt1r`) | External process (`adapters/validation/verapdf.py`), profile chosen by PDF version | used |
 | Own structural checker | pdfa11y | Checks S01–S15 on the output PDF (independent of the writer) | `adapters/validation/structural.py` | used |
-| **pdfeval** | 1.0.0 framework, catalogue 1.1.0 (43 requirements, 111 rules) | Requirement-level evaluation T/S/Q | separate package, CLI `pdfeval` | used |
+| **pdfeval** | 1.0.0 framework, catalogue 1.2.0 (43 requirements, 113 rules; 1.2.0 adds PER-13-S2, pdfeval ADR-0011) | Requirement-level evaluation T/S/Q | separate package, CLI `pdfeval` | used |
 | PAC 2024 | – | – | not integrated (Windows only) | not used |
 | Apache Tika | 3.3.3 | Considered as independent reader view | rejected after measurement (D23) | not used |
 

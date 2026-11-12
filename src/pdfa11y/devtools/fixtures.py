@@ -236,7 +236,7 @@ def german_doc(path: Path) -> dict:
 
 def nonembedded_fonts(path: Path) -> dict:
     meta = report_with_figure(path, seed=7, title="Report with Standard Fonts", base_font="Helvetica", logo=False)
-    meta["problem"] = "non-embedded standard-14 fonts (PDF/UA 7.21.4.1 cannot be repaired without font data)"
+    meta["problem"] = "non-embedded standard-14 fonts (PDF/UA 7.21.4.1; repaired with the Liberation substitutes, D30)"
     return meta
 
 

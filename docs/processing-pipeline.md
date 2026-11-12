@@ -186,6 +186,31 @@ Measured on the benchmark corpus:
 - **Hypothesis, untested:** the prompt shows the model only the P/Caption/heading blocks of a chunk, but asks it to
   order all blocks of the page.
 
+### 3.3a LLM table structure (`genai_tables`, GenAI; hybrid, D31)
+
+The rules find only tables drawn with lines in both directions (pdfplumber `lines/lines`). `genai_tables` runs after
+`llm_refine`:
+
+1. **Candidate pages** (no AI): a page with an existing Table, a caption "Table/Tabelle N", a scanned page with an OCR
+   text layer, or ≥ 3 heights at which ≥ 2 text segments stand side by side.
+2. **One `llm` call per candidate page** (`tables-1.0`, text only; `use_image: false`): the page's text segments
+   (words of a line, split at gaps > 1.2 × font size) with IDs and 0-1000 boxes, fenced as untrusted content. The
+   model returns tables whose cells list segment IDs, with header flags, colspan and rowspan.
+3. **A new table is accepted only if:** IDs exist and are used once; ≥ 2 rows and columns; confidence ≥ 0.7; ≥ 1 data
+   cell; rows top to bottom and cells left to right; all text comes from P, Span, LI, Lbl or LBody (never headings,
+   links, captions, figures, artifacts); and a **drawn cue** exists: a ruling line or fill spanning ≥ 60 % of the
+   table width, a "Table/Tabelle N" caption within 40 pt, or a raster image under the table (scan).
+4. **An existing rule table is revised only if** the proposal covers exactly its text, has the same number of rows,
+   and keeps every header position of the rule version; then header cells and merged cells change
+   (`genai.table.replaced`); an identical proposal is `confirmed`.
+5. Applying a table moves the spans from their paragraphs into TR/TH/TD (Scope Column for header rows, Row
+   otherwise; `header_ids` from the column and row headers), drops emptied P/list elements, and makes a directly
+   preceding "Table N" paragraph the table's Caption. Every proposal is a Decision (`genai.table.accepted|rejected|
+   replaced|confirmed`). A failed page keeps the rule result; the step is optional.
+
+Measured (GPT.pdf, 2026-11-12, one run): all 5 reference tables, cell accuracy 1.0, header F1 1.0, merged cells 2/2,
+no false positive (technology-benchmark.md §14 and D31).
+
 ### 3.4 Region-based structure (external tools, VLM)
 
 `adapters/structure/regions.py::build_from_regions` maps typed regions from OpenDataLoader, Docling, DocLayout-YOLO,
@@ -281,7 +306,7 @@ visible, and is counted in `write_mapping.json`.
 
 | Module | Repairs (rule) |
 |---|---|
-| `ua_fixups.py` | LI children into LBody (7.2-20); short table rows completed by geometry or ColSpan (7.2-42/43); TH Scope (7.5-1); skipped heading levels closed up (7.4.2-1); annotation `/Contents` (7.18.1-2, 7.18.5-2); optional-content names (7.10); Type 1 `/CharSet` removal (7.21.4.2); `.notdef` references removed with an equal TJ offset (7.21.8); missing font programs embedded from a same-family subset or an installed font with the same PostScript name, if widths match and `fsType` allows (7.21.4.1); Wingdings/Symbol PUA → Unicode (UA-2 8.4.3); Caption placement (UA-2 8.2.5.27); single Document root (UA-2 8.2.5.2); P around Hn; orphan MCIDs in Form XObjects; `/F` and `/UF` of embedded-file specifications completed from each other (7.11-1); path-painting operators without a current path removed (ISO 32000-2 8.2, PAC "operator not allowed in this current state"), with a marked-content sequence without MCID that held only them |
+| `ua_fixups.py` | LI children into LBody (7.2-20); short table rows completed by geometry or ColSpan (7.2-42/43); TH Scope (7.5-1); skipped heading levels closed up (7.4.2-1); annotation `/Contents` (7.18.1-2, 7.18.5-2); optional-content names (7.10); Type 1 `/CharSet` removal (7.21.4.2); `.notdef` references removed with an equal TJ offset (7.21.8); missing font programs embedded from a same-family subset or an installed font with the same PostScript name, if widths match and `fsType` allows (7.21.4.1); non-embedded standard fonts (Helvetica, Times, Courier and their Arial/Times New Roman/Courier New names) get a Liberation subset only if every shown glyph keeps its advance width within 1/1000 em (D30); Wingdings/Symbol PUA → Unicode (UA-2 8.4.3); Caption placement (UA-2 8.2.5.27); single Document root (UA-2 8.2.5.2); P around Hn; orphan MCIDs in Form XObjects; `/F` and `/UF` of embedded-file specifications completed from each other (7.11-1); path-painting operators without a current path removed (ISO 32000-2 8.2, PAC "operator not allowed in this current state"), with a marked-content sequence without MCID that held only them |
 | `tounicode.py` | ToUnicode CMaps for Identity-encoded TrueType CID fonts and simple fonts. Sources in order: font `cmap`, `post` glyph names, Mac standard order. The last is accepted only if OCR of the rendered glyphs agrees ≥ 0.85 (7.21.7). Simple Type 1 fonts whose existing ToUnicode misses codes are completed from their glyph names (`/Differences` or the program's built-in encoding), only for glyphs present in the embedded program; names outside the Adobe Glyph List only from `TEX_GLYPH_UNICODE` (wasysym faces), others reported (since 2026-11-10) |
 | `footnotes.py` (preserve) | `Lbl` for the note number, Link + `/Ref` from the reference mark to the Note, one Note per footnote |
 | `ua2.py` (PDF 2.0 input) | Namespaces and `/NS`; RoleMap resolution; Note → FENote; structure destinations `/SD`; TOCI `/Ref`; MathML associated files for formulas |

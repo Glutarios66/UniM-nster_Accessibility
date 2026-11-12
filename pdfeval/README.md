@@ -6,7 +6,7 @@
 2. Evaluationskriterien als versionierte Regeln im ACT-Stil (`catalog/rules/*.yaml`): Applicability, Test Input, Expected Outcome, Assessment Logic, Normverweise.
 3. Quantitative (**D**) und qualitative (**S**) Tests.
 4. Deterministische Evaluation: `pass`, `fail`, `not_applicable` oder `inconclusive`. Grundlage sind eigene Prüfungen auf den PDF-Objekten sowie veraPDF (PDF/UA-2 + ISO/TS 32005, WTPDF).
-5. GenAI-Evaluation: Rubrik 0–4. Standard `--depth quick`: 1 Lauf je Prüfobjekt, höchstens 3 Prüfobjekte je Regel. `--depth deep`: adaptiv, weitere Läufe (bis 3, Median, Streuungsprüfung) nur bei Urteilen an der Bestehensgrenze oder niedriger Konfidenz; eine Höchstnote 4 bekommt einen Bestätigungslauf. `--depth full`: immer 3 Läufe. Deterministische Vorfilter, Überspringen bei festem Q, Cache, Kosten (ADR-0010).
+5. GenAI-Evaluation: Rubrik 0–4. Standard `--depth quick`: 1 Lauf je Prüfobjekt, höchstens 3 Prüfobjekte je Regel. `--depth deep`: adaptiv, weitere Läufe (bis 3, Median, Streuungsprüfung) nur bei Urteilen an der Bestehensgrenze oder niedriger Konfidenz; eine Höchstnote 4 bekommt einen Bestätigungslauf. `--depth full`: immer 3 Läufe. Deterministische Vorfilter, Überspringen bei festem Q, Cache, Kosten (ADR-0010). Sichtbare, aber nicht als Table getaggte Datentabellen bewertet PER-13-S2 mit dem Seitenbild (ADR-0011).
 6. Zusammenführung zu **T**, **S** und **Q** mit Coverage, Blocker-Begrenzung und Konformitätsstatus.
 7. Bericht als JSON (versioniertes Schema) und zugängliches HTML.
 

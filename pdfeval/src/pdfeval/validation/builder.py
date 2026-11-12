@@ -218,7 +218,23 @@ class Builder:
         return lst
 
     def table(self, rows: list[list[str]], header: bool = True, scope: bool = True, parent=None, caption: Optional[str] = None,
-              header_role: str = "TH") -> pikepdf.Dictionary:
+              header_role: str = "TH", as_paragraphs: bool = False) -> pikepdf.Dictionary:
+        """``as_paragraphs``: the same visible table, but every row is tagged as one P (a table the remediation
+        did not recognise; PER-13-S2)."""
+        if as_paragraphs:
+            if caption:
+                self.paragraph(caption, parent=parent)
+            colw = 110
+            for ri, row in enumerate(rows):
+                self._need(18)
+                self.page.y -= 16
+                p = self._elem("P", parent or self.doc)
+                self._add_kid(parent or self.doc, p)
+                for ci, cell in enumerate(row):
+                    self._mc("P", p, self._text(cell, 10, MARGIN + ci * colw, self.page.y, bold=header and ri == 0))
+                self.page.ops.append(b"/Artifact BMC\n" + f"0.3 w {MARGIN} {self.page.y - 3} m {MARGIN + colw * len(row)} "
+                                     f"{self.page.y - 3} l S\n".encode() + b"EMC\n" if self.tagged else b"")
+            return p
         t = self._elem("Table", parent or self.doc)
         self._add_kid(parent or self.doc, t)
         if caption:

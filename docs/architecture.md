@@ -97,7 +97,7 @@ used in the thesis as follows; the full description of each stage is in
 |---|---|---|
 | 1 PDF Parsing | `parse` (+ optional `text_recovery`) | `pikepdf_parser`; OCR `paddleocr` → `tesseract_ocr` → `none` |
 | 2 Layout and Feature Extraction | `layout` | `pdfminer_grounded` |
-| 3 Document Structure Analysis | `structure` | `rule_based`, `existing_tags`, `llm_refine` |
+| 3 Document Structure Analysis | `structure` | `rule_based`, `existing_tags`, `llm_refine`, `genai_tables` |
 | 4 Semantic Tagging and Enrichment | `enrich` (chain) | `rule_semantics`, `formula_recognition`, `genai_alt_text`, `navigation_links` |
 | 5 Structure Tree Construction and Reading Order | `write` | `pikepdf_struct_writer` |
 | 6 Accessibility Remediation | `write` (inside the writer) | `ua_fixups`, `tounicode`, `footnotes`, `ua2`, `conformance_gate` |

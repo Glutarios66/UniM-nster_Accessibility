@@ -492,3 +492,121 @@ def test_alt_text_in_page_language_is_not_translated_to_a_wrong_catalog_lang(tmp
     assert _single_figure(rs.output_pdf) == (DE_ALT, "de")
     d = [x for x in svc.get_run(rs.run_id)["decisions"] if x["rule"] == "genai.alt.language"]
     assert len(d) == 1 and d[0]["outcome"] == "kept_with_lang"
+
+
+# ---------------------------------------------------------------------------
+# D31: LLM table structure behind drawn cues
+# ---------------------------------------------------------------------------
+
+def _table_pdf(path, rules: bool):
+    """A 4x2 table (header + 3 rows) set as plain text; with ``rules`` horizontal lines span the table."""
+    import pikepdf
+    pdf = pikepdf.new()
+    font = pdf.make_indirect(pikepdf.Dictionary(Type=pikepdf.Name.Font, Subtype=pikepdf.Name.Type1,
+                                                BaseFont=pikepdf.Name.Helvetica, Encoding=pikepdf.Name.WinAnsiEncoding))
+    rows = [("Sensor", "Status"), ("Alpha", "OK"), ("Beta", "CHECK"), ("Gamma", "MISSING")]
+    body = ["BT /F1 11 Tf 72 760 Td (Measurements of the test sensors are listed below for reference.) Tj ET"]
+    for k, (a, b) in enumerate(rows):
+        y = 700 - k * 24
+        body.append(f"BT /F1 11 Tf 80 {y} Td ({a}) Tj ET BT /F1 11 Tf 330 {y} Td ({b}) Tj ET")
+        if rules:
+            body.append(f"0.5 w 72 {y - 7} m 520 {y - 7} l S")
+    pdf.pages.append(pikepdf.Page(pikepdf.Dictionary(Type=pikepdf.Name.Page, MediaBox=[0, 0, 595, 842],
+                                                     Resources=pikepdf.Dictionary(Font=pikepdf.Dictionary(F1=font)),
+                                                     Contents=pdf.make_stream(" ".join(body).encode()))))
+    pdf.Root.Lang = pikepdf.String("en")
+    pdf.save(path)
+    return path
+
+
+def _table_responder(calls, bad_id=False, header_rows=1, words=("Sensor", "Status", "Alpha", "OK", "Beta", "CHECK",
+                                                                 "Gamma", "MISSING")):
+    """Groups the segments of the page into rows by their y position: one table, first row header."""
+    def respond(body):
+        sysmsg = _system_text(body)
+        user = body["messages"][0]["content"][-1]["text"]
+        if "DATA TABLES" in sysmsg:
+            calls.append(user)
+            segs = []
+            for ln in user.split("\n"):
+                m = re.match(r"(s\d+) \| \[(\d+), (\d+), (\d+), (\d+)\] \| (.*)", ln)
+                if m and m.group(6) in words:
+                    segs.append((int(m.group(3)), int(m.group(2)), m.group(1)))
+            rows: dict = {}
+            for y, x, sid in sorted(segs):
+                rows.setdefault(round(y / 10), []).append((x, sid))
+            out = [{"cells": [{"ids": [sid], "header": k < header_rows, "colspan": 1, "rowspan": 1}
+                              for _, sid in sorted(cells)]} for k, (_, cells) in enumerate(sorted(rows.items()))]
+            if bad_id and out:
+                out[0]["cells"][0]["ids"] = ["s999"]
+            return {"tables": [{"confidence": 0.95, "rows": out}] if out else []}
+        if "rule-based analyser" in sysmsg:
+            return {"blocks": [], "page_orders": [], "notes": ""}
+        if "alternative text for figures" in sysmsg:
+            return {"decorative": True, "alt_text": "", "figure_type": "none", "confidence": 0.9, "rationale": "-"}
+        raise AssertionError("unexpected prompt")
+    return respond
+
+
+def _tables_in(path):
+    from pdfa11y.devtools.inspect import structure_tree
+    tree = json.dumps(structure_tree(path))
+    return tree.count('"role": "Table"'), tree
+
+
+@pytest.mark.parametrize("rules,bad_id,expect", [(True, False, "accepted"), (False, False, "rejected"),
+                                                 (True, True, "rejected")])
+def test_genai_tables_need_a_drawn_cue_and_valid_ids(tmp_path, monkeypatch, genai_env, svc, rules, bad_id, expect):
+    calls: list = []
+    with FakeAnthropic(_table_responder(calls, bad_id)) as fake:
+        monkeypatch.setenv("ANTHROPIC_BASE_URL", fake.url)
+        rs = svc.process_file(_table_pdf(tmp_path / f"t_{rules}_{bad_id}.pdf", rules), "hybrid", {"no_cache": True})
+    assert rs.output_pdf is not None, rs.error
+    assert calls, "the page was not sent although every row splits into two segments"
+    run = svc.get_run(rs.run_id)
+    d = [x for x in run["decisions"] if x["rule"].startswith("genai.table.")]
+    assert d and d[0]["outcome"] == expect, d
+    n, tree = _tables_in(rs.output_pdf)
+    if expect == "accepted":
+        assert n == 1 and '"role": "TH"' in tree and tree.count('"role": "TD"') == 6
+    else:
+        assert n == 0
+        assert "no drawn cue" in d[0]["reason"] if not bad_id else "unknown or repeated" in d[0]["reason"]
+
+
+def _grid_pdf(path):
+    """A fully ruled 3x3 grid (found by the rules) whose second row is a header row too (units)."""
+    import pikepdf
+    pdf = pikepdf.new()
+    font = pdf.make_indirect(pikepdf.Dictionary(Type=pikepdf.Name.Font, Subtype=pikepdf.Name.Type1,
+                                                BaseFont=pikepdf.Name.Helvetica, Encoding=pikepdf.Name.WinAnsiEncoding))
+    rows = [("Name", "Mean", "Spread"), ("Unit", "cm", "mm"), ("Alpha", "12", "3")]
+    xs, top, h = [72, 232, 392, 552], 720, 30
+    body = []
+    for k, row in enumerate(rows):
+        for j, txt in enumerate(row):
+            body.append(f"BT /F1 11 Tf {xs[j] + 8} {top - (k + 1) * h + 10} Td ({txt}) Tj ET")
+    for k in range(len(rows) + 1):
+        body.append(f"0.5 w {xs[0]} {top - k * h} m {xs[-1]} {top - k * h} l S")
+    for x in xs:
+        body.append(f"0.5 w {x} {top} m {x} {top - len(rows) * h} l S")
+    pdf.pages.append(pikepdf.Page(pikepdf.Dictionary(Type=pikepdf.Name.Page, MediaBox=[0, 0, 612, 842],
+                                                     Resources=pikepdf.Dictionary(Font=pikepdf.Dictionary(F1=font)),
+                                                     Contents=pdf.make_stream(" ".join(body).encode()))))
+    pdf.Root.Lang = pikepdf.String("en")
+    pdf.save(path)
+    return path
+
+
+def test_genai_tables_revise_headers_of_an_existing_table(tmp_path, monkeypatch, genai_env, svc):
+    """The rules tag only the first row as header; the proposal (same text, same rows) adds the unit row."""
+    calls: list = []
+    words = ("Name", "Mean", "Spread", "Unit", "cm", "mm", "Alpha", "12", "3")
+    with FakeAnthropic(_table_responder(calls, header_rows=2, words=words)) as fake:
+        monkeypatch.setenv("ANTHROPIC_BASE_URL", fake.url)
+        rs = svc.process_file(_grid_pdf(tmp_path / "grid.pdf"), "hybrid", {"no_cache": True})
+    assert rs.output_pdf is not None, rs.error
+    d = [x for x in svc.get_run(rs.run_id)["decisions"] if x["rule"].startswith("genai.table.")]
+    assert [x["outcome"] for x in d] == ["replaced"], d
+    n, tree = _tables_in(rs.output_pdf)
+    assert n == 1 and tree.count('"role": "TH"') == 6 and tree.count('"role": "TD"') == 3

@@ -1,144 +1,150 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1421" viewBox="0 0 1000 1421" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">
-<rect width="1000" height="1421" fill="#FFFFFF"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1501" viewBox="0 0 1000 1501" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">
+<rect width="1000" height="1501" fill="#FFFFFF"/>
 <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4F5A66"/></marker></defs>
 <rect x="40" y="24" width="48" height="48" rx="9" fill="#1C2530"/><text x="64" y="57" font-size="24" font-weight="700" fill="#FFFFFF" text-anchor="middle">G</text>
 <text x="102.0" y="50.0" font-size="24" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>GenAI Integration: from proposal to IR change</tspan></text>
 <text x="102.0" y="71.0" font-size="13.5" fill="#56616D" xml:space="preserve" style="white-space:pre"><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.2">adapters/ai/gateway.py::AIGateway.call</tspan><tspan> and the GenAI adapters · applies to every LLM / VLM call</tspan></text>
 <line x1="40" y1="90" x2="960" y2="90" stroke="#C9D1DA" stroke-width="1.2"/>
-<rect x="40.0" y="108.0" width="176.0" height="70.0" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
+<rect x="40.0" y="108.0" width="300.0" height="70.0" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
 <rect x="40.0" y="108.0" width="6" height="70.0" rx="3" fill="#7A3B98"/>
-<rect x="188.0" y="115.0" width="18" height="18" rx="5" fill="#7A3B98"/><text x="197.0" y="128.0" font-size="11.2" font-weight="700" fill="#FFFFFF" text-anchor="middle">G</text>
+<rect x="312.0" y="115.0" width="18" height="18" rx="5" fill="#7A3B98"/><text x="321.0" y="128.0" font-size="11.2" font-weight="700" fill="#FFFFFF" text-anchor="middle">G</text>
 <text x="56.0" y="130.5" font-size="12.5" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.2">llm_refine</tspan></text>
 <text x="56.0" y="147.0" font-size="11.5" fill="#56616D" xml:space="preserve" style="white-space:pre"><tspan>role llm · refine-1.0</tspan></text>
 <text x="56.0" y="163.5" font-size="11.5" fill="#56616D" xml:space="preserve" style="white-space:pre"><tspan>stage 3</tspan></text>
-<rect x="226.0" y="108.0" width="176.0" height="70.0" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
-<rect x="226.0" y="108.0" width="6" height="70.0" rx="3" fill="#7A3B98"/>
-<rect x="374.0" y="115.0" width="18" height="18" rx="5" fill="#7A3B98"/><text x="383.0" y="128.0" font-size="11.2" font-weight="700" fill="#FFFFFF" text-anchor="middle">G</text>
-<text x="242.0" y="130.5" font-size="12.5" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.2">formula_recognition</tspan></text>
-<text x="242.0" y="147.0" font-size="11.5" fill="#56616D" xml:space="preserve" style="white-space:pre"><tspan>role vlm · formula-1.0</tspan></text>
-<text x="242.0" y="163.5" font-size="11.5" fill="#56616D" xml:space="preserve" style="white-space:pre"><tspan>stage 4, hybrid</tspan></text>
-<rect x="412.0" y="108.0" width="176.0" height="70.0" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
-<rect x="412.0" y="108.0" width="6" height="70.0" rx="3" fill="#7A3B98"/>
-<rect x="560.0" y="115.0" width="18" height="18" rx="5" fill="#7A3B98"/><text x="569.0" y="128.0" font-size="11.2" font-weight="700" fill="#FFFFFF" text-anchor="middle">G</text>
-<text x="428.0" y="130.5" font-size="12.5" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.2">genai_alt_text</tspan></text>
-<text x="428.0" y="147.0" font-size="11.5" fill="#56616D" xml:space="preserve" style="white-space:pre"><tspan>role vlm · alt-1.1</tspan></text>
-<text x="428.0" y="163.5" font-size="11.5" fill="#56616D" xml:space="preserve" style="white-space:pre"><tspan>stage 4</tspan></text>
-<rect x="598.0" y="108.0" width="176.0" height="70.0" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
-<rect x="598.0" y="108.0" width="6" height="70.0" rx="3" fill="#7A3B98"/>
-<rect x="746.0" y="115.0" width="18" height="18" rx="5" fill="#7A3B98"/><text x="755.0" y="128.0" font-size="11.2" font-weight="700" fill="#FFFFFF" text-anchor="middle">G</text>
-<text x="614.0" y="130.5" font-size="12.5" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.2">vlm_page_structure</tspan></text>
-<text x="614.0" y="147.0" font-size="11.5" fill="#56616D" xml:space="preserve" style="white-space:pre"><tspan>role vlm · page-1.1</tspan></text>
-<text x="614.0" y="163.5" font-size="11.5" fill="#56616D" xml:space="preserve" style="white-space:pre"><tspan>stage 3, image_first</tspan></text>
-<rect x="784.0" y="108.0" width="176.0" height="70.0" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
-<rect x="784.0" y="108.0" width="6" height="70.0" rx="3" fill="#7A3B98"/>
+<rect x="350.0" y="108.0" width="300.0" height="70.0" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
+<rect x="350.0" y="108.0" width="6" height="70.0" rx="3" fill="#7A3B98"/>
+<rect x="622.0" y="115.0" width="18" height="18" rx="5" fill="#7A3B98"/><text x="631.0" y="128.0" font-size="11.2" font-weight="700" fill="#FFFFFF" text-anchor="middle">G</text>
+<text x="366.0" y="130.5" font-size="12.5" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.2">genai_tables</tspan></text>
+<text x="366.0" y="147.0" font-size="11.5" fill="#56616D" xml:space="preserve" style="white-space:pre"><tspan>role llm · tables-1.0</tspan></text>
+<text x="366.0" y="163.5" font-size="11.5" fill="#56616D" xml:space="preserve" style="white-space:pre"><tspan>stage 3, hybrid</tspan></text>
+<rect x="660.0" y="108.0" width="300.0" height="70.0" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
+<rect x="660.0" y="108.0" width="6" height="70.0" rx="3" fill="#7A3B98"/>
 <rect x="932.0" y="115.0" width="18" height="18" rx="5" fill="#7A3B98"/><text x="941.0" y="128.0" font-size="11.2" font-weight="700" fill="#FFFFFF" text-anchor="middle">G</text>
-<text x="800.0" y="130.5" font-size="12.5" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.2">genai_semantic_eval</tspan></text>
-<text x="800.0" y="147.0" font-size="11.5" fill="#56616D" xml:space="preserve" style="white-space:pre"><tspan>evaluator role · eval-1.0</tspan></text>
-<text x="800.0" y="163.5" font-size="11.5" fill="#56616D" xml:space="preserve" style="white-space:pre"><tspan>stage 7, optional</tspan></text>
-<text x="40.0" y="196.2" font-size="12.5" fill="#56616D" font-style="italic" xml:space="preserve" style="white-space:pre"><tspan>GenAI adapters (prompt versions from</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.2"> prompts.py</tspan><tspan>); GenAI adapters are never cached (</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.2">deterministic = False</tspan><tspan>).</tspan></text>
-<path d="M 65.0 207.0 L 65.0 232.0" fill="none" stroke="#4F5A66" stroke-width="1.6" marker-end="url(#ah)"/>
-<rect x="40" y="233.0" width="580" height="692.9" rx="11" fill="#FAFBFC" stroke="#B4BEC9" stroke-width="1.3" stroke-dasharray="7 5"/><text x="56.0" y="256.0" font-size="14" fill="#56616D" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>AIGateway.call</tspan></text>
-<rect x="166.2" y="241.0" width="19" height="19" rx="4" fill="#2B5D9B"/><text x="175.7" y="255.0" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">D</text>
-<rect x="189.2" y="241.0" width="19" height="19" rx="4" fill="#7A3B98"/><text x="198.7" y="255.0" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">G</text>
-<rect x="58" y="269.0" width="544" height="98.9" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
-<rect x="58" y="269.0" width="6" height="98.9" rx="3" fill="#2B5D9B"/>
-<circle cx="83" cy="289.6" r="12.5" fill="#2B5D9B"/><text x="83" y="294.2" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
-<rect x="569.0" y="277.0" width="22" height="22" rx="5" fill="#2B5D9B"/><text x="580.0" y="292.8" font-size="13.6" font-weight="700" fill="#FFFFFF" text-anchor="middle">D</text>
-<text x="104.0" y="295.7" font-size="16" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Build the request (adapter)</tspan></text>
-<text x="104.0" y="318.5" font-size="14" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>System prompt, document content fenced in</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.6"> &lt;document_content&gt;</tspan><tspan> as</tspan></text><text x="104.0" y="337.5" font-size="14" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>untrusted data, JSON schema, optional images (page render, crop); prompt</tspan></text><text x="104.0" y="356.6" font-size="14" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>version and hash.</tspan></text>
-<path d="M 83.0 368.9 L 83.0 380.9" fill="none" stroke="#4F5A66" stroke-width="1.6" marker-end="url(#ah)"/>
-<rect x="58" y="381.9" width="544" height="79.8" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
-<rect x="58" y="381.9" width="6" height="79.8" rx="3" fill="#2B5D9B"/>
-<circle cx="83" cy="402.5" r="12.5" fill="#2B5D9B"/><text x="83" y="407.1" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
-<rect x="569.0" y="389.9" width="22" height="22" rx="5" fill="#2B5D9B"/><text x="580.0" y="405.7" font-size="13.6" font-weight="700" fill="#FFFFFF" text-anchor="middle">D</text>
-<text x="104.0" y="408.6" font-size="16" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Resolve the role to a provider</tspan></text>
-<text x="104.0" y="431.4" font-size="14" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>Roles</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.6"> llm</tspan><tspan>,</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.6"> vlm</tspan><tspan>,</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.6"> evaluator_llm</tspan><tspan>,</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.6"> evaluator_vlm</tspan><tspan>, each configured</tspan></text><text x="104.0" y="450.4" font-size="14" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>separately.</tspan></text>
-<path d="M 83.0 462.7 L 83.0 474.7" fill="none" stroke="#4F5A66" stroke-width="1.6" marker-end="url(#ah)"/>
-<rect x="58" y="475.7" width="544" height="79.8" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
-<rect x="58" y="475.7" width="6" height="79.8" rx="3" fill="#2B5D9B"/>
-<circle cx="83" cy="496.3" r="12.5" fill="#2B5D9B"/><text x="83" y="500.9" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
-<rect x="569.0" y="483.7" width="22" height="22" rx="5" fill="#2B5D9B"/><text x="580.0" y="499.6" font-size="13.6" font-weight="700" fill="#FFFFFF" text-anchor="middle">D</text>
-<text x="104.0" y="502.4" font-size="16" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Check consent</tspan></text>
-<text x="104.0" y="525.2" font-size="14" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>Remote provider without</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.6"> PDFA11Y_ALLOW_EXTERNAL_AI=true</tspan><tspan> →</tspan></text><text x="104.0" y="544.2" font-size="14" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.6">AIUnavailable</tspan><tspan>.</tspan></text>
-<path d="M 83.0 556.6 L 83.0 568.6" fill="none" stroke="#4F5A66" stroke-width="1.6" marker-end="url(#ah)"/>
-<rect x="58" y="569.6" width="544" height="79.8" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
-<rect x="58" y="569.6" width="6" height="79.8" rx="3" fill="#2B5D9B"/>
-<circle cx="83" cy="590.2" r="12.5" fill="#2B5D9B"/><text x="83" y="594.8" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
-<rect x="569.0" y="577.6" width="22" height="22" rx="5" fill="#2B5D9B"/><text x="580.0" y="593.4" font-size="13.6" font-weight="700" fill="#FFFFFF" text-anchor="middle">D</text>
-<text x="104.0" y="596.2" font-size="16" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Check the budget</tspan></text>
-<text x="104.0" y="619.0" font-size="14" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>Spend ≥</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.6"> PDFA11Y_MAX_CREDITS</tspan><tspan> or</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.6"> PDFA11Y_MAX_COST_USD</tspan><tspan> →</tspan></text><text x="104.0" y="638.1" font-size="14" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.6">AIBudgetExceeded</tspan><tspan>.</tspan></text>
-<path d="M 83.0 650.4 L 83.0 662.4" fill="none" stroke="#4F5A66" stroke-width="1.6" marker-end="url(#ah)"/>
-<rect x="58" y="663.4" width="544" height="60.8" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
-<rect x="58" y="663.4" width="6" height="60.8" rx="3" fill="#7A3B98"/>
-<circle cx="83" cy="684.0" r="12.5" fill="#7A3B98"/><text x="83" y="688.6" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">5</text>
-<rect x="569.0" y="671.4" width="22" height="22" rx="5" fill="#7A3B98"/><text x="580.0" y="687.2" font-size="13.6" font-weight="700" fill="#FFFFFF" text-anchor="middle">G</text>
-<text x="104.0" y="690.1" font-size="16" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Call the model</tspan></text>
-<text x="104.0" y="712.9" font-size="14" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.6">generate_json</tspan><tspan> on the provider.</tspan></text>
-<path d="M 83.0 725.2 L 83.0 737.2" fill="none" stroke="#4F5A66" stroke-width="1.6" marker-end="url(#ah)"/>
-<rect x="58" y="738.2" width="544" height="79.8" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
-<rect x="58" y="738.2" width="6" height="79.8" rx="3" fill="#2B5D9B"/>
-<circle cx="83" cy="758.8" r="12.5" fill="#2B5D9B"/><text x="83" y="763.4" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">6</text>
-<rect x="569.0" y="746.2" width="22" height="22" rx="5" fill="#2B5D9B"/><text x="580.0" y="762.0" font-size="13.6" font-weight="700" fill="#FFFFFF" text-anchor="middle">D</text>
-<text x="104.0" y="764.9" font-size="16" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Validate against the schema</tspan></text>
-<text x="104.0" y="787.7" font-size="14" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>Pydantic model; on violation one retry with the error message; a second</tspan></text><text x="104.0" y="806.7" font-size="14" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>failure →</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.6"> AIOutputInvalid</tspan><tspan>.</tspan></text>
-<path d="M 83.0 819.0 L 83.0 831.0" fill="none" stroke="#4F5A66" stroke-width="1.6" marker-end="url(#ah)"/>
-<rect x="58" y="832.0" width="544" height="79.8" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
-<rect x="58" y="832.0" width="6" height="79.8" rx="3" fill="#2B5D9B"/>
-<circle cx="83" cy="852.6" r="12.5" fill="#2B5D9B"/><text x="83" y="857.2" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">7</text>
-<rect x="569.0" y="840.0" width="22" height="22" rx="5" fill="#2B5D9B"/><text x="580.0" y="855.9" font-size="13.6" font-weight="700" fill="#FFFFFF" text-anchor="middle">D</text>
-<text x="104.0" y="858.7" font-size="16" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Write the ledger entry</tspan></text>
-<text x="104.0" y="881.5" font-size="14" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>Role, provider, model, prompt version, prompt and content hash, tokens, cost,</tspan></text><text x="104.0" y="900.6" font-size="14" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>latency, status; no document text →</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.6"> ai_calls.json</tspan><tspan>.</tspan></text>
-<rect x="644" y="233.0" width="316" height="227.3" rx="8" fill="#F3F5F8" stroke="#C9D1DA" stroke-width="1.3"/>
-<text x="656.0" y="259.2" font-size="14.5" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Models in this project</tspan></text>
-<text x="657.0" y="282.0" font-size="13.5" fill="#56616D">•</text><text x="668.8" y="282.0" font-size="13.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>remediation:</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.2"> gemma-4-31B-it</tspan><tspan> via uniGPT</tspan></text><text x="668.8" y="300.3" font-size="13.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>(roles llm, vlm)</tspan></text><text x="657.0" y="318.7" font-size="13.5" fill="#56616D">•</text><text x="668.8" y="318.7" font-size="13.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>evaluation in pdfeval:</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.2"> DeepSeek-V4-Flash</tspan></text><text x="668.8" y="337.0" font-size="13.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>via uniGPT, so the judge differs from the</tspan></text><text x="668.8" y="355.4" font-size="13.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>generating model</tspan></text><text x="657.0" y="373.8" font-size="13.5" fill="#56616D">•</text><text x="668.8" y="373.8" font-size="13.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>image_first experiment only (2026-11-08):</tspan></text><text x="668.8" y="392.1" font-size="13.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.2">claude-opus-5-5</tspan><tspan>,</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.2"> gpt-5.5</tspan><tspan>,</tspan></text><text x="668.8" y="410.5" font-size="13.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.2">gemini-3.5-flash</tspan></text><text x="657.0" y="428.8" font-size="13.5" fill="#56616D">•</text><text x="668.8" y="428.8" font-size="13.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>providers in the code: uniGPT, Anthropic,</tspan></text><text x="668.8" y="447.2" font-size="13.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>OpenAI, Gemini, Ollama, LiteLLM</tspan></text>
-<rect x="644" y="474.3" width="316" height="190.6" rx="8" fill="#F3F5F8" stroke="#C9D1DA" stroke-width="1.3"/>
-<text x="656.0" y="500.5" font-size="14.5" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>On errors</tspan></text>
-<text x="657.0" y="523.3" font-size="13.5" fill="#56616D">•</text><text x="668.8" y="523.3" font-size="13.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.2">AIUnavailable</tspan><tspan>,</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.2"> AIBudgetExceeded</tspan><tspan>,</tspan></text><text x="668.8" y="541.6" font-size="13.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.2">AIOutputInvalid</tspan><tspan> reach the adapter</tspan></text><text x="657.0" y="560.0" font-size="13.5" fill="#56616D">•</text><text x="668.8" y="560.0" font-size="13.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>the adapter keeps the previous result (e.g.</tspan></text><text x="668.8" y="578.4" font-size="13.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.2">llm.refine.chunk_failed</tspan><tspan>) or the step</tspan></text><text x="668.8" y="596.7" font-size="13.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>fails</tspan></text><text x="657.0" y="615.1" font-size="13.5" fill="#56616D">•</text><text x="668.8" y="615.1" font-size="13.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>a failed optional step is rolled back by the</tspan></text><text x="668.8" y="633.4" font-size="13.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>engine; required step without provider → run</tspan></text><text x="668.8" y="651.8" font-size="13.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.2">unavailable</tspan></text>
-<path d="M 65.0 926.9 L 65.0 950.9" fill="none" stroke="#4F5A66" stroke-width="1.6" marker-end="url(#ah)"/>
-<rect x="40" y="951.9" width="920" height="81.2" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
-<rect x="40" y="951.9" width="6" height="81.2" rx="3" fill="#2B5D9B"/>
-<circle cx="65" cy="972.5" r="12.5" fill="#2B5D9B"/><text x="65" y="977.1" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">8</text>
-<rect x="927.0" y="959.9" width="22" height="22" rx="5" fill="#2B5D9B"/><text x="938.0" y="975.7" font-size="13.6" font-weight="700" fill="#FFFFFF" text-anchor="middle">D</text>
-<text x="86.0" y="978.6" font-size="16" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Ground and threshold the proposal (adapter)</tspan></text>
-<text x="86.0" y="1001.9" font-size="14.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>IDs must exist in the IR (unknown IDs are ignored); confidence thresholds, e.g. role ≥ 0.7, page order ≥ 0.7 and a full permutation, alt</tspan></text><text x="86.0" y="1021.6" font-size="14.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>text ≥ 0.5, decorative ≥ 0.85.</tspan></text>
-<path d="M 300.0 1034.1 L 300.0 1062.1" fill="none" stroke="#4F5A66" stroke-width="1.6" marker-end="url(#ah)"/>
-<polygon points="300,1063.0800000000002 410.0,1103.0800000000002 300,1143.0800000000002 190.0,1103.0800000000002" fill="#F3F5F8" stroke="#1C2530" stroke-width="1.5"/>
-<text x="300.0" y="1108.2" font-size="14.5" fill="#1C2530" text-anchor="middle" xml:space="preserve" style="white-space:pre"><tspan>accepted?</tspan></text>
-<path d="M 410.0 1103.1 L 560.0 1103.1" fill="none" stroke="#4F5A66" stroke-width="1.6" marker-end="url(#ah)"/>
-<rect x="417.0" y="1083.6" width="26.4" height="16.2" fill="#FFFFFF" opacity="0.92"/>
-<text x="420.0" y="1095.1" font-size="12.5" fill="#56616D" xml:space="preserve" style="white-space:pre"><tspan>yes</tspan></text>
-<rect x="562" y="1071.1" width="398" height="64.0" rx="7" fill="#EDF2F7" stroke="#B4BEC9" stroke-width="1.4"/>
-<rect x="562" y="1071.1" width="6" height="64.0" rx="3" fill="#2B5D9B"/>
-<rect x="932.0" y="1078.1" width="18" height="18" rx="5" fill="#2B5D9B"/><text x="941.0" y="1091.0" font-size="11.2" font-weight="700" fill="#FFFFFF" text-anchor="middle">D</text>
-<text x="578.0" y="1098.5" font-size="13.5" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>apply to the IR</tspan></text>
-<text x="578.0" y="1116.3" font-size="12.5" fill="#56616D" xml:space="preserve" style="white-space:pre"><tspan>Provenance: adapter, model, prompt version</tspan></text>
-<path d="M 300.0 1143.1 L 300.0 1168.1" fill="none" stroke="#4F5A66" stroke-width="1.6" marker-end="url(#ah)"/>
-<rect x="305.0" y="1149.6" width="19.6" height="16.2" fill="#FFFFFF" opacity="0.92"/>
-<text x="308.0" y="1161.1" font-size="12.5" fill="#56616D" xml:space="preserve" style="white-space:pre"><tspan>no</tspan></text>
-<rect x="40" y="1169.1" width="520" height="64.0" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
-<rect x="40" y="1169.1" width="6" height="64.0" rx="3" fill="#2B5D9B"/>
-<rect x="532.0" y="1176.1" width="18" height="18" rx="5" fill="#2B5D9B"/><text x="541.0" y="1189.0" font-size="11.2" font-weight="700" fill="#FFFFFF" text-anchor="middle">D</text>
-<text x="56.0" y="1196.5" font-size="13.5" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>keep the previous result</tspan></text>
-<text x="56.0" y="1214.3" font-size="12.5" fill="#56616D" xml:space="preserve" style="white-space:pre"><tspan>Decision or Evidence records the rejection and its reason</tspan></text>
-<path d="M 761.0 1135.1 L 761.0 1258.1" fill="none" stroke="#4F5A66" stroke-width="1.6" marker-end="url(#ah)"/>
-<path d="M 300.0 1233.1 L 300.0 1258.1" fill="none" stroke="#4F5A66" stroke-width="1.6" marker-end="url(#ah)"/>
-<rect x="40" y="1259.1" width="920" height="89.9" rx="9" fill="#EDF2F7" stroke="#1C2530" stroke-width="2.2"/>
-<path d="M57 1272.0800000000002 H78 L87 1281.0800000000002 V1310.0800000000002 H57 Z" fill="#FFFFFF" stroke="#1C2530" stroke-width="1.6"/><path d="M78 1272.0800000000002 V1281.0800000000002 H87" fill="none" stroke="#1C2530" stroke-width="1.4"/><line x1="63" y1="1287.0800000000002" x2="80" y2="1287.0800000000002" stroke="#1C2530" stroke-width="1.6"/><line x1="63" y1="1294.0800000000002" x2="75" y2="1294.0800000000002" stroke="#1C2530" stroke-width="1.6"/><line x1="63" y1="1301.0800000000002" x2="80" y2="1301.0800000000002" stroke="#1C2530" stroke-width="1.6"/>
-<rect x="102" y="1271.1" width="71.5" height="21" rx="4" fill="#1C2530"/><text x="137.7" y="1286.1" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle" letter-spacing="1.2">RESULT</text>
-<text x="183.5" y="1288.3" font-size="16.5" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Traceable IR change, or a recorded rejection</tspan></text>
-<text x="103.0" y="1314.7" font-size="14.5" fill="#56616D">•</text><text x="115.8" y="1314.7" font-size="14.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>GenAI output is never written directly: schema, grounding and thresholds come first</tspan></text><text x="103.0" y="1334.5" font-size="14.5" fill="#56616D">•</text><text x="115.8" y="1334.5" font-size="14.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>every call is in</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="13.1"> ai_calls.json</tspan><tspan>; totals (calls, tokens, credits, cost) in the run metrics</tspan></text>
-<line x1="40" y1="1363.0" x2="960" y2="1363.0" stroke="#C9D1DA" stroke-width="1"/>
-<text x="40.0" y="1386.0" font-size="13" fill="#56616D" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Operation class:</tspan></text>
-<rect x="158.0" y="1371.0" width="20" height="20" rx="5" fill="#2B5D9B"/><text x="168.0" y="1385.4" font-size="12.4" font-weight="700" fill="#FFFFFF" text-anchor="middle">D</text>
-<text x="184.0" y="1386.0" font-size="13" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>Deterministic</tspan></text>
-<rect x="283.9" y="1371.0" width="20" height="20" rx="5" fill="#B06500"/><text x="293.9" y="1385.4" font-size="12.4" font-weight="700" fill="#FFFFFF" text-anchor="middle">H</text>
-<text x="309.9" y="1386.0" font-size="13" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>Heuristic</tspan></text>
-<rect x="385.1" y="1371.0" width="20" height="20" rx="5" fill="#18795C"/><text x="395.1" y="1385.4" font-size="12.4" font-weight="700" fill="#FFFFFF" text-anchor="middle">L</text>
-<text x="411.1" y="1386.0" font-size="13" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>Learned model</tspan></text>
-<rect x="521.9" y="1371.0" width="20" height="20" rx="5" fill="#7A3B98"/><text x="531.9" y="1385.4" font-size="12.4" font-weight="700" fill="#FFFFFF" text-anchor="middle">G</text>
-<text x="547.9" y="1386.0" font-size="13" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>GenAI</tspan></text>
-<rect x="607.2750000000001" y="1371.96" width="30" height="18" rx="4" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4" stroke-dasharray="5 3"/>
-<text x="644.3" y="1386.0" font-size="13" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>optional step</tspan></text>
-<polygon points="756.2850000000001,1370.96 769.2850000000001,1380.96 756.2850000000001,1390.96 743.2850000000001,1380.96" fill="#F3F5F8" stroke="#1C2530" stroke-width="1.3"/>
-<text x="776.3" y="1386.0" font-size="13" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>decision</tspan></text>
+<text x="676.0" y="130.5" font-size="12.5" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.2">formula_recognition</tspan></text>
+<text x="676.0" y="147.0" font-size="11.5" fill="#56616D" xml:space="preserve" style="white-space:pre"><tspan>role vlm · formula-1.0</tspan></text>
+<text x="676.0" y="163.5" font-size="11.5" fill="#56616D" xml:space="preserve" style="white-space:pre"><tspan>stage 4, hybrid</tspan></text>
+<rect x="40.0" y="188.0" width="300.0" height="70.0" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
+<rect x="40.0" y="188.0" width="6" height="70.0" rx="3" fill="#7A3B98"/>
+<rect x="312.0" y="195.0" width="18" height="18" rx="5" fill="#7A3B98"/><text x="321.0" y="208.0" font-size="11.2" font-weight="700" fill="#FFFFFF" text-anchor="middle">G</text>
+<text x="56.0" y="210.5" font-size="12.5" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.2">genai_alt_text</tspan></text>
+<text x="56.0" y="227.0" font-size="11.5" fill="#56616D" xml:space="preserve" style="white-space:pre"><tspan>role vlm · alt-1.1</tspan></text>
+<text x="56.0" y="243.5" font-size="11.5" fill="#56616D" xml:space="preserve" style="white-space:pre"><tspan>stage 4</tspan></text>
+<rect x="350.0" y="188.0" width="300.0" height="70.0" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
+<rect x="350.0" y="188.0" width="6" height="70.0" rx="3" fill="#7A3B98"/>
+<rect x="622.0" y="195.0" width="18" height="18" rx="5" fill="#7A3B98"/><text x="631.0" y="208.0" font-size="11.2" font-weight="700" fill="#FFFFFF" text-anchor="middle">G</text>
+<text x="366.0" y="210.5" font-size="12.5" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.2">vlm_page_structure</tspan></text>
+<text x="366.0" y="227.0" font-size="11.5" fill="#56616D" xml:space="preserve" style="white-space:pre"><tspan>role vlm · page-1.2</tspan></text>
+<text x="366.0" y="243.5" font-size="11.5" fill="#56616D" xml:space="preserve" style="white-space:pre"><tspan>stage 3, image_first</tspan></text>
+<rect x="660.0" y="188.0" width="300.0" height="70.0" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
+<rect x="660.0" y="188.0" width="6" height="70.0" rx="3" fill="#7A3B98"/>
+<rect x="932.0" y="195.0" width="18" height="18" rx="5" fill="#7A3B98"/><text x="941.0" y="208.0" font-size="11.2" font-weight="700" fill="#FFFFFF" text-anchor="middle">G</text>
+<text x="676.0" y="210.5" font-size="12.5" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.2">genai_semantic_eval</tspan></text>
+<text x="676.0" y="227.0" font-size="11.5" fill="#56616D" xml:space="preserve" style="white-space:pre"><tspan>evaluator role · eval-1.0</tspan></text>
+<text x="676.0" y="243.5" font-size="11.5" fill="#56616D" xml:space="preserve" style="white-space:pre"><tspan>stage 7, optional</tspan></text>
+<text x="40.0" y="276.2" font-size="12.5" fill="#56616D" font-style="italic" xml:space="preserve" style="white-space:pre"><tspan>GenAI adapters (prompt versions from</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.2"> prompts.py</tspan><tspan>); GenAI adapters are never cached (</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="11.2">deterministic = False</tspan><tspan>).</tspan></text>
+<path d="M 65.0 287.0 L 65.0 312.0" fill="none" stroke="#4F5A66" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="40" y="313.0" width="580" height="692.9" rx="11" fill="#FAFBFC" stroke="#B4BEC9" stroke-width="1.3" stroke-dasharray="7 5"/><text x="56.0" y="336.0" font-size="14" fill="#56616D" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>AIGateway.call</tspan></text>
+<rect x="166.2" y="321.0" width="19" height="19" rx="4" fill="#2B5D9B"/><text x="175.7" y="335.0" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">D</text>
+<rect x="189.2" y="321.0" width="19" height="19" rx="4" fill="#7A3B98"/><text x="198.7" y="335.0" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">G</text>
+<rect x="58" y="349.0" width="544" height="98.9" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
+<rect x="58" y="349.0" width="6" height="98.9" rx="3" fill="#2B5D9B"/>
+<circle cx="83" cy="369.6" r="12.5" fill="#2B5D9B"/><text x="83" y="374.2" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+<rect x="569.0" y="357.0" width="22" height="22" rx="5" fill="#2B5D9B"/><text x="580.0" y="372.8" font-size="13.6" font-weight="700" fill="#FFFFFF" text-anchor="middle">D</text>
+<text x="104.0" y="375.7" font-size="16" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Build the request (adapter)</tspan></text>
+<text x="104.0" y="398.5" font-size="14" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>System prompt, document content fenced in</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.6"> &lt;document_content&gt;</tspan><tspan> as</tspan></text><text x="104.0" y="417.5" font-size="14" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>untrusted data, JSON schema, optional images (page render, crop); prompt</tspan></text><text x="104.0" y="436.6" font-size="14" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>version and hash.</tspan></text>
+<path d="M 83.0 448.9 L 83.0 460.9" fill="none" stroke="#4F5A66" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="58" y="461.9" width="544" height="79.8" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
+<rect x="58" y="461.9" width="6" height="79.8" rx="3" fill="#2B5D9B"/>
+<circle cx="83" cy="482.5" r="12.5" fill="#2B5D9B"/><text x="83" y="487.1" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+<rect x="569.0" y="469.9" width="22" height="22" rx="5" fill="#2B5D9B"/><text x="580.0" y="485.7" font-size="13.6" font-weight="700" fill="#FFFFFF" text-anchor="middle">D</text>
+<text x="104.0" y="488.6" font-size="16" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Resolve the role to a provider</tspan></text>
+<text x="104.0" y="511.4" font-size="14" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>Roles</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.6"> llm</tspan><tspan>,</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.6"> vlm</tspan><tspan>,</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.6"> evaluator_llm</tspan><tspan>,</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.6"> evaluator_vlm</tspan><tspan>, each configured</tspan></text><text x="104.0" y="530.4" font-size="14" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>separately.</tspan></text>
+<path d="M 83.0 542.7 L 83.0 554.7" fill="none" stroke="#4F5A66" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="58" y="555.7" width="544" height="79.8" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
+<rect x="58" y="555.7" width="6" height="79.8" rx="3" fill="#2B5D9B"/>
+<circle cx="83" cy="576.3" r="12.5" fill="#2B5D9B"/><text x="83" y="580.9" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+<rect x="569.0" y="563.7" width="22" height="22" rx="5" fill="#2B5D9B"/><text x="580.0" y="579.6" font-size="13.6" font-weight="700" fill="#FFFFFF" text-anchor="middle">D</text>
+<text x="104.0" y="582.4" font-size="16" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Check consent</tspan></text>
+<text x="104.0" y="605.2" font-size="14" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>Remote provider without</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.6"> PDFA11Y_ALLOW_EXTERNAL_AI=true</tspan><tspan> →</tspan></text><text x="104.0" y="624.2" font-size="14" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.6">AIUnavailable</tspan><tspan>.</tspan></text>
+<path d="M 83.0 636.6 L 83.0 648.6" fill="none" stroke="#4F5A66" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="58" y="649.6" width="544" height="79.8" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
+<rect x="58" y="649.6" width="6" height="79.8" rx="3" fill="#2B5D9B"/>
+<circle cx="83" cy="670.2" r="12.5" fill="#2B5D9B"/><text x="83" y="674.8" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
+<rect x="569.0" y="657.6" width="22" height="22" rx="5" fill="#2B5D9B"/><text x="580.0" y="673.4" font-size="13.6" font-weight="700" fill="#FFFFFF" text-anchor="middle">D</text>
+<text x="104.0" y="676.2" font-size="16" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Check the budget</tspan></text>
+<text x="104.0" y="699.0" font-size="14" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>Spend ≥</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.6"> PDFA11Y_MAX_CREDITS</tspan><tspan> or</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.6"> PDFA11Y_MAX_COST_USD</tspan><tspan> →</tspan></text><text x="104.0" y="718.1" font-size="14" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.6">AIBudgetExceeded</tspan><tspan>.</tspan></text>
+<path d="M 83.0 730.4 L 83.0 742.4" fill="none" stroke="#4F5A66" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="58" y="743.4" width="544" height="60.8" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
+<rect x="58" y="743.4" width="6" height="60.8" rx="3" fill="#7A3B98"/>
+<circle cx="83" cy="764.0" r="12.5" fill="#7A3B98"/><text x="83" y="768.6" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">5</text>
+<rect x="569.0" y="751.4" width="22" height="22" rx="5" fill="#7A3B98"/><text x="580.0" y="767.2" font-size="13.6" font-weight="700" fill="#FFFFFF" text-anchor="middle">G</text>
+<text x="104.0" y="770.1" font-size="16" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Call the model</tspan></text>
+<text x="104.0" y="792.9" font-size="14" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.6">generate_json</tspan><tspan> on the provider.</tspan></text>
+<path d="M 83.0 805.2 L 83.0 817.2" fill="none" stroke="#4F5A66" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="58" y="818.2" width="544" height="79.8" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
+<rect x="58" y="818.2" width="6" height="79.8" rx="3" fill="#2B5D9B"/>
+<circle cx="83" cy="838.8" r="12.5" fill="#2B5D9B"/><text x="83" y="843.4" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">6</text>
+<rect x="569.0" y="826.2" width="22" height="22" rx="5" fill="#2B5D9B"/><text x="580.0" y="842.0" font-size="13.6" font-weight="700" fill="#FFFFFF" text-anchor="middle">D</text>
+<text x="104.0" y="844.9" font-size="16" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Validate against the schema</tspan></text>
+<text x="104.0" y="867.7" font-size="14" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>Pydantic model; on violation one retry with the error message; a second</tspan></text><text x="104.0" y="886.7" font-size="14" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>failure →</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.6"> AIOutputInvalid</tspan><tspan>.</tspan></text>
+<path d="M 83.0 899.0 L 83.0 911.0" fill="none" stroke="#4F5A66" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="58" y="912.0" width="544" height="79.8" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
+<rect x="58" y="912.0" width="6" height="79.8" rx="3" fill="#2B5D9B"/>
+<circle cx="83" cy="932.6" r="12.5" fill="#2B5D9B"/><text x="83" y="937.2" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">7</text>
+<rect x="569.0" y="920.0" width="22" height="22" rx="5" fill="#2B5D9B"/><text x="580.0" y="935.9" font-size="13.6" font-weight="700" fill="#FFFFFF" text-anchor="middle">D</text>
+<text x="104.0" y="938.7" font-size="16" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Write the ledger entry</tspan></text>
+<text x="104.0" y="961.5" font-size="14" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>Role, provider, model, prompt version, prompt and content hash, tokens, cost,</tspan></text><text x="104.0" y="980.6" font-size="14" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>latency, status; no document text →</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.6"> ai_calls.json</tspan><tspan>.</tspan></text>
+<rect x="644" y="313.0" width="316" height="227.3" rx="8" fill="#F3F5F8" stroke="#C9D1DA" stroke-width="1.3"/>
+<text x="656.0" y="339.2" font-size="14.5" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Models in this project</tspan></text>
+<text x="657.0" y="362.0" font-size="13.5" fill="#56616D">•</text><text x="668.8" y="362.0" font-size="13.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>remediation:</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.2"> gemma-4-31B-it</tspan><tspan> via uniGPT</tspan></text><text x="668.8" y="380.3" font-size="13.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>(roles llm, vlm)</tspan></text><text x="657.0" y="398.7" font-size="13.5" fill="#56616D">•</text><text x="668.8" y="398.7" font-size="13.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>evaluation in pdfeval:</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.2"> DeepSeek-V4-Flash</tspan></text><text x="668.8" y="417.0" font-size="13.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>via uniGPT, so the judge differs from the</tspan></text><text x="668.8" y="435.4" font-size="13.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>generating model</tspan></text><text x="657.0" y="453.8" font-size="13.5" fill="#56616D">•</text><text x="668.8" y="453.8" font-size="13.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>image_first experiment only (2026-11-08):</tspan></text><text x="668.8" y="472.1" font-size="13.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.2">claude-opus-5-5</tspan><tspan>,</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.2"> gpt-5.5</tspan><tspan>,</tspan></text><text x="668.8" y="490.5" font-size="13.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.2">gemini-3.5-flash</tspan></text><text x="657.0" y="508.8" font-size="13.5" fill="#56616D">•</text><text x="668.8" y="508.8" font-size="13.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>providers in the code: uniGPT, Anthropic,</tspan></text><text x="668.8" y="527.2" font-size="13.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>OpenAI, Gemini, Ollama, LiteLLM</tspan></text>
+<rect x="644" y="554.3" width="316" height="190.6" rx="8" fill="#F3F5F8" stroke="#C9D1DA" stroke-width="1.3"/>
+<text x="656.0" y="580.5" font-size="14.5" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>On errors</tspan></text>
+<text x="657.0" y="603.3" font-size="13.5" fill="#56616D">•</text><text x="668.8" y="603.3" font-size="13.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.2">AIUnavailable</tspan><tspan>,</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.2"> AIBudgetExceeded</tspan><tspan>,</tspan></text><text x="668.8" y="621.6" font-size="13.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.2">AIOutputInvalid</tspan><tspan> reach the adapter</tspan></text><text x="657.0" y="640.0" font-size="13.5" fill="#56616D">•</text><text x="668.8" y="640.0" font-size="13.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>the adapter keeps the previous result (e.g.</tspan></text><text x="668.8" y="658.4" font-size="13.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.2">llm.refine.chunk_failed</tspan><tspan>) or the step</tspan></text><text x="668.8" y="676.7" font-size="13.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>fails</tspan></text><text x="657.0" y="695.1" font-size="13.5" fill="#56616D">•</text><text x="668.8" y="695.1" font-size="13.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>a failed optional step is rolled back by the</tspan></text><text x="668.8" y="713.4" font-size="13.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>engine; required step without provider → run</tspan></text><text x="668.8" y="731.8" font-size="13.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12.2">unavailable</tspan></text>
+<path d="M 65.0 1006.9 L 65.0 1030.9" fill="none" stroke="#4F5A66" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="40" y="1031.9" width="920" height="81.2" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
+<rect x="40" y="1031.9" width="6" height="81.2" rx="3" fill="#2B5D9B"/>
+<circle cx="65" cy="1052.5" r="12.5" fill="#2B5D9B"/><text x="65" y="1057.1" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">8</text>
+<rect x="927.0" y="1039.9" width="22" height="22" rx="5" fill="#2B5D9B"/><text x="938.0" y="1055.7" font-size="13.6" font-weight="700" fill="#FFFFFF" text-anchor="middle">D</text>
+<text x="86.0" y="1058.6" font-size="16" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Ground and threshold the proposal (adapter)</tspan></text>
+<text x="86.0" y="1081.9" font-size="14.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>IDs must exist in the IR (unknown IDs are ignored); confidence thresholds, e.g. role ≥ 0.7, page order ≥ 0.7 and a full permutation, alt</tspan></text><text x="86.0" y="1101.6" font-size="14.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>text ≥ 0.5, decorative ≥ 0.85.</tspan></text>
+<path d="M 300.0 1114.1 L 300.0 1142.1" fill="none" stroke="#4F5A66" stroke-width="1.6" marker-end="url(#ah)"/>
+<polygon points="300,1143.0800000000002 410.0,1183.0800000000002 300,1223.0800000000002 190.0,1183.0800000000002" fill="#F3F5F8" stroke="#1C2530" stroke-width="1.5"/>
+<text x="300.0" y="1188.2" font-size="14.5" fill="#1C2530" text-anchor="middle" xml:space="preserve" style="white-space:pre"><tspan>accepted?</tspan></text>
+<path d="M 410.0 1183.1 L 560.0 1183.1" fill="none" stroke="#4F5A66" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="417.0" y="1163.6" width="26.4" height="16.2" fill="#FFFFFF" opacity="0.92"/>
+<text x="420.0" y="1175.1" font-size="12.5" fill="#56616D" xml:space="preserve" style="white-space:pre"><tspan>yes</tspan></text>
+<rect x="562" y="1151.1" width="398" height="64.0" rx="7" fill="#EDF2F7" stroke="#B4BEC9" stroke-width="1.4"/>
+<rect x="562" y="1151.1" width="6" height="64.0" rx="3" fill="#2B5D9B"/>
+<rect x="932.0" y="1158.1" width="18" height="18" rx="5" fill="#2B5D9B"/><text x="941.0" y="1171.0" font-size="11.2" font-weight="700" fill="#FFFFFF" text-anchor="middle">D</text>
+<text x="578.0" y="1178.5" font-size="13.5" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>apply to the IR</tspan></text>
+<text x="578.0" y="1196.3" font-size="12.5" fill="#56616D" xml:space="preserve" style="white-space:pre"><tspan>Provenance: adapter, model, prompt version</tspan></text>
+<path d="M 300.0 1223.1 L 300.0 1248.1" fill="none" stroke="#4F5A66" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="305.0" y="1229.6" width="19.6" height="16.2" fill="#FFFFFF" opacity="0.92"/>
+<text x="308.0" y="1241.1" font-size="12.5" fill="#56616D" xml:space="preserve" style="white-space:pre"><tspan>no</tspan></text>
+<rect x="40" y="1249.1" width="520" height="64.0" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
+<rect x="40" y="1249.1" width="6" height="64.0" rx="3" fill="#2B5D9B"/>
+<rect x="532.0" y="1256.1" width="18" height="18" rx="5" fill="#2B5D9B"/><text x="541.0" y="1269.0" font-size="11.2" font-weight="700" fill="#FFFFFF" text-anchor="middle">D</text>
+<text x="56.0" y="1276.5" font-size="13.5" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>keep the previous result</tspan></text>
+<text x="56.0" y="1294.3" font-size="12.5" fill="#56616D" xml:space="preserve" style="white-space:pre"><tspan>Decision or Evidence records the rejection and its reason</tspan></text>
+<path d="M 761.0 1215.1 L 761.0 1338.1" fill="none" stroke="#4F5A66" stroke-width="1.6" marker-end="url(#ah)"/>
+<path d="M 300.0 1313.1 L 300.0 1338.1" fill="none" stroke="#4F5A66" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="40" y="1339.1" width="920" height="89.9" rx="9" fill="#EDF2F7" stroke="#1C2530" stroke-width="2.2"/>
+<path d="M57 1352.0800000000002 H78 L87 1361.0800000000002 V1390.0800000000002 H57 Z" fill="#FFFFFF" stroke="#1C2530" stroke-width="1.6"/><path d="M78 1352.0800000000002 V1361.0800000000002 H87" fill="none" stroke="#1C2530" stroke-width="1.4"/><line x1="63" y1="1367.0800000000002" x2="80" y2="1367.0800000000002" stroke="#1C2530" stroke-width="1.6"/><line x1="63" y1="1374.0800000000002" x2="75" y2="1374.0800000000002" stroke="#1C2530" stroke-width="1.6"/><line x1="63" y1="1381.0800000000002" x2="80" y2="1381.0800000000002" stroke="#1C2530" stroke-width="1.6"/>
+<rect x="102" y="1351.1" width="71.5" height="21" rx="4" fill="#1C2530"/><text x="137.7" y="1366.1" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle" letter-spacing="1.2">RESULT</text>
+<text x="183.5" y="1368.3" font-size="16.5" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Traceable IR change, or a recorded rejection</tspan></text>
+<text x="103.0" y="1394.7" font-size="14.5" fill="#56616D">•</text><text x="115.8" y="1394.7" font-size="14.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>GenAI output is never written directly: schema, grounding and thresholds come first</tspan></text><text x="103.0" y="1414.5" font-size="14.5" fill="#56616D">•</text><text x="115.8" y="1414.5" font-size="14.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>every call is in</tspan><tspan font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="13.1"> ai_calls.json</tspan><tspan>; totals (calls, tokens, credits, cost) in the run metrics</tspan></text>
+<line x1="40" y1="1443.0" x2="960" y2="1443.0" stroke="#C9D1DA" stroke-width="1"/>
+<text x="40.0" y="1466.0" font-size="13" fill="#56616D" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Operation class:</tspan></text>
+<rect x="158.0" y="1451.0" width="20" height="20" rx="5" fill="#2B5D9B"/><text x="168.0" y="1465.4" font-size="12.4" font-weight="700" fill="#FFFFFF" text-anchor="middle">D</text>
+<text x="184.0" y="1466.0" font-size="13" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>Deterministic</tspan></text>
+<rect x="283.9" y="1451.0" width="20" height="20" rx="5" fill="#B06500"/><text x="293.9" y="1465.4" font-size="12.4" font-weight="700" fill="#FFFFFF" text-anchor="middle">H</text>
+<text x="309.9" y="1466.0" font-size="13" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>Heuristic</tspan></text>
+<rect x="385.1" y="1451.0" width="20" height="20" rx="5" fill="#18795C"/><text x="395.1" y="1465.4" font-size="12.4" font-weight="700" fill="#FFFFFF" text-anchor="middle">L</text>
+<text x="411.1" y="1466.0" font-size="13" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>Learned model</tspan></text>
+<rect x="521.9" y="1451.0" width="20" height="20" rx="5" fill="#7A3B98"/><text x="531.9" y="1465.4" font-size="12.4" font-weight="700" fill="#FFFFFF" text-anchor="middle">G</text>
+<text x="547.9" y="1466.0" font-size="13" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>GenAI</tspan></text>
+<rect x="607.2750000000001" y="1451.96" width="30" height="18" rx="4" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4" stroke-dasharray="5 3"/>
+<text x="644.3" y="1466.0" font-size="13" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>optional step</tspan></text>
+<polygon points="756.2850000000001,1450.96 769.2850000000001,1460.96 756.2850000000001,1470.96 743.2850000000001,1460.96" fill="#F3F5F8" stroke="#1C2530" stroke-width="1.3"/>
+<text x="776.3" y="1466.0" font-size="13" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>decision</tspan></text>
 </svg>

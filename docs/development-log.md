@@ -345,3 +345,40 @@ thesis relevance.
 - **Tests:** pdfa11y 146 passed.
 - **Documentation:** D29, processing-pipeline, implementation, technology-stack (prompt versions), evaluation,
   limitations (L-SEM-15, L-SEM-16, R-20), research-notes.
+
+## 2026-11-12 Standard fonts: Liberation substitute (D30)
+
+- **Trigger:** GPT.pdf failed PDF/UA-1 only because of a non-embedded Helvetica in a form-field appearance
+  (7.21.4.1). The author asked for a general fix.
+- **Changes.**
+  - New `adapters/writer/std_fonts.py`; bundled Liberation Fonts 2.1.5 (`src/pdfa11y/resources/fonts`, SIL OFL
+    1.1, README with source and SHA-256).
+  - `ua_fixups._embed_missing_fonts`: standard Type 1 fonts → `_embed_standard`; TrueType Arial/Times New
+    Roman/Courier New fall back to Liberation when no installed font matches; AcroForm `/DR` fonts are copied
+    before the change (`_dr_font_objgens`).
+  - Requirement ID of `write.font_not_embedded` corrected from ROB-05 (conformance identification) to ROB-04 (fonts
+    embedded) in the internal catalogue.
+  - `services._rerun_inputs`: stage names with an underscore (`text_recovery`) were parsed as `text`; every
+    `pdfa11y rerun` of a run with a text-recovery snapshot failed with `'text' is not a valid Stage`. Fixed.
+  - Tests: three in `test_fonts.py`, one in `test_pipelines.py`; the evidence-gated claim test now disables the
+    substitutes; the navigation rendering test disables them as well (it checks links, not fonts).
+- **Result:** GPT.pdf compliant in `baseline`; no Test File worse (D30).
+- **Documentation:** D30, licensing, technology-stack, processing-pipeline, implementation, evaluation, limitations
+  (R-21, L-WR-11, L-WR-01), accessibility-requirements (PER-19), research-notes.
+
+## 2026-11-12 Table experiment on GPT.pdf (TB 14)
+
+- **Trigger:** PAC showed two tables on p. 4 of GPT.pdf as single P. The author asked for a comparison of the
+  document-analysis tools and of uniGPT models, on GPT.pdf only.
+- **Added (experiment only, no pipeline change):** `tests/Technology Testing/benchmark/tables/` with the reference
+  (`gt_gpt.json`), `docling_tables_runner.py`, `paddle_tables_runner.py` and `table_bench.py`; outputs in
+  `var/bench/tables/`, result `results/tables_gpt.json`.
+- **Result:** rules/pdfplumber/OpenDataLoader 1-2 of 5 tables; PaddleOCR 4/5; Docling TableFormer 5/5 (no merged
+  cells); gemma-4-31B-it and DeepSeek-V4-Flash 5/5 with cell accuracy 1.0, header F1 1.0, merged cells 2/2; one
+  false positive (p. 7) for all of them. Details in TB 14.
+- **Notes:** uniGPT exposes only 7 models to the API key (Qwen, Muse-Glimmer, mistral-small-4, medgemma and the
+  external models: HTTP 403; Apertus-8B listed but HTTP 400). Running the scripts surfaced: PDFium segfaults when
+  pages are rendered from several threads (renders now done first); `settings` read `.env` from the current
+  directory only.
+- **Documentation:** technology-benchmark §14, technology-stack, evaluation, limitations (L-SEM-17, L-EVAL-14),
+  research-notes.

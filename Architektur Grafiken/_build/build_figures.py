@@ -501,6 +501,7 @@ def fig00():
         ("3", "Document Structure Analysis", "structure",
          [("H", "`rule_based` (baseline)"),
           ("HG", "`llm_refine`: rules, then LLM roles and page order (hybrid)"),
+          ("G", "`genai_tables`: LLM table cells behind drawn cues (hybrid)"),
           ("D", "`existing_tags`: keep a usable tree (preserve)")],
          ["element tree (roles, nesting, order) that references IR IDs only"]),
         ("4", "Semantic Tagging and Enrichment", "enrich (chain)",
@@ -996,6 +997,8 @@ def fig03b():
               "• page order: only a permutation of all top-level blocks of the page, confidence ≥ 0.7",
               "• unknown IDs ignored; rejections recorded as Decisions"]),
             ("Normalise", "H", ["Sections and heading levels; a failed chunk keeps the rule result."]),
+            ("LLM tables (`genai_tables`)", "G",
+             ["Cells from text-segment IDs; kept only behind a drawn cue (rule, fill, caption, scan) (D31)."]),
         ], "Rule tree with accepted LLM changes → writer mode rebuild",
             "Measured: 98 of 110 order proposals rejected as non-permutations (benchmark, fh_hybrid)."),
         ("region-based", "external tools", "LG", "opendataloader, docling, doclayout_yolo, paddle_layout, "
@@ -1542,14 +1545,16 @@ def fig09():
            "`adapters/ai/gateway.py::AIGateway.call` and the GenAI adapters · applies to every LLM / VLM call")
     y = 108
     ads = [("`llm_refine`", "role llm · refine-1.0", "stage 3"),
+           ("`genai_tables`", "role llm · tables-1.0", "stage 3, hybrid"),
            ("`formula_recognition`", "role vlm · formula-1.0", "stage 4, hybrid"),
            ("`genai_alt_text`", "role vlm · alt-1.1", "stage 4"),
-           ("`vlm_page_structure`", "role vlm · page-1.1", "stage 3, image_first"),
+           ("`vlm_page_structure`", "role vlm · page-1.2", "stage 3, image_first"),
            ("`genai_semantic_eval`", "evaluator role · eval-1.0", "stage 7, optional")]
-    cw = (920 - 4 * 10) / 5
+    per_row = 3
+    cw = (920 - (per_row - 1) * 10) / per_row
     for i, (a, b, c) in enumerate(ads):
-        chip(f, 40 + i * (cw + 10), y, cw, [a, b, c], "G", size=12.5, h=70)
-    y += 70 + 6
+        chip(f, 40 + (i % per_row) * (cw + 10), y + (i // per_row) * 80, cw, [a, b, c], "G", size=12.5, h=70)
+    y += ((len(ads) + per_row - 1) // per_row) * 80 - 4
     y += para(f, 40, y, ["GenAI adapters (prompt versions from `prompts.py`); GenAI adapters are never cached "
                          "(`deterministic = False`)."], 920, 12.5, color=MUTED, italic=True)
     X, W = 40, 580

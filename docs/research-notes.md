@@ -129,6 +129,17 @@ Evidence abbreviations:
   without a language, `page-1.0`/`page-1.1`), 79 of 279 checked alt texts were in another language than the document
   (gemma-4 32/97, gpt-5.5 28/71, claude-opus-5-5 19/102, gemini-3.5-flash 0/9); in `genai_alt_text`, whose prompt
   names the language, 0 of 1594 (D29, `results/alt_language.json`).
+- **[O] "Metric-compatible" is not exact for Helvetica and Times.** Against the Adobe core metrics, Liberation Mono
+  equals Courier in all 229 Latin glyphs, but Liberation Sans/Serif differ from Helvetica/Times in 5 glyphs (divide,
+  plusminus, macron, mu, periodcentered). A substitute therefore needs a per-document width check, not a name table
+  (D30).
+- **[O] Grounded table structure from an LLM beats the layout tools on GPT.pdf.** With the page's text segments as
+  IDs, gemma-4-31B-it (with or without the page image) and DeepSeek-V4-Flash rebuilt all 5 reference tables exactly,
+  including a two-row header with merged cells; Docling TableFormer found all 5 but no merged cells; line-based tools
+  found 1. One synthetic document, one run (TB 14).
+- **[O] The evaluation cannot see what the remediation missed.** pdfeval's table rules start from tagged `Table`
+  elements, so untagged visual tables do not lower the score (L-EVAL-14). Recall-type checks need a source of
+  "what should be there" that is independent of the remediation.
 
 ### Hypotheses (not tested)
 

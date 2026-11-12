@@ -1,7 +1,7 @@
 # 43 synthetisierte Anforderungen (Masterarbeit, Tabelle 3; Stufe/Typ laut Auftrag).
 # references.* sind wörtlich aus Tabelle 3 übernommen. Unstimmigkeiten werden NICHT still korrigiert,
 # sondern unter `discrepancies` dokumentiert (siehe docs/catalog-discrepancies.md).
-catalog_version: "1.1.0"
+catalog_version: "1.2.0"  # 1.2.0: PER-13-S2 (visible data tables tagged), ADR-0011
 source: "Design_And_Implementation_of_an_Open_Source_API_Framework_for_PDF_Accessibility_Using_GenAI-55.pdf, Table 3"
 requirements:
   - {id: PER-01, principle: perceivable, guideline: "1.1 Text Alternatives", title: "Informative figures and alternative text", title_de: "Alternativtext für informative Abbildungen", tier: core, type: H,

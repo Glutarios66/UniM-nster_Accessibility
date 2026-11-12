@@ -76,10 +76,17 @@ def _render(pdf: Path) -> list:
 
 @pytest.fixture(scope="module")
 def nav_run(tmp_path_factory):
+    from pdfa11y.adapters.writer import std_fonts
     from pdfa11y.application.services import Service
     src = _make(tmp_path_factory.mktemp("nav") / "nav.pdf")
     svc = Service()
-    rs = svc.process_file(src, "baseline", {"no_cache": True})
+    # the fixture uses non-embedded Helvetica; its Liberation substitute (D30) changes glyph shapes, which would hide
+    # whether the links change the rendering
+    font_dir, std_fonts.FONT_DIR = std_fonts.FONT_DIR, tmp_path_factory.mktemp("no-fonts")
+    try:
+        rs = svc.process_file(src, "baseline", {"no_cache": True})
+    finally:
+        std_fonts.FONT_DIR = font_dir
     return src, rs
 
 

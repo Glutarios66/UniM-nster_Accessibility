@@ -46,6 +46,25 @@ ALT_LANG_SCHEMA = {
     "additionalProperties": False,
 }
 
+TABLES_VERSION = "tables-1.0"  # wording of the 2026-11-12 experiment (technology-benchmark.md 14) + UNTRUSTED
+TABLES_SYSTEM = (
+    "You find DATA TABLES on one PDF page for accessibility tagging. " + UNTRUSTED + " A data table arranges "
+    "content in rows and columns so that cells relate across both rows and columns. NOT tables: tables of contents, "
+    "ordinary lists, form fields, multi-column running text, figure labels. You receive text segments with IDs and "
+    "boxes [x0, y0, x1, y1] (0-1000, origin top-left). For every data table return its rows from top to bottom; "
+    "each row lists its cells from left to right; a cell gives the IDs of the segments inside it ([] for an empty "
+    "cell), header (true for column or row header cells), colspan and rowspan (1 unless merged). Use only the given "
+    "IDs, each at most once. Return {\"tables\": []} if the page has no data table."
+)
+TABLES_SCHEMA = {"type": "object", "properties": {"tables": {"type": "array", "items": {"type": "object", "properties": {
+    "confidence": {"type": "number"},
+    "rows": {"type": "array", "items": {"type": "object", "properties": {"cells": {"type": "array", "items": {
+        "type": "object", "properties": {"ids": {"type": "array", "items": {"type": "string"}},
+                                         "header": {"type": "boolean"}, "colspan": {"type": "integer"},
+                                         "rowspan": {"type": "integer"}},
+        "required": ["ids", "header", "colspan", "rowspan"]}}}, "required": ["cells"]}}},
+    "required": ["confidence", "rows"]}}}, "required": ["tables"]}
+
 FORMULA_SYSTEM = (
     "You transcribe images of mathematical formulas in PDF documents for blind and low-vision readers (WCAG 2.x "
     "1.1.1, PDF/UA Formula). " + UNTRUSTED + " Return (1) the formula exactly as shown as LaTeX: no surrounding $ or "

@@ -40,7 +40,7 @@ A stage may hold several steps (a chain). For example, `enrich` can be
 | Name | Strategy | Structure | Enrich | Writer mode | Needs |
 |---|---|---|---|---|---|
 | `baseline` | deterministic | `rule_based` | `rule_semantics` + `formula_recognition` (optional, `maybe_formulas`) | rebuild | nothing (veraPDF, PaddleOCR/Tesseract optional) |
-| `hybrid` | native + LLM/VLM | `llm_refine` (rules + LLM, ID-grounded) | `rule_semantics` + `formula_recognition` (VLM + PP-FormulaNet, `maybe_formulas`) + `genai_alt_text` (optional) | rebuild | `llm` role (else **unavailable**) |
+| `hybrid` | native + LLM/VLM | `llm_refine` (rules + LLM, ID-grounded) + `genai_tables` (optional; LLM table cells behind drawn cues, D31) | `rule_semantics` + `formula_recognition` (VLM + PP-FormulaNet, `maybe_formulas`) + `genai_alt_text` (optional) | rebuild | `llm` role (else **unavailable**) |
 | `image_first` | multimodal, experimental | `vlm_page_structure` (VLM regions aligned to lines/graphics) | `rule_semantics` | rebuild | `vlm` role (else **unavailable**) |
 | `preserve` | keep existing tags | `existing_tags` (+ verified improvements) | `rule_semantics` + `genai_alt_text` (optional) | preserve | a usable structure tree |
 | `auto` | routing (default) | chosen by the router | chosen | chosen | — |
@@ -71,6 +71,7 @@ each adapter's JSON schema for its parameters. The most relevant are:
   `min_lang_confidence`.
 * `pikepdf_struct_writer`: `mode: auto|rebuild|preserve|metadata`,
   `figure_bbox`, `generate_bookmarks`, `set_tabs_order`.
+* `genai_tables`: `min_confidence` (0.7), `min_rule_coverage` (0.6), `caption_distance_pt` (40), `segment_gap` (1.2), `use_image` (false), `replace_existing` (true), `max_pages` (60).
 * `llm_refine`: `min_role_confidence`, `min_order_confidence`,
   `max_blocks_per_call`, `refine_reading_order`.
 * `vlm_page_structure`: `min_text_similarity`, `render_px`, `use_rule_tables`.

@@ -4,17 +4,21 @@ Changes under test: TOC from linked entries with the page number first (rule_bas
 (navigation_links), vector logo candidates confirmed by the VLM (llm_refine + genai_alt_text, hybrid only).
 
 uv run --with scipy --with pyyaml python regress_analysis.py   (after run_matrix.py regress and eval_matrix.py --only '^x')
+uv run --with scipy --with pyyaml python regress_analysis.py --set tables   (D31, 2026-11-12: run_matrix.py
+    regress_tables, eval_matrix.py --only '^tt'; hybrid without/with genai_tables; results/regress_tables.json)
 Writes results/regress.json. baseline pairs are deterministic: every difference comes from the changes. hybrid pairs
 also differ by LLM/VLM variance (one run each); the analysis therefore lists the differences per document.
 """
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 
 from analyze import HERE, RUNS, load, row
 
-PAIRS = {"baseline": ("xb_off", "xb_on"), "hybrid": ("xh_off", "xh_on")}
+SETS = {"brochure": ({"baseline": ("xb_off", "xb_on"), "hybrid": ("xh_off", "xh_on")}, "regress.json"),
+        "tables": ({"hybrid": ("tt_off", "tt_on")}, "regress_tables.json")}
 
 
 def roles(rd: Path) -> dict:
@@ -27,14 +31,20 @@ def roles(rd: Path) -> dict:
     alt = [s for s in man.get("stages") or [] if s["adapter"] == "genai_alt_text"]
     ac = (alt[0].get("counts") or {}) if alt else {}
     return {"TOC": c.get("TOC", 0), "TOCI": c.get("TOCI", 0), "Figure": c.get("Figure", 0), "Link": c.get("Link", 0),
+            "Table": c.get("Table", 0), "TH": c.get("TH", 0), "TD": c.get("TD", 0),
+            **{f"tables_{k}": sum(1 for d in dec if d["rule"] == f"genai.table.{k}")
+               for k in ("accepted", "replaced", "rejected", "confirmed")},
             "logo_confirmed": ac.get("candidates_confirmed", 0),
             "logo_rejected": sum(1 for d in dec if d["rule"] == "genai.logo_candidate.reject"),
             "toc_links_retargeted": sum(1 for d in dec if d["rule"] == "writer.toc_link.retarget")}
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--set", default="brochure", choices=sorted(SETS))
+    pairs, outname = SETS[ap.parse_args().set]
     out: dict = {}
-    for group, (off, on) in PAIRS.items():
+    for group, (off, on) in pairs.items():
         docs = sorted(p.name for p in (RUNS / on).iterdir() if (p / "run.json").exists()) if (RUNS / on).exists() else []
         rows = []
         for d in docs:
@@ -57,7 +67,7 @@ def main() -> None:
             o, n = r["off"], r["on"]
             diff = {k: (o[k], n[k]) for k in o if o[k] != n[k]}
             print(f"  {r['doc']:15} {diff if diff else 'identical'}")
-    (HERE / "results" / "regress.json").write_text(json.dumps(out, indent=1, ensure_ascii=False, default=str))
+    (HERE / "results" / outname).write_text(json.dumps(out, indent=1, ensure_ascii=False, default=str))
 
 
 if __name__ == "__main__":

@@ -39,6 +39,8 @@ CONFIGS = {
     # Slug-Bindestrich-URLs und VLM-bestätigte Vektor-Logos
     "xb_off": (str(LOCAL / "x_base_off.yaml"), False), "xb_on": ("baseline", False),
     "xh_off": (str(LOCAL / "x_hyb_off.yaml"), True), "xh_on": ("hybrid", True),
+    # Regressionsprüfung 2026-11-12 (D31): hybrid mit (on) und ohne (off) LLM-Tabellenstruktur genai_tables
+    "tt_off": (str(LOCAL / "x_tab_off.yaml"), True), "tt_on": ("hybrid", True),
 }
 # Umgebungsvariablen je Konfiguration (überschreiben .env). Freigabe für OpenAI, Anthropic und Gemini: Auftrag des
 # Autors vom 2026-11-08, nur für die Test Files.
@@ -62,6 +64,8 @@ PHASES = {  # phase -> [(configs, doc filter, repeats)]
     "ext": [(["fb_baseline", "fp_preserve", "fa_auto_noai"], lambda d: d["split"] == "extended", 1)],
     "regress": [(["xb_off", "xb_on", "xh_off", "xh_on"],
                  lambda d: d["split"] in ("dev", "holdout") and DIGITAL(d) and d["type"] != "pdf20", 1)],
+    "regress_tables": [(["tt_off", "tt_on"],
+                        lambda d: d["split"] in ("dev", "holdout") and DIGITAL(d) and d["type"] != "pdf20", 1)],
     "vision": [(["v_gemma", "v_openai", "v_anthropic", "v_gemini"],
                 lambda d: d["split"] in ("dev", "holdout") and DIGITAL(d) and d["type"] != "pdf20", 1)],
 }

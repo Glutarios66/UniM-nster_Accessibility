@@ -690,3 +690,69 @@ uv run python "$B/run_matrix.py" vision --only '^v_(gemma|openai|anthropic|gemin
 cd "$B" && uv run --with pyyaml python eval_matrix.py --only '^v_'
 uv run --with scipy --with pyyaml python vision_analysis.py                          # results/vision.json
 ```
+
+## 14. Nachtrag 2026-11-12: Tabellenerkennung auf GPT.pdf
+
+**Anlass.** In PAC erschienen zwei der drei Tabellen auf Seite 4 von GPT.pdf als einzelne P. Die regelbasierte
+Erkennung (pdfplumber, Strategie `lines/lines`) findet nur Tabellen mit Linien in beide Richtungen. Die Autorin bat
+darum, Dokumentanalyse-Werkzeuge und uniGPT-Modelle zu vergleichen, nur an GPT.pdf.
+
+### 14.1 Aufbau
+
+- **Referenz:** `tests/Technology Testing/benchmark/tables/gt_gpt.json`, 5 Tabellen (S. 4: T1 nur waagrechte
+  Linien, T2 Gitter mit zweizeiligem Kopf und 2 zusammengefassten Zellen, T3 nur Hintergrundfläche; S. 10: T4
+  breite Matrix ohne senkrechte Linien; S. 13: T5 gescannte Tabelle). Annotiert von Claude aus Seitenbildern und
+  Textebene (2026-11-12). Kopfzellen in der ersten Spalte zählen außer bei T3 nicht als Fehler. Zwei Verzeichnisse
+  ohne Linien (S. 11, 12) gelten als uneindeutig und werden getrennt ausgewiesen.
+- **Verfahren:** pdfa11y-Regeln (Baseline-Lauf `run-3b00b051cb4e`); pdfplumber `lines/lines`, `text/lines`,
+  `text/text`; OpenDataLoader 2.5.15 `default` und `cluster`; Docling 2.142.0 TableFormer `accurate` ohne und mit
+  eigener OCR; PaddleOCR 3.7.0 `TableRecognitionPipelineV2`; uniGPT-Modelle mit je einem Aufruf pro Seite (alle 13
+  Seiten, damit Fehltreffer zählen). Die Modelle erhalten die Textsegmente der Seite (Wörter einer Zeile, getrennt
+  bei Lücken > 1,2 × Schriftgröße, mit IDs und Positionen) und, wenn sie Bilder verarbeiten, das Seitenbild. Sie
+  antworten mit Zellen, die auf Segment-IDs verweisen; eigener Text ist nicht möglich.
+- **Modelle:** uniGPT bietet über die API nur gemma-4-31B-it, gemma-3-27b-it, DeepSeek-V4-Flash, Llama-3.3-70B,
+  gpt-oss-120b, mistral-small und Apertus-8B an. Qwen3.5-35B-A3B, Qwen3.8-27B, Muse-Glimmer-30B, mistral-small-4,
+  medgemma und die externen Modelle antworteten mit HTTP 403 („not available for this API key“). Apertus-8B steht
+  in `/v1/models`, wurde aber mit HTTP 400 („Invalid model name“) abgelehnt.
+- **Maße:** erkannt (Text-Jaccard ≥ 0,5 mit der Referenztabelle derselben Seite), Zellgenauigkeit (Anteil der
+  Rasterpositionen mit gleichem Text), Form (Zeilen × Spalten), Kopfzellen-F1, zusammengefasste Zellen,
+  Fehltreffer. Ein Lauf je Verfahren. Skript `table_bench.py`, Ergebnis `results/tables_gpt.json`.
+
+### 14.2 Ergebnis
+
+| Verfahren | erkannt | Zellgenauigkeit | Form | Kopf-F1 | Zusammengef. Zellen | Fehltreffer (Seite) |
+|---|---|---|---|---|---|---|
+| pdfa11y-Regeln (pdfplumber `lines`) | 1/5 | 0,184 | 1/5 | 0,312 | 0/2 | – |
+| pdfplumber `text/lines`, `text/text` | 0/5 | 0 | 0/5 | – | 0/2 | fast jede Seite eine Ganzseiten-„Tabelle“ |
+| OpenDataLoader `default` / `cluster` | 1/5 / 2/5 | 0,184 / 0,184 | 1/5 | 0,312 / 0,412 | 0/2 | – |
+| PaddleOCR TableRecognitionV2 | 4/5 | 0,754 | 4/5 | 0 (keine Kopfzellen) | 0/2 | – |
+| Docling TableFormer, ohne OCR | 4/5 | 0,784 | 4/5 | 0,714 | 0/2 | 1 (Inhaltsverzeichnis), 7 |
+| Docling TableFormer, mit OCR | 5/5 | 0,984 | 5/5 | 0,714 | 0/2 | 1, 7 |
+| uniGPT gemma-3-27b-it | 2/5 | 0,200 | 1/5 | 0,387 | 0/2 | 2, 3, 5, 6, 8, 9 |
+| uniGPT Llama-3.3-70B (nur Text) | 2/5 | 0,340 | 1/5 | 0,333 | 0/2 | 1; S. 4 ungültiges JSON |
+| uniGPT mistral-small (nur Text) | 4/5 | 0,720 | 2/5 | 0,863 | 2/2 | – |
+| uniGPT gpt-oss-120b (nur Text) | 5/5 | 0,967 | 5/5 | 0,962 | 2/2 | 2, 7, 8, 9 |
+| uniGPT DeepSeek-V4-Flash (Bild + Text) | **5/5** | **1,000** | **5/5** | **1,0** | **2/2** | 7 |
+| uniGPT gemma-4-31B-it (Bild + Text) | **5/5** | **1,000** | **5/5** | **1,0** | **2/2** | 7 |
+| uniGPT gemma-4-31B-it (nur Text) | **5/5** | **1,000** | **5/5** | **1,0** | **2/2** | 7 |
+
+Aufwand der Modelle (Summe der 13 Seitenaufrufe, 3 parallel; Credits laut uniGPT-Antwortkopf): gemma-4 99 s,
+0,026; gemma-4 nur Text 68 s, 0,023; DeepSeek 108 s, 0,044; gpt-oss 371 s, 0,033; Llama 212 s, mistral-small 66 s,
+gemma-3 344 s (je 0 laut Kopf). Laufzeiten von Docling und PaddleOCR wurden nicht gemessen.
+
+### 14.3 Befunde
+
+- Linienbasierte Verfahren (pdfa11y-Regeln, pdfplumber `lines`, OpenDataLoader) finden nur die Gittertabelle T2,
+  und auch dort ohne zweite Kopfzeile und ohne zusammengefasste Zellen. Textbasierte pdfplumber-Strategien sind ohne
+  Kandidatenauswahl unbrauchbar.
+- Docling erkennt alle Tabellen, aber keine zusammengefassten Zellen und keine zweite Kopfzeile; es meldet das
+  Inhaltsverzeichnis als Tabelle.
+- gemma-4 und DeepSeek bilden alle fünf Tabellen fehlerfrei nach, einschließlich zweizeiligem Kopf, Spannen,
+  Zeilenköpfen in T3 und der gescannten Tabelle (über die OCR-Textebene). gemma-4 braucht das Seitenbild dafür
+  nicht.
+- Alle drei besten Modelle und Docling melden auf Seite 7 eine zweispaltige Liste (Link | Bewertung „descriptive“)
+  als Tabelle. In der Referenz ist sie keine Tabelle; inhaltlich ist sie eine Schlüssel-Wert-Liste.
+- Der Schutz „IDs gültig, Konfidenz ≥ 0,7, mindestens 2 × 2“ änderte bei den guten Modellen nichts; er filtert
+  den Fehltreffer auf Seite 7 nicht.
+- **Grenzen:** ein synthetisches Testdokument mit sauberen Tabellen, eine Referenz ohne zweite Annotation, ein Lauf
+  je Verfahren (Modellstreuung nicht gemessen). Ob das Ergebnis auf echte Dokumente übertragbar ist, ist offen.

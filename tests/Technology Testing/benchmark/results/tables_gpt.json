@@ -1,0 +1,1281 @@
+{
+ "document": "Test Files/GPT.pdf",
+ "date": "2026-11-12",
+ "methods": {
+  "docling-accurate-ocr0": {
+   "tool": "docling-accurate",
+   "summary": {
+    "detected": 4,
+    "detected_digital": 4,
+    "cell_acc_mean": 0.784,
+    "cell_acc_digital": 0.98,
+    "shape_ok": 4,
+    "header_f1": 0.714,
+    "merged_cells_ok": "0/2",
+    "false_positive_pages": [
+     1,
+     7
+    ],
+    "extra_on_table_pages": [
+     13
+    ],
+    "ambiguous_index_pages": [
+     11,
+     12
+    ]
+   },
+   "per_table": {
+    "T1": {
+     "detected": true,
+     "jaccard": 1.0,
+     "shape": "5x4",
+     "shape_ok": true,
+     "cell_acc": 1.0,
+     "header_tp": 4,
+     "header_fp": 0,
+     "header_fn": 0,
+     "spans_ok": 0,
+     "spans_gt": 0
+    },
+    "T2": {
+     "detected": true,
+     "jaccard": 1.0,
+     "shape": "5x5",
+     "shape_ok": true,
+     "cell_acc": 0.92,
+     "header_tp": 3,
+     "header_fp": 0,
+     "header_fn": 7,
+     "spans_ok": 0,
+     "spans_gt": 2
+    },
+    "T3": {
+     "detected": true,
+     "jaccard": 1.0,
+     "shape": "3x2",
+     "shape_ok": true,
+     "cell_acc": 1.0,
+     "header_tp": 2,
+     "header_fp": 0,
+     "header_fn": 2,
+     "spans_ok": 0,
+     "spans_gt": 0
+    },
+    "T4": {
+     "detected": true,
+     "jaccard": 1.0,
+     "shape": "5x6",
+     "shape_ok": true,
+     "cell_acc": 1.0,
+     "header_tp": 6,
+     "header_fp": 0,
+     "header_fn": 0,
+     "spans_ok": 0,
+     "spans_gt": 0
+    },
+    "T5": {
+     "detected": false,
+     "cell_acc": 0.0
+    }
+   },
+   "usage": null,
+   "seconds": null
+  },
+  "docling-accurate-ocr1": {
+   "tool": "docling-accurate-ocr",
+   "summary": {
+    "detected": 5,
+    "detected_digital": 4,
+    "cell_acc_mean": 0.984,
+    "cell_acc_digital": 0.98,
+    "shape_ok": 5,
+    "header_f1": 0.714,
+    "merged_cells_ok": "0/2",
+    "false_positive_pages": [
+     1,
+     7
+    ],
+    "extra_on_table_pages": [],
+    "ambiguous_index_pages": [
+     11,
+     12
+    ]
+   },
+   "per_table": {
+    "T1": {
+     "detected": true,
+     "jaccard": 1.0,
+     "shape": "5x4",
+     "shape_ok": true,
+     "cell_acc": 1.0,
+     "header_tp": 4,
+     "header_fp": 0,
+     "header_fn": 0,
+     "spans_ok": 0,
+     "spans_gt": 0
+    },
+    "T2": {
+     "detected": true,
+     "jaccard": 1.0,
+     "shape": "5x5",
+     "shape_ok": true,
+     "cell_acc": 0.92,
+     "header_tp": 3,
+     "header_fp": 0,
+     "header_fn": 7,
+     "spans_ok": 0,
+     "spans_gt": 2
+    },
+    "T3": {
+     "detected": true,
+     "jaccard": 1.0,
+     "shape": "3x2",
+     "shape_ok": true,
+     "cell_acc": 1.0,
+     "header_tp": 2,
+     "header_fp": 0,
+     "header_fn": 2,
+     "spans_ok": 0,
+     "spans_gt": 0
+    },
+    "T4": {
+     "detected": true,
+     "jaccard": 1.0,
+     "shape": "5x6",
+     "shape_ok": true,
+     "cell_acc": 1.0,
+     "header_tp": 6,
+     "header_fp": 0,
+     "header_fn": 0,
+     "spans_ok": 0,
+     "spans_gt": 0
+    },
+    "T5": {
+     "detected": true,
+     "jaccard": 1.0,
+     "shape": "4x3",
+     "shape_ok": true,
+     "cell_acc": 1.0,
+     "header_tp": 0,
+     "header_fp": 0,
+     "header_fn": 3,
+     "spans_ok": 0,
+     "spans_gt": 0
+    }
+   },
+   "usage": null,
+   "seconds": null
+  },
+  "llm-DeepSeek-V4-Flash": {
+   "tool": "uniGPT DeepSeek-V4-Flash (image + text)",
+   "summary": {
+    "detected": 5,
+    "detected_digital": 4,
+    "cell_acc_mean": 1.0,
+    "cell_acc_digital": 1.0,
+    "shape_ok": 5,
+    "header_f1": 1.0,
+    "merged_cells_ok": "2/2",
+    "false_positive_pages": [
+     7
+    ],
+    "extra_on_table_pages": [],
+    "ambiguous_index_pages": [
+     11,
+     12
+    ]
+   },
+   "per_table": {
+    "T1": {
+     "detected": true,
+     "jaccard": 1.0,
+     "shape": "5x4",
+     "shape_ok": true,
+     "cell_acc": 1.0,
+     "header_tp": 4,
+     "header_fp": 0,
+     "header_fn": 0,
+     "spans_ok": 0,
+     "spans_gt": 0
+    },
+    "T2": {
+     "detected": true,
+     "jaccard": 1.0,
+     "shape": "5x5",
+     "shape_ok": true,
+     "cell_acc": 1.0,
+     "header_tp": 10,
+     "header_fp": 0,
+     "header_fn": 0,
+     "spans_ok": 2,
+     "spans_gt": 2
+    },
+    "T3": {
+     "detected": true,
+     "jaccard": 1.0,
+     "shape": "3x2",
+     "shape_ok": true,
+     "cell_acc": 1.0,
+     "header_tp": 4,
+     "header_fp": 0,
+     "header_fn": 0,
+     "spans_ok": 0,
+     "spans_gt": 0
+    },
+    "T4": {
+     "detected": true,
+     "jaccard": 1.0,
+     "shape": "5x6",
+     "shape_ok": true,
+     "cell_acc": 1.0,
+     "header_tp": 6,
+     "header_fp": 0,
+     "header_fn": 0,
+     "spans_ok": 0,
+     "spans_gt": 0
+    },
+    "T5": {
+     "detected": true,
+     "jaccard": 1.0,
+     "shape": "4x3",
+     "shape_ok": true,
+     "cell_acc": 1.0,
+     "header_tp": 3,
+     "header_fp": 0,
+     "header_fn": 0,
+     "spans_ok": 0,
+     "spans_gt": 0
+    }
+   },
+   "usage": {
+    "pages_ok": 13,
+    "pages_failed": 0,
+    "unknown_ids": 0,
+    "duplicate_ids": 0,
+    "seconds": 107.6,
+    "input_tokens": 22184,
+    "output_tokens": 24760,
+    "credits": 0.01,
+    "unigpt_reported_cost": 0.0444
+   },
+   "seconds": null,
+   "guarded": {
+    "detected": 5,
+    "detected_digital": 4,
+    "cell_acc_mean": 1.0,
+    "cell_acc_digital": 1.0,
+    "shape_ok": 5,
+    "header_f1": 1.0,
+    "merged_cells_ok": "2/2",
+    "false_positive_pages": [
+     7
+    ],
+    "extra_on_table_pages": [],
+    "ambiguous_index_pages": [
+     11,
+     12
+    ]
+   }
+  },
+  "llm-Llama-3.3-70B": {
+   "tool": "uniGPT Llama-3.3-70B (text only)",
+   "summary": {
+    "detected": 2,
+    "detected_digital": 1,
+    "cell_acc_mean": 0.34,
+    "cell_acc_digital": 0.175,
+    "shape_ok": 1,
+    "header_f1": 0.333,
+    "merged_cells_ok": "0/2",
+    "false_positive_pages": [
+     1
+    ],
+    "extra_on_table_pages": [],
+    "ambiguous_index_pages": [
+     11,
+     12
+    ]
+   },
+   "per_table": {
+    "T1": {
+     "detected": false,
+     "cell_acc": 0.0
+    },
+    "T2": {
+     "detected": false,
+     "cell_acc": 0.0
+    },
+    "T3": {
+     "detected": false,
+     "cell_acc": 0.0
+    },
+    "T4": {
+     "detected": true,
+     "jaccard": 0.909,
+     "shape": "6x6",
+     "shape_ok": false,
+     "cell_acc": 0.7,
+     "header_tp": 2,
+     "header_fp": 0,
+     "header_fn": 4,
+     "spans_ok": 0,
+     "spans_gt": 0
+    },
+    "T5": {
+     "detected": true,
+     "jaccard": 1.0,
+     "shape": "4x3",
+     "shape_ok": true,
+     "cell_acc": 1.0,
+     "header_tp": 3,
+     "header_fp": 0,
+     "header_fn": 0,
+     "spans_ok": 0,
+     "spans_gt": 0
+    }
+   },
+   "usage": {
+    "pages_ok": 12,
+    "pages_failed": 1,
+    "unknown_ids": 0,
+    "duplicate_ids": 0,
+    "seconds": 211.6,
+    "input_tokens": 15059,
+    "output_tokens": 4274,
+    "credits": 0.0,
+    "unigpt_reported_cost": 0.0
+   },
+   "seconds": null,
+   "guarded": {
+    "detected": 2,
+    "detected_digital": 1,
+    "cell_acc_mean": 0.34,
+    "cell_acc_digital": 0.175,
+    "shape_ok": 1,
+    "header_f1": 0.333,
+    "merged_cells_ok": "0/2",
+    "false_positive_pages": [
+     1
+    ],
+    "extra_on_table_pages": [],
+    "ambiguous_index_pages": [
+     11,
+     12
+    ]
+   }
+  },
+  "llm-gemma-3-27b-it": {
+   "tool": "uniGPT gemma-3-27b-it (image + text)",
+   "summary": {
+    "detected": 2,
+    "detected_digital": 1,
+    "cell_acc_mean": 0.2,
+    "cell_acc_digital": 0.25,
+    "shape_ok": 1,
+    "header_f1": 0.387,
+    "merged_cells_ok": "0/2",
+    "false_positive_pages": [
+     2,
+     3,
+     5,
+     6,
+     8,
+     9
+    ],
+    "extra_on_table_pages": [
+     4
+    ],
+    "ambiguous_index_pages": [
+     11,
+     12
+    ]
+   },
+   "per_table": {
+    "T1": {
+     "detected": false,
+     "cell_acc": 0.0
+    },
+    "T2": {
+     "detected": false,
+     "cell_acc": 0.0
+    },
+    "T3": {
+     "detected": false,
+     "cell_acc": 0.0
+    },
+    "T4": {
+     "detected": true,
+     "jaccard": 1.0,
+     "shape": "5x6",
+     "shape_ok": true,
+     "cell_acc": 1.0,
+     "header_tp": 6,
+     "header_fp": 0,
+     "header_fn": 0,
+     "spans_ok": 0,
+     "spans_gt": 0
+    },
+    "T5": {
+     "detected": true,
+     "jaccard": 0.769,
+     "shape": "3x3",
+     "shape_ok": false,
+     "cell_acc": 0.0,
+     "header_tp": 0,
+     "header_fp": 0,
+     "header_fn": 3,
+     "spans_ok": 0,
+     "spans_gt": 0
+    }
+   },
+   "usage": {
+    "pages_ok": 13,
+    "pages_failed": 0,
+    "unknown_ids": 0,
+    "duplicate_ids": 1,
+    "seconds": 344.2,
+    "input_tokens": 24294,
+    "output_tokens": 7271,
+    "credits": 0.0,
+    "unigpt_reported_cost": 0.0
+   },
+   "seconds": null,
+   "guarded": {
+    "detected": 2,
+    "detected_digital": 1,
+    "cell_acc_mean": 0.2,
+    "cell_acc_digital": 0.25,
+    "shape_ok": 1,
+    "header_f1": 0.387,
+    "merged_cells_ok": "0/2",
+    "false_positive_pages": [
+     2,
+     3,
+     8,
+     9
+    ],
+    "extra_on_table_pages": [
+     4
+    ],
+    "ambiguous_index_pages": [
+     12
+    ]
+   }
+  },
+  "llm-gemma-4-31B-it-text": {
+   "tool": "uniGPT gemma-4-31B-it (text only)",
+   "summary": {
+    "detected": 5,
+    "detected_digital": 4,
+    "cell_acc_mean": 1.0,
+    "cell_acc_digital": 1.0,
+    "shape_ok": 5,
+    "header_f1": 1.0,
+    "merged_cells_ok": "2/2",
+    "false_positive_pages": [
+     7
+    ],
+    "extra_on_table_pages": [],
+    "ambiguous_index_pages": [
+     11,
+     12
+    ]
+   },
+   "per_table": {
+    "T1": {
+     "detected": true,
+     "jaccard": 1.0,
+     "shape": "5x4",
+     "shape_ok": true,
+     "cell_acc": 1.0,
+     "header_tp": 4,
+     "header_fp": 0,
+     "header_fn": 0,
+     "spans_ok": 0,
+     "spans_gt": 0
+    },
+    "T2": {
+     "detected": true,
+     "jaccard": 1.0,
+     "shape": "5x5",
+     "shape_ok": true,
+     "cell_acc": 1.0,
+     "header_tp": 10,
+     "header_fp": 0,
+     "header_fn": 0,
+     "spans_ok": 2,
+     "spans_gt": 2
+    },
+    "T3": {
+     "detected": true,
+     "jaccard": 1.0,
+     "shape": "3x2",
+     "shape_ok": true,
+     "cell_acc": 1.0,
+     "header_tp": 4,
+     "header_fp": 0,
+     "header_fn": 0,
+     "spans_ok": 0,
+     "spans_gt": 0
+    },
+    "T4": {
+     "detected": true,
+     "jaccard": 1.0,
+     "shape": "5x6",
+     "shape_ok": true,
+     "cell_acc": 1.0,
+     "header_tp": 6,
+     "header_fp": 0,
+     "header_fn": 0,
+     "spans_ok": 0,
+     "spans_gt": 0
+    },
+    "T5": {
+     "detected": true,
+     "jaccard": 1.0,
+     "shape": "4x3",
+     "shape_ok": true,
+     "cell_acc": 1.0,
+     "header_tp": 3,
+     "header_fp": 0,
+     "header_fn": 0,
+     "spans_ok": 0,
+     "spans_gt": 0
+    }
+   },
+   "usage": {
+    "pages_ok": 13,
+    "pages_failed": 0,
+    "unknown_ids": 0,
+    "duplicate_ids": 0,
+    "seconds": 67.7,
+    "input_tokens": 21031,
+    "output_tokens": 4670,
+    "credits": 0.0026,
+    "unigpt_reported_cost": 0.0228
+   },
+   "seconds": null,
+   "guarded": {
+    "detected": 5,
+    "detected_digital": 4,
+    "cell_acc_mean": 1.0,
+    "cell_acc_digital": 1.0,
+    "shape_ok": 5,
+    "header_f1": 1.0,
+    "merged_cells_ok": "2/2",
+    "false_positive_pages": [
+     7
+    ],
+    "extra_on_table_pages": [],
+    "ambiguous_index_pages": [
+     11,
+     12
+    ]
+   }
+  },
+  "llm-gemma-4-31B-it": {
+   "tool": "uniGPT gemma-4-31B-it (image + text)",
+   "summary": {
+    "detected": 5,
+    "detected_digital": 4,
+    "cell_acc_mean": 1.0,
+    "cell_acc_digital": 1.0,
+    "shape_ok": 5,
+    "header_f1": 1.0,
+    "merged_cells_ok": "2/2",
+    "false_positive_pages": [
+     7
+    ],
+    "extra_on_table_pages": [],
+    "ambiguous_index_pages": [
+     11,
+     12
+    ]
+   },
+   "per_table": {
+    "T1": {
+     "detected": true,
+     "jaccard": 1.0,
+     "shape": "5x4",
+     "shape_ok": true,
+     "cell_acc": 1.0,
+     "header_tp": 4,
+     "header_fp": 0,
+     "header_fn": 0,
+     "spans_ok": 0,
+     "spans_gt": 0
+    },
+    "T2": {
+     "detected": true,
+     "jaccard": 1.0,
+     "shape": "5x5",
+     "shape_ok": true,
+     "cell_acc": 1.0,
+     "header_tp": 10,
+     "header_fp": 0,
+     "header_fn": 0,
+     "spans_ok": 2,
+     "spans_gt": 2
+    },
+    "T3": {
+     "detected": true,
+     "jaccard": 1.0,
+     "shape": "3x2",
+     "shape_ok": true,
+     "cell_acc": 1.0,
+     "header_tp": 4,
+     "header_fp": 0,
+     "header_fn": 0,
+     "spans_ok": 0,
+     "spans_gt": 0
+    },
+    "T4": {
+     "detected": true,
+     "jaccard": 1.0,
+     "shape": "5x6",
+     "shape_ok": true,
+     "cell_acc": 1.0,
+     "header_tp": 6,
+     "header_fp": 0,
+     "header_fn": 0,
+     "spans_ok": 0,
+     "spans_gt": 0
+    },
+    "T5": {
+     "detected": true,
+     "jaccard": 1.0,
+     "shape": "4x3",
+     "shape_ok": true,
+     "cell_acc": 1.0,
+     "header_tp": 3,
+     "header_fp": 0,
+     "header_fn": 0,
+     "spans_ok": 0,
+     "spans_gt": 0
+    }
+   },
+   "usage": {
+    "pages_ok": 13,
+    "pages_failed": 0,
+    "unknown_ids": 0,
+    "duplicate_ids": 0,
+    "seconds": 99.4,
+    "input_tokens": 24515,
+    "output_tokens": 4677,
+    "credits": 0.003,
+    "unigpt_reported_cost": 0.0264
+   },
+   "seconds": null,
+   "guarded": {
+    "detected": 5,
+    "detected_digital": 4,
+    "cell_acc_mean": 1.0,
+    "cell_acc_digital": 1.0,
+    "shape_ok": 5,
+    "header_f1": 1.0,
+    "merged_cells_ok": "2/2",
+    "false_positive_pages": [
+     7
+    ],
+    "extra_on_table_pages": [],
+    "ambiguous_index_pages": [
+     11,
+     12
+    ]
+   }
+  },
+  "llm-gpt-oss-120b": {
+   "tool": "uniGPT gpt-oss-120b (text only)",
+   "summary": {
+    "detected": 5,
+    "detected_digital": 4,
+    "cell_acc_mean": 0.967,
+    "cell_acc_digital": 0.958,
+    "shape_ok": 5,
+    "header_f1": 0.962,
+    "merged_cells_ok": "2/2",
+    "false_positive_pages": [
+     2,
+     7,
+     8,
+     9
+    ],
+    "extra_on_table_pages": [],
+    "ambiguous_index_pages": [
+     11,
+     12
+    ]
+   },
+   "per_table": {
+    "T1": {
+     "detected": true,
+     "jaccard": 1.0,
+     "shape": "5x4",
+     "shape_ok": true,
+     "cell_acc": 1.0,
+     "header_tp": 4,
+     "header_fp": 0,
+     "header_fn": 0,
+     "spans_ok": 0,
+     "spans_gt": 0
+    },
+    "T2": {
+     "detected": true,
+     "jaccard": 1.0,
+     "shape": "5x5",
+     "shape_ok": true,
+     "cell_acc": 1.0,
+     "header_tp": 10,
+     "header_fp": 0,
+     "header_fn": 0,
+     "spans_ok": 2,
+     "spans_gt": 2
+    },
+    "T3": {
+     "detected": true,
+     "jaccard": 0.667,
+     "shape": "3x2",
+     "shape_ok": true,
+     "cell_acc": 0.833,
+     "header_tp": 2,
+     "header_fp": 0,
+     "header_fn": 2,
+     "spans_ok": 0,
+     "spans_gt": 0
+    },
+    "T4": {
+     "detected": true,
+     "jaccard": 1.0,
+     "shape": "5x6",
+     "shape_ok": true,
+     "cell_acc": 1.0,
+     "header_tp": 6,
+     "header_fp": 0,
+     "header_fn": 0,
+     "spans_ok": 0,
+     "spans_gt": 0
+    },
+    "T5": {
+     "detected": true,
+     "jaccard": 1.0,
+     "shape": "4x3",
+     "shape_ok": true,
+     "cell_acc": 1.0,
+     "header_tp": 3,
+     "header_fp": 0,
+     "header_fn": 0,
+     "spans_ok": 0,
+     "spans_gt": 0
+    }
+   },
+   "usage": {
+    "pages_ok": 13,
+    "pages_failed": 0,
+    "unknown_ids": 0,
+    "duplicate_ids": 0,
+    "seconds": 371.2,
+    "input_tokens": 17174,
+    "output_tokens": 17496,
+    "credits": 0.0131,
+    "unigpt_reported_cost": 0.0328
+   },
+   "seconds": null,
+   "guarded": {
+    "detected": 5,
+    "detected_digital": 4,
+    "cell_acc_mean": 0.967,
+    "cell_acc_digital": 0.958,
+    "shape_ok": 5,
+    "header_f1": 0.962,
+    "merged_cells_ok": "2/2",
+    "false_positive_pages": [
+     2,
+     7,
+     8,
+     9
+    ],
+    "extra_on_table_pages": [],
+    "ambiguous_index_pages": [
+     11,
+     12
+    ]
+   }
+  },
+  "llm-mistral-small": {
+   "tool": "uniGPT mistral-small (text only)",
+   "summary": {
+    "detected": 4,
+    "detected_digital": 3,
+    "cell_acc_mean": 0.72,
+    "cell_acc_digital": 0.65,
+    "shape_ok": 2,
+    "header_f1": 0.863,
+    "merged_cells_ok": "2/2",
+    "false_positive_pages": [],
+    "extra_on_table_pages": [],
+    "ambiguous_index_pages": [
+     12
+    ]
+   },
+   "per_table": {
+    "T1": {
+     "detected": true,
+     "jaccard": 1.0,
+     "shape": "5x4",
+     "shape_ok": true,
+     "cell_acc": 1.0,
+     "header_tp": 4,
+     "header_fp": 0,
+     "header_fn": 0,
+     "spans_ok": 0,
+     "spans_gt": 0
+    },
+    "T2": {
+     "detected": true,
+     "jaccard": 1.0,
+     "shape": "5x6",
+     "shape_ok": false,
+     "cell_acc": 0.8,
+     "header_tp": 9,
+     "header_fp": 1,
+     "header_fn": 1,
+     "spans_ok": 2,
+     "spans_gt": 2
+    },
+    "T3": {
+     "detected": false,
+     "cell_acc": 0.0
+    },
+    "T4": {
+     "detected": true,
+     "jaccard": 0.917,
+     "shape": "5x7",
+     "shape_ok": false,
+     "cell_acc": 0.8,
+     "header_tp": 6,
+     "header_fp": 1,
+     "header_fn": 0,
+     "spans_ok": 0,
+     "spans_gt": 0
+    },
+    "T5": {
+     "detected": true,
+     "jaccard": 1.0,
+     "shape": "4x3",
+     "shape_ok": true,
+     "cell_acc": 1.0,
+     "header_tp": 3,
+     "header_fp": 0,
+     "header_fn": 0,
+     "spans_ok": 0,
+     "spans_gt": 0
+    }
+   },
+   "usage": {
+    "pages_ok": 13,
+    "pages_failed": 0,
+    "unknown_ids": 0,
+    "duplicate_ids": 0,
+    "seconds": 65.6,
+    "input_tokens": 20983,
+    "output_tokens": 2950,
+    "credits": 0.0,
+    "unigpt_reported_cost": 0.0
+   },
+   "seconds": null,
+   "guarded": {
+    "detected": 4,
+    "detected_digital": 3,
+    "cell_acc_mean": 0.72,
+    "cell_acc_digital": 0.65,
+    "shape_ok": 2,
+    "header_f1": 0.863,
+    "merged_cells_ok": "2/2",
+    "false_positive_pages": [],
+    "extra_on_table_pages": [],
+    "ambiguous_index_pages": []
+   }
+  },
+  "odl-cluster": {
+   "tool": "OpenDataLoader cluster",
+   "summary": {
+    "detected": 2,
+    "detected_digital": 2,
+    "cell_acc_mean": 0.184,
+    "cell_acc_digital": 0.23,
+    "shape_ok": 1,
+    "header_f1": 0.412,
+    "merged_cells_ok": "0/2",
+    "false_positive_pages": [],
+    "extra_on_table_pages": [],
+    "ambiguous_index_pages": []
+   },
+   "per_table": {
+    "T1": {
+     "detected": false,
+     "cell_acc": 0.0
+    },
+    "T2": {
+     "detected": true,
+     "jaccard": 1.0,
+     "shape": "5x5",
+     "shape_ok": true,
+     "cell_acc": 0.92,
+     "header_tp": 5,
+     "header_fp": 0,
+     "header_fn": 5,
+     "spans_ok": 0,
+     "spans_gt": 2
+    },
+    "T3": {
+     "detected": true,
+     "jaccard": 0.762,
+     "shape": "2x2",
+     "shape_ok": false,
+     "cell_acc": 0.0,
+     "header_tp": 2,
+     "header_fp": 0,
+     "header_fn": 2,
+     "spans_ok": 0,
+     "spans_gt": 0
+    },
+    "T4": {
+     "detected": false,
+     "cell_acc": 0.0
+    },
+    "T5": {
+     "detected": false,
+     "cell_acc": 0.0
+    }
+   },
+   "usage": null,
+   "seconds": 1.2
+  },
+  "odl-default": {
+   "tool": "OpenDataLoader default",
+   "summary": {
+    "detected": 1,
+    "detected_digital": 1,
+    "cell_acc_mean": 0.184,
+    "cell_acc_digital": 0.23,
+    "shape_ok": 1,
+    "header_f1": 0.312,
+    "merged_cells_ok": "0/2",
+    "false_positive_pages": [],
+    "extra_on_table_pages": [],
+    "ambiguous_index_pages": []
+   },
+   "per_table": {
+    "T1": {
+     "detected": false,
+     "cell_acc": 0.0
+    },
+    "T2": {
+     "detected": true,
+     "jaccard": 1.0,
+     "shape": "5x5",
+     "shape_ok": true,
+     "cell_acc": 0.92,
+     "header_tp": 5,
+     "header_fp": 0,
+     "header_fn": 5,
+     "spans_ok": 0,
+     "spans_gt": 2
+    },
+    "T3": {
+     "detected": false,
+     "cell_acc": 0.0
+    },
+    "T4": {
+     "detected": false,
+     "cell_acc": 0.0
+    },
+    "T5": {
+     "detected": false,
+     "cell_acc": 0.0
+    }
+   },
+   "usage": null,
+   "seconds": 1.4
+  },
+  "paddle-table-v2": {
+   "tool": "paddle-table-v2",
+   "summary": {
+    "detected": 4,
+    "detected_digital": 3,
+    "cell_acc_mean": 0.754,
+    "cell_acc_digital": 0.693,
+    "shape_ok": 4,
+    "header_f1": 0.0,
+    "merged_cells_ok": "0/2",
+    "false_positive_pages": [],
+    "extra_on_table_pages": [
+     4
+    ],
+    "ambiguous_index_pages": [
+     11,
+     12
+    ]
+   },
+   "per_table": {
+    "T1": {
+     "detected": true,
+     "jaccard": 1.0,
+     "shape": "5x4",
+     "shape_ok": true,
+     "cell_acc": 0.85,
+     "header_tp": 0,
+     "header_fp": 0,
+     "header_fn": 4,
+     "spans_ok": 0,
+     "spans_gt": 0
+    },
+    "T2": {
+     "detected": true,
+     "jaccard": 1.0,
+     "shape": "5x5",
+     "shape_ok": true,
+     "cell_acc": 0.92,
+     "header_tp": 0,
+     "header_fp": 0,
+     "header_fn": 10,
+     "spans_ok": 0,
+     "spans_gt": 2
+    },
+    "T3": {
+     "detected": false,
+     "cell_acc": 0.0
+    },
+    "T4": {
+     "detected": true,
+     "jaccard": 1.0,
+     "shape": "5x6",
+     "shape_ok": true,
+     "cell_acc": 1.0,
+     "header_tp": 0,
+     "header_fp": 0,
+     "header_fn": 6,
+     "spans_ok": 0,
+     "spans_gt": 0
+    },
+    "T5": {
+     "detected": true,
+     "jaccard": 1.0,
+     "shape": "4x3",
+     "shape_ok": true,
+     "cell_acc": 1.0,
+     "header_tp": 0,
+     "header_fp": 0,
+     "header_fn": 3,
+     "spans_ok": 0,
+     "spans_gt": 0
+    }
+   },
+   "usage": null,
+   "seconds": null
+  },
+  "pdfplumber-lines-lines": {
+   "tool": "pdfplumber lines/lines",
+   "summary": {
+    "detected": 1,
+    "detected_digital": 1,
+    "cell_acc_mean": 0.184,
+    "cell_acc_digital": 0.23,
+    "shape_ok": 1,
+    "header_f1": null,
+    "merged_cells_ok": "0/2",
+    "false_positive_pages": [],
+    "extra_on_table_pages": [],
+    "ambiguous_index_pages": []
+   },
+   "per_table": {
+    "T1": {
+     "detected": false,
+     "cell_acc": 0.0
+    },
+    "T2": {
+     "detected": true,
+     "jaccard": 1.0,
+     "shape": "5x5",
+     "shape_ok": true,
+     "cell_acc": 0.92,
+     "header_tp": 0,
+     "header_fp": 0,
+     "header_fn": 10,
+     "spans_ok": 0,
+     "spans_gt": 2
+    },
+    "T3": {
+     "detected": false,
+     "cell_acc": 0.0
+    },
+    "T4": {
+     "detected": false,
+     "cell_acc": 0.0
+    },
+    "T5": {
+     "detected": false,
+     "cell_acc": 0.0
+    }
+   },
+   "usage": null,
+   "seconds": 0.3
+  },
+  "pdfplumber-text-lines": {
+   "tool": "pdfplumber text/lines",
+   "summary": {
+    "detected": 0,
+    "detected_digital": 0,
+    "cell_acc_mean": 0.0,
+    "cell_acc_digital": 0.0,
+    "shape_ok": 0,
+    "header_f1": null,
+    "merged_cells_ok": "0/2",
+    "false_positive_pages": [
+     1,
+     2,
+     3,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "extra_on_table_pages": [
+     4,
+     10
+    ],
+    "ambiguous_index_pages": [
+     11,
+     12
+    ]
+   },
+   "per_table": {
+    "T1": {
+     "detected": false,
+     "cell_acc": 0.0
+    },
+    "T2": {
+     "detected": false,
+     "cell_acc": 0.0
+    },
+    "T3": {
+     "detected": false,
+     "cell_acc": 0.0
+    },
+    "T4": {
+     "detected": false,
+     "cell_acc": 0.0
+    },
+    "T5": {
+     "detected": false,
+     "cell_acc": 0.0
+    }
+   },
+   "usage": null,
+   "seconds": 0.9
+  },
+  "pdfplumber-text-text": {
+   "tool": "pdfplumber text/text",
+   "summary": {
+    "detected": 0,
+    "detected_digital": 0,
+    "cell_acc_mean": 0.0,
+    "cell_acc_digital": 0.0,
+    "shape_ok": 0,
+    "header_f1": null,
+    "merged_cells_ok": "0/2",
+    "false_positive_pages": [
+     1,
+     2,
+     3,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "extra_on_table_pages": [
+     4,
+     10,
+     13
+    ],
+    "ambiguous_index_pages": [
+     11,
+     12
+    ]
+   },
+   "per_table": {
+    "T1": {
+     "detected": false,
+     "cell_acc": 0.0
+    },
+    "T2": {
+     "detected": false,
+     "cell_acc": 0.0
+    },
+    "T3": {
+     "detected": false,
+     "cell_acc": 0.0
+    },
+    "T4": {
+     "detected": false,
+     "cell_acc": 0.0
+    },
+    "T5": {
+     "detected": false,
+     "cell_acc": 0.0
+    }
+   },
+   "usage": null,
+   "seconds": 3.6
+  },
+  "rules": {
+   "tool": "pdfa11y rule_based (pdfplumber lines)",
+   "summary": {
+    "detected": 1,
+    "detected_digital": 1,
+    "cell_acc_mean": 0.184,
+    "cell_acc_digital": 0.23,
+    "shape_ok": 1,
+    "header_f1": 0.312,
+    "merged_cells_ok": "0/2",
+    "false_positive_pages": [],
+    "extra_on_table_pages": [],
+    "ambiguous_index_pages": []
+   },
+   "per_table": {
+    "T1": {
+     "detected": false,
+     "cell_acc": 0.0
+    },
+    "T2": {
+     "detected": true,
+     "jaccard": 1.0,
+     "shape": "5x5",
+     "shape_ok": true,
+     "cell_acc": 0.92,
+     "header_tp": 5,
+     "header_fp": 0,
+     "header_fn": 5,
+     "spans_ok": 0,
+     "spans_gt": 2
+    },
+    "T3": {
+     "detected": false,
+     "cell_acc": 0.0
+    },
+    "T4": {
+     "detected": false,
+     "cell_acc": 0.0
+    },
+    "T5": {
+     "detected": false,
+     "cell_acc": 0.0
+    }
+   },
+   "usage": null,
+   "seconds": null
+  }
+ }
+}

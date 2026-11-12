@@ -571,6 +571,27 @@ rules:
         2: Teilweise richtig.
         3: Richtig mit kleiner Abweichung.
         4: Vollständig richtig.
+  - rule_id: PER-13-S2
+    requirement_id: PER-13
+    tier: core
+    test_type: S
+    version: 1.0.0
+    title: Sichtbare Datentabellen sind als Tabelle getaggt
+    applicability: Seiten mit tabellenartigem Text außerhalb von Table-Elementen (mindestens 3 Zeilen mit nebeneinanderstehenden Textteilen) oder mit einer Beschriftung „Table/Tabelle N“ (Stichprobe). Keine → N/A.
+    test_input: [Seitenbild, Zahl der Table-Elemente der Seite, Kandidatenzeilen außerhalb von Table]
+    expected_outcome: Jede auf der Seite sichtbare Datentabelle ist als Table mit TR/TH/TD getaggt; nicht als Absätze oder Listen.
+    assessment_logic: {implementation: semantic, description: "Rubrik 0–4 je Seite. Ergänzt PER-13-D1/D2/S1, die nur vorhandene Table-Elemente prüfen (L-EVAL-14)."}
+    references: {wcag22: ["1.3.1"], wcag3: ["Relationships detectable"], pdfua2: ["8.2.5.26"], wtpdf: ["8.2.5.26"]}
+    semantic:
+      task: tables_tagged
+      prompt_version: "1.0"
+      max_items: 4
+      rubric:
+        0: Mindestens eine Datentabelle ist sichtbar und keine davon ist als Table getaggt.
+        1: Mehrere Datentabellen sind sichtbar, nur eine Minderheit ist als Table getaggt.
+        2: Etwa die Hälfte der sichtbaren Datentabellen ist als Table getaggt.
+        3: Fast alle sind getaggt; es fehlt nur eine kleine oder fragliche Tabelle (z. B. eine zweispaltige Aufstellung).
+        4: Jede sichtbare Datentabelle ist als Table getaggt, oder die Seite zeigt keine Datentabelle (Inhaltsverzeichnisse, Listen, Formulare und Mehrspaltensatz sind keine Datentabellen).
   - rule_id: PER-13-V1
     requirement_id: PER-13
     tier: core

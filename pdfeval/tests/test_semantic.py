@@ -251,3 +251,52 @@ def test_top_score_gets_one_confirmation_run(ctx, tmp_path):
     prov = ScriptedProvider([ok(4), ok(0), ok(4)] * 20)
     out = SemanticEngine(prov, cfg, tmp_path / "unstable", 1).evaluate(_rule("PER-02-S1"), ctx)
     assert out.items[0].runs == 3 and out.items[0].scores == [4, 0, 4] and out.items[0].status == "inconclusive"
+
+
+def _table_ctx(tmp_path, as_paragraphs: bool):
+    from pdfeval.catalog import load_scoring
+    from pdfeval.checks.base import CheckContext
+    from pdfeval.facts import extract
+    from pdfeval.render import Renderer
+    from pdfeval.validation.builder import build
+    spec = {"content": [{"kind": "heading", "level": 1, "text": "Measurements"},
+                        {"kind": "paragraph", "text": "The values of the four sensors are listed below."},
+                        {"kind": "table", "rows": [["Sensor", "Value", "Status"], ["S-01", "21.4", "OK"],
+                                                   ["S-02", "19.9", "CHECK"], ["S-03", "23.1", "OK"]],
+                         "as_paragraphs": as_paragraphs}]}
+    p = build(spec, tmp_path / f"t_{as_paragraphs}.pdf")
+    cfg = load_scoring()
+    return CheckContext(facts=extract(p), thresholds=cfg.thresholds, sampling=cfg.sampling, renderer=Renderer(p))
+
+
+def test_tables_tagged_selects_pages_with_untagged_grids(tmp_path):
+    """PER-13-S2 (L-EVAL-14): a table tagged as paragraphs is a candidate; the same table tagged as Table is not."""
+    from pdfeval.semantic.inputs import BUILDERS
+    items = BUILDERS["tables_tagged"](_table_ctx(tmp_path, True), {})
+    assert [it.item_id for it in items] == ["pages 1"]
+    assert "als Table getaggt: 0" in items[0].data and "S-01 | 21.4 | OK" in items[0].data
+    assert len(items[0].images) == 1
+    assert BUILDERS["tables_tagged"](_table_ctx(tmp_path, False), {}) == []
+
+
+def test_tables_tagged_ignores_lists_and_running_columns(tmp_path):
+    from pdfeval.catalog import load_scoring
+    from pdfeval.checks.base import CheckContext
+    from pdfeval.facts import extract
+    from pdfeval.render import Renderer
+    from pdfeval.semantic.inputs import BUILDERS
+    from pdfeval.validation.builder import build
+    spec = {"content": [{"kind": "bullet_list", "numbering": "Decimal", "items": ["First item of the list", "Second item of the list",
+                                                    "Third item of the list", "Fourth item of the list"]}]}
+    p = build(spec, tmp_path / "list.pdf")
+    cfg = load_scoring()
+    ctx = CheckContext(facts=extract(p), thresholds=cfg.thresholds, sampling=cfg.sampling, renderer=Renderer(p))
+    assert BUILDERS["tables_tagged"](ctx, {}) == []
+
+
+def test_per13_s2_in_catalog():
+    from pdfeval.catalog import default_catalog
+    cat = default_catalog()
+    r = next(r for r in cat.rules if r.rule_id == "PER-13-S2")
+    assert r.test_type == "S" and r.semantic.task == "tables_tagged" and r.requirement_id == "PER-13"
+    assert cat.catalog_version == "1.2.0"
