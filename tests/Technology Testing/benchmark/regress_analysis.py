@@ -39,6 +39,11 @@ def roles(rd: Path) -> dict:
             "toc_links_retargeted": sum(1 for d in dec if d["rule"] == "writer.toc_link.retarget")}
 
 
+def budget_limited(rd: Path) -> bool:
+    ir = load(rd / "ir.json") or {}
+    return any(str(i.get("code", "")).endswith("genai_budget_reached") for i in ir.get("issues") or [])
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--set", default="brochure", choices=sorted(SETS))
@@ -58,11 +63,18 @@ def main() -> None:
                                            **roles(a)},
                          "on": {**{k: rb.get(k) for k in ("ok", "compliant", "vera_rules", "T")},
                                 "ref_order": ref_b.get("order"), "ref_role_f1": ref_b.get("role_macro_f1"), **roles(b)}})
-        worse = [r["doc"] for r in rows if (r["off"]["compliant"] and not r["on"]["compliant"])
+        for r in rows:  # a run whose AI budget ran out is not comparable (it skipped GenAI work)
+            r["budget_limited"] = [k for k, d in (("off", RUNS / off / r["doc"]), ("on", RUNS / on / r["doc"]))
+                                   if budget_limited(d)]
+        excluded = [r["doc"] for r in rows if r["budget_limited"]]
+        rows_cmp = [r for r in rows if not r["budget_limited"]]
+        worse = [r["doc"] for r in rows_cmp if (r["off"]["compliant"] and not r["on"]["compliant"])
                  or ((r["on"]["vera_rules"] or 0) > (r["off"]["vera_rules"] or 0))
                  or ((r["off"]["T"] or 0) - (r["on"]["T"] or 0) > 0.005)]
-        out[group] = {"docs": len(rows), "worse_on_rules_or_T": worse, "rows": rows}
-        print(f"== {group}: {len(rows)} documents; worse (compliance, veraPDF rules or T -0.005): {worse}")
+        out[group] = {"docs": len(rows), "comparable": len(rows_cmp), "budget_limited": excluded,
+                      "worse_on_rules_or_T": worse, "rows": rows}
+        print(f"== {group}: {len(rows)} documents, {len(rows_cmp)} comparable (budget-limited: {excluded}); "
+              f"worse (compliance, veraPDF rules or T -0.005): {worse}")
         for r in rows:
             o, n = r["off"], r["on"]
             diff = {k: (o[k], n[k]) for k in o if o[k] != n[k]}

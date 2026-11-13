@@ -15,7 +15,9 @@ HERE = Path(__file__).resolve().parent
 RUNS = ROOT / "var" / "bench" / "runs"
 INDEX = HERE / "results" / "runs.jsonl"
 CORPUS = yaml.safe_load((HERE / "corpus.yaml").read_text(encoding="utf-8"))
-TOTAL_CAP, PER_RUN = 2.0, 0.30
+TOTAL_CAP, PER_RUN = 2.39, 0.30  # 2.0 -> 2.3 (author, 2026-11-12); 2026-11-13: the author approved about 0.35-0.4 more
+# credits for the cue-first re-run of regress_tables; tt_on (0.407) was moved to superseded, so the cap is the remaining
+# counted spend 1.89 + 0.5 (approved amount plus margin)
 LOCAL = HERE / "pipelines"
 
 # id -> (pipeline, uses AI, comparison group)

@@ -140,6 +140,28 @@ Evidence abbreviations:
 - **[O] The evaluation cannot see what the remediation missed.** pdfeval's table rules start from tagged `Table`
   elements, so untagged visual tables do not lower the score (L-EVAL-14). Recall-type checks need a source of
   "what should be there" that is independent of the remediation.
+- **[O] A drawn cue is a cheap and strict filter for LLM table proposals.** On the 10 comparable Test Files other than
+  GPT.pdf, all 12 proposals were rejected (no cue 5, headings inside 3, every cell a header 3, geometry 1), so these
+  documents stayed identical; on GPT.pdf all 5 reference tables passed (D31). The price: borderless tables such as ISCED's stay P.
+- **[O] Uncontrolled conditions disturb long benchmark runs.** A run stalled for about an hour while the laptop slept
+  (lehrreich `tt_off` 3828 s instead of about 360 s), and the benchmark's cumulative credit cap silently reduced the
+  per-run budget of the next run, which then skipped 47 alt texts. Runs need a guard that reports a reduced budget as
+  "not comparable" rather than as a result.
+- **[O] Resolution, not reasoning, limits chart reading through uniGPT.** The VLM sees an image at about 257 tokens; a
+  whole Gantt chart gave 0 of 23 correct periods, horizontal strips with the header repeated 17-18 of 23 (D32).
+- **[O] Agreement of two readings is a better filter than a majority of three.** For the Gantt chart, 4- and 6-strip
+  readings agreed on 38 values with none wrong; a 2-of-3 majority kept 42 with 2 wrong (D32). [H] Readings that differ
+  in framing fail in different places, so their agreement is informative; untested beyond one figure.
+- **[O] Low contrast in real brochures is light text on coloured fills.** In the 14 Test Files, all low-contrast text
+  outside the synthetic GPT.pdf was white or light text on mid-tone fills (483 runs in 4 brochures); it cannot pass by
+  changing the text colour in its own direction, only by changing the design (D34).
+- **[O] Remediation and evaluation can disagree on what "unchanged" means.** pdfeval's integrity check treats > 0.2 %
+  changed pixels per page as an integrity failure; a WCAG-motivated colour change is such a change (D34, L-WR-12). Resolved
+  by separating colour changes of ink in place from shape changes (pdfeval ADR-0012).
+- **[O] Validators and checkers disagree on version-specific values.** wissen (InDesign 21.6, PDF 1.7) has the PDF 2.0
+  value `/Tabs /W` on every page; veraPDF and pdfeval accept it (D36). PAC 2024 aborted on the output with a .NET
+  `KeyNotFoundException`, but not because of `/Tabs`: the abort remained after the value was fixed (L-WR-13). A
+  checker that crashes gives no finding to act on; the cause has to be found by bisection with the checker itself.
 
 ### Hypotheses (not tested)
 

@@ -72,3 +72,34 @@ def test_agreement_metrics_math():
     assert spearman([1, 2, 3, 4], [4, 3, 2, 1]) == -1.0
     assert weighted_kappa([0, 1, 2, 3, 4], [0, 1, 2, 3, 4]) == 1.0
     assert weighted_kappa([0, 0, 4, 4], [4, 4, 0, 0]) < 0
+
+
+def _text_pdf(path, gray: float, dx: float = 0.0):
+    import pikepdf
+    pdf = pikepdf.new()
+    font = pdf.make_indirect(pikepdf.Dictionary(Type=pikepdf.Name.Font, Subtype=pikepdf.Name.Type1,
+                                                BaseFont=pikepdf.Name.Helvetica, Encoding=pikepdf.Name.WinAnsiEncoding))
+    lines = " ".join(f"BT /F1 14 Tf {gray} g {72 + dx} {760 - 18 * k} Td (Pale text line number {k} of a long block "
+                     f"that fills the page.) Tj ET" for k in range(30))
+    pdf.pages.append(pikepdf.Page(pikepdf.Dictionary(Type=pikepdf.Name.Page, MediaBox=[0, 0, 595, 842],
+                                                     Resources=pikepdf.Dictionary(Font=pikepdf.Dictionary(F1=font)),
+                                                     Contents=pdf.make_stream(lines.encode()))))
+    pdf.save(path)
+    return path
+
+
+def test_integrity_ignores_colour_only_changes(tmp_path):
+    """ADR-0012: recolouring text in place (contrast repair) is no integrity change; moving it is."""
+    from pdfeval.catalog import load_scoring
+    from pdfeval.facts import extract
+    from pdfeval.integrity import check_integrity
+    cfg = dict(load_scoring().integrity)
+    orig = extract(_text_pdf(tmp_path / "o.pdf", 0.8))
+    darker = check_integrity(orig, extract(_text_pdf(tmp_path / "d.pdf", 0.35)), cfg)
+    page = darker["pages"][0]
+    assert page["changed_pixel_ratio"] > cfg["max_changed_pixel_ratio"]  # many pixels changed ...
+    assert darker["status"] == "passed" and page["colour_only_ratio"] > page["shape_change_ratio"]  # ... colour only
+    moved = check_integrity(orig, extract(_text_pdf(tmp_path / "m.pdf", 0.8, dx=6)), cfg)
+    assert moved["status"] == "integrity_failed"
+    strict = check_integrity(orig, extract(_text_pdf(tmp_path / "d2.pdf", 0.35)), {**cfg, "ignore_colour_only_changes": False})
+    assert strict["status"] == "integrity_failed"

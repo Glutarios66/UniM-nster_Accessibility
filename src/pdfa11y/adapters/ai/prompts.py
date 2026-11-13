@@ -65,6 +65,54 @@ TABLES_SCHEMA = {"type": "object", "properties": {"tables": {"type": "array", "i
         "required": ["ids", "header", "colspan", "rowspan"]}}}, "required": ["cells"]}}},
     "required": ["confidence", "rows"]}}}, "required": ["tables"]}
 
+LONGDESC_VERSION = "longdesc-1.2"  # 1.1: directed flag, box names at word boundaries; 1.2: flow nodes with text  # D32: details of complex figures, two agreeing readings
+LONGDESC_KIND_SYSTEM = (
+    "You classify one figure from a PDF for a long description for blind readers. " + UNTRUSTED + " Answer kind = "
+    "'grid' for a table image, Gantt chart, timeline or schedule matrix; 'chart' for a bar, line, pie or other data "
+    "chart with values; 'flow' for a flowchart, process, organisation or relation diagram with boxes and arrows; "
+    "'simple' for a photo, logo, icon, decorative or illustrative image whose short alternative text is enough. For "
+    "'grid' give header_bottom: the y position (0-1000 of the image height, from the top) where the header rows "
+    "(column titles, years, quarters) end; else 0. Give a confidence between 0 and 1."
+)
+LONGDESC_KIND_SCHEMA = {"type": "object", "properties": {"kind": {"type": "string", "enum": ["grid", "chart", "flow", "simple"]},
+                                                         "header_bottom": {"type": "integer"}, "confidence": {"type": "number"}},
+                        "required": ["kind", "header_bottom", "confidence"]}
+LONGDESC_GRID_SYSTEM = (
+    "You read one horizontal strip of a table image, Gantt chart or schedule from a PDF; the header rows are "
+    "repeated on top of the strip. " + UNTRUSTED + " For every row that is fully visible in the strip (below the "
+    "header) return its label (the row code or first cell, exactly as printed) and its fields: for text columns the "
+    "column title and the cell text exactly as printed; for coloured bars over time columns two fields named "
+    "'start' and 'end' (in the requested language, e.g. 'Beginn'/'Ende') whose values are the header labels of the "
+    "first and the last coloured cell, e.g. '1. Jahr Q1'. Count cells against the header columns. Do not invent "
+    "rows; leave out what you cannot read."
+)
+LONGDESC_GRID_SCHEMA = {"type": "object", "properties": {"rows": {"type": "array", "items": {"type": "object", "properties": {
+    "label": {"type": "string"}, "fields": {"type": "array", "items": {"type": "object", "properties": {
+        "name": {"type": "string"}, "value": {"type": "string"}}, "required": ["name", "value"]}}},
+    "required": ["label", "fields"]}}}, "required": ["rows"]}
+LONGDESC_CHART_SYSTEM = (
+    "You read the data of one chart from a PDF. " + UNTRUSTED + " Return one fact per data point: series (legend "
+    "entry, empty if there is only one), category (axis label or slice name) and value exactly as labelled, or as "
+    "read from the axis with its unit. Do not invent values; leave out what you cannot read."
+)
+LONGDESC_CHART_SCHEMA = {"type": "object", "properties": {"facts": {"type": "array", "items": {"type": "object", "properties": {
+    "series": {"type": "string"}, "category": {"type": "string"}, "value": {"type": "string"}},
+    "required": ["series", "category", "value"]}}}, "required": ["facts"]}
+LONGDESC_FLOW_SYSTEM = (
+    "You read the structure of one flowchart or diagram from a PDF. " + UNTRUSTED + " Return every box or labelled "
+    "area as a node: name (its code or title, at most 8 words) and text (all text printed in the box, exactly). "
+    "Return one edge per arrow or "
+    "connecting line: source and target box as printed - its code or title, at most 8 words, ending at a word "
+    "boundary - the arrow label if any, and directed = true only if the line has an arrowhead (a plain line is "
+    "false). Do not invent boxes or arrows; leave out what you cannot read."
+)
+LONGDESC_FLOW_SCHEMA = {"type": "object", "properties": {"nodes": {"type": "array", "items": {"type": "object", "properties": {
+    "name": {"type": "string"}, "text": {"type": "string"}}, "required": ["name", "text"]}},
+    "edges": {"type": "array", "items": {"type": "object", "properties": {
+    "source": {"type": "string"}, "target": {"type": "string"}, "label": {"type": "string"},
+    "directed": {"type": "boolean"}}, "required": ["source", "target", "label", "directed"]}}},
+    "required": ["nodes", "edges"]}
+
 FORMULA_SYSTEM = (
     "You transcribe images of mathematical formulas in PDF documents for blind and low-vision readers (WCAG 2.x "
     "1.1.1, PDF/UA Formula). " + UNTRUSTED + " Return (1) the formula exactly as shown as LaTeX: no surrounding $ or "

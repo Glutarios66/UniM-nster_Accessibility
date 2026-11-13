@@ -508,6 +508,7 @@ def fig00():
          [("HL", "`rule_semantics`: language (lingua), title, caption-based alt text"),
           ("LG", "`formula_recognition`: PP-DocLayout, PP-FormulaNet; VLM in hybrid"),
           ("G", "`genai_alt_text`: VLM alt text (hybrid, preserve)"),
+          ("G", "`genai_long_description`: details of complex figures (hybrid, preserve)"),
           ("H", "`navigation_links`: invisible cross-reference links")],
          ["Lang, title, /Alt, Formula (LaTeX, MathML), link targets"]),
         ("5", "Structure Tree Construction and Reading Order", "write",
@@ -1065,8 +1066,8 @@ def fig03b():
 def fig04():
     f = Fig("04_enrichment")
     header(f, "4", "Semantic Tagging and Enrichment",
-           "Engine stage `enrich`: a chain of four steps on the element tree; each step adds attributes, "
-           "none adds text")
+           "Engine stage `enrich`: a chain of steps on the element tree; each step adds attributes, none adds "
+           "visible text (only `contrast_repair` changes a text colour)")
     y = 106
     y += iobar(f, 40, y, 920, "INPUT", "Element tree from stage 3",
                ["Roles, order, figures with captions, metadata from stage 1."])
@@ -1081,7 +1082,12 @@ def fig04():
           "• title: metadata > first H1 > largest line on page 1 > file name; placeholders (“Untitled”, “Microsoft "
           "Word - …”, file names) rejected",
           "• alt text derived from the caption (`alt_text_fallback: caption`), flagged `needs_review`",
-          "• very small or repeated images → artifact"]),
+          "• very small or repeated images → artifact",
+          "• paragraphs with lines in several languages → Span with /Lang per run (D33)"]),
+        ("contrast_repair", "D", "always (baseline, hybrid, image_first)", True,
+         ["• text below 4.5:1 (3:1 large) on a uniform rendered background",
+          "• colour moved away from the background (smallest mix with black/white); else reported",
+          "• the writer sets it before the text operator and restores the original after it (D34)"]),
         ("formula_recognition", "LG", "when: maybe_formulas (figures > 0 or math-font characters > 0)", True,
          ["• PP-DocLayout finds formula boxes; boxes are matched to Figures or to the text inside the box",
           "• LaTeX: PP-FormulaNet (baseline) or the VLM, cross-checked with PP-FormulaNet (hybrid; disagreement "
@@ -1094,6 +1100,11 @@ def fig04():
           "figure_type, confidence, rationale}`",
           "• author alt text is never overwritten; caption-derived alt text is replaced",
           "• decorative only at confidence ≥ 0.85 and without caption; below 0.5 nothing is applied"]),
+        ("genai_long_description", "G", "when: has_figures", True,
+         ["• complex figures only: kind grid / chart / flow (VLM); photos, logos, illustrations unchanged",
+          "• two readings with different framings (grid: 4 and 6 strips with the header repeated)",
+          "• only facts on which both readings agree; labels checked against a text layer if present",
+          "• text composed by the code, appended to /Alt; dropped facts announced (D32)"]),
         ("navigation_links", "H", "always", True,
          ["• invisible links (no border, no appearance stream) for cross-references (“Kapitel 3.2”, “Abbildung 4”), "
           "TOC lines and plain URLs / e-mail addresses",
@@ -1111,8 +1122,10 @@ def fig04():
     RX, RW = 644, 316
     # matrix
     my = top
-    rows = [("rule_semantics", "✓", "✓", "✓"), ("formula_recognition", "PP-FormulaNet", "VLM + check", "–"),
-            ("genai_alt_text", "–", "✓", "✓"), ("navigation_links", "✓", "✓", "✓")]
+    rows = [("rule_semantics", "✓", "✓", "✓"), ("contrast_repair", "✓", "✓", "–"),
+            ("formula_recognition", "PP-FormulaNet", "VLM + check", "–"),
+            ("genai_alt_text", "–", "✓", "✓"), ("genai_long_description", "–", "✓", "✓"),
+            ("navigation_links", "✓", "✓", "✓")]
     rowh = 52
     mh = 44 + 26 + len(rows) * rowh + 4
     f.add(f'<rect x="{RX}" y="{my:.1f}" width="{RW}" height="{mh}" rx="8" fill="{PANEL}" stroke="{RULE}" '
@@ -1548,6 +1561,7 @@ def fig09():
            ("`genai_tables`", "role llm · tables-1.0", "stage 3, hybrid"),
            ("`formula_recognition`", "role vlm · formula-1.0", "stage 4, hybrid"),
            ("`genai_alt_text`", "role vlm · alt-1.1", "stage 4"),
+           ("`genai_long_description`", "role vlm · longdesc-1.1", "stage 4"),
            ("`vlm_page_structure`", "role vlm · page-1.2", "stage 3, image_first"),
            ("`genai_semantic_eval`", "evaluator role · eval-1.0", "stage 7, optional")]
     per_row = 3

@@ -16,7 +16,7 @@ import re
 from typing import Literal, Optional
 
 from pdfa11y.adapters.enrich.langdetect import detect
-from pdfa11y.ir.models import ArtifactInfo, DocumentIR, Evidence, Provenance, Role, Severity
+from pdfa11y.ir.models import ArtifactInfo, DocumentIR, Element, Evidence, Provenance, Role, Severity
 from pdfa11y.ports.stage import AdapterParams, Stage, StageAdapter, StageResult, StageStatus
 
 
@@ -32,6 +32,9 @@ class RuleSemanticsParams(AdapterParams):
     lang_detector: Literal["lingua", "stopwords"] = "lingua"
     element_lang_min_words_lingua: int = 6  # lingua is reliable on short passages
     element_lang_min_conf_lingua: float = 0.9
+    # D33: a paragraph whose lines are in different languages gets Span children with /Lang (line-wise detection)
+    split_mixed_languages: bool = True
+    line_lang_min_words: int = 4
     alt_text_fallback: Literal["caption", "none"] = "caption"
     title_from_heading: bool = True
     decorative_max_area_ratio: float = 0.0015
@@ -46,6 +49,78 @@ class RuleSemantics(StageAdapter):
 
     def prov(self, method: str) -> Provenance:
         return Provenance(stage="enrich", adapter=self.name, adapter_version=self.version, method=method)
+
+    def _split_languages(self, ir: DocumentIR, el: Element, doc_lang: str, params: RuleSemanticsParams, line_of: dict,
+                         span_idx: dict, counts: dict) -> bool:
+        """D33: lines of one paragraph in different languages (e.g. "Deutsch: … / English: … / Türkçe: …").
+
+        Lines are detected one by one (lingua, >= ``line_lang_min_words`` words, confidence >= the element threshold);
+        an undecided line joins the run before it. Only if >= 2 runs in different languages are each confirmed as a
+        whole (same language, >= ``line_lang_min_words`` words, confidence >= the threshold) does the paragraph get the
+        language of its longest run and every other run a Span child with /Lang. Otherwise nothing changes here.
+        """
+        if el.lang or el.existing_objgen is not None:  # an author's /Lang or an adopted element stays as it is
+            return False
+        refs = sorted((r for r in el.content if r.kind == "span" and r.ref_id in span_idx), key=lambda r: r.seq)
+        lines: list[tuple[tuple, list]] = []
+        for r in refs:
+            key = line_of.get(r.ref_id)
+            if lines and lines[-1][0] == key:
+                lines[-1][1].append(r)
+            else:
+                lines.append((key, [r]))
+        if len(lines) < 2:
+            return False
+        conf_min = params.element_lang_min_conf_lingua
+
+        def lang_of(rs) -> tuple:
+            text = " ".join(span_idx[r.ref_id].text for r in rs)
+            l, c, n, _ = detect(text, "lingua")
+            return (l if (l and c >= conf_min and n >= params.line_lang_min_words) else None), c
+        runs: list[list] = []  # [lang, refs]
+        for _, rs in lines:
+            lang, _ = lang_of(rs)
+            if runs and (lang is None or lang == runs[-1][0]):
+                runs[-1][1].extend(rs)
+            elif runs and runs[-1][0] is None:
+                runs[-1][0] = lang
+                runs[-1][1].extend(rs)
+            else:
+                runs.append([lang, list(rs)])
+        if len({r[0] for r in runs if r[0]}) < 2:
+            return False
+        for run in runs:
+            lang, _ = lang_of(run[1])
+            if run[0] is None or lang != run[0]:
+                return False
+        size: dict[str, int] = {}
+        for lang, rs in runs:  # the paragraph takes the language with the most text over all its runs
+            size[lang] = size.get(lang, 0) + sum(len(span_idx[x.ref_id].text) for x in rs)
+        main = max(size, key=lambda k: size[k])
+        base = doc_lang.split("-")[0].lower()
+        if main != base:
+            el.lang = main
+        moved = 0
+        for k, (lang, rs) in enumerate(runs):
+            if lang == main:
+                continue
+            ids = {r.ref_id for r in rs}
+            el.content = [r for r in el.content if not (r.kind == "span" and r.ref_id in ids)]
+            sp = Element(id=f"{el.id}-lang{k}", role=Role.SPAN, parent_id=el.id, source_adapter=self.name, lang=lang,
+                         content=list(rs), pages=sorted({r.page for r in rs}),
+                         text=" ".join(span_idx[r.ref_id].text for r in rs),
+                         provenance=[self.prov("lingua:line-language-run")],
+                         evidence=[Evidence(kind="lang_detect", value={"lang": lang, "level": "line run"})])
+            ir.elements[sp.id] = sp
+            el.children.append(sp.id)
+            moved += 1
+        el.provenance.append(self.prov("lingua:mixed-language-paragraph"))
+        ir.add_decision(stage="enrich", rule="lang.mixed_paragraph", outcome=",".join(r[0] for r in runs),
+                        reason=f"line-wise detection: {len(runs)} runs; paragraph '{main}', {moved} Span with /Lang",
+                        features={"element": el.id})
+        counts["element_lang"] = counts.get("element_lang", 0) + moved + (1 if main != base else 0)
+        counts["mixed_language_paragraphs"] = counts.get("mixed_language_paragraphs", 0) + 1
+        return True
 
     def run(self, ir: Optional[DocumentIR], ctx, params: RuleSemanticsParams) -> StageResult:  # type: ignore[override]
         assert ir is not None
@@ -82,8 +157,13 @@ class RuleSemantics(StageAdapter):
         if md.lang:
             min_words, min_conf = ((params.element_lang_min_words_lingua, params.element_lang_min_conf_lingua)
                                    if method == "lingua" else (params.element_lang_min_words, 0.6))
-            for el in ir.elements.values():
+            line_of = {sid: (p.index, k) for p in ir.pages for k, line in enumerate(p.lines) for sid in line.span_ids}
+            span_idx = ir.span_index()
+            for el in list(ir.elements.values()):
                 if el.role in (Role.P, Role.LBODY, Role.QUOTE) and len(el.text.split()) >= min_words:
+                    if params.split_mixed_languages and method == "lingua" and \
+                            self._split_languages(ir, el, md.lang, params, line_of, span_idx, counts):
+                        continue
                     l2, c2, _, _ = detect(el.text, method)
                     if l2 and l2 != md.lang.split("-")[0] and c2 >= min_conf:
                         el.lang = l2
@@ -98,8 +178,18 @@ class RuleSemantics(StageAdapter):
             ir.add_decision(stage="enrich", rule="title.placeholder", outcome="discarded",
                             reason=f"metadata title {md.title!r} is a generator placeholder")
             md.title, md.title_source = None, None
+        if not md.title and params.title_from_heading:
+            cover = cover_title(ir)  # D35: display type on page 1 (magazines, brochures)
+            if cover:
+                md.title, md.title_source = cover[:300], "layout:cover-display-text"
+                ir.add_decision(stage="enrich", rule="title.from_cover", outcome=md.title,
+                                reason="no metadata title; dominant display text on page 1 (+ adjacent subtitle)")
         if not md.title:
             h1 = next((e for e, _ in ir.walk() if e.role == Role.H1 and e.text.strip()), None)
+            if h1 is not None and not _coherent_heading(ir, h1):
+                ir.add_decision(stage="enrich", rule="title.h1_rejected", outcome=h1.text.strip()[:120],
+                                reason="first H1 mixes text of very different sizes (combined fragments); not used")
+                h1 = None
             big = _largest_first_page_line(ir) if h1 is None else None
             if h1 is not None and params.title_from_heading:
                 md.title, md.title_source = h1.text.strip()[:300], f"heading:{h1.id}"
@@ -156,6 +246,67 @@ class RuleSemantics(StageAdapter):
         return StageResult(ir=ir, status=StageStatus.OK, counts=counts,
                            summary=f"lang={md.lang} ({md.lang_source}), title_source={md.title_source}, "
                                    f"alt_from_caption={counts['alt_from_caption']}, alt_missing={counts['alt_missing']}")
+
+
+def _body_size(ir: DocumentIR) -> float:
+    sizes = sorted(l.font_size for p in ir.pages for l in p.lines if l.font_size)
+    return sizes[len(sizes) // 2] if sizes else 10.0
+
+
+def _join_display(spans) -> str:
+    """Join display spans in content order; a hyphen at the end of a span before a letter is a line-break hyphen."""
+    out = ""
+    for s in spans:
+        t = s.text.strip()
+        if not t:
+            continue
+        if out.endswith("-") and t[:1].isalpha():
+            out = out[:-1] + t
+        else:
+            out = f"{out} {t}" if out else t
+    return " ".join(out.split())
+
+
+def cover_title(ir: DocumentIR, factor: float = 1.8, max_words: int = 20) -> Optional[str]:
+    """D35: title of a cover page set in display type.
+
+    The spans of page 1 within 15 % of the largest font size form the title if that size is >= ``factor`` x the
+    body size; they are joined in content order. The next size class (>= 1.3 x body) is added as subtitle when it
+    lies within 1.5 x the title size of the title. None when page 1 has no such dominant display text."""
+    if not ir.pages:
+        return None
+    spans = [s for s in ir.pages[0].spans if s.text.strip() and not s.invisible and (s.font_size or 0) > 0]
+    if not spans:
+        return None
+    body = _body_size(ir)
+    top = max(s.font_size for s in spans)
+    if top < factor * body:
+        return None
+    key = lambda s: (s.op_index, s.char_start)  # noqa: E731
+    title = sorted((s for s in spans if s.font_size >= 0.85 * top), key=key)
+    rest = [s for s in spans if s.font_size < 0.85 * top and s.font_size >= 1.3 * body]
+    text = _join_display(title)
+    if rest:
+        sub_size = max(s.font_size for s in rest)
+        sub = sorted((s for s in rest if s.font_size >= 0.85 * sub_size), key=key)
+        tb = title[0].bbox
+        for s in title[1:]:
+            tb = tb.union(s.bbox)
+        near = [s for s in sub if max(s.bbox.x0 - tb.x1, tb.x0 - s.bbox.x1, s.bbox.y0 - tb.y1, tb.y0 - s.bbox.y1)
+                <= 1.5 * top]
+        if near and len(near) == len(sub):
+            text = f"{text} – {_join_display(sub)}"
+    if not text or len(text.split()) > max_words or not any(c.isalpha() for c in text):
+        return None
+    return text
+
+
+def _coherent_heading(ir: DocumentIR, el) -> bool:
+    """False if the heading combines text of very different sizes (fragments joined by layout analysis)."""
+    idx = ir.span_index()
+    sizes = [idx[r.ref_id].font_size for r in el.content if r.kind == "span" and r.ref_id in idx
+             and idx[r.ref_id].font_size]
+    return not sizes or max(sizes) <= 1.5 * min(sizes)
 
 
 def _largest_first_page_line(ir: DocumentIR) -> Optional[str]:

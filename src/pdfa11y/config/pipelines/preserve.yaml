@@ -11,6 +11,7 @@ steps:
   - {stage: structure, adapter: existing_tags}
   - {stage: enrich, adapter: rule_semantics}
   - {stage: enrich, adapter: genai_alt_text, optional: true, when: has_figures}
+  - {stage: enrich, adapter: genai_long_description, optional: true, when: has_figures}
   - {stage: enrich, adapter: navigation_links, optional: true}
   - {stage: write, adapter: pikepdf_struct_writer, params: {mode: preserve}}
   - {stage: write, adapter: conformance_gate}

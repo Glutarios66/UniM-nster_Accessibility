@@ -106,7 +106,7 @@ References exist for 4 documents.
 
 | Suite | Size | Last result |
 |---|---|---|
-| `tests/` (pdfa11y) | 131 test functions, 154 test cases | 154 passed, 2026-11-12 |
+| `tests/` (pdfa11y) | 141 test functions, 165 test cases | 165 passed, 2026-11-13 |
 | `pdfeval/tests/` | – | 116 passed, 2026-11-10 |
 | pdfeval mutation tests | 43 mutations | 42/43 detected, 43/43 monotone (`pdfeval/docs/validation/mutations.md`, 2026-11-04) |
 
@@ -135,7 +135,7 @@ Check statuses are `pass`, `fail`, `warning`, `not_applicable`, `not_tested`, `n
 
 ### 4.2 pdfeval scores
 
-Defined in `pdfeval/catalog/scoring.yaml` 1.2.0 (ADR-0010) and pdfeval ADR-0005.
+Defined in `pdfeval/catalog/scoring.yaml` 1.3.0 (ADR-0010; 1.3.0 integrity without colour-only changes, ADR-0012) and pdfeval ADR-0005.
 
 - **Rule scores.** Instance score per D rule = passed / (passed + failed). Per S rule = mean of item medians / 4.
 - **Aggregates.** T and S are weighted means over requirements (core 3, supplemental 1); Q = 0.5 T + 0.5 S.
@@ -169,6 +169,12 @@ Consent: Test Files and their derived versions may be sent to uniGPT (consent of
 | Pipeline benchmark | 2026-11-07/08 | 26 configurations, 271 runs, pre-registered protocol | [technology-benchmark.md](technology-benchmark.md); raw data `tests/Technology Testing/benchmark/results/` |
 | Table detection and structure on GPT.pdf | 2026-11-12 | reference of 5 tables (`tables/gt_gpt.json`, annotated by Claude); pdfa11y rules, pdfplumber (3 strategies), OpenDataLoader (2 modes), Docling TableFormer (with/without OCR), PaddleOCR table pipeline, 6 uniGPT models (gemma-4 also without image); one run each; detection, cell accuracy, shape, header F1, merged cells, false positives | [technology-benchmark.md](technology-benchmark.md) §14; `results/tables_gpt.json` |
 | Standard-font substitute (D30) | 2026-11-12 | widths of Liberation 2.1.5 vs Adobe core metrics (pdfminer.six); `baseline` without AI over the 14 Test Files vs `xb_on` of 2026-11-11 (failed veraPDF rules); GPT.pdf page 8 rendered before/after (pypdfium2, 3x) | D30 |
+| Cover title (D35) | 2026-11-13 | dry run of `cover_title` and `_coherent_heading` over the stored IRs of the 14 Test Files; lehrreich `baseline` end to end | D35 |
+| Mixed-language paragraphs (D33) | 2026-11-13 | dry run of `_split_languages` over the stored IRs of the 14 Test Files (no AI); GPT.pdf end to end | D33 |
+| Contrast repair (D34) | 2026-11-13 | GPT.pdf `baseline` (decisions, renderings before/after, pdfeval PER-18-D1 and integrity without AI); `baseline` without AI over the 14 Test Files (all decisions inspected) | D34 |
+| Long descriptions of complex figures (D32) | 2026-11-13 | Abschlussbericht PerEpi pp. 9-10; gemma-4-31B-it via uniGPT, one run per variant; reference read from a 4x rendering; whole image vs. 4/5/6 strips, agreement and majority; end to end `auto`; pdfeval DeepSeek-V4-Flash `quick` before/after | D32; `var/bench/longdesc/` |
+| LLM table structure, regression (D31) | 2026-11-12 | `run_matrix.py regress_tables`: `hybrid` without (`tt_off`) and with (`tt_on`) `genai_tables`, same code, one run each, dev + holdout digital documents; deterministic pdfeval (`eval_matrix.py --only '^tt'`); veraPDF, T, role counts, table decisions, AI cost. Final series 2026-11-13 with cue first: 14 of 14 comparable | D31; `results/regress_tables.json` |
+| pdfeval PER-13-S2 on GPT.pdf (D31) | 2026-11-12 | DeepSeek-V4-Flash, `--depth quick`, one run each on `hybrid` output before and after D31 | pdfeval ADR-0011 |
 | Alt text language (D29) | 2026-11-12 | scan of all stored runs with pdfa11y's own rule (lingua, ≥ 4 words, confidence ≥ 0.9; no AI); image-first after the change on info_plagiate (gemma-4-31B-it, uniGPT, one run); a second document was not evaluable (uniGPT HTTP 503) | D29; `tests/Technology Testing/benchmark/alt_language_scan.py`, `results/alt_language.json` |
 | Regression check of the brochure changes (D28) | 2026-11-11/12 | same code with and without the changes; `baseline` and `hybrid` on the 14 digital main documents (dev + holdout), one run each; veraPDF, pdfeval T, element counts; ≈ 0.4 credits | `tests/Technology Testing/benchmark/results/regress.json`; D28 |
 | Cheaper semantic evaluation (pdfeval config 1.2.0) | 2026-11-10 | 3 remediated Test Files (`fh_hybrid`: Titel, Überschriften, db2516), judge DeepSeek-V4-Flash, one run per variant: quick 1.1.0 vs 1.2.0, `reasoning_effort` low vs default, deep (adaptive) vs full; ≈ 0.24 credits | pdfeval ADR-0010; `tests/Technology Testing/benchmark/results/semantic_efficiency.json` |

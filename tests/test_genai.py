@@ -38,6 +38,8 @@ def responder_factory(state):
         if "alternative text for figures" in sysmsg:
             return {"decorative": False, "alt_text": "Bar chart of documents per quarter; values rise, then fall.",
                     "figure_type": "chart", "confidence": 0.9, "rationale": "five bars"}
+        if "classify one figure" in sysmsg:  # D32: no long description in these tests
+            return {"kind": "simple", "header_bottom": 0, "confidence": 0.9}
         if "rule-based analyser" in sysmsg:
             ids = [ln.split(" | ")[0] for ln in user.split("\n") if " | page " in ln]
             target = next(ln.split(" | ")[0] for ln in user.split("\n") if "The main contributions" in ln)
@@ -93,7 +95,7 @@ def test_hybrid_pipeline_grounded_refinement_and_alt(fixtures_dir, monkeypatch, 
     assert "Bar chart of documents per quarter" in tree
     assert '"H4"' in tree  # LLM-proposed role (grounded to an existing block) written to the PDF
     calls = json.loads((rs.run_dir / "ai_calls.json").read_text())
-    assert {c["purpose"] for c in calls} == {"structure_refine", "alt_text", "semantic_eval"}
+    assert {c["purpose"] for c in calls} == {"structure_refine", "alt_text", "longdesc_kind", "semantic_eval"}
     assert all(c["status"] == "ok" and c["prompt_hash"] and "usage" in c for c in calls)
     assert all("Accessible documents" not in json.dumps(c) for c in calls)  # no document text in the ledger
     assert rs.metrics["ai"]["estimated_cost_usd"] > 0
@@ -554,19 +556,44 @@ def _tables_in(path):
     return tree.count('"role": "Table"'), tree
 
 
-@pytest.mark.parametrize("rules,bad_id,expect", [(True, False, "accepted"), (False, False, "rejected"),
-                                                 (True, True, "rejected")])
-def test_genai_tables_need_a_drawn_cue_and_valid_ids(tmp_path, monkeypatch, genai_env, svc, rules, bad_id, expect):
+def _hybrid_without_cue_first(tmp_path):
+    """hybrid with genai_tables(cue_first: false): every side-by-side page is sent (pre-2026-11-13 behaviour)."""
+    import yaml
+    from pdfa11y.pipeline.config import load_pipeline
+    cfg = load_pipeline("hybrid").model_dump(mode="json", exclude_none=True)
+    for st in cfg["steps"]:
+        if st["adapter"] == "genai_tables":
+            st["params"] = {**(st.get("params") or {}), "cue_first": False}
+    cfg["name"] = "hybrid_no_cue_first"
+    p = tmp_path / "hybrid_no_cue_first.yaml"
+    p.write_text(yaml.safe_dump(cfg, sort_keys=False))
+    return str(p)
+
+
+@pytest.mark.parametrize("rules,bad_id,cue_first,expect", [(True, False, True, "accepted"),
+                                                           (False, False, True, "not sent"),
+                                                           (False, False, False, "rejected"),
+                                                           (True, True, True, "rejected")])
+def test_genai_tables_need_a_drawn_cue_and_valid_ids(tmp_path, monkeypatch, genai_env, svc, rules, bad_id, cue_first,
+                                                     expect):
+    """Without a ruling line the page is not sent at all (cue first); with cue_first off it is sent and the
+    proposal is rejected after the call for the same reason."""
     calls: list = []
+    pipeline = "hybrid" if cue_first else _hybrid_without_cue_first(tmp_path)
     with FakeAnthropic(_table_responder(calls, bad_id)) as fake:
         monkeypatch.setenv("ANTHROPIC_BASE_URL", fake.url)
-        rs = svc.process_file(_table_pdf(tmp_path / f"t_{rules}_{bad_id}.pdf", rules), "hybrid", {"no_cache": True})
+        rs = svc.process_file(_table_pdf(tmp_path / f"t_{rules}_{bad_id}_{cue_first}.pdf", rules), pipeline,
+                              {"no_cache": True})
     assert rs.output_pdf is not None, rs.error
-    assert calls, "the page was not sent although every row splits into two segments"
     run = svc.get_run(rs.run_id)
     d = [x for x in run["decisions"] if x["rule"].startswith("genai.table.")]
-    assert d and d[0]["outcome"] == expect, d
     n, tree = _tables_in(rs.output_pdf)
+    if expect == "not sent":
+        st = next(x for x in run["stages"] if x["adapter"] == "genai_tables")
+        assert calls == [] and d == [] and n == 0 and "pages_skipped_no_cue=1" in st["summary"]
+        return
+    assert calls, "the page was not sent although every row splits into two segments"
+    assert d and d[0]["outcome"] == expect, d
     if expect == "accepted":
         assert n == 1 and '"role": "TH"' in tree and tree.count('"role": "TD"') == 6
     else:
@@ -610,3 +637,71 @@ def test_genai_tables_revise_headers_of_an_existing_table(tmp_path, monkeypatch,
     assert [x["outcome"] for x in d] == ["replaced"], d
     n, tree = _tables_in(rs.output_pdf)
     assert n == 1 and tree.count('"role": "TH"') == 6 and tree.count('"role": "TD"') == 3
+
+
+# ---------------------------------------------------------------------------
+# D32: long descriptions of complex figures from two agreeing readings
+# ---------------------------------------------------------------------------
+
+def test_long_description_agreement_rules():
+    from pdfa11y.adapters.ai.long_description import (
+        ChartFact, FlowEdge, GridField, GridRow, agree_chart, agree_flow, agree_grid, same, strips)
+    assert same("21.4 %", "21,4%") and same("WP1a", "wp1a") and not same("2. Jahr Q4", "3. Jahr Q2")
+    a = [GridRow(label="WP1", fields=[GridField(name="Ende", value="3. Jahr Q2"), GridField(name="PI", value="WWU")]),
+         GridRow(label="WP2d", fields=[GridField(name="Ende", value="1. Jahr Q3")])]  # invented row
+    b = [GridRow(label="WP1", fields=[GridField(name="Ende", value="2. Jahr Q4"), GridField(name="PI", value="WWU")])]
+    kept, dropped = agree_grid(a, b)
+    assert kept == [("WP1", [GridField(name="PI", value="WWU")])] and dropped == 2
+    k2, d2 = agree_chart([ChartFact(series="", category="Q1", value="10"), ChartFact(series="", category="Q2", value="20")],
+                         [ChartFact(series="", category="Q1", value="10.0"), ChartFact(series="", category="Q2", value="25")])
+    assert [f.category for f in k2] == ["Q1"] and d2 == 1
+    k3, _ = agree_flow([FlowEdge(source="A", target="B", directed=True)], [FlowEdge(source="A", target="B", directed=False)])
+    assert k3 and k3[0].directed is False  # an arrow counts only if both readings saw it
+    from pdfa11y.adapters.ai.long_description import FlowNode, agree_nodes
+    kn, dn = agree_nodes([FlowNode(name="WP6", text="Management; PI: Wolters"), FlowNode(name="WP7", text="x")],
+                         [FlowNode(name="WP6", text="Management; PI: Wolters")])
+    assert [n.name for n in kn] == ["WP6"] and dn == 1  # a box without arrows is kept when both readings see it
+    import io
+
+    from PIL import Image
+    buf = io.BytesIO()
+    Image.new("RGB", (200, 400), "white").save(buf, "PNG")
+    parts = strips(buf.getvalue(), 4, header_bottom=100)
+    assert len(parts) == 4 and all(Image.open(io.BytesIO(p)).height > 40 for p in parts)
+
+
+def test_long_description_keeps_only_agreed_chart_values(fixtures_dir, monkeypatch, genai_env, svc):
+    """Two chart readings that differ in one value: only the agreed values are appended to the alt text."""
+    reads = {"n": 0}
+
+    def respond(body):
+        sysmsg = _system_text(body)
+        if "alternative text for figures" in sysmsg:
+            return {"decorative": False, "alt_text": "Bar chart of documents per quarter; values rise, then fall.",
+                    "figure_type": "bar chart", "confidence": 0.9, "rationale": "bars"}
+        if "classify one figure" in sysmsg:
+            return {"kind": "chart", "header_bottom": 0, "confidence": 0.9}
+        if "read the data of one chart" in sysmsg:
+            reads["n"] += 1
+            q4 = "40" if reads["n"] == 1 else "45"
+            return {"facts": [{"series": "", "category": "Q1", "value": "10"},
+                              {"series": "", "category": "Q2", "value": "30"},
+                              {"series": "", "category": "Q3", "value": "50"},
+                              {"series": "", "category": "Q4", "value": q4}]}
+        if "DATA TABLES" in sysmsg:
+            return {"tables": []}
+        if "rule-based analyser" in sysmsg:
+            return {"blocks": [], "page_orders": [], "notes": ""}
+        raise AssertionError("unexpected prompt")
+    with FakeAnthropic(respond) as fake:
+        monkeypatch.setenv("ANTHROPIC_BASE_URL", fake.url)
+        rs = svc.process_file(fixtures_dir / "pilot" / "report_figure.pdf", "hybrid", {"no_cache": True})
+    assert rs.output_pdf is not None, rs.error
+    assert reads["n"] == 2
+    run = svc.get_run(rs.run_id)
+    d = [x for x in run["decisions"] if x["rule"] == "genai.long_description.add"]
+    assert len(d) == 1 and d[0]["outcome"] == "chart" and "3 facts" in d[0]["reason"]
+    from pdfa11y.devtools.inspect import structure_tree
+    tree = json.dumps(structure_tree(rs.output_pdf))
+    assert "Details: Q1: 10. Q2: 30. Q3: 50. Further details could not be read reliably." in tree
+    assert "Q4: 4" not in tree

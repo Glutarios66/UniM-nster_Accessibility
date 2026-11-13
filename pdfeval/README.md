@@ -81,7 +81,7 @@ Q = α·T + (1 − α)·S, α = 0,5
 
 - **N/A und inconclusive** stehen nicht im Nenner. Sie senken die getrennt berichtete Coverage: Eine Anforderung gilt nur als geprüft, wenn alle ihre anwendbaren Regeln konklusiv sind.
 - **Q fehlt**, wenn T oder S fehlt. Bei einer Core-Coverage unter 0,8 ist Q `provisional`.
-- **Begrenzung:** Ein Blocker-Fail (PER-06, PER-19) oder `integrity_failed` begrenzt Q auf 0,40.
+- **Begrenzung:** Ein Blocker-Fail (PER-06, PER-19) oder `integrity_failed` begrenzt Q auf 0,40. Reine Farbänderungen von Schrift an derselben Stelle (z. B. Kontrastreparatur) zählen seit Konfiguration 1.3.0 nicht als Integritätsverletzung (ADR-0012).
 - **Konformitätsstatus:**
   - `baseline_not_met`: ein Core-Fail oder eine Core-Semantik unter 0,75;
   - `baseline_incomplete`: eine anwendbare Core-Regel ist inconclusive;

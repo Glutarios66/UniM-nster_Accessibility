@@ -74,7 +74,7 @@ ledger). Roles: `llm`, `vlm`, `evaluator_llm`, `evaluator_vlm`.
 Model parameters: the uniGPT client sends JSON-mode requests and retries once without `response_format` when a
 model rejects it (D20). OpenAI reasoning models and Gemini 3 are sent without `temperature`, OpenAI with
 `max_completion_tokens` (see implementation.md §7). Prompt versions are constants in `adapters/ai/prompts.py`: `alt-1.1`, `formula-1.0`,
-`refine-1.0`, `page-1.2` (1.1 since 2026-11-08: coordinate convention per provider; 1.2 since 2026-11-12: document language in the user text), `alt-lang-1.0` (translation of an alt text in another language, D29), `eval-1.0`. Each call records `prompt_version`, `prompt_hash` and `content_hash` in
+`refine-1.0`, `page-1.2` (1.1 since 2026-11-08: coordinate convention per provider; 1.2 since 2026-11-12: document language in the user text), `alt-lang-1.0` (translation of an alt text in another language, D29), `tables-1.0` (D31), `longdesc-1.2` (D32), `eval-1.0`. Each call records `prompt_version`, `prompt_hash` and `content_hash` in
 `ai_calls.json`.
 
 ## 6. Validation and evaluation

@@ -382,3 +382,110 @@ thesis relevance.
   directory only.
 - **Documentation:** technology-benchmark §14, technology-stack, evaluation, limitations (L-SEM-17, L-EVAL-14),
   research-notes.
+
+## 2026-11-12 LLM tables in hybrid and a pdfeval check for untagged tables (D31)
+
+- **pdfa11y:** new optional step `genai_tables` (`adapters/ai/tables.py`, prompt `tables-1.0`) in `hybrid` after
+  `llm_refine`; checks and drawn cue as in processing-pipeline §3.3a; registry entry; pipeline YAML; 4 tests in
+  `test_genai.py`.
+- **pdfeval:** rule PER-13-S2, task `tables_tagged` (page selection by side-by-side text outside Table elements,
+  bundles of 4 pages), catalogue 1.2.0, ADR-0011; fixture builder `table(as_paragraphs=True)`; 3 tests.
+- **Benchmark:** configs `tt_off`/`tt_on`, phase `regress_tables`, `pipelines/x_tab_off.yaml`;
+  `regress_analysis.py --set tables`.
+- **Result:** GPT.pdf 5/5 tables (cell accuracy 1.0), veraPDF compliant; PER-13-S2 0.125 → 0.5. Regression: 11 of 14
+  documents comparable, GPT.pdf better, 10 identical. lehrreich `tt_on`, wissen and plagiate pending (benchmark
+  total cap of 2.0 credits reached; see D31).
+- **Also fixed:** stale documentation of the pdfeval catalogue (111 → 113 rules; scoring config 1.2.0), figure 09
+  (prompt `page-1.2`, two rows of adapters).
+- **Tests:** pdfa11y 154 passed, pdfeval 119 passed.
+- **Documentation:** D31, ADR-0011, processing-pipeline §3.3a, pipelines, architecture, implementation,
+  accessibility-requirements (PER-13), evaluation, limitations (L-SEM-17, L-EVAL-15, R-22), research-notes,
+  technology-stack, pdfeval README; figures 00, 03a, 03b, 04, 09 regenerated.
+- **Addendum 2026-11-13:** benchmark total cap raised 2.0 → 2.3 credits by the author; lehrreich `tt_on` repeated
+  (valid, identical to `tt_off` in all compared measures); wissen `tt_on` again budget-limited and moved to
+  `superseded`; plagiate not run. 12 of 14 documents comparable, none worse. Cost finding: `genai_tables` raised the
+  AI cost of the 12 documents from 0.177 to 0.407 credits (L-OPS-09); a cue-first page filter would cut the calls
+  from 99 to 35 (simulation, not implemented).
+- **Addendum 2026-11-13 (cue first):** `genai_tables` sends a side-by-side page only if a ruling line or fill spans
+  ≥ 60 % of one of its bands (`cue_first`, `_band_has_cue`); the first `tt_on` series was superseded; final series:
+  14 of 14 documents comparable, none worse, GPT.pdf better; AI cost +58 % instead of +130 % (L-OPS-09 mitigated).
+  `regress_analysis.py` now excludes runs whose AI budget ran out (`budget_limited`). Benchmark cap: author approved
+  about 0.4 credits more (`run_matrix.py` TOTAL_CAP 2.39 counted). Tests: pdfa11y 155 passed.
+
+## 2026-11-13 Long descriptions of complex figures (D32)
+
+- **Trigger:** pdfeval judged the alt text of the Gantt chart in the Abschlussbericht PerEpi (p. 9) as too general;
+  the author asked for structured text alternatives for complex figures.
+- **Changes:** new optional step `genai_long_description` (`adapters/ai/long_description.py`, prompts
+  `LONGDESC_*`, `longdesc-1.2`) in `hybrid` and `preserve`; registry; figures 00, 04, 09; 2 tests in
+  `test_genai.py`; the hybrid pipeline test's scripted provider answers the new classification prompt.
+- **Measured:** whole image vs. strips vs. agreement vs. majority on the Gantt chart (D32); end to end: 23 work
+  packages, 20 period values all correct, 7 connections correct; pdfeval PER-01-S1 0.75 → 1.0, PER-02-S1 unchanged
+  at 0.5.
+- **Operational note:** the laptop slept several times on battery (caffeinate -s only holds on AC power), which
+  stalled runs and tests; no effect on results, only on duration.
+- **Tests:** pdfa11y 157 passed.
+- **Documentation:** D32, processing-pipeline, pipelines, architecture, implementation, technology-stack,
+  accessibility-requirements (PER-02), evaluation, limitations (L-SEM-18), research-notes.
+
+## 2026-11-13 Mixed-language paragraphs (D33) and contrast repair (D34)
+
+- **Trigger:** pdfeval findings on GPT.pdf: p. 2 German passage without `/Lang` (the whole paragraph was `tr`);
+  p. 9 low contrast and colour-only meaning.
+- **D33:** `rule_semantics._split_languages` (line-wise lingua, confirmed runs → Span with `/Lang`); test in
+  `test_langdetect.py`; dry run over 14 Test Files: 5 splits.
+- **D34:** new `contrast_repair` (`adapters/enrich/contrast.py`) in baseline, hybrid, image_first; IR
+  `TextSpan.fill_override`; writer `_color_overrides`, `tag_page(color_overrides=…)`; 4 tests in `test_contrast.py`.
+  A first version moved white text towards black on mid-tone fills (wrong direction, found in the corpus run);
+  fixed to move only away from the background. GPT.pdf: PER-18-D1 fail → pass, integrity passed.
+- **Not done:** colour-only meaning (PER-17) cannot be repaired without inventing meaning.
+- **Tests:** pdfa11y 162 passed.
+- **Documentation:** D33, D34 (D13 revised), processing-pipeline, pipelines, architecture, ir, implementation,
+  accessibility-requirements (UND-01, PER-17, PER-18), evaluation, limitations (L-SEM-19, L-WR-12), research-notes.
+
+## 2026-11-13 pdfeval integrity without colour-only changes (ADR-0012)
+
+- pdfeval `integrity.colour_only_split` (ink masks per 16-px block, 1-px neighbourhood); per page
+  `colour_only_ratio`, `shape_change_ratio`; switch `ignore_colour_only_changes`; scoring config 1.3.0.
+- Reason: contrast repair (D34) changes pixels but not content; a recoloured block would have capped Q at 0.40.
+- Not done (deliberately): recolouring white text on mid-tone fills to dark; it changes the design and its effect is
+  not provably better.
+- Tests: pdfeval 120 passed (1 new).
+
+## 2026-11-13 Document title from the cover (D35)
+
+- **Trigger:** lehrreich had the title "Geowissenschaften LEHR- Wirtschaftswissen- schaftliche Fakultät" (hybrid;
+  "Vorwort" in baseline).
+- **Change:** `rule_semantics.cover_title` (display type on page 1 + adjacent subtitle) before the first H1;
+  `_coherent_heading` rejects an H1 that mixes very different sizes; test in `test_langdetect.py`.
+- **Result:** lehrreich "LEHRREICH – Einblicke in die 16 Fachbereiche"; wissen "wissen – leben"; the other 12 Test
+  Files unchanged (dry run).
+- **Tests:** pdfa11y 163 passed.
+- **Documentation:** D35, processing-pipeline, implementation, accessibility-requirements (OPE-04), evaluation.
+
+## 2026-11-13 PAC abort on wissen: `/Tabs` values outside the PDF version (D36)
+
+- **Trigger:** PAC 2024 aborted on the wissen output with "The given key was not present in the dictionary"; the other
+  outputs opened.
+- **Analysis:** scripts checking structure references, ParentTree/MCIDs, resource names, fonts, destinations, XMP and
+  annotations found nothing; the only property unique to wissen among the 14 Test Files is `/Tabs /W` (PDF 2.0
+  value) in a PDF 1.7 file. The writer replaced it only on the 7 pages with annotations; 4 pages kept `/W`.
+- **Change:** `pikepdf_writer._document_level` also sets `/S` on pages whose `/Tabs` value is not defined for the
+  file's PDF version; counter `tabs_invalid_for_version_fixed`; `tests/test_writer_tabs.py` (2).
+- **Open:** cause confirmed only by PAC (L-WR-13); test copy with only `/Tabs` changed:
+  `out/pac_test/wissen_leben_10_2026_tabsS.pdf`.
+- **Tests:** pdfa11y 165 passed.
+- **Documentation:** D36, processing-pipeline, implementation, accessibility-requirements (OPE-08), evaluation,
+  limitations (L-WR-13), research-notes.
+
+## 2026-11-13 PAC abort on wissen: `/Tabs` hypothesis falsified
+
+- PAC aborted with the same message on `out/pac_test/wissen_leben_10_2026_tabsS.pdf` (only `/Tabs` changed) and on a
+  new baseline output with D36. D36 stays as a validity fix; the PAC abort is tracked in L-WR-13.
+- Stack trace (obfuscated): `Dictionary.get_Item` below two mutually recursive methods with a Boolean argument, i.e.
+  during a tree traversal.
+- Further checks without finding: MCIDs referenced by the structure tree vs. MCIDs in the content (both directions),
+  `/P` pointers, duplicate elements. Features unique to wissen among the 14 outputs: `/Metadata /MC1 BDC` (property
+  list with an XMP stream) and `/TextClip BMC`, nested in `/PlacedPDF` around the Figure on p. 11.
+- PAC bisection variants (render pixel-identical on p. 11): `out/pac_test/A_ohne_Metadata-BDC.pdf`,
+  `B_ohne_TextClip.pdf`, `C_ohne_Metadata_TextClip_PlacedPDF.pdf`, `D_Original_unveraendert.pdf`.

@@ -35,7 +35,9 @@ def _load_builtin() -> None:
     from pdfa11y.adapters.ai.stage_adapters import (
         GenAIAltText, GenAISemanticEvaluator, LLMStructureRefiner, VLMPageStructure,
     )
+    from pdfa11y.adapters.ai.long_description import GenAILongDescription
     from pdfa11y.adapters.ai.tables import GenAITables
+    from pdfa11y.adapters.enrich.contrast import ContrastRepair
     from pdfa11y.adapters.enrich.formulas import FormulaRecognition
     from pdfa11y.adapters.enrich.navigation import NavigationLinks
     from pdfa11y.adapters.enrich.rule_semantics import RuleSemantics
@@ -59,7 +61,7 @@ def _load_builtin() -> None:
                 PikePDFStructWriter, ConformanceGate, StructuralValidator, VeraPDFValidator, GroundTruthValidator,
                 GenAISemanticEvaluator, NavigationLinks, OpenDataLoaderStructure, DoclingStructure, DocLayoutYoloStructure,
                 OpenDataLoaderTaggedWriter, EasyOCRText, PaddleOCRText, PaddleLayoutStructure, FormulaRecognition,
-                GenAITables):
+                GenAITables, GenAILongDescription, ContrastRepair):
         register(cls)
 
 

@@ -197,6 +197,7 @@ class TextSpan(_Model):
     bold: bool = False
     italic: bool = False
     color: Optional[str] = None
+    fill_override: Optional[str] = None  # D34: new fill colour "r,g,b" for low contrast (writer sets and restores it)
     splittable: bool = True  # False when the op cannot be split at glyph level
     in_form_xobject: bool = False
     existing_mcid: Optional[int] = None

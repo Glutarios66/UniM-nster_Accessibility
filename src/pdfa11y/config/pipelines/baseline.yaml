@@ -12,6 +12,7 @@ steps:
   - {stage: layout, adapter: pdfminer_grounded}
   - {stage: structure, adapter: rule_based, params: {sections: true}}
   - {stage: enrich, adapter: rule_semantics, params: {alt_text_fallback: caption}}
+  - {stage: enrich, adapter: contrast_repair, optional: true}
   - {stage: enrich, adapter: formula_recognition, optional: true, when: maybe_formulas, params: {recognizer: pp_formulanet, cross_check: false, speech: rules}}
   - {stage: enrich, adapter: navigation_links, optional: true}
   - {stage: write, adapter: pikepdf_struct_writer, params: {mode: rebuild}}

@@ -61,6 +61,11 @@ Status values:
 | D29 | Alt text in the document language: language in the image-first prompt; check of every generated alt text with one translation or Figure `/Lang` | 2026-11-12 | accepted | yes | scan of stored runs `results/alt_language.json`; two image-first runs 2026-11-12 |
 | D30 | Non-embedded standard fonts replaced by an embedded Liberation subset when every shown glyph keeps its width | 2026-11-12 | accepted | yes | width comparison Liberation vs Adobe core metrics; baseline over 14 Test Files vs `xb_on`; `tests/test_fonts.py` |
 | D31 | LLM table structure in `hybrid` (`genai_tables`): cells from text-segment IDs, applied only behind drawn cues; pdfeval PER-13-S2 for untagged visible tables | 2026-11-12 | accepted | yes | technology-benchmark.md §14; GPT.pdf end to end; regression `results/regress_tables.json`; pdfeval ADR-0011 |
+| D32 | Long descriptions of complex figures (grid, chart, flow): only facts on which two VLM readings agree, composed by the code and appended to /Alt | 2026-11-13 | accepted | yes | Abschlussbericht PerEpi pp. 9-10 (Gantt chart, interaction diagram); pdfeval PER-01-S1/PER-02-S1 |
+| D33 | Mixed-language paragraphs: line-wise language detection, Span with /Lang for each confirmed run | 2026-11-13 | accepted | yes | GPT.pdf p. 2; dry run over the stored IRs of 14 Test Files (5 splits) |
+| D34 | Text contrast repair: colour moved away from a uniform background until WCAG 1.4.3 passes; first change of appearance (revises D13) | 2026-11-13 | accepted | yes | GPT.pdf pp. 9, 12; baseline over 14 Test Files; pdfeval PER-18-D1 and integrity |
+| D35 | Document title from cover display type before the first H1; incoherent H1 (mixed sizes) rejected | 2026-11-13 | accepted | yes | lehrreich, wissen; dry run over 14 Test Files |
+| D36 | `/Tabs` values that do not exist in the file's PDF version (PDF 2.0 `/A`, `/W` in a 1.7 file) replaced by `/S` | 2026-11-13 | accepted | yes | Tabs survey of 14 Test Files (only wissen has `/W`); `tests/test_writer_tabs.py`; not the cause of the PAC abort (PAC test 2026-11-13, L-WR-13) |
 | P1 | Remove `llm_refine` from `hybrid` | 2026-11-08 | proposed | yes | D25 |
 | P2 | Narrow the `maybe_formulas` condition of the baseline | 2026-11-08 | proposed | undocumented | D25 |
 | P3 | Refine R1 for documents whose existing lists or tables are defective | 2026-11-08 | proposed | undocumented | D25 |
@@ -238,6 +243,8 @@ source document lacks. They help every reader, not only screen-reader users: pla
 cross-references ("Kapitel 3.2", "Kap.9", "Abbildung 4", "Tabelle 2", "Section 2"), table-of-contents
 lines with dot leaders, and URLs or e-mail addresses written as text.
 
+- *Revised 2026-11-13 (D34): low-contrast text may get a darker or lighter colour; everything else below
+  still holds.*
 - **Content is unchanged.** Links are annotations with `/Border [0 0 0]` and no appearance stream,
   so the pages render pixel-identically (test `test_pages_visually_unchanged`, and the integrity check
   in `pdfeval compare`). Changes to colour, size, layout or wording are out of scope: they would
@@ -863,9 +870,141 @@ semantic (VLM classifies Figure crops) or using a layout detector, is not built 
     veraPDF compliant, 20 of 20 applicable requirements passed (`run-84992fe5c1d9`).
   - pdfeval on GPT.pdf: PER-13-S2 0.125 before, 0.5 after (p. 11 index judged as an untagged table); PER-13-S1 0.25
     before, 1.0 after (ADR-0011).
-  - Regression over the 14 Test Files: see below.
+  - Regression over the 14 Test Files (`tt_off` = `hybrid` without `genai_tables`, `tt_on` = `hybrid`, same code,
+    one run each, `results/regress_tables.json`, final state 2026-11-13 with cue first): **14 of 14 comparable, none
+    worse.** GPT.pdf better (T 0.9335 → 0.9407, 7 tables instead of 1, 45 instead of 5 header cells; veraPDF
+    compliant in both); the other 13 identical in compliance, failed veraPDF rules, T and role counts (21 proposals
+    rejected, 15 of them in lehrreich).
+  - Cost and time: 39 pages sent (99 before cue first); AI cost of the 14 documents 0.250 → 0.394 credits (+58 %,
+    uniGPT-reported); lehrreich alone +0.089 (21 pages whose decorative lines pass the cue); `genai_tables` took 210 s
+    in total.
+  - History of this measurement: a first `tt_on` series without cue first (+130 % cost on 12 documents) and two
+    budget-limited runs were moved to `var/bench/superseded/regress_tables_v1/` and `regress_tables_budget/`; the
+    benchmark's total cap was raised by the author (2.0 → 2.3 → 2.39 counted, about 0.4 credits for the final series).
 * **Limits.** One synthetic document for the table quality; `/Headers` is not written (Scope only); the router does not
   choose `hybrid` because of tables; model variance not measured.
+
+## D32 Long descriptions of complex figures from agreeing readings (2026-11-13)
+
+* **Context.** pdfeval judged the alt text of the Gantt chart on p. 9 of the Abschlussbericht PerEpi as correct but
+  general: "enthält nicht die einzelnen Zeiträume und Beziehungen". The author asked for a structured text
+  alternative for all complex figures that need it.
+* **Measured before the decision** (gemma-4-31B-it via uniGPT, one run each, reference read from a 4x rendering):
+  - The whole Gantt image (uniGPT passes about 257 image tokens) gave plausible but wrong periods: 0 of 23 correct.
+  - The image cut into horizontal strips with the header repeated: 4 strips 18 of 24 rows correct plus 1 invented
+    row ("WP2d"); 6 strips 17 of 23; 5 strips 18 of 22.
+  - Keeping only start/end values on which the 4- and the 6-strip reading agree: 38 values, **0 wrong**. A majority of
+    three readings kept 42 values but 2 wrong, so it was not adopted.
+* **Decision.** New optional step `genai_long_description` (`adapters/ai/long_description.py`, prompt
+  `longdesc-1.2`) after `genai_alt_text` in `hybrid` and `preserve`:
+  1. Candidates: Figures with alt text whose figure type, alt text or caption names a complex kind, or that cover
+     ≥ 8 % of the page; at most 20 per document.
+  2. One VLM call classifies the figure: `grid` (table image, Gantt, timeline), `chart`, `flow`, or `simple`
+     (photo, logo, illustration: nothing changes).
+  3. Two readings with different framings: grid in 4 and 6 strips with the header repeated; chart and flow with a
+     2 % and a 12 % margin. Flow readings return boxes (name and full text) and connections (with an arrow only if
+     both readings see one).
+  4. Only facts present in both readings are kept (normalised text, numbers within 1 %); with a text layer inside the
+     figure, labels must also occur in it. At least 3 facts, else nothing changes.
+  5. The code composes the text in the document language ("Einzelheiten: …", "Beginn/Ende", "ist verbunden mit")
+     and appends it to the existing alt text, also to an author's alt text in `preserve` (`extend_author_alt`);
+     if facts were dropped, the text ends with "Weitere Angaben waren nicht sicher ablesbar." The Figure is marked
+     `needs_review`.
+* **Why /Alt.** PDF/UA-1 has no long-description mechanism that screen readers support; a visible appendix would
+  change the document's appearance; associated files on structure elements exist only in PDF 2.0.
+* **Results (Abschlussbericht PerEpi, `auto` → `preserve`, 2026-11-13, one run).**
+  - Gantt chart (p. 9): 23 work packages with description and responsible partners; 20 start/end values, all correct
+    against the reference; periods of WP1-WP3 left out (readings disagreed).
+  - Interaction diagram (p. 10): 7 connections, all correct, described as undirected (the figure has lines, no
+    arrows); boxes with their text including WP6, which has no connection; WP3 box left out (readings disagreed).
+  - veraPDF compliant, identification added; 14 VLM calls for both figures (version 1.0 run), about 0.011 credits.
+  - pdfeval (DeepSeek-V4-Flash, `quick`, one run each, before vs. after version 1.1): PER-01-S1 0.75 → 1.0 (both
+    figures 3 → 4); PER-02-S1 0.5 → 0.5 (2 and 2): the judge now names the missing WP1-WP3 periods and, for the
+    diagram, WP6 and the PIs, which version 1.2 adds. S of the whole document changed by sampling of other rules
+    (different items in OPE-07, OPE-08, UND-04), not by the figures.
+* **Limits.** Validated on two figures of one document; charts were tested only with a scripted provider; text is
+  read from the image, so OCR-like slips occur ("KOLLLaborator"); long alt texts (here 3,350 characters) are read in
+  one piece; the corpus-wide effect and cost are not measured.
+
+## D33 Mixed-language paragraphs (2026-11-13)
+
+* **Context.** GPT.pdf p. 2 (English document): one paragraph holds a German, an English and a Turkish line. Language
+  was detected per element, so lingua saw the whole paragraph, answered `tr` (0.986) and the whole paragraph got
+  `/Lang tr`; the German and the English line would be read with Turkish pronunciation.
+* **Decision.** `rule_semantics._split_languages` (before the element-level detection): the lines of a P, LBody or
+  Quote are detected one by one (lingua, ≥ 4 words, confidence ≥ 0.9); an undecided line joins the run before it. Only
+  if ≥ 2 runs in different languages are each confirmed as a whole is the paragraph split: it takes the language with
+  the most text (no `/Lang` if that is the document language) and every other run becomes a Span child with `/Lang`.
+  Elements with an author's `/Lang` or adopted from existing tags are not split.
+* **Results.** GPT.pdf p. 2: paragraph English, "Deutsch: …" Span `de`, "Türkçe: …" Span `tr`. Dry run over the
+  stored IRs of the 14 Test Files (no AI): 5 splits in 3 documents; 4 correct (GPT.pdf; three English or German
+  titles in the Abschlussbericht), 1 partly: db2516 "…dium „Sustainability Performance Management“" is tagged `en`
+  with the word end "dium" of "Studium" (L-SEM-19).
+
+## D34 Text contrast repair (2026-11-13)
+
+* **Context.** pdfeval reported low text contrast in GPT.pdf (p. 9 "very pale gray text on light gray", 1.55:1). The
+  author asked that poor contrast be improved. Until now pdfa11y never changed how a page looks (D13).
+* **Decision.** New deterministic step `contrast_repair` (`adapters/enrich/contrast.py`) in `baseline`, `hybrid` and
+  `image_first` after `rule_semantics`; the writer applies it (`_color_overrides`, `content_tagger.tag_page`):
+  - per text-showing operator: background = dominant colour of the rendered region (≥ 60 % of it, else skipped);
+    required ratio 4.5:1, or 3:1 for text ≥ 18 pt or bold ≥ 14 pt (WCAG 2.2);
+  - the colour moves **away from the background only** (darker text darker, lighter text lighter) by the smallest mix
+    with black or white that reaches the ratio + 0.3; hue kept; if that is not possible (e.g. white text on a mid-tone
+    fill) the text stays and `enrich.contrast_not_repairable` is reported;
+  - the writer sets the new colour before the operator and restores the original after it; pages with
+    `cs`/`sc`/`scn` are skipped; invisible text, text in form XObjects and `preserve` (no content rewrite) are not
+    covered.
+* **Revision of D13.** Colour of low-contrast text is the one change of appearance pdfa11y makes; layout, size and
+  wording stay unchanged.
+* **Results (2026-11-13).** GPT.pdf `baseline`: 3 text runs recoloured (p. 9 grey 1.55 → 4.8:1; p. 12 orange codes
+  2.61 → 4.8:1); veraPDF compliant; pdfeval PER-18-D1 fail → pass; integrity passed (p. 9: 0.15 % of the pixels changed,
+  limit 0.2 %); pdfeval scoring 1.3.0 no longer counts such colour-only changes (ADR-0012). Baseline over the 14 Test Files: a first version recoloured white text on mid-tone fills to dark grey
+  (wrong direction; Erstsemester, plagiate, lehrreich, wissen); after the fix those 483 runs are left unchanged and
+  reported as not repairable; only GPT.pdf changes.
+* **Limits.** See L-WR-12. Colour-only meaning (PER-17, the coloured circles on GPT.pdf p. 9) is not repaired: the
+  meaning is not stated anywhere in the document and would have to be invented.
+
+## D35 Document title from the cover's display type (2026-11-13)
+
+* **Context.** lehrreich (a magazine-like brochure, no metadata title) got the title "Geowissenschaften LEHR-
+  Wirtschaftswissen- schaftliche Fakultät" in `hybrid`: the structure stage had joined rotated faculty names around
+  the cover's star with "LEHR-" into one H1, and the first H1 became the title. In `baseline` the title was
+  "Vorwort" (first H1, page 2). Both are wrong; the cover reads "LEHR-REICH – Einblicke in die 16 Fachbereiche".
+* **Decision.** Order in `rule_semantics`: metadata title (unless a placeholder) > **cover display text** >
+  first H1 (only if coherent) > largest line on page 1 > file name.
+  - `cover_title`: spans of page 1 within 15 % of the largest size form the title if that size is ≥ 1.8 × the body
+    size; joined in content order, a hyphen at the end of a span before a letter is a line-break hyphen; the next size
+    class (≥ 1.3 × body) is appended as " – subtitle" if all of it lies within 1.5 × the title size; ≤ 20 words.
+  - `_coherent_heading`: a first H1 whose span sizes differ by more than 1.5× is rejected
+    (`title.h1_rejected`).
+* **Results (dry run over the stored IRs of the 14 Test Files, no AI).** 8 documents have a metadata title and are
+  unchanged; db2516, db2518, db2522, db2632, isced and plagiate keep their title (same text or rule not applicable);
+  lehrreich → "LEHRREICH – Einblicke in die 16 Fachbereiche" (also verified end to end, `baseline`); wissen
+  "wissenROKTOBER 2026 | 20. Jahrgang, Nr. 6 DI leben E Z E I" → "wissen – leben" (masthead).
+* **Limits.** The title is built from text only: the university name in the logo is not part of it; a cover whose
+  largest text is not the title (e.g. a year) would give a wrong title; the incoherent H1 itself stays in the
+  structure tree (a structure problem of graphic covers, not solved here).
+
+## D36 Page `/Tabs` values valid for the file's PDF version (2026-11-13)
+
+* **Context.** PAC 2024 aborted on the output of wissen_leben_10_2026.pdf (hybrid, run-e0d2d03eecdd) with the .NET
+  message "The given key was not present in the dictionary"; the other Test Files opened. Checks of the output found
+  no dangling reference: structure tree, ParentTree (MCIDs, annotation keys, `ParentTreeNextKey`), RoleMap/ClassMap,
+  resource names in content streams, fonts, destinations and XMP were consistent. The one property unique to this
+  file among the 14 Test Files: every page has `/Tabs /W` (InDesign 21.6 export). `/W` (widget order) and `/A`
+  (annotation-array order) were introduced in PDF 2.0; the file is PDF 1.7, where only `/R`, `/C`, `/S` exist. The
+  writer set `/S` only on pages with annotations, so 4 of 11 pages kept `/W`.
+* **Decision.** `_document_level` sets `/S` on pages with annotations (as before) and on every page whose `/Tabs`
+  value is not defined for the file's PDF version (`/R`, `/C`, `/S` below 2.0; plus `/A`, `/W` for 2.0). Valid values
+  on pages without annotations stay as they are. Counter `tabs_invalid_for_version_fixed` in `write_mapping.json`.
+  `/S` is the value PDF/UA-1 requires on annotated pages and matches a tagged document.
+* **Status of the cause.** Falsified (2026-11-13): PAC aborted with the same message on the copy with only the 4
+  `/Tabs` values changed (`out/pac_test/wissen_leben_10_2026_tabsS.pdf`) and on a new baseline output with D36. The
+  normalisation is kept because an out-of-version value is still invalid in the file; neither veraPDF (PDF/UA-1
+  checks `/S` only on annotated pages) nor pdfeval report it. The PAC abort is tracked in L-WR-13.
+* **Tests.** `tests/test_writer_tabs.py` (2): `/W` in a 1.7 file becomes `/S` on pages without annotations; a valid
+  `/R` on such pages is kept.
 
 ## P1 Remove `llm_refine` from `hybrid` (proposed, 2026-11-08)
 

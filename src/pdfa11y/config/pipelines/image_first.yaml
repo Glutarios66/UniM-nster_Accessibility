@@ -11,6 +11,7 @@ steps:
   - {stage: layout, adapter: pdfminer_grounded}
   - {stage: structure, adapter: vlm_page_structure}
   - {stage: enrich, adapter: rule_semantics, params: {alt_text_fallback: none}}
+  - {stage: enrich, adapter: contrast_repair, optional: true}
   - {stage: enrich, adapter: navigation_links, optional: true}
   - {stage: write, adapter: pikepdf_struct_writer, params: {mode: rebuild}}
   - {stage: write, adapter: conformance_gate}

@@ -92,6 +92,7 @@ def tag_page(
     char_maps: dict[int, OpCharMap],
     strip_existing: bool = True,
     default_owner: Optional[Owner] = None,
+    color_overrides: Optional[dict[int, tuple[list, list]]] = None,
 ) -> TagPageResult:
     """Return new operator list with marked content inserted.
 
@@ -175,11 +176,16 @@ def tag_page(
             continue
         if name in TEXT_SHOW_OPS:
             claims = text_claims.get(i, [])
+            recolor = (color_overrides or {}).get(i)  # D34: (set ops, restore ops) around this operator
+            if recolor:
+                out.extend(recolor[0])
             if not claims:
                 ensure(default_owner, 10**9)
                 res.default_artifact_ops += 1
                 res.default_artifact_text_ops += 1
                 out.append(op)
+                if recolor:
+                    out.extend(recolor[1])
                 i += 1
                 continue
             owners = {c.owner for c in claims}
@@ -204,6 +210,8 @@ def tag_page(
                     for piece_op, owner, seq in pieces:
                         ensure(owner, seq)
                         out.append(piece_op)
+            if recolor:
+                out.extend(recolor[1])
             i += 1
             continue
         if name in PAINT_OPS and name not in ("n",):

@@ -192,7 +192,10 @@ The rules find only tables drawn with lines in both directions (pdfplumber `line
 `llm_refine`:
 
 1. **Candidate pages** (no AI): a page with an existing Table, a caption "Table/Tabelle N", a scanned page with an OCR
-   text layer, or ≥ 3 heights at which ≥ 2 text segments stand side by side.
+   text layer, or ≥ 3 heights at which ≥ 2 text segments stand side by side. **Cue first** (since 2026-11-13,
+   `cue_first: true`): a page of the last kind is sent only if a ruling line or fill spans ≥ 60 % of one of its
+   side-by-side bands within 14 pt (`cue_band_tolerance_pt`); without such a cue every proposal would be rejected in
+   step 3 anyway. On the stored IRs of the 12 Test Files this leaves 36 of 99 pages (all GPT.pdf table pages); in the final regression 39 pages were sent for 14 documents.
 2. **One `llm` call per candidate page** (`tables-1.0`, text only; `use_image: false`): the page's text segments
    (words of a line, split at gaps > 1.2 × font size) with IDs and 0-1000 boxes, fenced as untrusted content. The
    model returns tables whose cells list segment IDs, with header flags, colspan and rowspan.
@@ -244,9 +247,11 @@ formula semantics, navigation.
 
 | Step | Class | What it does | Condition |
 |---|---|---|---|
-| `rule_semantics` | heuristic + learned | Document language (lingua, restricted to expected languages; stop words as fallback); passage `Lang` from 6 words at confidence ≥ 0.9; title from metadata > first H1 > largest line on page 1 > file name, generator placeholders ("Untitled", "Microsoft Word - …", file names) rejected; caption-derived alt text (`alt_text_fallback: caption`, flagged `needs_review`); very small or repeated images → artifact | always |
+| `rule_semantics` | heuristic + learned | Document language (lingua, restricted to expected languages; stop words as fallback); passage `Lang` from 6 words at confidence ≥ 0.9; paragraphs whose lines are in different languages are split into Span children with `/Lang` when each run is confirmed (D33); title from metadata > cover display text (+ adjacent subtitle, D35) > first H1 (rejected if it mixes sizes > 1.5×) > largest line on page 1 > file name, generator placeholders ("Untitled", "Microsoft Word - …", file names) rejected; caption-derived alt text (`alt_text_fallback: caption`, flagged `needs_review`); very small or repeated images → artifact | always |
+| `contrast_repair` | deterministic | Text below 4.5:1 (3:1 large) against a uniform rendered background gets a colour moved away from the background (smallest mix with black/white); the writer sets it before the text operator and restores the original after it; not repairable cases reported (D34) | baseline, hybrid, image_first (optional) |
 | `formula_recognition` | learned (+ GenAI in hybrid) | PP-DocLayout finds formula boxes; boxes are matched to Figures or to text inside the box; LaTeX from the VLM (hybrid) or PP-FormulaNet (baseline); hybrid cross-checks both and flags disagreement (`enrich.formula_disagreement`); `/Alt` from the VLM or the deterministic reader `latex_speech.py`; MathML via latex2mathml; labels "(1) …" become the formula's Caption; inline formulas (detector confidence ≥ 0.75) become Formula children of the P | `maybe_formulas` (figures > 0 or math-font characters > 0) |
 | `genai_alt_text` | GenAI | For each Figure: page render + crop + surrounding text → `{decorative, alt_text, figure_type, confidence, rationale}`; author alt text is never overwritten (`overwrite_existing: false`); caption-derived alt is replaced; decorative only at confidence ≥ 0.85; below 0.5 nothing is applied. The prompt names the document language. **Language check (D29):** an accepted alt text of ≥ 4 words that lingua assigns to another language with confidence ≥ 0.9 gets one text-only translation request (`alt-lang-1.0`); the translation is used only if lingua no longer sees another language and it is at most twice as long (+40 characters); otherwise the alt text stays and the Figure gets `/Lang` of its language. If the alt text is in the language of the page text and only the catalog `/Lang` differs, nothing is translated (Figure `/Lang` only) | `has_figures` |
+| `genai_long_description` | GenAI | Complex figures only (D32): VLM classifies grid / chart / flow / simple; two readings with different framings (grid: 4 and 6 strips, header repeated; chart, flow: 2 % and 12 % margin); only facts on which both agree (labels also checked against a text layer); text composed by the code in the document language and appended to /Alt ("Einzelheiten: …"); dropped facts announced; Figure `needs_review`; ≥ 3 facts or no change | `has_figures` (hybrid, preserve) |
 | `navigation_links` | heuristic | Invisible links (no border, no appearance stream) for cross-references ("Kapitel 3.2", "Abbildung 4"), TOC lines and plain URLs/e-mails; only unique targets; skipped and unresolved candidates are counted. TOC entries that the source already links are not linked again: the link is marked with its heading, and the writer corrects its destination when it lies on another page, is a whole-page destination or is not between 2 pt below and 36 pt above the heading's top (own rule; PAC's tolerance is unpublished); TOC leaders `...` and `. . .` (since 2026-11-10) | always (optional) |
 
 **Accessibility relevance.**
@@ -292,7 +297,8 @@ formula semantics, navigation.
 7. **Document level** (in all modes; in `PikePDFStructWriter.run` it runs after `footnotes` and `ua_fixups` of
    stage 6 and before `ua2`):
    - `MarkInfo`, `Lang`, XMP/Info title, `DisplayDocTitle`;
-   - `Tabs /S`;
+   - `Tabs /S` on pages with annotations and on pages whose `/Tabs` value is not defined for the file's PDF
+     version (PDF 2.0 `/A`, `/W` in a 1.x file; D36);
    - bookmarks from headings (multi-page);
    - removal of `/CIDSet` (not for PDF/A-1).
 

@@ -12,8 +12,10 @@ steps:
   - {stage: structure, adapter: llm_refine, params: {min_role_confidence: 0.7, sections: true}}
   - {stage: structure, adapter: genai_tables, optional: true}
   - {stage: enrich, adapter: rule_semantics}
+  - {stage: enrich, adapter: contrast_repair, optional: true}
   - {stage: enrich, adapter: formula_recognition, optional: true, when: maybe_formulas, params: {recognizer: vlm, cross_check: true}}
   - {stage: enrich, adapter: genai_alt_text, optional: true, when: has_figures}
+  - {stage: enrich, adapter: genai_long_description, optional: true, when: has_figures}
   - {stage: enrich, adapter: navigation_links, optional: true}
   - {stage: write, adapter: pikepdf_struct_writer, params: {mode: rebuild}}
   - {stage: write, adapter: conformance_gate}

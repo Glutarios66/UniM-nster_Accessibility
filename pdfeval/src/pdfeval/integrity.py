@@ -34,6 +34,41 @@ def _words(facts: DocumentFacts, visible_only: bool, skip: frozenset = frozenset
     return c
 
 
+def ink_mask(img: np.ndarray, tol: int, block: int = 16) -> np.ndarray:
+    """Pixels that differ from the dominant colour (16 levels per channel) of their block by more than ``tol``."""
+    h, w = img.shape[:2]
+    bg = np.zeros_like(img, dtype=np.int16)
+    for y in range(0, h, block):
+        for x in range(0, w, block):
+            reg = img[y:y + block, x:x + block].reshape(-1, 3)
+            q = (reg // 16).astype(np.int32)
+            codes = q[:, 0] * 256 + q[:, 1] * 16 + q[:, 2]
+            vals, counts = np.unique(codes, return_counts=True)
+            bg[y:y + block, x:x + block] = reg[codes == vals[counts.argmax()]].mean(axis=0).astype(np.int16)
+    return np.abs(img.astype(np.int16) - bg).max(axis=2) > tol
+
+
+def _dilate(mask: np.ndarray, r: int = 1) -> np.ndarray:
+    out = mask.copy()
+    for dy in range(-r, r + 1):
+        for dx in range(-r, r + 1):
+            out |= np.roll(np.roll(mask, dy, axis=0), dx, axis=1)
+    return out
+
+
+def colour_only_split(a: np.ndarray, b: np.ndarray, diff: np.ndarray, tol: int) -> tuple[float, float]:
+    """(ratio of changed pixels that are a colour change of ink in place, ratio of the other changed pixels).
+
+    Ink is a pixel that differs from the dominant colour of its 16-px block. A changed pixel is a colour change in
+    place if it is ink in one rendering and the other rendering has ink within 1 px (anti-aliased glyph edges of pale
+    text are not ink). Moved, added or removed content and changed backgrounds stay changes."""
+    ink_a, ink_b = ink_mask(a, tol), ink_mask(b, tol)
+    in_place = (ink_a & _dilate(ink_b)) | (ink_b & _dilate(ink_a))
+    n = diff.size
+    col = diff & in_place
+    return float(col.sum()) / n, float((diff & ~in_place).sum()) / n
+
+
 def check_integrity(original: DocumentFacts, evaluated: DocumentFacts, cfg: dict[str, Any]) -> dict[str, Any]:
     out: dict[str, Any] = {"performed": True, "original_sha256": original.sha256, "pages": []}
     problems = []
@@ -43,6 +78,7 @@ def check_integrity(original: DocumentFacts, evaluated: DocumentFacts, cfg: dict
     scale = float(cfg.get("render_scale", 1.0))
     tol = int(cfg.get("pixel_channel_tolerance", 24))
     max_ratio = float(cfg.get("max_changed_pixel_ratio", 0.002))
+    colour_only = bool(cfg.get("ignore_colour_only_changes", True))
     for i in range(min(original.n_pages, evaluated.n_pages)):
         a, b = ro.page_array(i, scale), re_.page_array(i, scale)
         if a.shape != b.shape:
@@ -51,10 +87,17 @@ def check_integrity(original: DocumentFacts, evaluated: DocumentFacts, cfg: dict
             continue
         diff = np.abs(a.astype(np.int16) - b.astype(np.int16)).max(axis=2) > tol
         ratio = float(diff.mean())
+        entry: dict[str, Any] = {"page": i + 1, "changed_pixel_ratio": round(ratio, 6)}
         ok = ratio <= max_ratio
-        out["pages"].append({"page": i + 1, "changed_pixel_ratio": round(ratio, 6), "status": "ok" if ok else "changed"})
+        if not ok and colour_only:
+            # ADR-0012: ink that only changed its colour (e.g. contrast repair) is no change of content
+            col, other = colour_only_split(a, b, diff, tol)
+            entry.update({"colour_only_ratio": round(col, 6), "shape_change_ratio": round(other, 6)})
+            ok = other <= max_ratio
+        entry["status"] = "ok" if ok else "changed"
+        out["pages"].append(entry)
         if not ok:
-            problems.append(f"Seite {i + 1}: {ratio:.2%} Pixel verändert")
+            problems.append(f"Seite {i + 1}: {entry.get('shape_change_ratio', ratio):.2%} Pixel verändert")
     # Glyphs without a Unicode mapping in the original carry no readable text. If the evaluated file maps
     # them (ToUnicode repair), that is a recovery, not invented text: those positions are compared separately.
     skip = frozenset(_pos(g) for p in original.pages for g in p.glyphs if _unmapped(g))
@@ -79,6 +122,7 @@ def check_integrity(original: DocumentFacts, evaluated: DocumentFacts, cfg: dict
         problems.append(f"{sum(extra.values())} sichtbare Wörter hinzugekommen/doppelt")
     out["status"] = "integrity_failed" if problems else "passed"
     out["problems"] = problems
-    out["tolerances"] = {"pixel_channel_tolerance": tol, "max_changed_pixel_ratio": max_ratio, "text_tolerance_words": ttol}
+    out["tolerances"] = {"pixel_channel_tolerance": tol, "max_changed_pixel_ratio": max_ratio, "text_tolerance_words": ttol,
+                         "ignore_colour_only_changes": colour_only}
     _ = Path
     return out

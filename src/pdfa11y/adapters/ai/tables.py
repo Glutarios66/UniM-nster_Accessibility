@@ -68,6 +68,10 @@ class GenAITablesParams(AdapterParams):
     use_image: bool = False  # the experiment found the page image unnecessary for gemma-4 (TB 14)
     replace_existing: bool = True
     max_pages: int = 60
+    # cue first (2026-11-13, L-OPS-09): a side-by-side page is sent only if a ruling line or fill spans >= 60 % of
+    # one of its side-by-side text bands within this vertical distance; the cue check after the call is unchanged
+    cue_first: bool = True
+    cue_band_tolerance_pt: float = 14.0
 
 
 class Segment:
@@ -97,10 +101,36 @@ def page_segments(ir: DocumentIR, pi: int, gap: float) -> list[Segment]:
     return [Segment(f"s{k}", g) for k, g in enumerate(groups)]
 
 
-def _candidate_pages(ir: DocumentIR, gap: float) -> list[int]:
+def _bands(ir: DocumentIR, pi: int, gap: float) -> list[list[Segment]]:
+    """Heights at which >= 2 text segments stand side by side (one layout line or several)."""
+    bands: list[list[Segment]] = []
+    for sg in sorted(page_segments(ir, pi, gap), key=lambda x: -x.bbox.cy):
+        band = next((b for b in bands if abs(b[0].bbox.cy - sg.bbox.cy) <= 3.0), None)
+        if band is None:
+            bands.append([sg])
+        else:
+            band.append(sg)
+    return [b for b in bands if len(b) >= 2]
+
+
+def _band_has_cue(page, bands: list[list[Segment]], coverage: float, tol: float) -> bool:
+    """A ruling line or fill that spans >= ``coverage`` of a side-by-side band's width, within ``tol`` points."""
+    paths = [g.bbox for g in page.graphics if g.kind == GraphicKind.PATH and (g.is_line or g.is_rect or g.fill)]
+    for band in bands:
+        bb = BBox.union_all([s.bbox for s in band])
+        for gb in paths:
+            if min(gb.x1, bb.x1) - max(gb.x0, bb.x0) >= coverage * max(bb.width, 1.0) and \
+                    gb.y1 >= bb.y0 - tol and gb.y0 <= bb.y1 + tol:
+                return True
+    return False
+
+
+def _candidate_pages(ir: DocumentIR, gap: float, params: Optional["GenAITablesParams"] = None,
+                     counts: Optional[dict] = None) -> list[int]:
     """Pages worth a call: an existing Table, a table caption, a scanned page with an OCR text layer (OCR lines
     rarely span several cells), or >= 3 heights at which >= 2 text segments stand side by side (whether the layout
-    stage built one line or several there)."""
+    stage built one line or several there). With ``cue_first`` the last kind is sent only if a drawn cue lies at one
+    of those heights: without one, any proposal would be rejected after the call anyway (L-OPS-09)."""
     out = []
     table_pages = {p for e in ir.elements.values() if e.role == Role.TABLE for p in _el_pages(ir, e)}
     for p in ir.pages:
@@ -108,15 +138,15 @@ def _candidate_pages(ir: DocumentIR, gap: float) -> list[int]:
                 ((p.features.is_scanned or p.features.invisible_text_chars > 0) and len(p.lines) >= 4):
             out.append(p.index)
             continue
-        bands: list[list[Segment]] = []
-        for sg in sorted(page_segments(ir, p.index, gap), key=lambda x: -x.bbox.cy):
-            band = next((b for b in bands if abs(b[0].bbox.cy - sg.bbox.cy) <= 3.0), None)
-            if band is None:
-                bands.append([sg])
-            else:
-                band.append(sg)
-        if sum(1 for b in bands if len(b) >= 2) >= 3:
-            out.append(p.index)
+        bands = _bands(ir, p.index, gap)
+        if len(bands) < 3:
+            continue
+        if params is not None and params.cue_first and \
+                not _band_has_cue(p, bands, params.min_rule_coverage, params.cue_band_tolerance_pt):
+            if counts is not None:
+                counts["pages_skipped_no_cue"] = counts.get("pages_skipped_no_cue", 0) + 1
+            continue
+        out.append(p.index)
     return out
 
 
@@ -170,7 +200,7 @@ class GenAITables(StageAdapter):
         gw = _gateway(ctx)
         start = len(gw.ledger)
         counts: dict[str, int] = defaultdict(int)
-        pages = _candidate_pages(ir, params.segment_gap)[: params.max_pages]
+        pages = _candidate_pages(ir, params.segment_gap, params, counts)[: params.max_pages]
         counts["candidate_pages"] = len(pages)
         for pi in pages:
             segs = page_segments(ir, pi, params.segment_gap)

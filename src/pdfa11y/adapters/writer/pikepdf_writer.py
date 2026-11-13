@@ -194,7 +194,8 @@ def _rebuild(pdf: pikepdf.Pdf, ir: DocumentIR, ctx, params: WriterParams) -> dic
             raise GroundingError(f"page {pi}: content stream differs from the analysed one; refusing to write")
         if content_digest(ops) != digest:
             raise GroundingError(f"page {pi}: operator parse mismatch")
-        res = tag_page(ops, text_claims.get(pi, {}), unit_claims.get(pi, {}), cmap, strip_existing=True)
+        res = tag_page(ops, text_claims.get(pi, {}), unit_claims.get(pi, {}), cmap, strip_existing=True,
+                       color_overrides=_color_overrides(ir, pi, ops, totals))
         page.obj.Contents = pdf.make_stream(pikepdf.unparse_content_stream(res.ops))
         fragments_by_page[pi] = res.fragments
         totals["split_ops"] += res.split_ops
@@ -775,6 +776,32 @@ def _dest_page_top(pdf: pikepdf.Pdf, d: pikepdf.Array) -> tuple[Optional[int], O
     return pg, top  # top None: the destination is the whole page (/Fit, /FitB, /XYZ without top)
 
 
+def _color_overrides(ir: DocumentIR, pi: int, ops: list, totals: dict) -> dict:
+    """D34: op_index -> (set, restore) colour operators for spans with ``fill_override``.
+
+    Skipped for pages that use colour-space operators (cs/sc/scn): restoring with a device operator would change the
+    current colour space for the operators after it."""
+    spans = [s for s in ir.pages[pi].spans if s.fill_override and s.color]
+    if not spans:
+        return {}
+    if any(str(op.operator) in ("cs", "sc", "scn") for op in ops):
+        totals["contrast_pages_skipped_colorspace"] = totals.get("contrast_pages_skipped_colorspace", 0) + 1
+        return {}
+    out: dict = {}
+    for s in spans:
+        if s.op_index in out:
+            continue
+        new = [float(x) for x in s.fill_override.split(",")]
+        old = [float(x) for x in s.color.split(",")]
+        restore_op = {1: "g", 3: "rg", 4: "k"}.get(len(old))
+        if restore_op is None or len(new) != 3:
+            continue
+        out[s.op_index] = ([pikepdf.ContentStreamInstruction(new, pikepdf.Operator("rg"))],
+                           [pikepdf.ContentStreamInstruction(old, pikepdf.Operator(restore_op))])
+    totals["contrast_text_ops_recolored"] = totals.get("contrast_text_ops_recolored", 0) + len(out)
+    return out
+
+
 def _revert_unconfirmed_candidates(ir: DocumentIR) -> None:
     """Safety net: a vector logo candidate (rule_based) that no VLM confirmed (step skipped, failed, over budget) is
     written as the artifact it was before candidates existed."""
@@ -910,6 +937,10 @@ def _outline_structure_destinations(pdf: pikepdf.Pdf, ir: DocumentIR, se_lookup:
     return n
 
 
+_TABS_PDF17 = {"/R", "/C", "/S"}
+_TABS_PDF20 = _TABS_PDF17 | {"/A", "/W"}
+
+
 def _document_level(pdf: pikepdf.Pdf, ir: DocumentIR, params: WriterParams, report: dict) -> None:
     md = ir.metadata
     pdf.Root.MarkInfo = pikepdf.Dictionary(Marked=True, Suspects=False)
@@ -925,9 +956,19 @@ def _document_level(pdf: pikepdf.Pdf, ir: DocumentIR, params: WriterParams, repo
         else:
             vp.DisplayDocTitle = True
     if params.set_tabs_order:
+        # /S on every page with annotations (PDF/UA-1 7.18.3); also on pages whose /Tabs value does not exist in the
+        # file's PDF version (/A, /W are PDF 2.0 values; InDesign writes /W into 1.7 files). Such a value is the
+        # suspected cause of PAC aborting with "The given key was not present in the dictionary" (D36)
+        valid = _TABS_PDF20 if str(pdf.pdf_version) >= "2.0" else _TABS_PDF17
+        fixed = 0
         for page in pdf.pages:
-            if page.obj.get("/Annots"):
+            tabs = page.obj.get("/Tabs")
+            if page.obj.get("/Annots") or (tabs is not None and str(tabs) not in valid):
+                if tabs is not None and str(tabs) not in valid:
+                    fixed += 1
                 page.obj.Tabs = pikepdf.Name.S
+        if fixed:
+            report["tabs_invalid_for_version_fixed"] = fixed
     with pdf.open_metadata(set_pikepdf_as_editor=False, update_docinfo=False) as meta:
         if md.title:
             meta["dc:title"] = md.title

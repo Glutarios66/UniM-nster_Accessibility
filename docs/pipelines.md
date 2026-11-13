@@ -39,10 +39,10 @@ A stage may hold several steps (a chain). For example, `enrich` can be
 
 | Name | Strategy | Structure | Enrich | Writer mode | Needs |
 |---|---|---|---|---|---|
-| `baseline` | deterministic | `rule_based` | `rule_semantics` + `formula_recognition` (optional, `maybe_formulas`) | rebuild | nothing (veraPDF, PaddleOCR/Tesseract optional) |
-| `hybrid` | native + LLM/VLM | `llm_refine` (rules + LLM, ID-grounded) + `genai_tables` (optional; LLM table cells behind drawn cues, D31) | `rule_semantics` + `formula_recognition` (VLM + PP-FormulaNet, `maybe_formulas`) + `genai_alt_text` (optional) | rebuild | `llm` role (else **unavailable**) |
-| `image_first` | multimodal, experimental | `vlm_page_structure` (VLM regions aligned to lines/graphics) | `rule_semantics` | rebuild | `vlm` role (else **unavailable**) |
-| `preserve` | keep existing tags | `existing_tags` (+ verified improvements) | `rule_semantics` + `genai_alt_text` (optional) | preserve | a usable structure tree |
+| `baseline` | deterministic | `rule_based` | `rule_semantics` + `contrast_repair` + `formula_recognition` (optional, `maybe_formulas`) | rebuild | nothing (veraPDF, PaddleOCR/Tesseract optional) |
+| `hybrid` | native + LLM/VLM | `llm_refine` (rules + LLM, ID-grounded) + `genai_tables` (optional; LLM table cells behind drawn cues, D31) | `rule_semantics` + `contrast_repair` + `formula_recognition` (VLM + PP-FormulaNet, `maybe_formulas`) + `genai_alt_text` + `genai_long_description` (both optional) | rebuild | `llm` role (else **unavailable**) |
+| `image_first` | multimodal, experimental | `vlm_page_structure` (VLM regions aligned to lines/graphics) | `rule_semantics` + `contrast_repair` | rebuild | `vlm` role (else **unavailable**) |
+| `preserve` | keep existing tags | `existing_tags` (+ verified improvements) | `rule_semantics` + `genai_alt_text` + `genai_long_description` (both optional) | preserve | a usable structure tree |
 | `auto` | routing (default) | chosen by the router | chosen | chosen | — |
 | `fix_metadata` | deterministic fixing | — | `rule_semantics` | metadata | — |
 | `evaluate` | evaluation only | — | — | — | — |
@@ -71,7 +71,10 @@ each adapter's JSON schema for its parameters. The most relevant are:
   `min_lang_confidence`.
 * `pikepdf_struct_writer`: `mode: auto|rebuild|preserve|metadata`,
   `figure_bbox`, `generate_bookmarks`, `set_tabs_order`.
-* `genai_tables`: `min_confidence` (0.7), `min_rule_coverage` (0.6), `caption_distance_pt` (40), `segment_gap` (1.2), `use_image` (false), `replace_existing` (true), `max_pages` (60).
+* `contrast_repair` (D34): `normal_ratio` (4.5), `large_ratio` (3.0), `large_pt` (18), `large_bold_pt` (14), `margin` (0.3), `min_uniform_share` (0.6), `render_px` (1800), `pad_pt` (2).
+* `rule_semantics`: `split_mixed_languages` (true), `line_lang_min_words` (4) (D33).
+* `genai_long_description` (D32): `min_kind_confidence` (0.6), `min_facts` (3), `max_figures` (20), `min_page_share` (0.08), `strips` ([4, 6]), `render_px` (2400), `max_chars` (4000), `extend_author_alt` (true).
+* `genai_tables`: `min_confidence` (0.7), `min_rule_coverage` (0.6), `caption_distance_pt` (40), `segment_gap` (1.2), `use_image` (false), `replace_existing` (true), `max_pages` (60), `cue_first` (true), `cue_band_tolerance_pt` (14).
 * `llm_refine`: `min_role_confidence`, `min_order_confidence`,
   `max_blocks_per_call`, `refine_reading_order`.
 * `vlm_page_structure`: `min_text_similarity`, `render_px`, `use_rule_tables`.
