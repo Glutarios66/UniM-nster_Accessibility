@@ -106,7 +106,7 @@ References exist for 4 documents.
 
 | Suite | Size | Last result |
 |---|---|---|
-| `tests/` (pdfa11y) | 141 test functions, 165 test cases | 165 passed, 2026-11-13 |
+| `tests/` (pdfa11y) | 156 test functions, 180 test cases | 180 passed, 2026-11-14 (D39) |
 | `pdfeval/tests/` | – | 116 passed, 2026-11-10 |
 | pdfeval mutation tests | 43 mutations | 42/43 detected, 43/43 monotone (`pdfeval/docs/validation/mutations.md`, 2026-11-04) |
 
@@ -169,6 +169,7 @@ Consent: Test Files and their derived versions may be sent to uniGPT (consent of
 | Pipeline benchmark | 2026-11-07/08 | 26 configurations, 271 runs, pre-registered protocol | [technology-benchmark.md](technology-benchmark.md); raw data `tests/Technology Testing/benchmark/results/` |
 | Table detection and structure on GPT.pdf | 2026-11-12 | reference of 5 tables (`tables/gt_gpt.json`, annotated by Claude); pdfa11y rules, pdfplumber (3 strategies), OpenDataLoader (2 modes), Docling TableFormer (with/without OCR), PaddleOCR table pipeline, 6 uniGPT models (gemma-4 also without image); one run each; detection, cell accuracy, shape, header F1, merged cells, false positives | [technology-benchmark.md](technology-benchmark.md) §14; `results/tables_gpt.json` |
 | Standard-font substitute (D30) | 2026-11-12 | widths of Liberation 2.1.5 vs Adobe core metrics (pdfminer.six); `baseline` without AI over the 14 Test Files vs `xb_on` of 2026-11-11 (failed veraPDF rules); GPT.pdf page 8 rendered before/after (pypdfium2, 3x) | D30 |
+| Bookmark titles (D39) | 2026-11-14 | old and new title rule on the stored final IRs of the last `auto` batch (14 Test Files, 586 heading bookmarks), no AI; reference: PDFium text of the target page of the original, word order (whitespace ignored) and exact; `baseline` end to end with and without D39 on wissen_leben and the Abschlussbericht (structure tree compared) | D39, `results/d39_bookmark_titles.json` |
 | Cover title (D35) | 2026-11-13 | dry run of `cover_title` and `_coherent_heading` over the stored IRs of the 14 Test Files; lehrreich `baseline` end to end | D35 |
 | Mixed-language paragraphs (D33) | 2026-11-13 | dry run of `_split_languages` over the stored IRs of the 14 Test Files (no AI); GPT.pdf end to end | D33 |
 | Contrast repair (D34) | 2026-11-13 | GPT.pdf `baseline` (decisions, renderings before/after, pdfeval PER-18-D1 and integrity without AI); `baseline` without AI over the 14 Test Files (all decisions inspected) | D34 |

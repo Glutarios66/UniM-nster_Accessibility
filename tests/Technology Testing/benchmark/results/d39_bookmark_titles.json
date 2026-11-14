@@ -1,0 +1,147 @@
+{
+ "decision": "D39",
+ "date": "2026-11-14",
+ "method": "bookmark titles from stored final IRs of the last auto batch (2026-11-14 12:52, job of 14 Test Files) computed with the old rule (heading text) and with outline_titles.bookmark_title; reference: PDFium (pypdfium2) text of the target page of the original PDF; 'word_order' ignores whitespace and line-end hyphenation, 'exact' compares with single spaces",
+ "runs": {
+  "00_Abschlussbericht_FuE-Vorhaben-PerEpi-Final_1_.pdf": "run-3d799b6127c0",
+  "Beispiel-Dokument_Rev1.pdf": "run-3ba8166fcaac",
+  "Beispiel_PDF-mit-Titel_ungetaggt_Rev1.0.0.pdf": "run-90e751118906",
+  "Beispiel_PDF-mit-Ueberschriften_ungetaggt_Rev1.0.0.pdf": "run-88bcbb2d6ec5",
+  "GPT.pdf": "run-31547cb7ccbf",
+  "Informationen_fu_r_Erstsemester.pdf": "run-f7035ece591c",
+  "gesamt_mit_db2516.pdf": "run-8388e0da29ae",
+  "gesamt_mit_db2522.pdf": "run-c35cc1ae37a3",
+  "gesamtmitdb2518.pdf": "run-0f5fba90dbe6",
+  "gesamtmitdb2632.pdf": "run-820ed10e0bea",
+  "info_plagiate_prueflinge.pdf": "run-4fb21765c082",
+  "isced_2013_fields_of_education_code_list.pdf": "run-a9d487b1f758",
+  "lehrreich_deutsch_web.pdf": "run-f7c6cdd48e97",
+  "wissen_leben_10_2026.pdf": "run-688bbf94691d"
+ },
+ "per_file": [
+  {
+   "file": "00_Abschlussbericht_FuE-Vorhaben-PerEpi-",
+   "bookmarks": 27,
+   "word_order_found_old": 27,
+   "word_order_found_new": 27,
+   "exact_found_old": 17,
+   "exact_found_new": 27
+  },
+  {
+   "file": "Beispiel-Dokument_Rev1.pdf",
+   "bookmarks": 12,
+   "word_order_found_old": 12,
+   "word_order_found_new": 12,
+   "exact_found_old": 9,
+   "exact_found_new": 12
+  },
+  {
+   "file": "Beispiel_PDF-mit-Titel_ungetaggt_Rev1.0.",
+   "bookmarks": 0,
+   "word_order_found_old": 0,
+   "word_order_found_new": 0,
+   "exact_found_old": 0,
+   "exact_found_new": 0
+  },
+  {
+   "file": "Beispiel_PDF-mit-Ueberschriften_ungetagg",
+   "bookmarks": 4,
+   "word_order_found_old": 4,
+   "word_order_found_new": 4,
+   "exact_found_old": 4,
+   "exact_found_new": 4
+  },
+  {
+   "file": "GPT.pdf",
+   "bookmarks": 64,
+   "word_order_found_old": 55,
+   "word_order_found_new": 56,
+   "exact_found_old": 55,
+   "exact_found_new": 56
+  },
+  {
+   "file": "Informationen_fu_r_Erstsemester.pdf",
+   "bookmarks": 102,
+   "word_order_found_old": 96,
+   "word_order_found_new": 98,
+   "exact_found_old": 94,
+   "exact_found_new": 96
+  },
+  {
+   "file": "gesamt_mit_db2516.pdf",
+   "bookmarks": 25,
+   "word_order_found_old": 25,
+   "word_order_found_new": 25,
+   "exact_found_old": 25,
+   "exact_found_new": 25
+  },
+  {
+   "file": "gesamt_mit_db2522.pdf",
+   "bookmarks": 40,
+   "word_order_found_old": 40,
+   "word_order_found_new": 40,
+   "exact_found_old": 40,
+   "exact_found_new": 40
+  },
+  {
+   "file": "gesamtmitdb2518.pdf",
+   "bookmarks": 10,
+   "word_order_found_old": 10,
+   "word_order_found_new": 10,
+   "exact_found_old": 10,
+   "exact_found_new": 10
+  },
+  {
+   "file": "gesamtmitdb2632.pdf",
+   "bookmarks": 48,
+   "word_order_found_old": 48,
+   "word_order_found_new": 48,
+   "exact_found_old": 48,
+   "exact_found_new": 48
+  },
+  {
+   "file": "info_plagiate_prueflinge.pdf",
+   "bookmarks": 9,
+   "word_order_found_old": 9,
+   "word_order_found_new": 9,
+   "exact_found_old": 9,
+   "exact_found_new": 9
+  },
+  {
+   "file": "isced_2013_fields_of_education_code_list",
+   "bookmarks": 1,
+   "word_order_found_old": 1,
+   "word_order_found_new": 1,
+   "exact_found_old": 0,
+   "exact_found_new": 1
+  },
+  {
+   "file": "lehrreich_deutsch_web.pdf",
+   "bookmarks": 126,
+   "word_order_found_old": 112,
+   "word_order_found_new": 123,
+   "exact_found_old": 111,
+   "exact_found_new": 122
+  },
+  {
+   "file": "wissen_leben_10_2026.pdf",
+   "bookmarks": 118,
+   "word_order_found_old": 103,
+   "word_order_found_new": 113,
+   "exact_found_old": 95,
+   "exact_found_new": 111
+  }
+ ],
+ "total": {
+  "bookmarks": 586,
+  "word_order_found_old": 542,
+  "word_order_found_new": 566,
+  "exact_found_old": 517,
+  "exact_found_new": 561
+ },
+ "regressions": 0,
+ "end_to_end": {
+  "wissen_leben_10_2026 baseline": "structure tree identical with and without D39 (run-e952e68e225a vs run-bde0bc9b1ba1), 117 bookmarks, 24 titles changed",
+  "Abschlussbericht baseline": "structure tree identical (run-2e575d3c83cc vs run-0dd2c79c67ee), 25 bookmarks, author outline kept"
+ }
+}

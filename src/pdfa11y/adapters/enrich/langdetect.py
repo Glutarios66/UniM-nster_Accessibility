@@ -98,17 +98,39 @@ def primary(tag: str | None) -> str:
     return (tag or "").split("-")[0].strip().lower()
 
 
+CATALOG_OVERRIDE_MIN_CONFIDENCE = 0.9  # lingua confidence needed to replace a contradicting catalog /Lang (D37)
+CATALOG_OVERRIDE_MIN_WORDS = 50  # running-text words needed for that
+
+
+def overrides_catalog(catalog: str | None, lang: str | None, conf: float, words: int, method: str,
+                      min_confidence: float = CATALOG_OVERRIDE_MIN_CONFIDENCE,
+                      min_words: int = CATALOG_OVERRIDE_MIN_WORDS) -> bool:
+    """True when the detected language clearly contradicts the catalog /Lang (D37).
+
+    Office exports write the editing language (e.g. ``en-DE`` from an English Word UI) as /Lang, whatever the text
+    is.  Only lingua counts (the stop-word confidence is not comparable), only a different primary subtag, and only
+    with enough running text; short or mixed documents keep the author's value.
+    """
+    return bool(catalog and lang and method == "lingua" and primary(catalog) != lang
+                and conf >= min_confidence and words >= min_words)
+
+
 def prompt_language(ir, min_confidence: float = 0.35, method: str = "lingua") -> tuple[str | None, str]:
     """Language to ask a model for, before ``rule_semantics`` has run.
 
-    Same precedence as ``rule_semantics``: the catalog /Lang, else the language detected in the page text with at
-    least ``min_confidence``.  Returns (tag, source); (None, "unknown") when neither is available.
+    Same precedence as ``rule_semantics``: the catalog /Lang unless the page text clearly contradicts it (D37), else
+    the language detected in the page text with at least ``min_confidence``.  Returns (tag, source); (None,
+    "unknown") when neither is available.
     """
     md = ir.metadata
-    if md.lang:
-        return md.lang, md.lang_source or "catalog"
+    if md.lang and md.lang_source not in (None, "catalog"):
+        return md.lang, md.lang_source
     text = " ".join(l.text for p in ir.pages for l in p.lines)[:20000]
-    lang, conf, _, used = detect(text, method)
+    lang, conf, words, used = detect(text, method) if text.strip() else (None, 0.0, 0, method)
+    if md.lang:
+        if overrides_catalog(md.lang, lang, conf, words, used):
+            return lang, f"detected:{used}:catalog_contradicted"
+        return md.lang, md.lang_source or "catalog"
     if lang and conf >= min_confidence:
         return lang, f"detected:{used}"
     return None, "unknown"

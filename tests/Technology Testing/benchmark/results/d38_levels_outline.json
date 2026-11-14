@@ -1,0 +1,310 @@
+{
+ "description": "D38 A/B: baseline (new code, 2026-11-14) vs. the latest stored baseline run per Test File (older code). Heading level histograms, outline replacement, pdfeval technical score T (no GenAI, --no-verapdf).",
+ "date": "2026-11-14",
+ "pipeline": "baseline",
+ "note": "older runs may also differ by changes before D38 (D33-D37); heading counts are equal in all 14 files",
+ "per_document": {
+  "00_Abschlussbericht_FuE-Vorhaben-PerEpi-Final (1).pdf": {
+   "new_run": "run-37c7d47b98e3",
+   "old_run": "run-7784d864f706",
+   "headings_new": 30,
+   "headings_old": 30,
+   "heading_rows_changed": 11,
+   "outline_replaced": false,
+   "bookmarks_added": 0,
+   "level_hist_new": {
+    "H1": 1,
+    "H2": 2,
+    "H3": 12,
+    "H4": 11,
+    "H5": 4
+   },
+   "level_hist_old": {
+    "H1": 1,
+    "H2": 2,
+    "H3": 11,
+    "H4": 5,
+    "H5": 8,
+    "H6": 3
+   }
+  },
+  "Beispiel-Dokument_Rev1.pdf": {
+   "new_run": "run-8281806c1e05",
+   "old_run": "run-cd77fe06d74e",
+   "headings_new": 13,
+   "headings_old": 13,
+   "heading_rows_changed": 0,
+   "outline_replaced": false,
+   "bookmarks_added": 0,
+   "level_hist_new": {
+    "H1": 1,
+    "H2": 9,
+    "H3": 3
+   },
+   "level_hist_old": {
+    "H1": 1,
+    "H2": 9,
+    "H3": 3
+   }
+  },
+  "Beispiel_PDF-mit-Titel_ungetaggt_Rev1.0.0.pdf": {
+   "new_run": "run-01767cb64db2",
+   "old_run": "run-b7543d915f83",
+   "headings_new": 0,
+   "headings_old": null,
+   "heading_rows_changed": 0,
+   "outline_replaced": false,
+   "bookmarks_added": 0,
+   "level_hist_new": {},
+   "level_hist_old": null
+  },
+  "Beispiel_PDF-mit-Ueberschriften_ungetaggt_Rev1.0.0.pdf": {
+   "new_run": "run-8f3028e58e64",
+   "old_run": "run-cc01a68e29e4",
+   "headings_new": 4,
+   "headings_old": 4,
+   "heading_rows_changed": 0,
+   "outline_replaced": false,
+   "bookmarks_added": 0,
+   "level_hist_new": {
+    "H1": 1,
+    "H2": 1,
+    "H3": 1,
+    "H4": 1
+   },
+   "level_hist_old": {
+    "H1": 1,
+    "H2": 1,
+    "H3": 1,
+    "H4": 1
+   }
+  },
+  "GPT.pdf": {
+   "new_run": "run-b36576149a4c",
+   "old_run": "run-de9a5f9c56c8",
+   "headings_new": 64,
+   "headings_old": 64,
+   "heading_rows_changed": 48,
+   "outline_replaced": false,
+   "bookmarks_added": 0,
+   "level_hist_new": {
+    "H1": 5,
+    "H2": 24,
+    "H3": 21,
+    "H4": 12,
+    "H5": 2
+   },
+   "level_hist_old": {
+    "H1": 19,
+    "H2": 12,
+    "H3": 9,
+    "H4": 7,
+    "H5": 6,
+    "H6": 11
+   }
+  },
+  "Informationen für Erstsemester.pdf": {
+   "new_run": "run-f54c516140c3",
+   "old_run": "run-ff67cb3c770d",
+   "headings_new": 101,
+   "headings_old": 101,
+   "heading_rows_changed": 91,
+   "outline_replaced": false,
+   "bookmarks_added": 0,
+   "level_hist_new": {
+    "H1": 3,
+    "H2": 12,
+    "H3": 20,
+    "H4": 37,
+    "H5": 29
+   },
+   "level_hist_old": {
+    "H1": 12,
+    "H2": 8,
+    "H3": 4,
+    "H4": 5,
+    "H5": 5,
+    "H6": 67
+   }
+  },
+  "gesamt_mit_db2516.pdf": {
+   "new_run": "run-7e54ea934b31",
+   "old_run": "run-b405aa156de2",
+   "headings_new": 25,
+   "headings_old": 25,
+   "heading_rows_changed": 0,
+   "outline_replaced": true,
+   "bookmarks_added": 25,
+   "level_hist_new": {
+    "H1": 1,
+    "H2": 1,
+    "H3": 5,
+    "H4": 18
+   },
+   "level_hist_old": {
+    "H1": 1,
+    "H2": 1,
+    "H3": 5,
+    "H4": 18
+   }
+  },
+  "gesamt_mit_db2522.pdf": {
+   "new_run": "run-755e2fc43086",
+   "old_run": "run-bfc6b57882c2",
+   "headings_new": 74,
+   "headings_old": 74,
+   "heading_rows_changed": 70,
+   "outline_replaced": true,
+   "bookmarks_added": 74,
+   "level_hist_new": {
+    "H1": 1,
+    "H2": 3,
+    "H3": 13,
+    "H4": 36,
+    "H5": 21
+   },
+   "level_hist_old": {
+    "H1": 1,
+    "H2": 2,
+    "H3": 2,
+    "H4": 12,
+    "H5": 35,
+    "H6": 22
+   }
+  },
+  "gesamtmitdb2518.pdf": {
+   "new_run": "run-549449b4e925",
+   "old_run": "run-126b3503eedf",
+   "headings_new": 13,
+   "headings_old": 13,
+   "heading_rows_changed": 7,
+   "outline_replaced": true,
+   "bookmarks_added": 13,
+   "level_hist_new": {
+    "H1": 1,
+    "H2": 2,
+    "H3": 3,
+    "H4": 7
+   },
+   "level_hist_old": {
+    "H1": 1,
+    "H2": 2,
+    "H3": 2,
+    "H4": 2,
+    "H5": 1,
+    "H6": 5
+   }
+  },
+  "gesamtmitdb2632.pdf": {
+   "new_run": "run-17324da66cb1",
+   "old_run": "run-823425dbe96e",
+   "headings_new": 48,
+   "headings_old": 48,
+   "heading_rows_changed": 0,
+   "outline_replaced": false,
+   "bookmarks_added": 0,
+   "level_hist_new": {
+    "H1": 1,
+    "H2": 35,
+    "H3": 12
+   },
+   "level_hist_old": {
+    "H1": 1,
+    "H2": 35,
+    "H3": 12
+   }
+  },
+  "info_plagiate_prueflinge.pdf": {
+   "new_run": "run-2388d858da94",
+   "old_run": "run-860ad81679ee",
+   "headings_new": 9,
+   "headings_old": 9,
+   "heading_rows_changed": 0,
+   "outline_replaced": false,
+   "bookmarks_added": 9,
+   "level_hist_new": {
+    "H1": 7,
+    "H2": 2
+   },
+   "level_hist_old": {
+    "H1": 7,
+    "H2": 2
+   }
+  },
+  "isced_2013_fields_of_education_code_list.pdf": {
+   "new_run": "run-e3b7e15bf089",
+   "old_run": "run-6644b71c80db",
+   "headings_new": 2,
+   "headings_old": 2,
+   "heading_rows_changed": 0,
+   "outline_replaced": false,
+   "bookmarks_added": 2,
+   "level_hist_new": {
+    "H1": 2
+   },
+   "level_hist_old": {
+    "H1": 2
+   }
+  },
+  "lehrreich_deutsch_web.pdf": {
+   "new_run": "run-4d7bfa07d5a6",
+   "old_run": "run-03ea07c2b260",
+   "headings_new": 157,
+   "headings_old": 157,
+   "heading_rows_changed": 118,
+   "outline_replaced": false,
+   "bookmarks_added": 157,
+   "level_hist_new": {
+    "H1": 3,
+    "H2": 22,
+    "H3": 49,
+    "H4": 55,
+    "H5": 24,
+    "H6": 4
+   },
+   "level_hist_old": {
+    "H1": 3,
+    "H2": 14,
+    "H3": 13,
+    "H4": 18,
+    "H5": 62,
+    "H6": 47
+   }
+  },
+  "wissen_leben_10_2026.pdf": {
+   "new_run": "run-8b951c4d5b28",
+   "old_run": "run-40fce3471127",
+   "headings_new": 117,
+   "headings_old": 117,
+   "heading_rows_changed": 105,
+   "outline_replaced": true,
+   "bookmarks_added": 117,
+   "level_hist_new": {
+    "H1": 2,
+    "H2": 11,
+    "H3": 28,
+    "H4": 52,
+    "H5": 21,
+    "H6": 3
+   },
+   "level_hist_old": {
+    "H1": 36,
+    "H2": 26,
+    "H3": 12,
+    "H4": 9,
+    "H5": 10,
+    "H6": 24
+   }
+  }
+ },
+ "pdfeval_technical": [
+  "1_00_Abschluss   T 0.9764 -> 0.9764  changed rules: {}",
+  "2_GPT.pdf        T 0.9333 -> 0.9333  changed rules: {}",
+  "3_Informatione   T 0.9094 -> 0.9094  changed rules: {}",
+  "4_gesamt_mit_d   T 0.9393 -> 0.9393  changed rules: {}",
+  "5_gesamt_mit_d   T 0.8828 -> 0.8828  changed rules: {}",
+  "6_gesamtmitdb2   T 0.9385 -> 0.9385  changed rules: {}",
+  "7_lehrreich_de   T 0.9157 -> 0.9157  changed rules: {}",
+  "8_wissen_leben   T 0.9326 -> 0.9326  changed rules: {}"
+ ]
+}

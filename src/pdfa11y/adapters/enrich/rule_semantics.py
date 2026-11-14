@@ -15,7 +15,7 @@ from __future__ import annotations
 import re
 from typing import Literal, Optional
 
-from pdfa11y.adapters.enrich.langdetect import detect
+from pdfa11y.adapters.enrich.langdetect import detect, overrides_catalog
 from pdfa11y.ir.models import ArtifactInfo, DocumentIR, Element, Evidence, Provenance, Role, Severity
 from pdfa11y.ports.stage import AdapterParams, Stage, StageAdapter, StageResult, StageStatus
 
@@ -32,6 +32,10 @@ class RuleSemanticsParams(AdapterParams):
     lang_detector: Literal["lingua", "stopwords"] = "lingua"
     element_lang_min_words_lingua: int = 6  # lingua is reliable on short passages
     element_lang_min_conf_lingua: float = 0.9
+    # D37: a catalog /Lang whose primary language the running text clearly contradicts is replaced
+    correct_catalog_lang: bool = True
+    catalog_lang_min_conf: float = 0.9
+    catalog_lang_min_words: int = 50
     # D33: a paragraph whose lines are in different languages gets Span children with /Lang (line-wise detection)
     split_mixed_languages: bool = True
     line_lang_min_words: int = 4
@@ -131,7 +135,18 @@ class RuleSemantics(StageAdapter):
             body = " ".join(l.text for p in ir.pages for l in p.lines)[:20000]
         lang, conf, nwords, method = detect(body, params.lang_detector)
         md = ir.metadata
-        if md.lang and md.lang_source == "catalog":
+        if (md.lang and md.lang_source == "catalog" and params.correct_catalog_lang
+                and overrides_catalog(md.lang, lang, conf, nwords, method, params.catalog_lang_min_conf,
+                                      params.catalog_lang_min_words)):
+            old = md.lang
+            md.lang, md.lang_source, md.lang_confidence = lang, f"detected:{method}:catalog_contradicted", conf
+            ir.add_decision(stage="enrich", rule="lang.catalog_corrected", outcome=lang,
+                            reason=f"catalog /Lang={old} contradicted by the running text ({method} {conf} over "
+                                   f"{nwords} words)", features={"old": old, "confidence": conf, "words": nwords})
+            ir.add_issue("enrich.lang_catalog_corrected", f"catalog /Lang={old} replaced by '{lang}': the text is "
+                         f"'{lang}' ({method} confidence {conf}, {nwords} words)", Severity.INFO, stage="enrich",
+                         requirement_ids=["UND-01"])
+        elif md.lang and md.lang_source == "catalog":
             if lang and conf >= params.min_lang_confidence and md.lang.split("-")[0].lower() != lang:
                 ir.add_issue("enrich.lang_conflict", f"catalog /Lang={md.lang} but text looks like '{lang}' (conf {conf})",
                              Severity.WARNING, stage="enrich", requirement_ids=["UND-01"])

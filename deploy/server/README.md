@@ -25,7 +25,7 @@ Bis dahin bleibt der alte 1&1-Server (unten) in Betrieb.
 | SSH | nur Schlüssel, kein Root-Login, nur Benutzer `ubuntu`, `MaxAuthTries 3`; fail2ban |
 | Updates | `unattended-upgrades` aktiv |
 | pdfa11y | Benutzer `pdfa11y` ohne Login; Code `/opt/pdfa11y/app` (für den Dienst schreibgeschützt), Daten und Caches `/var/lib/pdfa11y`, Einstellungen `/etc/pdfa11y/env` (root:pdfa11y, 640) |
-| Werkzeuge | Java 21, veraPDF 1.30.3 (`/opt/verapdf`, vom alten Server übernommen), Tesseract 5 (deu, eng), uv 0.13.7 (offizielles Release, Prüfsumme geprüft), Caddy 2.6.2 |
+| Werkzeuge | Java 21, veraPDF 1.30.3 (`/opt/verapdf`, vom alten Server übernommen), Tesseract 5 (deu, eng), uv 0.13.7 (offizielles Release, Prüfsumme geprüft), Caddy 2.6.2, `libgl1` (seit 2026-11-14; OpenCV in der Paddle-Umgebung braucht `libGL.so.1`, sonst scheitern PaddleOCR und `formula_recognition`). PP-OCRv5 und PP-DocLayout laufen ohne oneDNN (`paddle_runner.py`, R-24) |
 | Dienste | `pdfa11y-api` (nur 127.0.0.1:8000, systemd-Härtung, `MemoryMax=14G`), `caddy`, `pdfa11y-cleanup.timer` (7 Tage) |
 | KI (seit 2026-11-09) | uniGPT über LiteLLM 1.105.3 + Postgres 16.4 (Docker, nur 127.0.0.1:4000). Server-Schlüssel nur in `/etc/pdfa11y/litellm.env` (root, 600). Virtueller Schlüssel `pdfa11y-api`: 10 Credits je 30 Tage, 60 Anfragen/min, nur gemma-4 und DeepSeek-V4-Flash. Obergrenze je Lauf 0,25 Credits bzw. 2 USD (eigene Schlüssel). Eigene Schlüssel der Nutzer (`X-AI-Key`) gehen direkt zum Anbieter |
 | Grenzen | Schlüsselpflicht, KI nur für Schlüssel mit `--allow-ai`, 25 MB, 200 Seiten, 1 Lauf gleichzeitig, 1800 s pro Lauf |

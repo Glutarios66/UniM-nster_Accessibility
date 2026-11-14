@@ -80,3 +80,58 @@ def test_cover_display_text_becomes_title(tmp_path, svc):
         assert str(out.docinfo.get("/Title")) == "LEHRREICH – Einblicke in die Fachbereiche"
     d = [x for x in svc.get_run(rs.run_id)["decisions"] if x["rule"] == "title.from_cover"]
     assert d
+
+
+def test_catalog_lang_overridden_only_when_clearly_contradicted():
+    """D37: Word writes its editing language (en-DE) as /Lang; only a clear contradiction replaces it."""
+    from pdfa11y.adapters.enrich.langdetect import overrides_catalog
+    assert overrides_catalog("en-DE", "de", 1.0, 400, "lingua")
+    assert not overrides_catalog("de-DE", "de", 1.0, 400, "lingua")  # same primary language, region kept
+    assert not overrides_catalog("en-DE", "de", 1.0, 40, "lingua")  # too little text
+    assert not overrides_catalog("en-DE", "de", 0.8, 400, "lingua")  # not confident enough (mixed document)
+    assert not overrides_catalog("en-DE", "de", 1.0, 400, "stopwords")  # stop-word confidence not comparable
+    assert not overrides_catalog(None, "de", 1.0, 400, "lingua")
+
+
+_GERMAN = ("Die Universitaet bietet zahlreiche Studiengaenge an, die sich an Studierende aus dem In- und Ausland "
+           "richten. Vor dem Beginn des Studiums sollten sich alle Bewerberinnen und Bewerber ueber die Fristen, die "
+           "Unterlagen und die Voraussetzungen informieren, damit die Einschreibung ohne Verzoegerung gelingt.")
+
+
+def _word_pdf(path, sentences: int, lang: str = "en-DE"):
+    import pikepdf
+    pdf = pikepdf.new()
+    font = pdf.make_indirect(pikepdf.Dictionary(Type=pikepdf.Name.Font, Subtype=pikepdf.Name.Type1,
+                                                BaseFont=pikepdf.Name.Helvetica, Encoding=pikepdf.Name.WinAnsiEncoding))
+    words = (_GERMAN + " ") * sentences
+    chunks, line = [], []
+    for w in words.split():
+        line.append(w)
+        if len(" ".join(line)) > 80:
+            chunks.append(" ".join(line)); line = []
+    chunks.append(" ".join(line))
+    body = " ".join(f"BT /F1 10 Tf 72 {760 - 13 * k} Td ({t}) Tj ET" for k, t in enumerate(chunks))
+    pdf.pages.append(pikepdf.Page(pikepdf.Dictionary(Type=pikepdf.Name.Page, MediaBox=[0, 0, 595, 842],
+                                                     Resources=pikepdf.Dictionary(Font=pikepdf.Dictionary(F1=font)),
+                                                     Contents=pdf.make_stream(body.encode("latin-1")))))
+    pdf.Root.Lang = pikepdf.String(lang)
+    pdf.save(path)
+    return path
+
+
+def test_contradicted_catalog_lang_replaced_end_to_end(tmp_path, svc):
+    import pikepdf
+    rs = svc.process_file(_word_pdf(tmp_path / "word.pdf", 4), "baseline", {"no_cache": True})
+    assert rs.output_pdf is not None, rs.error
+    with pikepdf.open(rs.output_pdf) as pdf:
+        assert str(pdf.Root.Lang) == "de"
+    d = [x for x in svc.get_run(rs.run_id)["decisions"] if x["rule"] == "lang.catalog_corrected"]
+    assert d and d[0]["features"]["old"] == "en-DE"
+
+
+def test_short_text_keeps_catalog_lang(tmp_path, svc):
+    import pikepdf
+    rs = svc.process_file(_word_pdf(tmp_path / "short.pdf", 1), "baseline", {"no_cache": True})
+    assert rs.output_pdf is not None, rs.error
+    with pikepdf.open(rs.output_pdf) as pdf:
+        assert str(pdf.Root.Lang) == "en-DE"

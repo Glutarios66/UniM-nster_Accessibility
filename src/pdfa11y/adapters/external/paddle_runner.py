@@ -16,6 +16,10 @@ import sys
 from importlib.metadata import version
 
 os.environ.setdefault("PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK", "True")
+# oneDNN (Paddle's default on x86 CPUs) cannot run PP-OCRv5 and PP-DocLayout in Paddle 3.3.1 ("ConvertPirAttribute2
+# RuntimeAttribute not support [pir::ArrayAttribute<pir::DoubleAttribute>]", university VM 2026-11-14, R-24). Both use
+# the plain Paddle CPU mode, which ARM Macs use anyway (identical output there). PP-FormulaNet runs with oneDNN.
+ENABLE_ONEDNN = False
 
 import numpy as np  # noqa: E402
 import pypdfium2 as pdfium  # noqa: E402
@@ -36,7 +40,7 @@ def _img(page, scale):
 def ocr(src, out, pages, dpi, lang):
     from paddleocr import PaddleOCR
     engine = PaddleOCR(lang=lang, use_doc_orientation_classify=False, use_doc_unwarping=False,
-                       use_textline_orientation=False)
+                       use_textline_orientation=False, enable_mkldnn=ENABLE_ONEDNN)
     doc = pdfium.PdfDocument(src)
     scale = dpi / 72.0
     res = {}
@@ -55,7 +59,7 @@ def ocr(src, out, pages, dpi, lang):
 
 def layout(src, out, model, conf):
     from paddleocr import LayoutDetection
-    det = LayoutDetection(model_name=model)
+    det = LayoutDetection(model_name=model, enable_mkldnn=ENABLE_ONEDNN)
     doc = pdfium.PdfDocument(src)
     scale = 2.0
     pages = {}

@@ -66,6 +66,9 @@ Status values:
 | D34 | Text contrast repair: colour moved away from a uniform background until WCAG 1.4.3 passes; first change of appearance (revises D13) | 2026-11-13 | accepted | yes | GPT.pdf pp. 9, 12; baseline over 14 Test Files; pdfeval PER-18-D1 and integrity |
 | D35 | Document title from cover display type before the first H1; incoherent H1 (mixed sizes) rejected | 2026-11-13 | accepted | yes | lehrreich, wissen; dry run over 14 Test Files |
 | D36 | `/Tabs` values that do not exist in the file's PDF version (PDF 2.0 `/A`, `/W` in a 1.7 file) replaced by `/S` | 2026-11-13 | accepted | yes | Tabs survey of 14 Test Files (only wissen has `/W`); `tests/test_writer_tabs.py`; not the cause of the PAC abort (PAC test 2026-11-13, L-WR-13) |
+| D37 | A catalog `/Lang` that the running text clearly contradicts (other primary language, lingua ≥ 0.9, ≥ 50 words) is replaced by the detected language | 2026-11-14 | accepted | yes | dry run over the stored IRs of 14 Test Files (only Beispiel-Dokument changes); end to end `auto` on Beispiel-Dokument; `tests/test_langdetect.py` |
+| D38 | Heading levels: equal input levels stay siblings (stack instead of "previous + 1") **(Decision 1 reverted 2026-11-14, R-25)**; an existing outline whose titles are not on their target pages is rebuilt from headings | 2026-11-14 | partly reverted | yes | `results/d38_levels_outline.json` (baseline A/B over 14 Test Files; pdfeval T unchanged); `tests/test_outline.py` |
+| D39 | Bookmark titles rebuilt from the heading's spans (stream order for interleaved runs, overprint duplicates and smaller text removed, letter spacing, drop caps and line-end hyphenation joined); structure tree unchanged | 2026-11-14 | accepted | yes | `results/d39_bookmark_titles.json` (586 bookmarks of 14 Test Files against PDFium text: word order 542 → 566, exact 517 → 561, 0 worse); `tests/test_outline_titles.py` |
 | P1 | Remove `llm_refine` from `hybrid` | 2026-11-08 | proposed | yes | D25 |
 | P2 | Narrow the `maybe_formulas` condition of the baseline | 2026-11-08 | proposed | undocumented | D25 |
 | P3 | Refine R1 for documents whose existing lists or tables are defective | 2026-11-08 | proposed | undocumented | D25 |
@@ -786,7 +789,7 @@ semantic (VLM classifies Figure crops) or using a layout detector, is not built 
     (`alt-lang-1.0`). The translation is used only if lingua no longer sees another language and its length is
     plausible; otherwise the alt text stays and the Figure gets `/Lang` of the language it is written in.
   - If the alt text is in the language of the page text and only the catalog `/Lang` differs, it is not translated
-    (that would follow a wrong `/Lang`, L-SEM-15); the Figure gets `/Lang`.
+    (that would follow a wrong `/Lang`, L-SEM-15, since resolved by D37); the Figure gets `/Lang`.
 * **Why this cannot make a result worse.** The check fires only at confidence ≥ 0.9 and ≥ 4 words; any failure,
   doubt or implausible translation keeps the original alt text and adds a correct `/Lang`. A translation request is
   made only for alt texts that were in the wrong language.
@@ -1005,6 +1008,121 @@ semantic (VLM classifies Figure crops) or using a layout detector, is not built 
   checks `/S` only on annotated pages) nor pdfeval report it. The PAC abort is tracked in L-WR-13.
 * **Tests.** `tests/test_writer_tabs.py` (2): `/W` in a 1.7 file becomes `/S` on pages without annotations; a valid
   `/R` on such pages is kept.
+
+## D37 Correcting a contradicted catalog language (2026-11-14)
+
+* **Context.** Beispiel-Dokument_Rev1.pdf (Microsoft Word 2019) has the catalog `/Lang en-DE`, but its text is German;
+  Word itself marked 70 marked-content sequences `/Lang de-DE`. `en-DE` is Word's editing language (English UI, German
+  region), not the language of the content. `rule_semantics` kept every catalog `/Lang` (`lang.keep_existing`) and
+  only warned (`enrich.lang_conflict`, lingua `de`, confidence 1.0), so the output was read with English
+  pronunciation (L-SEM-15).
+* **Decision.** The catalog `/Lang` stays the default, but is replaced by the detected language when all hold
+  (`langdetect.overrides_catalog`):
+  - the detected primary language differs from the catalog's primary subtag (`en-DE` vs `de`; `de` vs `de-DE` keeps
+    the catalog value with its region);
+  - the detector is lingua (the stop-word confidence is not comparable) and its confidence is ≥ 0.9
+    (`catalog_lang_min_conf`);
+  - the running text (P, LBody, TD; at most 20,000 characters) has ≥ 50 words (`catalog_lang_min_words`).
+
+  Decision `lang.catalog_corrected` (with the old value), issue `enrich.lang_catalog_corrected` (INFO, UND-01). The
+  detected tag has no region (`de`). `prompt_language` (image-first VLM prompt, D29) applies the same rule, so the VLM
+  is asked for the same language. Switch: `correct_catalog_lang`.
+* **Thresholds.** 0.9 is the confidence already used for element `/Lang` (`element_lang_min_conf_lingua`). 50 words:
+  Beispiel-Dokument has 115 words of running text, so 100 would have been just above it; 50 keeps the rule for
+  one-page documents. Neither value was optimised; mixed documents are protected by the confidence (lingua gives
+  < 0.9 when two languages share the text). Not evaluated beyond the Test Files.
+* **Results.** Dry run over the stored IRs of the 14 Test Files: only Beispiel-Dokument changes (`en-DE` → `de`);
+  the other catalog values (`de-DE` ×3, `de` ×2, `en-US`) agree with the text. End to end (`auto` → `preserve`,
+  run-39f5c63b4b88): catalog `/Lang de`, XMP `dc:language de`.
+* **Limits.** An author's deliberately chosen `/Lang` for a document in another language with ≥ 50 words is
+  overridden as well; the Word marked-content `/Lang` (`de-DE`) is not used to keep the region.
+
+## D38 Consistent heading levels and grounded bookmarks (2026-11-14)
+
+* **Context.** gesamt_mit_db2516.pdf (a merged Prüfungsordnung, 21 pages) kept Acrobat's outline from merging files:
+  "Inhalt16", "Gesamt", "Unterschriftsfassung PO Zert Sustainability PM 2025", "2025-03-05-Digitalisierungsleitlinie".
+  The writer generated bookmarks only for documents without an outline, so there was no navigation by paragraph.
+  A bookmark tree from the headings would not have helped either: § 1 was H2, § 2 H3 and § 3-§ 17 H4, although all
+  are set alike (11.04 pt bold). Cause: `normalize_heading_levels` (and the same rule in `rule_based`) limited every
+  heading to "previous level + 1", which turns a run H1, H4, H4, H4 into a staircase H1, H2, H3, H4. Old outputs
+  show it as piles of H6 (Erstsemester 67, gesamt_mit_db2522 22). The old rule also mapped every heading with a
+  larger style than the first heading to H1 (wissen: 36 × H1).
+* **Decision 1, levels (reverted on 2026-11-14, see below).** `tree_ops.consistent_levels`: a stack of (input level, output level); a heading closes all
+  open headings of the same or deeper input level and gets the level below the one still open (1 at the top). No
+  level is skipped, equal input levels stay siblings, and the order of styles is kept. Used by `rule_based` and
+  `normalize_heading_levels` (`llm_refine`, region adapters); `ua_fixups._fix_headings` already worked this way.
+* **Decision 2, outline.** An existing outline is kept if at least 50 % of its resolvable items are grounded: ≥ 60 %
+  of the title words occur on the target page or a neighbouring page (named destinations resolved). Otherwise it is
+  replaced by the heading outline (Decision `writer.outline_replaced` with the old titles, issue
+  `write.outline_replaced`). Titles that are worded differently from the heading but describe the page (GPT.pdf
+  "Text structure and lists" for "01 / Text structure, headings & lists") remain grounded.
+* **Why not "titles not in the text".** An exact-match rule would have replaced GPT.pdf's author outline (3 of 12
+  titles verbatim in the text) by its 64 noisy headings; token overlap on the target page keeps it (11/12).
+* **Results** (`tests/Technology Testing/benchmark/results/d38_levels_outline.json`, baseline, 2026-11-14, against the
+  latest stored baseline run of each file).
+  - Outline grounding: kept 25/25 (Abschlussbericht), 11/11, 7/7, 11/12 (GPT), 35/35 (Erstsemester), 15/17
+    (gesamtmitdb2632); replaced 1/4 (gesamt_mit_db2516), 2/6 (db2522), 0/2 (db2518), 1/3 (wissen).
+  - gesamt_mit_db2516: 25 bookmarks, § 1-§ 17 and "Inkrafttreten…" as siblings.
+  - Heading counts equal in all 14 files; levels changed in 8 (e.g. Abschlussbericht WP1-WP6 now all H4 instead of
+    H4, H5, H5, …; H6 no longer used as overflow).
+  - pdfeval technical score T and every deterministic rule unchanged in all 8 changed documents (no GenAI,
+    `--no-verapdf`): the deterministic rules check only for skipped levels and the presence of bookmarks
+    (L-EVAL-16). Semantic heading evaluation not run.
+* **Limits.** Brochures with many styles now get deeper trees (wissen: H4 52 ×); whether that matches the visual
+  hierarchy better than the former flattening is not evaluated. Multi-line titles split into several headings and
+  TOC captions detected as headings remain in the outline (L-SEM-21). The thresholds 0.6 and 0.5 sit in the gap
+  between 33 % and 83 % observed on the Test Files; they were not optimised.
+* **Revert of Decision 1 (2026-11-14, author's decision).** The baseline A/B did not cover `hybrid`. There the
+  staircase had an effect nobody had designed: the implausible levels made `llm_refine` correct table header cells
+  that `rule_based` had taken for headings. With consistent levels the LLM left them as H3/H4, and `genai_tables`
+  rejected tables whose text belongs to headings. GPT.pdf `auto` → hybrid: role changes 21 → 0, tables 7 → 3,
+  pdfeval T 0.941 → 0.935 (was L-SEM-22, now R-25). The author asked to undo the change that caused it; `consistent_levels` was
+  removed and the former rule ("at most previous + 1") restored in `rule_based` and `normalize_heading_levels`.
+  After the revert GPT.pdf `auto` (run-1d964ff08ff6) again has 21 role changes, 6 accepted tables and the same 7
+  tables, 51 headings and role counts as the batch of 2026-11-13. The staircase is back (L-SEM-23). Decision 2
+  (outline grounding) stays: it does not touch the structure tree.
+
+## D39 Bookmark titles from the heading's spans (2026-11-14)
+
+* **Context.** The author's review of bookmarks across document types: simple and numbered documents mostly correct;
+  merged official documents with technical names (D38); graphic brochures with garbled word order; multi-column
+  newspapers with mixed titles and wrong hierarchy. The writer used the heading's text as the bookmark title. In
+  wissen_leben and lehrreich that text was garbled although every glyph was right:
+  - tilted or tightly set two-line titles whose lines overlap vertically are sorted by x, so the lines interleave
+    (lehrreich p. 5 "Neue auf alte Antworten Fragen", ops 488 and 496 keep "Neue Antworten" / "auf alte Fragen");
+  - text printed twice on the same spot (wissen p. 1 "FACH FACH BE BE R R …", ops 816 and 823 with equal boxes);
+  - smaller text grouped into a heading (lehrreich p. 4: a 14 pt line inside a 36 pt title; wissen p. 2: a 10 pt body
+    line inside a 19 pt pull quote);
+  - letter-spaced capitals ("K U R Z N A C H R I C H T E N"), drop caps ("W" + "as …") and line-end hyphenation
+    ("Über-" / "setzung?").
+* **Decision.** `adapters/writer/outline_titles.bookmark_title` builds the title from the heading's spans: remove
+  duplicates (same text, every edge within 0.6 pt); drop spans below 0.75 × the dominant size (the largest size
+  with ≥ 25 % of the characters); use the content-stream order only when the given order interleaves text-showing
+  operators; group spans into visual lines (same baseline, a span that continues right after the previous one, or a
+  drop cap); join letter-spaced lines (≥ 4 spans, ≥ 60 % of them 1-2 letters; a word gap is > 1.6 × the median gap),
+  drop caps, line-end hyphenation and a standalone opening quote. Otherwise spacing follows `space_after` and the
+  0.12 em gap rule of the layout stage. The writer records `writer.bookmark_titles` with examples.
+* **Why only the bookmark.** The same order is in the heading's content, so a screen reader reads it as garbled as the
+  old bookmark (L-SEM-24). Changing the structure would touch every later stage; the level change of D38 showed
+  that such a change can remove an LLM correction elsewhere (R-25). The bookmark is built after the structure is
+  final, so this change cannot affect the tree, tables, pdfeval or veraPDF.
+* **Why no GenAI.** Every defect above is decidable from positions, sizes and the content-stream order; a model would
+  add cost and variance without information the PDF does not already contain. GenAI could help to choose which
+  headings become bookmarks and their hierarchy (not done, no ground truth for evaluation).
+* **Results** (`tests/Technology Testing/benchmark/results/d39_bookmark_titles.json`, 2026-11-14; stored final IRs of
+  the last `auto` batch, 14 Test Files, 586 heading bookmarks; reference: PDFium text of the target page of the
+  original, independent of pdfminer):
+  - word order found (whitespace ignored): 542 → 566; exact with spaces: 517 → 561; no title found before and not
+    after; lehrreich 112 → 123 (exact 111 → 122), wissen 103 → 113 (95 → 111), Erstsemester 96 → 98, GPT 55 → 56;
+    the exact metric also confirms the spacing changes in the Abschlussbericht (17 → 27) and Beispiel-Dokument (9 → 12);
+  - titles found neither before nor after were read one by one: all improved (e.g. "Was setzung? ist die älteste
+    erhaltene Über-" → "Was ist die älteste erhaltene Übersetzung?");
+  - end to end (`baseline`): structure tree identical with and without D39 on wissen_leben (117 bookmarks, 24 titles
+    changed) and the Abschlussbericht (author outline kept).
+* **Limits.** Cover titles assembled from scattered labels stay poor ("wissen leben DIE ZEITUNG DER UNIVERSITÄT
+  MÜNSTE"; lehrreich cover, L-SEM-20). Which headings become bookmarks and their hierarchy are unchanged (fact boxes
+  such as "866 Studierende*" stay bookmarks; staircase levels, L-SEM-23). The thresholds come from the observed cases
+  and were not optimised.
 
 ## P1 Remove `llm_refine` from `hybrid` (proposed, 2026-11-08)
 

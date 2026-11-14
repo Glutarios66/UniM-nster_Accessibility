@@ -161,7 +161,25 @@ Evidence abbreviations:
 - **[O] Validators and checkers disagree on version-specific values.** wissen (InDesign 21.6, PDF 1.7) has the PDF 2.0
   value `/Tabs /W` on every page; veraPDF and pdfeval accept it (D36). PAC 2024 aborted on the output with a .NET
   `KeyNotFoundException`, but not because of `/Tabs`: the abort remained after the value was fixed (L-WR-13). A
-  checker that crashes gives no finding to act on; the cause has to be found by bisection with the checker itself.
+  checker that crashes gives no finding to act on; bisection with the checker itself located the cause in the
+  input: PAC also aborts on the untagged original. A tool-specific crash is not evidence of a defect in the
+  remediation.
+- **[O] Office exports write the editing language, not the content language.** Beispiel-Dokument (Word 2019) has
+  catalog `/Lang en-DE` but German text, and Word itself tagged 70 marked-content sequences `/Lang de-DE`. "Keep the
+  author's value" is the wrong default when the value comes from the authoring tool's UI; a clear contradiction
+  (lingua ≥ 0.9, ≥ 50 words) now replaces it (D37). In the 14 Test Files it was the only such case.
+- **[O] A local rule can create a global error.** "At most previous level + 1" never skips a level, which is what
+  PDF/UA checks, but it turns sibling headings into a staircase (§ 1 H2, § 2 H3, § 3 H4) and fills H6 as overflow.
+  Neither veraPDF nor pdfeval's deterministic rules notice it (D38, L-EVAL-16).
+- **[O] A fix in a shared step can remove a correction the LLM made by accident.** With the staircase, `llm_refine`
+  turned table header cells back into paragraphs (21 role changes on GPT.pdf); with consistent levels it changed
+  none, and `genai_tables` lost 4 of 7 tables. A deterministic improvement that passes a `baseline` A/B can still
+  degrade `hybrid`; the D38 level rule was reverted (R-25).
+- **[H] The LLM's role corrections depend on how plausible the draft looks.** Not tested beyond GPT.pdf (one run
+  per state; LLM answers vary).
+- **[O] Grounding separates merge artefacts from author bookmarks.** Titles of Acrobat-merged files are file names
+  (0-33 % grounded on their target pages); author outlines are 83-100 % grounded even when worded differently from
+  the headings (D38).
 
 ### Hypotheses (not tested)
 
@@ -186,3 +204,15 @@ Evidence abbreviations:
 - **[P]** Page-region schema with a TOC role and table cells; rerun image-first with Claude and gpt-5.5 (and
   Gemini with a paid quota) on all 14 main documents.
 - **[P]** Rerun the region-based benchmark configurations measured before R-09/R-12 (L-EVAL-10).
+
+- [O] 2026-11-14: The same pinned Paddle environment (paddleocr 3.7.0, paddlepaddle 3.3.1) behaves differently on an
+  ARM Mac and an x86 Linux VM: oneDNN, active by default only on x86, cannot run PP-OCRv5 and PP-DocLayout, while
+  PP-FormulaNet runs. Pinning package versions is therefore not enough for reproducible results across hosts; the
+  execution backend has to be fixed as well (R-24). The OCR fallback to Tesseract hid the failure in a first check;
+  only the stage's `fallback_from` showed it.
+- [O] 2026-11-14: In graphic layouts the content-stream order is a better guide to the reading order inside a heading
+  than the geometry: tilted two-line titles and drop caps interleave when sorted by x, while the stream keeps each
+  line together (lehrreich, wissen; D39). Overprinting as a visual effect duplicates every glyph with an identical box.
+- [O] Comparing bookmark titles with an independent extractor (PDFium) gives an automatic check of word order and
+  spacing without ground truth (586 titles, D39); it cannot judge which headings deserve a bookmark.
+

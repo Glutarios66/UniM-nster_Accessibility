@@ -17,6 +17,7 @@ The writer never claims PDF/UA conformance; see conformance_gate.py.
 from __future__ import annotations
 
 import json
+import re
 from collections import defaultdict
 from pathlib import Path
 from typing import Any, Literal, Optional
@@ -1029,22 +1030,117 @@ def _drop_cidsets(pdf: pikepdf.Pdf, ir: DocumentIR, report: dict) -> None:
                     features={"fonts": names, "pdfaid_part": pdfa_part or None})
 
 
+OUTLINE_TITLE_TOKEN_SHARE = 0.6  # a bookmark is grounded if this share of its title words is on its target page (±1)
+OUTLINE_MIN_GROUNDED = 0.5  # an existing outline is kept if at least this share of its resolvable items is grounded
+_TOKEN_RE = re.compile(r"[^\W_]+", re.UNICODE)
+
+
+def _outline_items(pdf: pikepdf.Pdf) -> list[tuple[str, Optional[int]]]:
+    """(title, target page index or None) for every outline item, depth first."""
+    pages = {p.obj.objgen: i for i, p in enumerate(pdf.pages)}
+    named: dict[str, Any] = {}
+    try:
+        if "/Names" in pdf.Root and "/Dests" in pdf.Root.Names:
+            named = {str(k): v for k, v in pikepdf.NameTree(pdf.Root.Names.Dests).items()}
+        elif "/Dests" in pdf.Root:
+            named = {str(k).lstrip("/"): v for k, v in pdf.Root.Dests.items()}
+    except Exception:  # damaged name tree: targets stay unknown
+        named = {}
+
+    def page_of(d: Any) -> Optional[int]:
+        if isinstance(d, (pikepdf.String, pikepdf.Name)):
+            d = named.get(str(d).lstrip("/") if isinstance(d, pikepdf.Name) else str(d))
+        if isinstance(d, pikepdf.Dictionary):
+            d = d.get("/D")
+        if isinstance(d, pikepdf.Array) and len(d):
+            if isinstance(d[0], pikepdf.Dictionary):
+                return pages.get(d[0].objgen)
+            try:
+                return int(d[0])
+            except (TypeError, ValueError):
+                return None
+        return None
+
+    out: list[tuple[str, Optional[int]]] = []
+    seen: set = set()
+
+    def walk(node: Any) -> None:
+        it = node.get("/First")
+        while isinstance(it, pikepdf.Dictionary) and len(out) < 5000:
+            if it.is_indirect:
+                if it.objgen in seen:
+                    return
+                seen.add(it.objgen)
+            d = it.get("/Dest")
+            if d is None and isinstance(it.get("/A"), pikepdf.Dictionary) and it.A.get("/S") == pikepdf.Name.GoTo:
+                d = it.A.get("/D")
+            out.append((pdf_text(it.get("/Title")), page_of(d)))
+            if "/First" in it:
+                walk(it)
+            it = it.get("/Next")
+    walk(pdf.Root.Outlines)
+    return out
+
+
+def outline_grounding(items: list[tuple[str, Optional[int]]], page_texts: list[str]) -> tuple[int, int]:
+    """(grounded, resolvable): items whose title words are mostly on the target page or its neighbours (D38).
+
+    File-name bookmarks from merging PDFs ("Inhalt16", "2025-03-05-Digitalisierungsleitlinie", "Oktober
+    2026_01.pdf") are not on their pages; author bookmarks, even when worded differently from the heading, mostly are.
+    """
+    toks = [{t.lower() for t in _TOKEN_RE.findall(t)} for t in page_texts]
+    grounded = known = 0
+    for title, pg in items:
+        words = [t.lower() for t in _TOKEN_RE.findall(title)]
+        if not words or pg is None or not 0 <= pg < len(toks):
+            continue
+        known += 1
+        near = set().union(*toks[max(0, pg - 1):pg + 2])
+        if sum(w in near for w in words) / len(words) >= OUTLINE_TITLE_TOKEN_SHARE:
+            grounded += 1
+    return grounded, known
+
+
 def _bookmarks(pdf: pikepdf.Pdf, ir: DocumentIR) -> int:
-    """Create an outline from headings when the document has none (navigation aid, OPE-05)."""
-    if "/Outlines" in pdf.Root and pdf.Root.Outlines.get("/First") is not None:
-        return 0
+    """Create an outline from headings when the document has none, or when its outline is not grounded in the
+    pages it points to (file-name bookmarks of merged PDFs; navigation aid, OPE-05, D38)."""
     heads = [(e.heading_level or e.role.heading_level, e) for e, _ in ir.walk()
              if e.role.heading_level and e.text.strip() and e.pages]
+    if "/Outlines" in pdf.Root and pdf.Root.Outlines.get("/First") is not None:
+        items = _outline_items(pdf)
+        page_texts = [" ".join(l.text for l in p.lines) for p in ir.pages]
+        grounded, known = outline_grounding(items, page_texts)
+        if not heads or not known or grounded / known >= OUTLINE_MIN_GROUNDED:
+            return 0
+        ir.add_decision(stage="write", rule="writer.outline_replaced", outcome=f"{len(heads)} heading bookmarks",
+                        reason=f"only {grounded} of {known} existing bookmarks are found on their target pages "
+                               f"(< {OUTLINE_MIN_GROUNDED:.0%}); outline rebuilt from headings",
+                        features={"old_titles": [t for t, _ in items][:30], "grounded": grounded, "resolvable": known})
+        ir.add_issue("write.outline_replaced", f"{len(items)} bookmarks that do not match the document text (e.g. file "
+                     f"names of merged PDFs) replaced by {len(heads)} bookmarks from headings", Severity.INFO,
+                     stage="write", requirement_ids=["OPE-05"])
+        del pdf.Root["/Outlines"]
     if not heads:
         return 0
+    from pdfa11y.adapters.writer.outline_titles import bookmark_title, heading_spans
     n = 0
+    spans = ir.span_index()
+    repaired = []
     with pdf.open_outline() as outline:
         stack: list[tuple[int, Any]] = []
         for lvl, e in heads:
-            item = pikepdf.OutlineItem(e.text.strip()[:200], e.pages[0])
+            title = bookmark_title(heading_spans(e, spans), e.text)
+            if title != " ".join(e.text.split())[:200]:
+                repaired.append({"element": e.id, "from": e.text.strip()[:80], "to": title[:80]})
+            item = pikepdf.OutlineItem(title, e.pages[0])
             while stack and stack[-1][0] >= lvl:
                 stack.pop()
             (stack[-1][1].children if stack else outline.root).append(item)
             stack.append((lvl, item))
             n += 1
+    if repaired:
+        ir.add_decision(stage="write", rule="writer.bookmark_titles", outcome=f"{len(repaired)} of {n} titles repaired",
+                        reason="bookmark title rebuilt from the heading's spans (stream order for interleaved runs, "
+                               "duplicates and smaller text removed, letter spacing and hyphenation joined); the "
+                               "structure tree is unchanged (D39)", features={"examples": repaired[:15]})
     return n

@@ -489,3 +489,100 @@ thesis relevance.
   list with an XMP stream) and `/TextClip BMC`, nested in `/PlacedPDF` around the Figure on p. 11.
 - PAC bisection variants (render pixel-identical on p. 11): `out/pac_test/A_ohne_Metadata-BDC.pdf`,
   `B_ohne_TextClip.pdf`, `C_ohne_Metadata_TextClip_PlacedPDF.pdf`, `D_Original_unveraendert.pdf`.
+- **Result (2026-11-13):** PAC aborted on all four variants, including the unmodified, untagged original. The abort
+  is caused by the input as PAC reads it, not by pdfa11y. Author's decision: no change to the structure or content to
+  work around it; L-WR-13 marked external. D36 (`/Tabs` validity) stays.
+
+## 2026-11-14 Contradicted catalog language corrected (D37)
+
+- **Trigger:** batch_2026-11-13_231434: Beispiel-Dokument_Rev1.pdf kept `/Lang en-DE` (Word editing language) although
+  the text is German (lingua `de`, confidence 1.0; Word's own marked content says `de-DE`).
+- **Change:** `langdetect.overrides_catalog` (other primary language, lingua ≥ 0.9, ≥ 50 words of running text);
+  `rule_semantics` replaces the catalog `/Lang` then (Decision `lang.catalog_corrected`, issue
+  `enrich.lang_catalog_corrected`; params `correct_catalog_lang`, `catalog_lang_min_conf`, `catalog_lang_min_words`);
+  `prompt_language` follows the same rule. 3 tests in `test_langdetect.py`.
+- **Results:** dry run over the stored IRs of the 14 Test Files: only Beispiel-Dokument changes. End to end `auto`
+  (→ preserve, run-39f5c63b4b88): `/Lang de`, XMP `dc:language de`.
+- **Tests:** pdfa11y 168 passed.
+- **Documentation:** D37, processing-pipeline, pipelines, implementation, accessibility-requirements (UND-01),
+  evaluation, limitations (L-SEM-15 → R-23), research-notes.
+
+## 2026-11-14 Consistent heading levels and grounded bookmarks (D38)
+
+- **Trigger:** review of gesamt_mit_db2516.pdf (reported under Beispiel-Dokument, but the bookmarks belong to
+  gesamt_mit_db2516): bookmarks "Inhalt16", "Gesamt", … from Acrobat's merge; § headings as H2, H3, H4.
+- **Change:** `tree_ops.consistent_levels` (used by `rule_based` and `normalize_heading_levels`);
+  `pikepdf_writer._outline_items`, `outline_grounding`, `_bookmarks` replaces outlines with < 50 % grounded items;
+  `tests/test_outline.py` (4 functions, 9 cases).
+- **Results:** baseline A/B over 14 Test Files (`results/d38_levels_outline.json`): 4 outlines replaced (2516,
+  2522, 2518, wissen), 6 kept; levels changed in 8 documents, heading counts equal; pdfeval T unchanged in all 8.
+- **Tests:** pdfa11y 177 passed.
+- **Documentation:** D38, processing-pipeline, implementation, accessibility-requirements (PER-08, OPE-05),
+  evaluation, limitations (L-SEM-21, L-EVAL-16), research-notes.
+
+## 2026-11-14 University VM updated to the current code
+
+- **Change (server, at the author's request):** `deploy/server/update.sh` to `pdfa11y-uni`. Dry run before: 41 entries
+  (new: `long_description.py`, `tables.py`, `contrast.py`, `std_fonts.py` with `resources/fonts/`; changed: writer,
+  structure, enrich, pipeline YAMLs); `pyproject.toml` and `uv.lock` unchanged. API `active`, `/health` ok.
+- **Check:** `POST /jobs/batch` with `pipeline=auto` and two Test Files (job-8c92d2b1d0d3):
+  gesamtmitdb2518 → hybrid (`llm_refine`, `genai_alt_text` over LiteLLM/uniGPT gemma-4-31B-it, `genai_tables`,
+  `contrast_repair`, `genai_long_description` ran), veraPDF ua1 0 failed rules, status `partial`;
+  Beispiel-Dokument_Rev1 → preserve, `succeeded`, 0 failed rules.
+- **Findings:** `formula_recognition` failed on the VM (`libGL.so.1` missing). The writer's `partial` for
+  gesamtmitdb2518 is the same as locally (batch job-d14c2f86299c) and not server-specific.
+- **Paddle on the VM (author's request: `auto` must run as locally):** `libgl1` installed (apt). Then oneDNN, Paddle's
+  default on x86 CPUs, failed for PP-DocLayout (formula boxes) and PP-OCRv5 (`ConvertPirAttribute2RuntimeAttribute not
+  support [pir::ArrayAttribute<pir::DoubleAttribute>]`); PP-FormulaNet ran with and without it (same LaTeX). Reproduced
+  directly on the VM with the runner, with and without `enable_mkldnn=False`. Fix: `paddle_runner.py`
+  (`ENABLE_ONEDNN = False` for `ocr` and `layout`); on the Mac the layout JSON (gesamtmitdb2518) and the OCR JSON
+  (GPT.pdf p. 13) are byte-identical with and without the option. VM: PaddleOCR on GPT.pdf p. 13, 23 words as locally,
+  97 s, 6.7 GB RSS.
+- **Comparison with the local batch (job-d14c2f86299c), VM job-a89489e03a6e:** `formula_recognition` on GPT.pdf
+  boxes=7, formulas=6, agree=4, disagree=2 as locally; gesamt_mit_db2522 and gesamtmitdb2518 0 boxes as locally.
+  `genai_tables` on GPT.pdf accepted 2 tables (locally 6); the LLM answers differ between runs (not evaluated further).
+- **Remaining differences:** per-run cap `PDFA11Y_MAX_CREDITS` 0.25 on the VM, 0.5 locally (highest local hybrid run
+  0.19 credits, wissen); 1 run at a time on the VM, 2 locally; Tesseract 5.3.4 with deu+eng on the VM.
+- **Regression found (L-SEM-22):** GPT.pdf `auto` locally with the current code (run-f14d842f3302) gives the same
+  result as the VM: `llm_refine` 0 role changes (before D38: 21), table header cells stay H3/H4, `genai_tables`
+  accepts 2 of 7 proposals (before: 6). Side effect of D38, whose A/B covered only `baseline`.
+- **Not changed:** the 1&1 server (L-OPS-04).
+
+## 2026-11-14 D38 level rule reverted (R-25, L-SEM-23)
+
+- **Trigger:** GPT.pdf from the VM (run-585302c3f8d8) compared with `out/batch_2026-11-13_231434/GPT.pdf`: tables
+  7 → 3, pdfeval T 0.941 → 0.935. Cause: D38's consistent levels stopped `llm_refine` from turning table header
+  cells back into paragraphs (21 → 0 role changes), and `genai_tables` rejected tables whose text belongs to headings.
+  Author's decision: undo the change that caused it.
+- **Change:** `tree_ops.consistent_levels` removed; `normalize_heading_levels` and the normalisation in `rule_based`
+  back to "first heading H1, at most previous level + 1" (code of 2026-11-13). D38 outline grounding kept.
+  `tests/test_outline.py`: the 6 `consistent_levels` cases removed.
+- **Check:** GPT.pdf `auto` locally (run-1d964ff08ff6, uniGPT gemma-4-31B-it, one run): `llm_refine` 21 role
+  changes, `genai_tables` 6 accepted; output with 7 tables (5, 5, 3, 5, 29, 14, 4 rows), 51 headings, 12 bookmarks,
+  3 figures and the same role counts as the batch of 2026-11-13.
+- **Tests:** pdfa11y 171 passed.
+- **Open again:** staircase levels (L-SEM-23), e.g. gesamt_mit_db2516 § 1 H2, § 2 H3, § 3 H4.
+- **VM:** updated with `deploy/server/update.sh` (no file differs afterwards); GPT.pdf `auto` on the VM
+  (run-61293dfda1fb): PaddleOCR 23 words, `llm_refine` 21 role changes, `genai_tables` 6 accepted, formulas 7 boxes /
+  6 formulas, veraPDF ua1 compliant; the same stage results as locally.
+- **Documentation:** D38 (revert section, register row), limitations (R-25, L-SEM-23), processing-pipeline,
+  implementation, accessibility-requirements (PER-08), evaluation, research-notes.
+
+## 2026-11-14 Bookmark titles from the heading's spans (D39)
+
+- **Trigger:** the author's review of bookmarks per layout type; graphic brochures (lehrreich) with garbled word
+  order and newspapers (wissen_leben) with mixed titles.
+- **Diagnosis:** the bookmark used the heading text; in graphic layouts it interleaves tilted lines (sorted by x),
+  repeats overprinted text, contains smaller text, splits letter-spaced capitals, drop caps and hyphenated words.
+- **Change:** `adapters/writer/outline_titles.py` (`bookmark_title`, `heading_spans`); `pikepdf_writer._bookmarks`
+  uses it and records `writer.bookmark_titles`. The structure tree is not changed; no AI.
+- **Results:** `results/d39_bookmark_titles.json`: 586 bookmarks, word order found in the PDFium text 542 → 566,
+  exact 517 → 561, 0 worse; lehrreich 112 → 123, wissen 103 → 113. Three intermediate regressions found and fixed
+  before the result ("4Institute|51Professuren", closing quote without space, text on a curve).
+  `baseline` end to end: structure tree identical with and without D39 (wissen_leben, Abschlussbericht).
+- **Tests:** `tests/test_outline_titles.py` (9); pdfa11y 180 passed.
+- **Not changed:** which headings become bookmarks and their levels (L-SEM-23); the garbled order inside the
+  tagged headings (L-SEM-24).
+- **Documentation:** D39, processing-pipeline, implementation, accessibility-requirements (OPE-05), evaluation,
+  limitations (L-SEM-24), research-notes.
+

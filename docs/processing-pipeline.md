@@ -139,7 +139,8 @@ Sequence in `_Analyzer.analyze`:
      ≥ 0.95 × body, no sentence-final punctuation). Text starting with a list marker counts as a heading only if it
      is numbered like "2.1" or larger than body text. Levels are ranked by
      (size, bold), with numbering depth ("2.1.3") as tie-breaker. Then normalised: first heading H1, no skipped
-     levels.
+     levels; every heading is at most one level below the previous one, so a run H1, H4, H4, H4 becomes H1, H2, H3, H4
+     (L-SEM-23; the D38 stack rule was reverted, R-25).
    - **List items:** bullets (including PUA/Wingdings code points), enumerators, bare numbers. Nesting comes from the
      marker x-position.
    - **Captions:** "Figure/Abbildung/Tabelle N" patterns.
@@ -227,7 +228,7 @@ PP-DocLayout or the VLM (`vlm_page_structure`) onto pdfa11y lines:
   [limitations.md](limitations.md)); lines no aligned region covers become a low-confidence P.
 - **Fallback:** pages without a result fall back to the rule-based structure.
 - **Alt text language (`vlm_page_structure`, D29):** the page prompt (`page-1.2`) names the document language
-  (catalog `/Lang`, else lingua over the page text, Decision `vlm.prompt_language`); the VLM's figure alt texts then
+  (catalog `/Lang` unless clearly contradicted (D37), else lingua over the page text, Decision `vlm.prompt_language`); the VLM's figure alt texts then
   pass the same language check as in `genai_alt_text`.
 - **Benchmark:** all region-based sources lost against `rule_based` on dev (5.1 in the benchmark; measured before
   R-09/R-12, see L-EVAL-10). With claude-opus-5-5 or gpt-5.5 the VLM path reached T 0.958/0.957 against hybrid 0.971
@@ -247,7 +248,7 @@ formula semantics, navigation.
 
 | Step | Class | What it does | Condition |
 |---|---|---|---|
-| `rule_semantics` | heuristic + learned | Document language (lingua, restricted to expected languages; stop words as fallback); passage `Lang` from 6 words at confidence ≥ 0.9; paragraphs whose lines are in different languages are split into Span children with `/Lang` when each run is confirmed (D33); title from metadata > cover display text (+ adjacent subtitle, D35) > first H1 (rejected if it mixes sizes > 1.5×) > largest line on page 1 > file name, generator placeholders ("Untitled", "Microsoft Word - …", file names) rejected; caption-derived alt text (`alt_text_fallback: caption`, flagged `needs_review`); very small or repeated images → artifact | always |
+| `rule_semantics` | heuristic + learned | Document language: catalog `/Lang`, replaced by the detected language when lingua contradicts it with confidence ≥ 0.9 over ≥ 50 words of running text (D37); otherwise detection (lingua, restricted to expected languages; stop words as fallback; ≥ 0.35, or the best match with a warning from 8 words); passage `Lang` from 6 words at confidence ≥ 0.9; paragraphs whose lines are in different languages are split into Span children with `/Lang` when each run is confirmed (D33); title from metadata > cover display text (+ adjacent subtitle, D35) > first H1 (rejected if it mixes sizes > 1.5×) > largest line on page 1 > file name, generator placeholders ("Untitled", "Microsoft Word - …", file names) rejected; caption-derived alt text (`alt_text_fallback: caption`, flagged `needs_review`); very small or repeated images → artifact | always |
 | `contrast_repair` | deterministic | Text below 4.5:1 (3:1 large) against a uniform rendered background gets a colour moved away from the background (smallest mix with black/white); the writer sets it before the text operator and restores the original after it; not repairable cases reported (D34) | baseline, hybrid, image_first (optional) |
 | `formula_recognition` | learned (+ GenAI in hybrid) | PP-DocLayout finds formula boxes; boxes are matched to Figures or to text inside the box; LaTeX from the VLM (hybrid) or PP-FormulaNet (baseline); hybrid cross-checks both and flags disagreement (`enrich.formula_disagreement`); `/Alt` from the VLM or the deterministic reader `latex_speech.py`; MathML via latex2mathml; labels "(1) …" become the formula's Caption; inline formulas (detector confidence ≥ 0.75) become Formula children of the P | `maybe_formulas` (figures > 0 or math-font characters > 0) |
 | `genai_alt_text` | GenAI | For each Figure: page render + crop + surrounding text → `{decorative, alt_text, figure_type, confidence, rationale}`; author alt text is never overwritten (`overwrite_existing: false`); caption-derived alt is replaced; decorative only at confidence ≥ 0.85; below 0.5 nothing is applied. The prompt names the document language. **Language check (D29):** an accepted alt text of ≥ 4 words that lingua assigns to another language with confidence ≥ 0.9 gets one text-only translation request (`alt-lang-1.0`); the translation is used only if lingua no longer sees another language and it is at most twice as long (+40 characters); otherwise the alt text stays and the Figure gets `/Lang` of its language. If the alt text is in the language of the page text and only the catalog `/Lang` differs, nothing is translated (Figure `/Lang` only) | `has_figures` |
@@ -299,7 +300,12 @@ formula semantics, navigation.
    - `MarkInfo`, `Lang`, XMP/Info title, `DisplayDocTitle`;
    - `Tabs /S` on pages with annotations and on pages whose `/Tabs` value is not defined for the file's PDF
      version (PDF 2.0 `/A`, `/W` in a 1.x file; D36);
-   - bookmarks from headings (multi-page);
+   - bookmarks from headings (multi-page) when the document has no outline, or when fewer than 50 % of its
+     resolvable bookmarks are grounded: a bookmark is grounded if ≥ 60 % of its title words occur on its target page
+     or a neighbouring page (D38; file-name bookmarks of merged PDFs are not); the title is rebuilt from the
+     heading's spans (D39: content-stream order where the given order interleaves text runs, overprint duplicates and
+     text below 0.75 × the dominant size removed, letter spacing, drop caps and line-end hyphenation joined; Decision
+     `writer.bookmark_titles`); the structure tree is not changed;
    - removal of `/CIDSet` (not for PDF/A-1).
 
 **Reading order** in the output is the order of structure elements in the tree, i.e. the IR order from stage 3

@@ -68,7 +68,8 @@ each adapter's JSON schema for its parameters. The most relevant are:
   `merge_continuations`, `detect_tables`, `min_figure_area_ratio`,
   `vector_figure_min_paths`.
 * `rule_semantics`: `alt_text_fallback: caption|none`, `default_lang`,
-  `min_lang_confidence`.
+  `min_lang_confidence`, `correct_catalog_lang` (true), `catalog_lang_min_conf` (0.9),
+  `catalog_lang_min_words` (50) (D37).
 * `pikepdf_struct_writer`: `mode: auto|rebuild|preserve|metadata`,
   `figure_bbox`, `generate_bookmarks`, `set_tabs_order`.
 * `contrast_repair` (D34): `normal_ratio` (4.5), `large_ratio` (3.0), `large_pt` (18), `large_bold_pt` (14), `margin` (0.3), `min_uniform_share` (0.6), `render_px` (1800), `pad_pt` (2).
