@@ -8,8 +8,6 @@ role               provider env                    model env
 =================  ==============================  ===========================
 llm                PDFA11Y_LLM_PROVIDER            PDFA11Y_LLM_MODEL
 vlm                PDFA11Y_VLM_PROVIDER            PDFA11Y_VLM_MODEL
-evaluator_llm      PDFA11Y_EVAL_LLM_PROVIDER       PDFA11Y_EVAL_LLM_MODEL
-evaluator_vlm      PDFA11Y_EVAL_VLM_PROVIDER       PDFA11Y_EVAL_VLM_MODEL
 =================  ==============================  ===========================
 
 Providers: ``anthropic`` (remote), ``unigpt`` (remote, Uni Münster), ``openai`` / ``gemini`` (remote, commercial),
@@ -38,8 +36,6 @@ T = TypeVar("T", bound=BaseModel)
 ROLE_ENV = {
     "llm": ("PDFA11Y_LLM_PROVIDER", "PDFA11Y_LLM_MODEL", "PDFA11Y_LLM_EFFORT"),
     "vlm": ("PDFA11Y_VLM_PROVIDER", "PDFA11Y_VLM_MODEL", "PDFA11Y_VLM_EFFORT"),
-    "evaluator_llm": ("PDFA11Y_EVAL_LLM_PROVIDER", "PDFA11Y_EVAL_LLM_MODEL", "PDFA11Y_EVAL_LLM_EFFORT"),
-    "evaluator_vlm": ("PDFA11Y_EVAL_VLM_PROVIDER", "PDFA11Y_EVAL_VLM_MODEL", "PDFA11Y_EVAL_VLM_EFFORT"),
 }
 
 
@@ -105,7 +101,7 @@ def provider_status(role: str) -> dict[str, Any]:
         return {"available": False, "provider": cfg["provider"], "model": None, "local": False,
                 "detail": f"no provider configured for role '{role}' ({ROLE_ENV[role][0]})"}
     ok, why = prov.configured()
-    if ok and role in ("vlm", "evaluator_vlm") and not prov.supports_vision:
+    if ok and role == "vlm" and not prov.supports_vision:
         ok, why = False, f"{why}; model cannot see images, unusable for role '{role}'"
     allowed = prov.local or get_settings().allow_external_ai
     detail = why if allowed else f"{why}; external transmission disabled (set PDFA11Y_ALLOW_EXTERNAL_AI=true)"

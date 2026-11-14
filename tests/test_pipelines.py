@@ -185,7 +185,7 @@ def test_execution_report_auto_and_explicit():
          "route": {"pipeline": "baseline", "rule": "R2b.genai_benefit_without_genai", "reason": "no LLM", "fallback_from": "hybrid",
                    "features": {"pages": 3, "complexity": "complex", "secret_internal": 1}},
          "decisions": [{"stage": "route", "rule": "fallback", "outcome": "baseline", "reason": "preferred unavailable", "fallback": True}],
-         "ai": {"totals": {"calls": 2, "unigpt_credits": 0.01}, "roles": {"llm": {"model": "m1"}, "evaluator_vlm": {"model": "x"}}, "external_transmission_allowed": True},
+         "ai": {"totals": {"calls": 2, "unigpt_credits": 0.01}, "roles": {"llm": {"model": "m1"}}, "external_transmission_allowed": True},
          "metrics": {"verapdf_compliant": True}}
     r = build_execution_report(m)
     assert r["requested_pipeline"] == "auto" and r["selected_pipeline"] == "baseline"

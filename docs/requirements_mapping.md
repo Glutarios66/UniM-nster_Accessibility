@@ -5,16 +5,16 @@ Titles are reconstructed (thesis Tables 3–4 unavailable at implementation time
 
 | ID | Requirement | Priority | Implementation | Checks (method) |
 |---|---|---|---|---|
-| PER-01 | Informative figures are identified as Figure elements | high | partial | S05 structural: Figure Alt present / not placeholder<br>veraPDF 7.3<br>GenAI judge: alt_text (0–3) |
-| PER-02 | Figures have meaningful, equivalent alternative text — deterministic baseline can only reuse captions (flagged needs_review); real descriptions require a VLM | high | partial | S05 structural: Figure Alt present / not placeholder<br>veraPDF 7.3<br>GenAI judge: alt_text (0–3) |
+| PER-01 | Informative figures are identified as Figure elements | high | partial | S05 structural: Figure Alt present / not placeholder<br>veraPDF 7.3 |
+| PER-02 | Figures have meaningful, equivalent alternative text — deterministic baseline can only reuse captions (flagged needs_review); real descriptions require a VLM | high | partial | S05 structural: Figure Alt present / not placeholder<br>veraPDF 7.3 |
 | PER-03 | Decorative and pagination content is marked as artifact | high | implemented | S04 structural: all painted content tagged or artifact<br>veraPDF 7.1 |
 | PER-06 | All real content is tagged in a logical structure tree | high | implemented | S01 structural: structure tree present, MarkInfo<br>S04 structural: all painted content tagged or artifact<br>veraPDF 7.1 |
 | PER-07 | Related content is grouped (sections, figure/caption groups) | medium | partial | S07 structural: paragraphs, no empty elements |
-| PER-08 | Headings are tagged with correct levels | high | implemented | S06 structural: heading presence & hierarchy<br>veraPDF 7.4<br>GenAI judge: headings (0–3)<br>ground truth: headings |
-| PER-09 | Logical reading order matches the intended order — no purely technical check can establish semantic reading order; ground truth or semantic evaluation needed | high | partial | GenAI judge: reading_order (0–3)<br>ground truth: reading_order |
+| PER-08 | Headings are tagged with correct levels | high | implemented | S06 structural: heading presence & hierarchy<br>veraPDF 7.4<br>ground truth: headings |
+| PER-09 | Logical reading order matches the intended order — no purely technical check can establish semantic reading order; ground truth or semantic evaluation needed | high | partial | ground truth: reading_order |
 | PER-10 | Paragraphs are tagged as P | medium | implemented | S07 structural: paragraphs, no empty elements |
 | PER-11 | Lists use L/LI/Lbl/LBody | medium | implemented | S08 structural: L>LI>Lbl/LBody<br>veraPDF 7.6<br>ground truth: lists |
-| PER-13 | Data tables use Table/TR/TH/TD with header associations — ruled tables only (pdfplumber lines strategy); borderless tables are not detected deterministically | high | partial | S09 structural: Table/TR/TH/TD + header cells<br>veraPDF 7.5<br>GenAI judge: tables (0–3)<br>ground truth: tables |
+| PER-13 | Data tables use Table/TR/TH/TD with header associations — ruled tables only (pdfplumber lines strategy); borderless tables are not detected deterministically | high | partial | S09 structural: Table/TR/TH/TD + header cells<br>veraPDF 7.5<br>ground truth: tables |
 | PER-19 | Text is real, Unicode-mappable text (OCR for scanned pages) | high | partial | S13 structural: used fonts embedded & Unicode-mappable<br>S15 structural: image pages carry real text<br>veraPDF 7.21<br>veraPDF 7.2 |
 | PER-20 | Mathematical formulas are tagged with alternative text | low | unsupported | veraPDF 7.7 |
 | OPE-04 | Document title is set and displayed | high | implemented | S12 structural: XMP dc:title + DisplayDocTitle<br>veraPDF 7.1 |

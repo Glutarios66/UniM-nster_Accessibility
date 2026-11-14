@@ -57,7 +57,7 @@ uv run pdfa11y process "Test Files/GPT.pdf" -p baseline -o out/gpt_baseline
 - **`-p`:** wählt die Pipeline, also den Ablauf (siehe Abschnitt 4).
 - **`-o`:** ist der Ausgabeordner.
 - **`--no-cache`:** rechnet alles neu, statt Zwischenergebnisse wiederzuverwenden. Das brauchst du nach Codeänderungen.
-- **`--semantic-eval`:** hängt zusätzlich eine KI-Bewertung an.
+- **Bewertung:** Nach jedem Lauf startet pdfa11y den deterministischen Teil von pdfeval (ohne KI) und zeigt den Wert T. Der Bericht liegt im Lauf als `pdfeval_report` (JSON und HTML), mit `-o` als `pdfeval_report.json` und `.html`. Abschalten: `PDFA11Y_PDFEVAL=off`. Die semantische KI-Bewertung bleibt ein eigener Aufruf von pdfeval (Abschnitt 6).
 
 Im Ausgabeordner liegen diese Dateien:
 
@@ -322,7 +322,7 @@ uv run pdfa11y batch "Test Files/" -p baseline --concurrency 2
 uv run pdfa11y batch "Test Files/GPT.pdf" "Test Files/gesamtmitdb2518.pdf" -p hybrid
 ```
 
-`batch` hat **keine** Option `-o`. Die Ergebnisse landen pro Lauf in `var/storage/runs/<run-id>/`, und die Run-IDs stehen in der Ausgabe. Am Ende zeigt der Befehl eine Übersicht: Status, Anzahl erfüllter und nicht erfüllter Anforderungen, veraPDF-Fehler und Zeit.
+`batch` hat **keine** Option `-o`. Die reparierten PDFs werden unter ihrem Dateinamen nach `out/batch_<Datum>_<Uhrzeit>/` kopiert (Ordner über `PDFA11Y_AUTO_OUT`, `off` schaltet das ab). Alle übrigen Ergebnisse eines Laufs liegen in `var/storage/runs/<run-id>/`, und die Run-IDs stehen in der Ausgabe. Am Ende zeigt der Befehl eine Übersicht: Status, Anzahl erfüllter und nicht erfüllter Anforderungen, veraPDF-Fehler und Zeit.
 
 **Variante B: Schleife mit eigenem Ausgabeordner pro Datei.** Das ist übersichtlicher, wenn du die Ergebnisse direkt weiterverwenden willst.
 
@@ -393,6 +393,20 @@ curl -H "X-API-Key: pa11y_..." http://127.0.0.1:8000/runs/<run-id>
 curl -H "X-API-Key: pa11y_..." -o ergebnis.pdf http://127.0.0.1:8000/runs/<run-id>/artifacts/output_pdf
 ```
 
+**Auf der Uni-VM** (nur aus dem Uni-Netz oder über das Uni-VPN; internes Zertifikat, daher `-k`; Schlüssel anlegen siehe `deploy/server/README.md`):
+
+```bash
+U=https://2001-4cf0-8-8010--3af.sslip.io
+curl -k -H "X-API-Key: $KEY" -F file=@"/voller/Pfad/datei.pdf" -F pipeline=auto $U/jobs/remediate      # ein PDF
+curl -k -H "X-API-Key: $KEY" -F files=@a.pdf -F files=@b.pdf -F pipeline=auto $U/jobs/batch           # mehrere PDFs
+curl -k -H "X-API-Key: $KEY" $U/jobs/<job-id>/comparison                                              # Übersicht
+curl -fk -H "X-API-Key: $KEY" -o ergebnis.pdf $U/runs/<run-id>/artifacts/output_pdf                   # erst wenn fertig
+```
+
+- Das Feld heißt bei einem PDF `file`, beim Batch `files`. `curl: (26)` heißt, dass curl die lokale Datei nicht findet (Pfad prüfen).
+- Das PDF gibt es erst, wenn der Lauf `succeeded` oder `partial` ist. Ohne `-f` speichert curl sonst die Fehlermeldung `{"detail":"artifact not available"}` als Datei.
+- Die VM verarbeitet einen Lauf nach dem anderen; GPT.pdf mit `auto` dauert dort etwa 5 Minuten. `auto` nutzt KI nur mit einem Schlüssel mit `--allow-ai`.
+
 Normale Schlüssel (ohne `--admin`) unterliegen diesen Beschränkungen:
 
 - Sie sehen nur ihre eigenen Dokumente, Jobs und Läufe. Fremde Läufe beantwortet die API mit 404.
@@ -403,3 +417,65 @@ Normale Schlüssel (ohne `--admin`) unterliegen diesen Beschränkungen:
 Gespeichert wird nur der Hash eines Schlüssels. Ein verlorener Schlüssel lässt sich nicht wiederherstellen, sondern nur widerrufen und neu erzeugen.
 
 Lokal ohne Schlüssel geht es mit `PDFA11Y_API_AUTH=off`. Auf einem Server, der aus dem Internet erreichbar ist, darfst du das **nie** setzen.
+
+---
+
+## 12. Zwei Wege zur API: Uni-Server oder lokal im Docker-Container
+
+| | Weg A: Uni-Server | Weg B: lokal im Container |
+|---|---|---|
+| Adresse | `https://2001-4cf0-8-8010--3af.sslip.io` (nur Uni-Netz/VPN, `curl -k`) | `http://127.0.0.1:8000` |
+| Schlüssel | nötig (`X-API-Key`, siehe Abschnitt 11 und `deploy/server/README.md`) | nicht nötig (`PDFA11Y_API_AUTH=off`, Port nur auf dem eigenen Rechner) |
+| KI | uniGPT über den Server, nur mit Schlüssel mit `--allow-ai` | aus; nur mit eigenem Schlüssel in `.env` |
+| Rechenleistung | VM der Uni, ein Lauf nach dem anderen | eigener Rechner |
+
+Die API-Aufrufe (`/jobs/remediate`, `/jobs/batch`, `/runs/<run-id>`, `/runs/<run-id>/artifacts/output_pdf`) sind in beiden Wegen gleich. Nur Adresse und Schlüssel unterscheiden sich.
+
+### Weg B: der Container
+
+Das Image (`Dockerfile`, D41) baut dieselbe Ubuntu-Umgebung wie auf der Uni-VM: Ubuntu 24.04, Python 3.12, Java 21, veraPDF 1.30.3 (Signatur geprüft), Tesseract 5 mit Deutsch und Englisch, uv 0.13.7 und `libgl1` für PaddleOCR. Die Python-Pakete liegen in eigenen virtuellen Umgebungen (`.venv` für pdfa11y, `pdfeval/.venv`), gebaut aus den Lock-Dateien. So arbeiten alle mit denselben Versionen, egal ob Windows, macOS oder Linux.
+
+**Voraussetzungen:**
+
+| System | Einrichtung |
+|---|---|
+| Windows | WSL 2 mit Ubuntu: `wsl --install -d Ubuntu-24.04` in PowerShell, danach neu starten. Dann Docker Desktop mit WSL-2-Backend und unter *Settings → Resources → WSL integration* Ubuntu einschalten, oder Docker Engine direkt in Ubuntu installieren. Alle Befehle unten in der **Ubuntu-Shell** ausführen und das Projekt im Linux-Dateisystem ablegen (`~/…`, nicht `/mnt/c/…`), sonst ist es langsam. |
+| macOS | Docker Desktop |
+| Linux | Docker Engine mit dem Compose-Plugin |
+
+Für PaddleOCR (gescannte Seiten, Formeln) braucht ein Lauf bis etwa 13 GB Arbeitsspeicher. In Docker Desktop daher unter *Settings → Resources* mindestens 16 GB zuweisen.
+
+**Starten:**
+
+```bash
+git clone <Repository> && cd <Projektordner>
+docker compose up --build -d          # erster Bau dauert einige Minuten
+curl http://127.0.0.1:8000/health     # {"status":"ok",...}
+```
+
+**Einen Lauf starten** (wie auf dem Uni-Server, nur ohne Schlüssel und ohne `-k`):
+
+```bash
+U=http://127.0.0.1:8000
+curl -F file=@"/voller/Pfad/datei.pdf" -F pipeline=auto $U/jobs/remediate
+curl $U/runs/<run-id>
+curl -f -o ergebnis.pdf $U/runs/<run-id>/artifacts/output_pdf
+```
+
+Die Dokumentation aller Endpunkte steht im Browser unter `http://127.0.0.1:8000/docs`.
+
+**Die CLI im Container** (zum Beispiel ein Batch über einen Ordner):
+
+```bash
+mkdir -p work/in && chmod 777 work && cp "Test Files/GPT.pdf" work/in/
+docker compose run --rm -e PDFA11Y_AUTO_OUT=/work/out api pdfa11y batch /work/in -p auto
+ls work/out/batch_*                   # die reparierten PDFs
+```
+
+**Weitere Befehle:** `docker compose logs -f` (Protokoll), `docker compose down` (stoppen; Daten bleiben im Volume `pdfa11y-data`), `docker compose up --build -d` nach einem Code-Update.
+
+**KI im Container:** Standardmäßig sendet der Container nichts an KI-Dienste. `auto` läuft dann ohne KI, also baseline oder preserve. Für uniGPT trägst du in `.env` deinen eigenen Schlüssel ein (`UNIGPT_API_KEY=…`, `PDFA11Y_LLM_PROVIDER=unigpt`, `PDFA11Y_VLM_PROVIDER=unigpt`, Modelle wie in `.env.example`) und setzt `PDFA11Y_ALLOW_EXTERNAL_AI=true`. Das geht nur für Dokumente, deren Inhalt an uniGPT gehen darf. `docker compose` liest `.env` beim Start; ins Image kommt sie nie.
+
+**Erster Einsatz von PaddleOCR:** Die Modelle (einige GB) werden beim ersten gescannten Dokument heruntergeladen und im Volume gespeichert.
+
+**Status:** Das Image ist geschrieben, aber noch nicht gebaut und getestet (L-OPS-05).

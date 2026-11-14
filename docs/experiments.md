@@ -30,7 +30,7 @@ dataset: {manifest: ../fixtures/manifest.json, split: eval}   # or files: [...]
 pipelines: [baseline, auto, hybrid]
 repeats: 2              # repeats expose variance of non-deterministic (GenAI) runs; results are never overwritten
 concurrency: 3
-options: {semantic_eval: false}
+options: {no_cache: false}
 ```
 
 **Outputs:**

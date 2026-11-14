@@ -61,7 +61,7 @@ barrierefreier PDFs anderen Technologien überlegen ist, wo sie gleichwertig ist
 | Wiederholbarkeit | `--depth deep`: Median aus 3 Läufen, Streuungsprüfung | deterministische Regeln (immer gleich) | Temperature 0: gemma 37/37 Items ohne Streuung, DeepSeek 29/37. Batch 2 (deep): in 77 % der Items stimmten alle drei Läufe überein, 9 % wurden wegen Streuung `inconclusive`. Auf dev schwankte S bei identischer Struktur um bis zu ±0,05 | **schlechter** als deterministische Prüfung; Unterschiede < 0,05 in S sind nicht belastbar | ER 2.1, D18, TB 11 |
 | Visuelle Bewertungsaufgaben (Bildinhalt, Farbe) | VLM mit Bildausschnitten | keine | Das Text-only-Modell `gpt-oss-120b` beschrieb Bilder, die es nicht sah. Bild-Items gehen deshalb nur an Modelle auf einer Positivliste, sonst `inconclusive` | nur mit bildfähigem Modell **verwendbar** | ER 2.2 |
 | Empfindlichkeit für die Eingabegestaltung | – | – | Der erste reale Lauf deckte vier Fehler im Framework auf, z. B. stumm gekürzte Texte, die das Modell als Mängel des PDFs bewertete (PER-10-S1 = 0). Nach den Korrekturen urteilte das Modell richtig | Validität von S hängt **stark vom Prompt-Aufbau** ab | ER 2.2 |
-| Interner GenAI-Bewerter in pdfa11y (`genai_semantic_eval`) | Rolle `evaluator_vlm`, Rubrik 0–3 | – | In dieser Umgebung nicht konfiguriert, nicht ausgeführt | **nicht gemessen** | evaluation.md §3.2 |
+| Interner GenAI-Bewerter in pdfa11y (`genai_semantic_eval`) | Rolle `evaluator_vlm`, Rubrik 0–3 | – | Am 2026-11-14 entfernt (D40); nie ausgeführt. Nach jedem Lauf läuft stattdessen der deterministische Teil von pdfeval | **entfernt** |
 
 ## 3. Querschnitt: Kosten, Laufzeit, Risiken
 

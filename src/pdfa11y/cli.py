@@ -72,7 +72,8 @@ def _print_summary(svc, rs, out: Optional[Path], as_json: bool) -> None:
         out.mkdir(parents=True, exist_ok=True)
         for kind, name in (("output_pdf", "remediated.pdf"), ("ir", "ir.json"), ("evaluation_report", "evaluation_report.json"),
                            ("manifest", "manifest.json"), ("execution_report", "execution_report.json"), ("verapdf_report", "verapdf_report.json"),
-                           ("write_mapping", "write_mapping.json")):
+                           ("write_mapping", "write_mapping.json"), ("pdfeval_report", "pdfeval_report.json"),
+                           ("pdfeval_report_html", "pdfeval_report.html")):
             try:
                 shutil.copyfile(svc.artifact_path(rs.run_id, kind), out / name)
             except KeyError:
@@ -102,6 +103,13 @@ def _print_summary(svc, rs, out: Optional[Path], as_json: bool) -> None:
                    f"PDF/UA identification added: {m.get('conformance_claimed')}")
         typer.echo(f"  experimental WCAG3-inspired score (research metric, not a conformance level): "
                    f"{m.get('experimental_wcag3_inspired_score')}")
+        pe = m.get("pdfeval") or {}
+        if pe.get("ran"):
+            typer.echo(f"  pdfeval (independent, deterministic part only): T={pe.get('T')} "
+                       f"status={pe.get('conformance_status')} integrity={pe.get('integrity')} "
+                       f"failing={','.join(pe.get('failing') or []) or '-'} ({pe.get('duration_s')}s)")
+        else:
+            typer.echo(f"  pdfeval: not run ({pe.get('reason', 'unknown')})")
     if run["error"]:
         typer.echo(f"  error: {run['error']}")
     if out is not None:
@@ -112,7 +120,6 @@ def _print_summary(svc, rs, out: Optional[Path], as_json: bool) -> None:
 def process(file: Path = typer.Argument(..., exists=True, dir_okay=False),
             pipeline: str = typer.Option("auto", "--pipeline", "-p", help="auto|baseline|hybrid|image_first|preserve|<yaml>"),
             out: Optional[Path] = typer.Option(None, "--out", "-o", help="copy outputs to this directory"),
-            semantic_eval: bool = typer.Option(False, help="add the GenAI semantic evaluator (evaluator_vlm role)"),
             profile: Optional[str] = typer.Option(None, help="veraPDF profile: auto|ua1|ua2|wt1a"),
             no_ocr: bool = typer.Option(False, help="disable OCR text recovery"),
             no_cache: bool = typer.Option(False, help="do not reuse cached stage outputs"),
@@ -121,7 +128,7 @@ def process(file: Path = typer.Argument(..., exists=True, dir_okay=False),
     """Remediate one PDF (synchronously, recorded in the run database)."""
     _setup_logging(verbose)
     svc = _svc()
-    opts = {"semantic_eval": semantic_eval, "no_ocr": no_ocr, "no_cache": no_cache}
+    opts = {"no_ocr": no_ocr, "no_cache": no_cache}
     if profile:
         opts["validation_profile"] = profile
     gt = _gt_for(file, gt_manifest)
@@ -149,13 +156,13 @@ def fix(file: Path = typer.Argument(..., exists=True, dir_okay=False), out: Opti
 
 @app.command()
 def evaluate(file: Path = typer.Argument(..., exists=True, dir_okay=False),
-             profile: Optional[str] = typer.Option(None), semantic_eval: bool = typer.Option(False),
+             profile: Optional[str] = typer.Option(None),
              gt_manifest: Optional[Path] = typer.Option(None), out: Optional[Path] = typer.Option(None, "--out", "-o"),
              as_json: bool = typer.Option(False, "--json")):
     """Evaluate an existing PDF without modifying it."""
     _setup_logging(False)
     svc = _svc()
-    opts: dict = {"semantic_eval": semantic_eval}
+    opts: dict = {}
     if profile:
         opts["validation_profile"] = profile
     gt = _gt_for(file, gt_manifest)
@@ -206,7 +213,7 @@ def batch(inputs: list[Path] = typer.Argument(..., help="PDF files and/or direct
     for row in svc.compare_runs([r["id"] for r in j["runs"]]):
         typer.echo(f"  {row['run_id']} {row['filename']:<24} {row['status']:<11} route={row['route']} "
                    f"pass={row['requirements_pass']} fail={row['requirements_fail']} vera_failed={row['verapdf_failed_rules']} "
-                   f"ua_claim={row['conformance_claimed']} {row['duration_s']}s")
+                   f"ua_claim={row['conformance_claimed']} pdfeval_T={row['pdfeval_T']} {row['duration_s']}s")
 
 
 @app.command()

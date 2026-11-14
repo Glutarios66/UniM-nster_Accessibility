@@ -1,21 +1,27 @@
-# Optional. Local development does not need Docker (see README).
+# Local pdfa11y API in the Ubuntu container (D41). Windows: inside WSL 2 (Ubuntu), macOS and Linux: directly.
+#   docker compose up --build -d     -> http://127.0.0.1:8000 (OpenAPI docs: /docs)
+#   docker compose logs -f
+#   docker compose down               (data stays in the volume pdfa11y-data)
+# The port is bound to 127.0.0.1 only, so the API without keys is not reachable from the network.
 services:
   api:
     build: .
-    ports: ["8000:8000"]
+    image: pdfa11y:local
+    ports: ["127.0.0.1:8000:8000"]
+    # optional own settings, e.g. uniGPT for hybrid: UNIGPT_API_KEY, PDFA11Y_LLM_PROVIDER=unigpt, ...
+    env_file:
+      - path: .env
+        required: false
     environment:
-      PDFA11Y_DATABASE_URL: sqlite:////data/pdfa11y.sqlite3
-      PDFA11Y_ALLOW_EXTERNAL_AI: "false"
-    volumes: ["pdfa11y-data:/data"]
-  worker:
-    build: .
-    command: ["uv", "run", "pdfa11y", "worker", "--concurrency", "2"]
-    environment:
-      PDFA11Y_DATABASE_URL: sqlite:////data/pdfa11y.sqlite3
-      PDFA11Y_EMBEDDED_WORKER: "false"
-    volumes: ["pdfa11y-data:/data"]
-  # ollama:                      # optional local models
-  #   image: ollama/ollama
-  #   ports: ["11434:11434"]
+      PDFA11Y_HOME: /data
+      PDFA11Y_API_AUTH: "off"          # local use only; never on a host reachable from the network
+      PDFA11Y_EMBEDDED_WORKER: "true"
+      PDFA11Y_WORKER_CONCURRENCY: "1"  # PaddleOCR needs up to ~13 GB RAM per run
+      PDFA11Y_AUTO_OUT: "off"
+      PDFA11Y_VERAPDF_BIN: /opt/verapdf/verapdf
+    volumes:
+      - pdfa11y-data:/data
+      - ./work:/work                   # exchange folder for CLI runs (docker compose run ... pdfa11y batch /work/in)
+    restart: unless-stopped
 volumes:
   pdfa11y-data: {}

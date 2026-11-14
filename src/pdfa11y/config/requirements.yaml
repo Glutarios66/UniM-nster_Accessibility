@@ -13,13 +13,13 @@ requirements:
     principle: perceivable
     title: Informative figures are identified as Figure elements
     priority: high
-    checks: [S05, "verapdf:7.3", "genai:alt_text"]
+    checks: [S05, "verapdf:7.3"]
     implementation: partial
   - id: PER-02
     principle: perceivable
     title: Figures have meaningful, equivalent alternative text
     priority: high
-    checks: [S05, "verapdf:7.3", "genai:alt_text"]
+    checks: [S05, "verapdf:7.3"]
     implementation: partial
     note: deterministic baseline can only reuse captions (flagged needs_review); real descriptions require a VLM
   - id: PER-03
@@ -44,13 +44,13 @@ requirements:
     principle: perceivable
     title: Headings are tagged with correct levels
     priority: high
-    checks: [S06, "verapdf:7.4", "genai:headings", "gt:headings"]
+    checks: [S06, "verapdf:7.4", "gt:headings"]
     implementation: implemented
   - id: PER-09
     principle: perceivable
     title: Logical reading order matches the intended order
     priority: high
-    checks: ["genai:reading_order", "gt:reading_order"]
+    checks: ["gt:reading_order"]
     implementation: partial
     note: no purely technical check can establish semantic reading order; ground truth or semantic evaluation needed
   - id: PER-10
@@ -69,7 +69,7 @@ requirements:
     principle: perceivable
     title: Data tables use Table/TR/TH/TD with header associations
     priority: high
-    checks: [S09, "verapdf:7.5", "genai:tables", "gt:tables"]
+    checks: [S09, "verapdf:7.5", "gt:tables"]
     implementation: partial
     note: ruled tables only (pdfplumber lines strategy); borderless tables are not detected deterministically
   - id: PER-19

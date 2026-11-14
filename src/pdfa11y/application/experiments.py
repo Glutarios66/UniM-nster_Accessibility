@@ -10,7 +10,7 @@ Spec (YAML)::
     pipelines: [baseline, auto, hybrid, image_first]
     repeats: 1                           # >1 exposes variance of non-deterministic (AI) runs
     concurrency: 2
-    options: {semantic_eval: false}
+    options: {no_cache: false}
 """
 
 from __future__ import annotations

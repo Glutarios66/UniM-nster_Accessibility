@@ -28,12 +28,10 @@ from pdfa11y.infrastructure.db import ApiKey
 from pdfa11y.infrastructure.storage import safe_filename
 
 ARTIFACT_KINDS = ["output_pdf", "ir", "evaluation_report", "manifest", "verapdf_report", "write_mapping", "ai_calls",
-                  "working_pdf"]
+                  "working_pdf", "pdfeval_report", "pdfeval_report_html"]
 
 
 class RunOptions(BaseModel):
-    semantic_eval: bool = False
-    semantic_repeats: int = 1
     validation_profile: Optional[Literal["auto", "ua1", "ua2", "wt1a", "wt1r"]] = None
     no_ocr: bool = False
     no_cache: bool = False
@@ -139,8 +137,6 @@ def create_app(service: Optional[Service] = None, embedded_worker: Optional[bool
                 cfg = load_pipeline(p)
                 if any(getattr(get_adapter(st.adapter), "uses_genai", False) for st in cfg.steps if not st.optional):
                     raise HTTPException(403, f"pipeline {p!r} needs GenAI, which this key may not use")
-            if opts.get("semantic_eval"):
-                raise HTTPException(403, "semantic_eval (GenAI) is not allowed for this key")
             opts = {**opts, "deny_external_ai": True}
         used = keys.runs_last_24h(key)
         if used + n_runs > key.runs_per_day:
@@ -389,7 +385,7 @@ def create_app(service: Optional[Service] = None, embedded_worker: Optional[bool
             p = svc.artifact_path(run_id, kind)
         except KeyError:
             raise HTTPException(404, "artifact not available")
-        media = "application/pdf" if p.suffix == ".pdf" else "application/json"
+        media = {".pdf": "application/pdf", ".html": "text/html"}.get(p.suffix, "application/json")
         return FileResponse(p, media_type=media, filename=f"{run_id}-{p.name}")
 
     @app.post("/runs/{run_id}/rerun", tags=["runs"], status_code=202, response_model=JobAccepted)

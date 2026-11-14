@@ -69,6 +69,8 @@ Status values:
 | D37 | A catalog `/Lang` that the running text clearly contradicts (other primary language, lingua ≥ 0.9, ≥ 50 words) is replaced by the detected language | 2026-11-14 | accepted | yes | dry run over the stored IRs of 14 Test Files (only Beispiel-Dokument changes); end to end `auto` on Beispiel-Dokument; `tests/test_langdetect.py` |
 | D38 | Heading levels: equal input levels stay siblings (stack instead of "previous + 1") **(Decision 1 reverted 2026-11-14, R-25)**; an existing outline whose titles are not on their target pages is rebuilt from headings | 2026-11-14 | partly reverted | yes | `results/d38_levels_outline.json` (baseline A/B over 14 Test Files; pdfeval T unchanged); `tests/test_outline.py` |
 | D39 | Bookmark titles rebuilt from the heading's spans (stream order for interleaved runs, overprint duplicates and smaller text removed, letter spacing, drop caps and line-end hyphenation joined); structure tree unchanged | 2026-11-14 | accepted | yes | `results/d39_bookmark_titles.json` (586 bookmarks of 14 Test Files against PDFium text: word order 542 → 566, exact 517 → 561, 0 worse); `tests/test_outline_titles.py` |
+| D40 | The deterministic part of pdfeval runs after every pdfa11y run (external program, no GenAI); the internal GenAI judge (rubric 0–3) is removed | 2026-11-14 | accepted | yes | `tests/test_pdfeval_hook.py`; never-run check: 0 of 1,020 local runs had `semantic_eval` |
+| D41 | Second way to the API: a local Ubuntu 24.04 container with the university VM's toolchain (Windows via WSL 2), next to the shared API on the VM | 2026-11-14 | accepted | no (not yet built) | `Dockerfile`, `docker-compose.yml`, `.dockerignore`, `deploy/docker/verapdf-auto-install.xml` |
 | P1 | Remove `llm_refine` from `hybrid` | 2026-11-08 | proposed | yes | D25 |
 | P2 | Narrow the `maybe_formulas` condition of the baseline | 2026-11-08 | proposed | undocumented | D25 |
 | P3 | Refine R1 for documents whose existing lists or tables are defective | 2026-11-08 | proposed | undocumented | D25 |
@@ -195,7 +197,7 @@ capability matrix.
 
 * Provider-independent ports (`AIProvider`), configured per role (`llm`, `vlm`,
   `evaluator_llm`, `evaluator_vlm`), so evaluation can use a different model
-  from remediation.
+  from remediation. (The evaluator roles were removed with the internal judge in D40.)
 * Remote providers require `PDFA11Y_ALLOW_EXTERNAL_AI=true` (explicit consent);
   Ollama is local.
 * Outputs are schema-constrained (`output_config.format`) and validated with
@@ -1123,6 +1125,51 @@ semantic (VLM classifies Figure crops) or using a layout detector, is not built 
   MÜNSTE"; lehrreich cover, L-SEM-20). Which headings become bookmarks and their hierarchy are unchanged (fact boxes
   such as "866 Studierende*" stay bookmarks; staircase levels, L-SEM-23). The thresholds come from the observed cases
   and were not optimised.
+
+## D40 pdfeval after every run instead of an internal GenAI judge (2026-11-14)
+
+* **Context.** pdfa11y had an optional internal GenAI judge (`genai_semantic_eval`, roles `evaluator_llm` /
+  `evaluator_vlm`, 6 criteria on a 0–3 scale, prompt `eval-1.0`), next to pdfeval with 35 semantic rules on a 0–4
+  rubric each. The reason for the two scales is undocumented; the two judges were built separately. The internal judge
+  was never run: none of the 1,020 runs in the local database enabled it, and no `evaluator_vlm` model was configured.
+  The author found two scales confusing and wanted an evaluation after every run, but without the semantic part.
+* **Decision.** After every run `execute_run` starts pdfeval (`pdfeval evaluate <output> --original <input>`) as an
+  external program, like veraPDF, without `--provider`; every `PDFEVAL_*` variable that could select a provider is
+  removed from its environment and its working directory is the report folder, so no project `.env` is read. The
+  summary (T, statuses, integrity, failing requirements) goes into `metrics.pdfeval`, the reports into the artifacts
+  `pdfeval_report` and `pdfeval_report_html`. The internal judge, its prompt, its option `semantic_eval` (CLI, API),
+  the evaluator roles and the 0–3 metrics (`semantic_mean_score_0_3`, `semantic_score`) are removed.
+* **Why pdfeval and not a 0–4 internal judge.** The same scale with different criteria would still not be comparable,
+  two rule sets would drift apart, and the internal judge used the remediation model by default. pdfeval is
+  independent by construction (ADR-0001) and gives the figures the thesis uses.
+* **Why only the deterministic part.** The semantic part costs credits (median 0.046 per document in the benchmark,
+  about 2.7 × the `hybrid` remediation) from the budget shared on the VM; author's decision.
+* **Costs.** Run time: pdfeval took 21 s on GPT.pdf and 117 s on wissen_leben (local, 2026-11-14), mostly veraPDF,
+  which pdfeval runs again with its own profile mapping.
+* **Safety.** A missing installation, a timeout (`PDFA11Y_PDFEVAL_TIMEOUT_S`, 900 s) or an error is recorded as
+  `ran: false` and never fails the run. Off with `PDFA11Y_PDFEVAL=off` or the run option `pdfeval: false`.
+
+## D41 Local container with the same Ubuntu toolchain as the VM (2026-11-14)
+
+* **Context.** The author wants two ways to the API: the shared API on the university VM, and running the project
+  locally. Contributors use Windows, macOS and Linux; tool installation, paths and tool behaviour differ (veraPDF,
+  Tesseract languages, Java, the Paddle/OpenCV system libraries, and oneDNN on x86, R-24). The existing `Dockerfile`
+  (2026-11-03, python:3.12-slim, no German Tesseract, no libgl1, no pdfeval, unfinished veraPDF download) had never
+  been built (L-OPS-05).
+* **Decision.** A new image on `ubuntu:24.04` with the VM's toolchain: Python 3.12 from Ubuntu, OpenJDK 21, veraPDF
+  1.30.3 installed unattended (CLI pack only) after checking its GPG signature against the published fingerprint,
+  Tesseract 5 (deu, eng), uv 0.13.7, libgl1/libglib/libgomp. Python dependencies in project virtual environments
+  (`.venv`, `pdfeval/.venv`) from the lock files (`uv sync --frozen --no-dev`), so D40 works in the container.
+  Unprivileged user, data, caches and models in the volume `/data`. `docker-compose.yml`: one service with the
+  embedded worker, port bound to `127.0.0.1:8000`, `PDFA11Y_API_AUTH=off` (local only), `.env` optional and never
+  copied into the image (allowlist `.dockerignore`), GenAI off unless the user sets their own key and consent.
+  Windows: WSL 2 with Ubuntu and Docker (Desktop with WSL integration or Engine inside Ubuntu); `.gitattributes`
+  keeps LF line endings for scripts and deployment files.
+* **Why Ubuntu and not python:3.12-slim.** The VM runs Ubuntu 24.04; the same distribution gives the same package
+  versions of Tesseract, Java and the system libraries, so results in the container can be compared with the VM.
+* **Not done.** No dev container definition for editors; the separate `worker` service of the old compose file was
+  dropped (own AI keys need the embedded worker, L-OPS-07).
+* **Status.** Written, not yet built: no Docker on the development Mac (L-OPS-05).
 
 ## P1 Remove `llm_refine` from `hybrid` (proposed, 2026-11-08)
 

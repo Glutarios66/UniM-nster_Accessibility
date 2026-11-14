@@ -45,6 +45,11 @@ GenAI*.
     scanned pages.
 * Optional GenAI: an Anthropic API key, or a local Ollama with a vision model.
 
+**Two ways to use the API:** the shared instance on the university VM (university network or VPN, API key;
+`deploy/server/README.md`), or locally in the Ubuntu container: `docker compose up --build -d` →
+`http://127.0.0.1:8000` (Windows via WSL 2; image with the VM's toolchain, D41; build not yet tested). Details in
+German: [docs/ANLEITUNG.md](docs/ANLEITUNG.md), section 12.
+
 ## Quick start (executed; see [docs/verification.md](docs/verification.md))
 
 ```bash
@@ -91,6 +96,7 @@ API:
 | `ai_calls.json` | ledger: hashes, usage and cost, no document text |
 | `manifest.json` | code and dependency versions, pipeline config, stage timings, decisions, route |
 | `execution_report.json` | selected pipeline and reason, document characteristics, technology per stage, decisions, fallbacks |
+| `pdfeval_report.json` / `.html` | independent evaluation by pdfeval after every run, deterministic part only (T, integrity, failing requirements; D40; off with `PDFA11Y_PDFEVAL=off`) |
 
 ## Enabling GenAI
 
@@ -98,14 +104,12 @@ API:
 export ANTHROPIC_API_KEY=...                # never commit keys; see .env.example
 export PDFA11Y_ALLOW_EXTERNAL_AI=true       # explicit consent: document content is sent to the provider
 export PDFA11Y_LLM_PROVIDER=anthropic PDFA11Y_VLM_PROVIDER=anthropic      # default model claude-opus-5-5
-export PDFA11Y_EVAL_VLM_PROVIDER=anthropic PDFA11Y_EVAL_VLM_MODEL=claude-sonnet-5-5   # separate judge
-uv run pdfa11y process paper.pdf -p hybrid --semantic-eval
+uv run pdfa11y process paper.pdf -p hybrid
 
 # uniGPT (Universität Münster, OpenAI-compatible; key in the git-ignored .env as UNIGPT_API_KEY)
 export PDFA11Y_ALLOW_EXTERNAL_AI=true
 export PDFA11Y_LLM_PROVIDER=unigpt PDFA11Y_LLM_MODEL=gemma-4-31B-it
 export PDFA11Y_VLM_PROVIDER=unigpt PDFA11Y_VLM_MODEL=gemma-4-31B-it            # vision: gemma-4-31B-it, DeepSeek-V4-Flash, gemma-3-27b-it
-export PDFA11Y_EVAL_VLM_PROVIDER=unigpt PDFA11Y_EVAL_VLM_MODEL=DeepSeek-V4-Flash   # separate judge
 uv run pdfa11y process paper.pdf -p hybrid
 
 # LiteLLM proxy in front of all models: one endpoint, central spend and budgets (deploy/litellm/README.md)

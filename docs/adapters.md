@@ -14,7 +14,7 @@ class MyStructure(StageAdapter):
     stage = Stage.STRUCTURE
     version = "1.0"                   # bump on behavioural change (part of the cache key and manifest)
     description = "..."
-    requires = ("vlm",)               # capabilities: verapdf | tesseract | llm | vlm | evaluator_llm | evaluator_vlm
+    requires = ("vlm",)               # capabilities: verapdf | tesseract | llm | vlm | pdfeval
     uses_genai = True
     deterministic = False             # False => never cached
     Params = MyParams

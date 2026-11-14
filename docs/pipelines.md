@@ -51,8 +51,7 @@ A stage may hold several steps (a chain). For example, `enrich` can be
 
 | Option | Effect |
 |---|---|
-| `semantic_eval` | appends `genai_semantic_eval` (optional step, `evaluator_vlm` role) |
-| `semantic_repeats` | repeated judgments, so their variance is reported |
+| `pdfeval` | `false` skips the deterministic pdfeval run after the pipeline (default on, D40; globally `PDFA11Y_PDFEVAL=off`) |
 | `validation_profile` | veraPDF profile: `auto` (ua1 for PDF 1.x, ua2 for PDF 2.0), `ua1`, `ua2`, `wt1a`, `wt1r` |
 | `no_ocr` | replaces text recovery with `none` (reports pages without text) |
 | `no_cache` | disables stage caching |

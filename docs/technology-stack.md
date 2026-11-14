@@ -16,7 +16,7 @@ the pipeline benchmark). Licences: [licensing.md](licensing.md).
 | **pikepdf** (qpdf) | 10.17.0 | Object model, content-stream parse/unparse, writing structure trees, metadata | parse, write, validate | `adapters/parsing/pikepdf_parser.py`, `adapters/writer/*`, `adapters/validation/structural.py` | T1: only candidate with full read/write access to structure tree and content operators; 7 ms for 32 pages (D5, T1) | No layout/text geometry of its own | used |
 | **pdfminer.six** | 20260107 | Glyph decoding, fonts, encodings, glyph geometry | layout (also parse page features) | Interpreter driven operator by operator with pikepdf's operator list (`adapters/layout/grounded.py`) | Only library whose interpreter can be driven per operator, giving the glyph ↔ operator mapping needed for tagging (D2, T2) | Slow on large documents; Form XObject text cannot be split per glyph (D3) | used |
 | **pdfplumber** | 0.11.10 | Ruled-table detection (lines strategy) | structure | `adapters/structure/rule_based.py` | Line-based table finder on top of pdfminer (D5) | Borderless tables are not detected | used |
-| **pypdfium2** (PDFium) | 5.14.0 | Rendering pages to images | OCR input, VLM input, formula/layout input, visual tests | `adapters/ai/render.py`, OCR and external adapters | T5: equivalent to PyMuPDF, faster, permissive licence | – | used |
+| **pypdfium2** (PDFium) | 5.14.0 | Rendering pages to images | OCR input, VLM input, formula/layout input, visual tests; independent text reference for the bookmark-title check (D39, evaluation only) | `adapters/ai/render.py`, OCR and external adapters | T5: equivalent to PyMuPDF, faster, permissive licence | – | used |
 | **Liberation Fonts** | 2.1.5 | Metric-compatible substitutes for non-embedded standard fonts | write | `adapters/writer/std_fonts.py`, `resources/fonts` | Free (SIL OFL 1.1) and designed to match the metrics of Arial/Helvetica, Times and Courier; checked: Mono identical to Courier, Sans/Serif differ from Helvetica/Times in 5 glyphs (D30) | substitute used only when all shown glyphs keep their width; shapes differ slightly; no Symbol/ZapfDingbats | used |
 | **fontTools** | 4.67.0 | Glyphless OCR font; reading `cmap`/`post` for ToUnicode repair; subsetting the Liberation substitutes | text_recovery, write | `adapters/ocr/text_layer.py`, `adapters/writer/tounicode.py`, `ua_fixups.py` | Undocumented beyond the D15/D22 descriptions | – | used |
 | **Pillow** | 13.0.0 | Image handling | various | – | Undocumented | – | used |
@@ -57,7 +57,7 @@ the pipeline benchmark). Licences: [licensing.md](licensing.md).
 ## 5. Generative AI
 
 Access to all models goes through `adapters/ai/gateway.py::AIGateway` (roles, consent, budget, schema validation,
-ledger). Roles: `llm`, `vlm`, `evaluator_llm`, `evaluator_vlm`.
+ledger). Roles: `llm`, `vlm` (the evaluator roles were removed with the internal GenAI judge, D40; pdfeval has its own provider configuration).
 
 | Model | Provider | Role(s) | Where used | Evidence | Status |
 |---|---|---|---|---|---|
@@ -102,7 +102,7 @@ model rejects it (D20). OpenAI reasoning models and Gemini 3 are sent without `t
 | reportlab | 5.1.0 (dev) | Synthetic fixtures | `devtools/fixtures.py` |
 | pytest (+ pytest-timeout) | 9.2.0 | Tests | `tests/` |
 | Caddy, systemd | server only | HTTPS reverse proxy and services for the public API | `deploy/server/` |
-| Docker / compose | – | `Dockerfile`, `docker-compose.yml` provided | not built or tested |
+| Docker / compose | Ubuntu 24.04 base, uv 0.13.7 image `ghcr.io/astral-sh/uv:0.13.7` | Local API and CLI in the same toolchain as the university VM (D41): Python 3.12, OpenJDK 21, veraPDF 1.30.3 (IzPack unattended install, GPG signature checked against fingerprint 13DD…7FE7), Tesseract 5 deu/eng, libgl1/libglib/libgomp for Paddle, project `.venv` and `pdfeval/.venv` from the lock files; Windows via WSL 2 | written, not yet built or tested |
 
 ## 8. How heavy tools are isolated
 

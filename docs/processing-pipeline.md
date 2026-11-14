@@ -336,7 +336,10 @@ Validation runs on the **output PDF**, never on the IR.
 | `structural_checks` | deterministic | S01–S15 (independent re-parse): tree and MarkInfo, roles, MCID/ParentTree/OBJR round trip, all content tagged or artifact (+ plausibility of the artifact share), Figure alt, heading hierarchy, paragraphs, lists, tables, annotations/links, language, title, fonts, bookmarks, text on image pages |
 | `verapdf` | deterministic | Official rules; profile `auto` = ua1 for PDF 1.x, ua2 for PDF 2.0; `wt1a`/`wt1r` on request; clause-level evidence |
 | `ground_truth` | deterministic | Against dataset annotations (headings F1 and order, language, list/table/figure counts) when a manifest is passed |
-| `genai_semantic_eval` | GenAI | Optional (`--semantic-eval`), separate `evaluator_vlm` role, rubric 0–3 |
-| **pdfeval** (separate package) | deterministic + GenAI | 43 requirements, 111 rules, T/S/Q, integrity against the original |
+| **pdfeval**, deterministic part (after every run, D40) | deterministic | started by `execute_run` after the pipeline on the output with the original; T, integrity, failing requirements in `metrics.pdfeval`; no GenAI |
+| **pdfeval** (separate package, own call) | deterministic + GenAI | 43 requirements, 111 rules, T/S/Q, integrity against the original |
+
+The internal GenAI judge `genai_semantic_eval` (rubric 0–3) was removed by D40; semantic judgments come only from
+pdfeval (rubric 0–4).
 
 Details, metrics and results: [evaluation.md](evaluation.md).

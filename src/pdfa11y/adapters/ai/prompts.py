@@ -200,34 +200,5 @@ PAGE_SCHEMA = {
     "additionalProperties": False,
 }
 
-EVAL_VERSION = "eval-1.0"
-EVAL_SYSTEM = (
-    "You are an independent accessibility evaluator. You compare the rendered pages of a PDF with the logical "
-    "structure and alternative texts that a remediation tool wrote into it. " + UNTRUSTED +
-    " Score each criterion on a 0-3 scale: 3 = correct/equivalent, 2 = minor issues, 1 = major issues, "
-    "0 = wrong or missing. Mark a criterion not applicable when the document has no such content. "
-    "Be calibrated; report your confidence (0-1) and a short rationale citing evidence."
-)
-EVAL_CRITERIA = ["alt_text", "reading_order", "headings", "figure_captions", "tables", "lists"]
-EVAL_SCHEMA = {
-    "type": "object",
-    "properties": {
-        "criteria": {"type": "array", "items": {
-            "type": "object",
-            "properties": {
-                "criterion": {"type": "string", "enum": EVAL_CRITERIA},
-                "applicable": {"type": "boolean"},
-                "score": {"type": "integer", "enum": [0, 1, 2, 3]},
-                "confidence": {"type": "number"},
-                "rationale": {"type": "string"},
-            },
-            "required": ["criterion", "applicable", "score", "confidence", "rationale"],
-            "additionalProperties": False}},
-    },
-    "required": ["criteria"],
-    "additionalProperties": False,
-}
-
-
 def fence(text: str) -> str:
     return "<document_content>\n" + text.replace("</document_content>", "</ document_content>") + "\n</document_content>"

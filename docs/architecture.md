@@ -15,8 +15,10 @@ The repository contains two independent Python packages:
 
 The separation is deliberate: the evaluator must not share code with the system it evaluates, so that evaluation
 results are not an artefact of the remediation code (see [design-decisions.md](design-decisions.md), D1, and
-pdfeval ADR-0001). pdfa11y also contains a smaller internal evaluation (structural checks, veraPDF, ground truth,
-optional GenAI judge) that runs inside each pipeline; see [evaluation.md](evaluation.md) for how the two relate.
+pdfeval ADR-0001). pdfa11y also contains a smaller internal evaluation (structural checks, veraPDF, ground truth)
+that runs inside each pipeline. After every run, `application/services.py::execute_run` starts the deterministic part
+of pdfeval as an external program on the output (`adapters/validation/pdfeval_runner.py`, D40); pdfeval still imports
+nothing from pdfa11y. See [evaluation.md](evaluation.md) for how the two relate.
 
 Architectural style of pdfa11y: a **modular monolith with ports and adapters**. Each processing stage is a port
 (`ports/stage.py::StageAdapter`); every technology is an adapter registered by name
@@ -77,7 +79,7 @@ flowchart TB
 | `adapters/structure/` | Stage 3: rule-based, existing tags, external layout tools | `RuleBasedStructure`, `ExistingTagsStructure`, `regions.build_from_regions` |
 | `adapters/enrich/` | Stage 4: language, title, alt-text policy, formulas, navigation links | `RuleSemantics`, `FormulaRecognition`, `NavigationLinks` |
 | `adapters/ai/` | GenAI adapters and providers | `GenAIAltText`, `LLMStructureRefiner`, `VLMPageStructure`, `GenAISemanticEvaluator`, `AIGateway` |
-| `adapters/writer/` | Stage 5: content tagging, structure tree, PDF/UA repairs, PDF/UA-2, footnotes, ToUnicode | `PikePDFStructWriter`, `content_tagger.tag_page`, `ua_fixups.apply`, `ua2.apply` |
+| `adapters/writer/` | Stage 5: content tagging, structure tree, PDF/UA repairs, PDF/UA-2, footnotes, ToUnicode, standard-font substitutes, bookmarks | `PikePDFStructWriter`, `content_tagger.tag_page`, `ua_fixups.apply`, `ua2.apply`, `std_fonts`, `outline_titles.bookmark_title` (D39) |
 | `adapters/validation/` | Stage 6: independent structural checker, veraPDF, ground truth, conformance gate, report aggregation | `run_structural_checks`, `run_verapdf`, `ConformanceGate`, `aggregate` |
 | `adapters/external/` | Runner scripts executed in isolated environments (no pdfa11y imports) | `paddle_runner.py`, `docling_runner.py`, ... |
 | `infrastructure/` | Settings (`.env`), capability discovery, database, storage, in-memory user AI keys | `get_settings`, `get_capability`, `Database`, `LocalStorage`, `secrets.VAULT`, `secrets.redact` |
@@ -101,7 +103,7 @@ used in the thesis as follows; the full description of each stage is in
 | 4 Semantic Tagging and Enrichment | `enrich` (chain) | `rule_semantics`, `contrast_repair`, `formula_recognition`, `genai_alt_text`, `genai_long_description`, `navigation_links` |
 | 5 Structure Tree Construction and Reading Order | `write` | `pikepdf_struct_writer` |
 | 6 Accessibility Remediation | `write` (inside the writer) | `ua_fixups`, `tounicode`, `footnotes`, `ua2`, `conformance_gate` |
-| 7 Validation and Evaluation | `validate` | `structural_checks`, `verapdf`, `ground_truth`; separately `pdfeval` |
+| 7 Validation and Evaluation | `validate` | `structural_checks`, `verapdf`, `ground_truth`; after every run the deterministic part of `pdfeval` (D40); semantic `pdfeval` separately |
 
 Stages 5 and 6 are one engine stage because the repairs operate on the written PDF object graph; they are separate
 modules, not separate adapters.

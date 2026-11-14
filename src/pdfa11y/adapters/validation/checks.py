@@ -31,4 +31,4 @@ class CheckResult(BaseModel):
     evidence: list[str] = Field(default_factory=list)
     confidence: float = 1.0
     failure_kind: Optional[str] = None  # absent_feature|invalid_implementation|inconclusive|validator_unavailable
-    score: Optional[float] = None  # 0..3 for semantic checks
+    score: Optional[float] = None

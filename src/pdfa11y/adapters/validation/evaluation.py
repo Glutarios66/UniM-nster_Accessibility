@@ -45,11 +45,10 @@ class RequirementResult(BaseModel):
     evidence: list[str] = Field(default_factory=list)
     confidence: float = 1.0
     conflicts: list[str] = Field(default_factory=list)
-    semantic_score: Optional[float] = None
 
 
 class EvaluationReport(BaseModel):
-    report_version: str = "1.0"
+    report_version: str = "1.1"  # 1.1 (D40): no semantic_score / semantic_mean_score_0_3; semantic judgment is pdfeval's
     created: str = Field(default_factory=utcnow)
     pdf: str
     pdf_sha256: Optional[str] = None
@@ -61,7 +60,7 @@ class EvaluationReport(BaseModel):
     disclaimer: str = (
         "Technical checks verify machine-checkable structure only. veraPDF results cover the machine-verifiable "
         "subset of the selected profile and do not establish semantic correctness (e.g. alt-text quality, reading "
-        "order). GenAI scores are model judgments, not ground truth. The experimental score is a research metric "
+        "order); the independent pdfeval evaluation of the run (deterministic part) is in the run's pdfeval report. The experimental score is a research metric "
         "inspired by WCAG 3 and is NOT a WCAG 3 conformance level."
     )
 
@@ -105,13 +104,11 @@ def aggregate(pdf: str, checks: list[CheckResult], methods: dict[str, dict[str, 
     for req in cat:
         rel = [c for c in checks if req.id in c.requirement_ids]
         status, applicable, conflicts = _status_of(rel, req)
-        sem = [c.score for c in rel if c.score is not None]
         rep.requirements.append(RequirementResult(
             id=req.id, title=req.title, priority=req.priority, implementation=req.implementation,
             applicable=applicable, status=status, methods=sorted({c.method for c in rel}),
             check_ids=[c.check_id for c in rel], evidence=[e for c in rel for e in c.evidence][:6],
-            confidence=min([c.confidence for c in rel], default=0.0), conflicts=conflicts,
-            semantic_score=round(sum(sem) / len(sem), 3) if sem else None))
+            confidence=min([c.confidence for c in rel], default=0.0), conflicts=conflicts))
     rep.metrics = compute_metrics(rep, timing)
     return rep
 
@@ -125,7 +122,6 @@ def compute_metrics(rep: EvaluationReport, timing: Optional[dict[str, float]] = 
     struct_checks = [c for c in rep.checks if c.method.startswith("structural:") and c.applicable
                      and c.status in (CheckStatus.PASS, CheckStatus.FAIL, CheckStatus.WARNING)]
     vera = rep.methods.get("verapdf", {})
-    sem_scores = [c.score for c in rep.checks if c.method.startswith("genai:") and c.score is not None]
     # experimental, WCAG3-inspired weighted score over tested requirements
     num = den = 0.0
     critical = 0
@@ -152,8 +148,6 @@ def compute_metrics(rep: EvaluationReport, timing: Optional[dict[str, float]] = 
         "verapdf_compliant": vera.get("compliant") if vera.get("ran") else None,
         "verapdf_failed_rules": vera.get("failed_rules") if vera.get("ran") else None,
         "verapdf_failed_checks": vera.get("failed_checks") if vera.get("ran") else None,
-        "semantic_mean_score_0_3": round(sum(sem_scores) / len(sem_scores), 3) if sem_scores else None,
-        "semantic_evaluated": bool(sem_scores),
         "critical_failures": critical,
         "experimental_wcag3_inspired_score": round(100 * num / den, 1) if den else None,
         "experimental_score_note": "research metric over tested requirements only; not a WCAG 3 Bronze/Silver/Gold rating",

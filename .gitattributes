@@ -1,0 +1,6 @@
+# Shell scripts, the Dockerfile and deployment files keep LF line endings on Windows checkouts too (WSL, Docker).
+*.sh text eol=lf
+Dockerfile text eol=lf
+docker-compose.yml text eol=lf
+.dockerignore text eol=lf
+deploy/** text eol=lf

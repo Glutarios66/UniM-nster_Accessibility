@@ -85,13 +85,19 @@ def get_capability(name: str) -> Capability:
         return _tesseract()
     if name == "verapdf":
         return _verapdf()
-    if name in ("llm", "vlm", "evaluator_llm", "evaluator_vlm"):
+    if name in ("llm", "vlm"):
         return _ai(name)
+    if name == "pdfeval":
+        from pdfa11y.adapters.validation.pdfeval_runner import PDFEVAL_DIR, command
+        cmd = command()
+        return Capability("pdfeval", cmd is not None, " ".join(cmd) if cmd else
+                          f"not installed ({PDFEVAL_DIR / '.venv'} missing; uv sync in pdfeval/ or PDFA11Y_PDFEVAL_CMD)",
+                          info={"mode": "deterministic only, after every run (D40)"})
     return Capability(name, False, "unknown capability")
 
 
 def capabilities_report() -> dict[str, dict[str, Any]]:
-    return {n: asdict(get_capability(n)) for n in ("verapdf", "tesseract", "llm", "vlm", "evaluator_llm", "evaluator_vlm",
+    return {n: asdict(get_capability(n)) for n in ("verapdf", "tesseract", "llm", "vlm", "pdfeval",
                                                    "java", "opendataloader", "docling", "doclayout_yolo",
                                                    "easyocr", "paddleocr")}
 

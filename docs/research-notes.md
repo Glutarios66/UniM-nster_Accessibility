@@ -215,4 +215,8 @@ Evidence abbreviations:
   line together (lehrreich, wissen; D39). Overprinting as a visual effect duplicates every glyph with an identical box.
 - [O] Comparing bookmark titles with an independent extractor (PDFium) gives an automatic check of word order and
   spacing without ground truth (586 titles, D39); it cannot judge which headings deserve a bookmark.
+- [O] 2026-11-14: The optional internal GenAI judge of pdfa11y was never enabled in 1,020 local runs; all semantic
+  judgments of the project came from pdfeval. An evaluator inside the remediation tool, with its own scale (0–3
+  against pdfeval's 0–4) and by default the remediation model, adds a second, incomparable number without being used.
+  Replaced by running pdfeval's deterministic part after every run (D40).
 

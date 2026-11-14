@@ -586,3 +586,59 @@ thesis relevance.
 - **Documentation:** D39, processing-pipeline, implementation, accessibility-requirements (OPE-05), evaluation,
   limitations (L-SEM-24), research-notes.
 
+## 2026-11-14 Documentation check against the code
+
+- Regenerated `docs/openapi.json` and `docs/requirements_mapping.md` (`scripts/gen_docs.py`).
+- `ANLEITUNG.md`: `batch` copies the remediated PDFs to `out/batch_<date>_<time>/` (`PDFA11Y_AUTO_OUT`); new part on
+  using the university VM (single PDF, batch, status, download with `-f`, `curl: (26)`).
+- `limitations.md`: L-OPS-03 (only the 1&1 server lacks AI and Paddle; the VM gives the local `auto` results),
+  L-OPS-04 (VM code state after R-25, D39 not deployed), L-EVAL-16 (D38 revert, D39).
+- `architecture.md`: writer module row with `std_fonts` and `outline_titles`. `technology-stack.md`: pypdfium2 as
+  the reference extractor of the D39 check. `deploy/server/README.md`: last code update of the VM.
+- Checked without change: test counts (156 functions, 180 cases), pipeline table against the YAML files, figure text
+  of the heading rule (matches the reverted rule), docs index.
+
+## 2026-11-14 University VM updated with D39
+
+- `deploy/server/update.sh`: `outline_titles.py` (new), `pikepdf_writer.py`, `deploy/server/README.md`; no file differs
+  afterwards.
+- Check: wissen_leben `baseline` on the VM (run-50a0d52dfdcf): `writer.bookmark_titles` "24 of 117 titles repaired";
+  the 117 bookmarks are identical to the local `baseline` run (run-bde0bc9b1ba1).
+
+
+## 2026-11-14 pdfeval after every run; internal GenAI judge removed (D40)
+
+- **Trigger:** the author asked why the internal GenAI judge uses 0–3 and pdfeval 0–4 (rationale undocumented), and
+  decided: the deterministic part of pdfeval after every pdfa11y run, the semantic part not.
+- **Finding:** the internal judge was never run (0 of 1,020 local runs with `semantic_eval`; no `evaluator_vlm`
+  model configured).
+- **Change:** `adapters/validation/pdfeval_runner.py` (`run_pdfeval`, `summarize`, `command`, `STRIP_ENV`); hook in
+  `services.execute_run` (`metrics.pdfeval`, artifacts `pdfeval_report`, `pdfeval_report_html`, compare row
+  `pdfeval_T`, `pdfeval_status`), execution report `independent_evaluation`, CLI line and copied reports; settings
+  `PDFA11Y_PDFEVAL`, `PDFA11Y_PDFEVAL_CMD`, `PDFA11Y_PDFEVAL_TIMEOUT_S`; capability `pdfeval`; API artifact kinds
+  (HTML served as `text/html`). Removed: `GenAISemanticEvaluator`, `EVAL_*` prompt (`eval-1.0`), option
+  `semantic_eval` / `semantic_repeats` (CLI, API), roles `evaluator_llm` / `evaluator_vlm`, the `genai:` checks of
+  the internal catalogue, metrics `semantic_mean_score_0_3` / `semantic_evaluated`, `RequirementResult.semantic_score`
+  (`evaluation_report` 1.1). `deploy/server/update.sh` transfers pdfeval's `src/`, `pyproject.toml`, `uv.lock`,
+  `.python-version`, `README.md` and runs `uv sync` there.
+- **Checks:** pdfeval duration 21 s (GPT.pdf) and 117 s (wissen_leben); CLI `baseline` on gesamtmitdb2518:
+  `pdfeval … T=0.9385 status=baseline_not_met integrity=passed failing=PER-01,UND-04 (11.7s)`, reports copied.
+- **Tests:** `tests/test_pdfeval_hook.py` (3); `test_genai.py` without the judge (roles with a priced model so the
+  cost check still measures); pdfa11y 183 passed.
+- **Documentation:** D40, architecture, processing-pipeline, pipelines, implementation, evaluation, technology-stack,
+  api, adapters, experiments, limitations (L-OPS-11), research-notes, README, ANLEITUNG, GenAI Analyse,
+  deploy/server/README; `openapi.json` regenerated.
+- **VM:** not yet updated.
+
+## 2026-11-14 Local container as the second way to the API (D41)
+
+- **Trigger:** the author wants the API either on the university VM or locally, the local way in a uniform Ubuntu
+  environment (WSL 2 on Windows) with a project `.venv`.
+- **Change:** new `Dockerfile` (Ubuntu 24.04, VM toolchain, veraPDF 1.30.3 with GPG check,
+  `deploy/docker/verapdf-auto-install.xml`), new `docker-compose.yml` (127.0.0.1:8000, auth off, volume `/data`,
+  folder `./work` for CLI runs), `.dockerignore` (allowlist), `.gitattributes` (LF). Source of the veraPDF URL, the
+  signature, the key fingerprint and the unattended install: docs.verapdf.org/install and
+  software.verapdf.org/releases/1.30/ (read 2026-11-14).
+- **Not tested:** the image was not built (no Docker on the development Mac).
+- **Documentation:** D41, ANLEITUNG section 12, README, technology-stack, limitations (L-OPS-05).
+

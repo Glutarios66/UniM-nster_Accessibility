@@ -33,7 +33,7 @@ def _load_builtin() -> None:
     if _REGISTRY:
         return
     from pdfa11y.adapters.ai.stage_adapters import (
-        GenAIAltText, GenAISemanticEvaluator, LLMStructureRefiner, VLMPageStructure,
+        GenAIAltText, LLMStructureRefiner, VLMPageStructure,
     )
     from pdfa11y.adapters.ai.long_description import GenAILongDescription
     from pdfa11y.adapters.ai.tables import GenAITables
@@ -59,7 +59,7 @@ def _load_builtin() -> None:
     for cls in (PikePDFParser, TesseractOCR, NoTextRecovery, PdfminerGroundedLayout, RuleBasedStructure,
                 ExistingTagsStructure, LLMStructureRefiner, VLMPageStructure, RuleSemantics, GenAIAltText,
                 PikePDFStructWriter, ConformanceGate, StructuralValidator, VeraPDFValidator, GroundTruthValidator,
-                GenAISemanticEvaluator, NavigationLinks, OpenDataLoaderStructure, DoclingStructure, DocLayoutYoloStructure,
+                NavigationLinks, OpenDataLoaderStructure, DoclingStructure, DocLayoutYoloStructure,
                 OpenDataLoaderTaggedWriter, EasyOCRText, PaddleOCRText, PaddleLayoutStructure, FormulaRecognition,
                 GenAITables, GenAILongDescription, ContrastRepair):
         register(cls)

@@ -1,0 +1,20 @@
+# Allowlist: only what the image needs. Never .env, keys, var/, out/, Test Files, experiments or caches.
+*
+!Dockerfile
+!pyproject.toml
+!uv.lock
+!.python-version
+!README.md
+!src/
+!fixtures/
+fixtures/external/
+!deploy/docker/
+!pdfeval/pyproject.toml
+!pdfeval/uv.lock
+!pdfeval/.python-version
+!pdfeval/README.md
+!pdfeval/src/
+**/__pycache__/
+**/*.pyc
+**/.DS_Store
+**/*.egg-info/

@@ -47,6 +47,9 @@ class Settings:
     # REST API: "required" (every request except /health and the docs needs an API key) or "off" (local use)
     api_auth: str = "required"
     log_level: str = "INFO"
+    # D40: deterministic pdfeval evaluation after every run (no GenAI)
+    pdfeval_enabled: bool = True
+    pdfeval_timeout_s: int = 900
     extra: dict[str, str] = field(default_factory=dict)
 
 
@@ -70,6 +73,8 @@ def get_settings() -> Settings:
         allow_external_ai=_env_bool("PDFA11Y_ALLOW_EXTERNAL_AI", False),
         api_auth=os.environ.get("PDFA11Y_API_AUTH", "required").strip().lower(),
         log_level=os.environ.get("PDFA11Y_LOG_LEVEL", "INFO"),
+        pdfeval_enabled=_env_bool("PDFA11Y_PDFEVAL", True),
+        pdfeval_timeout_s=int(os.environ.get("PDFA11Y_PDFEVAL_TIMEOUT_S", "900")),
     )
 
 

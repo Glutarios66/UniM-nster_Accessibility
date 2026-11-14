@@ -58,10 +58,11 @@ def build_execution_report(manifest: dict[str, Any]) -> dict[str, Any]:
         "fallbacks": fallbacks,
         "genai": {"used": calls > 0, "calls": calls, "external_transmission_allowed": (manifest.get("ai") or {}).get(
             "external_transmission_allowed"), "credits": max(ai.get("unigpt_credits") or 0, ai.get("unigpt_reported_cost") or 0),
-            "models": sorted({r["model"] for k, r in roles.items() if calls and k != "evaluator_vlm" and r.get("model")})},
+            "models": sorted({r["model"] for k, r in roles.items() if calls and r.get("model")})},
         "outcome": {"verapdf_profile": metrics.get("verapdf_profile"), "verapdf_compliant": metrics.get("verapdf_compliant"),
                     "verapdf_failed_rules": metrics.get("verapdf_failed_rules"),
                     "pdfua_identifier_set": metrics.get("conformance_claimed"), "needs_review_elements": metrics.get("needs_review_elements")},
+        "independent_evaluation": metrics.get("pdfeval") or {"ran": False},
     }
 
 

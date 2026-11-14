@@ -26,7 +26,8 @@ def isolated_home(tmp_path_factory):
     os.environ["PDFA11Y_ALLOW_EXTERNAL_AI"] = "false"
     os.environ["PDFA11Y_API_AUTH"] = "off"  # API tests without keys; test_api_auth.py turns it on explicitly
     os.environ["PDFA11Y_PADDLE_CMD"] = "false"  # never start the real PaddleOCR (models, minutes) in unit tests
-    for k in ("PDFA11Y_LLM_PROVIDER", "PDFA11Y_VLM_PROVIDER", "PDFA11Y_EVAL_VLM_PROVIDER", "PDFA11Y_EVAL_LLM_PROVIDER"):
+    os.environ["PDFA11Y_PDFEVAL"] = "off"  # pdfeval after every run (D40) only in test_pdfeval_hook.py
+    for k in ("PDFA11Y_LLM_PROVIDER", "PDFA11Y_VLM_PROVIDER"):
         os.environ.pop(k, None)
     from pdfa11y.infrastructure.settings import reset_settings_cache
     reset_settings_cache()

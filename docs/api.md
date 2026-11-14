@@ -67,7 +67,7 @@ A client may send its own provider key for OpenAI, Anthropic or Gemini with a re
 Behaviour:
 
 - The key replaces the server configuration for the remediation roles `llm` and `vlm` of these runs only. The
-  evaluator roles (`semantic_eval`) keep the server's models, so the judge stays independent of the generator.
+  evaluation after the run is pdfeval's deterministic part and uses no model (D40).
 - The API key must have GenAI permission (`allow_ai`); otherwise **403**. Header without provider (or the reverse):
   **422**. API without embedded worker: **503**. Reruns with an own key: **422** (submit a new job).
 - The key is never stored: the run options keep only `byok: {ref, provider, model}`. The key stays in the memory of

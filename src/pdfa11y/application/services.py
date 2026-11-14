@@ -26,7 +26,7 @@ from pdfa11y.infrastructure.db import Artifact, Database, Document, Job, Run, St
 from pdfa11y.infrastructure.settings import Settings, get_settings
 from pdfa11y.infrastructure.storage import LocalStorage, safe_filename, sha256_file
 from pdfa11y.ir.io import load_ir
-from pdfa11y.pipeline.config import PipelineConfig, StepConfig, load_pipeline
+from pdfa11y.pipeline.config import PipelineConfig, load_pipeline
 from pdfa11y.pipeline.context import StageContext
 from pdfa11y.pipeline.engine import Engine
 from pdfa11y.pipeline.registry import validate_pipeline
@@ -155,9 +155,6 @@ class Service:
     def resolve_pipeline(self, pipeline: str, options: dict[str, Any]) -> PipelineConfig:
         cfg = load_pipeline(pipeline)
         steps = list(cfg.steps)
-        if options.get("semantic_eval"):
-            steps.append(StepConfig(stage=Stage.VALIDATE, adapter="genai_semantic_eval", optional=True,
-                                    params={"repeats": int(options.get("semantic_repeats", 1))}))
         if options.get("validation_profile"):
             for st in steps:
                 if st.adapter == "verapdf":
@@ -205,8 +202,7 @@ class Service:
         # evaluation report (separate from generation; built from validate-stage outputs)
         methods = dict(ctx.shared.get("methods", {}))
         from pdfa11y.adapters.validation.checks import CheckResult, CheckStatus
-        not_run_reqs = {"verapdf": ["ROB-05"], "genai_semantic_eval": ["PER-02", "PER-09", "PER-08", "PER-13"],
-                        "ground_truth": [], "structural_checks": ["ROB-03"]}
+        not_run_reqs = {"verapdf": ["ROB-05"], "ground_truth": [], "structural_checks": ["ROB-03"]}
         for rec in outcome.stages:
             if rec.stage == "validate" and rec.status in ("unavailable", "failed"):
                 methods[rec.adapter] = {"ran": False, "reason": rec.error or rec.summary}
@@ -224,6 +220,25 @@ class Service:
                                timing=timing)
             (run_dir / "evaluation_report.json").write_text(report.model_dump_json(indent=1), encoding="utf-8")
             outcome.artifacts["evaluation_report"] = str(run_dir / "evaluation_report.json")
+        # D40: independent deterministic evaluation (pdfeval, no GenAI) of the result after every run
+        pdfeval_summary: dict[str, Any] = {"ran": False, "reason": "disabled (PDFA11Y_PDFEVAL=off or option pdfeval=false)"}
+        if settings.pdfeval_enabled and opts.get("pdfeval", True):
+            from pdfa11y.adapters.validation.pdfeval_runner import run_pdfeval
+            target = outcome.output_pdf if outcome.output_pdf and Path(outcome.output_pdf).exists() else None
+            if target is None and cfg.name == "evaluate":
+                target, original = src, None  # the evaluate pipeline judges the input itself
+            else:
+                original = src
+            if target is None:
+                pdfeval_summary = {"ran": False, "reason": "no output PDF"}
+            else:
+                pdfeval_summary = run_pdfeval(Path(target), original, run_dir / "pdfeval", settings.pdfeval_timeout_s)
+                if pdfeval_summary.get("report"):
+                    outcome.artifacts["pdfeval_report"] = pdfeval_summary.pop("report")
+                if pdfeval_summary.get("report_html"):
+                    outcome.artifacts["pdfeval_report_html"] = pdfeval_summary.pop("report_html")
+            log.info("run %s: pdfeval %s", run_id, f"T={pdfeval_summary.get('T')}" if pdfeval_summary.get("ran")
+                     else f"not run ({pdfeval_summary.get('reason')})")
         ai_totals = ctx.ai.totals() if ctx.ai else {}
         (run_dir / "ai_calls.json").write_text(json.dumps(ctx.ai.ledger if ctx.ai else [], indent=1, default=str),
                                                encoding="utf-8")
@@ -240,7 +255,8 @@ class Service:
                         "decisions": len(outcome.ir.decisions) if outcome.ir else 0,
                         "needs_review_elements": sum(1 for e in outcome.ir.elements.values() if e.needs_review)
                         if outcome.ir else 0,
-                        "conformance_claimed": bool((ctx.shared.get("conformance_claim") or {}).get("claimed"))})
+                        "conformance_claimed": bool((ctx.shared.get("conformance_claim") or {}).get("claimed")),
+                        "pdfeval": pdfeval_summary})
         manifest = {
             "run_id": run_id, "pipeline": pipeline, "pipeline_hash": cfg.config_hash(), "status": outcome.status,
             "error": outcome.error, "source": {"filename": doc.filename, "sha256": doc.sha256, "pages": doc.page_count},
@@ -249,7 +265,7 @@ class Service:
             "route": outcome.route, "stages": outcome.stage_dicts(), "metrics": metrics,
             "decisions": [d.model_dump() for d in outcome.ir.decisions] if outcome.ir else [],
             "conformance_claim": ctx.shared.get("conformance_claim"),
-            "ai": {"totals": ai_totals, "roles": {r: provider_status(r) for r in ("llm", "vlm", "evaluator_vlm")},
+            "ai": {"totals": ai_totals, "roles": {r: provider_status(r) for r in ("llm", "vlm")},
                    "external_transmission_allowed": self.settings.allow_external_ai},
             "code": code_version(), "environment": environment_info(), "artifacts": outcome.artifacts,
         }
@@ -431,7 +447,9 @@ class Service:
                          "verapdf_failed_rules": m.get("verapdf_failed_rules"),
                          "structural_pass_rate": m.get("structural_checks_pass_rate"),
                          "experimental_score": m.get("experimental_wcag3_inspired_score"),
-                         "semantic_score": m.get("semantic_mean_score_0_3"),
+                         "pdfeval_T": (m.get("pdfeval") or {}).get("T"),
+                         "pdfeval_status": (m.get("pdfeval") or {}).get("conformance_status")
+                         if (m.get("pdfeval") or {}).get("ran") else "not run",
                          "conformance_claimed": m.get("conformance_claimed"),
                          "duration_s": r["duration_s"], "ai_cost_usd": (m.get("ai") or {}).get("estimated_cost_usd")})
         return rows
