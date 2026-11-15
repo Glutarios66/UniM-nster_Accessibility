@@ -70,7 +70,7 @@ Status values:
 | D38 | Heading levels: equal input levels stay siblings (stack instead of "previous + 1") **(Decision 1 reverted 2026-11-14, R-25)**; an existing outline whose titles are not on their target pages is rebuilt from headings | 2026-11-14 | partly reverted | yes | `results/d38_levels_outline.json` (baseline A/B over 14 Test Files; pdfeval T unchanged); `tests/test_outline.py` |
 | D39 | Bookmark titles rebuilt from the heading's spans (stream order for interleaved runs, overprint duplicates and smaller text removed, letter spacing, drop caps and line-end hyphenation joined); structure tree unchanged | 2026-11-14 | accepted | yes | `results/d39_bookmark_titles.json` (586 bookmarks of 14 Test Files against PDFium text: word order 542 → 566, exact 517 → 561, 0 worse); `tests/test_outline_titles.py` |
 | D40 | The deterministic part of pdfeval runs after every pdfa11y run (external program, no GenAI); the internal GenAI judge (rubric 0–3) is removed | 2026-11-14 | accepted | yes | `tests/test_pdfeval_hook.py`; never-run check: 0 of 1,020 local runs had `semantic_eval` |
-| D41 | Second way to the API: a local Ubuntu 24.04 container with the university VM's toolchain (Windows via WSL 2), next to the shared API on the VM | 2026-11-14 | accepted | no (not yet built) | `Dockerfile`, `docker-compose.yml`, `.dockerignore`, `deploy/docker/verapdf-auto-install.xml` |
+| D41 | Second way to the API: a local Ubuntu 24.04 container (linux/amd64) with the university VM's toolchain (Windows via WSL 2), next to the shared API on the VM | 2026-11-14 | accepted | yes (built and run on macOS, Docker Desktop 4.93.0; Windows not tested) | `Dockerfile`, `docker-compose.yml`, `.dockerignore`, `deploy/docker/verapdf-auto-install.xml` |
 | P1 | Remove `llm_refine` from `hybrid` | 2026-11-08 | proposed | yes | D25 |
 | P2 | Narrow the `maybe_formulas` condition of the baseline | 2026-11-08 | proposed | undocumented | D25 |
 | P3 | Refine R1 for documents whose existing lists or tables are defective | 2026-11-08 | proposed | undocumented | D25 |
@@ -1169,7 +1169,33 @@ semantic (VLM classifies Figure crops) or using a layout detector, is not built 
   versions of Tesseract, Java and the system libraries, so results in the container can be compared with the VM.
 * **Not done.** No dev container definition for editors; the separate `worker` service of the old compose file was
   dropped (own AI keys need the embedded worker, L-OPS-07).
-* **Status.** Written, not yet built: no Docker on the development Mac (L-OPS-05).
+* **Platform `linux/amd64`.** The first build on the Apple-Silicon Mac produced a `linux/arm64` image in which
+  PaddleOCR and `formula_recognition` failed: PaddlePaddle 3.3.1 publishes wheels only for `manylinux1_x86_64`,
+  `macosx_11_0_arm64` and `win_amd64` (uv: "no wheels with a matching platform tag (e.g. `manylinux_2_39_aarch64`)").
+  `docker-compose.yml` therefore pins `platform: linux/amd64`: native on Windows/WSL and Linux PCs, emulated on Apple
+  Silicon, and the same architecture as the VM (so the oneDNN handling of R-24 applies).
+* **veraPDF.** The 1.30.3 zip contains `verapdf-install` (not `vera-install` as in the docs) and
+  `verapdf-izpack-installer-1.30.3.jar`; the image runs the JAR with the XML file directly. Signature: "Good
+  signature from Carl Wilson <techlead@verapdf.org>", primary key fingerprint 13DD … 7FE7.
+* **Check** (2026-11-14, macOS 26 arm64, Docker Desktop 4.93.0, Engine 29.8.1, 8 GB for the Docker VM, amd64
+  emulated; image `pdfa11y:local`, build 218 s):
+  - capabilities: veraPDF 1.30.3, Tesseract 5.3.4 (deu, eng, osd), OpenJDK 21.0.13, Python 3.12.3, uv 0.13.7, pdfeval
+    and PaddleOCR available; user `pdfa11y` (uid 10001);
+  - GPT.pdf `auto` over the local API (run-e2881c26846d, uniGPT gemma-4-31B-it from the user's `.env`, one run):
+    hybrid; PaddleOCR 23 words; `llm_refine` 21 role changes; `genai_tables` 6 accepted; formulas 7 boxes / 6
+    formulas; veraPDF ua1 compliant; pdfeval T 0.9409, integrity passed — the same stage results as the local run
+    (run-1d964ff08ff6) and the VM (run-61293dfda1fb); 494 s pipeline time (`duration_s`, without the pdfeval hook,
+    which took another 45 s) including the first download of the Paddle environment and models under emulation
+    (local native run 222 s, before D40);
+  - second run with the Paddle environment and models already in the volume (run-079d0b857871, same configuration,
+    no stage cache hits): the same stage results and pdfeval T 0.9409; pipeline 419 s, pdfeval hook 56 s, 479 s from
+    start to finish. Emulation slows the CPU-bound stages: `paddleocr` 127 s (native 55 s), `formula_recognition`
+    147 s (native 48 s), pdfeval 56 s (native about 21 s, L-OPS-11). The GenAI stages take as long as natively
+    (`llm_refine` 39 s, `genai_tables` 50 s). The first download therefore cost about 75 s;
+  - CLI `pdfa11y batch /work/in -p baseline` via `docker compose run` (gesamtmitdb2518): output in `work/out`, owned by
+    the host user; pdfeval T 0.9385 and 2 veraPDF failures as in the local CLI run.
+* **Not tested.** Windows with WSL 2 and Linux hosts (no such machine available), i.e. the container without
+  emulation.
 
 ## P1 Remove `llm_refine` from `hybrid` (proposed, 2026-11-08)
 

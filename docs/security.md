@@ -30,6 +30,21 @@
   stored as SHA-256 hashes; non-admin keys are limited to their own documents, allowed pipelines (no GenAI by
   default), runs per day, pages per document and requests per minute. `PDFA11Y_API_AUTH=off` is for local use only.
 
+## Local container (D41)
+
+* The compose file switches API keys off (`PDFA11Y_API_AUTH=off`) and binds the port to `127.0.0.1` only, so the API
+  is reachable only from the user's own computer. Publishing the port on another interface, or running the image
+  this way on a server, would expose an API without authentication; the university VM keeps keys on and does not
+  use the container.
+* `.env` is never copied into the image (allowlist `.dockerignore`). Compose reads it at start as environment
+  variables, if it exists. A user's own AI key and consent therefore stay on their machine. Without `.env`, GenAI is
+  off.
+* The services run as the unprivileged user `pdfa11y` (uid 10001). Data, caches and models live in the volume
+  `/data`.
+* veraPDF is installed only after its GPG signature has been verified against the published fingerprint. The build
+  aborts on a different key or a bad signature. The uv image is pinned by version tag, not by digest.
+* Not hardened: no read-only root file system, no dropped capabilities, no resource limits in the compose file.
+
 ## Known limitations (honest scope)
 
 * Structure inference is heuristic, and the evaluation datasets are small and

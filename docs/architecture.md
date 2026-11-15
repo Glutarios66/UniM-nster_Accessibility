@@ -1,6 +1,6 @@
 # Architecture
 
-Status: describes the code as of 2026-11-08 (package `pdfa11y` 0.1.0, IR schema 1.1.0). Historical development is
+Status: describes the code as of 2026-11-14 (package `pdfa11y` 0.1.0, IR schema 1.1.0). Historical development is
 recorded in [development-log.md](development-log.md); the rationale of individual choices is in
 [design-decisions.md](design-decisions.md).
 
@@ -78,7 +78,7 @@ flowchart TB
 | `adapters/layout/` | Stage 2: grounded glyph/graphic extraction, lines, XY-cut regions | `grounded.iter_page_primitives`, `PdfminerGroundedLayout`, `xycut` |
 | `adapters/structure/` | Stage 3: rule-based, existing tags, external layout tools | `RuleBasedStructure`, `ExistingTagsStructure`, `regions.build_from_regions` |
 | `adapters/enrich/` | Stage 4: language, title, alt-text policy, formulas, navigation links | `RuleSemantics`, `FormulaRecognition`, `NavigationLinks` |
-| `adapters/ai/` | GenAI adapters and providers | `GenAIAltText`, `LLMStructureRefiner`, `VLMPageStructure`, `GenAISemanticEvaluator`, `AIGateway` |
+| `adapters/ai/` | GenAI adapters and providers | `GenAIAltText`, `GenAILongDescription`, `LLMStructureRefiner`, `GenAITables`, `VLMPageStructure`, `AIGateway` |
 | `adapters/writer/` | Stage 5: content tagging, structure tree, PDF/UA repairs, PDF/UA-2, footnotes, ToUnicode, standard-font substitutes, bookmarks | `PikePDFStructWriter`, `content_tagger.tag_page`, `ua_fixups.apply`, `ua2.apply`, `std_fonts`, `outline_titles.bookmark_title` (D39) |
 | `adapters/validation/` | Stage 6: independent structural checker, veraPDF, ground truth, conformance gate, report aggregation | `run_structural_checks`, `run_verapdf`, `ConformanceGate`, `aggregate` |
 | `adapters/external/` | Runner scripts executed in isolated environments (no pdfa11y imports) | `paddle_runner.py`, `docling_runner.py`, ... |
@@ -238,7 +238,56 @@ sequenceDiagram
   the child sets it as the provider's environment variable for itself only. Without the key (other worker process,
   restart, expiry) the run fails with a message to resubmit (D27).
 
-## 7. Cross-cutting concerns
+## 7. Deployment
+
+The same code reaches users in two ways (D41). The API calls are identical; only the address, the authentication and
+the source of AI keys differ.
+
+| | Shared API on the university VM | Local container |
+|---|---|---|
+| Status | implemented, in operation since 2026-11-09 | implemented (D41); built and run on macOS only (L-OPS-12) |
+| Host | OpenStack VM `pdfa11y-uni`, Ubuntu 24.04, x86-64; reachable only from the university network or VPN | the user's computer: Docker on Linux, Docker Desktop on macOS, Docker inside WSL 2 (Ubuntu) on Windows |
+| Installation | native: `uv` environments under `/opt/pdfa11y/app` (and `app/pdfeval`), systemd services, updated with `deploy/server/update.sh` (rsync allowlist) | image `pdfa11y:local` from `Dockerfile` (`ubuntu:24.04`, `linux/amd64`), started with `docker-compose.yml` |
+| Entry point | `pdfa11y serve` behind a reverse proxy with TLS | `pdfa11y serve` on `127.0.0.1:8000`; CLI via `docker compose run` with the folder `./work` mounted at `/work` |
+| Worker | embedded worker | embedded worker, concurrency 1 |
+| Authentication | API keys required (`api/auth.py`), issued by the author | off (`PDFA11Y_API_AUTH=off`); the port is bound to the loopback interface only |
+| AI | shared uniGPT key behind LiteLLM (budgeted virtual key) for keys with `allow-ai`; users' own OpenAI, Anthropic or Gemini keys per request (D27) | off unless the user puts their own key and consent into `.env` |
+| Data | `/var/lib/pdfa11y` | Docker volume `pdfa11y-data` mounted at `/data` |
+| Documentation | `deploy/server/README.md` (German) | [ANLEITUNG.md](ANLEITUNG.md) section 12 (German), D41 |
+
+```mermaid
+flowchart LR
+    U["User (curl, browser, scripts)"]
+    subgraph VM["University VM (Ubuntu 24.04, x86-64)"]
+        PX["Reverse proxy (TLS)"] --> API1["pdfa11y serve<br/>API keys required"]
+        API1 --> LL["LiteLLM proxy<br/>shared uniGPT key, budget"]
+    end
+    subgraph PC["User's computer"]
+        subgraph CT["Container pdfa11y:local (Ubuntu 24.04, linux/amd64)"]
+            API2["pdfa11y serve<br/>auth off"]
+        end
+        VOL[("volume /data")]
+        WRK[("./work → /work")]
+        API2 --- VOL
+        API2 --- WRK
+    end
+    U -->|"university network/VPN<br/>X-API-Key"| PX
+    U -->|"127.0.0.1:8000"| API2
+    LL --> UG["uniGPT"]
+    API2 -.->|"only with the user's own key in .env"| UG
+```
+
+Both variants use the same toolchain:
+
+- Ubuntu 24.04 packages for Python 3.12, OpenJDK 21, Tesseract 5 (deu, eng) and libgl1;
+- veraPDF 1.30.3;
+- `uv` environments built from the same lock files;
+- pdfeval next to pdfa11y for the hook of D40.
+
+The container is pinned to `linux/amd64` because PaddlePaddle 3.3.1 has no Linux ARM wheels. The oneDNN handling of
+R-24 therefore applies in both variants. On the VM, D40 is not yet deployed (see `deploy/server/README.md`).
+
+## 8. Cross-cutting concerns
 
 | Concern | Mechanism | Where |
 |---|---|---|
@@ -252,7 +301,7 @@ sequenceDiagram
 | Isolation of heavy or differently licensed tools | Separate `uv run --no-project --with <tool>==<version>` processes exchanging JSON | `adapters/external/`, `adapters/structure/external.py` |
 | Security of inputs | `%PDF-` header check, size and page limits, spawned processes with timeout, prompt fencing | [security.md](security.md) |
 
-## 8. Related documents
+## 9. Related documents
 
 - [processing-pipeline.md](processing-pipeline.md): each stage in detail.
 - [ir.md](ir.md): IR schema.

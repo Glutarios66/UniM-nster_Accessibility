@@ -7,6 +7,8 @@ services:
   api:
     build: .
     image: pdfa11y:local
+    # x86 like the university VM: PaddlePaddle 3.3.1 has no Linux ARM wheels; on Apple Silicon Docker emulates it
+    platform: linux/amd64
     ports: ["127.0.0.1:8000:8000"]
     # optional own settings, e.g. uniGPT for hybrid: UNIGPT_API_KEY, PDFA11Y_LLM_PROVIDER=unigpt, ...
     env_file:

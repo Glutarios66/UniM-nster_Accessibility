@@ -74,7 +74,7 @@ ledger). Roles: `llm`, `vlm` (the evaluator roles were removed with the internal
 Model parameters: the uniGPT client sends JSON-mode requests and retries once without `response_format` when a
 model rejects it (D20). OpenAI reasoning models and Gemini 3 are sent without `temperature`, OpenAI with
 `max_completion_tokens` (see implementation.md §7). Prompt versions are constants in `adapters/ai/prompts.py`: `alt-1.1`, `formula-1.0`,
-`refine-1.0`, `page-1.2` (1.1 since 2026-11-08: coordinate convention per provider; 1.2 since 2026-11-12: document language in the user text), `alt-lang-1.0` (translation of an alt text in another language, D29), `tables-1.0` (D31), `longdesc-1.2` (D32), `eval-1.0`. Each call records `prompt_version`, `prompt_hash` and `content_hash` in
+`refine-1.0`, `page-1.2` (1.1 since 2026-11-08: coordinate convention per provider; 1.2 since 2026-11-12: document language in the user text), `alt-lang-1.0` (translation of an alt text in another language, D29), `tables-1.0` (D31), `longdesc-1.2` (D32). Each call records `prompt_version`, `prompt_hash` and `content_hash` in
 `ai_calls.json`.
 
 ## 6. Validation and evaluation
@@ -102,7 +102,7 @@ model rejects it (D20). OpenAI reasoning models and Gemini 3 are sent without `t
 | reportlab | 5.1.0 (dev) | Synthetic fixtures | `devtools/fixtures.py` |
 | pytest (+ pytest-timeout) | 9.2.0 | Tests | `tests/` |
 | Caddy, systemd | server only | HTTPS reverse proxy and services for the public API | `deploy/server/` |
-| Docker / compose | Ubuntu 24.04 base, uv 0.13.7 image `ghcr.io/astral-sh/uv:0.13.7` | Local API and CLI in the same toolchain as the university VM (D41): Python 3.12, OpenJDK 21, veraPDF 1.30.3 (IzPack unattended install, GPG signature checked against fingerprint 13DD…7FE7), Tesseract 5 deu/eng, libgl1/libglib/libgomp for Paddle, project `.venv` and `pdfeval/.venv` from the lock files; Windows via WSL 2 | written, not yet built or tested |
+| Docker / compose | Ubuntu 24.04 base, uv 0.13.7 image `ghcr.io/astral-sh/uv:0.13.7` | Local API and CLI in the same toolchain as the university VM (D41): Python 3.12, OpenJDK 21, veraPDF 1.30.3 (IzPack unattended install, GPG signature checked against fingerprint 13DD…7FE7), Tesseract 5 deu/eng, libgl1/libglib/libgomp for Paddle, project `.venv` and `pdfeval/.venv` from the lock files; platform `linux/amd64` (PaddlePaddle has no Linux ARM wheels); Windows via WSL 2 | used: built and run on macOS (Docker Desktop 4.93.0), Windows not tested |
 
 ## 8. How heavy tools are isolated
 

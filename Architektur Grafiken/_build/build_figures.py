@@ -506,11 +506,12 @@ def fig00():
          ["element tree (roles, nesting, order) that references IR IDs only"]),
         ("4", "Semantic Tagging and Enrichment", "enrich (chain)",
          [("HL", "`rule_semantics`: language (lingua), title, caption-based alt text"),
+          ("D", "`contrast_repair`: text colour moved away from a uniform background (baseline, hybrid)"),
           ("LG", "`formula_recognition`: PP-DocLayout, PP-FormulaNet; VLM in hybrid"),
           ("G", "`genai_alt_text`: VLM alt text (hybrid, preserve)"),
           ("G", "`genai_long_description`: details of complex figures (hybrid, preserve)"),
           ("H", "`navigation_links`: invisible cross-reference links")],
-         ["Lang, title, /Alt, Formula (LaTeX, MathML), link targets"]),
+         ["Lang, title, /Alt, contrast fill colours, Formula (LaTeX, MathML), link targets"]),
         ("5", "Structure Tree Construction and Reading Order", "write",
          [("D", "`pikepdf_struct_writer`: marked content, structure tree, ParentTree; modes rebuild / preserve")],
          ["tagged PDF; reading order = order of the tree"]),
@@ -520,9 +521,9 @@ def fig00():
          ["output.pdf, write_mapping.json"]),
         ("7", "Validation and Evaluation", "validate · pdfeval",
          [("D", "`structural_checks` S01–S15, `verapdf`, `ground_truth`"),
-          ("G", "optional `genai_semantic_eval`; pdfeval semantic rules"),
-          ("D", "pdfeval: 43 requirements, scores T, S, Q")],
-         ["evaluation_report.json, verapdf_report.json, pdfeval report"]),
+          ("D", "after every run: deterministic part of pdfeval (T, integrity) as a separate program"),
+          ("DG", "pdfeval on its own call: 43 requirements, T, S, Q with semantic rules")],
+         ["evaluation_report.json, verapdf_report.json, pdfeval_report.json / .html"]),
     ]
     y += 6
     prev_bottom = None
@@ -575,7 +576,8 @@ def fig00():
     arrow(f, [(X1 + 32, prev_bottom + 1), (X1 + 32, y - 1)])
     y += iobar(f, 40, y, 920, "RESULT", "Run directory with the remediated PDF and its evidence",
                ["`output.pdf` · `ir.json` · `snapshots/` · `manifest.json` · `execution_report.json` · "
-                "`evaluation_report.json` · `verapdf_report.json` · `write_mapping.json` · `ai_calls.json`"])
+                "`evaluation_report.json` · `verapdf_report.json` · `pdfeval_report.json` · `write_mapping.json` · "
+                "`ai_calls.json`"])
     y += 18
     cw = (920 - 2 * 14) / 3
     hs = []
@@ -586,7 +588,7 @@ def fig00():
         ("Grounding invariant", ["• proposals may only reference existing IR primitives (span, line, graphic, "
                                  "annotation IDs)", "• the writer compares the operator digest and refuses to write "
                                  "on mismatch", "• invented text has nothing to bind to"]),
-        ("AI gateway (GenAI steps)", ["• roles llm, vlm, evaluator_llm, evaluator_vlm",
+        ("AI gateway (GenAI steps)", ["• roles llm and vlm",
                                       "• consent flag for remote providers", "• budget caps (credits, USD)",
                                       "• JSON schema validation", "• ledger without document text"]),
     ]
@@ -1076,11 +1078,11 @@ def fig04():
     top = y
     steps = [
         ("rule_semantics", "HL", "always", False,
-         ["• document language: an existing catalog `/Lang` is kept; otherwise lingua (restricted to the expected "
-          "languages), stop words as fallback",
+         ["• document language: the catalog `/Lang`, replaced when lingua contradicts it with confidence ≥ 0.9 over "
+          "≥ 50 words (D37); otherwise lingua (restricted to the expected languages), stop words as fallback",
           "• passage `Lang`: from 6 words at confidence ≥ 0.9",
-          "• title: metadata > first H1 > largest line on page 1 > file name; placeholders (“Untitled”, “Microsoft "
-          "Word - …”, file names) rejected",
+          "• title: metadata > cover display text (D35) > first H1 > largest line on page 1 > file name; "
+          "placeholders (“Untitled”, “Microsoft Word - …”, file names) rejected",
           "• alt text derived from the caption (`alt_text_fallback: caption`), flagged `needs_review`",
           "• very small or repeated images → artifact",
           "• paragraphs with lines in several languages → Span with /Lang per run (D33)"]),
@@ -1231,9 +1233,10 @@ def fig05():
     arrow(f, [(LX + LW / 2, left_bottom + 1), (LX + LW / 2, y - 1)])
     arrow(f, [(RX + RW / 2, ry + 1), (RX + RW / 2, y - 1)])
     h = card(f, 40, y, 920, None, "Document level (all modes)", "D",
-             ["MarkInfo, `/Lang`, XMP + Info title, `DisplayDocTitle`, `Tabs /S`, bookmarks from headings, `/CIDSet` "
-              "removed (not for PDF/A-1). In the code this runs after the repairs of stage 6, inside the same write "
-              "step."])
+             ["MarkInfo, `/Lang`, XMP + Info title, `DisplayDocTitle`, `Tabs /S`, `/CIDSet` removed (not for "
+              "PDF/A-1). Bookmarks from headings when the file has no outline or fewer than 50 % of its bookmarks are "
+              "grounded on their target page (D38); titles rebuilt from the heading's spans (D39). In the code this "
+              "runs after the repairs of stage 6, inside the same write step."])
     y += h + 26
     arrow(f, [(500, y - 26), (500, y - 1)])
     y += iobar(f, 40, y, 920, "RESULT", "Tagged PDF (before the stage-6 repairs) + write_mapping.json",
@@ -1326,7 +1329,8 @@ def fig06():
          ["annotation `/Contents` (7.18.1-2, 7.18.5-2) · optional-content names (7.10) · Type 1 `/CharSet` removed "
           "(7.21.4.2) · `.notdef` references removed, advance kept by a TJ offset (7.21.8) · missing font programs "
           "embedded from a same-family subset or an installed font with the same PostScript name, if the widths "
-          "match and `fsType` allows (7.21.4.1)"]),
+          "match and `fsType` allows (7.21.4.1) · non-embedded standard fonts get a Liberation subset only if every "
+          "shown glyph keeps its advance width (D30)"]),
         ("`tounicode.py` (called from `ua_fixups`)", "DL", False,
          ["ToUnicode CMaps for Identity-encoded TrueType CID fonts and simple fonts. Sources in order: font `cmap` → "
           "`post` glyph names → Mac standard order, the last accepted only if OCR of the rendered glyphs agrees "
@@ -1403,21 +1407,23 @@ def fig07():
               "check count"]),
             ("`ground_truth`", "D", True,
              ["Only with a dataset manifest: heading F1 and order, language, list / table / figure counts"]),
-            ("`genai_semantic_eval`", "G", True,
-             ["Only with `--semantic-eval`; separate role `evaluator_vlm`; rubric 0–3"]),
             ("Aggregate", "D", False,
              ["Status per requirement: pass, fail, warning, not_applicable, not_tested, not_run, unsupported, "
               "inconclusive; disagreeing methods listed as conflicts"]),
-        ], "`evaluation_report.json` · `verapdf_report.json`"),
-        ("Independent evaluation (pdfeval)", "imports nothing from pdfa11y; 43 thesis requirements, 111 rules", [
+            ("pdfeval hook (after every run)", "D", True,
+             ["`pdfeval_runner` starts the deterministic part of pdfeval as a separate program on the output and "
+              "the original; T, integrity and failing requirements go into the run metrics (switch: `pdfeval: false`)"]),
+        ], "`evaluation_report.json` · `verapdf_report.json` · `pdfeval_report.json` / `.html`"),
+        ("Independent evaluation (pdfeval)", "imports nothing from pdfa11y; 43 thesis requirements, 113 rules", [
             ("Integrity check", "D", False,
              ["Rendered pages (pixels) and visible words compared with the original"]),
-            ("76 deterministic rules", "D", False,
+            ("59 deterministic + 18 veraPDF rules", "D", False,
              ["Structure, text, interactive elements, content (e.g. contrast, OCR comparison of the extractable "
-              "text); score = passed / (passed + failed)"]),
-            ("35 semantic rules", "G", False,
-             ["Judge DeepSeek-V4-Flash via uniGPT, `eval-template-1.1`, temperature 0, rubric 0–4; depth quick = 1 run "
-              "(deep = median of 3, only on request); content fenced; GenAI never overrides a deterministic fail"]),
+              "text); veraPDF results mapped to requirements; score = passed / (passed + failed)"]),
+            ("36 semantic rules", "G", True,
+             ["Only with a model. Judge DeepSeek-V4-Flash via uniGPT, `eval-template-1.1`, temperature 0, rubric "
+              "0–4; depth quick = 1 run (deep = adaptive repeats, only on request); content fenced; skipped when a "
+              "cap fixes Q; GenAI never overrides a deterministic fail"]),
             ("Aggregate", "D", False,
              ["T, S = weighted means (core 3, supplemental 1); Q = 0.5 T + 0.5 S; N/A and inconclusive excluded "
               "(coverage reported); failing blocker (PER-06, PER-19) or integrity failure → Q ≤ 0.40"]),
@@ -1561,9 +1567,8 @@ def fig09():
            ("`genai_tables`", "role llm · tables-1.0", "stage 3, hybrid"),
            ("`formula_recognition`", "role vlm · formula-1.0", "stage 4, hybrid"),
            ("`genai_alt_text`", "role vlm · alt-1.1", "stage 4"),
-           ("`genai_long_description`", "role vlm · longdesc-1.1", "stage 4"),
-           ("`vlm_page_structure`", "role vlm · page-1.2", "stage 3, image_first"),
-           ("`genai_semantic_eval`", "evaluator role · eval-1.0", "stage 7, optional")]
+           ("`genai_long_description`", "role vlm · longdesc-1.2", "stage 4"),
+           ("`vlm_page_structure`", "role vlm · page-1.2", "stage 3, image_first")]
     per_row = 3
     cw = (920 - (per_row - 1) * 10) / per_row
     for i, (a, b, c) in enumerate(ads):
@@ -1583,7 +1588,7 @@ def fig09():
          ["System prompt, document content fenced in `<document_content>` as untrusted data, JSON schema, optional "
           "images (page render, crop); prompt version and hash."]),
         ("Resolve the role to a provider", "D",
-         ["Roles `llm`, `vlm`, `evaluator_llm`, `evaluator_vlm`, each configured separately."]),
+         ["Roles `llm` and `vlm`, each configured separately (provider, model)."]),
         ("Check consent", "D",
          ["Remote provider without `PDFA11Y_ALLOW_EXTERNAL_AI=true` → `AIUnavailable`."]),
         ("Check the budget", "D",
@@ -1643,10 +1648,404 @@ def fig09():
 
 
 # --------------------------------------------------------------------------------------
+# helpers for the thesis-chapter figures (10-14)
+# --------------------------------------------------------------------------------------
+
+def cell(f, x, y, w, h, title, lines=(), size=12.5, tsize=13.5, fill="#FFFFFF", stroke=RULE2, plan=None,
+         dashed=False, bar=None):
+    """Box with a fixed height, a bold title and wrapped lines; `plan` adds a muted 'plan:' line."""
+    dash = ' stroke-dasharray="6 4"' if dashed else ""
+    f.add(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="7" fill="{fill}" stroke="{stroke}" '
+          f'stroke-width="1.4"{dash}/>', y + h)
+    left = 10
+    if bar:
+        f.add(f'<rect x="{x:.1f}" y="{y:.1f}" width="6" height="{h:.1f}" rx="3" fill="{bar}"/>')
+        left = 15
+    yy = y + 8
+    yy += para(f, x + left, yy, [title], w - left - 8, tsize, bold=True) + 1
+    if lines:
+        yy += para(f, x + left, yy, list(lines), w - left - 8, size)
+    if plan:
+        para(f, x + left, yy + 2, [plan], w - left - 8, size - 1, color=MUTED, italic=True)
+
+
+def cell_h(w, title, lines=(), size=12.5, tsize=13.5, plan=None, bar=None):
+    left = 15 if bar else 10
+    h = 8 + para(None, 0, 0, [title], w - left - 8, tsize, bold=True, draw=False) + 1
+    if lines:
+        h += para(None, 0, 0, list(lines), w - left - 8, size, draw=False)
+    if plan:
+        h += 2 + para(None, 0, 0, [plan], w - left - 8, size - 1, draw=False)
+    return h + 6
+
+
+# --------------------------------------------------------------------------------------
+# Figure 10: deployment (D41)
+# --------------------------------------------------------------------------------------
+
+def fig10():
+    f = Fig("10_deployment")
+    header(f, None, "Deployment: two ways to the same API",
+           "Shared API on the university VM (native installation) and a local Docker container (D41); same code, "
+           "same lock files, same REST calls")
+    y = 106
+    y += iobar(f, 40, y, 920, "INPUT", "Client: curl, scripts, a browser (OpenAPI docs at /docs) or the CLI",
+               ["Identical calls in both ways: `POST /jobs/remediate`, `GET /runs/{id}`, "
+                "`GET /runs/{id}/artifacts/output_pdf`. Only the address and the key differ."])
+    LW, XA, XB = 448, 40, 512
+    gtop = y + 52
+    arrow(f, [(XA + LW / 2, y + 1), (XA + LW / 2, gtop - 1)], "HTTPS · university network or VPN · `X-API-Key`",
+          (XA + LW / 2 + 8, y + 30))
+    arrow(f, [(XB + LW / 2, y + 1), (XB + LW / 2, gtop - 1)], "`http://127.0.0.1:8000` · no key",
+          (XB + LW / 2 + 8, y + 30))
+    A = [("Caddy 2.6.2 (HTTPS reverse proxy)",
+          ["internal certificate authority while the VM is reachable only from the university network"], False),
+         ("`pdfa11y-api` (systemd service)",
+          ["• `pdfa11y serve` on 127.0.0.1:8000 with the embedded worker; one run at a time, 1800 s per run",
+           "• API keys required; GenAI only for keys with `allow-ai`; runs per day and pages per document limited"],
+          False),
+         ("Native uv environments",
+          ["• `/opt/pdfa11y/app/.venv` from `uv.lock` (pdfeval environment prepared for D40)",
+           "• updated with `deploy/server/update.sh` (rsync allowlist, `uv sync --frozen`)"], False),
+         ("System tools (Ubuntu 24.04 packages)",
+          ["veraPDF 1.30.3 · Java 21 · Tesseract 5 (deu, eng) · libgl1 · isolated PaddleOCR environment, "
+           "run without oneDNN (R-24)"], False),
+         ("LiteLLM 1.105.3 + PostgreSQL 16.4 (Docker, 127.0.0.1:4000)",
+          ["shared uniGPT key in a root-only file; virtual key with 10 credits per 30 days (D27)"], False),
+         ("Data", ["`/var/lib/pdfa11y` on a 100 GB volume: SQLite database, storage, caches; runs older than 7 days "
+                   "are deleted"], False)]
+    B = [("Docker host",
+          ["Linux: Docker Engine · macOS: Docker Desktop (amd64 emulated on Apple Silicon) · Windows: Docker inside "
+           "WSL 2 (not tested)"], False),
+         ("Container `pdfa11y:local`",
+          ["• `ubuntu:24.04`, platform `linux/amd64`, unprivileged user `pdfa11y` (uid 10001)",
+           "• `pdfa11y serve` bound to 127.0.0.1:8000; authentication off; embedded worker, one run at a time"],
+          False),
+         ("Project uv environments",
+          ["• `/opt/pdfa11y/app/.venv` and `pdfeval/.venv`, built with `uv sync --frozen` from the lock files",
+           "• deterministic pdfeval after every run (D40)"], False),
+         ("System tools (Ubuntu 24.04 packages)",
+          ["veraPDF 1.30.3 (GPG signature verified) · OpenJDK 21 · Tesseract 5 (deu, eng) · libgl1 · PaddleOCR "
+           "environment built on first use"], False),
+         ("Optional `.env` (read at start, never copied into the image)",
+          ["the user's own uniGPT or provider key and consent; without it GenAI is off"], True),
+         ("Data", ["volume `pdfa11y-data` → `/data` (database, storage, models); folder `./work` → `/work` for CLI "
+                   "batches"], False)]
+    ga, gb = f.mark(), None
+    yy = gtop + 38
+    rows = []
+    for (ta, la, oa), (tb, lb, ob) in zip(A, B):
+        h = max(cell_h(LW - 24, ta, la, size=12.5), cell_h(LW - 24, tb, lb, size=12.5))
+        rows.append((yy, h))
+        cell(f, XA + 12, yy, LW - 24, h, ta, la, dashed=oa)
+        cell(f, XB + 12, yy, LW - 24, h, tb, lb, dashed=ob)
+        yy += h + 10
+    gbot = yy + 4
+    group(f, ga, XA, gtop, LW, gbot - gtop, "A  University VM · OpenStack, 8 vCPU, 16 GB, x86-64")
+    group(f, ga, XB, gtop, LW, gbot - gtop, "B  Local container · the user's own computer")
+    y = gbot + 34
+    uh = cell_h(520, "uniGPT (University of Münster, OpenAI-compatible)",
+                ["`gemma-4-31B-it` for remediation (roles llm, vlm); `DeepSeek-V4-Flash` as pdfeval judge"])
+    ux = 240
+    arrow(f, [(XA + LW / 2, gbot + 1), (XA + LW / 2, y - 1)], "via LiteLLM (budgeted key)",
+          (XA + LW / 2 + 8, gbot + 22))
+    arrow(f, [(XB + LW / 2, gbot + 1), (XB + LW / 2, y - 1)], "only with the user's own key in `.env`",
+          (XB + LW / 2 + 8, gbot + 22), dashed=True)
+    cell(f, ux, y, 520, uh, "uniGPT (University of Münster, OpenAI-compatible)",
+         ["`gemma-4-31B-it` for remediation (roles llm, vlm); `DeepSeek-V4-Flash` as pdfeval judge"],
+         fill=CLS["G"][1], stroke=CLS["G"][0])
+    y += uh + 24
+    hh = panel(f, 40, y, 920, "Shared by both ways and by the development machine",
+               ["• one code base (`src/pdfa11y`, `pdfeval/`), the same `uv.lock` files and the same Ubuntu 24.04 tool "
+                "versions on x86-64, so results can be compared across the VM and the container",
+                "• development and tests: macOS (Apple Silicon), Python 3.12 in a uv-managed `.venv`, Visual Studio "
+                "Code, Git with a GitHub remote, `pytest`"])
+    f.maxy = max(f.maxy, y + hh)
+    return f
+
+
+# --------------------------------------------------------------------------------------
+# Figure 11: layered architecture as implemented (with the planned components)
+# --------------------------------------------------------------------------------------
+
+def fig11():
+    f = Fig("11_architecture_layers")
+    header(f, None, "Layered architecture of pdfa11y as implemented",
+           "The five layers of the initial design plus infrastructure; muted lines name the planned component "
+           "where the implementation differs")
+    LX, LWD, CX = 40, 170, 222
+    CWALL = 960 - CX - 12
+    layers = [
+        ("Entry layer", INK, [
+            ("REST API", ["FastAPI, 21 routes, OpenAPI document; uploads, jobs, runs, artifacts"], None),
+            ("Command line", ["Typer: process, batch, compare, rerun, evaluate, keys, serve, …"],
+             "plan: FastAPI only; CLI and MCP as later options (MCP not built)"),
+            ("Access control", ["API keys (SHA-256), grants, quotas, rate limit; users' own AI keys (D27)"], None)]),
+        ("Application layer", INK, [
+            ("Service", ["ingest (SHA-256, read-only copy), jobs, runs, manifests, execution report"], None),
+            ("Reruns", ["from any stage on the IR snapshot, optionally with edited roles, alt text, language"],
+             "plan: review decisions as a separate use case"),
+            ("Comparison", ["one document × several pipelines × repeats; experiment matrix"], None)]),
+        ("Pipeline and orchestration", INK, [
+            ("Pipeline YAML", ["declarative steps per stage, validated with Pydantic and the registry"],
+             "plan: one base configuration with derived variants"),
+            ("Engine", ["conditions, capability check, fallbacks, cache, IR validation, snapshots, rollback"], None),
+            ("Router (auto)", ["rules R0–R4 on document features select baseline, hybrid or preserve"], None)]),
+        ("Ports", INK, [
+            ("StageAdapter", ["one interface for all technologies; seven stages from parse to validate"], None),
+            ("Intermediate Representation", ["DocumentIR 1.1.0: typed, versioned, validated between stages"],
+             "plan: separate IR service")]),
+        ("Adapters", INK, [
+            ("PDF libraries", ["pikepdf, pdfminer.six, pdfplumber, pypdfium2"],
+             "plan also: PyMuPDF, Tika, iText (not used)"),
+            ("Models and tools", ["PaddleOCR, Tesseract, PP-DocLayout, PP-FormulaNet, lingua, Docling, "
+                                  "OpenDataLoader (isolated)"],
+             "plan also: Donut, Nougat, iTagPDF, PAVE (not integrated)"),
+            ("AI gateway", ["uniGPT, Anthropic, OpenAI, Gemini, Ollama, LiteLLM"],
+             "plan: every call through LiteLLM; now optional"),
+            ("Validation", ["own structural checker, veraPDF, pdfeval hook"], None)]),
+        ("Infrastructure", MUTED, [
+            ("Database", ["SQLite via SQLAlchemy; PostgreSQL URL supported, untested"],
+             "plan: PostgreSQL + Alembic"),
+            ("Job queue", ["database-backed queue; one spawned process per run with a hard timeout"],
+             "plan: batch manager with Redis (Celery)"),
+            ("Storage", ["local, content-addressed; S3 interface only"], "plan: MinIO"),
+            ("Operation", ["systemd + Caddy on the VM; Docker Compose locally (D41)"], None)]),
+    ]
+    y = 108
+    for name, col, cells in layers:
+        n = len(cells)
+        cw = (CWALL - (n - 1) * 10) / n
+        h = max(cell_h(cw, t, ls, plan=pl) for t, ls, pl in cells) + 16
+        f.add(f'<rect x="{LX}" y="{y:.1f}" width="{960 - LX}" height="{h:.1f}" rx="9" fill="{PANEL}" '
+              f'stroke="{RULE}" stroke-width="1"/>', y + h)
+        f.add(f'<rect x="{LX}" y="{y:.1f}" width="6" height="{h:.1f}" rx="3" fill="{col}"/>')
+        para(f, LX + 18, y + h / 2 - 10, [name], LWD - 22, 15, bold=True)
+        for i, (t, ls, pl) in enumerate(cells):
+            cell(f, CX + i * (cw + 10), y + 8, cw, h - 16, t, ls, plan=pl)
+        y += h
+        if name != "Infrastructure":
+            arrow(f, [(LX + 90, y + 1), (LX + 90, y + 15)])
+            y += 16
+    y += 18
+    hh = panel(f, 40, y, 920, "Separate package: pdfeval",
+               ["Independent evaluation framework with its own project, lock file and CLI; it imports nothing from "
+                "pdfa11y. pdfa11y starts its deterministic part as a separate program after every run (D40)."])
+    f.maxy = max(f.maxy, y + hh)
+    return f
+
+
+# --------------------------------------------------------------------------------------
+# Figure 12: Intermediate Representation
+# --------------------------------------------------------------------------------------
+
+def fig12():
+    f = Fig("12_intermediate_representation")
+    header(f, None, "Intermediate Representation (DocumentIR 1.1.0)",
+           "`ir/models.py`: one JSON document per run that every stage reads and extends; validated after layout, "
+           "structure and enrich")
+    y = 106
+    top = y
+    LX, LW = 40, 290
+    doc = [("`source`", "file name, SHA-256, PDF version, pages, encryption, producer, working-PDF hash"),
+           ("`metadata`", "title (+ source), language (+ source, confidence), XMP, `pdfuaid`, DisplayDocTitle, outlines"),
+           ("`tagging`", "existing tree: counts, roles, RoleMap, ParentTree consistency, **usable** flag, problems"),
+           ("`fonts` · `profile`", "fonts (embedded, ToUnicode); born-digital / scanned / mixed, complexity"),
+           ("`issues[]`", "code, severity, stage, page, element, requirement IDs"),
+           ("`decisions[]`", "routing, fallbacks, accepted and rejected AI proposals, conditions"),
+           ("`history[]`", "per stage: adapter, version, parameter hash, duration, counts, cache hit")]
+    gi = f.mark()
+    yy = y + 38
+    for t, d in doc:
+        h = cell_h(LW - 24, t, [d], size=12.5)
+        cell(f, LX + 12, yy, LW - 24, h, t, [d], size=12.5)
+        yy += h + 8
+    group(f, gi, LX, y, LW, yy - y + 4, "Document level")
+    left_bottom = yy + 4
+    MX, MW = 350, 280
+    gi = f.mark()
+    yy = y + 38
+    prim = [("`pages[]`", "size, rotation, boxes, operator count and **content digest**"),
+            ("`TextSpan`", "word: page, `op_index`, `char_start`/`char_end`, text, bbox, font, size, bold/italic, "
+                           "`existing_mcid`, `invisible`, `unicode_ok`, colour"),
+            ("`GraphicObject`", "image, path, shading or form with `op_start`..`op_end`"),
+            ("`Annotation`", "subtype, rect, `annot_index`, URI or destination"),
+            ("lines · regions", "lines from spans; XY-cut regions as the base reading order")]
+    for t, d in prim:
+        h = cell_h(MW - 24, t, [d], size=12.5)
+        cell(f, MX + 12, yy, MW - 24, h, t, [d], size=12.5)
+        yy += h + 8
+    group(f, gi, MX, y, MW, yy - y + 4, "Grounded primitives (stage 2)")
+    mid_bottom = yy + 4
+    RX, RW = 680, 280
+    gi = f.mark()
+    yy = y + 38
+    el = [("`elements{}` + `root_id`", "the proposed logical structure: flat table with parent and children IDs"),
+          ("`Element`", "role (standard type or `Artifact`), `content` = ContentRefs to primitives, reading order, "
+                        "alt, actual text, lang, heading level, list and table-cell attributes, confidence, "
+                        "`needs_review`"),
+          ("`provenance[]` · `evidence[]`", "stage, adapter, method, model, prompt hash; why the role was assigned"),
+          ("`original_elements{}`", "the pre-existing tree, grounded to spans via MCIDs (used by preserve)")]
+    for t, d in el:
+        h = cell_h(RW - 24, t, [d], size=12.5)
+        cell(f, RX + 12, yy, RW - 24, h, t, [d], size=12.5)
+        yy += h + 8
+    group(f, gi, RX, y, RW, yy - y + 4, "Logical structure (stages 3–4)")
+    right_bottom = yy + 4
+    arrow(f, [(RX + 10, y + 175), (MX + MW - 10, y + 175)], None)
+    y = max(left_bottom, mid_bottom, right_bottom) + 22
+    hh = panel(f, 40, y, 920, "Invariants checked by `ir/validation.py`",
+               ["• unique IDs; valid pages and boxes; non-empty glyph ranges; `op_index` within the operator count",
+                "• parent and child links consistent, tree acyclic and reachable from the root",
+                "• every content reference resolves on the right page, and every primitive has **exactly one** owner",
+                "• unique reading-order indices; table cells inside the table shape; header and caption references exist",
+                "• deterministic JSON (sorted keys); loading migrates older schema versions or rejects unknown ones; "
+                "a snapshot after every stage enables reruns"])
+    f.maxy = max(f.maxy, y + hh)
+    return f
+
+
+# --------------------------------------------------------------------------------------
+# Figure 13: pdfeval evaluation process
+# --------------------------------------------------------------------------------------
+
+def fig13():
+    f = Fig("13_pdfeval_process")
+    header(f, None, "pdfeval: evaluation process",
+           "`pdfeval/src/pdfeval/runner.py::evaluate` · independent of pdfa11y · catalogue 1.2.0, scoring "
+           "configuration 1.3.0")
+    y = 106
+    y += iobar(f, 40, y, 920, "INPUT", "PDF to evaluate (+ optional original for the integrity check)",
+               ["Any PDF, remediated or not. Options: model and provider for the semantic rules, depth "
+                "quick | deep | full, PDF/UA standard (auto by PDF version)."])
+    X, W = 40, 600
+    y += 22
+    steps = [
+        ("Load catalogue and scoring configuration", "D", False,
+         ["43 requirements (37 core, 6 supplemental), 113 versioned rules in ACT style, veraPDF rule mapping, "
+          "weights, thresholds and caps; the loader rejects an inconsistent catalogue"]),
+        ("Extract document facts", "D", False,
+         ["pikepdf: structure tree, RoleMap, ParentTree, annotations, forms, metadata · pdfminer.six: glyphs with "
+          "MCID, artifact status, colour, render mode · pypdfium2: page renders"]),
+        ("Run veraPDF", "D", True,
+         ["profile by PDF version: ua1 for PDF 1.x (ua2 informative), ua2 for PDF 2.0 (wt1a, wt1r informative); "
+          "every validator rule is mapped to a requirement or listed as unmapped"]),
+        ("Deterministic rules", "DH", False,
+         ["59 checks on the PDF objects and 18 veraPDF rules; each finding is pass, fail, not applicable or "
+          "inconclusive with page, object and evidence; a check that cannot run is inconclusive, never pass"]),
+        ("Integrity check", "D", True,
+         ["only with the original: rendered pixels (per channel ≤ 24, ≤ 0.2 % of a page) and the multiset of "
+          "visible words; added invisible OCR text is counted separately"]),
+    ]
+    for i, (t, c, opt, b) in enumerate(steps, 1):
+        if i > 1:
+            y = vgap(f, X + 25, y, 14)
+        y += card(f, X, y, W, i, t, c, b, opt=opt, size=13.5, tsize=15)
+    cy = y + 22 + 44
+    arrow(f, [(X + W / 2, y + 1), (X + W / 2, cy - 44 - 1)])
+    diamond(f, X + W / 2, cy, 400, 88, ["Does a cap already fix Q?", "(blocker or integrity fail and α·T ≥ cap)"], 13)
+    y = cy + 44 + 20
+    arrow(f, [(X + W / 2, cy + 44), (X + W / 2, y - 1)])
+    tag(f, X + W / 2 + 8, cy + 60, "no", 12.5)
+    y += card(f, X, y, W, 6, "Semantic rules (GenAI)", "G",
+              ["36 rules with a rubric 0–4; reproducible sample of items (seed, ≤ 3 per rule in quick); a builder "
+               "sends only the needed data (crop, context, tag, linearised order); content fenced in `<pdf_data>`; "
+               "deterministic prefilter for placeholders and injection patterns; JSON answer, cache, cost ledger; "
+               "deep repeats only borderline items"], opt=True, size=13.5, tsize=15)
+    y = vgap(f, X + 25, y, 14)
+    ah = card(f, X, y, W, 7, "Aggregate scores and status", "D",
+              ["rule → requirement → T, S, Q, coverage, conformance status"], size=13.5, tsize=15)
+    arrow(f, [(X + W / 2 + 200, cy), (X + W + 12, cy), (X + W + 12, y + ah / 2), (X + W + 2, y + ah / 2)],
+          "yes: skip GenAI", (X + W / 2 + 212, cy - 8))
+    y += ah
+    left_bottom = y
+    RX, RW = 664, 296
+    ry = 106 + 96
+    ry += panel(f, RX, ry, RW, "Rule types (113)",
+                ["• **D** 59 deterministic checks on PDF objects", "• **V** 18 rules that read veraPDF results",
+                 "• **S** 36 semantic rules, rubric 0–4", "• H-type requirements have at least one D and one S rule"]) + 14
+    ry += panel(f, RX, ry, RW, "Judge and providers",
+                ["• uniGPT, Anthropic, Ollama, LiteLLM; remote only with `--allow-external`",
+                 "• project default: DeepSeek-V4-Flash, i.e. not the remediation model",
+                 "• GenAI never overrides a deterministic fail", "• without a model: S rules inconclusive, S and Q "
+                 "not computed"]) + 14
+    ry += panel(f, RX, ry, RW, "Called from pdfa11y (D40)",
+                ["• after every run as a separate program: deterministic part only, `PDFEVAL_*` variables removed",
+                 "• result in the run metrics and as `pdfeval_report.json` / `.html`"])
+    y = max(left_bottom, ry) + 22
+    arrow(f, [(X + 25, left_bottom + 1), (X + 25, y - 1)])
+    y += iobar(f, 40, y, 920, "RESULT", "`<name>.report.json` (versioned schema) and an accessible `<name>.report.html`",
+               ["T, S, Q with coverage and the basis of S; status per requirement down to each finding (rule, page, "
+                "object, evidence, method, hint); versions, configuration, sample and cost; items for manual review"])
+    legend(f, cls="DHG", optional=True, decision=True)
+    return f
+
+
+# --------------------------------------------------------------------------------------
+# Figure 14: pdfeval scoring
+# --------------------------------------------------------------------------------------
+
+def fig14():
+    f = Fig("14_pdfeval_scoring")
+    header(f, None, "pdfeval: scoring system",
+           "`pdfeval/src/pdfeval/scoring.py` with `catalog/scoring.yaml` 1.3.0 · from single findings to the "
+           "document scores and the conformance status")
+    X, W = 40, 560
+    y = 112
+    lv = [
+        ("Finding", "one check instance on one object: **pass**, **fail**, **not applicable** or **inconclusive**",
+         None),
+        ("Rule score", "D rule: passed / (passed + failed) · S rule: mean of the item medians / 4 (rubric 0–4); "
+                       "an S rule passes at ≥ 0.75", None),
+        ("Requirement", "t_r = mean of its D rules · s_r = mean of its S rules; status fail if any rule fails (a "
+                        "deterministic fail is never overridden); tested only if all applicable rules are "
+                        "conclusive", None),
+        ("Document scores", "**T** = Σ w·t_r / Σ w · **S** = Σ w·s_r / Σ w, weights core 3, supplemental 1; not "
+                            "applicable and inconclusive results are left out and lower the coverage", None),
+        ("Quality score", "**Q** = α·T + (1 − α)·S with α = 0.5", None),
+    ]
+    for i, (t, d, _) in enumerate(lv, 1):
+        if i > 1:
+            y = vgap(f, X + 25, y, 16)
+        y += card(f, X, y, W, i, t, "D", [d], size=13.5, tsize=15)
+    y = vgap(f, X + 25, y, 16)
+    y += card(f, X, y, W, 6, "Caps and qualifiers on Q", "D",
+              ["• a failing D rule of a blocker requirement (PER-06 structure tree, PER-19 text representation) or "
+               "`integrity_failed` caps Q at 0.40",
+               "• core coverage < 0.8 → Q `provisional`; without T or S → `not_computable`; S skipped because of a "
+               "cap → `capped`"], size=13.5, tsize=15)
+    left_bottom = y
+    RX, RW = 640, 320
+    ry = 112
+    f.add(tline(RX, ry + 14, words("Conformance status (first match)"), 15, INK, bold=True))
+    ry += 30
+    st = [("`integrity_failed`", "headline status when the integrity check fails"),
+          ("`baseline_not_met`", "a core rule fails, or a core s_r < 0.75"),
+          ("`baseline_incomplete`", "an applicable core rule is inconclusive"),
+          ("`baseline_met_plus`", "all core rules pass and every supplemental rule passes or is not applicable"),
+          ("`baseline_met`", "otherwise")]
+    for i, (t, d) in enumerate(st):
+        h = cell_h(RW, t, [d], size=12.5)
+        cell(f, RX, ry, RW, h, t, [d], size=12.5, fill=RESULT_FILL if i == 4 else "#FFFFFF")
+        ry += h
+        if i < len(st) - 1:
+            ry = vgap(f, RX + 30, ry, 14)
+    ry += 14
+    ry += panel(f, RX, ry, RW, "Reading the scores",
+                ["• Q is compensatory; the main results are T, S with its basis (`S_basis`) and the status",
+                 "• UND-05 is report-only: it enters S but not the status",
+                 "• the status is a statement of the framework, not a PDF/UA or WCAG certification",
+                 "• sensitivity: α ∈ {0.3, 0.5, 0.7}, core weight ∈ {2, 3, 5}, rankings compared with Kendall τ"])
+    f.maxy = max(f.maxy, left_bottom, ry)
+    return f
+
+
+# --------------------------------------------------------------------------------------
 # rendering
 # --------------------------------------------------------------------------------------
 
-FIGS = [fig00, fig01, fig02, fig03a, fig03b, fig04, fig05, fig05b, fig06, fig07, fig08, fig09]
+FIGS = [fig00, fig01, fig02, fig03a, fig03b, fig04, fig05, fig05b, fig06, fig07, fig08, fig09, fig10, fig11,
+        fig12, fig13, fig14]
 
 
 def render_chrome(svg: str, w: int, h: int, pdf: Path, png: Path, tmp: Path, name: str):

@@ -13,6 +13,11 @@
 | Liberation Fonts 2.1.5 (`src/pdfa11y/resources/fonts`) | bundled data; subsets embedded in output PDFs | SIL Open Font License 1.1 | redistribution and embedding allowed; files unmodified, licence text `LICENSE-OFL.txt` shipped alongside; Reserved Font Names (Liberation, Arimo, Tinos, Cousine) not used for modified versions (D30) |
 | veraPDF | external process | GPL-3.0+ or MPL-2.0 | invoked as a separate program, not linked |
 | Tesseract | external process | Apache-2.0 | — |
+| Ubuntu 24.04 base image (`ubuntu:24.04`) and its packages (container, D41) | base of the local image | various free licences per package (GPL, LGPL, MIT, BSD, …); Ubuntu trademark policy | the image is built locally by each user from the `Dockerfile` and is not published; publishing it would make the project a distributor of these packages, with their source-offer and notice obligations |
+| OpenJDK 21 (`openjdk-21-jre-headless`) | runtime for veraPDF and OpenDataLoader | GPL-2.0 with Classpath Exception | programs running on it are not affected |
+| uv 0.13.7 (`ghcr.io/astral-sh/uv`) | build tool in the image | MIT or Apache-2.0 | permissive |
+| Docker Engine / Docker Compose | container runtime on the user's machine | Apache-2.0 | not part of the project |
+| Docker Desktop (macOS, Windows) | optional way to run the engine | proprietary (Docker Subscription Service Agreement); free use is limited to certain groups (e.g. personal use, education, small businesses); larger organisations need a paid subscription | accepted by each user on first start; on Windows, Docker Engine inside WSL 2 avoids it; licence terms were not checked for the university |
 | Ollama + models | external service | MIT (Ollama); model licences vary | check each model's licence before research use |
 | PyMuPDF | **not used** | AGPL-3.0 / commercial | avoided to keep the core permissively licensable |
 

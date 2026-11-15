@@ -639,6 +639,45 @@ thesis relevance.
   folder `./work` for CLI runs), `.dockerignore` (allowlist), `.gitattributes` (LF). Source of the veraPDF URL, the
   signature, the key fingerprint and the unattended install: docs.verapdf.org/install and
   software.verapdf.org/releases/1.30/ (read 2026-11-14).
-- **Not tested:** the image was not built (no Docker on the development Mac).
-- **Documentation:** D41, ANLEITUNG section 12, README, technology-stack, limitations (L-OPS-05).
+- **Build and test (Docker Desktop 4.93.0 on the Mac, started for this):** three fixes before it worked: Docker's
+  credential helper not on `PATH`; the veraPDF zip contains `verapdf-install` (not `vera-install`), so the image now
+  runs the installer JAR directly; the arm64 image could not install PaddlePaddle 3.3.1 (no Linux ARM wheels), so
+  `platform: linux/amd64`. Then GPT.pdf `auto` over the local API (run-e2881c26846d) gave the same stage results as
+  locally and on the VM (21 role changes, 6 tables, 7/6 formulas, PaddleOCR 23 words, veraPDF compliant, pdfeval T
+  0.9409), 494 s under emulation; CLI batch via `work/` worked (pdfeval T 0.9385).
+- **Second run** (models already in the volume, run-079d0b857871): same results, 419 s + 56 s pdfeval; `paddleocr` 127 s
+  and `formula_recognition` 147 s under emulation (native 55 s and 48 s).
+- **Not tested:** Windows/WSL and Linux hosts.
+- **Documentation:** D41, ANLEITUNG section 12, README, technology-stack, limitations (L-OPS-05, L-OPS-12, R-26);
+  afterwards also architecture §7 (new section on the two deployment variants with a diagram), implementation §14.1
+  (container files and settings), licensing (Ubuntu base image, OpenJDK, uv, Docker Engine, Docker Desktop), security
+  (local container), evaluation (recorded evaluation, reproducibility), docs index, capabilities note,
+  deploy/server/README.
 
+
+## 2026-11-14 Thesis chapter 4 written from the documentation; figures updated
+
+- **Trigger:** the author asked for chapter 4 of the thesis (Conceptual Design & Implementation) in simple academic
+  English, with figures, written from the documentation and the code only.
+- **Sources:** `docs/`, `pdfeval/README.md` and ADRs, the code, `tests/Technology Testing/results/T6_structure.json`,
+  and the author's thesis draft of 2026-11-08 (structure, Table 3/4, planned architecture and technology stack). The
+  draft was read locally only.
+- **Result:** `docs/thesis/` with `chapter4.tex`, `ch4_environment.tex`, `ch4_remediation.tex`, `ch4_evaluation.tex`,
+  `figures/` (17 PDFs) and a README. Citations are placeholders (`\citeTBD`, `\citeNEW`). The DR1–DR12 table is
+  reconstructed, because the draft's table was missing; the author has to check it. Not compiled (no LaTeX on the
+  machine); checked by script for braces, environments and special characters.
+- **Figures:** five new figures in `Architektur Grafiken/_build/build_figures.py`: 10 deployment, 11 layered
+  architecture with the planned components, 12 IR, 13 pdfeval process, 14 pdfeval scoring. Updated: 00, 07, 09 (D40:
+  internal GenAI judge and evaluator roles removed, pdfeval after every run, 113 rules), 00 (contrast repair), 04
+  (D35, D37), 05 (D38, D39 bookmarks), 06 (D30), 09 (`longdesc-1.2`). All figures were regenerated: the PNG/PDF
+  files of 01–09 were still from 2026-11-08, although the script had been changed on 2026-11-13.
+- **Documentation fixes found on the way:** `architecture.md` still listed `GenAISemanticEvaluator`; rule counts
+  111/76/35 replaced by the current 113 (59 D, 18 V, 36 S) in evaluation.md, processing-pipeline.md and
+  pdfeval/README.md; prompt `eval-1.0` removed from technology-stack.md; scoring configuration 1.3.0 in evaluation.md;
+  deploy/server/README.md claimed pdfeval after every run on the VM, but D40 is not deployed there.
+- **Tests:** pdfeval 120 passed (2026-11-14). No pdfa11y code changed.
+- **Follow-up (same day):** the author sent the planned architecture (figure) and draft version 58. The figure is
+  included as `docs/thesis/figures/initial_architecture.png`; the text describes it and a new table compares each planned
+  component with the implementation and the evidence (T1–T9, benchmark, D-numbers). Figure 11 now names the planned
+  components of this figure (Redis batch manager, IR service, LiteLLM for every call, PyMuPDF/Tika/iText,
+  Donut/Nougat/iTagPDF/PAVE). Environment section: AI coding assistants (Claude, Codex) as named in the draft outline.

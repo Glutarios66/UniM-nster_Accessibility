@@ -15,7 +15,7 @@ the date of the state it describes.
 | [processing-pipeline.md](processing-pipeline.md) | The seven processing stages: objective, I/O, approach, deterministic vs heuristic vs learned vs GenAI, limitations | Design, Implementation |
 | [implementation.md](implementation.md) | Main classes and functions, PDF mechanisms, AI integration, configuration, tests | Implementation |
 | [technology-stack.md](technology-stack.md) | Every library, tool and model with version, purpose, stage, status | Implementation |
-| [design-decisions.md](design-decisions.md) | Decision register D1–D25 and proposals P1–P3, with rationale where documented | Design, Discussion |
+| [design-decisions.md](design-decisions.md) | Decision register D1–D41 and proposals P1–P3, with rationale where documented | Design, Discussion |
 | [accessibility-requirements.md](accessibility-requirements.md) | Mapping of the 43 thesis requirements (WCAG 2.2, WCAG 3 draft, PDF/UA-2, WTPDF) to components, status and validation | Design, Evaluation |
 | [evaluation.md](evaluation.md) | Evaluation objectives, architecture, methods, metrics, datasets, reproducibility | Evaluation |
 | [technology-benchmark.md](technology-benchmark.md) | Technology and pipeline benchmark with all measured results (in German) | Evaluation, Results |
@@ -36,8 +36,10 @@ the date of the state it describes.
 | [requirements_mapping.md](requirements_mapping.md) | Generated mapping of the **internal** catalogue (not the thesis catalogue; see accessibility-requirements.md §1) |
 | [security.md](security.md) | Untrusted input, data protection, API keys |
 | [licensing.md](licensing.md) | Licences of dependencies |
-| [ANLEITUNG.md](ANLEITUNG.md) | User guide in German: remediation, evaluation, changing pipelines, exchanging technologies |
+| [ANLEITUNG.md](ANLEITUNG.md) | User guide in German: remediation, evaluation, changing pipelines, exchanging technologies; section 12: the two ways to the API (university VM or local Docker container, D41) |
 | `../deploy/server/README.md`, `../deploy/litellm/README.md` | Public server, LiteLLM proxy (German) |
+| [thesis/](thesis/README.md) | LaTeX text of thesis chapter 4 (Conceptual Design & Implementation) with its figures, written from these documents on 2026-11-14 |
+| `../Dockerfile`, `../docker-compose.yml` | Local container (D41); described in [implementation.md](implementation.md) §14.1 and [architecture.md](architecture.md) §7 |
 
 ## Historical records (kept, not current)
 

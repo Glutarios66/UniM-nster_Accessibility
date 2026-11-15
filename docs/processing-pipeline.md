@@ -337,7 +337,7 @@ Validation runs on the **output PDF**, never on the IR.
 | `verapdf` | deterministic | Official rules; profile `auto` = ua1 for PDF 1.x, ua2 for PDF 2.0; `wt1a`/`wt1r` on request; clause-level evidence |
 | `ground_truth` | deterministic | Against dataset annotations (headings F1 and order, language, list/table/figure counts) when a manifest is passed |
 | **pdfeval**, deterministic part (after every run, D40) | deterministic | started by `execute_run` after the pipeline on the output with the original; T, integrity, failing requirements in `metrics.pdfeval`; no GenAI |
-| **pdfeval** (separate package, own call) | deterministic + GenAI | 43 requirements, 111 rules, T/S/Q, integrity against the original |
+| **pdfeval** (separate package, own call) | deterministic + GenAI | 43 requirements, 113 rules, T/S/Q, integrity against the original |
 
 The internal GenAI judge `genai_semantic_eval` (rubric 0–3) was removed by D40; semantic judgments come only from
 pdfeval (rubric 0–4).

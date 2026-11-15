@@ -1,0 +1,664 @@
+% ---------------------------------------------------------------------------------------------------------------------
+% 4.2 Artifact 1: MuensterPDF Remediation (package pdfa11y)
+% Sources: docs/architecture.md, docs/processing-pipeline.md, docs/ir.md, docs/pipelines.md, docs/implementation.md,
+% docs/technology-stack.md, docs/design-decisions.md (D1-D41), docs/technology-benchmark.md (T1-T9, sections 1, 9, 14),
+% tests/Technology Testing/results/T6_structure.json, src/pdfa11y/.
+% ---------------------------------------------------------------------------------------------------------------------
+
+\section{Artifact 1: MuensterPDF Remediation}
+\label{sec:artifact1}
+
+The remediation artifact turns an existing PDF into a tagged PDF. It reads the document without changing it, builds a
+model of its content and layout, infers a logical structure, adds semantic information such as language,
+alternative texts and formula descriptions, and finally writes a structure tree into a copy of the file. This section
+first states the design requirements, then describes the architecture as planned and as implemented, the document
+variants and pipelines, the intermediate representation that connects all steps, and finally each processing step.
+
+\subsection{Design Objectives and Requirements}
+\label{sec:design-requirements}
+
+The design requirements come from three sources. First, Chapter~2 synthesised 43~accessibility requirements
+(Table~3) and derived from them the functional capabilities of each processing stage (Table~4); they define
+\emph{what} the artifact has to produce. Second, the analysis of existing projects in Section~2.5 showed that current
+solutions often address only individual tasks, depend on one specific technology, or do not let the user inspect and
+compare intermediate results. Third, the research questions require the artifact to compare different processing
+strategies on the same documents (RQ1) and to make the remaining manual work and the processing effort measurable
+(RQ2).
+
+From these sources follows the central design decision: the artifact is not built around a single AI model or PDF
+library. The processing workflow is separated from the technologies that carry out the individual steps, so that one
+technology can be replaced by another without changing the subsequent steps or the evaluation. The same separation
+lets several pipeline configurations process the same document under identical conditions. A second decision
+separates three functional areas that existing tools usually mix: \emph{remediation} (building or repairing the
+structure), \emph{fixing} (only document-level properties such as title, language and metadata) and
+\emph{evaluation}. Remediation and fixing are pipelines of the same engine; evaluation exists twice, as a lightweight
+validation inside every run and as the independent second artifact (Section~\ref{sec:artifact2}).
+
+Table~\ref{tab:dr} lists the design requirements together with their realisation. They fall into three groups:
+accessibility-oriented processing (DR4, DR6--DR8), which keeps the artifact aligned with the requirements of
+Chapter~2; experimental flexibility (DR1--DR5, DR10, DR11), which RQ1 needs in order to compare approaches under
+common conditions; and practical processability (DR8, DR9, DR12), which supports the workflow perspective of RQ2.
+The requirements describe the intended target state; the status column shows how far the proof of concept realises
+them.
+
+% NOTE (author): the draft refers to DR1-DR12, but its table was missing. This table restates the requirements from
+% the draft text and from the implementation; please check the wording and numbering against your original list.
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}lXXl@{}}
+    \toprule
+    ID & Requirement & Realisation & Status \\
+    \midrule
+    DR1 & Each processing step can use different technologies & Ports and adapters; 27 registered adapters behind
+      one interface (Section~\ref{sec:architecture}) & implemented \\
+    DR2 & Processing workflows are configurable and comparable & 15 declarative pipeline definitions in YAML; one
+      document can run through several pipelines in one job & implemented \\
+    DR3 & Intermediate results are machine-readable and inspectable & Typed, versioned intermediate representation
+      with a snapshot after every stage (Section~\ref{sec:ir}) & implemented \\
+    DR4 & The steps cover the capabilities derived from the accessibility requirements & Seven processing stages
+      from parsing to validation; each thesis requirement is mapped to components & partial \\
+    DR5 & Deterministic, learned and GenAI approaches can solve the same task & e.g.\ structure by rules, layout
+      models, an LLM or a VLM; OCR by three engines & implemented \\
+    DR6 & No content is invented or lost & Grounding of every structure element in existing content; integrity
+      check against the original & implemented \\
+    DR7 & The output is a standards-conformant tagged PDF, and conformance is claimed only with evidence &
+      Structure-tree writer, targeted repairs, conformance gate with veraPDF & implemented (machine-checkable rules) \\
+    DR8 & Different document variants are handled & Routing between rebuild, GenAI-supported rebuild and preservation
+      of existing tags; OCR for scanned pages & partial \\
+    DR9 & The framework is usable through an API and in batches & Asynchronous REST API, batch jobs, command line &
+      implemented \\
+    DR10 & Every result is traceable & Provenance per element, decisions, manifest with versions, AI call ledger &
+      implemented \\
+    DR11 & Runs are reproducible and experiments controlled & Lock files, stage cache, reruns from snapshots,
+      experiment matrix & implemented (GenAI outputs not bit-identical) \\
+    DR12 & Manual work and cost are visible and bounded & Review flags, reruns with edited roles and alternative
+      texts, budget caps per run & partial (no review interface) \\
+    \bottomrule
+  \end{tabularx}
+  \caption[Design requirements of the remediation artifact]{Design requirements of the remediation artifact and
+    their realisation in the proof of concept.}
+  \label{tab:dr}
+\end{table}
+
+\subsection{General Architecture}
+\label{sec:architecture}
+
+\paragraph{Planned architecture.} Figure~\ref{fig:initial-architecture} shows the architecture as it was planned
+before the implementation. Batches of PDF files enter through a FastAPI interface. A batch manager distributes the
+work through a Redis queue, and a logging manager records the processing. Pipelines are YAML configurations derived
+from a base configuration, for example a deterministic and a hybrid variant. The processing layer contains a pipeline
+orchestrator, utility methods for the extraction of tables, images and formulas and for memory management, and five
+groups of services: PDF tools (PyMuPDF, pdfplumber, Apache Tika, pikepdf, iText), structure analysis (OpenDataLoader,
+iTagPDF, pdf\_a11y, PAVE and the technologies of Section~2.4), validation (veraPDF, custom rule checks, semantic
+validity), OCR (Tesseract, PaddleOCR, EasyOCR, Donut, Nougat) and GenAI (alternative text, semantic analysis, image
+analysis, reading order). The services exchange their results through an intermediate representation service, and
+Java-based tools are attached to them. Model calls pass through a LiteLLM proxy to the AI services of OpenAI,
+Anthropic, Google and uniGPT. Docker, PostgreSQL and MinIO were planned as infrastructure. Logically, these components
+form five layers: an entry layer, an application layer with the use cases, a pipeline and orchestration layer, a
+ports layer with technology-independent interfaces, and an adapter layer with the concrete technologies. The style is
+a modular monolith with ports and adapters \citeTBD{Cockburn, 2005; Nair, 2019}: one code base, internally divided
+into components with clear responsibilities, without the complexity of distributed microservices.
+
+% Planned architecture (figure of the author, 1227 px wide). A vector export (PDF/SVG) would print sharper.
+\begin{figure}[htbp]
+  \centering
+  \IfFileExists{figures/initial_architecture.pdf}{%
+    \includegraphics[width=\figwidth]{figures/initial_architecture.pdf}}{%
+    \includegraphics[width=\figwidth]{figures/initial_architecture.png}}
+  \caption[Planned architecture]{Architecture planned before the implementation: batch input through FastAPI, batch
+    and logging management with Redis, YAML pipeline configurations, a processing layer with orchestrator, utility
+    methods and service groups for PDF tools, structure analysis, validation, OCR and GenAI, an intermediate
+    representation service, and AI services reached through LiteLLM; Docker, PostgreSQL and MinIO as infrastructure.}
+  \label{fig:initial-architecture}
+\end{figure}
+
+\paragraph{Implemented architecture.} The implementation kept the architectural style and the five layers (decision
+D1), but many components changed. The decisions were made on evidence: before and during the implementation,
+candidate technologies for each step were measured on the same test documents in nine technology tests (T1--T9) and
+in a pipeline benchmark with a pre-registered protocol, and the results were recorded with each decision.
+Table~\ref{tab:planned-actual} compares the planned with the implemented components and names this evidence;
+Figure~\ref{fig:layers} shows the layers as implemented.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}X@{}}
+    \toprule
+    Planned & Implemented & Reason and evidence \\
+    \midrule
+    FastAPI interface & FastAPI REST API and a command line (Typer) & The command line was added for development,
+      batches and experiments. \\
+    Batch manager with Redis, logging manager & Jobs and runs in the database; worker pool with one process per run;
+      Python logging, manifest and execution report per run & A queue in the database gives the same isolation at the
+      scale of this work; Redis, Celery and MinIO were not needed (D10). \\
+    YAML base configuration with deterministic and hybrid variants & 15 complete YAML pipelines; \code{baseline},
+      \code{hybrid}, \code{preserve} and \code{auto} with routing & Routing rules derived from the pipeline benchmark
+      (D25). \\
+    PDF tools: PyMuPDF, pdfplumber, Tika, pikepdf, iText & pikepdf, pdfminer.six, pdfplumber, pypdfium2 & pikepdf is
+      the only candidate with full read and write access to structure tree and operators (T1); only pdfminer.six maps
+      glyphs to operators (T2); pypdfium2 renders like PyMuPDF, faster and with a permissive licence (T5); PyMuPDF is
+      AGPL-3.0 (D5); Tika gives no coordinates or operator mapping (D22, D23); iText was not used by the author's
+      decision (D22). \\
+    Structure analysis: OpenDataLoader, iTagPDF, pdf\_a11y, PAVE & Own rule-based analysis with optional LLM
+      refinement; OpenDataLoader, Docling, DocLayout-YOLO and PP-DocLayout as comparison pipelines & The external
+      tools lost against the rule-based structure on 4 to 6 of 6 development documents (benchmark). iTagPDF needs the
+      LaTeX source (Section~2.5.1); the default tagging engine of pdf\_a11y, OpenDataLoader, is integrated directly,
+      pdf\_a11y itself is not; for PAVE no decision is recorded. \\
+    Utility methods (tables, images, formulas, memory manager) & Table, figure and formula detection as adapters of
+      stages 3 and 4; no memory manager & Heavy models run in separate processes; the number of parallel runs is
+      configurable, because PaddleOCR needs up to about 13\,GB per run. \\
+    OCR: Tesseract, PaddleOCR, EasyOCR, Donut, Nougat & PaddleOCR (default), Tesseract (fallback), EasyOCR (option) &
+      Word F1 on scanned variants: PaddleOCR 0.999, EasyOCR 0.989, Tesseract with German and English 0.976 (benchmark);
+      Nougat returns no boxes and is slow on CPU (D22); for Donut no decision is recorded. \\
+    GenAI: alternative text, semantic analysis, image analysis, reading order & Alternative texts, long descriptions,
+      formulas, table structure, role and order refinement & The advantage of \code{hybrid} comes almost entirely from
+      alternative texts and formulas; 98 of 110 order proposals were rejected (benchmark). Semantic evaluation moved to
+      the second artifact (D40). \\
+    Validation: veraPDF, custom rule checks, semantic validity & veraPDF, structural checks S01--S15, pdfeval after
+      every run & veraPDF is the only PDF/UA validator that runs locally; PAC runs only on Windows (T8). \\
+    Intermediate representation service & Typed IR data model inside the framework, with a snapshot per stage & No
+      separate service; the snapshot after every stage stores each intermediate result and allows reruns. \\
+    LiteLLM to OpenAI, Anthropic, Google, uniGPT & Own AI gateway with providers uniGPT, Anthropic, OpenAI, Gemini,
+      Ollama; LiteLLM optional, used on the server for the shared uniGPT key & uniGPT with gemma-4-31B-it as default
+      (T6, T7, T9); LiteLLM keeps the server key out of the API process (D14, D27). \\
+    Docker, PostgreSQL, MinIO & Docker for the local container (and LiteLLM on the server); SQLite; local file storage &
+      Sufficient at this scale (D10); container for a uniform local environment (D41). \\
+    \bottomrule
+  \end{tabularx}
+  \caption[Planned and implemented components]{Planned and implemented components of the remediation artifact, with
+    the reason and the measurement behind each change. T1--T9 are the technology tests and D-numbers the recorded
+    design decisions of the project documentation.}
+  \label{tab:planned-actual}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\figwidth,height=0.85\textheight,keepaspectratio]{figures/11_architecture_layers.pdf}
+  \caption[Layered architecture as implemented]{Layered architecture of the remediation artifact as implemented. The
+    five layers of the initial design were kept; the muted lines name the planned component where the implementation
+    differs. The evaluation framework became a separate package that imports nothing from the remediation code.}
+  \label{fig:layers}
+\end{figure}
+
+Two changes concern the use cases rather than the technologies. The planned review decisions became \emph{reruns}: a
+run can be repeated from any stage on its stored intermediate representation, optionally with edited roles,
+alternative texts or languages, so that a human correction does not require the expensive earlier stages again. And
+the evaluation, planned as one functional area of the framework, became a package of its own
+(Section~\ref{sec:artifact2}).
+
+Figure~\ref{fig:overview} connects the layers with the processing flow. Users reach the \emph{application service}
+through the API or the command line. The service stores the document, creates a job and one run per document and
+pipeline, and hands the run to a worker. The worker executes the \emph{pipeline engine}, which runs the configured
+steps one after another. Each step is an \emph{adapter} for one of seven stages; all adapters read and write the
+same intermediate representation. Technologies that need a different environment, such as Java tools or heavy
+machine-learning models, run as separate processes behind their adapter, and all calls to language models pass
+through one AI gateway.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\figwidth,height=0.88\textheight,keepaspectratio]{figures/00_overview.pdf}
+  \caption[Processing pipeline overview]{Overview of the processing pipeline: the thesis stages with their engine
+    steps, the default technologies of the \code{baseline}, \code{hybrid} and \code{preserve} pipelines, and the
+    result that each stage passes on. The router (R) of the \code{auto} pipeline runs once after layout extraction.
+    Colours mark the class of each operation: deterministic, heuristic, learned model or GenAI.}
+  \label{fig:overview}
+\end{figure}
+
+\paragraph{Design principles.} Three rules hold across all components and distinguish the framework from tools that
+let a model write the result directly.
+
+The first rule is \emph{grounding} (decision D2). Every element of the logical structure may refer only to content
+that already exists in the PDF: words, graphics and annotations, each identified by the index of the content-stream
+operator that paints it. A rule, a layout model or a language model can propose roles, order, grouping or
+alternative text, but only by naming these identifiers. The writer is the only component that changes the PDF. Before
+it writes, it parses each page again and compares a digest of its operators with the one stored during layout
+extraction; if they differ, it refuses to write. A proposal that names an identifier that does not exist has nothing
+to bind to and is rejected. A model therefore cannot add text that is not in the document.
+
+The second rule is \emph{no silent substitution}. If a technology is missing or fails, the engine either uses a
+declared fallback, which is recorded as a decision, or marks the run as \code{unavailable} or \code{failed}. An
+optional step that fails is rolled back to the state before the step, and the run is marked \code{partial}. A result
+is therefore never presented as the product of a technology that did not actually run.
+
+The third rule is \emph{evidence-gated conformance} (decision D6). The writer never declares a PDF as conforming to
+PDF/UA. A separate step adds the identifier to a candidate copy and keeps it only if veraPDF reports zero failed
+rules for exactly this file. This claim covers the machine-checkable rules only.
+
+\paragraph{Job, batch and run model.} Persistence follows four entities. A \emph{document} is stored once, identified
+by its SHA-256 hash, and kept read-only. A \emph{job} groups the work of one request: a remediation, a fix or an
+evaluation of one document, a batch of several documents, or a comparison of one document across several pipelines.
+A \emph{run} is one execution of one pipeline on one document; it records the options, the selected route, the
+status (\code{queued}, \code{running}, \code{succeeded}, \code{partial}, \code{unavailable} or \code{failed}),
+metrics and timing. For every run, the stages executed are stored as stage runs, and the files produced as
+artifacts. Each run has its own directory, which contains the output PDF, the final intermediate representation and
+one snapshot per stage, a manifest with all versions and parameters, an execution report, the validation reports and
+the ledger of AI calls. Runs are claimed atomically from the database by a worker and executed in a separate process
+with a hard time limit, so that a crash or a hang in a parser cannot affect the API (decision D10).
+
+\paragraph{GenAI model selection and use cases.} GenAI is used only for tasks in which it measurably adds something
+that rules and smaller models cannot provide. Table~\ref{tab:genai} lists these tasks. All of them reach the models
+through one gateway (Figure~\ref{fig:genai}), which resolves the role (\code{llm} for text, \code{vlm} for text and
+images) to a configured provider, checks the consent for remote providers and the budget of the run, validates the
+answer against a JSON schema and records every call in a ledger without document text. The adapter then grounds the
+proposal and applies it only above a confidence threshold. The prompts are versioned, and each call stores the prompt
+version and a hash of the prompt and the content.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}llXl@{}}
+    \toprule
+    Step & Role & What the model returns and when it is accepted & Pipelines \\
+    \midrule
+    \code{llm\_refine} & LLM & new roles for text blocks (confidence $\geq 0.7$) and a reading order per page (only if
+      it is a permutation of all blocks of the page) & hybrid \\
+    \code{genai\_tables} & LLM & table cells as lists of text-segment identifiers with header flags and spans;
+      accepted only behind a drawn cue (ruling line, caption or scanned image) & hybrid \\
+    \code{formula\_recognition} & VLM & LaTeX and a spoken description of a formula image, cross-checked against a
+      local recogniser & hybrid \\
+    \code{genai\_alt\_text} & VLM & alternative text or the decision ``decorative'' for a figure, using the page, a
+      crop and the surrounding text; author texts are never overwritten & hybrid, preserve \\
+    \code{genai\_long\_description} & VLM & facts of complex figures (grids, charts, flows) from two independent
+      readings; only agreeing facts are kept & hybrid, preserve \\
+    \code{vlm\_page\_structure} & VLM & typed regions of a rendered page, aligned to existing lines & image\_first
+      (experimental) \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Use cases of GenAI in the remediation artifact.}
+  \label{tab:genai}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\figwidth,height=0.88\textheight,keepaspectratio]{figures/09_genai_integration.pdf}
+  \caption[GenAI integration]{Control flow of a GenAI call, from the request built by an adapter to an accepted
+    change of the intermediate representation or a recorded rejection. Schema validation, grounding and confidence
+    thresholds are applied before any model output reaches the document.}
+  \label{fig:genai}
+\end{figure}
+
+The default provider is uniGPT, the language-model service of the University of Münster, which offers an
+OpenAI-compatible interface. When the GenAI steps were first run, it was the provider available to the project: there
+was no commercial key and no local model server. According to its documentation, its internal models, among them
+gemma and DeepSeek, process requests within the university (pdfeval ADR-0007). Among these models,
+\code{gemma-4-31B-it} serves both roles. The choice is based on the technology tests. A live check with a test image
+showed that gemma-4-31B-it, gemma-3-27b-it and DeepSeek-V4-Flash described the image correctly, whereas gpt-oss-120b
+invented shapes and mistral-small refused, so only the first three can receive images. For structure refinement
+(test T6, two documents, one run each), gemma-4-31B-it and gpt-oss-120b reached the highest technical score on both
+documents (0.914 and 0.939), Llama-3.3-70B and mistral-small did not exceed it, and gemma-4-31B-it needed about a
+quarter of the credits of gpt-oss-120b. For alternative texts (T7), it reached the best
+rule scores of the semantic evaluation and needed 74\,s instead of 123\,s for 24~images compared with
+gemma-3-27b-it. For formulas (T9), the VLM transcribed 5 of 5~formulas correctly, compared with 4 of 5 for the best
+local model, PP-FormulaNet. The semantic evaluation in the second artifact deliberately uses another model,
+\code{DeepSeek-V4-Flash}, so that the judge differs from the model whose output it judges. The gateway also supports
+Anthropic, OpenAI, Gemini, a local Ollama server and a LiteLLM proxy; the commercial models were used only in an
+exploratory experiment with the image-first pipeline.
+
+\subsection{Document Variants and Processing Pipelines}
+\label{sec:variants}
+
+PDF documents differ in ways that require different strategies. The framework distinguishes them by features that it
+computes during parsing and layout extraction:
+
+\begin{itemize}
+  \item \textbf{Born-digital, untagged documents} have real text but no or unusable structure. Their structure has to
+        be built from the layout.
+  \item \textbf{Already tagged documents} have a structure tree. If this tree is consistent (every marked content
+        is referenced, no references are dangling, almost all text is tagged, and all roles are standard or mapped),
+        it is better to keep and improve it than to replace it.
+  \item \textbf{Scanned and mixed documents} contain pages that are images of text. They first need a text layer
+        from optical character recognition (OCR).
+  \item \textbf{Documents with demanding content}, such as figures without captions, mathematical formulas, data
+        tables and multi-column layouts, need the semantic capabilities of the GenAI steps.
+  \item \textbf{PDF~2.0 documents} are remediated towards PDF/UA-2, all others towards PDF/UA-1 (decision D17).
+\end{itemize}
+
+These variants lead to three main pipelines. \code{baseline} rebuilds the structure with deterministic and heuristic
+methods only and needs no AI. \code{hybrid} extends the baseline with the GenAI steps of Table~\ref{tab:genai}.
+\code{preserve} keeps a usable existing structure tree and applies only verified improvements. The default pipeline
+\code{auto} chooses among them (Figure~\ref{fig:routing}): it runs parsing, OCR and layout extraction once, computes
+document features, and applies the first matching rule. A document without text even after OCR goes to the baseline
+(R0); a usable existing tree goes to \code{preserve} (R1); figures without captions or characters in mathematical
+fonts go to \code{hybrid} if a language and a vision model are available and allowed (R2), otherwise to the baseline,
+recorded as a fallback (R2b); all other documents go to the baseline (R3, R4). The rules were revised after the
+pipeline benchmark, which showed that the advantage of \code{hybrid} comes almost entirely from alternative texts and
+formulas, whereas multi-column layouts and tables did not justify the GenAI route at that time (decision D25; results
+in Chapter~5).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\figwidth,height=0.85\textheight,keepaspectratio]{figures/08_routing.pdf}
+  \caption[Automatic routing]{Automatic routing in the \code{auto} pipeline. After a shared prelude of parsing, OCR
+    and layout extraction, rules R0--R4 on the document features select \code{baseline}, \code{hybrid} or
+    \code{preserve}; the chosen pipeline continues on the prelude's intermediate representation.}
+  \label{fig:routing}
+\end{figure}
+
+Besides these, the framework contains pipelines for single purposes and for comparison: \code{fix\_metadata}
+changes only document-level properties, \code{evaluate} only validates, \code{image\_first} lets a VLM segment
+rendered pages, and five pipelines use external tools (OpenDataLoader, Docling, DocLayout-YOLO, PP-DocLayout) as the
+structure source or as the writer. The comparison pipelines remain available so that their results can be
+reproduced, although they performed worse than the default configuration in the benchmark.
+
+Pipelines are declarative YAML files. Listing~\ref{lst:pipeline} shows the \code{hybrid}
+pipeline. Each step names a stage, an adapter registered under this name, its parameters and, optionally, a condition,
+a fallback chain and whether the step is optional. Before a run starts, the pipeline is validated: every adapter must
+exist and implement the stated stage, the parameters must match the adapter's parameter schema, and the stages must
+appear in order.
+
+\begin{lstlisting}[style=ch4yaml,caption={Pipeline definition \code{hybrid} (description omitted).},label={lst:pipeline}]
+name: hybrid
+version: "1"
+strategy: hybrid
+steps:
+  - {stage: parse, adapter: pikepdf_parser}
+  - {stage: text_recovery, adapter: paddleocr, when: needs_ocr,
+     fallback: [tesseract_ocr, none], params: {dpi: 300, lang: deu+eng}}
+  - {stage: layout, adapter: pdfminer_grounded}
+  - {stage: structure, adapter: llm_refine,
+     params: {min_role_confidence: 0.7, sections: true}}
+  - {stage: structure, adapter: genai_tables, optional: true}
+  - {stage: enrich, adapter: rule_semantics}
+  - {stage: enrich, adapter: contrast_repair, optional: true}
+  - {stage: enrich, adapter: formula_recognition, optional: true,
+     when: maybe_formulas, params: {recognizer: vlm, cross_check: true}}
+  - {stage: enrich, adapter: genai_alt_text, optional: true, when: has_figures}
+  - {stage: enrich, adapter: genai_long_description, optional: true,
+     when: has_figures}
+  - {stage: enrich, adapter: navigation_links, optional: true}
+  - {stage: write, adapter: pikepdf_struct_writer, params: {mode: rebuild}}
+  - {stage: write, adapter: conformance_gate}
+  - {stage: validate, adapter: structural_checks}
+  - {stage: validate, adapter: verapdf, optional: true}
+  - {stage: validate, adapter: ground_truth, optional: true}
+\end{lstlisting}
+
+\subsection{Intermediate Representation}
+\label{sec:ir}
+
+All information between the stages travels in one intermediate representation (IR), shown in
+Figure~\ref{fig:ir}. It is a typed and versioned data model (schema version 1.1.0) defined with Pydantic and stored as
+JSON. The idea of a structured intermediate format between extraction and PDF writing follows earlier work on PDF
+remediation \citeTBD{Mittelbach et al., 2024} and the observation in Section~2.5 that reusable intermediate results
+make later stages repeatable.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\figwidth,height=0.85\textheight,keepaspectratio]{figures/12_intermediate_representation.pdf}
+  \caption[Intermediate representation]{Structure of the intermediate representation. Document-level information,
+    grounded primitives from layout extraction and the proposed logical structure are kept in one validated JSON
+    document; structure elements refer to primitives only through content references.}
+  \label{fig:ir}
+\end{figure}
+
+The IR has three parts. The \emph{document level} describes the source (file name, hash, PDF version, pages), its
+metadata, the state of an existing structure tree, the fonts and a profile of the document; it also collects the
+issues found, the decisions taken (including rejected AI proposals) and a history of the stages with versions,
+parameters and durations. The \emph{grounded primitives} are produced by layout extraction: per page, word spans with
+their position inside the painting operator, graphics with their operator range, annotations, lines and layout
+regions, together with a digest of the page's operators. The \emph{logical structure} is a flat table of elements
+with parent and child references. Each element has a role (a standard structure type or the pseudo-role
+\code{Artifact}), content references to primitives, a reading-order index, optional alternative text, language,
+heading level and list or table attributes, a confidence value, a review flag and its provenance: which stage,
+adapter, method and, for GenAI, which model and prompt produced it. An existing structure tree is kept separately as
+the original elements, grounded to the spans through their marked-content identifiers.
+
+The engine validates the IR after layout extraction, structure analysis and enrichment. The validation checks,
+among other things, that identifiers are unique, that the tree is acyclic and reachable from the root, that every
+content reference resolves on the right page and that every primitive has exactly one owner. An invalid IR stops the
+stage; it is never written to a PDF. After every stage the engine stores a snapshot. A run can therefore be repeated
+from any stage, for example to compare two writers on the same structure, or after a human has corrected roles or
+alternative texts, without repeating parsing, OCR or paid GenAI calls.
+
+\subsection{Processing Steps}
+\label{sec:processing-steps}
+
+The processing follows the functional stages derived in Section~2.2.5. In the engine they are seven stage identifiers,
+from \code{parse} to \code{validate}; the repairs that the thesis treats as a separate remediation stage run inside the
+writing stage, because they operate on the written PDF objects. Each operation is one of four classes:
+\emph{deterministic} operations follow from the PDF specification or exact data; \emph{heuristic} operations estimate
+document semantics with hand-written rules and thresholds; \emph{learned} operations use trained models with fixed
+weights that run locally; and \emph{GenAI} operations use language or vision-language models. The first three are
+reproducible; GenAI outputs can vary between runs. The following subsections describe the steps in execution order.
+Each figure uses the same colours for the four classes.
+
+\subsubsection{Input and Preprocessing}
+\label{sec:step-input}
+
+Every PDF is treated as untrusted input. On upload, the framework checks the PDF header, the file size and the number
+of pages against configurable limits, and streams the file to a temporary location under a sanitised name. It then
+computes the SHA-256 hash and stores the file content-addressed and read-only. The original is never modified; all
+later stages work on a copy. Because the hash identifies the document, uploading the same file twice reuses the
+stored document.
+
+When a run starts, the engine loads and validates the pipeline, checks which technologies are available on the
+machine (validators, OCR engines, AI roles and isolated tool environments), and prepares the run directory. For the
+stages \code{parse}, \code{text\_recovery} and \code{layout}, results are cached under a key built from the source
+hash, the adapter, its version and parameters and a hash of the framework's source code; a repeated run on the same
+document can therefore skip these stages. GenAI steps are never cached, because their output is not deterministic.
+
+\subsubsection{Parsing}
+\label{sec:step-parsing}
+
+Parsing reads the document without modifying it (Figure~\ref{fig:parsing}). The parser, based on pikepdf, records
+the PDF version, page count, encryption and producer; reads title, language, XMP metadata, existing PDF/UA
+identifiers and outlines; lists the fonts with their embedding and Unicode mappings; and reads an existing structure
+tree together with its marked-content identifiers (MCIDs) and the ParentTree. A first pass over the content streams
+determines page features: visible and invisible characters, the share of the page covered by images and the text that
+lies outside marked content.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\figwidth,height=0.85\textheight,keepaspectratio]{figures/01_pdf_parsing.pdf}
+  \caption[Parsing and text recovery]{Stage~1, parsing: read-only analysis of the source, assessment of an existing
+    structure tree and optional OCR text recovery for pages without usable text.}
+  \label{fig:parsing}
+\end{figure}
+
+Two assessments made here steer the rest of the run. First, a page counts as scanned if images cover at least half
+of it and it shows fewer than ten visible characters; it needs OCR if it also has fewer than ten invisible characters.
+Second, an existing structure tree counts as \emph{usable} only if the ParentTree maps every MCID back, no MCID in the
+content is unreferenced and none in the tree is dangling, at least 99\,\% of the text pages carry MCIDs, no visible
+glyph lies outside marked content, and every non-standard role has a role mapping. Each failed condition is recorded
+as a problem. Only a usable tree can be preserved.
+
+For pages that need it, text recovery adds an invisible text layer. The default chain is PaddleOCR (model PP-OCRv5),
+then Tesseract with German and English language data, then no OCR; each fallback is recorded. PaddleOCR was chosen
+because it recognised words best on the scanned test variants (word F1 0.999, all umlauts correct), whereas Tesseract
+with English data only recognised no umlauts at all (technology benchmark, Section~6.1). Whatever the engine, the
+framework writes the text layer itself: each word is placed with an embedded glyphless font in invisible render mode,
+scaled to the word's box and followed by a real space. The result is a new working PDF; the operators of the original
+remain untouched.
+
+\subsubsection{Layout Extraction}
+\label{sec:step-layout}
+
+Layout extraction turns every painted object into a grounded primitive with geometry and style
+(Figure~\ref{fig:layout}). Its central technique is the coupling of two libraries. pikepdf parses each content stream
+into a list of operators, and the interpreter of pdfminer.six is driven with exactly this list. Every glyph, image,
+path and shading therefore carries the index of the operator that painted it and, for text, the position of the glyph
+inside the operator's operands. Only pdfminer.six allowed this operator-by-operator control among the libraries
+tested (T2), which is why it was chosen despite being slower than some alternatives. A digest of the operator list is
+stored for the writer.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\figwidth,height=0.85\textheight,keepaspectratio]{figures/02_layout_extraction.pdf}
+  \caption[Layout extraction]{Stage~2, layout and feature extraction: content-stream operators drive the pdfminer.six
+    interpreter, so that every glyph is tied to its operator; glyphs are grouped into word spans and lines, and
+    recursive XY-cut segments the page into regions in reading order (schematic examples a--d).}
+  \label{fig:layout}
+\end{figure}
+
+On this basis, glyphs are grouped heuristically into word spans (a new word starts at a gap of 0.18~em), spans with
+at least 50\,\% vertical overlap into lines, and lines into regions by recursive XY-cut. The XY-cut prefers a
+vertical gutter of at least 1.2~em over a horizontal cut, so that the columns of a multi-column page are not
+interleaved; the order of the resulting regions is the base reading order. Pages whose text is mostly rotated are
+analysed in unrotated coordinates. Finally, the elements of an existing structure tree are grounded to the spans
+through their MCIDs.
+
+\subsubsection{Document Structure Analysis}
+\label{sec:step-structure}
+
+Structure analysis proposes a logical structure: roles, nesting and order, referring only to the primitives of the
+previous stage. Its default is a rule-based analysis (Figure~\ref{fig:structure-rules}). It first separates artifacts:
+lines that repeat in the top or bottom 7\,\% of at least two pages or look like page numbers, and repeated or
+marginal graphics. It then detects ruled tables (with pdfplumber), figures (raster images above 0.4\,\% of the page
+and clusters of vector paths), groups lines into blocks and classifies them. A block becomes a heading if it has at
+most three lines and 160~characters and is either clearly larger than the body text (at least 1.12 times) or bold
+without sentence-final punctuation; heading levels are ranked by size and weight, with section numbering as a
+tie-breaker, and then normalised so that no level is skipped. List items are recognised by bullets, enumerators and
+their indentation, captions and table-of-contents entries by patterns. Paragraphs split across columns or pages are
+merged, captions are attached to the nearest figure or table, and the tree is built with a section per heading. Every
+element records the rule that produced it, so that errors can be attributed.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\figwidth,height=0.85\textheight,keepaspectratio]{figures/03a_structure_rule_based.pdf}
+  \caption[Rule-based structure analysis]{Stage~3, rule-based document structure analysis: artifacts, tables,
+    figures, segmentation, classification, continuations, captions and tree building.}
+  \label{fig:structure-rules}
+\end{figure}
+
+The other strategies build on the same primitives (Figure~\ref{fig:structure-strategies}). In \code{preserve}, the
+existing tree is copied and improved only where the evidence is strong: a generic role is upgraded only where the
+rule-based analysis covers the same content, empty paragraphs become artifacts, and a first table row becomes a
+header row when most of its cells look like headers. In \code{hybrid}, an LLM reviews the result of the rules. It
+receives the top-level blocks with their position, size, weight, current role and text, fenced as untrusted content,
+and may change roles and propose a reading order; role changes are accepted at a confidence of at least 0.7, orders
+only if they are a complete permutation of the blocks of a page. A second LLM step targets tables without full
+ruling, which the rules cannot find: on candidate pages, the model groups text segments into cells, and a new table is
+accepted only if every segment exists and is used once, it has at least two rows and columns, and a drawn cue such as a
+ruling line, a ``Table~N'' caption or a scanned image supports it (decision D31). The region-based strategies map the
+typed regions of external layout tools or of a VLM onto the framework's own lines by geometric overlap and text
+similarity; lines that no region covers remain paragraphs, so no content is lost.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\figwidth,height=0.85\textheight,keepaspectratio]{figures/03b_structure_strategies.pdf}
+  \caption[Structure strategies]{Stage~3, the structure strategies of the \code{preserve}, \code{hybrid} and
+    comparison pipelines. All of them refer to the same grounded primitives.}
+  \label{fig:structure-strategies}
+\end{figure}
+
+\subsubsection{Semantic Tagging and Enrichment}
+\label{sec:step-enrich}
+
+Enrichment adds the information that the structure alone does not provide (Figure~\ref{fig:enrich}). It is a chain of
+steps, each of which can be switched on or off in the pipeline.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\figwidth,height=0.88\textheight,keepaspectratio]{figures/04_enrichment.pdf}
+  \caption[Semantic tagging and enrichment]{Stage~4, the enrichment chain: language, title and caption-based
+    alternative text, contrast repair, formula recognition, GenAI alternative texts and long descriptions, and
+    navigation links, with the pipelines in which each step runs.}
+  \label{fig:enrich}
+\end{figure}
+
+\code{rule\_semantics} determines the document language with the language detector lingua, which classified all 84
+test segments correctly, compared with 71\,\% for a stop-word method (T4). An existing catalogue language is kept unless
+the running text clearly contradicts it. Passages in another language and paragraphs that mix languages receive
+their own language attribute. The same step chooses the document title from metadata, the display text on the cover,
+the first coherent top-level heading or the largest line on the first page, and rejects placeholders such as
+``Untitled''. Without GenAI, figures with a caption receive the caption as a provisional alternative text, flagged
+for review. \code{contrast\_repair} finds text whose contrast against a uniform background is below the WCAG
+thresholds (4.5:1, or 3:1 for large text) and moves its colour away from the background just enough to pass; this is
+the only step that changes the appearance of the document (decision D34). \code{formula\_recognition} locates
+formulas with the layout model PP-DocLayout, transcribes them to LaTeX with the VLM or locally with PP-FormulaNet,
+cross-checks both in \code{hybrid}, and attaches a spoken description as alternative text and MathML for PDF/UA-2.
+\code{genai\_alt\_text} asks the VLM for an alternative text or a ``decorative'' decision for each figure, based on
+the page, a crop and the surrounding text, in the language of the document; decorative is accepted only at a
+confidence of at least 0.85, and texts written by the author are never overwritten. For complex figures such as
+charts and diagrams, \code{genai\_long\_description} reads the figure twice with different framings and keeps only
+the facts on which both readings agree. Finally, \code{navigation\_links} adds invisible links for cross-references
+such as ``Chapter~3.2'', for table-of-contents lines and for plain URLs.
+
+\subsubsection{Structure Tree Construction}
+\label{sec:step-write}
+
+The writer turns the IR into a tagged PDF whose marked content corresponds exactly to the IR
+(Figure~\ref{fig:write}). In rebuild mode it first derives, for every page, which operators and glyph ranges belong to
+which element and verifies this against a fresh parse of the page; a digest mismatch stops the run. It then rewrites
+each content stream so that every painting operator lies in exactly one marked-content sequence, either with an MCID
+of a structure element or as an artifact. Sequences never cross graphics-state or text-object boundaries. A text
+operator shared by two elements, for example a word of a heading followed by body text in one operator, is split at
+glyph level where the font allows it (decision D3). Figure~\ref{fig:write-example} shows a page before and after.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\figwidth,height=0.85\textheight,keepaspectratio]{figures/05_tree_construction.pdf}
+  \caption[Structure tree construction]{Stage~5, structure tree construction and reading order in the grounded
+    writer: rebuild and preserve modes and the document-level properties written in all modes.}
+  \label{fig:write}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\figwidth]{figures/05b_tree_construction_example.pdf}
+  \caption[Example of a rebuilt page]{Schematic example of a page before and after the rebuild: content stream with
+    marked-content sequences, the resulting structure tree and the ParentTree that maps each MCID back to its
+    element.}
+  \label{fig:write-example}
+\end{figure}
+
+The structure elements are then created in reading order with their attributes: alternative and actual text,
+language, bounding boxes of figures, table attributes such as scope and spans, and list numbering. The ParentTree maps
+every MCID back to its element, and link annotations are connected to their elements by object references. At the
+document level the writer sets the tagged-PDF flag, the language, the title and the instruction to display it, the tab
+order of pages with annotations, and creates bookmarks from the headings when the document has none or when its
+existing bookmarks do not point to the pages on which their titles appear (decisions D38, D39). In preserve mode the
+existing tree is kept and only grounded changes to its elements are applied. The reading order of the output is the
+order of the elements in the tree, as determined in the structure stage.
+
+Before the document-level step, a set of deterministic repairs runs on the written object graph
+(Figure~\ref{fig:repairs}). Each repair targets one rule of veraPDF or the Matterhorn Protocol
+\citeTBD{PDF Association PDF/UA Technical Working Group, 2021a} and changes nothing visible: list items are wrapped
+correctly, incomplete table rows are completed, header cells receive a scope, skipped heading levels are closed,
+annotations receive descriptions, missing Unicode mappings are rebuilt from the font program, and missing font
+programs are embedded when an identical font is available. Non-embedded standard fonts are replaced by a
+metric-compatible Liberation font only if every glyph shown keeps its width (decision D30). For PDF~2.0 input, a
+further module adds the namespaces, role-map resolution and MathML required by PDF/UA-2. These repairs explain most of
+the step from a tagged to a veraPDF-compliant file; they do not establish semantic correctness. The last writing step
+is the conformance gate described in Section~\ref{sec:architecture}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\figwidth,height=0.85\textheight,keepaspectratio]{figures/06_remediation.pdf}
+  \caption[Accessibility repairs]{Deterministic accessibility repairs on the written PDF, each aimed at one validator
+    rule, followed by the evidence-gated PDF/UA identification.}
+  \label{fig:repairs}
+\end{figure}
+
+\subsubsection{Validation and Output}
+\label{sec:step-validate}
+
+Validation always runs on the output PDF, never on the IR (Figure~\ref{fig:validate}). Three internal validators give
+feedback within the run. An independent structural checker re-parses the file without using any code of the writer
+and runs fifteen checks, among them the round trip between MCIDs, structure elements and ParentTree, and the rule that
+all painted content is either tagged or an artifact. veraPDF checks the official machine-checkable rules of PDF/UA-1
+or PDF/UA-2, chosen by the PDF version. If a dataset annotation is available, a ground-truth comparison measures
+headings, language and the counts of lists, tables and figures.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\figwidth,height=0.85\textheight,keepaspectratio]{figures/07_validation_evaluation.pdf}
+  \caption[Validation and evaluation]{Stage~7: internal validation within every run, the deterministic pdfeval run
+    after every run, and the independent evaluation with semantic rules. A method that cannot run yields
+    \code{not\_run} or \code{inconclusive}, never \code{pass}.}
+  \label{fig:validate}
+\end{figure}
+
+After the pipeline has finished, the framework starts the deterministic part of the evaluation artifact as a separate
+program on the output and the original (decision D40). Its technical score, the integrity check against the original
+and the failing requirements become part of the run's metrics, and its reports are stored with the run. The
+semantic part of the evaluation, which needs a language model, is not run automatically; it is started separately when
+needed (Section~\ref{sec:artifact2}).
+
+The output of a run is its directory. Next to the remediated PDF it contains everything needed to understand and
+reproduce the result: the final IR and the snapshots of all stages; a manifest with the pipeline, its hash, the code
+version, the versions of all tools and the parameters of every stage; an execution report that states which pipeline
+was requested and selected, why, and which technology ran in each stage with which status; the mapping of written
+operators to elements; the validation and evaluation reports; and the ledger of all AI calls with tokens and cost but
+without document text.

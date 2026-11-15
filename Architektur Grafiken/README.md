@@ -1,6 +1,6 @@
 # Architektur-Grafiken
 
-Abstrakte Architekturabbildungen der Verarbeitungspipeline von `pdfa11y`, Stand 2026-11-08. Jede Abbildung zeigt
+Abstrakte Architekturabbildungen von `pdfa11y` und `pdfeval`, Stand 2026-11-14 (00–09 zuerst am 2026-11-08; am 2026-11-14 an D30–D41 angepasst und alle neu erzeugt; 10–14 neu für Kapitel 4 der Arbeit). Jede Abbildung zeigt
 die Eingabe, die Schritte in Ausführungsreihenfolge und das Endergebnis der Stufe. Die Beschriftung ist englisch,
 wie die Masterarbeit.
 
@@ -29,6 +29,11 @@ Jede Abbildung liegt in drei Formaten vor:
 | `07_validation_evaluation` | Stufe 7: interne Validierung und unabhängige Evaluation mit pdfeval | processing-pipeline.md §7, evaluation.md §2–4 | `validation/structural.py` |
 | `08_routing` | Router der Pipeline `auto`: Merkmale, Regeln R0–R4 | architecture.md §5 | `pipeline/router.py`, `engine.py::run`, `auto.yaml` |
 | `09_genai_integration` | GenAI-Aufrufe: Anfrage, Einwilligung, Budget, Schemaprüfung, Ledger, Grounding, Schwellenwerte | processing-pipeline.md §0, architecture.md §4.1, §7 | `ai/gateway.py::call/provider/_check_budget`, `ai/prompts.py` |
+| `10_deployment` | Zwei Wege zur API: Uni-VM (nativ, Caddy, systemd, LiteLLM) und lokaler Docker-Container (D41) | architecture.md §7, deploy/server/README.md, implementation.md §14.1 | `Dockerfile`, `docker-compose.yml` |
+| `11_architecture_layers` | Schichtenarchitektur wie umgesetzt, mit den geplanten Komponenten des Entwurfs (Celery, Redis, MinIO, PostgreSQL, PyMuPDF) | architecture.md §1–2, design-decisions.md D1, D5, D10, technology-stack.md | `api/app.py`, `cli.py`, `infrastructure/db.py` |
+| `12_intermediate_representation` | Aufbau der IR: Dokumentebene, verankerte Primitive, logische Struktur, Invarianten | ir.md | `ir/models.py`, `ir/validation.py` |
+| `13_pdfeval_process` | Ablauf von pdfeval: Katalog, Fakten, veraPDF, D-Regeln, Integrität, Deckel-Prüfung, S-Regeln, Aggregation, Bericht | pdfeval/README.md, ADR-0001–0006, 0010 | `pdfeval/src/pdfeval/runner.py` |
+| `14_pdfeval_scoring` | Scoring von pdfeval: Regel → Anforderung → T, S, Q, Deckel, Konformitätsstatus | pdfeval ADR-0005, 0006, 0010 | `pdfeval/src/pdfeval/scoring.py`, `catalog/scoring.yaml` 1.3.0 |
 
 ## Visuelle Konventionen
 
@@ -63,6 +68,11 @@ Messergebnisse erscheinen nur an zwei Stellen in 03b, beide mit Quelle (technolo
 | 07 | Stage 7, internal validation and independent evaluation. |
 | 08 | Automatic routing of the auto pipeline. |
 | 09 | Control flow of a GenAI call from request to IR change. |
+| 10 | Deployment of the framework: shared API on the university VM and a local Docker container. |
+| 11 | Layered architecture of the remediation artifact as implemented, with the planned components. |
+| 12 | Structure of the intermediate representation. |
+| 13 | Evaluation process of pdfeval. |
+| 14 | Scoring system of pdfeval. |
 
 ## Neu erzeugen
 

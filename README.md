@@ -47,7 +47,7 @@ GenAI*.
 
 **Two ways to use the API:** the shared instance on the university VM (university network or VPN, API key;
 `deploy/server/README.md`), or locally in the Ubuntu container: `docker compose up --build -d` →
-`http://127.0.0.1:8000` (Windows via WSL 2; image with the VM's toolchain, D41; build not yet tested). Details in
+`http://127.0.0.1:8000` (Windows via WSL 2; image with the VM's toolchain, D41; tested on macOS). Details in
 German: [docs/ANLEITUNG.md](docs/ANLEITUNG.md), section 12.
 
 ## Quick start (executed; see [docs/verification.md](docs/verification.md))

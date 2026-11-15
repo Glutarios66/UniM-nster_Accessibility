@@ -39,8 +39,8 @@ There are two evaluators with different purposes:
 |---|---|---|
 | Purpose | Feedback inside each run; conformance gate | Independent scoring for the thesis; its deterministic part also runs after every pdfa11y run (D40) |
 | Code | `src/pdfa11y/adapters/validation/` | `pdfeval/` (no import of pdfa11y) |
-| Catalogue | 23 reconstructed requirements | 43 thesis requirements, 111 rules |
-| Methods | S01–S15, veraPDF, ground truth (no GenAI judge since D40) | 76 deterministic rules, 35 semantic rules (0–4), veraPDF mapping, integrity check |
+| Catalogue | 23 reconstructed requirements | 43 thesis requirements, 113 rules (catalogue 1.2.0) |
+| Methods | S01–S15, veraPDF, ground truth (no GenAI judge since D40) | 59 deterministic rules, 18 veraPDF rules (`*-V1`), 36 semantic rules (0–4), integrity check |
 | Output | `evaluation_report.json` | `<name>.report.json` / `.html` with T, S, Q |
 
 The identifier collision between the two catalogues is documented in
@@ -55,7 +55,7 @@ The identifier collision between the two catalogues is documented in
 | `structural:pikepdf` (S01–S15) | Re-parsed from scratch, without writer imports: tree, roles, MCID ↔ tree ↔ ParentTree ↔ OBJR, all painted content tagged or artifact (with plausibility of the artifact share), Figure alt, heading hierarchy, lists, tables, annotations, Lang, title, fonts, bookmarks, text availability | Technical, not semantic |
 | `verapdf:<profile>` | Official PDF/UA-1, PDF/UA-2 (+ ISO/TS 32005) or WTPDF rules with an explicit profile. Per failed rule: clause, test, check count, contexts | Machine-checkable subset only |
 | `ground_truth:manifest` | Against fixture annotations: heading precision/recall/F1 and order concordance, language, list/table/figure counts | Only where annotations exist |
-| pdfeval D rules | 76 deterministic rules on PDF objects (structure, text, interactive, content), including contrast (WCAG formula) and OCR comparison of the extractable text (PER-19-D3) | See `pdfeval/docs/evaluation-report.md`, section 3 |
+| pdfeval D rules | 59 deterministic rules on PDF objects, plus 18 rules that map veraPDF results to requirements (`*-V1`) (structure, text, interactive, content), including contrast (WCAG formula) and OCR comparison of the extractable text (PER-19-D3) | See `pdfeval/docs/evaluation-report.md`, section 3 |
 | pdfeval integrity | Rendered pages pixel-compared and visible words compared against the original; Q capped at 0.40 on failure | Requires the original |
 
 A method that cannot run produces `not_run` / `inconclusive` and never `pass`.
@@ -64,7 +64,7 @@ A method that cannot run produces `not_run` / `inconclusive` and never `pass`.
 
 | Method | Model and configuration | Output |
 |---|---|---|
-| pdfeval S rules | Default in this project: `DeepSeek-V4-Flash` via uniGPT; template `eval-template-1.1`; temperature 0.0; `response_format: json_object`; `max_tokens` 4000; scoring config 1.2.0 (pdfeval ADR-0010): depth `quick` = 1 run per item, at most 3 items per rule; `deep` = adaptive (up to 3 runs only for scores at the pass boundary 2/3 or confidence < 0.6; a top score 4 gets one confirmation run); `full` = 3 fixed runs. Deterministic prefilter for placeholder alt texts and number-only headings (rubric level 0); GenAI skipped when a cap fixes Q (α·T ≥ cap) | Rubric 0–4 per item; S = weighted mean; Q = 0.5 T + 0.5 S; `scores.S_basis` reports what S rests on |
+| pdfeval S rules | Default in this project: `DeepSeek-V4-Flash` via uniGPT; template `eval-template-1.1`; temperature 0.0; `response_format: json_object`; `max_tokens` 4000; scoring config 1.3.0 (1.2.0: pdfeval ADR-0010; 1.3.0: ADR-0012): depth `quick` = 1 run per item, at most 3 items per rule; `deep` = adaptive (up to 3 runs only for scores at the pass boundary 2/3 or confidence < 0.6; a top score 4 gets one confirmation run); `full` = 3 fixed runs. Deterministic prefilter for placeholder alt texts and number-only headings (rubric level 0); GenAI skipped when a cap fixes Q (α·T ≥ cap) | Rubric 0–4 per item; S = weighted mean; Q = 0.5 T + 0.5 S; `scores.S_basis` reports what S rests on |
 | pdfa11y internal GenAI judge (`genai_semantic_eval`, rubric 0–3) | removed 2026-11-14 (D40); never run (0 of 1,020 local runs had it enabled) | – |
 
 Safeguards (pdfeval ADR-0004):
@@ -107,7 +107,7 @@ References exist for 4 documents.
 | Suite | Size | Last result |
 |---|---|---|
 | `tests/` (pdfa11y) | 159 test functions, 183 test cases | 183 passed, 2026-11-14 (D40) |
-| `pdfeval/tests/` | – | 116 passed, 2026-11-10 |
+| `pdfeval/tests/` | – | 120 passed, 2026-11-14 (116 on 2026-11-10) |
 | pdfeval mutation tests | 43 mutations | 42/43 detected, 43/43 monotone (`pdfeval/docs/validation/mutations.md`, 2026-11-04) |
 
 No test calls a real AI model; providers are tested against local HTTP stand-ins.
@@ -172,6 +172,7 @@ Consent: Test Files and their derived versions may be sent to uniGPT (consent of
 | Table detection and structure on GPT.pdf | 2026-11-12 | reference of 5 tables (`tables/gt_gpt.json`, annotated by Claude); pdfa11y rules, pdfplumber (3 strategies), OpenDataLoader (2 modes), Docling TableFormer (with/without OCR), PaddleOCR table pipeline, 6 uniGPT models (gemma-4 also without image); one run each; detection, cell accuracy, shape, header F1, merged cells, false positives | [technology-benchmark.md](technology-benchmark.md) §14; `results/tables_gpt.json` |
 | Standard-font substitute (D30) | 2026-11-12 | widths of Liberation 2.1.5 vs Adobe core metrics (pdfminer.six); `baseline` without AI over the 14 Test Files vs `xb_on` of 2026-11-11 (failed veraPDF rules); GPT.pdf page 8 rendered before/after (pypdfium2, 3x) | D30 |
 | GPT.pdf, `auto` vs. tool pipelines | 2026-11-14 | one run each (`pdfa11y compare`, concurrency 1): auto (→ hybrid, gemma-4-31B-it via uniGPT), baseline, opendataloader, opendataloader_tagged, docling, doclayout_yolo, paddle_layout, easyocr; pdfeval technical without GenAI, with the original | `out/compare_gpt_2026-11-14/` (`comparison.json`, `pdfeval/*.report.json`); T: auto 0.941, baseline 0.934, easyocr 0.907, docling 0.878, opendataloader 0.868, doclayout_yolo 0.857, paddle_layout 0.848, opendataloader_tagged 0.780; veraPDF ua1 in the run: 0 failed rules only for auto and baseline |
+| Local container, parity with local and VM (D41) | 2026-11-14 | image `pdfa11y:local` (Ubuntu 24.04, linux/amd64, emulated on macOS arm64, Docker Desktop 4.93.0, 8 GB); GPT.pdf `auto` over the local API, gemma-4-31B-it via uniGPT, one run; stage results compared with the local run run-1d964ff08ff6 and the VM run run-61293dfda1fb; CLI `batch` `baseline` on gesamtmitdb2518 via `work/` | D41; run-e2881c26846d: same stage results (hybrid, PaddleOCR 23 words, 21 role changes, 6 tables, 7/6 formulas, veraPDF ua1 compliant), pdfeval T 0.9409; 494 s including the first Paddle download (native 222 s); second run run-079d0b857871 with the same results, 419 s + 56 s pdfeval; CLI batch pdfeval T 0.9385 |
 | Bookmark titles (D39) | 2026-11-14 | old and new title rule on the stored final IRs of the last `auto` batch (14 Test Files, 586 heading bookmarks), no AI; reference: PDFium text of the target page of the original, word order (whitespace ignored) and exact; `baseline` end to end with and without D39 on wissen_leben and the Abschlussbericht (structure tree compared) | D39, `results/d39_bookmark_titles.json` |
 | Cover title (D35) | 2026-11-13 | dry run of `cover_title` and `_coherent_heading` over the stored IRs of the 14 Test Files; lehrreich `baseline` end to end | D35 |
 | Mixed-language paragraphs (D33) | 2026-11-13 | dry run of `_split_languages` over the stored IRs of the 14 Test Files (no AI); GPT.pdf end to end | D33 |
@@ -208,6 +209,9 @@ Headline results of the image-first addendum (11 documents; TB 13):
   - dependency, veraPDF and Tesseract versions;
   - adapter versions and parameters per stage, decisions, AI models, prompt versions and hashes (`manifest.json`,
     `ai_calls.json`).
+- The local container (D41) gives a uniform environment for reruns: the same Ubuntu packages as the university
+  VM and the dependency versions of the lock files. On 2026-11-14 it reproduced the stage results of GPT.pdf `auto`
+  from the local and the VM run in two runs (section 6); other documents and hosts were not compared.
 - The benchmark is re-runnable with the commands in [technology-benchmark.md](technology-benchmark.md), section 12.
   Seeds for bootstrap statistics are fixed (20261107).
 - **Not reproducible bit-for-bit:**

@@ -1,7 +1,8 @@
 # Capability matrix
 
 > **Historical (state of 2026-11-03/04).** Several rows are outdated: Tesseract `deu`, PaddleOCR/EasyOCR, lingua,
-> formulas, TOC detection, PDF/UA-2 writing, font embedding, uniGPT live runs and API authentication were added later.
+> formulas, TOC detection, PDF/UA-2 writing, font embedding, uniGPT live runs and API authentication were added later;
+> the Docker image was rebuilt and run on 2026-11-14 (D41).
 > The current state is in [technology-stack.md](technology-stack.md), [processing-pipeline.md](processing-pipeline.md)
 > and [limitations.md](limitations.md).
 

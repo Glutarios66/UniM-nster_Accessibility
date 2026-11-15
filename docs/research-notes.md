@@ -219,4 +219,7 @@ Evidence abbreviations:
   judgments of the project came from pdfeval. An evaluator inside the remediation tool, with its own scale (0–3
   against pdfeval's 0–4) and by default the remediation model, adds a second, incomparable number without being used.
   Replaced by running pdfeval's deterministic part after every run (D40).
+- [O] 2026-11-14: A container is only as portable as its binary wheels: PaddlePaddle 3.3.1 has no Linux ARM wheels,
+  so the "uniform" Ubuntu image must be x86 and is emulated on Apple Silicon (D41). With the same architecture as the
+  VM it also reproduces the VM's oneDNN behaviour (R-24).
 

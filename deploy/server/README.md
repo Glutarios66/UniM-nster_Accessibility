@@ -1,5 +1,9 @@
 # Server der pdfa11y-API
 
+Dies ist Weg A zur API: der gemeinsame Server. Weg B ist der lokale Docker-Container (`Dockerfile`,
+`docker-compose.yml`, D41; Anleitung in `docs/ANLEITUNG.md` Abschnitt 12). Die VM nutzt den Container nicht: Dort
+läuft pdfa11y nativ mit denselben Ubuntu-Paketen.
+
 ## Neuer Server: Uni-OpenStack-VM (seit 2026-11-09)
 
 **Stand:** läuft, aber **nur aus dem Uni-Netz erreichbar** (auch über Uni-VPN). Aus dem Internet ist die VM nicht
@@ -29,7 +33,7 @@ Bis dahin bleibt der alte 1&1-Server (unten) in Betrieb.
 | Dienste | `pdfa11y-api` (nur 127.0.0.1:8000, systemd-Härtung, `MemoryMax=14G`), `caddy`, `pdfa11y-cleanup.timer` (7 Tage) |
 | KI (seit 2026-11-09) | uniGPT über LiteLLM 1.105.3 + Postgres 16.4 (Docker, nur 127.0.0.1:4000). Server-Schlüssel nur in `/etc/pdfa11y/litellm.env` (root, 600). Virtueller Schlüssel `pdfa11y-api`: 10 Credits je 30 Tage, 60 Anfragen/min, nur gemma-4 und DeepSeek-V4-Flash. Obergrenze je Lauf 0,25 Credits bzw. 2 USD (eigene Schlüssel). Eigene Schlüssel der Nutzer (`X-AI-Key`) gehen direkt zum Anbieter |
 | Grenzen | Schlüsselpflicht, KI nur für Schlüssel mit `--allow-ai`, 25 MB, 200 Seiten, 1 Lauf gleichzeitig, 1800 s pro Lauf |
-| Eingeschaltet | PaddleOCR, Docling, EasyOCR (isolierte uv-Umgebungen, Modelle beim ersten Einsatz); pdfeval nach jedem Lauf, nur deterministisch (`/opt/pdfa11y/app/pdfeval/.venv`, von `update.sh` übertragen und synchronisiert, D40) |
+| Eingeschaltet | PaddleOCR, Docling, EasyOCR (isolierte uv-Umgebungen, Modelle beim ersten Einsatz); pdfeval nach jedem Lauf, nur deterministisch (D40): in `update.sh` vorbereitet (`/opt/pdfa11y/app/pdfeval/.venv`), auf der VM **noch nicht eingespielt** (Stand 2026-11-14) |
 
 Geprüft am 2026-11-09: Testlauf `fixtures/pilot/german.pdf` mit `auto` → `baseline`, veraPDF-konform; ohne oder mit
 falschem Schlüssel 401; nach außen lauschen nur 22, 80, 443. KI: `hybrid` auf dem Test File

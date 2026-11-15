@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1098" viewBox="0 0 1000 1098" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">
+<rect width="1000" height="1098" fill="#FFFFFF"/>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4F5A66"/></marker></defs>
+<text x="40.0" y="50.0" font-size="24" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Layered architecture of pdfa11y as implemented</tspan></text>
+<text x="40.0" y="71.0" font-size="13.5" fill="#56616D" xml:space="preserve" style="white-space:pre"><tspan>The five layers of the initial design plus infrastructure; muted lines name the planned component where the implementation differs</tspan></text>
+<line x1="40" y1="90" x2="960" y2="90" stroke="#C9D1DA" stroke-width="1.2"/>
+<rect x="40" y="108.0" width="920" height="116.6" rx="9" fill="#F3F5F8" stroke="#C9D1DA" stroke-width="1"/>
+<rect x="40" y="108.0" width="6" height="116.6" rx="3" fill="#1C2530"/>
+<text x="58.0" y="171.0" font-size="15" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Entry layer</tspan></text>
+<rect x="222.0" y="116.0" width="235.3" height="100.6" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
+<text x="232.0" y="137.2" font-size="13.5" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>REST API</tspan></text>
+<text x="232.0" y="155.6" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>FastAPI, 21 routes, OpenAPI</tspan></text><text x="232.0" y="172.6" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>document; uploads, jobs, runs,</tspan></text><text x="232.0" y="189.6" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>artifacts</tspan></text>
+<rect x="467.3" y="116.0" width="235.3" height="100.6" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
+<text x="477.3" y="137.2" font-size="13.5" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Command line</tspan></text>
+<text x="477.3" y="155.6" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>Typer: process, batch, compare, rerun,</tspan></text><text x="477.3" y="172.6" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>evaluate, keys, serve, …</tspan></text>
+<text x="477.3" y="190.6" font-size="11.5" fill="#56616D" font-style="italic" xml:space="preserve" style="white-space:pre"><tspan>plan: FastAPI only; CLI and MCP as later</tspan></text><text x="477.3" y="206.3" font-size="11.5" fill="#56616D" font-style="italic" xml:space="preserve" style="white-space:pre"><tspan>options (MCP not built)</tspan></text>
+<rect x="712.7" y="116.0" width="235.3" height="100.6" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
+<text x="722.7" y="137.2" font-size="13.5" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Access control</tspan></text>
+<text x="722.7" y="155.6" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>API keys (SHA-256), grants, quotas,</tspan></text><text x="722.7" y="172.6" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>rate limit; users' own AI keys (D27)</tspan></text>
+<path d="M 130.0 225.6 L 130.0 239.6" fill="none" stroke="#4F5A66" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="40" y="240.6" width="920" height="133.6" rx="9" fill="#F3F5F8" stroke="#C9D1DA" stroke-width="1"/>
+<rect x="40" y="240.6" width="6" height="133.6" rx="3" fill="#1C2530"/>
+<text x="58.0" y="312.2" font-size="15" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Application layer</tspan></text>
+<rect x="222.0" y="248.6" width="235.3" height="117.6" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
+<text x="232.0" y="269.9" font-size="13.5" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Service</tspan></text>
+<text x="232.0" y="288.2" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>ingest (SHA-256, read-only copy),</tspan></text><text x="232.0" y="305.2" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>jobs, runs, manifests, execution report</tspan></text>
+<rect x="467.3" y="248.6" width="235.3" height="117.6" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
+<text x="477.3" y="269.9" font-size="13.5" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Reruns</tspan></text>
+<text x="477.3" y="288.2" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>from any stage on the IR snapshot,</tspan></text><text x="477.3" y="305.2" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>optionally with edited roles, alt text,</tspan></text><text x="477.3" y="322.2" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>language</tspan></text>
+<text x="477.3" y="340.3" font-size="11.5" fill="#56616D" font-style="italic" xml:space="preserve" style="white-space:pre"><tspan>plan: review decisions as a separate use</tspan></text><text x="477.3" y="355.9" font-size="11.5" fill="#56616D" font-style="italic" xml:space="preserve" style="white-space:pre"><tspan>case</tspan></text>
+<rect x="712.7" y="248.6" width="235.3" height="117.6" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
+<text x="722.7" y="269.9" font-size="13.5" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Comparison</tspan></text>
+<text x="722.7" y="288.2" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>one document × several pipelines ×</tspan></text><text x="722.7" y="305.2" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>repeats; experiment matrix</tspan></text>
+<path d="M 130.0 375.3 L 130.0 389.3" fill="none" stroke="#4F5A66" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="40" y="390.3" width="920" height="116.6" rx="9" fill="#F3F5F8" stroke="#C9D1DA" stroke-width="1"/>
+<rect x="40" y="390.3" width="6" height="116.6" rx="3" fill="#1C2530"/>
+<text x="58.0" y="453.3" font-size="15" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Pipeline and</tspan></text><text x="58.0" y="473.7" font-size="15" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>orchestration</tspan></text>
+<rect x="222.0" y="398.3" width="235.3" height="100.6" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
+<text x="232.0" y="419.5" font-size="13.5" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Pipeline YAML</tspan></text>
+<text x="232.0" y="437.9" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>declarative steps per stage, validated</tspan></text><text x="232.0" y="454.9" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>with Pydantic and the registry</tspan></text>
+<text x="232.0" y="472.9" font-size="11.5" fill="#56616D" font-style="italic" xml:space="preserve" style="white-space:pre"><tspan>plan: one base configuration with derived</tspan></text><text x="232.0" y="488.5" font-size="11.5" fill="#56616D" font-style="italic" xml:space="preserve" style="white-space:pre"><tspan>variants</tspan></text>
+<rect x="467.3" y="398.3" width="235.3" height="100.6" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
+<text x="477.3" y="419.5" font-size="13.5" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Engine</tspan></text>
+<text x="477.3" y="437.9" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>conditions, capability check, fallbacks,</tspan></text><text x="477.3" y="454.9" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>cache, IR validation, snapshots,</tspan></text><text x="477.3" y="471.9" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>rollback</tspan></text>
+<rect x="712.7" y="398.3" width="235.3" height="100.6" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
+<text x="722.7" y="419.5" font-size="13.5" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Router (auto)</tspan></text>
+<text x="722.7" y="437.9" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>rules R0–R4 on document features</tspan></text><text x="722.7" y="454.9" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>select baseline, hybrid or preserve</tspan></text>
+<path d="M 130.0 507.9 L 130.0 521.9" fill="none" stroke="#4F5A66" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="40" y="522.9" width="920" height="101.0" rx="9" fill="#F3F5F8" stroke="#C9D1DA" stroke-width="1"/>
+<rect x="40" y="522.9" width="6" height="101.0" rx="3" fill="#1C2530"/>
+<text x="58.0" y="578.1" font-size="15" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Ports</tspan></text>
+<rect x="222.0" y="530.9" width="358.0" height="85.0" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
+<text x="232.0" y="552.1" font-size="13.5" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>StageAdapter</tspan></text>
+<text x="232.0" y="570.5" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>one interface for all technologies; seven stages from parse</tspan></text><text x="232.0" y="587.5" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>to validate</tspan></text>
+<rect x="590.0" y="530.9" width="358.0" height="85.0" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
+<text x="600.0" y="552.1" font-size="13.5" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Intermediate Representation</tspan></text>
+<text x="600.0" y="570.5" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>DocumentIR 1.1.0: typed, versioned, validated between</tspan></text><text x="600.0" y="587.5" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>stages</tspan></text>
+<text x="600.0" y="605.5" font-size="11.5" fill="#56616D" font-style="italic" xml:space="preserve" style="white-space:pre"><tspan>plan: separate IR service</tspan></text>
+<path d="M 130.0 624.9 L 130.0 638.9" fill="none" stroke="#4F5A66" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="40" y="639.9" width="920" height="183.3" rx="9" fill="#F3F5F8" stroke="#C9D1DA" stroke-width="1"/>
+<rect x="40" y="639.9" width="6" height="183.3" rx="3" fill="#1C2530"/>
+<text x="58.0" y="736.3" font-size="15" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Adapters</tspan></text>
+<rect x="222.0" y="647.9" width="174.0" height="167.3" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
+<text x="232.0" y="669.1" font-size="13.5" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>PDF libraries</tspan></text>
+<text x="232.0" y="687.5" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>pikepdf, pdfminer.six,</tspan></text><text x="232.0" y="704.5" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>pdfplumber, pypdfium2</tspan></text>
+<text x="232.0" y="722.5" font-size="11.5" fill="#56616D" font-style="italic" xml:space="preserve" style="white-space:pre"><tspan>plan also: PyMuPDF, Tika,</tspan></text><text x="232.0" y="738.2" font-size="11.5" fill="#56616D" font-style="italic" xml:space="preserve" style="white-space:pre"><tspan>iText (not used)</tspan></text>
+<rect x="406.0" y="647.9" width="174.0" height="167.3" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
+<text x="416.0" y="669.1" font-size="13.5" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Models and tools</tspan></text>
+<text x="416.0" y="687.5" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>PaddleOCR, Tesseract,</tspan></text><text x="416.0" y="704.5" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>PP-DocLayout,</tspan></text><text x="416.0" y="721.5" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>PP-FormulaNet, lingua,</tspan></text><text x="416.0" y="738.5" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>Docling, OpenDataLoader</tspan></text><text x="416.0" y="755.5" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>(isolated)</tspan></text>
+<text x="416.0" y="773.5" font-size="11.5" fill="#56616D" font-style="italic" xml:space="preserve" style="white-space:pre"><tspan>plan also: Donut, Nougat,</tspan></text><text x="416.0" y="789.2" font-size="11.5" fill="#56616D" font-style="italic" xml:space="preserve" style="white-space:pre"><tspan>iTagPDF, PAVE (not</tspan></text><text x="416.0" y="804.8" font-size="11.5" fill="#56616D" font-style="italic" xml:space="preserve" style="white-space:pre"><tspan>integrated)</tspan></text>
+<rect x="590.0" y="647.9" width="174.0" height="167.3" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
+<text x="600.0" y="669.1" font-size="13.5" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>AI gateway</tspan></text>
+<text x="600.0" y="687.5" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>uniGPT, Anthropic, OpenAI,</tspan></text><text x="600.0" y="704.5" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>Gemini, Ollama, LiteLLM</tspan></text>
+<text x="600.0" y="722.5" font-size="11.5" fill="#56616D" font-style="italic" xml:space="preserve" style="white-space:pre"><tspan>plan: every call through</tspan></text><text x="600.0" y="738.2" font-size="11.5" fill="#56616D" font-style="italic" xml:space="preserve" style="white-space:pre"><tspan>LiteLLM; now optional</tspan></text>
+<rect x="774.0" y="647.9" width="174.0" height="167.3" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
+<text x="784.0" y="669.1" font-size="13.5" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Validation</tspan></text>
+<text x="784.0" y="687.5" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>own structural checker,</tspan></text><text x="784.0" y="704.5" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>veraPDF, pdfeval hook</tspan></text>
+<path d="M 130.0 824.2 L 130.0 838.2" fill="none" stroke="#4F5A66" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="40" y="839.2" width="920" height="133.6" rx="9" fill="#F3F5F8" stroke="#C9D1DA" stroke-width="1"/>
+<rect x="40" y="839.2" width="6" height="133.6" rx="3" fill="#56616D"/>
+<text x="58.0" y="910.7" font-size="15" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Infrastructure</tspan></text>
+<rect x="222.0" y="847.2" width="174.0" height="117.6" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
+<text x="232.0" y="868.4" font-size="13.5" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Database</tspan></text>
+<text x="232.0" y="886.8" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>SQLite via SQLAlchemy;</tspan></text><text x="232.0" y="903.8" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>PostgreSQL URL</tspan></text><text x="232.0" y="920.8" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>supported, untested</tspan></text>
+<text x="232.0" y="938.8" font-size="11.5" fill="#56616D" font-style="italic" xml:space="preserve" style="white-space:pre"><tspan>plan: PostgreSQL + Alembic</tspan></text>
+<rect x="406.0" y="847.2" width="174.0" height="117.6" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
+<text x="416.0" y="868.4" font-size="13.5" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Job queue</tspan></text>
+<text x="416.0" y="886.8" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>database-backed queue;</tspan></text><text x="416.0" y="903.8" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>one spawned process per</tspan></text><text x="416.0" y="920.8" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>run with a hard timeout</tspan></text>
+<text x="416.0" y="938.8" font-size="11.5" fill="#56616D" font-style="italic" xml:space="preserve" style="white-space:pre"><tspan>plan: batch manager with</tspan></text><text x="416.0" y="954.5" font-size="11.5" fill="#56616D" font-style="italic" xml:space="preserve" style="white-space:pre"><tspan>Redis (Celery)</tspan></text>
+<rect x="590.0" y="847.2" width="174.0" height="117.6" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
+<text x="600.0" y="868.4" font-size="13.5" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Storage</tspan></text>
+<text x="600.0" y="886.8" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>local, content-addressed;</tspan></text><text x="600.0" y="903.8" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>S3 interface only</tspan></text>
+<text x="600.0" y="921.8" font-size="11.5" fill="#56616D" font-style="italic" xml:space="preserve" style="white-space:pre"><tspan>plan: MinIO</tspan></text>
+<rect x="774.0" y="847.2" width="174.0" height="117.6" rx="7" fill="#FFFFFF" stroke="#B4BEC9" stroke-width="1.4"/>
+<text x="784.0" y="868.4" font-size="13.5" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Operation</tspan></text>
+<text x="784.0" y="886.8" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>systemd + Caddy on the</tspan></text><text x="784.0" y="903.8" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>VM; Docker Compose</tspan></text><text x="784.0" y="920.8" font-size="12.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>locally (D41)</tspan></text>
+<rect x="40" y="990.8" width="920" height="80.4" rx="8" fill="#F3F5F8" stroke="#C9D1DA" stroke-width="1.3"/>
+<text x="52.0" y="1017.0" font-size="14.5" fill="#1C2530" font-weight="700" xml:space="preserve" style="white-space:pre"><tspan>Separate package: pdfeval</tspan></text>
+<text x="52.0" y="1039.8" font-size="13.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>Independent evaluation framework with its own project, lock file and CLI; it imports nothing from pdfa11y. pdfa11y starts its deterministic part as a</tspan></text><text x="52.0" y="1058.1" font-size="13.5" fill="#1C2530" xml:space="preserve" style="white-space:pre"><tspan>separate program after every run (D40).</tspan></text>
+</svg>

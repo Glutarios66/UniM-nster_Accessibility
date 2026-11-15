@@ -478,4 +478,8 @@ ls work/out/batch_*                   # die reparierten PDFs
 
 **Erster Einsatz von PaddleOCR:** Die Modelle (einige GB) werden beim ersten gescannten Dokument heruntergeladen und im Volume gespeichert.
 
-**Status:** Das Image ist geschrieben, aber noch nicht gebaut und getestet (L-OPS-05).
+**Mac mit Apple-Chip (M1–M4):** Der Container läuft als x86 (`platform: linux/amd64`), weil es PaddlePaddle für Linux auf ARM nicht gibt. Docker emuliert das. Das funktioniert, ist aber langsamer: GPT.pdf mit `auto` brauchte im Container etwa 8 Minuten (419 s Verarbeitung + 56 s pdfeval), nativ etwa 4 Minuten (222 s + etwa 21 s). Langsamer sind nur PaddleOCR und die Formelerkennung; die KI-Schritte dauern gleich lang. Der erste Lauf dauert etwa eine Minute länger, weil die Paddle-Modelle einmal heruntergeladen werden. Auf Windows- und Linux-PCs läuft der Container ohne Emulation.
+
+**Docker Desktop beim ersten Start:** Die Lizenzvereinbarung bestätigen. Liegt `docker` danach nicht im Pfad, hilft `export PATH=/Applications/Docker.app/Contents/Resources/bin:$PATH` (macOS).
+
+**Status:** Gebaut und getestet am 2026-11-14 auf macOS mit Docker Desktop. GPT.pdf mit `auto` liefert dort dieselben Ergebnisse wie lokal und auf der Uni-VM (D41). Windows mit WSL ist noch nicht getestet.
