@@ -127,6 +127,37 @@ def _rule_result(rule, findings: list[checks_base.Finding], error: Optional[str]
         findings_truncated=len(kept) < len(findings), error=error, references=rule.references.model_dump())
 
 
+EVIDENCE_NOTE = ("Belegklassen nicht bestandener Regeln: confirmed = deterministisch belegter Fehler (D-Regel oder "
+                 "veraPDF, bzw. S-Regel, deren bewertete Items alle deterministisch bewertet wurden); plausible_risk = Fehler "
+                 "nach Modellurteil (GenAI-Rubrik); unverified = nicht entscheidbar (inconclusive: Werkzeugfehler, Streuung, "
+                 "kein Modell, Injection-Verdacht, unvollständige Stichprobe). Die Klassen ändern keinen Score.")
+
+
+def evidence_class(r: RuleResult) -> Optional[str]:
+    """Belegklasse eines Regelergebnisses (Berichtsschema 1.3); None für pass und not_applicable."""
+    if r.status == "inconclusive":
+        return "unverified"
+    if r.status != "fail":
+        return None
+    if r.test_type == "D":
+        return "confirmed"
+    scored = [i for i in (r.semantic.items if r.semantic else []) if i.status == "scored"]
+    if scored and all(i.method == "deterministic" for i in scored):
+        return "confirmed"
+    return "plausible_risk"
+
+
+def evidence_summary(reqs: list[RequirementResult]) -> dict[str, Any]:
+    out: dict[str, Any] = {"confirmed": [], "plausible_risk": [], "unverified": []}
+    for q in reqs:
+        for r in q.rules:
+            if r.evidence_class:
+                out[r.evidence_class].append(r.rule_id)
+    out["counts"] = {k: len(v) for k, v in out.items()}
+    out["note"] = EVIDENCE_NOTE
+    return out
+
+
 def _semantic_result(rule, out) -> RuleResult:
     items = [SemanticItemOut(item_id=i.item_id, page=None if i.page is None else i.page + 1, element=i.element, status=i.status,
                              median=i.median, scores=i.scores, score_range=i.score_range, rationale=i.rationale, evidence=i.evidence,
@@ -243,6 +274,8 @@ def evaluate(pdf: Path, original: Optional[Path] = None, *, provider: Optional[s
                     log.exception("semantic rule %s failed", rule.rule_id)
                     out = SemanticOutcome("inconclusive", None, [], 0, 0, reason=f"{type(exc).__name__}: {exc}")
             rr.append(_semantic_result(rule, out))
+        for r in rr:
+            r.evidence_class = evidence_class(r)
         agg = requirement_aggregate(req, [{"test_type": r.test_type, "status": r.status, "score": r.score} for r in rr])
         hints = sorted({f.hint for r in rr for f in r.findings if f.hint and f.status == "fail"})
         for r in rr:
@@ -257,6 +290,9 @@ def evaluate(pdf: Path, original: Optional[Path] = None, *, provider: Optional[s
         rows.append({"id": req.id, "tier": req.tier, "blocker": req.blocker, "report_only": req.report_only, **agg,
                      "rules": [{"test_type": r.test_type, "status": r.status, "score": r.score} for r in rr]})
     scores = compute(rows, cfg, integrity_failed=integ["status"] == "integrity_failed", s_skipped=bool(skip_reason))
+    for q in req_results:  # ADR-0014: Urteil je Anforderung (met / minor / not_met)
+        q.assessment = scores["assessments"].get(q.id)
+    scores.pop("assessments", None)
     scores["S_basis"] = _s_basis(req_results)
     det = json.dumps([{"id": r.id, "rules": [{"id": x.rule_id, "status": x.status, "score": x.score, "instances": x.instances,
                                               "findings": [f.model_dump() for f in x.findings]} for x in r.rules if x.test_type == "D"]}
@@ -289,7 +325,7 @@ def evaluate(pdf: Path, original: Optional[Path] = None, *, provider: Optional[s
                "lang": facts.lang, "extraction_errors": facts.errors[:20]},
         scores={k: v for k, v in scores.items() if k != "conformance_status"}, conformance_status=scores["conformance_status"],
         conformance_disclaimer=DISCLAIMER, headline_status=headline, integrity=integ, requirements=req_results,
-        validator=validator, semantic=sem_meta,
+        validator=validator, semantic=sem_meta, evidence_summary=evidence_summary(req_results),
         methodology={"catalog_version": cat.catalog_version, "catalog_digest": cat.digest, "rules": len(cat.rules),
                      "scoring_config_version": cfg.config_version, "scoring_config_digest": cfg.digest(),
                      "scoring_config": cfg.model_dump(), "sampling": cfg.sampling, "versions": _versions(),

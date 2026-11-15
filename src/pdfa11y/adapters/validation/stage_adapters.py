@@ -54,6 +54,42 @@ class VeraPDFParams(AdapterParams):
     profile: Literal["auto", "ua1", "ua2", "wt1a", "wt1r"] = "auto"
     timeout_s: int = 600
     max_failures_displayed: int = 20
+    # reuse the conformance gate's veraPDF run when it validated byte-identical bytes with the same profile
+    reuse_gate_run: bool = True
+
+
+GATE_MAX_FAILURES = 20  # max_failures_displayed of the conformance gate's run (run_verapdf default)
+
+
+def _sha256(path) -> str:
+    import hashlib
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for block in iter(lambda: fh.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def _reusable_gate_run(ctx, pdf, params: "VeraPDFParams", version: str):
+    """The gate's run for exactly this file, profile and failure limit, or None (then veraPDF runs again)."""
+    import copy
+    import dataclasses
+    from pdfa11y.adapters.validation.verapdf import choose_profile
+    cached = ctx.shared.get("verapdf_gate_run")
+    if not params.reuse_gate_run or not cached or params.max_failures_displayed != cached["max_failures"]:
+        return None
+    info = discover(ctx.settings.verapdf_bin)
+    if not info.available or info.version != cached["run"].version:
+        return None
+    flavour, reason = choose_profile(params.profile, version, info)
+    if flavour is None or flavour != cached["run"].profile or _sha256(pdf) != cached["sha256"]:
+        return None
+    raw = copy.deepcopy(cached["run"].raw)
+    try:  # the gate validated the candidate file before it was moved to the output path
+        raw["report"]["jobs"][0]["itemDetails"]["name"] = str(pdf)
+    except (KeyError, IndexError, TypeError):
+        return None
+    return dataclasses.replace(cached["run"], profile_reason=reason, raw=raw)
 
 
 class VeraPDFValidator(StageAdapter):
@@ -67,11 +103,16 @@ class VeraPDFValidator(StageAdapter):
     def run(self, ir, ctx, params: VeraPDFParams) -> StageResult:  # type: ignore[override]
         pdf = target_pdf(ctx)
         version = _pdf_version(pdf)
-        run = run_verapdf(pdf, params.profile, version, ctx.settings.verapdf_bin, params.timeout_s,
-                          params.max_failures_displayed)
+        run = _reusable_gate_run(ctx, pdf, params, version)
+        reused = run is not None
+        if run is None:
+            run = run_verapdf(pdf, params.profile, version, ctx.settings.verapdf_bin, params.timeout_s,
+                              params.max_failures_displayed)
         checks = to_checks(run)
         meta = run.summary()
         meta["duration_s"] = run.duration_s
+        if reused:
+            meta["reused_from"] = "conformance_gate (same SHA-256, profile and veraPDF version)"
         _record(ctx, "verapdf", checks, meta)
         artifacts = {}
         if run.raw is not None:
@@ -82,7 +123,8 @@ class VeraPDFValidator(StageAdapter):
             return StageResult(ir=ir, status=StageStatus.UNAVAILABLE, summary=f"veraPDF not run: {run.error}",
                                artifacts=artifacts)
         return StageResult(ir=ir, status=StageStatus.OK, artifacts=artifacts,
-                           summary=f"profile={run.profile} compliant={run.compliant} failed_rules={run.failed_rules}",
+                           summary=f"profile={run.profile} compliant={run.compliant} failed_rules={run.failed_rules}"
+                                   + (" (gate run reused)" if reused else ""),
                            counts={"failed_rules": run.failed_rules, "passed_rules": run.passed_rules})
 
 
@@ -157,10 +199,14 @@ class ConformanceGate(StageAdapter):
                     if part == "2":
                         meta["pdfuaid:rev"] = "2024"
                 pdf.save(cand)
-            run = run_verapdf(cand, profile, out_version, ctx.settings.verapdf_bin)
+            run = run_verapdf(cand, profile, out_version, ctx.settings.verapdf_bin,
+                              max_failures_displayed=GATE_MAX_FAILURES)
             claim["candidate_validation"] = run.summary()
             if run.ran and run.compliant:
+                digest = _sha256(cand)
                 shutil.move(str(cand), str(out))
+                if run.raw is not None:
+                    ctx.shared["verapdf_gate_run"] = {"sha256": digest, "run": run, "max_failures": GATE_MAX_FAILURES}
                 claim["claimed"] = True
                 claim["reason"] = (f"veraPDF {run.version} {run.profile}: 0 failed rules for the identified file. "
                                    "Covers machine-checkable rules only (not alt-text quality or reading order).")

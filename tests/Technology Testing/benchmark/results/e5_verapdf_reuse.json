@@ -1,0 +1,257 @@
+{
+ "date": "2026-11-15",
+ "change": "E5 / D42: validate-stage veraPDF reuses the conformance gate's run",
+ "input": "14 Test Files, pipelines baseline and preserve, CLI process --no-cache, no AI; before = commit da527d2, after = da527d2 + D42",
+ "checks": {
+  "outcome_comparison": "17 runs, 0 differences (stage statuses and summaries, veraPDF compliance/failed rules/check counts, evaluation_report requirement statuses, pdfeval T and all D-rule statuses/instances); 11 preserve refusals identical",
+  "equivalence_proof": "8/8 reused reports identical to a fresh veraPDF 1.30 run on the same output (compliance, rule set, passed/failed checks, size); only timing, rule order and path differ"
+ },
+ "verapdf_stage_total_s": {
+  "before": 25.06,
+  "after": 14.65
+ },
+ "runs": [
+  {
+   "run": "baseline/00_Abschlussbericht_FuE-Vorhaben-PerEpi-Final__1_",
+   "run_id_before": "run-6d0a7e355c3c",
+   "run_id_after": "run-449cd25a0496",
+   "verapdf_s_before": 1.864,
+   "verapdf_s_after": 1.856,
+   "reused": false,
+   "summary_after": "profile=ua1 compliant=False failed_rules=2",
+   "pdfeval_T_before": 0.9617,
+   "pdfeval_T_after": 0.9617
+  },
+  {
+   "run": "baseline/Beispiel-Dokument_Rev1",
+   "run_id_before": "run-02546e260182",
+   "run_id_after": "run-877f5d7b05ad",
+   "verapdf_s_before": 1.164,
+   "verapdf_s_after": 0.004,
+   "reused": true,
+   "summary_after": "profile=ua1 compliant=True failed_rules=0 (gate run reused)",
+   "pdfeval_T_before": 0.9789,
+   "pdfeval_T_after": 0.9789
+  },
+  {
+   "run": "baseline/Beispiel_PDF-mit-Titel_ungetaggt_Rev1.0.0",
+   "run_id_before": "run-efb1c779c514",
+   "run_id_after": "run-c1bbfa76ef75",
+   "verapdf_s_before": 0.832,
+   "verapdf_s_after": 0.003,
+   "reused": true,
+   "summary_after": "profile=ua1 compliant=True failed_rules=0 (gate run reused)",
+   "pdfeval_T_before": 1.0,
+   "pdfeval_T_after": 1.0
+  },
+  {
+   "run": "baseline/Beispiel_PDF-mit-Ueberschriften_ungetaggt_Rev1.0.0",
+   "run_id_before": "run-a6b5ae100598",
+   "run_id_after": "run-e3c54cf420f3",
+   "verapdf_s_before": 0.939,
+   "verapdf_s_after": 0.004,
+   "reused": true,
+   "summary_after": "profile=ua1 compliant=True failed_rules=0 (gate run reused)",
+   "pdfeval_T_before": 1.0,
+   "pdfeval_T_after": 1.0
+  },
+  {
+   "run": "baseline/GPT",
+   "run_id_before": "run-fd197acfbe64",
+   "run_id_after": "run-0887e75834c3",
+   "verapdf_s_before": 1.29,
+   "verapdf_s_after": 0.005,
+   "reused": true,
+   "summary_after": "profile=ua1 compliant=True failed_rules=0 (gate run reused)",
+   "pdfeval_T_before": 0.9337,
+   "pdfeval_T_after": 0.9337
+  },
+  {
+   "run": "baseline/Informationen_für_Erstsemester",
+   "run_id_before": "run-dbb9f7214272",
+   "run_id_after": "run-002ccdaaad02",
+   "verapdf_s_before": 1.973,
+   "verapdf_s_after": 1.752,
+   "reused": false,
+   "summary_after": "profile=ua1 compliant=False failed_rules=2",
+   "pdfeval_T_before": 0.9094,
+   "pdfeval_T_after": 0.9094
+  },
+  {
+   "run": "baseline/gesamt_mit_db2516",
+   "run_id_before": "run-739c8fc125db",
+   "run_id_after": "run-21f8751ffd9d",
+   "verapdf_s_before": 1.595,
+   "verapdf_s_after": 1.48,
+   "reused": false,
+   "summary_after": "profile=ua1 compliant=False failed_rules=2",
+   "pdfeval_T_before": 0.9393,
+   "pdfeval_T_after": 0.9393
+  },
+  {
+   "run": "baseline/gesamt_mit_db2522",
+   "run_id_before": "run-8540f1583dfd",
+   "run_id_after": "run-650928ba4e0b",
+   "verapdf_s_before": 1.489,
+   "verapdf_s_after": 1.482,
+   "reused": false,
+   "summary_after": "profile=ua1 compliant=False failed_rules=2",
+   "pdfeval_T_before": 0.8828,
+   "pdfeval_T_after": 0.8828
+  },
+  {
+   "run": "baseline/gesamtmitdb2518",
+   "run_id_before": "run-7dc0a4fc0fb0",
+   "run_id_after": "run-6cf8f72ec3ff",
+   "verapdf_s_before": 1.194,
+   "verapdf_s_after": 1.225,
+   "reused": false,
+   "summary_after": "profile=ua1 compliant=False failed_rules=2",
+   "pdfeval_T_before": 0.9385,
+   "pdfeval_T_after": 0.9385
+  },
+  {
+   "run": "baseline/gesamtmitdb2632",
+   "run_id_before": "run-f27120ef51e0",
+   "run_id_after": "run-01d39babcf69",
+   "verapdf_s_before": 1.437,
+   "verapdf_s_after": 1.439,
+   "reused": false,
+   "summary_after": "profile=ua1 compliant=False failed_rules=2",
+   "pdfeval_T_before": 0.9385,
+   "pdfeval_T_after": 0.9385
+  },
+  {
+   "run": "baseline/info_plagiate_prueflinge",
+   "run_id_before": "run-868d82f841ca",
+   "run_id_after": "run-09a5b18b9960",
+   "verapdf_s_before": 1.14,
+   "verapdf_s_after": 1.124,
+   "reused": false,
+   "summary_after": "profile=ua1 compliant=False failed_rules=2",
+   "pdfeval_T_before": 0.8898,
+   "pdfeval_T_after": 0.8898
+  },
+  {
+   "run": "baseline/isced_2013_fields_of_education_code_list",
+   "run_id_before": "run-d9364f62124d",
+   "run_id_after": "run-3e0b9ee9b103",
+   "verapdf_s_before": 1.192,
+   "verapdf_s_after": 0.003,
+   "reused": true,
+   "summary_after": "profile=ua1 compliant=True failed_rules=0 (gate run reused)",
+   "pdfeval_T_before": 0.9886,
+   "pdfeval_T_after": 0.9886
+  },
+  {
+   "run": "baseline/lehrreich_deutsch_web",
+   "run_id_before": "run-a7df152e7a26",
+   "run_id_after": "run-ecb49b794b53",
+   "verapdf_s_before": 2.404,
+   "verapdf_s_after": 2.241,
+   "reused": false,
+   "summary_after": "profile=ua1 compliant=False failed_rules=2",
+   "pdfeval_T_before": 0.9157,
+   "pdfeval_T_after": 0.9157
+  },
+  {
+   "run": "baseline/wissen_leben_10_2026",
+   "run_id_before": "run-63ca26b73f56",
+   "run_id_after": "run-cb452f5b16cf",
+   "verapdf_s_before": 2.042,
+   "verapdf_s_after": 2.015,
+   "reused": false,
+   "summary_after": "profile=ua1 compliant=False failed_rules=2",
+   "pdfeval_T_before": 0.9326,
+   "pdfeval_T_after": 0.9326
+  },
+  {
+   "run": "preserve/00_Abschlussbericht_FuE-Vorhaben-PerEpi-Final__1_",
+   "run_id_before": "run-73f2a8131a8f",
+   "run_id_after": "run-13d26beb4b40",
+   "verapdf_s_before": 1.811,
+   "verapdf_s_after": 0.008,
+   "reused": true,
+   "summary_after": "profile=ua1 compliant=True failed_rules=0 (gate run reused)",
+   "pdfeval_T_before": 0.9888,
+   "pdfeval_T_after": 0.9888
+  },
+  {
+   "run": "preserve/Beispiel-Dokument_Rev1",
+   "run_id_before": "run-91c9d29f167b",
+   "run_id_after": "run-dbd36aed06f7",
+   "verapdf_s_before": 1.343,
+   "verapdf_s_after": 0.004,
+   "reused": true,
+   "summary_after": "profile=ua1 compliant=True failed_rules=0 (gate run reused)",
+   "pdfeval_T_before": 0.9845,
+   "pdfeval_T_after": 0.9845
+  },
+  {
+   "run": "preserve/Beispiel_PDF-mit-Titel_ungetaggt_Rev1.0.0",
+   "refused_before": true,
+   "refused_after": true
+  },
+  {
+   "run": "preserve/Beispiel_PDF-mit-Ueberschriften_ungetaggt_Rev1.0.0",
+   "refused_before": true,
+   "refused_after": true
+  },
+  {
+   "run": "preserve/GPT",
+   "refused_before": true,
+   "refused_after": true
+  },
+  {
+   "run": "preserve/Informationen_für_Erstsemester",
+   "refused_before": true,
+   "refused_after": true
+  },
+  {
+   "run": "preserve/gesamt_mit_db2516",
+   "refused_before": true,
+   "refused_after": true
+  },
+  {
+   "run": "preserve/gesamt_mit_db2522",
+   "refused_before": true,
+   "refused_after": true
+  },
+  {
+   "run": "preserve/gesamtmitdb2518",
+   "refused_before": true,
+   "refused_after": true
+  },
+  {
+   "run": "preserve/gesamtmitdb2632",
+   "refused_before": true,
+   "refused_after": true
+  },
+  {
+   "run": "preserve/info_plagiate_prueflinge",
+   "refused_before": true,
+   "refused_after": true
+  },
+  {
+   "run": "preserve/isced_2013_fields_of_education_code_list",
+   "run_id_before": "run-224cba2ef611",
+   "run_id_after": "run-65eb3896c6b8",
+   "verapdf_s_before": 1.352,
+   "verapdf_s_after": 0.003,
+   "reused": true,
+   "summary_after": "profile=ua1 compliant=True failed_rules=0 (gate run reused)",
+   "pdfeval_T_before": 0.9574,
+   "pdfeval_T_after": 0.9574
+  },
+  {
+   "run": "preserve/lehrreich_deutsch_web",
+   "refused_before": true,
+   "refused_after": true
+  },
+  {
+   "run": "preserve/wissen_leben_10_2026",
+   "refused_before": true,
+   "refused_after": true
+  }
+ ]
+}

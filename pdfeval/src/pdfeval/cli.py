@@ -63,7 +63,8 @@ def evaluate(pdf: Path = typer.Argument(..., exists=True, dir_okay=False),
              model: Optional[str] = ModelOpt, allow_external: bool = ExtOpt, generator_model: Optional[str] = GenOpt,
              no_verapdf: bool = NoVeraOpt, standard: str = StdOpt, depth: str = DepthOpt, verbose: bool = typer.Option(False, "-v"),
              semantic_when_capped: bool = typer.Option(False, "--semantic-when-capped",
-                                                       help="GenAI auch ausführen, wenn ein Deckel Q bereits festlegt")):
+                                                       help="GenAI auch ausführen, wenn ein Deckel Q bereits festlegt"),
+             details: bool = typer.Option(False, "--details", help="technische Kennzahlen (Coverage, Items, Score-Hinweise)")):
     """Ein PDF prüfen; schreibt <name>.report.json und <name>.report.html."""
     logging.basicConfig(level=logging.INFO if verbose else logging.WARNING)
     from pdfeval.report.render import write_outputs
@@ -71,6 +72,11 @@ def evaluate(pdf: Path = typer.Argument(..., exists=True, dir_okay=False),
     rep = run(pdf, original, **_eval_opts(provider, model, allow_external, generator_model, no_verapdf, standard, depth,
                                           semantic_when_capped or None))
     paths = write_outputs(rep, out)
+    if not details:
+        from pdfeval.report.summary import summary_lines
+        for line in summary_lines(json.loads(rep.model_dump_json()), paths, pdf.name):
+            typer.echo(line)
+        return
     s = rep.scores
     fmt = lambda v: "–" if v is None else f"{v:.3f}"
     typer.echo(f"{pdf.name}: Q={fmt(s['Q'])} ({s['q_status']})  T={fmt(s['T'])}  S={fmt(s['S'])}  "
@@ -110,7 +116,8 @@ def batch(inputs: list[Path] = typer.Argument(..., help="PDF-Dateien oder Verzei
         write_outputs(rep, out)
         data = json.loads(rep.model_dump_json())
         reports.append(data)
-        typer.echo(f"{f.name:45} Q={data['scores']['Q']}  T={data['scores']['T']}  {data['headline_status']}")
+        from pdfeval.report.summary import batch_line
+        typer.echo(batch_line(data, f.name))
     out.mkdir(parents=True, exist_ok=True)
     batch_csv(reports, out / csv_name)
     typer.echo(f"CSV: {out / csv_name}")

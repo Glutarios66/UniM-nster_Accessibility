@@ -71,6 +71,8 @@ Status values:
 | D39 | Bookmark titles rebuilt from the heading's spans (stream order for interleaved runs, overprint duplicates and smaller text removed, letter spacing, drop caps and line-end hyphenation joined); structure tree unchanged | 2026-11-14 | accepted | yes | `results/d39_bookmark_titles.json` (586 bookmarks of 14 Test Files against PDFium text: word order 542 → 566, exact 517 → 561, 0 worse); `tests/test_outline_titles.py` |
 | D40 | The deterministic part of pdfeval runs after every pdfa11y run (external program, no GenAI); the internal GenAI judge (rubric 0–3) is removed | 2026-11-14 | accepted | yes | `tests/test_pdfeval_hook.py`; never-run check: 0 of 1,020 local runs had `semantic_eval` |
 | D41 | Second way to the API: a local Ubuntu 24.04 container (linux/amd64) with the university VM's toolchain (Windows via WSL 2), next to the shared API on the VM | 2026-11-14 | accepted | yes (built and run on macOS, Docker Desktop 4.93.0; Windows not tested) | `Dockerfile`, `docker-compose.yml`, `.dockerignore`, `deploy/docker/verapdf-auto-install.xml` |
+| D42 | The `verapdf` validation step reuses the conformance gate's veraPDF run for a byte-identical output | 2026-11-15 | accepted | yes | `tests/test_pipelines.py::test_verapdf_reuses_gate_run_only_for_identical_file`; `tests/Technology Testing/benchmark/results/e5_verapdf_reuse.json` |
+| D43 | `genai_alt_text` sends its requests with bounded parallelism (`PDFA11Y_AI_CONCURRENCY`, default 2) | 2026-11-15 | accepted | yes | `tests/test_parallel_ai.py`; `tests/Technology Testing/benchmark/results/e2_parallel_alt_text.json` |
 | P1 | Remove `llm_refine` from `hybrid` | 2026-11-08 | proposed | yes | D25 |
 | P2 | Narrow the `maybe_formulas` condition of the baseline | 2026-11-08 | proposed | undocumented | D25 |
 | P3 | Refine R1 for documents whose existing lists or tables are defective | 2026-11-08 | proposed | undocumented | D25 |
@@ -1196,6 +1198,62 @@ semantic (VLM classifies Figure crops) or using a layout detector, is not built 
     the host user; pdfeval T 0.9385 and 2 veraPDF failures as in the local CLI run.
 * **Not tested.** Windows with WSL 2 and Linux hosts (no such machine available), i.e. the container without
   emulation.
+
+## D42 The validation step reuses the conformance gate's veraPDF run (2026-11-15)
+
+* **Context.** A runtime analysis of 361 stored runs (since 2026-11-09) proposed several efficiency changes; this
+  is the first and the only one without any effect on results. `conformance_gate` validates a candidate copy with
+  `pdfuaid:part`; if veraPDF reports no failure, the candidate is moved to the output path. The `verapdf` step of
+  `validate` then validated the same bytes a second time (median 1.67 s per run).
+* **Decision.** The gate stores its run (SHA-256 of the candidate, run, failure limit 20) in the run's shared state.
+  `verapdf` reuses it only if `reuse_gate_run` is on (default), the failure limit, the veraPDF version and the
+  resolved profile are the same and the SHA-256 of the file it would validate equals the gate's. The raw report gets
+  the output path in `itemDetails.name`; the method metadata gets `reused_from`, the stage summary "(gate run
+  reused)". In every other case (candidate rejected, no gate in the pipeline, rerun from a later stage, stage cache
+  hit, other profile such as `wt1a`) veraPDF runs as before.
+* **Check** (2026-11-15, macOS arm64, no AI; 14 Test Files with `baseline` and `preserve`, CLI `process --no-cache`;
+  before = commit da527d2, after = with D42; `tests/Technology Testing/benchmark/results/e5_verapdf_reuse.json`):
+  - outcomes: 17 completed runs, 0 differences in stage statuses and summaries, veraPDF compliance, failed rules
+    and check counts, internal requirement statuses, pdfeval T and all D-rule statuses and instance counts; the same
+    11 `preserve` refusals;
+  - equivalence: in 8 of 17 runs the gate's run was reused; for all 8 a fresh veraPDF run on the same output gave
+    the same compliance, rule set, passed and failed check counts and file size (only timing, the order of rule
+    summaries and the path differ);
+  - time: `verapdf` step 25.1 s → 14.6 s over the 17 runs (about 1.3 s per reused run). The output PDFs are not
+    byte-identical between any two runs (timestamps and document ID), so they were compared by their results.
+* **Limits.** The saving is small and occurs only for compliant outputs. The wall times of the before set are not
+  comparable because the Mac slept during it; `duration_s` uses a monotonic clock and is.
+
+## D43 Parallel GenAI requests for alternative text (2026-11-15)
+
+* **Context.** No GenAI call ran in parallel. In 361 stored runs `genai_alt_text` took 19 % of the total time
+  (up to 268 s per document), one request per figure, each answered in about 2.4 s by gemma-4-31B-it on uniGPT.
+* **Decision.** `genai_alt_text` first builds all requests in document order (render, crop, caption, surrounding
+  text), then sends them through `adapters/ai/parallel.py::call_all` with at most `PDFA11Y_AI_CONCURRENCY` calls at
+  a time (default 2, 1 = sequential as before) and applies the answers in document order. After a budget stop or an
+  unavailable provider, requests not yet started are not sent. The default 2 keeps the API (2 workers) within the 4
+  parallel requests uniGPT allows per key (ADR-0007 of pdfeval).
+* **Behaviour change.** The surrounding text of a figure now comes from the structure before this step. Before, a
+  figure classified as decorative could shift the two-block context window of a neighbouring figure that followed
+  it. In the check below all 127 requests were byte-identical between the two variants.
+* **Check** (2026-11-15; `pdfa11y rerun --from-stage structure` of three stored `auto`→hybrid runs, so that both
+  variants start from the same structure IR; concurrency 1 vs 2; gemma-4-31B-it via uniGPT; one run each;
+  `tests/Technology Testing/benchmark/results/e2_parallel_alt_text.json`):
+
+  | Document | Figures sent | `genai_alt_text` (1 → 2) | Identical requests | Identical Figure/Artifact elements | pdfeval T |
+  |---|---|---|---|---|---|
+  | wissen_leben_10_2026 | 55 | 139.4 → 97.7 s | yes | 227 / 227 | 0.9817 / 0.9817 |
+  | lehrreich_deutsch_web | 47 | 149.7 → 88.9 s | yes | 5209 / 5210 | 0.9638 / 0.9638 |
+  | Informationen für Erstsemester | 25 | 62.7 → 36.5 s | yes | 179 / 179 | 0.9614 / 0.9614 |
+
+  In total 351.8 → 223.1 s (−37 %). The one differing element (lehrreich e1030) differs in two words ("Bereich der
+  Planung" / "Bereich des Plans") with identical request hashes, i.e. a variation of the model service. The latency
+  per call rose with two parallel requests (median 2.43 → 2.82 s on wissen_leben), so uniGPT serves them only partly
+  in parallel; a factor of 2 is not reached.
+* **Not adopted.** Running the two readings of `genai_long_description` in parallel: 112.3 → 111.8 s on the same
+  documents, because almost every candidate needs only the classification call. The change was reverted.
+* **Not tested.** Concurrency above 2, and the effect on the API with two workers running hybrid jobs at the same time.
+  Budget caps can be exceeded by at most `concurrency − 1` calls (requests already in flight).
 
 ## P1 Remove `llm_refine` from `hybrid` (proposed, 2026-11-08)
 

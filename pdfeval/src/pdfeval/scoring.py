@@ -83,10 +83,67 @@ def compute(requirements: list[dict], cfg, integrity_failed: bool = False, alpha
         notes.append(f"integrity_failed: Q auf {cfg.integrity_cap} begrenzt")
     return {"T": T, "S": S, "Q": Q, "q_status": q_status, "alpha": a, "weights": dict(w), "coverage": cov,
             "blocker_failures": blocker_fail, "notes": notes,
-            "conformance_status": conformance(requirements, cfg)}
+            "conformance_status": conformance(requirements, cfg),
+            "conformance_status_strict": conformance_strict(requirements, cfg),
+            "assessments": assessments(requirements, cfg)}
+
+
+ASSESSMENT_DEFAULTS = {"d_met": 0.95, "d_minor": 0.80, "s_minor": 0.50, "strict_blockers": True}
+
+
+def assess(req: dict, cfg) -> Optional[str]:
+    """Dreistufiges Urteil einer Anforderung (ADR-0014): ``met``, ``minor`` (Einzelmängel), ``not_met``;
+    None ohne konklusive Regel. Die schlechteste Regel entscheidet:
+    * D-Regel ``fail`` mit Instanzwert >= d_met: toleriert (met); >= d_minor: minor; darunter not_met;
+    * S-Regel ``fail`` (Wert < semantic_pass_threshold) mit Wert >= s_minor: minor; darunter not_met;
+    * Blocker-Anforderungen (PER-06, PER-19): jeder Fehler ist not_met (strict_blockers)."""
+    c = {**ASSESSMENT_DEFAULTS, **(getattr(cfg, "conformance", None) or {})}
+    rules = req.get("rules") or []
+    if not any(x["status"] in CONCLUSIVE for x in rules):
+        return None
+    s_min = float(getattr(cfg, "core_semantic_threshold", 0.75))
+    fails = [x for x in rules if x["status"] == "fail" or (x["test_type"] == "S" and x["status"] in CONCLUSIVE
+                                                            and x.get("score") is not None and x["score"] < s_min)]
+    if not fails:
+        return "met"
+    if c["strict_blockers"] and req.get("blocker"):
+        return "not_met"
+    rank = {"met": 0, "minor": 1, "not_met": 2}
+    worst = "met"
+    for x in fails:
+        v = x.get("score")
+        v = 0.0 if v is None else float(v)
+        if x["test_type"] == "D":
+            a = "met" if v >= c["d_met"] else "minor" if v >= c["d_minor"] else "not_met"
+        else:
+            a = "minor" if v >= c["s_minor"] else "not_met"
+        worst = max(worst, a, key=rank.__getitem__)
+    return worst
+
+
+def assessments(requirements: list[dict], cfg) -> dict[str, Optional[str]]:
+    return {r["id"]: assess(r, cfg) for r in requirements}
 
 
 def conformance(requirements: list[dict], cfg) -> str:
+    """Konformitätsstatus seit Konfiguration 1.4.0 (ADR-0014): Einzelmängel machen eine Kernanforderung nicht mehr
+    'nicht erfüllt', sondern ergeben 'baseline_met_with_findings'."""
+    core = [r for r in requirements if r["tier"] == "core" and not r.get("report_only")]
+    supp = [r for r in requirements if r["tier"] == "supplemental" and not r.get("report_only")]
+    a = {r["id"]: assess(r, cfg) for r in core}
+    if any(v == "not_met" for v in a.values()):
+        return "baseline_not_met"
+    if any(any(x["status"] == "inconclusive" for x in r["rules"]) for r in core):
+        return "baseline_incomplete"
+    if any(v == "minor" for v in a.values()):
+        return "baseline_met_with_findings"
+    if all(all(x["status"] in ("pass", "not_applicable") for x in r["rules"]) for r in supp):
+        return "baseline_met_plus"
+    return "baseline_met"
+
+
+def conformance_strict(requirements: list[dict], cfg) -> str:
+    """Bisherige strenge Regel (bis Konfiguration 1.3.0): ein Fail einer Core-Regel -> baseline_not_met."""
     core = [r for r in requirements if r["tier"] == "core" and not r.get("report_only")]
     supp = [r for r in requirements if r["tier"] == "supplemental" and not r.get("report_only")]
     core_fail = any(any(x["status"] == "fail" for x in r["rules"]) for r in core)

@@ -103,3 +103,17 @@ def test_integrity_ignores_colour_only_changes(tmp_path):
     assert moved["status"] == "integrity_failed"
     strict = check_integrity(orig, extract(_text_pdf(tmp_path / "d2.pdf", 0.35)), {**cfg, "ignore_colour_only_changes": False})
     assert strict["status"] == "integrity_failed"
+
+
+def test_terminal_summary_is_plain_language(evaluated):
+    """`pdfeval evaluate` ohne --details: Ergebnis, Bedeutung, Befunde nach Belegklasse, kein Fachjargon."""
+    import json as _json
+    from pdfeval.report.summary import STATUS, batch_line, summary_lines
+    rep = _json.loads(evaluated("mut_alt_removed").model_dump_json())
+    text = "\n".join(summary_lines(rep, {"html": "x.report.html"}, "mut.pdf"))
+    head = STATUS[rep["headline_status"]][0]
+    assert f"Ergebnis:     {head}" in text and "Bericht:      x.report.html" in text
+    assert "Q nicht berechenbar" in text and "KI-Bewertung: nicht ausgeführt" in text  # ohne Modell
+    assert "Fehler:" in text and "(PER-01" in text and "keine PDF/UA- oder WCAG-Zertifizierung" in text
+    assert "Coverage" not in text and "q_status" not in text
+    assert batch_line(rep, "mut.pdf").startswith("mut.pdf")

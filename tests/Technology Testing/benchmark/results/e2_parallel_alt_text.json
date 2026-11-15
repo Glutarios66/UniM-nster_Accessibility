@@ -1,0 +1,84 @@
+{
+ "date": "2026-11-15",
+ "change": "E2 / D43: genai_alt_text sends its requests with PDFA11Y_AI_CONCURRENCY parallel calls",
+ "method": "pdfa11y rerun <run> --from-stage structure (same structure IR for both arms), c1 = PDFA11Y_AI_CONCURRENCY=1, c2 = 2; gemma-4-31B-it via uniGPT; one run each; enrich/write/validate re-run, no stage cache for GenAI",
+ "note_difference": "lehrreich e1030: 'Bereich der Planung' (c1) vs 'Bereich des Plans' (c2) with identical request hashes: model-side variation",
+ "long_description": "parallel readings were also tried: 112.3 s -> 111.8 s in total (mostly one classification call per figure); not adopted",
+ "documents": [
+  {
+   "document": "wissen_leben_10_2026.pdf",
+   "source_run": "run-688bbf94691d",
+   "c1": {
+    "run_id": "run-e2e915c83174",
+    "alt_stage_s": 139.373,
+    "alt_calls": 55,
+    "alt_latency_sum_s": 132.6,
+    "alt_latency_median_s": 2.43,
+    "alt_summary": "figures=55, requested=55, alt_set=55, decorative=0, rejected=0, errors=0, candidates_confirmed=2",
+    "pdfeval_T": 0.9817
+   },
+   "c2": {
+    "run_id": "run-e6cdf5c80dad",
+    "alt_stage_s": 97.673,
+    "alt_calls": 55,
+    "alt_latency_sum_s": 182.6,
+    "alt_latency_median_s": 2.82,
+    "alt_summary": "figures=55, requested=55, alt_set=55, decorative=0, rejected=0, errors=0, candidates_confirmed=2",
+    "pdfeval_T": 0.9817
+   },
+   "identical_requests": true,
+   "figure_and_artifact_elements": 227,
+   "identical_role_and_alt": 227
+  },
+  {
+   "document": "lehrreich_deutsch_web.pdf",
+   "source_run": "run-7d9d6733fae5",
+   "c1": {
+    "run_id": "run-6ba73f047038",
+    "alt_stage_s": 149.688,
+    "alt_calls": 47,
+    "alt_latency_sum_s": 132.3,
+    "alt_latency_median_s": 2.66,
+    "alt_summary": "figures=47, requested=47, alt_set=41, decorative=2, rejected=0, errors=0, candidates_rejected=4",
+    "pdfeval_T": 0.9638
+   },
+   "c2": {
+    "run_id": "run-79981e621d77",
+    "alt_stage_s": 88.903,
+    "alt_calls": 47,
+    "alt_latency_sum_s": 143.4,
+    "alt_latency_median_s": 2.97,
+    "alt_summary": "figures=47, requested=47, alt_set=41, decorative=2, rejected=0, errors=0, candidates_rejected=4",
+    "pdfeval_T": 0.9638
+   },
+   "identical_requests": true,
+   "figure_and_artifact_elements": 5210,
+   "identical_role_and_alt": 5209
+  },
+  {
+   "document": "Informationen_fu_r_Erstsemester.pdf",
+   "source_run": "run-fece75c0093f",
+   "c1": {
+    "run_id": "run-b25bb11f724e",
+    "alt_stage_s": 62.694,
+    "alt_calls": 25,
+    "alt_latency_sum_s": 58.0,
+    "alt_latency_median_s": 2.32,
+    "alt_summary": "figures=25, requested=25, alt_set=24, decorative=1, rejected=0, errors=0, candidates_confirmed=1",
+    "pdfeval_T": 0.9614
+   },
+   "c2": {
+    "run_id": "run-c66dd8a2e564",
+    "alt_stage_s": 36.546,
+    "alt_calls": 25,
+    "alt_latency_sum_s": 63.6,
+    "alt_latency_median_s": 2.45,
+    "alt_summary": "figures=25, requested=25, alt_set=24, decorative=1, rejected=0, errors=0, candidates_confirmed=1",
+    "pdfeval_T": 0.9614
+   },
+   "identical_requests": true,
+   "figure_and_artifact_elements": 179,
+   "identical_role_and_alt": 179
+  }
+ ]
+}

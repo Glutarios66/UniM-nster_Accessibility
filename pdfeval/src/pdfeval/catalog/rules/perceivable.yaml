@@ -355,22 +355,25 @@ rules:
     requirement_id: PER-08
     tier: core
     test_type: S
-    version: 1.1.0
+    version: 1.2.0  # 1.2.0: als Überschrift getaggter Text, der keine ist, zählt als Fehler
     title: Überschriftenebenen passen zur sichtbaren Gliederung
     applicability: Seiten mit getaggten Überschriften (Stichprobe).
     test_input: [Seitenbild, Liste der Überschriften der Seite mit Ebene]
-    expected_outcome: Ebenen spiegeln die visuelle und inhaltliche Gliederung wider; sichtbare Überschriften fehlen nicht.
+    expected_outcome: >-
+      Ebenen spiegeln die visuelle und inhaltliche Gliederung wider; sichtbare Überschriften fehlen nicht; jeder als
+      Überschrift getaggte Text ist tatsächlich eine Überschrift (keine Zahlen- oder Statistikangabe, kein Zitat, keine
+      Bildunterschrift, kein hervorgehobener Fließtext).
     assessment_logic: {implementation: semantic, description: Rubrik 0–4 je Seite.}
     references: {wcag22: ["1.3.1"], wcag3: ["Heading structure available"], pdfua2: ["8.2.5.12"], wtpdf: []}
     semantic:
       task: heading_levels
-      prompt_version: "1.1"
+      prompt_version: "1.2"
       max_items: 5
       rubric:
-        0: Überschriften fehlen oder Ebenen sind willkürlich.
-        1: Mehrere falsche Ebenen oder fehlende Überschriften.
-        2: Teilweise korrekt.
-        3: Korrekt mit einer kleinen Abweichung.
+        0: Überschriften fehlen, Ebenen sind willkürlich oder die getaggten Überschriften sind überwiegend keine.
+        1: Mehrere falsche Ebenen, fehlende Überschriften oder mehrere Texte fälschlich als Überschrift getaggt.
+        2: Teilweise korrekt; ein Text ist fälschlich als Überschrift getaggt oder eine Ebene ist grob falsch.
+        3: Korrekt mit einer kleinen Abweichung der Ebene; alle getaggten Überschriften sind echte Überschriften.
         4: Vollständig korrekt.
   - rule_id: PER-08-V1
     requirement_id: PER-08
@@ -554,16 +557,19 @@ rules:
     requirement_id: PER-13
     tier: core
     test_type: S
-    version: 1.0.0
+    version: 1.1.0  # 1.1.0: Raster mit /ID, /Headers, RowSpan und ColSpan
     title: Kopfzellen sind inhaltlich richtig
     applicability: Table-Elemente (Stichprobe).
-    test_input: [Tabellenausschnitt, getaggtes Raster mit TH/TD und Scope]
-    expected_outcome: TH-Zellen sind die tatsächlichen Kopfzellen; Scope entspricht der Leserichtung.
+    test_input: [Tabellenausschnitt, getaggtes Raster mit TH/TD, Scope, ID, Headers, RowSpan und ColSpan]
+    expected_outcome: >-
+      TH-Zellen sind die tatsächlichen Kopfzellen; Scope entspricht der Leserichtung; wo Headers gesetzt ist, verweist
+      es auf die Kopfzellen, die im Bild über bzw. neben der Datenzelle stehen (fehlende Headers sind bei Scope kein
+      Mangel); gesetzte Spannweiten entsprechen dem Bild.
     assessment_logic: {implementation: semantic, description: Rubrik 0–4 je Tabelle.}
     references: {wcag22: ["1.3.1"], wcag3: ["Relationships detectable"], pdfua2: ["8.2.5.26"], wtpdf: []}
     semantic:
       task: table_headers
-      prompt_version: "1.0"
+      prompt_version: "1.1"
       max_items: 4
       rubric:
         0: Kopfzellen fehlen oder sind falsch.

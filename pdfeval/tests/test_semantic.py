@@ -299,4 +299,68 @@ def test_per13_s2_in_catalog():
     cat = default_catalog()
     r = next(r for r in cat.rules if r.rule_id == "PER-13-S2")
     assert r.test_type == "S" and r.semantic.task == "tables_tagged" and r.requirement_id == "PER-13"
-    assert cat.catalog_version == "1.2.0"
+    assert cat.catalog_version == "1.3.0"
+
+
+def test_evidence_classes_do_not_change_scores(docs, monkeypatch):
+    """Berichtsschema 1.3: D-Fail = confirmed, S-Fail nach Modellurteil = plausible_risk, S-Fail nur aus
+    deterministischen Items = confirmed, inconclusive = unverified, pass/N/A = keine Klasse; Scores unverändert."""
+    import pdfeval.runner as runner
+    # eigener Modellname: der Cache-Schlüssel enthält das Modell, Antworten anderer Tests werden nicht wiederverwendet
+    monkeypatch.setattr(runner, "build_provider", lambda *a, **k: ScriptedProvider([ok(1)], model="evidence-class-test"))
+    rep = runner.evaluate(docs["mut_alt_placeholder"], use_verapdf=False)
+    for q in rep.requirements:
+        for r in q.rules:
+            assert r.evidence_class == runner.evidence_class(r)
+            if r.status in ("pass", "not_applicable"):
+                assert r.evidence_class is None
+            elif r.status == "inconclusive":
+                assert r.evidence_class == "unverified"
+            elif r.test_type == "D":
+                assert r.evidence_class == "confirmed"
+    s1 = rule(rep, "PER-01-S1")  # Platzhalter: Vorfilter, kein Modellurteil
+    assert s1.status == "fail" and s1.evidence_class == "confirmed"
+    good = runner.evaluate(docs["good"], use_verapdf=False)  # ohne Q-Deckel: das Modell (Note 1) bewertet
+    judged = [r for q in good.requirements for r in q.rules if r.test_type == "S" and r.status == "fail"]
+    assert judged and all(r.evidence_class == "plausible_risk" for r in judged
+                          if any(i.method == "genai" for i in r.semantic.items if i.status == "scored"))
+    ev = rep.evidence_summary
+    assert sum(ev["counts"].values()) == sum(1 for q in rep.requirements for r in q.rules if r.evidence_class)
+    assert "PER-01-S1" in ev["confirmed"] and ev["note"]
+    # ohne Modell: alle S-Regeln ungeprüft; die Belegklassen ändern weder T noch den deterministischen Digest
+    monkeypatch.setattr(runner, "build_provider", lambda *a, **k: None)
+    plain = runner.evaluate(docs["mut_alt_placeholder"], use_verapdf=False)
+    assert all(r.evidence_class == "unverified" for q in plain.requirements for r in q.rules
+               if r.test_type == "S" and r.status == "inconclusive")
+    assert plain.report_schema_version == "1.3.0" and plain.scores["T"] == rep.scores["T"]
+    assert plain.deterministic_digest == rep.deterministic_digest
+
+
+def test_table_headers_item_shows_headers_ids_and_spans(docs, tmp_path):
+    """PER-13-S1 1.1.0: das Raster zeigt /ID, /Headers (Attributobjekt /O /Table), RowSpan/ColSpan."""
+    import pikepdf
+    from pdfeval.catalog import load_scoring
+    from pdfeval.checks.base import CheckContext
+    from pdfeval.facts import extract
+    from pdfeval.render import Renderer
+    from pdfeval.semantic.inputs import BUILDERS
+    out = tmp_path / "headers.pdf"
+    with pikepdf.open(docs["good"]) as pdf:
+        elems = [o for o in pdf.objects if isinstance(o, pikepdf.Dictionary) and o.get("/Type") == pikepdf.Name.StructElem]
+        th = next(o for o in elems if o.get("/S") == pikepdf.Name.TH)
+        td = next(o for o in elems if o.get("/S") == pikepdf.Name.TD)
+        th.ID = pikepdf.String("h-1")
+        td.A = pikepdf.Dictionary(O=pikepdf.Name.Table, Headers=pikepdf.Array([pikepdf.String("h-1")]), ColSpan=2)
+        pdf.save(out)
+    cfg = load_scoring()
+    ctx = CheckContext(facts=extract(out), thresholds=cfg.thresholds, sampling=cfg.sampling, renderer=Renderer(out))
+    data = "\n".join(it.data for it in BUILDERS["table_headers"](ctx, {}))
+    assert "ID=h-1" in data and "Headers=h-1" in data and "ColSpan=2" in data
+    r = _rule("PER-13-S1")
+    assert r.version == "1.1.0" and r.semantic.prompt_version == "1.1" and "Headers" in r.expected_outcome
+
+
+def test_per08_s1_rubric_counts_false_headings():
+    r = _rule("PER-08-S1")
+    assert r.version == "1.2.0" and r.semantic.prompt_version == "1.2"
+    assert "fälschlich als Überschrift" in r.semantic.rubric[1] and "keine Zahlen- oder Statistikangabe" in r.expected_outcome

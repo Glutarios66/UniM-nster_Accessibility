@@ -681,3 +681,107 @@ thesis relevance.
   component with the implementation and the evidence (T1–T9, benchmark, D-numbers). Figure 11 now names the planned
   components of this figure (Redis batch manager, IR service, LiteLLM for every call, PyMuPDF/Tika/iText,
   Donut/Nougat/iTagPDF/PAVE). Environment section: AI coding assistants (Claude, Codex) as named in the draft outline.
+
+## 2026-11-15 Runtime analysis; veraPDF reuse in the validation step (D42)
+
+- **Trigger:** the author observed that external tools such as OpenDataLoader run much faster than the `auto`
+  pipeline and asked for proposals to make the project more efficient and effective, then asked to start with
+  changes that alter little structure, to test them well and to keep only measurable improvements.
+- **Analysis (no code change):** stage durations of 361 stored runs since 2026-11-09. Shares of the total time:
+  `llm_refine` 43 %, `genai_alt_text` 19 %, `genai_tables` 7 %, `paddleocr` 5 %, `formula_recognition` 4 %. In
+  133 `auto` runs the median was 5.2 s for the baseline route, 7.7 s for preserve and 135 s for hybrid
+  (OpenDataLoader in the benchmark: 8.9 s). No GenAI call ran in parallel. PaddleOCR measured on one GPT.pdf page:
+  import 3.7 s, model load 2.1 s, recognition 58 s at 300 dpi (57 s again), about 28 s at 150 dpi or with a 1600 px
+  detector limit (different line count, so not adopted); layout detection 1.8 s per page. Side finding: PaddleOCR
+  3.7.0 loads `PP-OCRv6_medium_det`/`_rec`, while the documentation names PP-OCRv5; which model T3 measured is to be
+  checked.
+- **Change (D42):** `verapdf` reuses the conformance gate's run for byte-identical output (same profile, veraPDF
+  version, failure limit); parameter `reuse_gate_run`. New test
+  `test_verapdf_reuses_gate_run_only_for_identical_file`.
+- **Check:** 14 Test Files × `baseline`/`preserve` before and after, no AI: 0 outcome differences in 17 runs, 8/8
+  reused reports equal to a fresh veraPDF run, `verapdf` step 25.1 s → 14.6 s in total
+  (`results/e5_verapdf_reuse.json`). The Mac slept during the before set (pmset log, 18:43 local time); wall times
+  of that set are therefore not comparable, `duration_s` (monotonic clock) is.
+- **Tests:** pdfa11y 184 passed.
+- **Documentation:** D42 (entry and register), processing-pipeline §7, implementation §10, architecture §4.3,
+  evaluation (recorded evaluation).
+- **Second change (D43):** `genai_alt_text` builds all requests first and sends them with at most
+  `PDFA11Y_AI_CONCURRENCY` (default 2) parallel calls through the new `adapters/ai/parallel.py`; answers applied in
+  document order; budget stop and unavailability cancel requests not yet started. New tests `tests/test_parallel_ai.py`
+  (order, stop behaviour, setting, sequential = parallel IR with a scripted gateway, budget stop, unavailable provider).
+- **Check:** reruns from `structure` of three stored hybrid runs, concurrency 1 vs 2, gemma-4-31B-it via uniGPT, one
+  run each: `genai_alt_text` 351.8 → 223.1 s (−37 %), all 127 requests byte-identical, 5615 of 5616 Figure/Artifact
+  elements identical (two words differ in one alt text with identical requests), pdfeval T equal
+  (`results/e2_parallel_alt_text.json`). Parallel readings in `genai_long_description` gave no gain
+  (112.3 → 111.8 s) and were reverted.
+- **Tests:** pdfa11y 190 passed.
+- **Documentation:** D43, processing-pipeline (`genai_alt_text`), implementation (gateway, configuration, test count),
+  limitations L-OPS-13, evaluation (recorded evaluation, test count).
+
+## 2026-11-15 pdfeval: evidence classes, false headings, header references in tables (pdfeval ADR-0013)
+
+- **Trigger:** the author asked whether pdfeval checks aspects that can only be seen (alt text against the image,
+  whether a text really is a heading, bookmarks, multi-level table headers, reading order) and whether results separate
+  confirmed errors, plausible risks and unchecked properties. A comparison with the input builders found that 20 of 30
+  semantic tasks already send a crop or page image, and three small gaps; the author chose to close them.
+- **Change (catalogue 1.3.0, report schema 1.3.0):** `RuleResult.evidence_class` (`confirmed`, `plausible_risk`,
+  `unverified`) and `Report.evidence_summary`, shown in the HTML report, no effect on scores; PER-08-S1 1.2.0 (text
+  tagged as a heading that is none is an error); PER-13-S1 1.1.0 (grid with `/ID`, `/Headers` from the Table attribute
+  object, RowSpan, ColSpan; missing `Headers` with `Scope` is no defect). Developed in a separate git worktree so that
+  the running pdfa11y comparisons used the unchanged pdfeval.
+- **Check:** 28 reports with catalogue 1.2.0 vs 1.3.0, no AI: equal T, Q, status, digest. Probe with DeepSeek-V4-Flash
+  via uniGPT, one run, only the affected item: PER-08-S1 mutants (13 short paragraphs with a digit retagged as H2) below
+  the pass mark 13/13 (old 9/13), controls passed 7/13 in both, the rationale names the retagged text 13/13 (old
+  11/13); PER-13-S1 on 3 tables with shifted `/Headers`: clean control 4 → 2 (old 4 → 4), two tables with spans mixed.
+  A first table run was invalid (mutation wrote `/Headers` outside the attribute object; wording demanded `Headers`
+  also for simple tables) and is kept as superseded. About 0.05 credits in total.
+- **Tests:** pdfeval 123 passed (new: evidence classes, table grid attributes, PER-08-S1 rubric; the catalogue version
+  test updated to 1.3.0); pdfa11y 190 passed with the changed pdfeval.
+- **End-to-end check (one PDF):** `pdfeval evaluate` of GPT.pdf (`baseline` output, original given), report schema and
+  catalogue 1.3.0. Without AI: T 0.9337, classes 6 confirmed / 0 plausible risk / 31 unverified, HTML shows the summary
+  row and the labels. With DeepSeek-V4-Flash via uniGPT (`--depth quick`, 71 calls, 0.025 credits): same T, S 0.7533,
+  Q 0.8435, classes 6 / 8 / 4; PER-08-S1 1.2.0 pass (pages 1 and 6: 4, page 10: 1); PER-13-S1 1.1.0 fail (1 of 4,
+  rationale names scope of the row headers and the missing spans of Pre-test/Post-test).
+- **Documentation:** pdfeval ADR-0013, `pdfeval/docs/evaluation-report.md` §2.6, `pdfeval/README.md`,
+  `pdfeval/docs/report.schema.json` (regenerated), `pdfeval/docs/validation/semantic-probe-2026-11-15/`; evaluation,
+  accessibility-requirements, technology-stack (catalogue 1.3.0), implementation (test count).
+- **Not changed:** the thesis chapter (`docs/thesis/`) still describes catalogue 1.2.0 and report schema 1.2.0 (state of
+  2026-11-14).
+
+## 2026-11-15 Progress messages for `pdfa11y batch`; pdfeval hook off locally
+
+- **Trigger:** the author wanted to see in the terminal which PDF a batch is working on ("1/10, 2/10"), and asked to
+  switch off the automatic pdfeval evaluation for normal local pdfa11y runs.
+- **Change:** `cli.py::_drain_with_progress`: `[start k/n]`, `[done k/n]` with status and duration, a heartbeat every
+  60 s with the running files and their last finished stage (from the snapshot file names); messages on stderr. A demo
+  batch with three Test Files showed that the embedded worker of a running `pdfa11y serve` takes runs from the same
+  queue; `batch` ended with `status=running` and an incomplete summary (also before this change). The command now
+  waits for such runs. New test `test_batch_progress_messages`.
+- **Configuration (local only):** `PDFA11Y_PDFEVAL=off` in the git-ignored `.env`; D40 and its default are unchanged.
+  pdfeval is run on demand (`pdfeval evaluate …`).
+- **VM comparison (no change to the server):** lehrreich `auto` through the API of the university VM (code of
+  2026-11-14 without D40–D43, run-1e2e69f30d35): 825 s, hybrid, veraPDF ua1 compliant. Locally (run-70f856fe1944, with
+  D42/D43): 514 s pipeline + 198 s pdfeval. The GenAI stages took the same time on both (`llm_refine` 213/211 s);
+  CPU-bound stages were 2–3 times slower on the VM (`formula_recognition` 118/42 s, `contrast_repair` 54/24 s),
+  `genai_alt_text` 168/85 s (sequential on the VM).
+- **Tests:** pdfa11y 191 passed.
+- **Documentation:** ANLEITUNG §8, implementation §13 and §15, evaluation (test count).
+
+## 2026-11-15 Plain-language terminal output (pdfa11y and pdfeval)
+
+- **Trigger:** the author found the terminal output hard to understand: it did not say what the result is and what it
+  means, and showed figures a user does not need.
+- **Change (pdfa11y, `cli_text.py`):** `process`, `fix`, `evaluate` and `batch` print a German summary: result in words
+  (`fertig`, `fertig, mit Hinweisen` with the reason, `fehlgeschlagen` with the error), the veraPDF result with the
+  failed rules in plain words (the withheld PDF/UA identification is explained, not listed as a defect), the pdfeval
+  result with requirement titles, the chosen pipeline with the routing reason, GenAI use, output path. A partial writer
+  is explained from `write_mapping.json` (text operators without an owner written as artifacts, conflicts). Batch:
+  a table per file and progress messages in German. Wording avoids claiming accessibility ("überarbeitet", not
+  "barrierefrei"). The previous technical output stays available with `--details`; `--json` is unchanged.
+- **Change (pdfeval, `report/summary.py`):** `pdfeval evaluate` prints the result in words with its meaning, Q/T/S,
+  integrity, findings grouped by evidence class (Fehler, KI-Hinweise, Offen) with requirement titles, the model used and
+  the disclaimer; without a model the open requirements are summarised in one line. `--details` shows the former
+  lines; `pdfeval batch` prints one line per file.
+- **Tests:** new `tests/test_cli_text.py` (4) and `pdfeval/tests/test_reports.py::test_terminal_summary_is_plain_language`;
+  the batch progress test now checks the German messages. pdfa11y 195 passed, pdfeval 124 passed.
+- **Documentation:** ANLEITUNG §1 (output example), §8, pdfeval section; implementation §13; pdfeval README.

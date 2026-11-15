@@ -66,7 +66,15 @@ def _publish_pdf(svc, run_id: str, source: Path, dest_dir: Path) -> Optional[Pat
     return target
 
 
-def _print_summary(svc, rs, out: Optional[Path], as_json: bool) -> None:
+def _read_artifact(svc, run_id: str, kind: str) -> Optional[dict]:
+    try:
+        return json.loads(svc.artifact_path(run_id, kind).read_text(encoding="utf-8"))
+    except (KeyError, OSError, ValueError):
+        return None
+
+
+def _print_summary(svc, rs, out: Optional[Path], as_json: bool, details: bool = False, source: Optional[Path] = None,
+                   published: Optional[Path] = None) -> None:
     run = svc.get_run(rs.run_id)
     if out is not None:
         out.mkdir(parents=True, exist_ok=True)
@@ -80,6 +88,16 @@ def _print_summary(svc, rs, out: Optional[Path], as_json: bool) -> None:
                 pass
     if as_json:
         typer.echo(json.dumps(run, indent=1, default=str))
+        return
+    if not details:
+        from pdfa11y.cli_text import run_summary_lines
+        target = published or (out / "remediated.pdf" if out is not None and (out / "remediated.pdf").exists() else None)
+        for line in run_summary_lines(run, _read_artifact(svc, rs.run_id, "execution_report"),
+                                      _read_artifact(svc, rs.run_id, "evaluation_report"),
+                                      _read_artifact(svc, rs.run_id, "pdfeval_report"),
+                                      str(target) if target else None, source.name if source else rs.run_id,
+                                      _read_artifact(svc, rs.run_id, "write_mapping")):
+            typer.echo(line)
         return
     m = run["metrics"] or {}
     typer.echo(f"run {rs.run_id}  status={run['status']}  pipeline={run['pipeline']}  ({run['duration_s']}s)")
@@ -124,7 +142,8 @@ def process(file: Path = typer.Argument(..., exists=True, dir_okay=False),
             no_ocr: bool = typer.Option(False, help="disable OCR text recovery"),
             no_cache: bool = typer.Option(False, help="do not reuse cached stage outputs"),
             gt_manifest: Optional[Path] = typer.Option(None, help="fixture manifest with ground truth"),
-            as_json: bool = typer.Option(False, "--json"), verbose: bool = typer.Option(False, "-v")):
+            as_json: bool = typer.Option(False, "--json"), verbose: bool = typer.Option(False, "-v"),
+            details: bool = typer.Option(False, "--details", help="technical output: stages, internal checks, metrics")):
     """Remediate one PDF (synchronously, recorded in the run database)."""
     _setup_logging(verbose)
     svc = _svc()
@@ -135,30 +154,33 @@ def process(file: Path = typer.Argument(..., exists=True, dir_okay=False),
     if gt:
         opts["ground_truth"] = gt
     rs = svc.process_file(file, pipeline, opts)
-    _print_summary(svc, rs, out, as_json)
     auto = _auto_out_dir()
+    target = None
     if out is None and auto is not None and not as_json:
         target = _publish_pdf(svc, rs.run_id, file, auto / file.stem)
-        if target is not None:
-            typer.echo(f"  remediated PDF: {target}")
+    _print_summary(svc, rs, out, as_json, details, file, target)
+    if details and target is not None:
+        typer.echo(f"  remediated PDF: {target}")
     raise typer.Exit(0 if rs.status in ("succeeded", "partial") else 2)
 
 
 @app.command()
 def fix(file: Path = typer.Argument(..., exists=True, dir_okay=False), out: Optional[Path] = typer.Option(None, "--out", "-o"),
-        as_json: bool = typer.Option(False, "--json")):
+        as_json: bool = typer.Option(False, "--json"),
+        details: bool = typer.Option(False, "--details", help="technical output: stages, internal checks, metrics")):
     """Deterministic fixing only (language, title, MarkInfo, DisplayDocTitle, Tabs, bookmarks)."""
     _setup_logging(False)
     svc = _svc()
     rs = svc.process_file(file, "fix_metadata", {"no_cache": False})
-    _print_summary(svc, rs, out, as_json)
+    _print_summary(svc, rs, out, as_json, details, file)
 
 
 @app.command()
 def evaluate(file: Path = typer.Argument(..., exists=True, dir_okay=False),
              profile: Optional[str] = typer.Option(None),
              gt_manifest: Optional[Path] = typer.Option(None), out: Optional[Path] = typer.Option(None, "--out", "-o"),
-             as_json: bool = typer.Option(False, "--json")):
+             as_json: bool = typer.Option(False, "--json"),
+             details: bool = typer.Option(False, "--details", help="technical output incl. internal requirement results")):
     """Evaluate an existing PDF without modifying it."""
     _setup_logging(False)
     svc = _svc()
@@ -169,9 +191,9 @@ def evaluate(file: Path = typer.Argument(..., exists=True, dir_okay=False),
     if gt:
         opts["ground_truth"] = gt
     rs = svc.process_file(file, "evaluate", opts)
-    _print_summary(svc, rs, out, as_json)
+    _print_summary(svc, rs, out, as_json, details, file)
     rep = json.loads(svc.artifact_path(rs.run_id, "evaluation_report").read_text())
-    if not as_json:
+    if not as_json and details:
         typer.echo("  requirement results:")
         for r in rep["requirements"]:
             typer.echo(f"    {r['id']:<7} {r['status']:<15} {r['title'][:60]}")
@@ -180,7 +202,8 @@ def evaluate(file: Path = typer.Argument(..., exists=True, dir_okay=False),
 @app.command()
 def batch(inputs: list[Path] = typer.Argument(..., help="PDF files and/or directories"),
           pipeline: str = typer.Option("auto", "--pipeline", "-p"), concurrency: int = typer.Option(2),
-          as_json: bool = typer.Option(False, "--json")):
+          as_json: bool = typer.Option(False, "--json"),
+          details: bool = typer.Option(False, "--details", help="technical table with run IDs and internal counts")):
     """Batch-process many PDFs through the job queue (process-isolated workers)."""
     _setup_logging(False)
     from pdfa11y.workers.worker import drain
@@ -194,8 +217,15 @@ def batch(inputs: list[Path] = typer.Argument(..., help="PDF files and/or direct
         sources.setdefault(d, []).append(f)  # identical content under several names: copy under each name
     started = datetime.now().strftime("%Y-%m-%d_%H%M%S")
     job, runs = svc.submit("batch", doc_ids, [pipeline])
-    typer.echo(f"job {job.id}: {len(runs)} runs queued; executing with {concurrency} workers ...")
-    drain(svc, concurrency)
+    typer.echo(f"{len(runs)} Datei{'en' if len(runs) != 1 else ''} werden verarbeitet, {concurrency} gleichzeitig "
+               f"(Verfahren: {pipeline}) …", err=not details)
+    if details:
+        typer.echo(f"job {job.id}: {len(runs)} runs queued; executing with {concurrency} workers ...")
+    names = {d: fs[0].name for d, fs in sources.items()}
+    import time as _time
+    t_batch = _time.monotonic()
+    _drain_with_progress(svc, job.id, names, concurrency)
+    batch_s = _time.monotonic() - t_batch
     j = svc.get_job(job.id)
     auto = _auto_out_dir()
     if auto is not None:
@@ -204,16 +234,92 @@ def batch(inputs: list[Path] = typer.Argument(..., help="PDF files and/or direct
         for r in j["runs"]:
             for src in sources.get(r["document_id"], []):
                 n += _publish_pdf(svc, r["id"], src, dest) is not None
-        if n and not as_json:
+        if n and not as_json and details:
             typer.echo(f"remediated PDFs ({n}) in {dest}")
     if as_json:
         typer.echo(json.dumps(j, indent=1, default=str))
+        return
+    if not details:
+        from pdfa11y.cli_text import batch_table_lines
+        errors = {r["id"]: r.get("error") for r in j["runs"]}
+        rows = [{**row, "error": errors.get(row["run_id"])} for row in svc.compare_runs([r["id"] for r in j["runs"]])]
+        for line in batch_table_lines(rows, batch_s):
+            typer.echo(line)
+        if auto is not None and n:
+            typer.echo(f"Überarbeitete PDFs ({n}): {dest}")
         return
     typer.echo(f"job {job.id} status={j['status']}")
     for row in svc.compare_runs([r["id"] for r in j["runs"]]):
         typer.echo(f"  {row['run_id']} {row['filename']:<24} {row['status']:<11} route={row['route']} "
                    f"pass={row['requirements_pass']} fail={row['requirements_fail']} vera_failed={row['verapdf_failed_rules']} "
                    f"ua_claim={row['conformance_claimed']} pdfeval_T={row['pdfeval_T']} {row['duration_s']}s")
+
+
+def _last_stage(svc, run_id: str) -> Optional[str]:
+    """Last finished stage of a running run, read from its snapshot files (stages reach the database only at the end)."""
+    snaps = svc.settings.storage_dir / "runs" / run_id / "snapshots"
+    try:
+        files = sorted(p.stem for p in snaps.glob("*.json"))
+    except OSError:
+        return None
+    return files[-1].split("_", 2)[-1] if files else None
+
+
+def _mmss(seconds: float) -> str:
+    return f"{int(seconds) // 60}:{int(seconds) % 60:02d}"
+
+
+def _drain_with_progress(svc, job_id: str, names: dict[str, str], concurrency: int, poll_s: float = 2.0,
+                         heartbeat_s: float = 60.0) -> None:
+    """Runs the queue like ``drain`` and prints to stderr which PDF starts and finishes ("[start 2/14] …",
+    "[done 3/14] …") plus, every ``heartbeat_s``, the running PDFs with their last finished stage."""
+    import threading
+    import time
+    from pdfa11y.workers.worker import drain
+    t = threading.Thread(target=drain, args=(svc, concurrency), daemon=True, name="pdfa11y-drain")
+    t0 = time.monotonic()
+    t.start()
+    total = len(svc.get_job(job_id)["runs"])
+    started: dict[str, float] = {}
+    done: set[str] = set()
+    last_beat = time.monotonic()
+
+    def poll() -> None:
+        nonlocal last_beat
+        for r in svc.get_job(job_id)["runs"]:
+            rid, st, name = r["id"], r["status"], names.get(r["document_id"], r["document_id"])
+            if st != "queued" and rid not in started:
+                started[rid] = time.monotonic()
+                typer.echo(f"[Start {len(started)}/{total}] {name}", err=True)
+            if st not in ("queued", "running") and rid not in done:
+                done.add(rid)
+                from pdfa11y.cli_text import RUN_STATUS, mmss
+                dur = mmss(r["duration_s"] if r.get("duration_s") is not None else time.monotonic() - started[rid])
+                typer.echo(f"[fertig {len(done)}/{total}] {name}: {RUN_STATUS.get(st, st)}, {dur}"
+                           + (f" ({r['error'][:120]})" if r.get("error") else ""), err=True)
+        if time.monotonic() - last_beat >= heartbeat_s:
+            last_beat = time.monotonic()
+            running = [rid for rid in started if rid not in done]
+            if running:
+                rows = {r["id"]: r for r in svc.get_job(job_id)["runs"]}
+                parts = []
+                for rid in running:
+                    stage = _last_stage(svc, rid)
+                    parts.append(f"{names.get(rows[rid]['document_id'], rid)} (seit {_mmss(time.monotonic() - started[rid])}"
+                                 + (f", zuletzt fertig: {stage}" if stage else "") + ")")
+                typer.echo(f"  … {len(done)}/{total} fertig nach {_mmss(time.monotonic() - t0)} min; in Arbeit: "
+                           + "; ".join(parts), err=True)
+
+    while t.is_alive():
+        t.join(poll_s)
+        poll()
+    poll()
+    # runs of this job that another worker took from the shared queue (e.g. the embedded worker of a running
+    # `pdfa11y serve`) are still running: wait for them, so that the summary below is complete
+    while any(r["status"] == "running" for r in svc.get_job(job_id)["runs"]):
+        time.sleep(poll_s)
+        poll()
+    typer.echo(f"[{len(done)}/{total} fertig nach {_mmss(time.monotonic() - t0)} min]", err=True)
 
 
 @app.command()

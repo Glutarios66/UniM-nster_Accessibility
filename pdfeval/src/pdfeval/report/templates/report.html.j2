@@ -42,11 +42,12 @@
 <table>
   <caption class="note">Kennzahlen und Status</caption>
   <tbody>
-  <tr><th scope="row">Konformitätsstatus</th><td>{{ r.conformance_status }}</td></tr>
+  <tr><th scope="row">Konformitätsstatus</th><td>{{ status_label(r.conformance_status) }}{% if r.scores.conformance_status_strict and r.scores.conformance_status_strict != r.conformance_status %} <span class="note">(nach der strengen Regel bis Konfiguration 1.3.0: {{ status_label(r.scores.conformance_status_strict) }})</span>{% endif %}</td></tr>
   <tr><th scope="row">Integritätsprüfung</th><td>{{ r.integrity.status }}{% if r.integrity.problems %} – {{ r.integrity.problems|join('; ') }}{% endif %}</td></tr>
   <tr><th scope="row">Gewichte / α</th><td>Core {{ r.scores.weights.core }}, Supplemental {{ r.scores.weights.supplemental }}, α = {{ r.scores.alpha }}</td></tr>
   <tr><th scope="row">Hinweise zum Score</th><td>{{ r.scores.notes|join('; ') or '–' }}</td></tr>
   {% set b = r.scores.S_basis %}{% if b %}<tr><th scope="row">Grundlage von S</th><td>{{ b.items_scored }} bewertete Items in {{ b.rules_scored }} Regeln ({{ b.items_genai }} GenAI, {{ b.items_deterministic }} deterministisch), davon {{ b.items_borderline }} an der Bestehensgrenze und {{ b.items_repeated }} wiederholt; {{ b.items_inconclusive }} inconclusive{% if r.semantic.skipped %}<br>GenAI übersprungen: {{ r.semantic.skipped }}{% endif %}</td></tr>{% endif %}
+  {% set ev = r.evidence_summary %}{% if ev and ev.counts %}<tr><th scope="row">Belegklassen</th><td>{{ ev.counts.confirmed }} bestätigte Fehler, {{ ev.counts.plausible_risk }} plausible Risiken (Modellurteil), {{ ev.counts.unverified }} ungeprüft<br><span class="note">{{ ev.note }}</span></td></tr>{% endif %}
   <tr><th scope="row">GenAI-Evaluation</th><td>{% if r.semantic.provider %}{{ r.semantic.provider.provider }} / {{ r.semantic.provider.model }} ({{ r.semantic.totals.calls }} Aufrufe, {{ r.semantic.totals.cached_responses }} aus Cache, {{ r.semantic.totals.input_tokens }}+{{ r.semantic.totals.output_tokens }} Tokens, {{ r.semantic.totals.cost_usd }} USD){% else %}nicht ausgeführt: {{ r.semantic.unavailable_reason }}{% endif %}{% if r.semantic.independence_warning %}<br><strong>Warnung:</strong> {{ r.semantic.independence_warning }}{% endif %}</td></tr>
   <tr><th scope="row">Validator</th><td>veraPDF {{ r.validator.version or 'nicht verfügbar' }}{% for k, v in r.validator.profiles.items() %}; {{ k }}: {% if v.ran %}{{ 'konform' if v.compliant else 'nicht konform' }} ({{ v.failed_rules }} Regeln verletzt){% else %}nicht ausgeführt ({{ v.error }}){% endif %}{% endfor %}</td></tr>
   </tbody>
@@ -63,7 +64,7 @@
   <tbody>
   {% for q in r.requirements if q.principle == principle %}
   <tr><th scope="row"><a href="#{{ q.id }}">{{ q.id }}</a></th><td>{{ q.title_de }}</td><td>{{ q.tier }}{% if q.blocker %}, Blocker{% endif %} / {{ q.type }}</td>
-      <td class="status {{ q.status }}">{{ status_label(q.status) }}</td><td>{{ fmt(q.t_score) }}</td><td>{{ fmt(q.s_score) }}</td></tr>
+      <td class="status {{ q.status }}">{{ status_label(q.status) }}{% if q.assessment == 'minor' %} (Einzelmangel){% elif q.status == 'fail' and q.assessment == 'met' %} (toleriert){% endif %}</td><td>{{ fmt(q.t_score) }}</td><td>{{ fmt(q.s_score) }}</td></tr>
   {% endfor %}
   </tbody>
 </table>
@@ -75,7 +76,7 @@
 {% if q.action_hints %}<p><strong>Handlungshinweise:</strong> {{ q.action_hints|join(' ') }}</p>{% endif %}
 <ul>
 {% for x in q.rules %}
-  <li><span class="status {{ x.status }}">{{ status_label(x.status) }}</span> <strong>{{ x.rule_id }}</strong> (v{{ x.version }}, {{ x.test_type }}) {{ x.title }}{% if x.score is not none %} – Score {{ fmt(x.score) }}{% endif %}
+  <li><span class="status {{ x.status }}">{{ status_label(x.status) }}</span> <strong>{{ x.rule_id }}</strong> (v{{ x.version }}, {{ x.test_type }}) {{ x.title }}{% if x.evidence_class %} <span class="note">[{{ {'confirmed': 'bestätigt', 'plausible_risk': 'plausibles Risiko', 'unverified': 'ungeprüft'}[x.evidence_class] }}]</span>{% endif %}{% if x.score is not none %} – Score {{ fmt(x.score) }}{% endif %}
     {% if x.test_type == 'D' %} <span class="note">[{{ x.instances.pass }} bestanden, {{ x.instances.fail }} fehlgeschlagen, {{ x.instances.inconclusive }} unklar]</span>{% endif %}
     {% if x.error %}<br><span class="inconclusive">Werkzeugfehler: {{ x.error }}</span>{% endif %}
     {% if x.findings %}

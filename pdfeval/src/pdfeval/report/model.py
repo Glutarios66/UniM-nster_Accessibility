@@ -6,8 +6,13 @@ from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, Field
 
-REPORT_SCHEMA_VERSION = "1.2.0"  # 1.1: informatives Navigationsprofil; 1.2: Item-Methode/Läufe/Grenzfall, scores.S_basis, q_status capped
+REPORT_SCHEMA_VERSION = "1.4.0"  # 1.1: informatives Navigationsprofil; 1.2: Item-Methode/Läufe/Grenzfall, scores.S_basis, q_status capped;
+# 1.3: Belegklasse je Regel (evidence_class) und evidence_summary; 1.4: assessment je Anforderung,
+# Status baseline_met_with_findings, scores.conformance_status_strict (ADR-0014)
 RuleStatus = Literal["pass", "fail", "not_applicable", "inconclusive"]
+# Belegklasse eines nicht bestandenen Regelergebnisses (pdfeval/docs/evaluation-report.md, Abschnitt Belegklassen):
+# confirmed = deterministisch belegter Fehler, plausible_risk = Fehler nach Modellurteil, unverified = nicht entscheidbar
+EvidenceClass = Literal["confirmed", "plausible_risk", "unverified"]
 
 
 class FindingOut(BaseModel):
@@ -60,6 +65,7 @@ class RuleResult(BaseModel):
     semantic: Optional[SemanticDetail] = None
     error: Optional[str] = None
     references: dict[str, list[str]]
+    evidence_class: Optional[EvidenceClass] = None  # None bei pass / not_applicable
 
 
 class RequirementResult(BaseModel):
@@ -81,6 +87,8 @@ class RequirementResult(BaseModel):
     s_score: Optional[float]
     rules: list[RuleResult]
     action_hints: list[str]
+    # Berichtsschema 1.4: dreistufiges Urteil (ADR-0014); None ohne konklusive Regel
+    assessment: Optional[Literal["met", "minor", "not_met"]] = None
 
 
 class Report(BaseModel):
@@ -100,3 +108,4 @@ class Report(BaseModel):
     manual_review: list[dict[str, Any]]
     deterministic_digest: str
     navigation: dict[str, Any] = {}  # informativ, nicht Teil von T/S/Q (pdfeval.navigation)
+    evidence_summary: dict[str, Any] = {}  # Regeln je Belegklasse; ändert keinen Score

@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 from pdfa11y.adapters.ai import prompts as P
 from pdfa11y.adapters.ai.base import AIBudgetExceeded, AIError, AIImage, AIRequest, AIUnavailable
 from pdfa11y.adapters.ai.gateway import AIGateway
+from pdfa11y.adapters.ai.parallel import NotSent, call_all
 from pdfa11y.adapters.ai.render import crop_png, render_page_png
 from pdfa11y.adapters.enrich.langdetect import alt_language_mismatch, detect, prompt_language
 from pdfa11y.adapters.structure.rule_based import RuleBasedStructure, RuleStructureParams, _join, _marker
@@ -105,6 +106,9 @@ class GenAIAltText(StageAdapter):
         spans = ir.span_index()
         body_lang = text_language(ir) if params.check_language and todo else None  # D29: wrong catalog /Lang
         counts = {"figures": len(figs), "requested": len(todo), "alt_set": 0, "decorative": 0, "rejected": 0, "errors": 0}
+        # E2: all requests are built first (document order, from the structure before this stage), only the calls run
+        # in parallel, the results are applied below in the same order
+        prepared: list[tuple[Element, AIRequest]] = []
         for e in todo:
             pg = e.pages[0]
             page = ir.pages[pg]
@@ -124,20 +128,29 @@ class GenAIAltText(StageAdapter):
             req = AIRequest(purpose="alt_text", system=P.ALT_TEXT_SYSTEM, user_text=user, schema=P.ALT_TEXT_SCHEMA,
                             images=[AIImage(crop, label="Figure crop:"), AIImage(renders[pg], label="Full page:")],
                             max_tokens=2000, prompt_version=P.ALT_TEXT_VERSION)
-            try:
-                out, resp = gw.call("vlm", req, AltTextOut, stage="enrich")
-            except AIUnavailable:
-                raise
-            except AIBudgetExceeded as exc:
-                counts["budget_stop"] = len(todo) - todo.index(e)
-                ir.add_issue("enrich.genai_budget_reached", f"{exc}; {counts['budget_stop']} figures not sent",
+            prepared.append((e, req))
+        if prepared:
+            gw.provider("vlm")  # resolve the provider once, before any thread uses it
+        results = call_all(lambda r: gw.call("vlm", r, AltTextOut, stage="enrich"), [r for _, r in prepared],
+                           stop_on=(AIUnavailable, AIBudgetExceeded))
+        for i, ((e, req), res) in enumerate(zip(prepared, results)):
+            if isinstance(res, AIUnavailable):
+                raise res
+            if isinstance(res, AIBudgetExceeded):
+                counts["budget_stop"] = len(todo) - i
+                ir.add_issue("enrich.genai_budget_reached", f"{res}; {counts['budget_stop']} figures not sent",
                              Severity.WARNING, stage="enrich", requirement_ids=["PER-02"])
                 break
-            except AIError as exc:
+            if isinstance(res, NotSent):  # cannot precede a stop result; kept as a guard
+                break
+            if isinstance(res, AIError):
                 counts["errors"] += 1
-                ir.add_issue("enrich.genai_alt_failed", f"{e.id}: {exc}", Severity.WARNING, stage="enrich",
+                ir.add_issue("enrich.genai_alt_failed", f"{e.id}: {res}", Severity.WARNING, stage="enrich",
                              element_id=e.id, requirement_ids=["PER-02"])
                 continue
+            if isinstance(res, BaseException):
+                raise res
+            out, resp = res
             alt = out.alt_text.strip()
             if is_vector_logo_candidate(e):
                 if out.decorative or out.confidence < params.candidate_min_confidence or not alt or len(alt) > 1000:

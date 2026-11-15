@@ -45,6 +45,9 @@ uv run pdfeval evaluate dokument.pdf --provider ollama --model qwen2.5vl:7b
 uv run pdfeval evaluate dokument.pdf --provider unigpt --model gemma-4-31B-it --allow-external
 uv run pdfeval evaluate dokument.pdf --provider unigpt --model DeepSeek-V4-Flash --allow-external   # zweites Urteil
 
+# Terminal: Ergebnis in Worten, Q/T/S, Integrität, Befunde nach Belegklasse (Fehler, KI-Hinweise, Offen).
+# --details: zusätzlich Coverage, Item-Statistik und Hinweise der Score-Berechnung (report/summary.py)
+
 # über den LiteLLM-Proxy (../deploy/litellm/README.md): eigener Schlüssel PDFEVAL_LITELLM_KEY mit Budget
 uv run pdfeval evaluate dokument.pdf --provider litellm --model unigpt/DeepSeek-V4-Flash --allow-external
 
@@ -65,6 +68,7 @@ uv run pytest -q
 
 Ausgaben: `<name>.report.json` (Schema: `docs/report.schema.json`, erzeugt mit `pdfeval catalog schema`) und `<name>.report.html`. Der HTML-Bericht enthält:
 - Q, T, S, Coverage, Status und Integrität;
+- Belegklassen (Berichtsschema 1.3.0, ADR-0013): je nicht bestandener Regel `confirmed` (deterministisch belegt), `plausible_risk` (Modellurteil) oder `unverified` (nicht entscheidbar), mit Übersicht `evidence_summary`; ohne Einfluss auf die Scores;
 - Ergebnisse nach POUR-Prinzip, je Anforderung bis zum einzelnen Befund (Regel, Seite, Objekt/Element, Beleg, Methode, Hinweis);
 - Methodik mit allen Versionen, Konfiguration, Stichprobe und Kosten;
 - Grenzen und Punkte für die menschliche Prüfung.

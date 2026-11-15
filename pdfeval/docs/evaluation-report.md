@@ -173,7 +173,7 @@ Diese Punkte folgen aus dem Design, sind aber **ungemessen**:
 
 - **Wiederholbarkeit:** uniGPT erlaubt `temperature = 0` (gemma: 37/37 Items ohne Streuung, DeepSeek: 29/37). Die Anthropic-Modelle der aktuellen Generation erlauben keine Temperatursteuerung. Identische Eingaben können unterschiedliche Urteile liefern. Median und Streuungsgrenze dämpfen das; wie oft Items dadurch `inconclusive` werden, ist unbekannt. Der Cache macht Wiederholungsläufe reproduzierbar, verdeckt aber genau diese Varianz. Für eine Reliabilitätsmessung muss er umgangen werden: `PDFEVAL_CACHE_DIR` je Lauf auf ein leeres Verzeichnis setzen.
 - **Modellabhängigkeit:** Die Rubriken sind modellunabhängig formuliert. Schwellen wie `semantic_pass_threshold = 0,75` sind jedoch gesetzt und nicht kalibriert.
-- **Visuelle Aufgaben:** Alt-Text-Äquivalenz, Lesereihenfolge und Farbbedeutung hängen von der Bildauflösung der Ausschnitte (Skala 1,5, maximal 1600 px) und vom Vision-Vermögen des Modells ab. Ein lokales 7B-Vision-Modell wird hier voraussichtlich deutlich schwächer sein.
+- **Visuelle Aufgaben:** Alt-Text-Äquivalenz, Lesereihenfolge und Farbbedeutung hängen von der Bildauflösung ab (Seitenbilder: Skala 1,2, also etwa 86 dpi, höchstens 1400 px; Ausschnitte: Skala 2,0, höchstens 1200 px; `semantic/inputs.py` `PAGE_SCALE`, `CROP_SCALE`; Stand 2026-11-15) und vom Vision-Vermögen des Modells ab. Ein lokales 7B-Vision-Modell wird hier voraussichtlich deutlich schwächer sein.
 - **Stichprobe:** Höchstens 6 Items pro Regel und 5 Seiten. Bei langen Dokumenten (BMUV mit 76 Seiten) ist S damit eine Stichprobenschätzung. Sie wird als solche ausgewiesen, aber ohne Konfidenzintervall.
 
 ### 2.5 Was für eine belastbare Aussage fehlt
@@ -188,6 +188,20 @@ Die Infrastruktur dafür ist vorhanden: `reference/annotation_template.csv`, `pd
 Solange menschliche Referenzdaten fehlen, darf S in der Arbeit nur als **real lauffähige, zwischen Modellen konsistente, aber gegenüber Menschen nicht validierte Komponente** dargestellt werden.
 
 ---
+
+### 2.6 Belegklassen und Sonde für visuelle Aufgaben (2026-11-15, ADR-0013)
+
+- **Belegklassen.** Seit Berichtsschema 1.3.0 trägt jedes nicht bestandene Regelergebnis eine Klasse:
+  `confirmed` = Fehler einer D-Regel (einschließlich veraPDF) oder einer S-Regel, deren bewertete Items alle
+  deterministisch bewertet wurden; `plausible_risk` = Fehler nach Modellurteil; `unverified` = `inconclusive`.
+  `evidence_summary` listet die Regeln je Klasse. Auf 28 Berichten (14 Test Files, remediert und Original, ohne KI)
+  blieben T, Q, Status und `deterministic_digest` gleich.
+- **PER-08-S1 1.2.0** erkennt fälschlich als Überschrift getaggten Text: 13 von 13 Mutanten unter der Bestehensgrenze
+  (1.1.0: 9 von 13), Kontrollen gleich oft bestanden (7 von 13); DeepSeek-V4-Flash, je ein Lauf.
+- **PER-13-S1 1.1.0** zeigt dem Modell `/ID`, `/Headers` und Spannweiten. Auf der einzigen sauberen Kontrolle
+  (Beispiel-Dokument) 4 → 2 bei verschobenen Header-Bezügen, mit 1.0.0 4 → 4; auf zwei Tabellen mit Spannweiten
+  gemischt. Schwach belegt (n = 3).
+- Daten und Skripte: `docs/validation/semantic-probe-2026-11-15/`.
 
 ## 3. Schwache und nur manuell prüfbare Regeln
 

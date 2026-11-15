@@ -180,6 +180,8 @@ an optional step did not apply.
 The writer never writes a PDF/UA identification. `conformance_gate` adds `pdfuaid:part` to a candidate copy and keeps
 it only if veraPDF (`ua1` for PDF 1.x, `ua2` for PDF 2.0) reports zero failed rules for that exact file. This claim
 covers the machine-checkable rules only (see [accessibility-requirements.md](accessibility-requirements.md)).
+When the candidate is kept, the later `verapdf` validation step reuses this run for the identical bytes instead of
+validating them again (D42).
 
 ## 5. Automatic routing
 

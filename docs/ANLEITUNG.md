@@ -70,7 +70,27 @@ Im Ausgabeordner liegen diese Dateien:
 | `manifest.json` | was gelaufen ist: Versionen, Zeiten, KI-Kosten |
 | `write_mapping.json` | welches IR-Element zu welchem PDF-Tag wurde |
 
-Die Ausgabe im Terminal zeigt pro Stufe den Status (`ok`, `partial`, `skipped`, `failed`) und am Ende das veraPDF-Ergebnis.
+Die Ausgabe im Terminal fasst das Ergebnis in verständlicher Form zusammen, zum Beispiel:
+
+```
+Datei:        gesamtmitdb2518.pdf
+Ergebnis:     fertig, mit Hinweisen – überarbeitete Fassung erstellt (14 s)
+              Hinweis: 103 Textstücke ohne Zuordnung zu einem Element wurden als Artefakt markiert und werden nicht vorgelesen
+PDF/UA:       PDF/UA-1 nicht erfüllt – 1 Regel verletzt (die PDF/UA-Kennzeichnung wird erst gesetzt, wenn keine Regel mehr verletzt ist)
+              · Abbildung ohne Alternativtext (Regel 7.3)
+              (veraPDF prüft nur maschinell prüfbare Regeln, z. B. nicht die Qualität von Alt-Texten)
+Bewertung:    nicht ausgeführt – abgeschaltet (PDFA11Y_PDFEVAL=off)
+Verfahren:    baseline (regelbasiert, ohne KI) – vom Aufruf vorgegeben
+Ausgabe:      out/gesamtmitdb2518/gesamtmitdb2518.pdf
+Details:      --details beim Aufruf oder: pdfa11y show run-8c01a22d49de
+```
+
+- **Ergebnis:** `fertig`, `fertig, mit Hinweisen` (einzelne Schritte nur teilweise; der Hinweis sagt, was), `fehlgeschlagen`
+  oder `nicht möglich` (mit Grund).
+- **PDF/UA:** das veraPDF-Ergebnis mit den verletzten Regeln in Klartext.
+- **Bewertung:** das Ergebnis von pdfeval (nach jedem Lauf, wenn nicht abgeschaltet; nur der technische Teil ohne KI).
+- **`--details`:** die bisherige technische Ausgabe: jede Stufe mit Status und Dauer, interne Prüfergebnisse,
+  KI-Nutzung. `process`, `fix`, `evaluate` und `batch` kennen die Option; `--json` gibt wie bisher alles maschinenlesbar aus.
 
 **Mit KI über uniGPT**, nur für Dokumente, für die du die Einwilligung hast:
 
@@ -109,7 +129,10 @@ PDFEVAL_MAX_CREDITS=0.15 uv run pdfeval evaluate ../out/gpt_baseline/remediated.
 cd ..
 ```
 
-- **Ergebnis:** `<name>.report.json` und `<name>.report.html`. Den HTML-Bericht öffnest du im Browser.
+- **Ergebnis:** `<name>.report.json` und `<name>.report.html`. Den HTML-Bericht öffnest du im Browser. Im Terminal stehen das
+  Ergebnis in Worten (z. B. „Basisanforderungen nicht erfüllt“ mit Erklärung), Q, T und S, die Integrität und die Befunde
+  nach Belegklasse: **Fehler** (feste Prüfregeln), **KI-Hinweise** (mögliche Mängel laut KI-Urteil), **Offen** (nicht
+  entscheidbar). `--details` zeigt zusätzlich Coverage, Item-Statistik und Hinweise der Score-Berechnung.
 - **`--original`:** aktiviert die Integritätsprüfung. Sie prüft, ob Seitenbild und sichtbare Wörter unverändert sind.
 - **`--standard auto|ua1|ua2`:** legt den Maßstab fest. Standard ist `auto`, dann bestimmt die PDF-Version den Maßstab.
 
@@ -295,7 +318,7 @@ uv run pdfa11y show <run-id>                         # Stufen, Entscheidungen, A
 uv run pdfa11y inspect out/gpt_baseline/remediated.pdf   # Strukturbaum mit dem Text hinter jedem Tag
 ```
 
-Die `run-id` steht in der ersten Ausgabezeile, zum Beispiel `run-0fac20a3e16c`.
+Die `run-id` steht in der Zeile „Details“ der Ausgabe, zum Beispiel `run-0fac20a3e16c`; bei `batch` mit `--details`.
 
 **Von Hand korrigieren, ohne alles neu zu rechnen:**
 
@@ -322,7 +345,18 @@ uv run pdfa11y batch "Test Files/" -p baseline --concurrency 2
 uv run pdfa11y batch "Test Files/GPT.pdf" "Test Files/gesamtmitdb2518.pdf" -p hybrid
 ```
 
-`batch` hat **keine** Option `-o`. Die reparierten PDFs werden unter ihrem Dateinamen nach `out/batch_<Datum>_<Uhrzeit>/` kopiert (Ordner über `PDFA11Y_AUTO_OUT`, `off` schaltet das ab). Alle übrigen Ergebnisse eines Laufs liegen in `var/storage/runs/<run-id>/`, und die Run-IDs stehen in der Ausgabe. Am Ende zeigt der Befehl eine Übersicht: Status, Anzahl erfüllter und nicht erfüllter Anforderungen, veraPDF-Fehler und Zeit.
+`batch` hat **keine** Option `-o`. Die reparierten PDFs werden unter ihrem Dateinamen nach `out/batch_<Datum>_<Uhrzeit>/` kopiert (Ordner über `PDFA11Y_AUTO_OUT`, `off` schaltet das ab). Alle übrigen Ergebnisse eines Laufs liegen in `var/storage/runs/<run-id>/`, und die Run-IDs stehen in der Ausgabe. Am Ende zeigt der Befehl eine Tabelle: je Datei Ergebnis in Worten, PDF/UA-Ergebnis (veraPDF), gewähltes Verfahren und Dauer; mit `--details` die bisherige technische Tabelle mit Run-IDs.
+
+Während des Laufs meldet `batch` im Terminal (auf stderr, `--json` bleibt sauber), welche Datei startet und welche fertig ist, zum Beispiel:
+
+```
+[Start 2/14] lehrreich_deutsch_web.pdf
+[fertig 3/14] GPT.pdf: fertig, mit Hinweisen, 3:42 min
+  … 3/14 fertig nach 4:10 min; in Arbeit: lehrreich_deutsch_web.pdf (seit 3:05, zuletzt fertig: llm_refine)
+[14/14 fertig nach 13:02 min]
+```
+
+Die Zeile mit „…“ erscheint jede Minute und nennt für jede laufende Datei die zuletzt fertige Stufe. Läuft gleichzeitig `pdfa11y serve` mit eingebautem Worker, kann dieser Läufe aus derselben Warteschlange übernehmen; `batch` wartet dann, bis auch diese fertig sind.
 
 **Variante B: Schleife mit eigenem Ausgabeordner pro Datei.** Das ist übersichtlicher, wenn du die Ergebnisse direkt weiterverwenden willst.
 

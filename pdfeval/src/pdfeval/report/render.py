@@ -13,6 +13,7 @@ from jinja2 import Environment, select_autoescape
 STATUS_LABEL = {"pass": "✓ bestanden", "fail": "✗ nicht bestanden", "not_applicable": "– nicht anwendbar",
                 "inconclusive": "? nicht entscheidbar", "baseline_met": "Baseline erfüllt", "baseline_met_plus": "Baseline erfüllt (+)",
                 "baseline_not_met": "Baseline nicht erfüllt", "baseline_incomplete": "Baseline unvollständig",
+                "baseline_met_with_findings": "Baseline weitgehend erfüllt (Einzelmängel)",
                 "integrity_failed": "Integrität verletzt"}
 Q_LABEL = {"computed": "berechnet", "provisional": "vorläufig", "not_computable": "nicht berechenbar",
            "capped": "durch Deckel festgelegt (S übersprungen)"}

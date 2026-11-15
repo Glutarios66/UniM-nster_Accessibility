@@ -259,6 +259,24 @@ def lists(ctx, params) -> list[Item]:
     return items
 
 
+def _cell_attrs(ce) -> str:
+    """Tabellenattribute einer TH/TD-Zelle für das Modell (PER-13-S1 1.1.0): Scope, ID, Headers, RowSpan, ColSpan."""
+    a = ce.attrs
+    parts = []
+    if a.get("Scope"):
+        parts.append(f"Scope={a['Scope']}")
+    if ce.elem_id:
+        parts.append(f"ID={ce.elem_id}")
+    h = a.get("Headers")
+    if h:
+        parts.append("Headers=" + ",".join(map(str, h if isinstance(h, list) else [h])))
+    for k in ("RowSpan", "ColSpan"):
+        v = a.get(k)
+        if v not in (None, 1, "1"):
+            parts.append(f"{k}={v}")
+    return f"({'; '.join(parts)})" if parts else ""
+
+
 @builder("table_headers")
 def table_headers(ctx, params) -> list[Item]:
     from pdfeval.checks.content import _rows
@@ -270,12 +288,14 @@ def table_headers(ctx, params) -> list[Item]:
             cells = []
             for c in r.children[:10]:
                 ce = ctx.facts.elems[c]
-                sc = ce.attrs.get("Scope")
-                cells.append(f"{ctx.role(ce)}{'(' + sc + ')' if sc else ''}: {_et(ctx, c, 30)}")
+                cells.append(f"{ctx.role(ce)}{_cell_attrs(ce)}: {_et(ctx, c, 30)}")
             grid.append(" | ".join(cells))
         loc = ctx.facts.elem_bbox(t.idx)
         items.append(Item(f"table#{t.idx}", loc[0] if loc else t.page, ctx.elem_label(t.idx), "\n".join(grid),
-                          [_crop(ctx, loc[0], loc[1])] if loc else [], "Bild: Tabelle. Daten: getaggtes Raster (Zelltyp, Scope, Text)."))
+                          [_crop(ctx, loc[0], loc[1])] if loc else [],
+                          "Bild: Tabelle. Daten: getaggtes Raster, je Zeile die Zellen mit Typ und Attributen (Scope, ID, "
+                          "Headers = IDs der zugeordneten Kopfzellen, RowSpan/ColSpan), dann Text. Fehlende Attribute "
+                          "wurden nicht gesetzt."))
     return items
 
 

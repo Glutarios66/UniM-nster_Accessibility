@@ -192,6 +192,11 @@ before a run.
 4. Appends a ledger entry: role, stage, purpose, provider, model, prompt version and hash, content hash, number of
    images, latency, usage, cost, status. No document text is stored; the ledger becomes `ai_calls.json`.
 
+`adapters/ai/parallel.py::call_all(fn, items, stop_on)` runs at most `ai_concurrency()` calls at a time
+(`PDFA11Y_AI_CONCURRENCY`, default 2, clamped to 1–8; 1 = the sequential loop) and returns results or exceptions in
+item order; after a `stop_on` exception (`AIBudgetExceeded`, `AIUnavailable`) requests not yet started are
+cancelled (`NotSent`). The gateway's ledger is guarded by a lock. Only `genai_alt_text` uses it (D43).
+
 GenAI adapters set `deterministic = False`, so they are never cached, and attach `Provenance(method="genai:<purpose>",
 model=…, prompt_hash="<version>:<hash>")` to every element they change.
 
@@ -229,7 +234,8 @@ model=…, prompt_hash="<version>:<hash>")` to every element they change.
 |---|---|
 | `validation/structural.py::run_structural_checks` | Re-opens the output with pikepdf; `_Tree` indexes structure elements, MCRs, OBJRs; `_content_scan` walks content streams (incl. forms) to find painted content outside marked content; returns `CheckResult`s S01–S15 with requirement IDs of the internal catalogue |
 | `validation/verapdf.py` | `discover` (binary, version, profiles), `choose_profile` (by PDF version), `run_verapdf` (subprocess, JSON report), `to_checks` (clause → requirement map) |
-| `validation/stage_adapters.py::ConformanceGate` | Candidate copy with `pdfuaid:part`/`rev`; veraPDF run; keep or discard; `claim` recorded in the manifest |
+| `validation/stage_adapters.py::ConformanceGate` | Candidate copy with `pdfuaid:part`/`rev`; veraPDF run (`max_failures_displayed = GATE_MAX_FAILURES` = 20); keep or discard; `claim` recorded in the manifest. An accepted candidate leaves its run in `ctx.shared["verapdf_gate_run"]` (SHA-256 of the candidate, run, failure limit) |
+| `validation/stage_adapters.py::VeraPDFValidator` | `_reusable_gate_run` returns the gate's run only if `reuse_gate_run` is on, the failure limit, the veraPDF version and the resolved profile match and the SHA-256 of the target equals the gate's; the raw report gets the output path in `itemDetails.name` and the validator's `profile_reason`. Otherwise `run_verapdf` runs as before (D42) |
 | `validation/evaluation.py` | `load_catalogue` (`config/requirements.yaml`), `aggregate` (checks → requirement status, conflicts), `compute_metrics` (incl. `experimental_wcag3_inspired_score`) |
 | `validation/ground_truth.py` | `extract_logical_structure`, `compare` (heading P/R/F1, Kendall-like order, language, counts) |
 
@@ -289,6 +295,12 @@ model=…, prompt_hash="<version>:<hash>")` to every element they change.
   kill).
 - `recover_stale` resets runs whose worker died.
 - The API embeds a pool unless `PDFA11Y_EMBEDDED_WORKER=false`.
+- `cli.py::_drain_with_progress` (used by `pdfa11y batch`) runs `drain` in a thread and polls the job every 2 s: `[Start k/n] <file>` and `[fertig k/n] <file>: <status in words>, <duration>` on stderr, every 60 s the running files with their last finished stage (`_last_stage`, from the names of the snapshot files, because stage records reach the database only at the end of a run). Runs that another worker of the same database took (e.g. a running `pdfa11y serve`) are awaited before the summary.
+- `cli_text.py`: plain-language German terminal summaries. `run_summary_lines` (result in words, veraPDF result with
+  failed rules translated by clause (`VERAPDF_DE`; the withheld PDF/UA identification, clause 5, is explained instead of
+  listed), pdfeval result with requirement titles, chosen pipeline with the routing reason, GenAI use, output path; writer
+  `partial` explained from `write_mapping.json`) and `batch_table_lines`. The internal requirement counts are shown only
+  with `--details` (colliding IDs, L-EVAL-04). pdfeval has its own `report/summary.py` (`summary_lines`, `batch_line`).
 - For runs with `options.byok`, `WorkerPool._loop` takes the environment overrides from `secrets.VAULT` and passes
   them to `run_isolated(..., env)`; `_child` sets them in its own environment and registers the key values for
   `secrets.redact`. Without a vault entry the run is marked failed with a resubmit message.
@@ -309,6 +321,7 @@ the template is `.env.example`. The most relevant are listed below.
 | `PDFA11Y_LLM_PROVIDER/_MODEL`, `PDFA11Y_VLM_PROVIDER/_MODEL`, `PDFA11Y_EVAL_*` | none | AI roles |
 | `UNIGPT_API_KEY`, `UNIGPT_BASE_URL`, `ANTHROPIC_API_KEY`, … | – | Provider credentials (never committed) |
 | `PDFA11Y_MAX_CREDITS`, `PDFA11Y_MAX_COST_USD` | unset | Budget caps per run |
+| `PDFA11Y_AI_CONCURRENCY` | 2 | Parallel GenAI calls within one stage (`genai_alt_text`, D43); with the default 2 workers at most 4 requests per uniGPT key |
 | `PDFA11Y_BYOK_TTL_S` | 21600 | How long a user's own AI key waits in memory for its run |
 | `PDFA11Y_VERAPDF_BIN`, `PDFA11Y_TESSERACT_BIN`, `TESSDATA_PREFIX` | PATH | External tools |
 | `PDFA11Y_PADDLE_CMD`, `PDFA11Y_EASYOCR_CMD`, `PDFA11Y_DOCLING_CMD`, `PDFA11Y_DOCLAYOUT_YOLO_CMD`, `PDFA11Y_DOCLAYOUT_YOLO_WEIGHTS` | isolated uv env | Heavy tools; `false`/`off` disables |
@@ -348,11 +361,12 @@ The pdfeval hook (D40) finds `pdfeval/.venv/bin/pdfeval` at the same relative pa
 
 ## 15. Tests
 
-`tests/` (pytest; 183 tests passed on 2026-11-14, about 5 minutes). Fixtures are generated by `devtools/fixtures.py`.
+`tests/` (pytest; 195 tests passed on 2026-11-15, about 4 minutes). Fixtures are generated by `devtools/fixtures.py`.
 
 | File | Test functions | Covers |
 |---|---|---|
-| `test_pipelines.py` | 17 | Pipelines end to end, auto routing (R1, R2, R4), execution report, fallback after crash, batch/compare; evidence-gated claim (substitutes disabled) and the standard-font fixture compliant with Liberation (D30) |
+| `test_pipelines.py` | 19 | Pipelines end to end, auto routing (R1, R2, R4), execution report, fallback after crash, batch/compare, batch progress messages; evidence-gated claim (substitutes disabled) and the standard-font fixture compliant with Liberation (D30); veraPDF run of the gate reused only for identical bytes, profile and failure limit (D42) |
+| `test_parallel_ai.py` | 6 | Bounded parallel GenAI calls (D43): result order, stop after budget/unavailable, `PDFA11Y_AI_CONCURRENCY`; `genai_alt_text` with a scripted gateway gives the same IR sequentially and in parallel; budget stop; unavailable provider raised |
 | `test_outline.py` | 3 | Outline grounding, file-name outline rebuilt from headings, grounded author outline kept (D38) |
 | `test_outline_titles.py` | 9 | Bookmark titles: tilted two-line title, overprinted letter-spaced text, letter spacing with word gaps, numbers not taken for letter spacing, drop cap and hyphenation, smaller text dropped, closing quote, text on a curve, plain heading unchanged (D39) |
 | `test_pdfeval_hook.py` | 3 | pdfeval after every run with a fake command (no `--provider`, `PDFEVAL_*` removed, working directory, metrics, artifacts, execution report, compare row), switched off and missing command never fail the run, real pdfeval on a fixture (skipped without `pdfeval/.venv`) (D40) |
@@ -370,5 +384,5 @@ The pdfeval hook (D40) finds `pdfeval/.venv/bin/pdfeval` at the same relative pa
 | `test_genai.py` | 26 | GenAI adapters against a scripted Anthropic stand-in (`fake_anthropic.py`); pixel/0-1000 box conventions, table regions with rule cells, author artifacts in form XObjects, OpenAI/Gemini request parameters; vector logo candidates (VLM confirmation, decorative, baseline, not over photos); figure content reservation; alt text language (D29: detection, prompt language, translation, Figure `/Lang` fallback, wrong catalog `/Lang`, language in the image-first prompt); LLM tables (D31: accepted with a ruling cue; without cue not sent (cue first) or, with `cue_first: false`, rejected after the call; rejected with an unknown ID; an existing grid table revised to two header rows); long descriptions (D32: agreement rules, strips; only agreed chart values appended) |
 | `test_footnotes.py`, `test_fonts.py`, `test_layout.py`, `test_langdetect.py`, `test_contrast.py` | 3, 8, 2, 7, 4 | Footnotes, font repairs (CIDSet, incomplete ToUnicode of Type 1 fonts, standard fonts → Liberation: form appearance with a shared `/DR` font, differing width not substituted, StandardEncoding kept), layout, language (mixed-language paragraph → Spans, D33; cover title, D35; contradicted catalog `/Lang` replaced, short text keeps it, D37), contrast (repair colour, pale text recoloured and restored, colour-space pages skipped, D34) |
 
-pdfeval has its own suite (`pdfeval/tests`, 120 tests passed on 2026-11-13). Tests that use AI providers use local
+pdfeval has its own suite (`pdfeval/tests`, 124 tests passed on 2026-11-15). Tests that use AI providers use local
 stand-ins; no test calls a real model.

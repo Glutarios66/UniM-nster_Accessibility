@@ -101,6 +101,42 @@ def test_verapdf_results_and_evidence_gated_claim(fixtures_dir, svc, monkeypatch
 
 
 @requires_verapdf
+def test_verapdf_reuses_gate_run_only_for_identical_file(fixtures_dir, svc, monkeypatch):
+    """E5: the validate stage reuses the conformance gate's veraPDF run only for byte-identical bytes, the same
+    profile, veraPDF version and failure limit; otherwise veraPDF runs again."""
+    rs = svc.process_file(fixtures_dir / "pilot" / "report_figure.pdf", "baseline")
+    run = svc.get_run(rs.run_id)
+    vstage = next(s for s in run["stages"] if s["adapter"] == "verapdf")
+    assert rs.metrics["conformance_claimed"] is True and "(gate run reused)" in vstage["summary"]
+    rep = json.loads((rs.run_dir / "evaluation_report.json").read_text())
+    assert rep["methods"]["verapdf"]["reused_from"].startswith("conformance_gate")
+    raw = json.loads((rs.run_dir / "verapdf_report.json").read_text())
+    assert raw["report"]["jobs"][0]["itemDetails"]["name"] == str(rs.output_pdf)  # not the candidate's path
+
+    from types import SimpleNamespace
+    from pdfa11y.adapters.validation import stage_adapters as SA
+    calls = []
+    real = SA.run_verapdf
+    monkeypatch.setattr(SA, "run_verapdf", lambda *a, **k: calls.append(a[0]) or real(*a, **k))
+    ctx = SimpleNamespace(output_pdf=rs.output_pdf, working_pdf=rs.output_pdf, settings=svc.settings, shared={},
+                          path=lambda n: rs.run_dir / f"t_{n}")
+    gate = SA.ConformanceGate()
+    v = SA.VeraPDFValidator()
+    # the stored output already carries the identification: the gate validates a copy, then the validator reuses it
+    gate.run(None, ctx, SA.ConformanceGateParams())
+    assert "verapdf_gate_run" in ctx.shared and len(calls) == 1
+    res = v.run(None, ctx, SA.VeraPDFParams())
+    assert "(gate run reused)" in res.summary and len(calls) == 1
+    # a different failure limit, a disabled reuse or a changed file -> fresh veraPDF run
+    for params in (SA.VeraPDFParams(max_failures_displayed=5), SA.VeraPDFParams(reuse_gate_run=False)):
+        ctx.shared.pop("checks", None)
+        assert "(gate run reused)" not in v.run(None, ctx, params).summary
+    assert len(calls) == 3
+    ctx.shared["verapdf_gate_run"]["sha256"] = "0" * 64
+    assert "(gate run reused)" not in v.run(None, ctx, SA.VeraPDFParams()).summary and len(calls) == 4
+
+
+@requires_verapdf
 def test_standard_fonts_become_compliant_with_liberation(fixtures_dir, svc):
     """D30: Helvetica, Helvetica-Bold and Helvetica-Oblique (bullets as WinAnsi code 127) get Liberation Sans."""
     rs = svc.process_file(fixtures_dir / "pilot" / "nonembedded_fonts.pdf", "baseline")
@@ -157,6 +193,25 @@ def test_batch_and_compare_flow(fixtures_dir, svc):
     rows = svc.compare_runs([r.id for r in runs2])
     statuses = {r["pipeline"]: r["status"] for r in rows}
     assert statuses["baseline"] == "succeeded" and statuses["image_first"] == "unavailable"
+
+
+def test_batch_progress_messages(fixtures_dir, svc, capsys):
+    """`pdfa11y batch` reports on stderr which PDF starts and finishes ([start k/n], [done k/n]) and, as a heartbeat,
+    the running PDFs; stdout stays free for --json."""
+    from pdfa11y.cli import _drain_with_progress, _last_stage
+    files = [fixtures_dir / "eval" / n for n in ("memo.pdf", "paper.pdf")]
+    docs = [svc.ingest(f).id for f in files]
+    job, runs = svc.submit("batch", docs, ["baseline"])
+    _drain_with_progress(svc, job.id, {d: f.name for d, f in zip(docs, files)}, concurrency=1, poll_s=0.2, heartbeat_s=0.0)
+    out = capsys.readouterr()
+    assert out.out == ""
+    for k in (1, 2):
+        assert f"[Start {k}/2]" in out.err and f"[fertig {k}/2]" in out.err
+    assert "memo.pdf" in out.err and "paper.pdf" in out.err and "[2/2 fertig nach" in out.err
+    assert ": fertig" in out.err  # plain status words
+    assert svc.get_job(job.id)["status"] == "succeeded"
+    assert _last_stage(svc, runs[0].id)  # snapshot names, e.g. "ground_truth"
+    assert _last_stage(svc, "run-does-not-exist") is None
 
 
 def test_fix_metadata_only(fixtures_dir, svc):
