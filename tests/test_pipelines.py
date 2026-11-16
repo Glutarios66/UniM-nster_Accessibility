@@ -296,3 +296,52 @@ def test_captions_are_paired_nearest_first():
     far = {"bbox": BBox(x0=50, y0=0, x1=545, y1=100), "caption": None}
     _Analyzer.associate_captions(an, {0: [lone]}, {0: [far, fig]}, {})
     assert fig["caption"] is lone and far["caption"] is None
+
+
+def _ln(text, x0, y0, x1, size=10.0, bold=0.0):
+    from types import SimpleNamespace
+    from pdfa11y.ir.models import BBox
+    return SimpleNamespace(text=text, bbox=BBox(x0=x0, y0=y0, x1=x1, y1=y0 + size), font_size=size, bold_ratio=bold)
+
+
+def test_multiline_display_titles_stay_one_block():
+    """2026-11-16: bold or large title lines with wide leading continue the block; numbered headings and labels do not."""
+    from types import SimpleNamespace
+    from pdfa11y.adapters.structure.rule_based import _Analyzer
+    an = SimpleNamespace(body_size=11.0)
+    gap = lambda a, b: _Analyzer._max_line_gap(an, a, b)
+    title1, title2 = _ln("Geschäftsordnung der Findungskommission", 192, 757, 404, 11, 1.0), _ln("der Universität Münster", 241, 736, 355, 11, 1.0)
+    assert gap(title1, title2) == 1.0                                               # bold title, gap 0.92 x size
+    assert gap(_ln("> Willkommen an der", 10, 415, 190, 20), _ln("Universität Münster", 23, 382, 194, 20)) == 1.0  # 20 pt
+    assert gap(title1, _ln("§ 2 Aufgabe", 71, 700, 200, 11, 1.0)) == 0.45                # a numbered heading starts anew
+    assert gap(_ln("14 Professuren", 126, 259, 195, 11, 1.0), _ln("Besonderheit:", 112, 235, 197, 11, 1.0)) == 0.45
+    assert gap(_ln("normal body text line", 71, 600, 500), _ln("next body line", 71, 585, 500)) == 0.45
+
+
+def test_wrapped_marker_lines_and_isolated_enumerations():
+    """2026-11-16: "... in diesem Jahr zum" / "200. Mal. Am ..." continues the paragraph; inside a list a marker starts
+    the next item; a lone "23. Juni 2026" is text, a list continued on the next page ("3." -> "4.") is not."""
+    from types import SimpleNamespace
+    from pdfa11y.adapters.structure.rule_based import Block, _Analyzer
+    wrap = _Analyzer._wrapped_marker_line
+    an = SimpleNamespace()
+    para = [_ln("Raum, Geometrie, Zahlen und Naturgesetzen. Sein Geburtstag jährt sich in diesem Jahr zum", 50, 600, 300)]
+    assert wrap(an, para, _ln("200. Mal. Am 18. November gibt es Gelegenheit", 50, 588, 298))
+    assert not wrap(an, [_ln("Die folgenden Schritte sind auszuführen und zu prüfen:", 50, 600, 300)], _ln("1. Erster Schritt", 50, 588, 200))
+    assert not wrap(an, [_ln("1. Erster Schritt der Liste mit einem längeren Text", 50, 600, 300)], _ln("2. Zweiter Schritt", 50, 588, 200))
+    assert not wrap(an, para, _ln("1. eingerückter Punkt", 70, 588, 200))           # indented: a real item
+    real = SimpleNamespace(marker_x=50.0)
+
+    def item(marker, x, text="x"):
+        b = Block(lines=[_ln(text, x, 100, 300)], kind="list_item")
+        b.marker, b.marker_x = marker, x
+        return b
+    lone, dash = item("23.", 50), item("*", 50)
+    p2 = [item("1.", 62), item("2.", 62), item("3.", 62)]
+    cont = item("4.", 50)
+    bullet = item("•", 50)
+    blocks = {0: [lone, dash, bullet], 1: p2, 2: [cont]}
+    _Analyzer._isolated_enumerations(SimpleNamespace(_marker_class=_Analyzer._marker_class, _marker_value=_Analyzer._marker_value), blocks)
+    assert lone.kind == "p" and dash.kind == "p" and bullet.kind == "list_item"
+    assert all(b.kind == "list_item" for b in p2) and cont.kind == "list_item"
+    _ = real

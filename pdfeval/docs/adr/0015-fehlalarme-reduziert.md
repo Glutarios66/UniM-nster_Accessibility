@@ -57,6 +57,17 @@ Daten: `docs/validation/false-positives-2026-11-16/`.
   PER-04 bestanden; Status weiter `baseline_not_met` (UND-09). Gegenprobe PerEpi (keine OCR-Seite): Q, T, S, Status und
   alle Anforderungen unverändert.
 
+## Nachtrag (2026-11-16, Katalog 1.5.0): nummerierte Überschriften in PER-11-D2 1.3.0
+
+- **Befund:** In info_plagiate drückten „1. Was ist ein Plagiat?“ … (korrekt als H2 getaggt) PER-11-D2 auf 0.
+- **Entscheidung:** Eine Zeile mit Nummer in einem Überschriftenelement zählt nicht als fehlende Liste, wenn das
+  Element höchstens 80 Zeichen hat, nicht auf „,“, „;“ oder „.“ endet und nach der Nummer nicht klein weitergeht.
+- **Validierung:** Ein erster Entwurf ohne diese Bedingungen hätte in der `baseline`-Ausgabe von db2522 echte Fehler
+  versteckt (als H5 getaggte Listenpunkte wie „2. 1,40 € Beitrag …,“, „5. Ein Rechtsanspruch … besteht nicht.“); er
+  wurde zweimal verschärft. Endstand über 55 Dateien: 14 Fehlalarme entfernt (nur kurze nummerierte Überschriften), 0
+  neue Fehler, keine andere Regel verändert, ein Statuswechsel (info_plagiate ohne KI: `baseline_not_met` →
+  `baseline_incomplete`). Tests in `tests/test_false_positives.py` mit Gegenfällen.
+
 ## Folgen und Grenzen
 
 - In älteren Ausgaben mit vertauschter Caption (Titel als Caption, Unterschrift als P) wird die Unterschrift jetzt

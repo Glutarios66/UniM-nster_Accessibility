@@ -1913,7 +1913,7 @@ def fig12():
 def fig13():
     f = Fig("13_pdfeval_process")
     header(f, None, "pdfeval: evaluation process",
-           "`pdfeval/src/pdfeval/runner.py::evaluate` · independent of pdfa11y · catalogue 1.4.0, scoring "
+           "`pdfeval/src/pdfeval/runner.py::evaluate` · independent of pdfa11y · catalogue 1.5.0, scoring "
            "configuration 1.4.0")
     y = 106
     y += iobar(f, 40, y, 920, "INPUT", "PDF to evaluate (+ optional original for the integrity check)",

@@ -30,10 +30,10 @@ separation keeps DocLayout-YOLO, which is licensed under AGPL-3.0, out of the fr
 
 The code was developed on macOS (Apple Silicon) in Visual Studio Code and versioned with Git; the repository is hosted
 on GitHub. The development was supported by the AI coding assistants Claude and Codex, which worked on the same
-repository, its test suites and its documentation. Both packages have automated test suites based on \code{pytest}. On 16~November~2026, 196~test cases of
-\code{pdfa11y} and 129~test cases of \code{pdfeval} passed. No test calls a real AI model; providers are tested
+repository, its test suites and its documentation. Both packages have automated test suites based on \code{pytest}. On 16~November~2026, 205~test cases of
+\code{pdfa11y} and 131~test cases of \code{pdfeval} passed. No test calls a real AI model; providers are tested
 against local HTTP stand-ins, so the suites can run without keys and without cost. Alongside the code, a
-documentation folder records the architecture, every significant design decision (register D1--D43), known
+documentation folder records the architecture, every significant design decision (register D1--D45), known
 limitations and a chronological development log. These documents are the basis of this chapter.
 
 \subsection{Runtime Environment and Deployment}
@@ -197,7 +197,7 @@ described together with the processing steps in Section~\ref{sec:processing-step
     Pipeline definition & YAML & YAML & unchanged; 15 pipeline definitions \\
     Containerisation & Docker Compose & Docker Compose & local container (D41); the server runs natively \\
     Environments & -- & uv & lock files and isolated tool environments \\
-    Testing & pytest & pytest & 196 + 129 passing test cases (16 Nov 2026) \\
+    Testing & pytest & pytest & 205 + 131 passing test cases (16 Nov 2026) \\
     \bottomrule
   \end{tabularx}
   \caption[Planned and implemented technology stack]{Planned and implemented technology stack of the proof of

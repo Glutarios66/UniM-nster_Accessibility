@@ -863,3 +863,94 @@ thesis relevance.
 
 - 4.1 test counts 196 + 129; 4.2 structure analysis: captions paired nearest pair first; figure 13 shows catalogue 1.4.0
   (regenerated, copied to `docs/thesis/figures/`). The ADR-0015 paragraph and catalogue 1.4.0 in 4.3 were already in place.
+
+## 2026-11-16 Fixing the most frequent failures of the 14 Test Files (D44, pdfeval PER-11-D2 1.3.0)
+
+- **Trigger:** the author's remediated files kept failing in pdfeval; the task was to find the largest and most
+  important failures and fix them in pdfa11y, without making anything worse.
+- **Analysis:** pdfeval with DeepSeek on the author's batch `out/batch_2026-11-16_155232` (14/14 runs): most frequent
+  failing core requirements PER-07, PER-08, OPE-04, PER-10, PER-11. Causes: split multi-line titles, wrapped lines
+  taken for list items, one pdfeval false positive (numbered headings in PER-11-D2); OPE-04 titles are the documents'
+  own titles and were left alone.
+- **Changes:** D44 in `rule_based.py`; pdfeval PER-11-D2 1.3.0 (catalogue 1.5.0). Each with old/new comparisons
+  without AI (27 and 55 files) and tests; two first drafts were corrected because the comparison showed a wrong merge
+  (lehrreich info box) and lost real failures (db2522 list items tagged as headings), one because a continued list
+  (GPT.pdf p. 3) lost an item.
+- **Result (with AI, one run):** mean Q 0.879 → 0.891, S 0.783 → 0.807; PER-07 not met 5 → 3, PER-08 5 → 3, PER-11
+  2 → 1; status counts unchanged (13 × `baseline_not_met`, 1 × `baseline_met_with_findings`).
+- **Tests:** pdfa11y 198 passed, pdfeval 131 passed.
+- **Documentation:** D44, pdfeval ADR-0015 addendum, processing-pipeline, limitations (L-SEM-21 partly, R-28),
+  evaluation, accessibility-requirements, technology-stack, implementation, thesis 4.1/4.2/4.3, figure 13.
+
+## 2026-11-16 University VM updated; orphaned OCR process after a run timeout (L-OPS-14)
+
+- **Observation:** on the VM, `Mietvertrag.pdf` (34 pages, `auto`) ran into the 1800 s run limit while PaddleOCR was still
+  working. The run was marked failed, but its PaddleOCR subprocess kept running beside the next run (load 8.4 on
+  8 vCPU). It was ended by hand after checking that it belonged to the failed run. Recorded as L-OPS-14 (open).
+- **Run on the VM before the update (old code, 2026-11-14 state):** GPT.pdf `auto` → `hybrid` (rule R2), 321 s,
+  `partial` (one table page failed at the provider, one formula box unmatched), veraPDF UA-1 compliant, 28 AI calls,
+  0.026 credits. Longest stages: `formula_recognition` 102 s, `paddleocr` 98 s (one scanned page), `genai_tables` 48 s,
+  `llm_refine` 39 s.
+- **Update:** `deploy/server/update.sh` after the queue was empty; the code on the VM matches the local working tree
+  (`rsync -n --checksum`: no content differences); pdfeval installed on the VM for the first time (D40 now active
+  there). Smoke test `fixtures/pilot/german.pdf` with `baseline`: `succeeded`, 6 s, veraPDF compliant, pdfeval ran
+  (15 s, `baseline_incomplete`, failing UND-04).
+
+## 2026-11-16 Automatic pdfeval switched off on the university VM
+
+- **Decision (author):** pdfeval is not to run automatically after each run on the server either (locally already off
+  via `.env`).
+- **Change:** `PDFA11Y_PDFEVAL=off` added to `/etc/pdfa11y/env` (backup `env.bak-2026-11-16`, rights unchanged
+  root:pdfa11y 640), `pdfa11y-api` restarted with an empty queue; the service environment shows the value.
+- **Measured before the switch-off:** GPT.pdf `auto` on the VM with the new code: `hybrid`, 333 s pipeline + 36 s
+  pdfeval (deterministic, `baseline_not_met`, failing PER-08, UND-04, UND-09), veraPDF UA-1 compliant, 27 AI calls,
+  0.022 credits; the earlier run with the old code took 321 s (difference mainly `llm_refine` 39 → 56 s, provider latency).
+- **Check:** `fixtures/pilot/german.pdf` with `baseline`: `succeeded`, 7 s, pdfeval `ran: false` (disabled), no
+  pdfeval artefacts. pdfeval stays installed; it runs again only with `PDFA11Y_PDFEVAL=on` (the per-run option `pdfeval` can
+  only switch it off, `services.py`).
+
+## 2026-11-16 Where the time of a GPT.pdf run on the VM goes (measurement, no code change)
+
+- **Question (author):** why OCR and AI take minutes although each looks like "one call".
+- **AI calls** (run `run-c75a2b7f3250`, `ai_calls` artefact, gemma-4-31B-it via uniGPT): 27 calls, 95 s summed latency.
+  `table_structure` 10 calls one after another, 45 s (longest 16.3 s for 1,748 output tokens; one invalid JSON);
+  `structure_refine` 2 calls, 35 s (the first needed a second attempt because the answer was an object instead of a
+  list, 25.7 s for 2,782 output tokens); formula, alt text and long description 15 calls, 13 s (0.5–2 s each). Long
+  calls scale with the output length (about 100–110 output tokens per second).
+- **PaddleOCR on the VM** (GPT.pdf p. 13, 300 dpi = 2481 × 3508 px, 8 vCPU, `enable_mkldnn=False`): uv/Python start
+  0.4 s, import 1.3 s, model load 2.2 s, rendering 0.2 s, recognition 90.1 s (second call on the warm model 90.5 s).
+  Models: `PP-OCRv6_medium_det`/`_rec`. With oneDNN the same error as in R-24 remains. At 200 dpi recognition took
+  45.7 s; 23 lines, one difference ("ß éñ" read as "ßéñ"). Not adopted; only one page measured.
+- **Formula stage** (`formula_recognition`, 99 s): PP-DocLayout_plus-L layout detection over all 13 pages in its own
+  Paddle process (about 60 s before the first VLM call), 6 VLM calls (5 s), then PP-FormulaNet_plus-M as cross-check
+  in another Paddle process (about 30 s); times from the call timestamps, not measured separately.
+- **Possible improvements (not implemented):** run table calls in parallel as for alt text (D43); avoid the
+  `structure_refine` retry; detect formula boxes only on candidate pages or reuse the layout regions; lower OCR
+  resolution after a corpus check.
+
+## 2026-11-16 Shorter runs (D45): parallel structure calls, formula search on candidate pages
+
+- **Trigger:** the author asked to implement the four proposals from the run-time analysis, first locally, then on
+  the server, keeping only what does not make results worse.
+- **Adopted:** (1) parallel requests for `llm_refine` chunks and `genai_tables` pages; (2) PP-DocLayout only on
+  formula candidate pages; plus a ledger fix (both attempts of a corrected call are counted).
+- **Not adopted:** (3) accepting the first refine answer after converting its object form: a replay with the stored
+  answers of GPT.pdf showed different, worse heading levels; (4) OCR at 200 dpi: equal word accuracy on 18 rendered
+  pages, but the bullets of a real scan (`scanned_memo.pdf`) were lost and the list became paragraphs.
+- **Measured:** stages after layout 147 → 117 s (GPT.pdf), 453 → 327 s (wissen_leben), 556 → 382 s (lehrreich) with
+  byte-identical requests; formulas identical on 12 documents, formula stage e.g. PerEpi 60 → 8 s on the Mac.
+- **Found on the way:** `pdfa11y rerun` after OCR writes into the source PDF (L-OPS-16, open); about half of the
+  refine calls need a corrective second request (L-OPS-15, open).
+- **Tests:** pdfa11y 205 passed (new: tables/refine parallel equivalence, budget/unavailable, gateway ledger,
+  formula candidate pages; mutation checks for the application order). pdfeval unchanged.
+- **Documentation:** D45, processing-pipeline (3.3, 3.3a, formula row), implementation, limitations (L-SEM-25,
+  L-OPS-15, L-OPS-16), evaluation; results `e3_parallel_structure_tables.json`, `e4_ocr_dpi.json`.
+
+## 2026-11-16 D45 on the university VM
+
+- **Update:** `deploy/server/update.sh` with an empty queue; API active, `PDFA11Y_PDFEVAL=off` kept.
+- **GPT.pdf `auto` → `hybrid` on the VM, one run each:** before D45 (run-c75a2b7f3250) 333.2 s pipeline, after D45
+  (run-759b79f1515d) 263.8 s (−21 %); `formula_recognition` 99.1 → 56.7 s (PP-DocLayout on 3 of 13 pages),
+  `genai_tables` 47.8 → 33.1 s, `llm_refine` 56.3 → 48.3 s, `paddleocr` 100.1 → 96.7 s. Same results in the stage
+  counts (6 formulas, 6 accepted and 1 replaced table, 27 AI calls), veraPDF UA-1 compliant in both. The earlier run
+  also spent 36 s in pdfeval, which is now switched off on the VM.

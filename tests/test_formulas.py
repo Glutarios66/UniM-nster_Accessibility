@@ -92,3 +92,38 @@ def test_crashing_optional_step_is_skipped_and_rolled_back(fixtures_dir, svc, mo
     ir = load_ir(svc.artifact_path(rs.run_id, "ir"))
     assert not any(e.attributes.get("half_done") for e in ir.elements.values())
     assert any(i.code == "enrich.optional_failed" for i in ir.issues)
+
+
+def test_formula_detection_only_on_candidate_pages(fixtures_dir, tmp_path, monkeypatch):
+    """D45: PP-DocLayout runs only on pages with a Figure, a math font or a non-ASCII math character."""
+    from pdfa11y.infrastructure.settings import get_settings
+    from pdfa11y.pipeline.context import StageContext
+    from pdfa11y.pipeline.registry import get_adapter
+    ctx = StageContext(run_id="t", work_dir=tmp_path, source_pdf=fixtures_dir / "pilot" / "two_column.pdf",
+                       settings=get_settings())
+    ir = None
+    for name in ("pikepdf_parser", "pdfminer_grounded", "rule_based"):
+        a = get_adapter(name)
+        ir = a.run(ir, ctx, a.parse_params({})).ir
+    assert len(ir.pages) == 3 and F.formula_candidate_pages(ir) == []
+    p0, p1, p2 = (ir.pages[i].spans[0] for i in range(3))
+    p0.text = "a = b + c < d"          # ASCII operators alone: ordinary text
+    p1.text = "x² ≤ ∑ α"               # superscript, math operators, Greek
+    p2.font_name = "ABCDEF+CMMI10"     # TeX math italic
+    assert F.formula_candidate_pages(ir) == [1, 2]
+    for ch, want in (("∫", True), ("π", True), ("₂", True), ("𝑥", True), ("=", False), ("ä", False), ("•", False)):
+        assert F._math_char(ch) is want, ch
+    calls = []
+
+    def fake_run(env_name, cmd, script, args, timeout, env=None):
+        calls.append(args)
+        return {"pages": {}}
+    monkeypatch.setattr("pdfa11y.adapters.structure.external._run_isolated", fake_run)
+    a = F.FormulaRecognition()
+    assert a._detect(ir, ctx, a.parse_params({})) == {}
+    assert calls[-1][-1] == "1,2"                      # only the candidate pages go to PP-DocLayout
+    a._detect(ir, ctx, a.parse_params({"candidate_pages_only": False}))
+    assert len(calls[-1]) == 4                         # previous behaviour: no page list, all pages
+    p1.text, p2.font_name = "plain", "Helvetica"
+    calls.clear()
+    assert a._detect(ir, ctx, a.parse_params({})) == {} and calls == []   # no candidate page: no Paddle process

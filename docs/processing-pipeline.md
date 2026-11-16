@@ -46,7 +46,7 @@ rotation, boxes, annotations, page features), `tagging`, `profile`, and the exis
 
 **Text recovery** (`when: needs_ocr`, learned): the default chain is `paddleocr` → `tesseract_ocr` → `none`.
 
-- PaddleOCR (PP-OCRv5) and EasyOCR return words with boxes from an isolated process.
+- PaddleOCR (PaddleOCR 3.7.0 default models, PP-OCRv6 medium) and EasyOCR return words with boxes from an isolated process.
 - Tesseract returns TSV word boxes.
 - In all three cases pdfa11y writes the invisible text layer itself (`adapters/ocr/text_layer.py::add_text_layer`):
   - an embedded glyphless TrueType font as Type0/Identity-H, so `.notdef` is never used;
@@ -148,6 +148,11 @@ Sequence in `_Analyzer.analyze`:
      and carry an internal link of the source, at least 3 on the page and the majority of the block
      (`toc_linked_entries`). A numbered line then starts the next TOCI.
 6. **Continuations.** Paragraphs split across columns or pages are merged (`merge_continuations`).
+6b. **Blocks** (D44): display lines (bold, or ≥ 1.25 × body size) of the same size continue a block up to
+   1.0 × font size (body text 0.45), except numbered headings and lines ending with ":"; a line that starts like a
+   list item continues a wrapped paragraph (full previous line, no sentence end, same left edge); an item marked with
+   a number, letter, dash or asterisk without a neighbouring item of the same kind (same indent, or the previous/next
+   number on this or a neighbouring page) is text.
 7. **Captions** are associated with the nearest figure or table: per page, all caption–object pairs within
    4 × body size are assigned in order of increasing distance (ties in reading order), each caption and object at
    most once (since 2026-11-16; before, captions took the nearest *free* object in reading order, so a caption-like
@@ -184,6 +189,12 @@ Every element carries `Provenance` (`rule:<name>`) and `Evidence`, so errors can
      figure, list and table groups) and have confidence ≥ 0.7.
 4. A failed chunk keeps the rule result (`llm.refine.chunk_failed`).
 5. Sections and heading levels are normalised afterwards.
+6. **Parallel chunks (D45):** all chunk requests are built first (a request depends only on the rule result of its own
+   chunk), sent with up to `PDFA11Y_AI_CONCURRENCY` calls at a time and applied in chunk order.
+
+Answer format: gemma-4-31B-it often returns `blocks` as an object keyed by ID instead of a list; the gateway then
+sends one corrective second request (343 of 656 local refine calls until 2026-11-16, L-OPS-15). Accepting the first
+answer after a lossless conversion was tried and not adopted (D45).
 
 Measured on the benchmark corpus:
 - 98 of 110 order proposals in `fh_hybrid` were rejected as non-permutations
@@ -203,7 +214,9 @@ The rules find only tables drawn with lines in both directions (pdfplumber `line
    step 3 anyway. On the stored IRs of the 12 Test Files this leaves 36 of 99 pages (all GPT.pdf table pages); in the final regression 39 pages were sent for 14 documents.
 2. **One `llm` call per candidate page** (`tables-1.0`, text only; `use_image: false`): the page's text segments
    (words of a line, split at gaps > 1.2 × font size) with IDs and 0-1000 boxes, fenced as untrusted content. The
-   model returns tables whose cells list segment IDs, with header flags, colspan and rowspan.
+   model returns tables whose cells list segment IDs, with header flags, colspan and rowspan. The requests of all
+   candidate pages are built first and sent with up to `PDFA11Y_AI_CONCURRENCY` calls at a time; the answers are
+   applied in page order (D45).
 3. **A new table is accepted only if:** IDs exist and are used once; ≥ 2 rows and columns; confidence ≥ 0.7; ≥ 1 data
    cell; rows top to bottom and cells left to right; all text comes from P, Span, LI, Lbl or LBody (never headings,
    links, captions, figures, artifacts); and a **drawn cue** exists: a ruling line or fill spanning ≥ 60 % of the
@@ -254,7 +267,7 @@ formula semantics, navigation.
 |---|---|---|---|
 | `rule_semantics` | heuristic + learned | Document language: catalog `/Lang`, replaced by the detected language when lingua contradicts it with confidence ≥ 0.9 over ≥ 50 words of running text (D37); otherwise detection (lingua, restricted to expected languages; stop words as fallback; ≥ 0.35, or the best match with a warning from 8 words); passage `Lang` from 6 words at confidence ≥ 0.9; paragraphs whose lines are in different languages are split into Span children with `/Lang` when each run is confirmed (D33); title from metadata > cover display text (+ adjacent subtitle, D35) > first H1 (rejected if it mixes sizes > 1.5×) > largest line on page 1 > file name, generator placeholders ("Untitled", "Microsoft Word - …", file names) rejected; caption-derived alt text (`alt_text_fallback: caption`, flagged `needs_review`); very small or repeated images → artifact | always |
 | `contrast_repair` | deterministic | Text below 4.5:1 (3:1 large) against a uniform rendered background gets a colour moved away from the background (smallest mix with black/white); the writer sets it before the text operator and restores the original after it; not repairable cases reported (D34) | baseline, hybrid, image_first (optional) |
-| `formula_recognition` | learned (+ GenAI in hybrid) | PP-DocLayout finds formula boxes; boxes are matched to Figures or to text inside the box; LaTeX from the VLM (hybrid) or PP-FormulaNet (baseline); hybrid cross-checks both and flags disagreement (`enrich.formula_disagreement`); `/Alt` from the VLM or the deterministic reader `latex_speech.py`; MathML via latex2mathml; labels "(1) …" become the formula's Caption; inline formulas (detector confidence ≥ 0.75) become Formula children of the P | `maybe_formulas` (figures > 0 or math-font characters > 0) |
+| `formula_recognition` | learned (+ GenAI in hybrid) | PP-DocLayout finds formula boxes, only on pages with a Figure, a math font or a non-ASCII math character (`candidate_pages_only`, D45); boxes are matched to Figures or to text inside the box; LaTeX from the VLM (hybrid) or PP-FormulaNet (baseline); hybrid cross-checks both and flags disagreement (`enrich.formula_disagreement`); `/Alt` from the VLM or the deterministic reader `latex_speech.py`; MathML via latex2mathml; labels "(1) …" become the formula's Caption; inline formulas (detector confidence ≥ 0.75) become Formula children of the P | `maybe_formulas` (figures > 0 or math-font characters > 0) |
 | `genai_alt_text` | GenAI | For each Figure: page render + crop + surrounding text → `{decorative, alt_text, figure_type, confidence, rationale}`; author alt text is never overwritten (`overwrite_existing: false`); caption-derived alt is replaced; decorative only at confidence ≥ 0.85; below 0.5 nothing is applied. The prompt names the document language. **Language check (D29):** an accepted alt text of ≥ 4 words that lingua assigns to another language with confidence ≥ 0.9 gets one text-only translation request (`alt-lang-1.0`); the translation is used only if lingua no longer sees another language and it is at most twice as long (+40 characters); otherwise the alt text stays and the Figure gets `/Lang` of its language. If the alt text is in the language of the page text and only the catalog `/Lang` differs, nothing is translated (Figure `/Lang` only). **Parallel requests (D43):** all requests are built first in document order, from the structure before this step; up to `PDFA11Y_AI_CONCURRENCY` (default 2) calls run at the same time; the answers are applied in document order | `has_figures` |
 | `genai_long_description` | GenAI | Complex figures only (D32): VLM classifies grid / chart / flow / simple; two readings with different framings (grid: 4 and 6 strips, header repeated; chart, flow: 2 % and 12 % margin); only facts on which both agree (labels also checked against a text layer); text composed by the code in the document language and appended to /Alt ("Einzelheiten: …"); dropped facts announced; Figure `needs_review`; ≥ 3 facts or no change | `has_figures` (hybrid, preserve) |
 | `navigation_links` | heuristic | Invisible links (no border, no appearance stream) for cross-references ("Kapitel 3.2", "Abbildung 4"), TOC lines and plain URLs/e-mails; only unique targets; skipped and unresolved candidates are counted. TOC entries that the source already links are not linked again: the link is marked with its heading, and the writer corrects its destination when it lies on another page, is a whole-page destination or is not between 2 pt below and 36 pt above the heading's top (own rule; PAC's tolerance is unpublished); TOC leaders `...` and `. . .` (since 2026-11-10) | always (optional) |

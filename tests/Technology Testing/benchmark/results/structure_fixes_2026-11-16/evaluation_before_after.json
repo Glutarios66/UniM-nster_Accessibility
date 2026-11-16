@@ -1,0 +1,433 @@
+{
+ "date": "2026-11-16",
+ "pdfeval": "catalogue 1.5.0, scoring 1.4.0, DeepSeek-V4-Flash via uniGPT, depth quick, one run, with original",
+ "before": {
+  "batch": "out/batch_2026-11-16_155232 (author's batch, code before the structure fixes)",
+  "reports": {
+   "gesamt_mit_db2516.pdf": {
+    "status": "baseline_met_with_findings",
+    "Q": 0.9099,
+    "T": 0.9835,
+    "S": 0.8362,
+    "core_not_met": [],
+    "core_minor": [
+     "OPE-04",
+     "OPE-06",
+     "PER-07",
+     "PER-11"
+    ]
+   },
+   "Informationen für Erstsemester.pdf": {
+    "status": "baseline_not_met",
+    "Q": 0.8494,
+    "T": 0.9614,
+    "S": 0.7373,
+    "core_not_met": [
+     "OPE-10",
+     "PER-07",
+     "PER-08",
+     "PER-11"
+    ],
+    "core_minor": [
+     "OPE-05",
+     "OPE-06",
+     "OPE-08",
+     "PER-09",
+     "PER-10",
+     "PER-18"
+    ]
+   },
+   "info_plagiate_prueflinge.pdf": {
+    "status": "baseline_not_met",
+    "Q": 0.8982,
+    "T": 0.9698,
+    "S": 0.8265,
+    "core_not_met": [
+     "PER-13"
+    ],
+    "core_minor": [
+     "PER-03",
+     "PER-07",
+     "PER-18"
+    ]
+   },
+   "wissen_leben_10_2026.pdf": {
+    "status": "baseline_not_met",
+    "Q": 0.8412,
+    "T": 0.9814,
+    "S": 0.7009,
+    "core_not_met": [
+     "OPE-04",
+     "OPE-08",
+     "PER-07",
+     "PER-08"
+    ],
+    "core_minor": [
+     "OPE-06",
+     "PER-09",
+     "PER-10",
+     "PER-11",
+     "PER-13"
+    ]
+   },
+   "00_Abschlussbericht_FuE-Vorhaben-PerEpi-Final (1).pdf": {
+    "status": "baseline_not_met",
+    "Q": 0.9154,
+    "T": 0.9888,
+    "S": 0.8421,
+    "core_not_met": [
+     "OPE-06"
+    ],
+    "core_minor": [
+     "OPE-04",
+     "PER-02",
+     "PER-03",
+     "PER-07",
+     "PER-08",
+     "UND-01"
+    ]
+   },
+   "gesamtmitdb2632.pdf": {
+    "status": "baseline_not_met",
+    "Q": 0.8579,
+    "T": 0.9846,
+    "S": 0.7311,
+    "core_not_met": [
+     "OPE-04",
+     "PER-07"
+    ],
+    "core_minor": [
+     "OPE-05",
+     "OPE-06",
+     "OPE-07",
+     "PER-10"
+    ]
+   },
+   "gesamt_mit_db2522.pdf": {
+    "status": "baseline_not_met",
+    "Q": 0.8554,
+    "T": 0.9295,
+    "S": 0.7813,
+    "core_not_met": [
+     "PER-07",
+     "PER-11",
+     "PER-14",
+     "PER-17"
+    ],
+    "core_minor": [
+     "OPE-04",
+     "PER-09",
+     "PER-10"
+    ]
+   },
+   "Beispiel_PDF-mit-Titel_ungetaggt_Rev1.0.0.pdf": {
+    "status": "baseline_not_met",
+    "Q": 0.875,
+    "T": 1.0,
+    "S": 0.75,
+    "core_not_met": [
+     "OPE-04"
+    ],
+    "core_minor": []
+   },
+   "lehrreich_deutsch_web.pdf": {
+    "status": "baseline_not_met",
+    "Q": 0.8417,
+    "T": 0.9638,
+    "S": 0.7197,
+    "core_not_met": [
+     "OPE-06",
+     "OPE-07",
+     "OPE-10",
+     "PER-08",
+     "PER-09",
+     "PER-13"
+    ],
+    "core_minor": [
+     "PER-11",
+     "PER-18"
+    ]
+   },
+   "Beispiel-Dokument_Rev1.pdf": {
+    "status": "baseline_not_met",
+    "Q": 0.9286,
+    "T": 0.9845,
+    "S": 0.8728,
+    "core_not_met": [
+     "OPE-04",
+     "PER-10"
+    ],
+    "core_minor": [
+     "OPE-06",
+     "PER-08"
+    ]
+   },
+   "isced_2013_fields_of_education_code_list.pdf": {
+    "status": "baseline_not_met",
+    "Q": 0.9143,
+    "T": 0.9574,
+    "S": 0.8712,
+    "core_not_met": [
+     "PER-13"
+    ],
+    "core_minor": [
+     "PER-09"
+    ]
+   },
+   "Beispiel_PDF-mit-Ueberschriften_ungetaggt_Rev1.0.0.pdf": {
+    "status": "baseline_not_met",
+    "Q": 0.7944,
+    "T": 1.0,
+    "S": 0.5887,
+    "core_not_met": [
+     "OPE-06",
+     "PER-08",
+     "PER-09",
+     "PER-10"
+    ],
+    "core_minor": [
+     "OPE-05"
+    ]
+   },
+   "GPT.pdf": {
+    "status": "baseline_not_met",
+    "Q": 0.9113,
+    "T": 0.9598,
+    "S": 0.8627,
+    "core_not_met": [
+     "PER-08",
+     "UND-09"
+    ],
+    "core_minor": [
+     "OPE-06",
+     "PER-11",
+     "UND-08"
+    ]
+   },
+   "gesamtmitdb2518.pdf": {
+    "status": "baseline_not_met",
+    "Q": 0.9111,
+    "T": 0.9846,
+    "S": 0.8376,
+    "core_not_met": [
+     "PER-07"
+    ],
+    "core_minor": [
+     "OPE-04",
+     "PER-10"
+    ]
+   }
+  }
+ },
+ "after": {
+  "batch": "batch of 2026-11-16 18:13 with the structure fixes (auto, gemma-4-31B-it)",
+  "reports": {
+   "gesamt_mit_db2516.pdf": {
+    "status": "baseline_not_met",
+    "Q": 0.9101,
+    "T": 0.9825,
+    "S": 0.8376,
+    "core_not_met": [
+     "PER-07",
+     "PER-10"
+    ],
+    "core_minor": [
+     "OPE-04",
+     "PER-11"
+    ]
+   },
+   "Informationen für Erstsemester.pdf": {
+    "status": "baseline_not_met",
+    "Q": 0.9035,
+    "T": 0.9595,
+    "S": 0.8475,
+    "core_not_met": [
+     "OPE-10"
+    ],
+    "core_minor": [
+     "OPE-08",
+     "PER-07",
+     "PER-08",
+     "PER-18"
+    ]
+   },
+   "info_plagiate_prueflinge.pdf": {
+    "status": "baseline_not_met",
+    "Q": 0.8956,
+    "T": 0.9698,
+    "S": 0.8214,
+    "core_not_met": [
+     "PER-13"
+    ],
+    "core_minor": [
+     "PER-03",
+     "PER-07",
+     "PER-10",
+     "PER-18"
+    ]
+   },
+   "wissen_leben_10_2026.pdf": {
+    "status": "baseline_not_met",
+    "Q": 0.878,
+    "T": 0.9807,
+    "S": 0.7753,
+    "core_not_met": [
+     "OPE-04",
+     "PER-08"
+    ],
+    "core_minor": [
+     "OPE-06",
+     "OPE-08",
+     "PER-09",
+     "PER-10",
+     "PER-13"
+    ]
+   },
+   "00_Abschlussbericht_FuE-Vorhaben-PerEpi-Final (1).pdf": {
+    "status": "baseline_met_with_findings",
+    "Q": 0.9094,
+    "T": 0.9888,
+    "S": 0.83,
+    "core_not_met": [],
+    "core_minor": [
+     "OPE-04",
+     "OPE-06",
+     "OPE-07",
+     "PER-02",
+     "PER-03",
+     "PER-07",
+     "PER-08",
+     "UND-01"
+    ]
+   },
+   "gesamtmitdb2632.pdf": {
+    "status": "baseline_not_met",
+    "Q": 0.8547,
+    "T": 0.9846,
+    "S": 0.7248,
+    "core_not_met": [
+     "OPE-04",
+     "PER-07"
+    ],
+    "core_minor": [
+     "OPE-05",
+     "OPE-06",
+     "OPE-07",
+     "PER-10"
+    ]
+   },
+   "gesamt_mit_db2522.pdf": {
+    "status": "baseline_not_met",
+    "Q": 0.903,
+    "T": 0.9295,
+    "S": 0.8765,
+    "core_not_met": [
+     "PER-11",
+     "PER-14"
+    ],
+    "core_minor": [
+     "OPE-04",
+     "PER-10",
+     "PER-17"
+    ]
+   },
+   "Beispiel_PDF-mit-Titel_ungetaggt_Rev1.0.0.pdf": {
+    "status": "baseline_not_met",
+    "Q": 0.875,
+    "T": 1.0,
+    "S": 0.75,
+    "core_not_met": [
+     "OPE-04"
+    ],
+    "core_minor": []
+   },
+   "lehrreich_deutsch_web.pdf": {
+    "status": "baseline_not_met",
+    "Q": 0.8904,
+    "T": 0.9638,
+    "S": 0.817,
+    "core_not_met": [
+     "OPE-07",
+     "OPE-10",
+     "PER-08",
+     "PER-13"
+    ],
+    "core_minor": [
+     "OPE-06",
+     "PER-18"
+    ]
+   },
+   "Beispiel-Dokument_Rev1.pdf": {
+    "status": "baseline_not_met",
+    "Q": 0.9089,
+    "T": 0.9845,
+    "S": 0.8333,
+    "core_not_met": [
+     "OPE-04",
+     "OPE-06",
+     "PER-10"
+    ],
+    "core_minor": [
+     "PER-08",
+     "PER-17"
+    ]
+   },
+   "isced_2013_fields_of_education_code_list.pdf": {
+    "status": "baseline_not_met",
+    "Q": 0.9143,
+    "T": 0.9574,
+    "S": 0.8712,
+    "core_not_met": [
+     "PER-13"
+    ],
+    "core_minor": [
+     "PER-09"
+    ]
+   },
+   "Beispiel_PDF-mit-Ueberschriften_ungetaggt_Rev1.0.0.pdf": {
+    "status": "baseline_not_met",
+    "Q": 0.7944,
+    "T": 1.0,
+    "S": 0.5887,
+    "core_not_met": [
+     "OPE-06",
+     "PER-08",
+     "PER-09",
+     "PER-10"
+    ],
+    "core_minor": [
+     "OPE-05"
+    ]
+   },
+   "GPT.pdf": {
+    "status": "baseline_not_met",
+    "Q": 0.916,
+    "T": 0.9598,
+    "S": 0.8721,
+    "core_not_met": [
+     "UND-09"
+    ],
+    "core_minor": [
+     "OPE-06",
+     "PER-08",
+     "PER-11",
+     "UND-08"
+    ]
+   },
+   "gesamtmitdb2518.pdf": {
+    "status": "baseline_not_met",
+    "Q": 0.9187,
+    "T": 0.9846,
+    "S": 0.8529,
+    "core_not_met": [
+     "PER-07"
+    ],
+    "core_minor": [
+     "OPE-04",
+     "PER-10"
+    ]
+   }
+  }
+ },
+ "note": "the evaluation sample depends on the file hash, which changes with every remediation run; per-file differences of about +-0.02 in Q occur without any code change (PerEpi, Beispiel-Dokument: preserve route, not affected by the change)"
+}

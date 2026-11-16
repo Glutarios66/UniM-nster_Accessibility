@@ -28,6 +28,7 @@ from pydantic import BaseModel, Field
 
 from pdfa11y.adapters.ai import prompts as P
 from pdfa11y.adapters.ai.base import AIBudgetExceeded, AIError, AIImage, AIRequest, AIUnavailable
+from pdfa11y.adapters.ai.parallel import NotSent, call_all
 from pdfa11y.adapters.structure.rule_based import _join
 from pdfa11y.adapters.structure.tree_ops import assign_reading_order, resequence_content
 from pdfa11y.ir.models import (
@@ -202,6 +203,9 @@ class GenAITables(StageAdapter):
         counts: dict[str, int] = defaultdict(int)
         pages = _candidate_pages(ir, params.segment_gap, params, counts)[: params.max_pages]
         counts["candidate_pages"] = len(pages)
+        # Requests are built from the page text and image only, which _apply never changes, so all of them are
+        # prepared first, sent in parallel (PDFA11Y_AI_CONCURRENCY) and applied in page order (D45).
+        prepared: list[tuple[int, list[Segment], AIRequest]] = []
         for pi in pages:
             segs = page_segments(ir, pi, params.segment_gap)
             if len(segs) < 4:
@@ -215,19 +219,28 @@ class GenAITables(StageAdapter):
             req = AIRequest(purpose="table_structure", system=P.TABLES_SYSTEM, schema=P.TABLES_SCHEMA, images=images,
                             user_text=f"Page {pi + 1}. Text segments (id | box | text):\n" + P.fence("\n".join(lines)),
                             max_tokens=8000, prompt_version=P.TABLES_VERSION)
-            try:
-                out, resp = gw.call("llm", req, PageTablesOut, stage="structure")
-            except AIUnavailable:
-                raise
-            except AIBudgetExceeded as exc:
-                ir.add_issue("structure.genai_budget_reached", f"{exc}; table structure stopped at page {pi + 1}",
+            prepared.append((pi, segs, req))
+        if prepared:
+            gw.provider("llm")  # resolve the provider once, before any thread uses it
+        results = call_all(lambda r: gw.call("llm", r, PageTablesOut, stage="structure"),
+                           [r for _, _, r in prepared], stop_on=(AIUnavailable, AIBudgetExceeded))
+        for (pi, segs, req), res in zip(prepared, results):
+            if isinstance(res, AIUnavailable):
+                raise res
+            if isinstance(res, AIBudgetExceeded):
+                ir.add_issue("structure.genai_budget_reached", f"{res}; table structure stopped at page {pi + 1}",
                              Severity.WARNING, stage="structure", requirement_ids=["PER-13"])
                 break
-            except AIError as exc:
+            if isinstance(res, NotSent):  # cannot precede a stop result; kept as a guard
+                break
+            if isinstance(res, AIError):
                 counts["page_errors"] += 1
-                ir.add_issue("structure.genai_tables_failed", f"page {pi + 1}: {exc}", Severity.WARNING,
+                ir.add_issue("structure.genai_tables_failed", f"page {pi + 1}: {res}", Severity.WARNING,
                              stage="structure", page=pi, requirement_ids=["PER-13"])
                 continue
+            if isinstance(res, BaseException):
+                raise res
+            out, resp = res
             counts["pages_sent"] += 1
             prov = _prov(self, "structure", req, resp)
             for t in out.tables:

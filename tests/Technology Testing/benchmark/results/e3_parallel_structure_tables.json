@@ -1,0 +1,122 @@
+{
+ "experiment": "E3 parallel llm_refine chunks and genai_tables pages (D45)",
+ "date": "2026-11-16",
+ "method": "pdfa11y rerun <run> --from-stage layout with PDFA11Y_AI_CONCURRENCY=1 vs 2 (same code, D45), gemma-4-31B-it via uniGPT, one run each, macOS arm64; PDFA11Y_PDFEVAL=off",
+ "source_runs": {
+  "GPT": "run-5e44d2198107",
+  "wissen_leben": "run-22b41c6d479b",
+  "lehrreich": "run-1d9a44e932fc"
+ },
+ "request_identity": {
+  "GPT": {
+   "structure_refine": "2/2 identical",
+   "table_structure": "10/10 identical"
+  },
+  "wissen_leben": {
+   "structure_refine": "4/4 identical",
+   "table_structure": "3/3 identical"
+  },
+  "lehrreich": {
+   "structure_refine": "5/5 identical",
+   "table_structure": "21/21 identical"
+  }
+ },
+ "role_counts_after_tables": {
+  "GPT": "equal",
+  "wissen_leben": "equal",
+  "lehrreich": "one heading H4 (c1) vs H5 (c2)"
+ },
+ "note": "GPT reruns end with GroundingError in the writer on p. 13 (OCR page) in both variants: rerun uses the source PDF instead of the OCR working PDF (pre-existing, L-OPS-16); stage times before the writer are valid",
+ "runs": {
+  "GPT": {
+   "concurrency_1": {
+    "run": "run-64b7f6a032e3",
+    "status": "failed",
+    "refine": 56.567,
+    "tables": 48.94,
+    "alt": 5.07,
+    "longdesc": 5.802,
+    "formula": 27.053,
+    "total_after_layout": 147.1,
+    "refine_summary": "blocks_sent=157, role_changes=25, role_rejected_low_conf=0, unknown_ids=0, pages_reordered=0, orders_rejected=4, levels_normalised=1",
+    "tables_summary": "accepted=6, candidate_pages=10, page_errors=1, pages_sent=9, proposals=7, replaced=1",
+    "calls": 27,
+    "retries": 1
+   },
+   "concurrency_2": {
+    "run": "run-307ee4e83135",
+    "status": "failed",
+    "refine": 48.251,
+    "tables": 30.338,
+    "alt": 3.541,
+    "longdesc": 6.043,
+    "formula": 25.729,
+    "total_after_layout": 117.1,
+    "refine_summary": "blocks_sent=157, role_changes=25, role_rejected_low_conf=0, unknown_ids=0, pages_reordered=0, orders_rejected=4, levels_normalised=1",
+    "tables_summary": "accepted=6, candidate_pages=10, page_errors=1, pages_sent=9, proposals=7, replaced=1",
+    "calls": 27,
+    "retries": 1
+   }
+  },
+  "wissen_leben": {
+   "concurrency_1": {
+    "run": "run-a90e118b30b4",
+    "status": "partial",
+    "refine": 195.968,
+    "tables": 42.472,
+    "alt": 132.207,
+    "longdesc": 23.32,
+    "formula": 17.917,
+    "total_after_layout": 453.4,
+    "refine_summary": "blocks_sent=459, role_changes=77, role_rejected_low_conf=0, unknown_ids=0, pages_reordered=0, orders_rejected=14, levels_normalised=2",
+    "tables_summary": "candidate_pages=3, pages_sent=3, pages_skipped_no_cue=8, proposals=1, rejected=1",
+    "calls": 76,
+    "retries": 4
+   },
+   "concurrency_2": {
+    "run": "run-bf65b56f5d73",
+    "status": "partial",
+    "refine": 116.214,
+    "tables": 48.489,
+    "alt": 81.404,
+    "longdesc": 23.798,
+    "formula": 15.818,
+    "total_after_layout": 327.4,
+    "refine_summary": "blocks_sent=459, role_changes=77, role_rejected_low_conf=0, unknown_ids=0, pages_reordered=0, orders_rejected=14, levels_normalised=2",
+    "tables_summary": "candidate_pages=3, pages_sent=3, pages_skipped_no_cue=8, proposals=1, rejected=1",
+    "calls": 76,
+    "retries": 4
+   }
+  },
+  "lehrreich": {
+   "concurrency_1": {
+    "run": "run-290b544eeabd",
+    "status": "partial",
+    "refine": 211.842,
+    "tables": 82.596,
+    "alt": 134.791,
+    "longdesc": 57.183,
+    "formula": 35.995,
+    "total_after_layout": 556.5,
+    "refine_summary": "blocks_sent=497, role_changes=142, role_rejected_low_conf=0, unknown_ids=0, pages_reordered=2, orders_rejected=29, levels_normalised=17",
+    "tables_summary": "candidate_pages=21, pages_sent=21, pages_skipped_no_cue=6, proposals=15, rejected=15",
+    "calls": 95,
+    "retries": 5
+   },
+   "concurrency_2": {
+    "run": "run-27773a695f73",
+    "status": "partial",
+    "refine": 118.687,
+    "tables": 61.007,
+    "alt": 82.568,
+    "longdesc": 51.204,
+    "formula": 36.14,
+    "total_after_layout": 382.3,
+    "refine_summary": "blocks_sent=497, role_changes=141, role_rejected_low_conf=0, unknown_ids=0, pages_reordered=2, orders_rejected=29, levels_normalised=17",
+    "tables_summary": "candidate_pages=21, pages_sent=21, pages_skipped_no_cue=6, proposals=15, rejected=15",
+    "calls": 95,
+    "retries": 5
+   }
+  }
+ }
+}

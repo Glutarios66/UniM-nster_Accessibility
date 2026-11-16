@@ -27,7 +27,7 @@ the pipeline benchmark). Licences: [licensing.md](licensing.md).
 
 | Technology | Version / model | Purpose | Integration | Measured (benchmark, scan variants) | Limitations | Status |
 |---|---|---|---|---|---|---|
-| **PaddleOCR** | paddleocr 3.7.0, paddlepaddle 3.3.1; model PP-OCRv5 (latin) | Default OCR in `baseline`, `hybrid`, `auto` | Isolated uv environment (`adapters/external/paddle_runner.py`), words + boxes as JSON; pdfa11y writes the text layer (`text_layer.add_text_layer`) | Word F1 0.999, umlaut recall 1.0, ~225 s/document, 11–13 GB RSS | High memory (6.7 GB RSS for one page on the university VM); not installed on the 1&1 server; on x86 CPUs run without oneDNN (R-24) | used (default) |
+| **PaddleOCR** | paddleocr 3.7.0, paddlepaddle 3.3.1; loads `PP-OCRv6_medium_det`/`_rec` (default of 3.7.0, checked on the VM 2026-11-16; earlier entries named PP-OCRv5) | Default OCR in `baseline`, `hybrid`, `auto` | Isolated uv environment (`adapters/external/paddle_runner.py`), words + boxes as JSON; pdfa11y writes the text layer (`text_layer.add_text_layer`) | Word F1 0.999, umlaut recall 1.0, ~225 s/document, 11–13 GB RSS | High memory (6.7 GB RSS for one page on the university VM); not installed on the 1&1 server; on x86 CPUs run without oneDNN (R-24) | used (default) |
 | **Tesseract** | 5.5.3 (local), language data tessdata_fast 4.1.0 `deu`, `eng`, `osd` in `var/models/tessdata` | Fallback OCR | External process, TSV output; text layer written by pdfa11y (`adapters/ocr/tesseract.py`) | deu+eng F1 0.976; eng only F1 0.837 with 0 % umlauts | Needs `deu` language data (`TESSDATA_PREFIX`); missing languages are dropped with issue `ocr.language_missing` | used (fallback) |
 | **EasyOCR** | 1.7.2 (PyTorch) | Alternative OCR (pipeline `easyocr`) | Isolated environment (`easyocr_runner.py`) | F1 0.989 | 5.6–12.5 GB RSS | used in benchmark only |
 | Apple Vision (ocrmac) | – | Reference OCR in T2/T3 | test scripts only | T3: better than Tesseract | macOS only | not integrated |
@@ -83,7 +83,7 @@ model rejects it (D20). OpenAI reasoning models and Gemini 3 are sent without `t
 |---|---|---|---|---|
 | **veraPDF** | 1.30.0 (Java; OpenJDK 26.0.2.1 locally; 1.30.3 on the server) | PDF/UA-1 (`ua1`), PDF/UA-2 + ISO/TS 32005 (`ua2`), WTPDF 1.0 (`wt1a`, `wt1r`) | External process (`adapters/validation/verapdf.py`), profile chosen by PDF version | used |
 | Own structural checker | pdfa11y | Checks S01–S15 on the output PDF (independent of the writer) | `adapters/validation/structural.py` | used |
-| **pdfeval** | 1.0.0 framework, catalogue 1.3.0 (43 requirements, 113 rules; 1.2.0 adds PER-13-S2, pdfeval ADR-0011; 1.3.0 revises PER-08-S1 and PER-13-S1, ADR-0013; 1.4.0 fewer false positives, ADR-0015), report schema 1.4.0 | Requirement-level evaluation T/S/Q | separate package, CLI `pdfeval` | used |
+| **pdfeval** | 1.0.0 framework, catalogue 1.3.0 (43 requirements, 113 rules; 1.2.0 adds PER-13-S2, pdfeval ADR-0011; 1.3.0 revises PER-08-S1 and PER-13-S1, ADR-0013; 1.4.0 and 1.5.0 fewer false positives, ADR-0015), report schema 1.4.0 | Requirement-level evaluation T/S/Q | separate package, CLI `pdfeval` | used |
 | PAC 2024 | – | – | not integrated (Windows only) | not used |
 | Apache Tika | 3.3.3 | Considered as independent reader view | rejected after measurement (D23) | not used |
 

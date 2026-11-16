@@ -408,6 +408,81 @@ class _Analyzer:
         return out
 
     # -- paragraph segmentation ------------------------------------------
+    LIST_FIXES = True  # 2026-11-16: wrapped "200. Mal." lines continue the paragraph; isolated enumerations are text
+
+    def _wrapped_marker_line(self, cur: list[Line], ln: Line) -> bool:
+        """A line that starts like a list item but continues a wrapped paragraph ("... jährt sich in diesem Jahr zum" /
+        "200. Mal. Am 18. November ..."): the block so far is a paragraph (its first line has no marker), its last line
+        is full and does not end a sentence, and the new line starts at the paragraph's left edge."""
+        if not cur or _marker(cur[0].text) is not None:
+            return False  # inside a list a marker always starts the next item
+        prev = cur[-1]
+        if SENT_END_RE.search(prev.text) or len(prev.text.strip()) < 25:
+            return False
+        x1 = max(l.bbox.x1 for l in [*cur, ln])
+        x0 = min(l.bbox.x0 for l in cur)
+        width = x1 - x0
+        full = prev.bbox.x1 >= x1 - 0.12 * width
+        return full and abs(ln.bbox.x0 - x0) <= 3.0
+
+    @staticmethod
+    def _marker_class(m: str) -> str:
+        m = m.strip("().")
+        if m in ("-", "–", "—", "*"):
+            return "dash"
+        if m.isdigit():
+            return "num"
+        if len(m) == 1 and m.isalpha():
+            return "alpha"
+        if re.fullmatch(r"[ivxlcdm]+|[IVXLCDM]+", m):
+            return "roman"
+        return "bullet"
+
+    @staticmethod
+    def _marker_value(m: str, cls: str) -> Optional[int]:
+        m = m.strip("().")
+        if cls == "num" and m.isdigit():
+            return int(m)
+        if cls == "alpha" and len(m) == 1:
+            return ord(m.lower())
+        return None
+
+    def _isolated_enumerations(self, blocks_by_page: dict[int, list[Block]]) -> None:
+        """A list item marked with a number, letter, roman numeral, dash or asterisk needs a second item of the same
+        kind at the same indent on its page, or the previous/next number or letter on its page or a neighbouring page
+        (a list continued on the next page, GPT.pdf p. 3 "4."); otherwise it is text ("23. Juni 2026", "K. A.
+        Musäus ...", "* gilt nicht ..."). Bullet glyphs (•, ●, ▪ ...) keep single-item lists."""
+        items = [(pi, b) for pi in sorted(blocks_by_page) for b in blocks_by_page[pi] if b.kind == "list_item" and b.marker]
+        for pi, b in items:
+            cls = self._marker_class(b.marker)
+            if cls == "bullet":
+                continue
+            mine = self._marker_value(b.marker, cls)
+            if any(o is not b and self._marker_class(o.marker) == cls and
+                   ((opi == pi and abs(o.marker_x - b.marker_x) <= 6) or
+                    (abs(opi - pi) <= 1 and mine is not None and self._marker_value(o.marker, cls) in (mine - 1, mine + 1)))
+                   for opi, o in items):
+                continue  # same indent on the page, or the next/previous number (a list continued on the next page)
+            b.kind = "p"
+            b.evidence.append(Evidence(kind="isolated_enumeration", value=b.marker,
+                                       detail="no second item of the same kind nearby: treated as text"))
+
+    def _max_line_gap(self, prev: Line, ln: Line) -> float:
+        """Largest gap (in units of the font size) that still continues the block.
+
+        Body text: 0.45. Display lines (both bold, or both at least 1.25 x body size) of the same size are usually set
+        with more leading; a multi-line title such as "Geschäftsordnung der Findungskommission / der Universität
+        Münster / vom 10. April 2025" (gap 0.92) or a 20 pt cover title (gap 0.65) must stay one block (2026-11-16).
+        A line that starts a numbered heading ("§ 2 ...", "2. ...") or that is a label ending with ":" (an info box
+        "14 Professuren" / "Besonderheit:", lehrreich p. 5) never continues the previous one."""
+        same_size = abs(prev.font_size - ln.font_size) <= 0.1 * max(prev.font_size, ln.font_size)
+        display = (prev.bold_ratio >= 0.9 and ln.bold_ratio >= 0.9) or \
+            min(prev.font_size, ln.font_size) >= 1.25 * self.body_size
+        if same_size and display and not NUMBERED_HEADING_RE.match(ln.text) and not ln.text.lstrip().startswith("§") \
+                and not ln.text.rstrip().endswith(":"):
+            return 1.0
+        return 0.45
+
     def segment(self, page: PageIR) -> list[Block]:
         lines = [l for l in page.lines if not all(s in self.consumed_spans for s in l.span_ids)]
         # drop spans already consumed (tables/figures/artifacts) from partially consumed lines
@@ -430,13 +505,13 @@ class _Analyzer:
                 new = False
                 if _x_overlap(prev.bbox, ln.bbox) <= 0 or gap < -0.5 * ln.font_size:
                     new = True  # column change or upward jump
-                elif gap > max(typical_gap * 1.6 + 0.5, 0.45 * ln.font_size) and gap > typical_gap + 1.5:
+                elif gap > max(typical_gap * 1.6 + 0.5, self._max_line_gap(prev, ln) * ln.font_size) and gap > typical_gap + 1.5:
                     new = True
                 elif abs(prev.font_size - ln.font_size) > 0.1 * max(prev.font_size, ln.font_size):
                     new = True
                 elif (prev.bold_ratio >= 0.9) != (ln.bold_ratio >= 0.9):
                     new = True
-                elif _marker(ln.text) is not None:
+                elif _marker(ln.text) is not None and not (self.LIST_FIXES and self._wrapped_marker_line(cur, ln)):
                     new = True
                 if new:
                     blocks.append(Block(lines=cur, page=page.index))
@@ -501,6 +576,8 @@ class _Analyzer:
                     b.marker = m
                     b.marker_x = b.lines[0].bbox.x0
                     b.evidence.append(Evidence(kind="list_marker", value=m))
+        if self.LIST_FIXES:
+            self._isolated_enumerations(blocks_by_page)
         self._bare_number_lists(blocks_by_page)
         # heading levels: rank by (size, bold) with numbering depth as tie-breaker
         if heading_blocks:

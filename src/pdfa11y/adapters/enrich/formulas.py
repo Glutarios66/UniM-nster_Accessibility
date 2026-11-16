@@ -22,6 +22,7 @@ Without a VLM, or if it fails, the local recogniser and the deterministic speech
 from __future__ import annotations
 
 import re
+import unicodedata
 from typing import Literal, Optional
 
 from pydantic import BaseModel
@@ -48,6 +49,31 @@ class FormulaParams(AdapterParams):
     layout_conf: float = 0.5
     dpi: int = 300
     timeout_s: int = 1800
+    candidate_pages_only: bool = True  # PP-DocLayout only on pages with a figure, a math font or a math character (D45)
+
+
+def _math_char(ch: str) -> bool:
+    """Math operators outside ASCII (∑ √ ≤ ×), Greek letters, super-/subscripts and math alphanumerics. ASCII + = < >
+    are left out: ordinary text uses them on almost every page."""
+    if ord(ch) < 128:
+        return False
+    if unicodedata.category(ch) == "Sm":
+        return True
+    name = unicodedata.name(ch, "")
+    return any(k in name for k in ("GREEK", "SUPERSCRIPT", "SUBSCRIPT", "MATHEMATICAL"))
+
+
+def formula_candidate_pages(ir: DocumentIR) -> list[int]:
+    """Pages where a formula box can be matched: a Figure (an image of an equation) or text in a math font or with a
+    math character (an inline formula). Checked 2026-11-16: every page with a matched formula in GPT.pdf and
+    arXiv:1706.03762 is a candidate (D45)."""
+    from pdfa11y.pipeline.router import MATH_FONT_RE
+    out = {p for e in ir.elements.values() if e.role == Role.FIGURE for p in e.pages}
+    for p in ir.pages:
+        if p.index not in out and any(MATH_FONT_RE.search(s.font_name or "") or any(_math_char(c) for c in s.text)
+                                      for s in p.spans):
+            out.add(p.index)
+    return sorted(out)
 
 
 class _VlmOut(BaseModel):
@@ -110,9 +136,14 @@ class FormulaRecognition(StageAdapter):
             return out
         from pdfa11y.adapters.ocr.external_ocr import PADDLE_CMD, paddle_env
         from pdfa11y.adapters.structure.external import _run_isolated
-        data = _run_isolated("PDFA11Y_PADDLE_CMD", PADDLE_CMD, "paddle_runner.py",
-                             [str(ctx.working_pdf), "layout", "PP-DocLayout_plus-L", str(params.layout_conf)],
-                             params.timeout_s, env=paddle_env(ctx))
+        args = [str(ctx.working_pdf), "layout", "PP-DocLayout_plus-L", str(params.layout_conf)]
+        if params.candidate_pages_only:
+            pages = formula_candidate_pages(ir)
+            if not pages:
+                return {}
+            args.append(",".join(str(p) for p in pages))
+        data = _run_isolated("PDFA11Y_PADDLE_CMD", PADDLE_CMD, "paddle_runner.py", args, params.timeout_s,
+                             env=paddle_env(ctx))
         out = {}
         for k, regs in (data.get("pages") or {}).items():
             for r in regs:
@@ -268,6 +299,8 @@ class FormulaRecognition(StageAdapter):
             return StageResult(ir=ir, status=StageStatus.SKIPPED, summary="formula recognition skipped: PaddleOCR is switched off here",
                                counts=counts)
         boxes = self._detect(ir, ctx, params)
+        if params.detector == "pp_doclayout" and params.candidate_pages_only:
+            counts["layout_pages"] = len(formula_candidate_pages(ir))
         items: dict[str, tuple[int, BBox]] = {}
         elems: dict[str, Element] = {}
         taken: set[str] = set()

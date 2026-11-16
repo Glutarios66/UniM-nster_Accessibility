@@ -29,6 +29,20 @@ def _caption_key(text: str):
     return kind, m.group(2)
 
 
+def _short_heading(ctx: CheckContext, line) -> bool:
+    """The heading element of the line has at most 80 characters, does not end with ",", ";" or "." and does not
+    continue in lower case - a real heading, not a numbered list item tagged as a heading ("2. 1,40 € Beitrag für den
+    Studierendensport,", "5. Ein Rechtsanspruch ... besteht nicht.", "1. die Ordnung ist nicht ...")."""
+    for m in line.mcids:
+        idx = ctx.elem_of_mcid(line.page, m)
+        if idx is not None:
+            t = (ctx.facts.elem_text(idx, 200) or "").strip()
+            rest = re.sub(r"^\s*\(?(\d{1,3}|[a-z]|[ivx]{1,4})[.)]\s+", "", t, flags=re.I)
+            # a sentence ("... besteht nicht.") or a continuation in lower case is a list item, not a heading
+            return 0 < len(t) <= 80 and not t.endswith((",", ";", ".")) and not rest[:1].islower()
+    return False
+
+
 def _line_roles(ctx: CheckContext, line) -> list[str]:
     roles: list[str] = []
     for m in line.mcids:
@@ -235,7 +249,10 @@ def visual_lists_tagged(ctx: CheckContext, rule) -> list[Finding]:
                 continue
             roles = _line_roles(ctx, ln) if ctx.facts.has_struct_tree else []
             if EQ_LABEL_RE.match(ln.text) and ("Formula" in roles or "Caption" in roles):
-                continue  # 1.1.0: an equation number "(1) ..." tagged as Formula/Caption is a label, not a list item
+                continue  # 1.2.0: an equation number "(1) ..." tagged as Formula/Caption is a label, not a list item
+            if roles and roles[0] in HEADING_ROLES and ENUM_RE.match(ln.text) and not BULLET_RE.match(ln.text) \
+                    and _short_heading(ctx, ln):
+                continue  # 1.3.0: a short numbered heading "1. Was ist ein Plagiat?" (PER-08 judges whether it is one)
             ok = any(r in ("LI", "Lbl", "LBody", "L") for r in roles) or any(r == "TOCI" for r in roles)
             out.append(Finding("pass" if ok else "fail", "in LI getaggt" if ok else
                                f"listenartige Zeile nicht als Liste getaggt (Rollen: {roles[:3] or 'ungetaggt'})", M_H,

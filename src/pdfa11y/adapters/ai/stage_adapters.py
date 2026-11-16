@@ -355,6 +355,9 @@ class LLMStructureRefiner(StageAdapter):
             if e.pages:
                 by_page.setdefault(e.pages[0], []).append(e)
         prov_base = None
+        # A request depends only on the rule-based roles and order of its own chunk, which earlier answers do not
+        # change, so all chunks are prepared first, sent in parallel and applied in order (D45).
+        prepared: list[tuple[int, list[Element], AIRequest]] = []
         for chunk_start in range(0, len(candidates), params.max_blocks_per_call):
             chunk = candidates[chunk_start: chunk_start + params.max_blocks_per_call]
             pages_in_chunk = sorted({e.pages[0] for e in chunk if e.pages})
@@ -374,11 +377,20 @@ class LLMStructureRefiner(StageAdapter):
                     f"including figure/list/table groups):\n{order_hint}\nBody font size is {base_params.heading_size_ratio and _body(ir)}.")
             req = AIRequest(purpose="structure_refine", system=P.REFINE_SYSTEM, user_text=user, schema=P.REFINE_SCHEMA,
                             max_tokens=8000, prompt_version=P.REFINE_VERSION)
-            try:
-                out, resp = gw.call("llm", req, RefineOut, stage="structure")
-            except AIUnavailable:
-                raise
-            except AIError as exc:
+            prepared.append((chunk_start, chunk, req))
+        if prepared:
+            gw.provider("llm")  # resolve the provider once, before any thread uses it
+        results = call_all(lambda r: gw.call("llm", r, RefineOut, stage="structure"), [r for _, _, r in prepared],
+                           stop_on=(AIUnavailable,))
+        for (chunk_start, chunk, req), res in zip(prepared, results):
+            if isinstance(res, AIUnavailable):
+                raise res
+            if isinstance(res, NotSent):  # cannot precede a stop result; kept as a guard
+                break
+            if isinstance(res, BaseException) and not isinstance(res, AIError):
+                raise res
+            exc = res if isinstance(res, AIError) else None
+            if exc is not None:
                 # transparent per-chunk fallback: the rule-based roles/order of this chunk are kept
                 counts["chunks_failed"] = counts.get("chunks_failed", 0) + 1
                 ir.add_issue("structure.genai_refine_failed", f"blocks {chunk[0].id}..{chunk[-1].id}: {exc}"[:400],
@@ -387,6 +399,7 @@ class LLMStructureRefiner(StageAdapter):
                                 reason=f"{type(exc).__name__}: {str(exc)[:200]}",
                                 features={"chunk_start": chunk_start, "blocks": len(chunk)})
                 continue
+            out, resp = res
             prov_base = _prov(self, "structure", req, resp)
             counts["blocks_sent"] += len(chunk)
             known = {e.id: e for e in chunk}

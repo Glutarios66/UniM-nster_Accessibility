@@ -1,7 +1,7 @@
 """PaddleOCR 3 (Apache-2.0): text recognition (PP-OCRv5) or layout detection (PP-DocLayout) -> JSON (isolated env).
 
 usage: python paddle_runner.py IN.pdf OUT.json ocr     PAGES DPI LANG
-       python paddle_runner.py IN.pdf OUT.json layout  MODEL CONF
+       python paddle_runner.py IN.pdf OUT.json layout  MODEL CONF [PAGES]   (PAGES: "0,3,5"; default all)
        python paddle_runner.py IN.pdf OUT.json formula BOXES.json DPI MODEL
          (BOXES.json: {"<id>": {"page": i, "bbox": [x0, y0, x1, y1]}} in points of the rendered box, origin
           bottom-left -> {"items": {"<id>": {"latex": ...}}}; needs paddleocr[doc-parser])
@@ -57,13 +57,13 @@ def ocr(src, out, pages, dpi, lang):
     json.dump({"tool": "paddleocr", "version": version("paddleocr"), "pages": res}, open(out, "w"))
 
 
-def layout(src, out, model, conf):
+def layout(src, out, model, conf, only=None):
     from paddleocr import LayoutDetection
     det = LayoutDetection(model_name=model, enable_mkldnn=ENABLE_ONEDNN)
     doc = pdfium.PdfDocument(src)
     scale = 2.0
     pages = {}
-    for pi in range(len(doc)):
+    for pi in (range(len(doc)) if only is None else only):
         page = doc[pi]
         w, h = page.get_size()
         regs = []
@@ -111,4 +111,4 @@ if __name__ == "__main__":
     elif a[3] == "formula":
         formula(a[1], a[2], a[4], int(a[5]), a[6])
     else:
-        layout(a[1], a[2], a[4], float(a[5]))
+        layout(a[1], a[2], a[4], float(a[5]), [int(p) for p in a[6].split(",") if p != ""] if len(a) > 6 else None)

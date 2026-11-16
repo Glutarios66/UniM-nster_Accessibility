@@ -510,7 +510,8 @@ most three lines and 160~characters and is either clearly larger than the body t
 without sentence-final punctuation; heading levels are ranked by size and weight, with section numbering as a
 tie-breaker, and then normalised so that no level is skipped. List items are recognised by bullets, enumerators and
 their indentation, captions and table-of-contents entries by patterns. Paragraphs split across columns or pages are
-merged, captions are attached to the nearest figure or table, nearest pair first, so that a caption-like title above a figure cannot push the real caption below it onto a neighbouring object, and the tree is built with a section per heading. Every
+merged; a title whose lines share size and weight stays one block even with wide leading, and a wrapped line that only
+looks like a list item (``\ldots{} zum'' / ``200. Mal.'') continues its paragraph (decision D44). Captions are attached to the nearest figure or table, nearest pair first, so that a caption-like title above a figure cannot push the real caption below it onto a neighbouring object, and the tree is built with a section per heading. Every
 element records the rule that produced it, so that errors can be attributed.
 
 \begin{figure}[htbp]
@@ -573,7 +574,13 @@ the page, a crop and the surrounding text, in the language of the document; deco
 confidence of at least 0.85, and texts written by the author are never overwritten. The requests for all figures are
 first built in document order and then sent with up to two parallel calls; the answers are applied in the same order
 (decision D43). On the three test documents with the most figures, this shortened the step from 352\,s to 223\,s in
-total, with byte-identical requests and the same alternative texts except for two words in one of 127. For complex figures such as
+total, with byte-identical requests and the same alternative texts except for two words in one of 127. The same
+scheme sends the chunks of \code{llm\_refine} and the pages of \code{genai\_tables} in parallel, and PP-DocLayout
+searches for formulas only on pages with a figure, a math font or a mathematical character (decision D45); on three
+documents the stages after layout became 20--31\,\% shorter with byte-identical requests, and the formulas found
+on twelve documents were unchanged. Two further shortcuts were measured and rejected because they worsened the
+result: reusing the model's first, mis-formatted refinement answer changed heading levels, and OCR at 200 instead of
+300\,dpi lost the bullets of a scanned list. For complex figures such as
 charts and diagrams, \code{genai\_long\_description} reads the figure twice with different framings and keeps only
 the facts on which both readings agree. Finally, \code{navigation\_links} adds invisible links for cross-references
 such as ``Chapter~3.2'', for table-of-contents lines and for plain URLs.

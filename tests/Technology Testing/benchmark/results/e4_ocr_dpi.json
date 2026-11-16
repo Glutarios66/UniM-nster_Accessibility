@@ -1,0 +1,807 @@
+{
+ "experiment": "E4 PaddleOCR 300 vs 200 dpi (D45, not adopted)",
+ "date": "2026-11-16",
+ "method": "PaddleOCR 3.7.0 via paddle_runner.py (lang de), ground truth = text layer (pdfminer.six), word P/R/F1 as T3; macOS arm64, times distorted by parallel AI reruns",
+ "born_digital_pages": {
+  "Erstsemester": {
+   "300": {
+    "time_s": 185.5,
+    "mean_f1": 0.8535,
+    "umlauts": [
+     105,
+     105
+    ]
+   },
+   "200": {
+    "time_s": 123.7,
+    "mean_f1": 0.8535,
+    "umlauts": [
+     105,
+     105
+    ]
+   }
+  },
+  "gesamtmitdb2518": {
+   "300": {
+    "time_s": 229.3,
+    "mean_f1": 0.7454,
+    "umlauts": [
+     110,
+     110
+    ]
+   },
+   "200": {
+    "time_s": 136.8,
+    "mean_f1": 0.7454,
+    "umlauts": [
+     110,
+     110
+    ]
+   }
+  },
+  "wissen_leben": {
+   "300": {
+    "time_s": 787.3,
+    "mean_f1": 0.9845,
+    "umlauts": [
+     674,
+     680
+    ]
+   },
+   "200": {
+    "time_s": 696.7,
+    "mean_f1": 0.9856,
+    "umlauts": [
+     676,
+     680
+    ]
+   }
+  },
+  "lehrreich": {
+   "300": {
+    "time_s": 221.4,
+    "mean_f1": 0.9931,
+    "umlauts": [
+     117,
+     119
+    ]
+   },
+   "200": {
+    "time_s": 226.1,
+    "mean_f1": 0.9955,
+    "umlauts": [
+     118,
+     119
+    ]
+   }
+  },
+  "PerEpi": {
+   "300": {
+    "time_s": 149.5,
+    "mean_f1": 1.0,
+    "umlauts": [
+     63,
+     63
+    ]
+   },
+   "200": {
+    "time_s": 100.7,
+    "mean_f1": 1.0,
+    "umlauts": [
+     63,
+     63
+    ]
+   }
+  },
+  "GPT": {
+   "300": {
+    "time_s": 112.1,
+    "mean_f1": 0.9945,
+    "umlauts": [
+     10,
+     10
+    ]
+   },
+   "200": {
+    "time_s": 68.7,
+    "mean_f1": 0.9967,
+    "umlauts": [
+     10,
+     10
+    ]
+   }
+  }
+ },
+ "born_digital_detail": {
+  "Erstsemester": {
+   "300": {
+    "time_s": 185.5,
+    "pages": [
+     {
+      "page": 1,
+      "precision": 0.8182,
+      "recall": 1.0,
+      "f1": 0.9,
+      "umlauts": [
+       5,
+       5
+      ],
+      "gt_words": 18
+     },
+     {
+      "page": 8,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "umlauts": [
+       13,
+       13
+      ],
+      "gt_words": 109
+     },
+     {
+      "page": 16,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "umlauts": [
+       56,
+       56
+      ],
+      "gt_words": 416
+     },
+     {
+      "page": 24,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "umlauts": [
+       28,
+       28
+      ],
+      "gt_words": 254
+     },
+     {
+      "page": 32,
+      "precision": 0.9,
+      "recall": 0.2308,
+      "f1": 0.3673,
+      "umlauts": [
+       3,
+       3
+      ],
+      "gt_words": 78
+     }
+    ]
+   },
+   "200": {
+    "time_s": 123.7,
+    "pages": [
+     {
+      "page": 1,
+      "precision": 0.8182,
+      "recall": 1.0,
+      "f1": 0.9,
+      "umlauts": [
+       5,
+       5
+      ],
+      "gt_words": 18
+     },
+     {
+      "page": 8,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "umlauts": [
+       13,
+       13
+      ],
+      "gt_words": 109
+     },
+     {
+      "page": 16,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "umlauts": [
+       56,
+       56
+      ],
+      "gt_words": 416
+     },
+     {
+      "page": 24,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "umlauts": [
+       28,
+       28
+      ],
+      "gt_words": 254
+     },
+     {
+      "page": 32,
+      "precision": 0.9,
+      "recall": 0.2308,
+      "f1": 0.3673,
+      "umlauts": [
+       3,
+       3
+      ],
+      "gt_words": 78
+     }
+    ]
+   }
+  },
+  "gesamtmitdb2518": {
+   "300": {
+    "time_s": 229.3,
+    "pages": [
+     {
+      "page": 1,
+      "precision": 0.9636,
+      "recall": 1.0,
+      "f1": 0.9815,
+      "umlauts": [
+       6,
+       6
+      ],
+      "gt_words": 53
+     },
+     {
+      "page": 2,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "umlauts": [
+       0,
+       0
+      ],
+      "gt_words": 0
+     },
+     {
+      "page": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "umlauts": [
+       71,
+       71
+      ],
+      "gt_words": 440
+     },
+     {
+      "page": 4,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "umlauts": [
+       33,
+       33
+      ],
+      "gt_words": 245
+     }
+    ]
+   },
+   "200": {
+    "time_s": 136.8,
+    "pages": [
+     {
+      "page": 1,
+      "precision": 0.9636,
+      "recall": 1.0,
+      "f1": 0.9815,
+      "umlauts": [
+       6,
+       6
+      ],
+      "gt_words": 53
+     },
+     {
+      "page": 2,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "umlauts": [
+       0,
+       0
+      ],
+      "gt_words": 0
+     },
+     {
+      "page": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "umlauts": [
+       71,
+       71
+      ],
+      "gt_words": 440
+     },
+     {
+      "page": 4,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "umlauts": [
+       33,
+       33
+      ],
+      "gt_words": 245
+     }
+    ]
+   }
+  },
+  "wissen_leben": {
+   "300": {
+    "time_s": 787.3,
+    "pages": [
+     {
+      "page": 2,
+      "precision": 0.9955,
+      "recall": 0.9675,
+      "f1": 0.9813,
+      "umlauts": [
+       159,
+       161
+      ],
+      "gt_words": 1600
+     },
+     {
+      "page": 6,
+      "precision": 0.9877,
+      "recall": 0.9853,
+      "f1": 0.9865,
+      "umlauts": [
+       360,
+       361
+      ],
+      "gt_words": 3189
+     },
+     {
+      "page": 10,
+      "precision": 0.9901,
+      "recall": 0.9816,
+      "f1": 0.9858,
+      "umlauts": [
+       155,
+       158
+      ],
+      "gt_words": 1628
+     }
+    ]
+   },
+   "200": {
+    "time_s": 696.7,
+    "pages": [
+     {
+      "page": 2,
+      "precision": 0.9955,
+      "recall": 0.9681,
+      "f1": 0.9816,
+      "umlauts": [
+       159,
+       161
+      ],
+      "gt_words": 1600
+     },
+     {
+      "page": 6,
+      "precision": 0.9868,
+      "recall": 0.9843,
+      "f1": 0.9856,
+      "umlauts": [
+       359,
+       361
+      ],
+      "gt_words": 3189
+     },
+     {
+      "page": 10,
+      "precision": 0.9908,
+      "recall": 0.9883,
+      "f1": 0.9895,
+      "umlauts": [
+       158,
+       158
+      ],
+      "gt_words": 1628
+     }
+    ]
+   }
+  },
+  "lehrreich": {
+   "300": {
+    "time_s": 221.4,
+    "pages": [
+     {
+      "page": 4,
+      "precision": 0.9934,
+      "recall": 0.9934,
+      "f1": 0.9934,
+      "umlauts": [
+       45,
+       45
+      ],
+      "gt_words": 457
+     },
+     {
+      "page": 15,
+      "precision": 0.9952,
+      "recall": 0.9904,
+      "f1": 0.9928,
+      "umlauts": [
+       72,
+       74
+      ],
+      "gt_words": 833
+     }
+    ]
+   },
+   "200": {
+    "time_s": 226.1,
+    "pages": [
+     {
+      "page": 4,
+      "precision": 0.9956,
+      "recall": 0.9912,
+      "f1": 0.9934,
+      "umlauts": [
+       45,
+       45
+      ],
+      "gt_words": 457
+     },
+     {
+      "page": 15,
+      "precision": 0.9976,
+      "recall": 0.9976,
+      "f1": 0.9976,
+      "umlauts": [
+       73,
+       74
+      ],
+      "gt_words": 833
+     }
+    ]
+   }
+  },
+  "PerEpi": {
+   "300": {
+    "time_s": 149.5,
+    "pages": [
+     {
+      "page": 6,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "umlauts": [
+       31,
+       31
+      ],
+      "gt_words": 392
+     },
+     {
+      "page": 21,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "umlauts": [
+       32,
+       32
+      ],
+      "gt_words": 420
+     }
+    ]
+   },
+   "200": {
+    "time_s": 100.7,
+    "pages": [
+     {
+      "page": 6,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "umlauts": [
+       31,
+       31
+      ],
+      "gt_words": 392
+     },
+     {
+      "page": 21,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "umlauts": [
+       32,
+       32
+      ],
+      "gt_words": 420
+     }
+    ]
+   }
+  },
+  "GPT": {
+   "300": {
+    "time_s": 112.1,
+    "pages": [
+     {
+      "page": 2,
+      "precision": 0.9912,
+      "recall": 0.9868,
+      "f1": 0.989,
+      "umlauts": [
+       10,
+       10
+      ],
+      "gt_words": 228
+     },
+     {
+      "page": 9,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "umlauts": [
+       0,
+       0
+      ],
+      "gt_words": 122
+     }
+    ]
+   },
+   "200": {
+    "time_s": 68.7,
+    "pages": [
+     {
+      "page": 2,
+      "precision": 0.9956,
+      "recall": 0.9912,
+      "f1": 0.9934,
+      "umlauts": [
+       10,
+       10
+      ],
+      "gt_words": 228
+     },
+     {
+      "page": 9,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "umlauts": [
+       0,
+       0
+      ],
+      "gt_words": 122
+     }
+    ]
+   }
+  }
+ },
+ "real_scans": {
+  "scanned_memo (300 dpi scan)": {
+   "300": {
+    "lines": [
+     "Internal Memo on Document Publishing",
+     "Background",
+     "Public institutions publish large numbers of documents every year. Many of these",
+     "files are created from office software and lose their semantic information during",
+     "export. Retrofitting accessibility after publication is costly when it relies on manual",
+     "work in proprietary editors. Public institutions publish large numbers of documents",
+     "every year. Many of these files are created from office software and lose their",
+     "semantic information during export. Retrofitting accessibility after publication is",
+     "costly when it relies on manual work in proprietary editors.",
+     "Required actions",
+     "• Review the templates used by each department.",
+     "• Train authors in structured writing.",
+     "• Validate every published PDF automatically.",
+     "Timeline",
+     "Public institutions publish large numbers of documents every year. Many of these",
+     "files are created from office software and lose their semantic information during",
+     "export. Retrofitting accessibility after publication is costly when it relies on manual",
+     "work in proprietary editors."
+    ],
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "umlauts": [
+     0,
+     0
+    ]
+   },
+   "200": {
+    "lines": [
+     "Internal Memo on Document Publishing",
+     "Background",
+     "Public institutions publish large numbers of documents every year. Many of these",
+     "files are created from office software and lose their semantic information during",
+     "export. Retrofitting accessibility after publication is costly when it relies on manual",
+     "work in proprietary editors. Public institutions publish large numbers of documents",
+     "every year. Many of these files are created from office software and lose their",
+     "semantic information during export. Retrofitting accessibility after publication is",
+     "costly when it relies on manual work in proprietary editors.",
+     "Required actions",
+     "Review the templates used by each department.",
+     "Train authors in structured writing.",
+     "Validate every published PDF automatically.",
+     "Timeline",
+     "Public institutions publish large numbers of documents every year. Many of these",
+     "files are created from office software and lose their semantic information during",
+     "export. Retrofitting accessibility after publication is costly when it relies on manual",
+     "work in proprietary editors."
+    ],
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "umlauts": [
+     0,
+     0
+    ]
+   }
+  },
+  "scanned table (200 dpi scan)": {
+   "300": {
+    "lines": [
+     "Quarterly Accessibility Audit",
+     "Summary",
+     "Accessible documents allow people who use assistive technologies to perceive, navigate",
+     "and understand content. Screen readers rely on the logical structure of a tagged PDF",
+     "rather than on its visual layout. When headings, paragraphs, lists and tables are marked",
+     "up correctly, users can move through a document efficiently and understand",
+     "relationships between its parts.",
+     "Table 1: Audit results by document type.",
+     "Document type",
+     "Checked",
+     "Passed",
+     "Failed",
+     "Annual report",
+     "50",
+     "42",
+     "8",
+     "Course syllabus",
+     "89",
+     "21",
+     "68",
+     "Research paper",
+     "67",
+     "63",
+     "4",
+     "Invoice template",
+     "80",
+     "79",
+     "1",
+     "Brochure",
+     "28",
+     "24",
+     "4",
+     "Accessible documents allow people who use assistive technologies to perceive, navigate",
+     "and understand content. Screen readers rely on the logical structure of a tagged PDF",
+     "rather than on its visual layout. When headings, paragraphs, lists and tables are marked",
+     "up correctly, users can move through a document efficiently and understand",
+     "relationships between its parts."
+    ],
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "umlauts": [
+     0,
+     0
+    ]
+   },
+   "200": {
+    "lines": [
+     "Quarterly Accessibility Audit",
+     "Summary",
+     "Accessible documents allow people who use assistive technologies to perceive, navigate",
+     "and understand content. Screen readers rely on the logical structure of a tagged PDF",
+     "rather than on its visual layout. When headings, paragraphs, lists and tables are marked",
+     "up correctly, users can move through a document efficiently and understand",
+     "relationships between its parts.",
+     "Table 1: Audit results by document type.",
+     "Document type",
+     "Checked",
+     "Passed",
+     "Failed",
+     "Annual report",
+     "50",
+     "42",
+     "8",
+     "Course syllabus",
+     "89",
+     "21",
+     "68",
+     "Research paper",
+     "67",
+     "63",
+     "4",
+     "Invoice template",
+     "80",
+     "79",
+     "1",
+     "Brochure",
+     "28",
+     "24",
+     "4",
+     "Accessible documents allow people who use assistive technologies to perceive, navigate",
+     "and understand content. Screen readers rely on the logical structure of a tagged PDF",
+     "rather than on its visual layout. When headings, paragraphs, lists and tables are marked",
+     "up correctly, users can move through a document efficiently and understand",
+     "relationships between its parts."
+    ],
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "umlauts": [
+     0,
+     0
+    ]
+   }
+  },
+  "GPT p.13 (raster page)": {
+   "300": {
+    "lines": [
+     "SCANNED DOCUMENT PAGE",
+     "This complete page is a single raster image.",
+     "OCR should recover the lines and their approximate positions.",
+     "Research note: sample observations",
+     "Sample A - 25 participants",
+     "Sample B - 31 participants",
+     "Average response rate: 76.4%",
+     "Contact: example.org/contact (printed, NOT clickable)",
+     "Scanned table",
+     "ID",
+     "Variable",
+     "Result",
+     "R1",
+     "Language",
+     "German",
+     "R2",
+     "Figure",
+     "Diagram",
+     "R3",
+     "Formula",
+     "x squared",
+     "Notes: äöü ß éñ 123,456.78",
+     "Purpose: test page-level hybrid OCR detection."
+    ]
+   },
+   "200": {
+    "lines": [
+     "SCANNED DOCUMENT PAGE",
+     "This complete page is a single raster image.",
+     "OCR should recover the lines and their approximate positions.",
+     "Research note: sample observations",
+     "Sample A - 25 participants",
+     "Sample B - 31 participants",
+     "Average response rate: 76.4%",
+     "Contact: example.org/contact (printed, NOT clickable)",
+     "Scanned table",
+     "ID",
+     "Variable",
+     "Result",
+     "R1",
+     "Language",
+     "German",
+     "R2",
+     "Figure",
+     "Diagram",
+     "R3",
+     "Formula",
+     "x squared",
+     "Notes: äöü ßéñ 123,456.78",
+     "Purpose: test page-level hybrid OCR detection."
+    ]
+   }
+  }
+ },
+ "structure_check": {
+  "scanned_memo.pdf": "300 dpi: list with 3 bullet items; 200 dpi: the bullets '•' are not recognised, the three items become P",
+  "scanned.pdf": "200 dpi splits or merges different paragraphs than 300 dpi"
+ },
+ "vm_timing": "GPT.pdf p.13 on the university VM: recognition 91.5 s (300 dpi) vs 45.7 s (200 dpi)",
+ "decision": "kept 300 dpi: same word accuracy, but list markers lost on a real scan"
+}

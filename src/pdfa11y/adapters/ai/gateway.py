@@ -109,6 +109,19 @@ def provider_status(role: str) -> dict[str, Any]:
             "provider": prov.name, "model": prov.model, "local": prov.local, "detail": detail}
 
 
+def _add_usage(a: dict, b: dict) -> dict:
+    """Sum the numeric usage fields of two attempts; other fields (units, model ids) come from the later one."""
+    out = dict(b)
+    for k, v in a.items():
+        w = b.get(k)
+        if isinstance(v, (int, float)) and not isinstance(v, bool) and (w is None or
+                                                                         (isinstance(w, (int, float)) and not isinstance(w, bool))):
+            out[k] = v + (w or 0)
+        elif k not in out:
+            out[k] = v
+    return out
+
+
 class AIGateway:
     """Per-run gateway; collects a ledger of calls (no document content)."""
 
@@ -161,6 +174,11 @@ class AIGateway:
         try:
             for attempt in range(2):
                 resp = p.generate_json(attempt_req)
+                if attempt:  # a second attempt adds to the first: time, tokens and cost of both are spent (D45)
+                    resp.latency_s = round((entry.get("latency_s") or 0) + (resp.latency_s or 0), 3)
+                    resp.usage = _add_usage(entry.get("usage") or {}, resp.usage or {})
+                    if entry.get("cost_usd") is not None or resp.cost_usd is not None:
+                        resp.cost_usd = (entry.get("cost_usd") or 0) + (resp.cost_usd or 0)
                 entry.update({"latency_s": resp.latency_s, "usage": resp.usage, "cost_usd": resp.cost_usd,
                               "params": resp.params, "request_id": resp.request_id, "served_by": resp.served_by,
                               "stop_reason": resp.stop_reason, "attempts": attempt + 1})

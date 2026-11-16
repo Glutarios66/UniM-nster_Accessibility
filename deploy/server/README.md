@@ -16,7 +16,7 @@ Bis dahin bleibt der alte 1&1-Server (unten) in Betrieb.
   Browser-Warnung; `curl -k`). Nach der Freischaltung die Zeile `tls internal` in `/etc/caddy/Caddyfile` entfernen
   und `systemctl reload caddy` ausführen, dann holt Caddy ein Let's-Encrypt-Zertifikat.
 - **SSH:** `ssh pdfa11y-uni` (Alias in `~/.ssh/config`, Benutzer `ubuntu`, Schlüssel `~/.ssh/id_ed25519`).
-- **Code aktualisieren:** `deploy/server/update.sh` (Standardziel `pdfa11y-uni`; Positivliste der Dateien). Zuletzt am 2026-11-14 (Stand nach R-25, mit D39, ohne D40); Abgleich vorher mit `rsync -n --checksum` (siehe Entwicklungslog).
+- **Code aktualisieren:** `deploy/server/update.sh` (Standardziel `pdfa11y-uni`; Positivliste der Dateien). Zuletzt am 2026-11-16 (Stand mit D40–D45 und pdfeval-Katalog 1.5.0); Abgleich vorher mit `rsync -n --checksum` (siehe Entwicklungslog).
 - **Admin-Schlüssel:** `sudo cat /root/pdfa11y-admin-key.txt` (nur root).
 
 | Bereich | Einrichtung |
@@ -33,7 +33,7 @@ Bis dahin bleibt der alte 1&1-Server (unten) in Betrieb.
 | Dienste | `pdfa11y-api` (nur 127.0.0.1:8000, systemd-Härtung, `MemoryMax=14G`), `caddy`, `pdfa11y-cleanup.timer` (7 Tage) |
 | KI (seit 2026-11-09) | uniGPT über LiteLLM 1.105.3 + Postgres 16.4 (Docker, nur 127.0.0.1:4000). Server-Schlüssel nur in `/etc/pdfa11y/litellm.env` (root, 600). Virtueller Schlüssel `pdfa11y-api`: 10 Credits je 30 Tage, 60 Anfragen/min, nur gemma-4 und DeepSeek-V4-Flash. Obergrenze je Lauf 0,25 Credits bzw. 2 USD (eigene Schlüssel). Eigene Schlüssel der Nutzer (`X-AI-Key`) gehen direkt zum Anbieter |
 | Grenzen | Schlüsselpflicht, KI nur für Schlüssel mit `--allow-ai`, 25 MB, 200 Seiten, 1 Lauf gleichzeitig, 1800 s pro Lauf |
-| Eingeschaltet | PaddleOCR, Docling, EasyOCR (isolierte uv-Umgebungen, Modelle beim ersten Einsatz); pdfeval nach jedem Lauf, nur deterministisch (D40): in `update.sh` vorbereitet (`/opt/pdfa11y/app/pdfeval/.venv`), auf der VM **noch nicht eingespielt** (Stand 2026-11-14) |
+| Eingeschaltet | PaddleOCR, Docling, EasyOCR (isolierte uv-Umgebungen, Modelle beim ersten Einsatz); pdfeval installiert (`/opt/pdfa11y/app/pdfeval/.venv`, 2026-11-16), aber **nicht automatisch nach jedem Lauf**: `PDFA11Y_PDFEVAL=off` in `/etc/pdfa11y/env` (Entscheidung des Autors 2026-11-16; Sicherung `env.bak-2026-11-16`). Testlauf `fixtures/pilot/german.pdf` mit `baseline`: 7 s, veraPDF-konform, pdfeval nicht ausgeführt |
 
 Geprüft am 2026-11-09: Testlauf `fixtures/pilot/german.pdf` mit `auto` → `baseline`, veraPDF-konform; ohne oder mit
 falschem Schlüssel 401; nach außen lauschen nur 22, 80, 443. KI: `hybrid` auf dem Test File

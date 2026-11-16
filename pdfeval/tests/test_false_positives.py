@@ -91,3 +91,21 @@ def test_artifact_image_item_carries_tagged_ocr_text():
     page = ctx.facts.pages[0]
     assert inputs._ocr_text_over(ctx, page, (0, 0, 600, 800)) == "Scanned audit note"
     assert inputs._ocr_text_over(ctx, page, (0, 0, 600, 100)) == ""
+
+
+def test_numbered_headings_are_not_lists():
+    """PER-11-D2 1.3.0: "1. Was ist ein Plagiat?" tagged as H2 is a heading, not an untagged list item; the same lines
+    as paragraphs still fail, and real list items still pass."""
+    heads = [line(f"{i}. Abschnitt {i}", i) for i in (1, 2, 3)]
+    elems = [("H2", ""), ("H2", "1. Abschnitt 1"), ("H2", "2. Abschnitt 2"), ("H2", "3. Abschnitt 3")]
+    assert statuses(content.visual_lists_tagged(Ctx(heads, {i: ["H2", "Sect"] for i in (1, 2, 3)}, elems=elems), None)) == ["not_applicable"]
+    # numbered list items wrongly tagged as headings (sentences, trailing comma) are still failures
+    items = [line("1. Wenn ein monatliches Einkommen über dem aktuellen Bedarfssatz liegt, wird kein Antrag bewilligt", 1),
+             line("2. 1,40 € Beitrag für den Studierendensport,", 2),
+             line("5. Ein Rechtsanspruch auf Rückerstattung besteht nicht.", 3),
+             line("1. die Ordnung ist nicht ordnungsgemäß bekannt gemacht worden", 4)]
+    long_elems = [("H5", "")] + [("H5", x.text) for x in items]
+    assert statuses(content.visual_lists_tagged(Ctx(items, {i: ["H5"] for i in (1, 2, 3, 4)}, elems=long_elems), None)) == ["fail"] * 4
+    assert statuses(content.visual_lists_tagged(Ctx(heads, {i: ["P", "Sect"] for i in (1, 2, 3)}), None)) == ["fail"] * 3
+    bullets = [line(f"• Punkt {i}", 20 + i) for i in (1, 2)]
+    assert statuses(content.visual_lists_tagged(Ctx(bullets, {21: ["H2"], 22: ["H2"]}), None)) == ["fail", "fail"]

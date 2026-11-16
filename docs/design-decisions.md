@@ -73,6 +73,8 @@ Status values:
 | D41 | Second way to the API: a local Ubuntu 24.04 container (linux/amd64) with the university VM's toolchain (Windows via WSL 2), next to the shared API on the VM | 2026-11-14 | accepted | yes (built and run on macOS, Docker Desktop 4.93.0; Windows not tested) | `Dockerfile`, `docker-compose.yml`, `.dockerignore`, `deploy/docker/verapdf-auto-install.xml` |
 | D42 | The `verapdf` validation step reuses the conformance gate's veraPDF run for a byte-identical output | 2026-11-15 | accepted | yes | `tests/test_pipelines.py::test_verapdf_reuses_gate_run_only_for_identical_file`; `tests/Technology Testing/benchmark/results/e5_verapdf_reuse.json` |
 | D43 | `genai_alt_text` sends its requests with bounded parallelism (`PDFA11Y_AI_CONCURRENCY`, default 2) | 2026-11-15 | accepted | yes | `tests/test_parallel_ai.py`; `tests/Technology Testing/benchmark/results/e2_parallel_alt_text.json` |
+| D44 | Multi-line display titles stay one block; wrapped lines that start like list items continue the paragraph; isolated enumerations are text | 2026-11-16 | accepted | yes | `tests/test_pipelines.py` (2 tests); `tests/Technology Testing/benchmark/results/structure_fixes_2026-11-16/` |
+| D45 | Shorter runs without changed results: parallel `llm_refine` chunks and `genai_tables` pages; PP-DocLayout formula search only on candidate pages; ledger counts both attempts. Not adopted: accepting the first refine answer, OCR at 200 dpi | 2026-11-16 | accepted | yes | `tests/test_parallel_ai.py`, `tests/test_formulas.py`; `tests/Technology Testing/benchmark/results/e3_parallel_structure_tables.json`, `e4_ocr_dpi.json` |
 | P1 | Remove `llm_refine` from `hybrid` | 2026-11-08 | proposed | yes | D25 |
 | P2 | Narrow the `maybe_formulas` condition of the baseline | 2026-11-08 | proposed | undocumented | D25 |
 | P3 | Refine R1 for documents whose existing lists or tables are defective | 2026-11-08 | proposed | undocumented | D25 |
@@ -1254,6 +1256,88 @@ semantic (VLM classifies Figure crops) or using a layout detector, is not built 
   documents, because almost every candidate needs only the classification call. The change was reverted.
 * **Not tested.** Concurrency above 2, and the effect on the API with two workers running hybrid jobs at the same time.
   Budget caps can be exceeded by at most `concurrency − 1` calls (requests already in flight).
+
+## D44 Multi-line titles and false list items in the rule-based structure (2026-11-16)
+
+* **Context.** The semantic evaluation of the author's batch of all 14 Test Files (pdfeval with DeepSeek-V4-Flash, one
+  run) showed PER-07, PER-08, PER-10 and PER-11 as the most frequent failing core requirements. Two causes in
+  `rule_based.segment` were found:
+  1. a block ended when the gap to the next line exceeded 0.45 × font size; titles set with wider leading were split
+     into several headings ("> Willkommen an der" / "Universität Münster", 20 pt, gap 0.65; "Geschäftsordnung der
+     Findungskommission / der Universität Münster / vom 10. April 2025", bold 11 pt, gap 0.92);
+  2. every line that started like a list item began a new block, and every such block became a list item, so wrapped
+     lines such as "… jährt sich in diesem Jahr zum" / "200. Mal. Am 18. November …" became one-item lists.
+* **Decision.**
+  - `_max_line_gap`: display lines (both bold, or both ≥ 1.25 × body size) of the same size continue the block up to
+    1.0 × font size; a line that starts a numbered heading ("§ 2", "2. …") or ends with ":" (an info-box label) does not.
+  - `_wrapped_marker_line`: a line with a marker continues a paragraph when the block so far is not a list item, its
+    last line is full (within 12 % of the column width), does not end a sentence or with ":", and the new line starts at
+    the paragraph's left edge.
+  - `_isolated_enumerations`: an item marked with a number, letter, roman numeral, dash or asterisk needs a second item
+    of the same kind at the same indent on the page, or the previous/next number or letter on the page or a neighbouring
+    page (a list continued on the next page); otherwise it is text. Bullet glyphs keep single-item lists.
+* **Check (no AI).** Old and new segmentation in one process on 14 Test Files and 13 fixtures: titles — 3 files changed,
+  all corrections (Erstsemester cover title one H1; db2516 "§ 18" joined to its heading; db2522 three-line title and
+  ten "§ n" + heading pairs joined); a first version also joined "14 Professuren" / "Besonderheit:" in lehrreich, which
+  led to the ":" rule. Lists — 7 files changed: wrapped lines back into their paragraphs (PerEpi, Erstsemester, db2516,
+  db2522 — two of them had been H5 headings —, wissen_leben), isolated items as text ("23. Juni 2026", footnotes
+  "* …"); a first version turned "4." of the list continued on GPT.pdf p. 3 into text, which led to the number-sequence
+  rule.
+* **Check (with AI, one run each).** Author's batch before vs a new batch after, both evaluated with pdfeval catalogue
+  1.5.0: mean Q 0.879 → 0.891, mean S 0.783 → 0.807, mean T unchanged (0.975); core requirements not met PER-07 5 → 3,
+  PER-08 5 → 3, PER-11 2 → 1, PER-09 2 → 1, PER-10 2 → 3; largest gains Erstsemester (Q 0.849 → 0.904), db2522
+  (0.855 → 0.903), lehrreich (0.842 → 0.890), wissen_leben (0.841 → 0.878). The evaluation sample depends on the file
+  hash, which changes with each remediation run: preserve-route files not touched by the change moved by up to 0.02 in
+  Q; the drop of db2516 (PER-07, PER-10) comes from identical data judged differently and from other sampled pages.
+* **Not solved.** Titles whose lines have different font sizes (db2516 "Prüfungsordnung" / "der Universität Münster …"
+  / "vom 26. Februar 2025"); heading staircase (L-SEM-23); generic document titles (OPE-04).
+
+## D45 Run time: parallel structure calls, formula search on candidate pages (2026-11-16)
+
+* **Context.** A GPT.pdf run on the university VM took 333 s. The author asked where the time goes and to shorten it
+  without making results worse. Measured on the VM (development log 2026-11-16): PaddleOCR 90 s for one scanned page
+  (start and model load 4 s), `formula_recognition` 99 s (of which 5 s VLM; PP-DocLayout over all 13 pages and
+  PP-FormulaNet the rest), `genai_tables` 45 s for 10 sequential calls, `llm_refine` 35 s for 2 calls, one of them
+  repeated because of the answer format.
+* **Decision (adopted).**
+  1. `llm_refine` and `genai_tables` build all requests first and send them through `call_all` with up to
+     `PDFA11Y_AI_CONCURRENCY` calls at a time (as D43); answers are applied in chunk/page order. A refine request
+     depends only on the rule result of its own chunk, a table request only on the page's text and image, which
+     earlier answers do not change.
+  2. `formula_recognition` runs PP-DocLayout only on pages with a Figure, a math font or a non-ASCII math character
+     (`formula_candidate_pages`, parameter `candidate_pages_only`, default on); `paddle_runner.py layout` takes an
+     optional page list.
+  3. The gateway ledger sums latency, tokens and cost of both attempts when a corrective second request is sent
+     (before, the first attempt was missing from the ledger and the budget).
+* **Checks (adopted parts).**
+  - Unit tests: with scripted gateways the IR is identical sequentially and in parallel (alt text, tables including
+    revised tables, refine with different page orders per chunk); reversing the application order makes the table
+    and refine tests fail (mutation check).
+  - Formulas without AI (`recognizer: pp_formulanet`) on the stored IRs of 12 documents, all pages vs candidate
+    pages: identical formulas in all (GPT.pdf 6, arXiv:1706.03762 25, ten Test Files 0); stage time on the Mac e.g.
+    PerEpi 60.3 → 7.9 s, db2516 28.2 → 4.2 s, GPT.pdf 34.8 → 22.5 s; unchanged where every page has an image
+    (wissen_leben, lehrreich).
+  - With AI (`pdfa11y rerun --from-stage layout`, `PDFA11Y_AI_CONCURRENCY` 1 vs 2, gemma-4-31B-it via uniGPT, one run
+    each, `e3_parallel_structure_tables.json`): all 45 refine/table requests byte-identical between the variants.
+
+    | Document | `llm_refine` (1 → 2) | `genai_tables` (1 → 2) | stages after layout (1 → 2) |
+    |---|---|---|---|
+    | GPT.pdf | 56.6 → 48.3 s | 48.9 → 30.3 s | 147.1 → 117.1 s |
+    | wissen_leben_10_2026 | 196.0 → 116.2 s | 42.5 → 48.5 s | 453.4 → 327.4 s |
+    | lehrreich_deutsch_web | 211.8 → 118.7 s | 82.6 → 61.0 s | 556.5 → 382.3 s |
+
+    Role counts after the table step are equal except one heading in lehrreich (H4 vs H5) with identical request
+    hashes, i.e. a variation of the model service. The GPT.pdf reruns ended in the writer in both variants (L-OPS-16).
+* **Not adopted.**
+  - *Accepting the first refine answer.* gemma-4 returns `blocks`/`page_orders` as objects in about half of the calls
+    (L-OPS-15). A lossless conversion of the first answer was implemented and replayed against the stored answers of
+    GPT.pdf: the first answer differs in content from the corrected second one and would have tagged
+    "H1-looking section title" as H2 and the following section headings one level lower. The conversion was removed.
+  - *OCR at 200 dpi.* Word F1 and umlaut recall on 18 rendered pages of six Test Files were equal or slightly higher
+    than at 300 dpi (umlaut words 1151 vs 1146 of 1156), and recognition on the VM halved (91.5 → 45.7 s for GPT.pdf
+    p. 13). On the real scan `fixtures/eval/scanned_memo.pdf`, however, the bullets "•" were not recognised at 200 dpi
+    and the three list items became paragraphs; on `fixtures/pilot/scanned.pdf` paragraphs were split differently
+    (`e4_ocr_dpi.json`). OCR stays at 300 dpi.
 
 ## P1 Remove `llm_refine` from `hybrid` (proposed, 2026-11-08)
 
