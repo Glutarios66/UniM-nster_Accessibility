@@ -1,7 +1,7 @@
 # Thesis chapter 4: Conceptual Design & Implementation
 
 LaTeX text of chapter 4 of the thesis, written on 2026-11-14 from the implementation and the documents in `docs/`,
-updated on 2026-11-16 (state of the code: pdfa11y 0.1.0, IR schema 1.1.0; pdfeval 1.0.0, catalogue 1.3.0, scoring
+updated on 2026-11-16 (state of the code: pdfa11y 0.1.0, IR schema 1.1.0; pdfeval 1.0.0, catalogue 1.4.0, scoring
 configuration 1.4.0, report schema 1.4.0).
 
 Update of 2026-11-16: veraPDF reuse in the validation step (D42), parallel alt-text requests (D43), plain-language

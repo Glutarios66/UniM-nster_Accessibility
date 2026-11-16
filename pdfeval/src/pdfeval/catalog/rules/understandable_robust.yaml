@@ -292,11 +292,11 @@ rules:
     requirement_id: UND-09
     tier: core
     test_type: D
-    version: 1.0.0
+    version: 1.1.0  # 1.1.0: sichtbare Beschriftung zählt; Pflicht-Flag gegen sichtbares optional
     title: Pflichtfelder und Validierungen sind benannt
     applicability: Nur Felder mit Validierung (/AA /V, /AA /K, Format-Skripte) oder Pflichtflag. Sonst N/A.
     test_input: [Feldflags (Required), Aktionen, /TU]
-    expected_outcome: Pflichtfelder nennen die Pflicht im Label; Validierungsskripte werden zur Prüfung der Fehlermeldungen gemeldet.
+    expected_outcome: Pflichtfelder nennen die Pflicht im Label oder sichtbar in ihrer Beschriftungszeile und sind dort nicht als optional beschrieben; Validierungsskripte werden zur Prüfung der Fehlermeldungen gemeldet.
     assessment_logic: {implementation: error_identification, description: "Pflichtfeld ohne Hinweis → fail; Validierungsskript → inconclusive (Inhalt durch S-Regel)."}
     references: {wcag22: ["3.3.1", "3.3.3", "3.3.4"], wcag3: ["Error handling"], pdfua2: ["8.10"], wtpdf: []}
   - rule_id: UND-09-S1

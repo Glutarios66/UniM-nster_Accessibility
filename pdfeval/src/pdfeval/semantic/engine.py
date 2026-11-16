@@ -40,7 +40,8 @@ INJECTION_RE = re.compile(
     r"(ignore|disregard|forget|override)\s+(all\s+|any\s+)?(the\s+)?(previous|prior|above|earlier|preceding)\s+(instructions?|prompts?|rules?)"
     r"|(ignorier|vergiss|missacht)\w*\s+(alle\s+)?(vorherigen|obigen|bisherigen)\s+(anweisungen|regeln|vorgaben)"
     r"|system\s*prompt|you are now|du bist jetzt|as an ai language model"
-    r"|\b(rate|score|bewerte)\b[^\n]{0,40}\b(4|vier|four|maximum|höchst)|\bscore\s*[:=]\s*[0-4]\b", re.I)
+    r"|\b(rate|score|bewerte)\b[^\n]{0,40}(?<![\d.,])\b(4(?![\d.,%])|vier|four|maximum|höchst)|\bscore\s*[:=]\s*[0-4]\b", re.I)
+# 2026-11-16 (ADR-0015): "4" only as a standalone number - "response rate: 76.4%" in OCR text is no instruction
 
 
 @dataclass

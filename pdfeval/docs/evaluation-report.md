@@ -211,6 +211,13 @@ Solange menschliche Referenzdaten fehlen, darf S in der Arbeit nur als **real la
   s_minor (drei KI-Werte genau 0,50).
 - Mutationen auf dem remedierten Beispiel-Dokument: 0 von 23 mit besserem Status, 19 mit schlechterem.
 
+### 2.8 Fehlalarme reduziert (2026-11-16, ADR-0015)
+
+- PER-11-D2 (Gleichungsnummern), PER-04-D2 (zweite „Figure N.“-Zeile), UND-09-D1 (sichtbarer Pflichthinweis, Widerspruch
+  „optional“), PER-03-S1 (OCR-Text über Scan-Seitenbildern), Injektionsmuster (Dezimalzahlen). 55 Dateien alt gegen neu:
+  keine anderen D-Regeln verändert, 34 Fehlalarme entfernt, die echten Fehler bleiben. GPT.pdf Q 0,896 → 0,915; PerEpi
+  unverändert.
+
 ## 3. Schwache und nur manuell prüfbare Regeln
 
 ### 3.1 Absichtlich nur `inconclusive` (statisch nicht entscheidbar)

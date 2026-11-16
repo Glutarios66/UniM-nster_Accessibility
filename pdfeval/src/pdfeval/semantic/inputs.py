@@ -121,6 +121,20 @@ def alt_equivalence(ctx, params) -> list[Item]:
     return items
 
 
+def _ocr_text_over(ctx: CheckContext, page, bbox) -> str:
+    """Text of invisible (render mode 3) lines inside ``bbox`` that are tagged (have a structure element)."""
+    from pdfeval.checks.content import _line_roles
+    x0, y0, x1, y1 = bbox
+    out = []
+    for ln in page.lines:
+        if not ln.invisible:
+            continue
+        cx, cy = (ln.bbox[0] + ln.bbox[2]) / 2, (ln.bbox[1] + ln.bbox[3]) / 2
+        if x0 <= cx <= x1 and y0 <= cy <= y1 and _line_roles(ctx, ln):
+            out.append(ln.text)
+    return " ".join(out).strip()
+
+
 @builder("decorative_classification")
 def decorative_classification(ctx, params) -> list[Item]:
     items = []
@@ -128,8 +142,15 @@ def decorative_classification(ctx, params) -> list[Item]:
         area = p.width * p.height
         for k, x in enumerate(p.paints):
             if x.kind == "image" and x.artifact and (x.bbox[2] - x.bbox[0]) * (x.bbox[3] - x.bbox[1]) > 0.002 * area:
-                items.append(Item(f"artifact-img p{p.index}#{k}", p.index, None, "Aktuelle Einstufung: Artefakt (dekorativ, für AT verborgen)",
-                                  [_crop(ctx, p.index, x.bbox)], "Bild: als Artefakt markiertes Bild."))
+                ocr = _ocr_text_over(ctx, p, x.bbox)  # 1.1.0: scanned page whose text is a tagged OCR layer
+                data = "Aktuelle Einstufung: Artefakt (dekorativ, für AT verborgen)"
+                note = "Bild: als Artefakt markiertes Bild."
+                if ocr:
+                    data += ("\nÜber dem Bild liegt eine unsichtbare, getaggte OCR-Textschicht, die Screenreader vorlesen:\n"
+                             + _clip(ocr, 1500))
+                    note += (" Daten: der getaggte OCR-Text über dem Bild. Ein Scan-Seitenbild ist richtig als Artefakt "
+                             "eingestuft, wenn seine Information als Text zugänglich ist; bewerte, ob Information fehlt.")
+                items.append(Item(f"artifact-img p{p.index}#{k}", p.index, None, data, [_crop(ctx, p.index, x.bbox)], note))
     for e, alt, loc in _figures(ctx, False):
         if loc:
             items.append(Item(f"fig#{e.idx}", loc[0], ctx.elem_label(e.idx),

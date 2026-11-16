@@ -1,0 +1,693 @@
+{
+ "date": "2026-11-16",
+ "files": 55,
+ "rules_changed": [
+  "PER-11-D2",
+  "PER-04-D2",
+  "UND-09-D1"
+ ],
+ "other_D_rule_differences": 0,
+ "per_file": {
+  "Test Files/00_Abschlussbericht_FuE-Vorhaben-PerEpi-Final (1).pdf": {
+   "T": [
+    0.8529,
+    0.8529
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ]
+  },
+  "Test Files/Beispiel-Dokument_Rev1.pdf": {
+   "T": [
+    0.7683,
+    0.7683
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ]
+  },
+  "Test Files/Beispiel_PDF-mit-Titel_ungetaggt_Rev1.0.0.pdf": {
+   "T": [
+    0.8,
+    0.8
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ]
+  },
+  "Test Files/Beispiel_PDF-mit-Ueberschriften_ungetaggt_Rev1.0.0.pdf": {
+   "T": [
+    0.7794,
+    0.7794
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ]
+  },
+  "Test Files/GPT.pdf": {
+   "T": [
+    0.3725,
+    0.3846
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ],
+   "UND-09-D1": {
+    "old_fails": [
+     "None|Feld enable_alt|Pflichtfeld ohne Hinweis im Label|Generate image alternative text",
+     "None|Feld enable_ocr|Pflichtfeld ohne Hinweis im Label|Enable OCR",
+     "None|Feld full_name|Pflichtfeld ohne Hinweis im Label|Full name",
+     "None|Feld preferred_output|Pflichtfeld ohne Hinweis im Label|Prefer tagged PDF"
+    ],
+    "new_fails": [
+     "None|Feld enable_alt|als Pflichtfeld markiert, sichtbar aber als optional beschri|Optional capabilities: OCR Image descriptions",
+     "None|Feld enable_ocr|als Pflichtfeld markiert, sichtbar aber als optional beschri|Optional capabilities: OCR Image descriptions",
+     "None|Feld preferred_output|Pflichtfeld ohne Hinweis im Label oder in der sichtbaren Bes|Prefer tagged PDF"
+    ]
+   }
+  },
+  "Test Files/Informationen für Erstsemester.pdf": {
+   "T": [
+    0.8506,
+    0.8506
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ]
+  },
+  "Test Files/gesamt_mit_db2516.pdf": {
+   "T": [
+    0.7873,
+    0.7873
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ]
+  },
+  "Test Files/gesamt_mit_db2522.pdf": {
+   "T": [
+    0.7126,
+    0.7126
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ]
+  },
+  "Test Files/gesamtmitdb2518.pdf": {
+   "T": [
+    0.7162,
+    0.7162
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ]
+  },
+  "Test Files/gesamtmitdb2632.pdf": {
+   "T": [
+    0.7745,
+    0.7745
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ]
+  },
+  "Test Files/info_plagiate_prueflinge.pdf": {
+   "T": [
+    0.3819,
+    0.3819
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ]
+  },
+  "Test Files/isced_2013_fields_of_education_code_list.pdf": {
+   "T": [
+    0.7059,
+    0.7059
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ]
+  },
+  "Test Files/lehrreich_deutsch_web.pdf": {
+   "T": [
+    0.6352,
+    0.6352
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ]
+  },
+  "Test Files/wissen_leben_10_2026.pdf": {
+   "T": [
+    0.4374,
+    0.4374
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ]
+  },
+  "out/batch_2026-11-15_220738/00_Abschlussbericht_FuE-Vorhaben-PerEpi-Final (1).pdf": {
+   "T": [
+    0.9886,
+    0.9886
+   ],
+   "status": [
+    "baseline_incomplete",
+    "baseline_incomplete"
+   ]
+  },
+  "out/batch_2026-11-15_220738/Beispiel-Dokument_Rev1.pdf": {
+   "T": [
+    0.9838,
+    0.9838
+   ],
+   "status": [
+    "baseline_incomplete",
+    "baseline_incomplete"
+   ]
+  },
+  "out/batch_2026-11-15_220738/Beispiel_PDF-mit-Titel_ungetaggt_Rev1.0.0.pdf": {
+   "T": [
+    1.0,
+    1.0
+   ],
+   "status": [
+    "baseline_incomplete",
+    "baseline_incomplete"
+   ]
+  },
+  "out/batch_2026-11-15_220738/Beispiel_PDF-mit-Ueberschriften_ungetaggt_Rev1.0.0.pdf": {
+   "T": [
+    1.0,
+    1.0
+   ],
+   "status": [
+    "baseline_incomplete",
+    "baseline_incomplete"
+   ]
+  },
+  "out/batch_2026-11-15_220738/Informationen für Erstsemester.pdf": {
+   "T": [
+    0.9614,
+    0.9614
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ]
+  },
+  "out/batch_2026-11-15_220738/gesamt_mit_db2516.pdf": {
+   "T": [
+    0.9835,
+    0.9835
+   ],
+   "status": [
+    "baseline_incomplete",
+    "baseline_incomplete"
+   ]
+  },
+  "out/batch_2026-11-15_220738/gesamt_mit_db2522.pdf": {
+   "T": [
+    0.929,
+    0.929
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ]
+  },
+  "out/batch_2026-11-15_220738/gesamtmitdb2518.pdf": {
+   "T": [
+    0.9846,
+    0.9846
+   ],
+   "status": [
+    "baseline_incomplete",
+    "baseline_incomplete"
+   ]
+  },
+  "out/batch_2026-11-15_220738/gesamtmitdb2632.pdf": {
+   "T": [
+    0.9846,
+    0.9846
+   ],
+   "status": [
+    "baseline_incomplete",
+    "baseline_incomplete"
+   ]
+  },
+  "out/batch_2026-11-15_220738/info_plagiate_prueflinge.pdf": {
+   "T": [
+    0.936,
+    0.936
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ]
+  },
+  "out/batch_2026-11-15_220738/isced_2013_fields_of_education_code_list.pdf": {
+   "T": [
+    0.9545,
+    0.9545
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ]
+  },
+  "out/batch_2026-11-15_220738/lehrreich_deutsch_web.pdf": {
+   "T": [
+    0.9638,
+    0.9638
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ]
+  },
+  "out/batch_2026-11-16_101134/GPT.pdf": {
+   "T": [
+    0.9409,
+    0.9608
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ],
+   "PER-11-D2": {
+    "old_fails": [
+     "6|None|listenartige Zeile nicht als Liste getaggt (Rollen: ['Captio|(1) Einstein relation",
+     "6|None|listenartige Zeile nicht als Liste getaggt (Rollen: ['Captio|(2) Definite integral",
+     "6|None|listenartige Zeile nicht als Liste getaggt (Rollen: ['Captio|(3) Finite series",
+     "6|None|listenartige Zeile nicht als Liste getaggt (Rollen: ['Captio|(4) Conditional probability",
+     "6|None|listenartige Zeile nicht als Liste getaggt (Rollen: ['Captio|(5) Matrix determinant"
+    ],
+    "new_fails": []
+   },
+   "PER-04-D2": {
+    "old_fails": [
+     "5|None|Unterschrift nicht als Caption getaggt (Rollen: ['P', 'Sect'|Figure 1. A three-stage flow from PDF input, throu"
+    ],
+    "new_fails": []
+   },
+   "UND-09-D1": {
+    "old_fails": [
+     "None|Feld enable_alt|Pflichtfeld ohne Hinweis im Label|Generate image alternative text",
+     "None|Feld enable_ocr|Pflichtfeld ohne Hinweis im Label|Enable OCR",
+     "None|Feld full_name|Pflichtfeld ohne Hinweis im Label|Full name",
+     "None|Feld preferred_output|Pflichtfeld ohne Hinweis im Label|Prefer tagged PDF"
+    ],
+    "new_fails": [
+     "None|Feld enable_alt|als Pflichtfeld markiert, sichtbar aber als optional beschri|Optional capabilities: OCR Image descriptions",
+     "None|Feld enable_ocr|als Pflichtfeld markiert, sichtbar aber als optional beschri|Optional capabilities: OCR Image descriptions",
+     "None|Feld preferred_output|Pflichtfeld ohne Hinweis im Label oder in der sichtbaren Bes|Prefer tagged PDF"
+    ]
+   }
+  },
+  "out/gpt_captionfix/remediated.pdf": {
+   "T": [
+    0.9372,
+    0.9598
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ],
+   "PER-11-D2": {
+    "old_fails": [
+     "6|None|listenartige Zeile nicht als Liste getaggt (Rollen: ['Captio|(1) Einstein relation",
+     "6|None|listenartige Zeile nicht als Liste getaggt (Rollen: ['Captio|(2) Definite integral",
+     "6|None|listenartige Zeile nicht als Liste getaggt (Rollen: ['Captio|(3) Finite series",
+     "6|None|listenartige Zeile nicht als Liste getaggt (Rollen: ['Captio|(4) Conditional probability",
+     "6|None|listenartige Zeile nicht als Liste getaggt (Rollen: ['Captio|(5) Matrix determinant"
+    ],
+    "new_fails": []
+   },
+   "PER-04-D2": {
+    "old_fails": [
+     "5|None|Unterschrift nicht als Caption getaggt (Rollen: ['P', 'Sect'|Figure 1. Accessibility processing diagram",
+     "5|None|Unterschrift nicht als Caption getaggt (Rollen: ['P', 'Sect'|Figure 2. Example detection coverage"
+    ],
+    "new_fails": []
+   },
+   "UND-09-D1": {
+    "old_fails": [
+     "None|Feld enable_alt|Pflichtfeld ohne Hinweis im Label|Generate image alternative text",
+     "None|Feld enable_ocr|Pflichtfeld ohne Hinweis im Label|Enable OCR",
+     "None|Feld full_name|Pflichtfeld ohne Hinweis im Label|Full name",
+     "None|Feld preferred_output|Pflichtfeld ohne Hinweis im Label|Prefer tagged PDF"
+    ],
+    "new_fails": [
+     "None|Feld enable_alt|als Pflichtfeld markiert, sichtbar aber als optional beschri|Optional capabilities: OCR Image descriptions",
+     "None|Feld enable_ocr|als Pflichtfeld markiert, sichtbar aber als optional beschri|Optional capabilities: OCR Image descriptions",
+     "None|Feld preferred_output|Pflichtfeld ohne Hinweis im Label oder in der sichtbaren Bes|Prefer tagged PDF"
+    ]
+   }
+  },
+  "e5/after/baseline/00_Abschlussbericht_FuE-Vorhaben-PerEpi-Final__1_/remediated.pdf": {
+   "T": [
+    0.9764,
+    0.9764
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ]
+  },
+  "e5/after/baseline/Beispiel-Dokument_Rev1/remediated.pdf": {
+   "T": [
+    0.9789,
+    0.9789
+   ],
+   "status": [
+    "baseline_incomplete",
+    "baseline_incomplete"
+   ]
+  },
+  "e5/after/baseline/Beispiel_PDF-mit-Titel_ungetaggt_Rev1.0.0/remediated.pdf": {
+   "T": [
+    1.0,
+    1.0
+   ],
+   "status": [
+    "baseline_incomplete",
+    "baseline_incomplete"
+   ]
+  },
+  "e5/after/baseline/Beispiel_PDF-mit-Ueberschriften_ungetaggt_Rev1.0.0/remediated.pdf": {
+   "T": [
+    1.0,
+    1.0
+   ],
+   "status": [
+    "baseline_incomplete",
+    "baseline_incomplete"
+   ]
+  },
+  "e5/after/baseline/GPT/remediated.pdf": {
+   "T": [
+    0.9333,
+    0.9523
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ],
+   "PER-11-D2": {
+    "old_fails": [
+     "6|None|listenartige Zeile nicht als Liste getaggt (Rollen: ['Captio|(1) Einstein relation",
+     "6|None|listenartige Zeile nicht als Liste getaggt (Rollen: ['Captio|(2) Definite integral",
+     "6|None|listenartige Zeile nicht als Liste getaggt (Rollen: ['Captio|(3) Finite series",
+     "6|None|listenartige Zeile nicht als Liste getaggt (Rollen: ['Captio|(4) Conditional probability",
+     "6|None|listenartige Zeile nicht als Liste getaggt (Rollen: ['Captio|(5) Matrix determinant"
+    ],
+    "new_fails": []
+   },
+   "PER-04-D2": {
+    "old_fails": [
+     "4|None|Unterschrift nicht als Caption getaggt (Rollen: ['P', 'Sect'|Table 1. Sensor measurements",
+     "4|None|Unterschrift nicht als Caption getaggt (Rollen: ['P', 'Sect'|Table 3. Row headers and wrapped cells",
+     "5|None|Unterschrift nicht als Caption getaggt (Rollen: ['P', 'Sect'|Figure 1. A three-stage flow from PDF input, throu"
+    ],
+    "new_fails": [
+     "4|None|Unterschrift nicht als Caption getaggt (Rollen: ['P', 'Sect'|Table 1. Sensor measurements",
+     "4|None|Unterschrift nicht als Caption getaggt (Rollen: ['P', 'Sect'|Table 3. Row headers and wrapped cells"
+    ]
+   },
+   "UND-09-D1": {
+    "old_fails": [
+     "None|Feld enable_alt|Pflichtfeld ohne Hinweis im Label|Generate image alternative text",
+     "None|Feld enable_ocr|Pflichtfeld ohne Hinweis im Label|Enable OCR",
+     "None|Feld full_name|Pflichtfeld ohne Hinweis im Label|Full name",
+     "None|Feld preferred_output|Pflichtfeld ohne Hinweis im Label|Prefer tagged PDF"
+    ],
+    "new_fails": [
+     "None|Feld enable_alt|als Pflichtfeld markiert, sichtbar aber als optional beschri|Optional capabilities: OCR Image descriptions",
+     "None|Feld enable_ocr|als Pflichtfeld markiert, sichtbar aber als optional beschri|Optional capabilities: OCR Image descriptions",
+     "None|Feld preferred_output|Pflichtfeld ohne Hinweis im Label oder in der sichtbaren Bes|Prefer tagged PDF"
+    ]
+   }
+  },
+  "e5/after/baseline/Informationen_für_Erstsemester/remediated.pdf": {
+   "T": [
+    0.9094,
+    0.9094
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ]
+  },
+  "e5/after/baseline/gesamt_mit_db2516/remediated.pdf": {
+   "T": [
+    0.9393,
+    0.9393
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ]
+  },
+  "e5/after/baseline/gesamt_mit_db2522/remediated.pdf": {
+   "T": [
+    0.8828,
+    0.8828
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ]
+  },
+  "e5/after/baseline/gesamtmitdb2518/remediated.pdf": {
+   "T": [
+    0.9385,
+    0.9385
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ]
+  },
+  "e5/after/baseline/gesamtmitdb2632/remediated.pdf": {
+   "T": [
+    0.9385,
+    0.9385
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ]
+  },
+  "e5/after/baseline/info_plagiate_prueflinge/remediated.pdf": {
+   "T": [
+    0.8721,
+    0.8721
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ]
+  },
+  "e5/after/baseline/isced_2013_fields_of_education_code_list/remediated.pdf": {
+   "T": [
+    0.9878,
+    0.9878
+   ],
+   "status": [
+    "baseline_incomplete",
+    "baseline_incomplete"
+   ]
+  },
+  "e5/after/baseline/lehrreich_deutsch_web/remediated.pdf": {
+   "T": [
+    0.9157,
+    0.9157
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ]
+  },
+  "e5/after/baseline/wissen_leben_10_2026/remediated.pdf": {
+   "T": [
+    0.9326,
+    0.9326
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ]
+  },
+  "/var/folders/r3/59wdpb_d6sg_bvvj_fsrsy7w0000gn/T/tmphnove3z_/eval/memo.pdf": {
+   "T": [
+    0.375,
+    0.375
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ]
+  },
+  "/var/folders/r3/59wdpb_d6sg_bvvj_fsrsy7w0000gn/T/tmphnove3z_/eval/paper.pdf": {
+   "T": [
+    0.375,
+    0.375
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ]
+  },
+  "/var/folders/r3/59wdpb_d6sg_bvvj_fsrsy7w0000gn/T/tmphnove3z_/eval/scanned_memo.pdf": {
+   "T": [
+    0.0667,
+    0.0667
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ]
+  },
+  "/var/folders/r3/59wdpb_d6sg_bvvj_fsrsy7w0000gn/T/tmphnove3z_/eval/tagged_memo.pdf": {
+   "T": [
+    0.6579,
+    0.6579
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ]
+  },
+  "/var/folders/r3/59wdpb_d6sg_bvvj_fsrsy7w0000gn/T/tmphnove3z_/pilot/german.pdf": {
+   "T": [
+    0.4138,
+    0.4138
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ]
+  },
+  "/var/folders/r3/59wdpb_d6sg_bvvj_fsrsy7w0000gn/T/tmphnove3z_/pilot/nonembedded_fonts.pdf": {
+   "T": [
+    0.3525,
+    0.3525
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ]
+  },
+  "/var/folders/r3/59wdpb_d6sg_bvvj_fsrsy7w0000gn/T/tmphnove3z_/pilot/report_figure.pdf": {
+   "T": [
+    0.39,
+    0.39
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ]
+  },
+  "/var/folders/r3/59wdpb_d6sg_bvvj_fsrsy7w0000gn/T/tmphnove3z_/pilot/rotated_form.pdf": {
+   "T": [
+    0.36,
+    0.36
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ]
+  },
+  "/var/folders/r3/59wdpb_d6sg_bvvj_fsrsy7w0000gn/T/tmphnove3z_/pilot/scanned.pdf": {
+   "T": [
+    0.0667,
+    0.0667
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ]
+  },
+  "/var/folders/r3/59wdpb_d6sg_bvvj_fsrsy7w0000gn/T/tmphnove3z_/pilot/table.pdf": {
+   "T": [
+    0.375,
+    0.375
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ]
+  },
+  "/var/folders/r3/59wdpb_d6sg_bvvj_fsrsy7w0000gn/T/tmphnove3z_/pilot/tagged_broken.pdf": {
+   "T": [
+    0.6212,
+    0.6212
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ]
+  },
+  "/var/folders/r3/59wdpb_d6sg_bvvj_fsrsy7w0000gn/T/tmphnove3z_/pilot/tagged_partial.pdf": {
+   "T": [
+    0.5,
+    0.5
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ]
+  },
+  "/var/folders/r3/59wdpb_d6sg_bvvj_fsrsy7w0000gn/T/tmphnove3z_/pilot/two_column.pdf": {
+   "T": [
+    0.4138,
+    0.4138
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ]
+  }
+ },
+ "semantic": {
+  "GPT.pdf (out/gpt_captionfix)": {
+   "before": {
+    "Q": 0.896,
+    "S": 0.8548,
+    "T": 0.9372,
+    "PER-03-S1 p13": 0
+   },
+   "after": {
+    "Q": 0.9153,
+    "S": 0.8709,
+    "T": 0.9598,
+    "PER-03-S1 p13": 4,
+    "PER-03": "pass",
+    "PER-04": "pass"
+   },
+   "note": "first after-run: p13 item inconclusive because INJECTION_RE matched 'rate: 76.4%'; pattern narrowed, then 4"
+  },
+  "PerEpi (out/batch_2026-11-15_220738)": {
+   "before_after_identical": true,
+   "Q": 0.9067,
+   "status": "baseline_met_with_findings"
+  }
+ },
+ "judge": "DeepSeek-V4-Flash via uniGPT, depth quick, one run"
+}

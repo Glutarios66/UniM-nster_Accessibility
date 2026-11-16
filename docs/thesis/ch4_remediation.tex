@@ -510,7 +510,7 @@ most three lines and 160~characters and is either clearly larger than the body t
 without sentence-final punctuation; heading levels are ranked by size and weight, with section numbering as a
 tie-breaker, and then normalised so that no level is skipped. List items are recognised by bullets, enumerators and
 their indentation, captions and table-of-contents entries by patterns. Paragraphs split across columns or pages are
-merged, captions are attached to the nearest figure or table, and the tree is built with a section per heading. Every
+merged, captions are attached to the nearest figure or table, nearest pair first, so that a caption-like title above a figure cannot push the real caption below it onto a neighbouring object, and the tree is built with a section per heading. Every
 element records the rule that produced it, so that errors can be attributed.
 
 \begin{figure}[htbp]

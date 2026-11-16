@@ -100,16 +100,18 @@ rules:
     requirement_id: PER-03
     tier: core
     test_type: S
-    version: 1.0.0
+    version: 1.1.0  # 1.1.0: getaggter OCR-Text über Artefakt-Bildern als Daten
     title: Einstufung dekorativ/informativ ist inhaltlich richtig
     applicability: Bilder, die als Artefakt markiert sind, sowie Figure-Elemente.
     test_input: [Bildausschnitt, aktuelle Einstufung (Artefakt oder Figure), Kontext]
-    expected_outcome: Informative Bilder sind nicht als Artefakt verborgen; rein dekorative Bilder sind keine Figure.
+    expected_outcome: >-
+      Informative Bilder sind nicht als Artefakt verborgen; rein dekorative Bilder sind keine Figure. Ein
+      Scan-Seitenbild als Artefakt ist richtig, wenn seine Information als getaggter OCR-Text zugänglich ist.
     assessment_logic: {implementation: semantic, description: "Rubrik 0–4 je Bild; Median aus 3 Läufen."}
     references: {wcag22: ["1.1.1"], wcag3: ["Decorative images hidden"], pdfua2: ["8.2.2"], wtpdf: []}
     semantic:
       task: decorative_classification
-      prompt_version: "1.0"
+      prompt_version: "1.1"
       max_items: 6
       rubric:
         0: Eindeutig falsch eingestuft (z. B. Diagramm als Artefakt verborgen).
@@ -144,7 +146,7 @@ rules:
     requirement_id: PER-04
     tier: core
     test_type: D
-    version: 1.0.0
+    version: 1.1.0  # 1.1.0: weitere Titelzeile zu bereits beschrifteter Abbildung zählt nicht
     title: Sichtbare Bild- und Tabellenunterschriften sind als Caption getaggt
     applicability: Textzeilen, die mit einem Unterschriftenmuster beginnen (Figure/Fig./Abbildung/Abb./Table/Tabelle + Nummer), in getaggten Dokumenten.
     test_input: [extrahierter Text mit MCID-Zuordnung, Structure Tree]
@@ -479,7 +481,7 @@ rules:
     requirement_id: PER-11
     tier: core
     test_type: D
-    version: 1.1.0
+    version: 1.2.0  # 1.2.0: Gleichungsnummern (Formula/Caption) sind keine Listen
     title: Sichtbare Listen sind als Listen getaggt
     applicability: Textzeilen, die mit einem Aufzählungszeichen oder Nummernmuster beginnen und in Folgen ≥ 2 auftreten, in getaggten Dokumenten.
     test_input: [extrahierter Text, MCID-Zuordnung, Strukturbaum]

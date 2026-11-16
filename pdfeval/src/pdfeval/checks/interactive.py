@@ -303,14 +303,41 @@ def input_purpose_identifiable(ctx: CheckContext, rule) -> list[Finding]:
     return out
 
 
+def _row_text(ctx: CheckContext, f) -> str:
+    """Visible text lines in the row of the field's widgets (vertical overlap > 50 % of the line height)."""
+    texts = []
+    for pg, ai in f.widgets:
+        try:
+            r = ctx.facts.pages[pg].annots[ai].rect
+        except (IndexError, AttributeError):
+            continue
+        for ln in ctx.facts.pages[pg].lines:
+            h = ln.bbox[3] - ln.bbox[1]
+            if not ln.invisible and h > 0 and min(ln.bbox[3], r[3]) - max(ln.bbox[1], r[1]) > 0.5 * h:
+                texts.append(ln.text)
+    return " ".join(dict.fromkeys(texts))
+
+
 @check("error_identification")
 def error_identification(ctx: CheckContext, rule) -> list[Finding]:
     out = []
+    req_re = re.compile(r"pflicht|required|erforderlich|obligatorisch|\*", re.I)
     for f in ctx.facts.fields:
         if f.flags & 2:
-            ok = bool(re.search(r"pflicht|required|erforderlich|obligatorisch|\*", f.tu or "", re.I))
-            out.append(Finding("pass" if ok else "fail", f"Pflichtfeld {'mit' if ok else 'ohne'} Hinweis im Label", M, obj=f"Feld {f.name}",
-                               evidence=f.tu))
+            # 1.1.0: the required flag is exposed to AT; the label must make it perceivable, in /TU or visibly in the
+            # field's row. A visible "optional" contradicts the flag.
+            row = _row_text(ctx, f)
+            if req_re.search(f.tu or ""):
+                out.append(Finding("pass", "Pflichtfeld mit Hinweis im Label (/TU)", M, obj=f"Feld {f.name}", evidence=f.tu))
+            elif req_re.search(row):
+                out.append(Finding("pass", "Pflichtfeld mit sichtbarem Hinweis in der Beschriftung", M, obj=f"Feld {f.name}",
+                                   evidence=row[:120]))
+            elif re.search(r"\boptional", row, re.I):
+                out.append(Finding("fail", "als Pflichtfeld markiert, sichtbar aber als optional beschrieben", M,
+                                   obj=f"Feld {f.name}", evidence=row[:120]))
+            else:
+                out.append(Finding("fail", "Pflichtfeld ohne Hinweis im Label oder in der sichtbaren Beschriftung", M,
+                                   obj=f"Feld {f.name}", evidence=f.tu))
         for k, v in f.aa.items():
             if k.split(":")[-1] in ("V", "K", "F") and v.get("S") == "JavaScript":
                 out.append(Finding("inconclusive", f"Validierungs-/Formatskript ({k}): Fehlermeldung semantisch prüfen", M_JS,

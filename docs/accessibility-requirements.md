@@ -10,7 +10,7 @@ this repository; it is estimated by GenAI judgements in pdfeval, which are model
 
 | Catalogue | File | Size | Origin | Used by |
 |---|---|---|---|---|
-| **Thesis catalogue** | `pdfeval/src/pdfeval/catalog/requirements.yaml` | 43 requirements, 113 rules (catalogue 1.3.0) | Table 3 of the thesis; discrepancies in `pdfeval/docs/catalog-discrepancies.md` | pdfeval (T/S/Q), technology benchmark |
+| **Thesis catalogue** | `pdfeval/src/pdfeval/catalog/requirements.yaml` | 43 requirements, 113 rules (catalogue 1.4.0) | Table 3 of the thesis; discrepancies in `pdfeval/docs/catalog-discrepancies.md` | pdfeval (T/S/Q), technology benchmark |
 | Internal catalogue | `src/pdfa11y/config/requirements.yaml` | 23 requirements | Reconstructed on 2026-11-03 because Table 3 was not yet available ("align with thesis Table 3/4"); generated mapping in [requirements_mapping.md](requirements_mapping.md) | `evaluation_report.json` inside pdfa11y runs |
 
 **Both catalogues use the same identifier scheme, but some identifiers mean different things.**

@@ -839,3 +839,27 @@ thesis relevance.
   not attributed to the fix. `results/caption_pairing_gpt_2026-11-16.json`.
 - **Tests:** pdfa11y 196 passed.
 - **Documentation:** processing-pipeline §3 (captions).
+
+## 2026-11-16 pdfeval: fewer false positives (pdfeval ADR-0015)
+
+- **Trigger:** a second AI model listed possible false positives in nine rules; the author asked to check them and to
+  change only what does not make the evaluation worse.
+- **Check of the claims:** confirmed for PER-11-D2 (equation numbers), PER-04-D2 (second "Figure N." line), UND-04-D1
+  (requirement IDs, positions, capitalised words), UND-08-S1 (rubric demands format/required for every field),
+  PER-03-S1 (scanned page with OCR); partly for UND-09-D1 (one false failure, two real contradictions), PER-17-S1 (sample
+  misses the colour signals on p. 9), OPE-05-S1 (rubric wording); not for UND-06-S1 (applicability already checked).
+- **Change (catalogue 1.4.0):** PER-11-D2 1.2.0, PER-04-D2 1.1.0, UND-09-D1 1.1.0, PER-03-S1 1.1.0; injection pattern
+  narrowed for decimal numbers. New `pdfeval/tests/test_false_positives.py` (each with a case that must still fail) and
+  an injection test (11 instructions caught, 7 harmless texts not).
+- **Check:** 55 PDFs old vs new: no other D rule changed, 15 + 4 false failures removed, UND-09 keeps its real failures;
+  GPT.pdf with DeepSeek: Q 0.896 → 0.915, PER-03 and PER-04 pass; PerEpi unchanged. First semantic after-run showed the
+  page-13 item `inconclusive` (injection pattern hit "rate: 76.4%"), which led to change 5.
+- **Tests:** pdfeval 129 passed.
+- **Documentation:** pdfeval ADR-0015, evaluation-report §2.8; limitations (L-EVAL-02 → R-27); evaluation,
+  accessibility-requirements, technology-stack, implementation; thesis 4.3 (one paragraph, catalogue 1.4.0).
+- **Open:** UND-08-S1, OPE-05-S1, UND-04-D1, PER-17-S1 sampling, evidence class for heuristic D rules.
+
+## 2026-11-16 Thesis chapter 4: caption pairing and test counts
+
+- 4.1 test counts 196 + 129; 4.2 structure analysis: captions paired nearest pair first; figure 13 shows catalogue 1.4.0
+  (regenerated, copied to `docs/thesis/figures/`). The ADR-0015 paragraph and catalogue 1.4.0 in 4.3 were already in place.

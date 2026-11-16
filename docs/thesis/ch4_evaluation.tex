@@ -12,7 +12,7 @@ The second artifact scores any PDF against the 43~requirements of Table~3. It im
 Section~2.2.4 (Figure~2): the requirements are divided into core and supplemental requirements, each requirement is
 translated into evaluation rules, the rules are executed as quantitative (deterministic) or qualitative (GenAI-based)
 tests, and their results are aggregated into scores and a report that keeps technical conformance and semantic
-quality apart. The artifact is the Python package \code{pdfeval} (framework version 1.0.0, rule catalogue 1.3.0,
+quality apart. The artifact is the Python package \code{pdfeval} (framework version 1.0.0, rule catalogue 1.4.0,
 scoring configuration 1.4.0). It can evaluate the output of the remediation artifact, the output of any other tool, or
 an original document before remediation.
 
@@ -129,7 +129,11 @@ the model the identifiers, header references and spans of the cells. In the prob
 short paragraph with a number had been retagged as a heading were judged with both versions; the revised rubric rated
 all 13 below the pass mark, the previous one 9, while the unchanged documents passed equally often. The evidence
 for the table rule is weaker: of three tables with shifted header references, the revised rule detected the one clean
-case, which the previous rule could not see at all.
+case, which the previous rule could not see at all. Four further rules were refined against false alarms found on
+the same test document (pdfeval ADR-0015): equation numbers no longer count as untagged lists, a second ``Figure~N.''
+line above an already captioned figure no longer counts as a missing caption, a required form field counts as marked
+when its visible label says so, and the judge of an image marked as artifact sees the tagged OCR text over it. On
+55~documents, these changes removed only false failures and left all other rules unchanged.
 
 \paragraph{Integrity check.} If the original is given, the evaluator compares it with the evaluated file
 (pdfeval ADR-0006). It renders both page by page and counts pixels that differ by more than 24 in a colour channel;

@@ -83,7 +83,7 @@ model rejects it (D20). OpenAI reasoning models and Gemini 3 are sent without `t
 |---|---|---|---|---|
 | **veraPDF** | 1.30.0 (Java; OpenJDK 26.0.2.1 locally; 1.30.3 on the server) | PDF/UA-1 (`ua1`), PDF/UA-2 + ISO/TS 32005 (`ua2`), WTPDF 1.0 (`wt1a`, `wt1r`) | External process (`adapters/validation/verapdf.py`), profile chosen by PDF version | used |
 | Own structural checker | pdfa11y | Checks S01–S15 on the output PDF (independent of the writer) | `adapters/validation/structural.py` | used |
-| **pdfeval** | 1.0.0 framework, catalogue 1.3.0 (43 requirements, 113 rules; 1.2.0 adds PER-13-S2, pdfeval ADR-0011; 1.3.0 revises PER-08-S1 and PER-13-S1, ADR-0013), report schema 1.3.0 | Requirement-level evaluation T/S/Q | separate package, CLI `pdfeval` | used |
+| **pdfeval** | 1.0.0 framework, catalogue 1.3.0 (43 requirements, 113 rules; 1.2.0 adds PER-13-S2, pdfeval ADR-0011; 1.3.0 revises PER-08-S1 and PER-13-S1, ADR-0013; 1.4.0 fewer false positives, ADR-0015), report schema 1.4.0 | Requirement-level evaluation T/S/Q | separate package, CLI `pdfeval` | used |
 | PAC 2024 | – | – | not integrated (Windows only) | not used |
 | Apache Tika | 3.3.3 | Considered as independent reader view | rejected after measurement (D23) | not used |
 

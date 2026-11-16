@@ -15,6 +15,18 @@ MATH_FONT_RE = re.compile(r"CMMI|CMSY|CMEX|MSAM|MSBM|STIXMath|STIXTwoMath|Cambri
                           r"LMMath|Asana|MathematicalPi|RSFS|ESINT|TeXGyre\w*Math", re.I)
 CAPTION_PARENTS = {"Figure", "Table", "Formula", "L", "Part", "Div", "Aside", "Sect", "Art"}
 HEADING_ROLES = {"H1", "H2", "H3", "H4", "H5", "H6", "H", "Title"}
+EQ_LABEL_RE = re.compile(r"^\s*\(\d{1,3}\)\s")  # equation number "(1) ..."
+CAPTION_KEY_RE = re.compile(r"^\s*(figure|fig\.?|abbildung|abb\.?|table|tab\.?|tabelle|chart|diagramm|grafik)\s*(\d+(?:\.\d+)*)", re.I)
+
+
+def _caption_key(text: str):
+    """("fig", "2") for "Figure 2. ...", "Abb. 2: ..."; ("tab", "3") for tables; None otherwise."""
+    m = CAPTION_KEY_RE.match(text or "")
+    if not m:
+        return None
+    w = m.group(1).lower()
+    kind = "tab" if w.startswith("tab") else "fig"
+    return kind, m.group(2)
 
 
 def _line_roles(ctx: CheckContext, line) -> list[str]:
@@ -90,12 +102,22 @@ def caption_placement(ctx: CheckContext, rule) -> list[Finding]:
 @check("caption_text_tagged")
 def caption_text_tagged(ctx: CheckContext, rule) -> list[Finding]:
     out = []
+    captioned: dict[int, set] = {}  # page -> caption keys of tagged Caption elements (1.1.0)
+    for e in ctx.elems_with_role("Caption"):
+        key = _caption_key(ctx.facts.elem_text(e.idx, 60))
+        for pg in (ctx.facts.elem_pages(e.idx) or []):
+            if key:
+                captioned.setdefault(pg, set()).add(key)
     for p in ctx.facts.pages:
         for ln in p.lines:
             if ln.invisible or ln.artifact_ratio > 0.5 or len(ln.text) > 300 or not CAPTION_RE.match(ln.text):
                 continue
             roles = _line_roles(ctx, ln) if ctx.facts.has_struct_tree else []
             ok = "Caption" in roles
+            if not ok and _caption_key(ln.text) in captioned.get(p.index, set()):
+                out.append(Finding("not_applicable", "weitere Titelzeile zu einer Abbildung/Tabelle, deren Unterschrift "
+                                   "bereits als Caption getaggt ist", M_H, page=p.index, evidence=ln.text[:100]))
+                continue
             out.append(Finding("pass" if ok else "fail", "als Caption getaggt" if ok else
                                f"Unterschrift nicht als Caption getaggt (Rollen: {roles[:3] or 'ungetaggt'})", M_H, page=p.index,
                                evidence=ln.text[:100]))
@@ -212,6 +234,8 @@ def visual_lists_tagged(ctx: CheckContext, rule) -> list[Finding]:
             if not near:
                 continue
             roles = _line_roles(ctx, ln) if ctx.facts.has_struct_tree else []
+            if EQ_LABEL_RE.match(ln.text) and ("Formula" in roles or "Caption" in roles):
+                continue  # 1.1.0: an equation number "(1) ..." tagged as Formula/Caption is a label, not a list item
             ok = any(r in ("LI", "Lbl", "LBody", "L") for r in roles) or any(r == "TOCI" for r in roles)
             out.append(Finding("pass" if ok else "fail", "in LI getaggt" if ok else
                                f"listenartige Zeile nicht als Liste getaggt (Rollen: {roles[:3] or 'ungetaggt'})", M_H,
