@@ -1,0 +1,42 @@
+{
+ "date": "2026-11-16",
+ "change": "rule_based.associate_captions: nearest caption-object pair first",
+ "deterministic_check": "parse/OCR/layout/rule_based on 14 Test Files + 13 fixtures, old vs new pairing in one process: 1 of 27 files changed (GPT.pdf p. 5: chart gets its caption below instead of the title above; Figure 1 gets its caption below; the dot strip gets none)",
+ "genai_check": {
+  "before": {
+   "run": "run-b9a46c9a68d4",
+   "report": "out/eval/GPT.report.json"
+  },
+  "after": {
+   "run": "run-afd999822988",
+   "report": "out/gpt_captionfix/eval/remediated.report.json"
+  },
+  "model_remediation": "gemma-4-31B-it via uniGPT",
+  "judge": "DeepSeek-V4-Flash via uniGPT, depth quick, one run",
+  "attributable": {
+   "figures_p5": "3 -> 2 (dot strip e189 now Artifact, VLM decorative)",
+   "PER-02-S1": "s 0.6667 -> 1.0 (fig#196 item 0 removed)",
+   "PER-03-S1": "s 0.3333 -> 0.6667 (fig#196 item removed; remaining item: OCR page 13, known false alarm)",
+   "PER-04-D2": "fails 1 -> 2: the two bold 'Figure N.' titles above the figures are tagged P, not Caption"
+  },
+  "not_attributable_variance": "PER-08 s 0.25->0.75, OPE-05 s 0.25->0.75, PER-10 s 0.83->0.58 etc.: llm_refine role changes 21 -> 25 (gemma) and a single DeepSeek run (45 of 70 answers cached)",
+  "scores": {
+   "Q": [
+    0.8474,
+    0.896
+   ],
+   "S": [
+    0.7539,
+    0.8548
+   ],
+   "T": [
+    0.9409,
+    0.9372
+   ],
+   "status": [
+    "baseline_not_met",
+    "baseline_not_met"
+   ]
+  }
+ }
+}

@@ -273,3 +273,26 @@ def test_crashing_adapter_uses_its_fallback(fixtures_dir, svc, monkeypatch):
     assert r.status != "failed"
     man = json.loads((r.run_dir / "manifest.json").read_text())
     assert any(d["rule"] == "adapter_crashed" for d in man["decisions"])
+
+
+def test_captions_are_paired_nearest_first():
+    """A caption-like line above a figure must not take the figure from the real caption directly below it and push
+    that caption onto the next object (GPT.pdf p. 5: chart and decorative dot strip, 2026-11-16)."""
+    from types import SimpleNamespace
+    from pdfa11y.adapters.structure.rule_based import _Analyzer
+    from pdfa11y.ir.models import BBox
+    an = SimpleNamespace(body_size=10.0)
+    cap = lambda y0, y1, text: SimpleNamespace(kind="caption", text=text, bbox=BBox(x0=50, y0=y0, x1=500, y1=y1), evidence=[])
+    above = cap(409, 422, "Figure 2. Example detection coverage")          # 29 pt above the chart
+    below = cap(184, 206, "Figure 2. Illustrative bar chart ...")          # 8 pt below the chart
+    chart = {"bbox": BBox(x0=50, y0=214, x1=545, y1=380), "caption": None}
+    dots = {"bbox": BBox(x0=52, y0=151, x1=498, y1=157), "caption": None}  # 27 pt below the real caption
+    _Analyzer.associate_captions(an, {4: [above, below]}, {4: [chart, dots]}, {})
+    assert chart["caption"] is below and dots["caption"] is None
+    assert [e.value for e in below.evidence if e.kind == "caption_distance"] == [8.0] and not above.evidence
+    # without competition the result is as before: the nearest object within 4 x body size
+    lone = cap(184, 206, "Figure 3. Something")
+    fig = {"bbox": BBox(x0=50, y0=214, x1=545, y1=380), "caption": None}
+    far = {"bbox": BBox(x0=50, y0=0, x1=545, y1=100), "caption": None}
+    _Analyzer.associate_captions(an, {0: [lone]}, {0: [far, fig]}, {})
+    assert fig["caption"] is lone and far["caption"] is None

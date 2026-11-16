@@ -818,3 +818,24 @@ thesis relevance.
 - **Figures:** 04 (`genai_alt_text`: parallel requests), 07 (`verapdf`: reuse of the gate run; pdfeval status list),
   13 (catalogue 1.3.0, scoring 1.4.0, report with judgement and evidence classes), 14 (scoring 1.4.0, three-level
   judgement, new status) regenerated and copied to `docs/thesis/figures/`; figure README updated.
+
+## 2026-11-16 Caption pairing: nearest pair first (GPT.pdf p. 5)
+
+- **Trigger:** the author confirmed a finding of the semantic evaluation: on GPT.pdf p. 5 a decorative dot strip was
+  tagged as Figure with the alt text "Figure 2. Illustrative bar chart: Parsing 67 % …", the caption of the chart.
+- **Cause:** `rule_based.associate_captions` took captions in reading order and gave each the nearest *free* object.
+  The bold title "Figure 2. Example detection coverage" above the chart (29 pt) came first and took the chart; the real
+  caption 8 pt below the chart then went to the dot strip 27 pt below it. `rule_semantics` used the caption as
+  provisional alt text. gemma-4 rated the strip decorative with confidence 1.0, but "decorative only without caption"
+  blocked it and the empty alt text of the decorative answer was rejected, so the caption text stayed.
+- **Change:** all caption–object pairs within the existing distance limit are assigned nearest first. New test
+  `test_captions_are_paired_nearest_first`.
+- **Check:** deterministic, old and new pairing on 14 Test Files and 13 fixtures: only GPT.pdf changes (p. 5: chart and
+  Figure 1 get their captions below; the strip gets none). GPT.pdf `auto` (run-afd999822988, gemma-4) + pdfeval with
+  DeepSeek-V4-Flash, one run: the strip is an artifact; PER-02 s 0.67 → 1.0 (pass), PER-03 s 0.33 → 0.67 (only the OCR
+  page 13 item remains, a known limit of the rule); PER-04-D2 1 → 2 fails, because the two bold "Figure N." titles are
+  now tagged P. Q 0.85 → 0.90, S 0.75 → 0.85, status still `baseline_not_met` (lists PER-11, form hints UND-09,
+  PER-04). Changes of PER-08, OPE-05, PER-10 come from a different `llm_refine` result and a single judge run and are
+  not attributed to the fix. `results/caption_pairing_gpt_2026-11-16.json`.
+- **Tests:** pdfa11y 196 passed.
+- **Documentation:** processing-pipeline §3 (captions).

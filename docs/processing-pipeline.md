@@ -148,7 +148,11 @@ Sequence in `_Analyzer.analyze`:
      and carry an internal link of the source, at least 3 on the page and the majority of the block
      (`toc_linked_entries`). A numbered line then starts the next TOCI.
 6. **Continuations.** Paragraphs split across columns or pages are merged (`merge_continuations`).
-7. **Captions** are associated with the nearest figure or table.
+7. **Captions** are associated with the nearest figure or table: per page, all caption–object pairs within
+   4 × body size are assigned in order of increasing distance (ties in reading order), each caption and object at
+   most once (since 2026-11-16; before, captions took the nearest *free* object in reading order, so a caption-like
+   title above a chart could push the real caption below it onto a decorative dot strip, GPT.pdf p. 5). A caption
+   without an object stays a standalone Caption.
 8. **Tree building.**
    - One reading-ordered stream per page.
    - `Sect` per heading (`sections: true`).

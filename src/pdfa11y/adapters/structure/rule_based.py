@@ -585,25 +585,35 @@ class _Analyzer:
             seq[i + 1] = a  # allow chained merges
 
     def associate_captions(self, blocks_by_page, figures_by_page, tables_by_page) -> None:
+        """Pairs captions with figures/tables per page, nearest pair first.
+
+        All caption-object pairs within the distance limit are assigned in order of increasing distance (ties in
+        reading order), each caption and each object at most once. Before 2026-11-16 the captions were taken in
+        reading order and each took its nearest *free* object, so a caption-like line above a chart could take the
+        chart and leave the real caption below it to the next object, e.g. a decorative dot strip (GPT.pdf p. 5)."""
         for pi, blocks in blocks_by_page.items():
-            for b in blocks:
+            pairs = []
+            for order, b in enumerate(blocks):
                 if b.kind != "caption":
                     continue
                 is_table_cap = b.text.strip().lower().startswith(("table", "tab", "tabelle"))
                 cands = (tables_by_page.get(pi, []) if is_table_cap else figures_by_page.get(pi, []))
-                best, best_d = None, 1e9
-                for obj in cands:
+                for oi, obj in enumerate(cands):
                     if obj["caption"] is not None or obj.get("candidate"):
                         continue  # a candidate may become an artifact again: never give it a caption
                     ob = obj["bbox"]
                     if _x_overlap(ob, b.bbox) <= 0:
                         continue
                     d = min(abs(ob.y0 - b.bbox.y1), abs(b.bbox.y0 - ob.y1))
-                    if d < best_d:
-                        best, best_d = obj, d
-                if best is not None and best_d <= 4 * self.body_size:
-                    best["caption"] = b
-                    b.evidence.append(Evidence(kind="caption_distance", value=round(best_d, 1)))
+                    if d <= 4 * self.body_size:
+                        pairs.append((d, order, oi, b, obj))
+            used_caps: set[int] = set()
+            for d, _, _, b, obj in sorted(pairs, key=lambda p: (p[0], p[1], p[2])):
+                if id(b) in used_caps or obj["caption"] is not None:
+                    continue
+                obj["caption"] = b
+                used_caps.add(id(b))
+                b.evidence.append(Evidence(kind="caption_distance", value=round(d, 1)))
 
     # -- tree building ----------------------------------------------------
     def build_tree(self, blocks_by_page, figures_by_page, tables_by_page) -> None:

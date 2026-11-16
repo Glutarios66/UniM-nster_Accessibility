@@ -106,7 +106,7 @@ References exist for 4 documents.
 
 | Suite | Size | Last result |
 |---|---|---|
-| `tests/` (pdfa11y) | 167 test functions, 191 test cases | 195 passed, 2026-11-15 (D42, D43, batch progress, terminal output) |
+| `tests/` (pdfa11y) | 167 test functions, 191 test cases | 196 passed, 2026-11-16 |
 | `pdfeval/tests/` | – | 125 passed, 2026-11-16 (120 on 2026-11-14) |
 | pdfeval mutation tests | 43 mutations | 42/43 detected, 43/43 monotone (`pdfeval/docs/validation/mutations.md`, 2026-11-04) |
 
