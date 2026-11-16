@@ -570,7 +570,10 @@ formulas with the layout model PP-DocLayout, transcribes them to LaTeX with the 
 cross-checks both in \code{hybrid}, and attaches a spoken description as alternative text and MathML for PDF/UA-2.
 \code{genai\_alt\_text} asks the VLM for an alternative text or a ``decorative'' decision for each figure, based on
 the page, a crop and the surrounding text, in the language of the document; decorative is accepted only at a
-confidence of at least 0.85, and texts written by the author are never overwritten. For complex figures such as
+confidence of at least 0.85, and texts written by the author are never overwritten. The requests for all figures are
+first built in document order and then sent with up to two parallel calls; the answers are applied in the same order
+(decision D43). On the three test documents with the most figures, this shortened the step from 352\,s to 223\,s in
+total, with byte-identical requests and the same alternative texts except for two words in one of 127. For complex figures such as
 charts and diagrams, \code{genai\_long\_description} reads the figure twice with different framings and keeps only
 the facts on which both readings agree. Finally, \code{navigation\_links} adds invisible links for cross-references
 such as ``Chapter~3.2'', for table-of-contents lines and for plain URLs.
@@ -638,7 +641,11 @@ Validation always runs on the output PDF, never on the IR (Figure~\ref{fig:valid
 feedback within the run. An independent structural checker re-parses the file without using any code of the writer
 and runs fifteen checks, among them the round trip between MCIDs, structure elements and ParentTree, and the rule that
 all painted content is either tagged or an artifact. veraPDF checks the official machine-checkable rules of PDF/UA-1
-or PDF/UA-2, chosen by the PDF version. If a dataset annotation is available, a ground-truth comparison measures
+or PDF/UA-2, chosen by the PDF version. If the conformance gate has accepted its candidate, the output consists of
+exactly the bytes the gate has already validated; the validation step then reuses that result instead of running
+veraPDF a second time, but only if the hash, the profile and the validator version match (decision D42). Over 17
+runs on the test documents, no result changed, and in all 8 runs with a reused result a fresh validation of the same
+file gave the same result. If a dataset annotation is available, a ground-truth comparison measures
 headings, language and the counts of lists, tables and figures.
 
 \begin{figure}[htbp]

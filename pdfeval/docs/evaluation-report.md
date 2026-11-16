@@ -203,6 +203,14 @@ Solange menschliche Referenzdaten fehlen, darf S in der Arbeit nur als **real la
   gemischt. Schwach belegt (n = 3).
 - Daten und Skripte: `docs/validation/semantic-probe-2026-11-15/`.
 
+### 2.7 Dreistufiges Urteil je Kernanforderung (2026-11-15, ADR-0014)
+
+- Neu berechnet über 128 gespeicherte Berichte: mit KI-Bewertung wechselt 1 von 13 (PerEpi, `baseline_not_met` →
+  `baseline_met_with_findings`), ohne KI 8 von 115 (`baseline_not_met` → `baseline_incomplete`). Status und Q
+  gleichsinnig (12 von 12 Paaren). Sensitivität: 18 von 27 Schwellenkombinationen ohne Wechsel; PerEpi hängt an
+  s_minor (drei KI-Werte genau 0,50).
+- Mutationen auf dem remedierten Beispiel-Dokument: 0 von 23 mit besserem Status, 19 mit schlechterem.
+
 ## 3. Schwache und nur manuell prüfbare Regeln
 
 ### 3.1 Absichtlich nur `inconclusive` (statisch nicht entscheidbar)

@@ -1,7 +1,13 @@
 # Thesis chapter 4: Conceptual Design & Implementation
 
-LaTeX text of chapter 4 of the thesis, written on 2026-11-14 from the implementation and the documents in `docs/`
-(state of the code: pdfa11y 0.1.0, IR schema 1.1.0; pdfeval 1.0.0, catalogue 1.2.0, scoring configuration 1.3.0).
+LaTeX text of chapter 4 of the thesis, written on 2026-11-14 from the implementation and the documents in `docs/`,
+updated on 2026-11-16 (state of the code: pdfa11y 0.1.0, IR schema 1.1.0; pdfeval 1.0.0, catalogue 1.3.0, scoring
+configuration 1.4.0, report schema 1.4.0).
+
+Update of 2026-11-16: veraPDF reuse in the validation step (D42), parallel alt-text requests (D43), plain-language
+command-line output and batch progress, image inputs of the semantic rules, revised PER-08-S1 and PER-13-S1 with the
+probe (pdfeval ADR-0013), evidence classes, three-level judgement per requirement and the status
+`baseline_met_with_findings` (pdfeval ADR-0014), test counts (195 + 125). Figures 04, 07, 13 and 14 regenerated.
 
 ## Files
 

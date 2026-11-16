@@ -1,7 +1,7 @@
 % ---------------------------------------------------------------------------------------------------------------------
 % 4.3 Artifact 2: MuensterPDF Evaluation (package pdfeval)
-% Sources: pdfeval/README.md, pdfeval/docs/adr/0001-0012, pdfeval/src/pdfeval/ (runner.py, scoring.py,
-% catalog/scoring.yaml 1.3.0, catalog/requirements.yaml, catalog/rules/*.yaml, semantic/engine.py, providers.py),
+% Sources: pdfeval/README.md, pdfeval/docs/adr/0001-0014, pdfeval/src/pdfeval/ (runner.py, scoring.py,
+% catalog/scoring.yaml 1.4.0, catalog/requirements.yaml, catalog/rules/*.yaml, semantic/engine.py, providers.py),
 % docs/evaluation.md, docs/design-decisions.md (D40).
 % ---------------------------------------------------------------------------------------------------------------------
 
@@ -12,8 +12,8 @@ The second artifact scores any PDF against the 43~requirements of Table~3. It im
 Section~2.2.4 (Figure~2): the requirements are divided into core and supplemental requirements, each requirement is
 translated into evaluation rules, the rules are executed as quantitative (deterministic) or qualitative (GenAI-based)
 tests, and their results are aggregated into scores and a report that keeps technical conformance and semantic
-quality apart. The artifact is the Python package \code{pdfeval} (framework version 1.0.0, rule catalogue 1.2.0,
-scoring configuration 1.3.0). It can evaluate the output of the remediation artifact, the output of any other tool, or
+quality apart. The artifact is the Python package \code{pdfeval} (framework version 1.0.0, rule catalogue 1.3.0,
+scoring configuration 1.4.0). It can evaluate the output of the remediation artifact, the output of any other tool, or
 an original document before remediation.
 
 \subsection{Design Objectives and Requirements}
@@ -119,7 +119,17 @@ plausible, or whether a visible data table is tagged as a table. Following the a
 evaluators for accessibility \citeTBD{Kumar et al., 2025}, a model rates each sampled item on a rubric from 0 to 4
 that the rule defines; Listing~\ref{lst:rule} shows an example. The model receives only the data the rule needs, for
 instance an image crop and the alternative text, and answers in a fixed JSON format with score, rationale, evidence and
-confidence.
+confidence. Twenty of the thirty input builders attach an image: the whole page for questions about the visible
+layout (heading levels, reading order, grouping, lists, tables on the page) or a crop for questions about one object
+(alternative text, table headers, formulas); the remaining rules are language questions and send text only. The page
+image always comes together with the tagged data, because remediation changes what a screen reader receives and not
+what the page looks like. Two rules were revised after a targeted probe (pdfeval ADR-0013): the rubric for heading
+levels now also counts text that is tagged as a heading but is none, such as a statistic, and the table rule now shows
+the model the identifiers, header references and spans of the cells. In the probe, 13 test documents in which one
+short paragraph with a number had been retagged as a heading were judged with both versions; the revised rubric rated
+all 13 below the pass mark, the previous one 9, while the unchanged documents passed equally often. The evidence
+for the table rule is weaker: of three tables with shifted header references, the revised rule detected the one clean
+case, which the previous rule could not see at all.
 
 \paragraph{Integrity check.} If the original is given, the evaluator compares it with the evaluated file
 (pdfeval ADR-0006). It renders both page by page and counts pixels that differ by more than 24 in a colour channel;
@@ -184,10 +194,17 @@ the text representation), or if the integrity check fails, $Q$ is capped at 0.40
 could score well by losing content. $Q$ is marked as provisional if less than 80\,\% of the applicable core
 requirements are tested, and it is not computed if $T$ or $S$ is missing, for example when no model was configured.
 
-Besides the scores, the report states a \emph{conformance status}. It is \code{baseline\_not\_met} if a core rule
-fails or the semantic score of a core requirement is below 0.75, \code{baseline\_incomplete} if an applicable core
-rule is inconclusive, \code{baseline\_met\_plus} if in addition every supplemental rule passes, and
-\code{baseline\_met} otherwise. A failed integrity check overrides it in the headline. The requirement UND-05 (clear
+Besides the scores, the report states a \emph{conformance status}. A strict rule, under which a single failing
+instance of any core rule fails the document, would treat one skipped heading among dozens like a lost table. Each
+core requirement is therefore judged on three levels by its worst rule: a failing deterministic rule whose instance
+score is at least 0.95 is tolerated, a score between 0.80 and 0.95 is a minor finding, and a lower score means the
+requirement is not met; a semantic rule below the pass mark of 0.75 is a minor finding down to 0.50 and not met below.
+The two blocker requirements remain strict. The status is \code{baseline\_not\_met} if a core requirement is not met,
+\code{baseline\_incomplete} if an applicable core rule is inconclusive, \code{baseline\_met\_with\_findings} if some
+core requirements have minor findings, \code{baseline\_met\_plus} if in addition every supplemental rule passes, and
+\code{baseline\_met} otherwise. The strict status is still reported for comparison. The thresholds are settings, not
+calibrated values; recomputing 128 stored reports, only documents at the boundary changed with them. A failed
+integrity check overrides the status in the headline. The requirement UND-05 (clear
 language) enters $S$ but not the status, because it is reported for information only. The status is a statement of
 this framework about the 43~requirements and not a PDF/UA or WCAG certification; Bronze, Silver and Gold of the
 WCAG~3 draft are not used.
@@ -305,8 +322,8 @@ computed; the technical score remains available.
 \label{sec:eval-score}
 
 When all rules have a result, the scores are computed as described in Section~\ref{sec:scoring}: first per rule,
-then per requirement with its status and coverage, then $T$, $S$ and $Q$ with the caps, and finally the conformance
-status. In addition, the report states what $S$ rests on: the number of judged items, how many of them were judged by
+then per requirement with its status, its three-level judgement and its coverage, then $T$, $S$ and $Q$ with the
+caps, and finally the conformance status. In addition, the report states what $S$ rests on: the number of judged items, how many of them were judged by
 a model or by the prefilter, how many lay near the threshold and how many were repeated. A semantic score based on few
 items is less reliable, and this basis makes the difference visible.
 
@@ -318,9 +335,14 @@ standard), the scores with coverage and their basis, the conformance and headlin
 requirement with its rules and findings, the validator results including unmapped rules, the metadata of the semantic
 evaluation including its costs, and the methodology: catalogue and configuration versions with their hashes, the
 sample and the versions of all tools. It also lists every inconclusive rule as an item for manual review, and the
-limitations of the method. The HTML report presents the same content for people: a summary of scores and status,
+limitations of the method. Every rule that is not passed carries an \emph{evidence class} (pdfeval ADR-0013): a
+\emph{confirmed} failure rests on deterministic rules, a \emph{plausible risk} on the judgement of the model, and an
+\emph{unverified} rule could not be decided. The classes do not change any score; they tell the reader how much weight
+a finding can bear. The HTML report presents the same content for people: a summary of scores and status,
 the results grouped by the four principles of WCAG and the findings of every requirement. It is itself written as
-semantic HTML with headings and captioned tables with header cells.
+semantic HTML with headings and captioned tables with header cells. On the command line, the evaluator prints a
+short summary in plain language: the status with its meaning, $Q$, $T$ and $S$, the integrity result and the unmet
+requirements grouped by evidence class.
 
 For batches, \code{pdfeval batch} adds a CSV file with one row per document, and \code{pdfeval compare} shows the
 difference per requirement between two versions of a document, for example before and after remediation. When the

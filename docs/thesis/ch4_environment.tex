@@ -30,10 +30,10 @@ separation keeps DocLayout-YOLO, which is licensed under AGPL-3.0, out of the fr
 
 The code was developed on macOS (Apple Silicon) in Visual Studio Code and versioned with Git; the repository is hosted
 on GitHub. The development was supported by the AI coding assistants Claude and Codex, which worked on the same
-repository, its test suites and its documentation. Both packages have automated test suites based on \code{pytest}. On 14~November~2026, 183~test cases of
-\code{pdfa11y} and 120~test cases of \code{pdfeval} passed. No test calls a real AI model; providers are tested
+repository, its test suites and its documentation. Both packages have automated test suites based on \code{pytest}. On 16~November~2026, 195~test cases of
+\code{pdfa11y} and 125~test cases of \code{pdfeval} passed. No test calls a real AI model; providers are tested
 against local HTTP stand-ins, so the suites can run without keys and without cost. Alongside the code, a
-documentation folder records the architecture, every significant design decision (register D1--D41), known
+documentation folder records the architecture, every significant design decision (register D1--D43), known
 limitations and a chronological development log. These documents are the basis of this chapter.
 
 \subsection{Runtime Environment and Deployment}
@@ -158,7 +158,12 @@ The same use cases are also available as a command-line interface built with Typ
 one document and \code{pdfa11y keys} for the administration of API keys. The command line was not part of the initial
 design but became the main tool for development and experiments, because it gives direct access to the run
 directories. Both interfaces call the same application service, so a run started on the command line and a run
-started through the API behave identically.
+started through the API behave identically. The command line reports its result in plain language: whether the run
+finished and, if a step was only partly successful, why; the veraPDF result with the violated rules described in
+words; the pdfeval result with the titles of the unmet requirements; the pipeline that was chosen and the reason; and
+the location of the output. Technical figures such as the stage list and the internal check counts are shown only on
+request. During a batch, it reports which document starts and finishes (``3/14'') and, every minute, which documents
+are still running and which stage each has completed last.
 
 \subsection{Technology Stack: Planned and Implemented}
 \label{sec:tech-stack}
@@ -192,7 +197,7 @@ described together with the processing steps in Section~\ref{sec:processing-step
     Pipeline definition & YAML & YAML & unchanged; 15 pipeline definitions \\
     Containerisation & Docker Compose & Docker Compose & local container (D41); the server runs natively \\
     Environments & -- & uv & lock files and isolated tool environments \\
-    Testing & pytest & pytest & 183 + 120 passing test cases (14 Nov 2026) \\
+    Testing & pytest & pytest & 195 + 125 passing test cases (16 Nov 2026) \\
     \bottomrule
   \end{tabularx}
   \caption[Planned and implemented technology stack]{Planned and implemented technology stack of the proof of

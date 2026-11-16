@@ -785,3 +785,36 @@ thesis relevance.
 - **Tests:** new `tests/test_cli_text.py` (4) and `pdfeval/tests/test_reports.py::test_terminal_summary_is_plain_language`;
   the batch progress test now checks the German messages. pdfa11y 195 passed, pdfeval 124 passed.
 - **Documentation:** ANLEITUNG §1 (output example), §8, pdfeval section; implementation §13; pdfeval README.
+
+## 2026-11-16 pdfeval: three-level judgement per core requirement (pdfeval ADR-0014)
+
+- **Trigger:** the author found the status too strict (one failing instance makes a document `baseline_not_met`) and
+  asked for an adjustment without changing the system as a whole. The WCAG 3 draft of 10 September 2026 was read
+  first: it keeps a single conformance level (all core requirements), Bronze/Silver/Gold are reporting tiers with open
+  thresholds; only its idea of grading failures by severity was taken up, not its levels.
+- **Change (scoring configuration 1.4.0, report schema 1.4.0):** `scoring.assess` judges each requirement `met`,
+  `minor` or `not_met` by its worst rule (D ≥ 0.95 tolerated, 0.80–0.95 minor; S below 0.75 minor down to 0.50;
+  blockers strict); new status `baseline_met_with_findings`; the former status as `conformance_status_strict`;
+  `RequirementResult.assessment`; HTML and terminal show "weitgehend erfüllt" and mark minor findings; pdfa11y's
+  terminal text knows the new status.
+- **Check (no new AI calls):** 128 stored reports recomputed (with AI: 1 of 13 changes, PerEpi; without AI: 8 of 115
+  `baseline_not_met` → `baseline_incomplete`); status and Q concordant in 12 of 12 pairs; thresholds varied (18 of 27
+  settings without change, PerEpi depends on `s_minor`); mutations on the remediated Beispiel-Dokument: 0 of 23
+  improve the status, 19 lower it. Data: `pdfeval/docs/validation/conformance-levels-2026-11-15/`.
+- **Tests:** pdfeval 125 passed (new `test_three_level_assessment`; `test_conformance_levels` adapted), pdfa11y 195 passed.
+- **Documentation:** pdfeval ADR-0014 (and a note in ADR-0005), README, evaluation-report §2.7, report schema;
+  evaluation.md; thesis chapter 4.3.4 (status paragraph), figures 13 and 14 (regenerated, copied to `docs/thesis/figures`),
+  figure README; thesis README and chapter header (catalogue 1.3.0, scoring 1.4.0).
+
+## 2026-11-16 Thesis chapter 4 and figures updated to the state of 2026-11-16
+
+- **Trigger:** the author asked to adapt the thesis text and the figures to the changes of 2026-11-15/16.
+- **Text (`docs/thesis/`):** state of the code 16 November 2026; 4.1 test counts (195 + 125), register D1–D43,
+  plain-language command-line output and batch progress; 4.2 parallel alt-text requests with the measured effect (D43)
+  and the reuse of the gate's veraPDF run (D42); 4.3 catalogue 1.3.0, image inputs of the semantic rules (20 of 30
+  builders), revised PER-08-S1/PER-13-S1 with the probe and its limits (ADR-0013), evidence classes, three-level
+  judgement in the score calculation (status paragraph already updated for ADR-0014), terminal summary. Checked by script
+  (braces, environments, `$`, underscores): no errors.
+- **Figures:** 04 (`genai_alt_text`: parallel requests), 07 (`verapdf`: reuse of the gate run; pdfeval status list),
+  13 (catalogue 1.3.0, scoring 1.4.0, report with judgement and evidence classes), 14 (scoring 1.4.0, three-level
+  judgement, new status) regenerated and copied to `docs/thesis/figures/`; figure README updated.

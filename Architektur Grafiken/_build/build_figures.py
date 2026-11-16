@@ -1101,7 +1101,8 @@ def fig04():
          ["• per Figure: page render + crop + caption + surrounding text → JSON `{decorative, alt_text, "
           "figure_type, confidence, rationale}`",
           "• author alt text is never overwritten; caption-derived alt text is replaced",
-          "• decorative only at confidence ≥ 0.85 and without caption; below 0.5 nothing is applied"]),
+          "• decorative only at confidence ≥ 0.85 and without caption; below 0.5 nothing is applied",
+          "• requests built in document order, sent with up to 2 parallel calls, answers applied in order (D43)"]),
         ("genai_long_description", "G", "when: has_figures", True,
          ["• complex figures only: kind grid / chart / flow (VLM); photos, logos, illustrations unchanged",
           "• two readings with different framings (grid: 4 and 6 strips with the header repeated)",
@@ -1404,7 +1405,7 @@ def fig07():
               "language, title, fonts, bookmarks, text on image pages"]),
             ("`verapdf`", "D", True,
              ["Official rules; profile `auto` = ua1 for PDF 1.x, ua2 for PDF 2.0; failed rules with clause, test and "
-              "check count"]),
+              "check count; the conformance gate's run is reused for byte-identical output (D42)"]),
             ("`ground_truth`", "D", True,
              ["Only with a dataset manifest: heading F1 and order, language, list / table / figure counts"]),
             ("Aggregate", "D", False,
@@ -1428,7 +1429,7 @@ def fig07():
              ["T, S = weighted means (core 3, supplemental 1); Q = 0.5 T + 0.5 S; N/A and inconclusive excluded "
               "(coverage reported); failing blocker (PER-06, PER-19) or integrity failure → Q ≤ 0.40"]),
         ], "`<name>.report.json` / `.html`: T, S, Q, coverage, status `baseline_not_met` | `baseline_incomplete` | "
-           "`baseline_met` | `baseline_met_plus`"),
+           "`baseline_met_with_findings` | `baseline_met` | `baseline_met_plus`"),
     ]
     bottoms = []
     for (title, sub, cards, result), lx in zip(lanes, xs):
@@ -1912,8 +1913,8 @@ def fig12():
 def fig13():
     f = Fig("13_pdfeval_process")
     header(f, None, "pdfeval: evaluation process",
-           "`pdfeval/src/pdfeval/runner.py::evaluate` · independent of pdfa11y · catalogue 1.2.0, scoring "
-           "configuration 1.3.0")
+           "`pdfeval/src/pdfeval/runner.py::evaluate` · independent of pdfa11y · catalogue 1.3.0, scoring "
+           "configuration 1.4.0")
     y = 106
     y += iobar(f, 40, y, 920, "INPUT", "PDF to evaluate (+ optional original for the integrity check)",
                ["Any PDF, remediated or not. Options: model and provider for the semantic rules, depth "
@@ -1975,8 +1976,10 @@ def fig13():
     y = max(left_bottom, ry) + 22
     arrow(f, [(X + 25, left_bottom + 1), (X + 25, y - 1)])
     y += iobar(f, 40, y, 920, "RESULT", "`<name>.report.json` (versioned schema) and an accessible `<name>.report.html`",
-               ["T, S, Q with coverage and the basis of S; status per requirement down to each finding (rule, page, "
-                "object, evidence, method, hint); versions, configuration, sample and cost; items for manual review"])
+               ["T, S, Q with coverage and the basis of S; per requirement a judgement met / minor / not met "
+                "(ADR-0014) down to each finding (rule, page, object, evidence, method, hint); per failed rule an "
+                "evidence class confirmed / plausible risk / unverified (ADR-0013); versions, configuration, sample "
+                "and cost"])
     legend(f, cls="DHG", optional=True, decision=True)
     return f
 
@@ -1988,7 +1991,7 @@ def fig13():
 def fig14():
     f = Fig("14_pdfeval_scoring")
     header(f, None, "pdfeval: scoring system",
-           "`pdfeval/src/pdfeval/scoring.py` with `catalog/scoring.yaml` 1.3.0 · from single findings to the "
+           "`pdfeval/src/pdfeval/scoring.py` with `catalog/scoring.yaml` 1.4.0 · from single findings to the "
            "document scores and the conformance status")
     X, W = 40, 560
     y = 112
@@ -1997,9 +2000,9 @@ def fig14():
          None),
         ("Rule score", "D rule: passed / (passed + failed) · S rule: mean of the item medians / 4 (rubric 0–4); "
                        "an S rule passes at ≥ 0.75", None),
-        ("Requirement", "t_r = mean of its D rules · s_r = mean of its S rules; status fail if any rule fails (a "
-                        "deterministic fail is never overridden); tested only if all applicable rules are "
-                        "conclusive", None),
+        ("Requirement", "t_r = mean of its D rules · s_r = mean of its S rules; judgement met / minor / not met by the "
+                        "worst rule (ADR-0014); a deterministic fail is never overridden; tested only if all "
+                        "applicable rules are conclusive", None),
         ("Document scores", "**T** = Σ w·t_r / Σ w · **S** = Σ w·s_r / Σ w, weights core 3, supplemental 1; not "
                             "applicable and inconclusive results are left out and lower the coverage", None),
         ("Quality score", "**Q** = α·T + (1 − α)·S with α = 0.5", None),
@@ -2020,13 +2023,14 @@ def fig14():
     f.add(tline(RX, ry + 14, words("Conformance status (first match)"), 15, INK, bold=True))
     ry += 30
     st = [("`integrity_failed`", "headline status when the integrity check fails"),
-          ("`baseline_not_met`", "a core rule fails, or a core s_r < 0.75"),
+          ("`baseline_not_met`", "a core requirement is not met (worst rule: D < 0.80, S < 0.50, or a blocker fails)"),
           ("`baseline_incomplete`", "an applicable core rule is inconclusive"),
-          ("`baseline_met_plus`", "all core rules pass and every supplemental rule passes or is not applicable"),
+          ("`baseline_met_with_findings`", "minor findings only (D 0.80–0.95, S 0.50–0.75); D ≥ 0.95 is tolerated"),
+          ("`baseline_met_plus`", "all core requirements met and every supplemental rule passes or is not applicable"),
           ("`baseline_met`", "otherwise")]
     for i, (t, d) in enumerate(st):
         h = cell_h(RW, t, [d], size=12.5)
-        cell(f, RX, ry, RW, h, t, [d], size=12.5, fill=RESULT_FILL if i == 4 else "#FFFFFF")
+        cell(f, RX, ry, RW, h, t, [d], size=12.5, fill=RESULT_FILL if i == len(st) - 1 else "#FFFFFF")
         ry += h
         if i < len(st) - 1:
             ry = vgap(f, RX + 30, ry, 14)

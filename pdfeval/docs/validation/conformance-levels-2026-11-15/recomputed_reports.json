@@ -1,0 +1,123 @@
+{
+ "transitions": {
+  "ai:baseline_not_met->baseline_met_with_findings": 1,
+  "no_ai:baseline_not_met->baseline_not_met": 88,
+  "ai:baseline_not_met->baseline_not_met": 12,
+  "no_ai:baseline_incomplete->baseline_incomplete": 19,
+  "no_ai:baseline_not_met->baseline_incomplete": 8
+ },
+ "ai_reports": [
+  [
+   "output.pdf",
+   0.9052,
+   "baseline_not_met",
+   "baseline_met_with_findings"
+  ],
+  [
+   "remediated.pdf",
+   0.4,
+   "baseline_not_met",
+   "baseline_not_met"
+  ],
+  [
+   "remediated.pdf",
+   0.4,
+   "baseline_not_met",
+   "baseline_not_met"
+  ],
+  [
+   "remediated.pdf",
+   0.4,
+   "baseline_not_met",
+   "baseline_not_met"
+  ],
+  [
+   "remediated.pdf",
+   0.4,
+   "baseline_not_met",
+   "baseline_not_met"
+  ],
+  [
+   "remediated.pdf",
+   0.4,
+   "baseline_not_met",
+   "baseline_not_met"
+  ],
+  [
+   "remediated.pdf",
+   0.4,
+   "baseline_not_met",
+   "baseline_not_met"
+  ],
+  [
+   "remediated.pdf",
+   0.4,
+   "baseline_not_met",
+   "baseline_not_met"
+  ],
+  [
+   "remediated.pdf",
+   0.4,
+   "baseline_not_met",
+   "baseline_not_met"
+  ],
+  [
+   "remediated.pdf",
+   0.4,
+   "baseline_not_met",
+   "baseline_not_met"
+  ],
+  [
+   "remediated.pdf",
+   0.4,
+   "baseline_not_met",
+   "baseline_not_met"
+  ],
+  [
+   "remediated.pdf",
+   0.8713,
+   "baseline_not_met",
+   "baseline_not_met"
+  ],
+  [
+   "remediated.pdf",
+   0.775,
+   "baseline_not_met",
+   "baseline_not_met"
+  ]
+ ],
+ "sensitivity_changed_vs_reference": {
+  "(0.9, 0.7, 0.4)": 0,
+  "(0.9, 0.7, 0.5)": 0,
+  "(0.9, 0.7, 0.6)": 1,
+  "(0.9, 0.8, 0.4)": 0,
+  "(0.9, 0.8, 0.5)": 0,
+  "(0.9, 0.8, 0.6)": 1,
+  "(0.9, 0.9, 0.4)": 0,
+  "(0.9, 0.9, 0.5)": 0,
+  "(0.9, 0.9, 0.6)": 1,
+  "(0.95, 0.7, 0.4)": 0,
+  "(0.95, 0.7, 0.5)": 0,
+  "(0.95, 0.7, 0.6)": 1,
+  "(0.95, 0.8, 0.4)": 0,
+  "(0.95, 0.8, 0.5)": 0,
+  "(0.95, 0.8, 0.6)": 1,
+  "(0.95, 0.9, 0.4)": 0,
+  "(0.95, 0.9, 0.5)": 0,
+  "(0.95, 0.9, 0.6)": 1,
+  "(0.98, 0.7, 0.4)": 0,
+  "(0.98, 0.7, 0.5)": 0,
+  "(0.98, 0.7, 0.6)": 1,
+  "(0.98, 0.8, 0.4)": 0,
+  "(0.98, 0.8, 0.5)": 0,
+  "(0.98, 0.8, 0.6)": 1,
+  "(0.98, 0.9, 0.4)": 0,
+  "(0.98, 0.9, 0.5)": 0,
+  "(0.98, 0.9, 0.6)": 1
+ },
+ "q_status_pairs": {
+  "concordant": 12,
+  "discordant": 0
+ },
+ "n_reports": 128
+}

@@ -332,7 +332,7 @@ def test_evidence_classes_do_not_change_scores(docs, monkeypatch):
     plain = runner.evaluate(docs["mut_alt_placeholder"], use_verapdf=False)
     assert all(r.evidence_class == "unverified" for q in plain.requirements for r in q.rules
                if r.test_type == "S" and r.status == "inconclusive")
-    assert plain.report_schema_version == "1.3.0" and plain.scores["T"] == rep.scores["T"]
+    assert plain.report_schema_version == "1.4.0" and plain.scores["T"] == rep.scores["T"]
     assert plain.deterministic_digest == rep.deterministic_digest
 
 

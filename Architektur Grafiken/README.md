@@ -1,6 +1,6 @@
 # Architektur-Grafiken
 
-Abstrakte Architekturabbildungen von `pdfa11y` und `pdfeval`, Stand 2026-11-14 (00–09 zuerst am 2026-11-08; am 2026-11-14 an D30–D41 angepasst und alle neu erzeugt; 10–14 neu für Kapitel 4 der Arbeit). Jede Abbildung zeigt
+Abstrakte Architekturabbildungen von `pdfa11y` und `pdfeval`, Stand 2026-11-16 (00–09 zuerst am 2026-11-08; am 2026-11-14 an D30–D41 angepasst und alle neu erzeugt; am 2026-11-16 04, 07, 13 und 14 an D42, D43 und pdfeval ADR-0013/0014 angepasst; 10–14 neu für Kapitel 4 der Arbeit). Jede Abbildung zeigt
 die Eingabe, die Schritte in Ausführungsreihenfolge und das Endergebnis der Stufe. Die Beschriftung ist englisch,
 wie die Masterarbeit.
 
@@ -32,8 +32,8 @@ Jede Abbildung liegt in drei Formaten vor:
 | `10_deployment` | Zwei Wege zur API: Uni-VM (nativ, Caddy, systemd, LiteLLM) und lokaler Docker-Container (D41) | architecture.md §7, deploy/server/README.md, implementation.md §14.1 | `Dockerfile`, `docker-compose.yml` |
 | `11_architecture_layers` | Schichtenarchitektur wie umgesetzt, mit den geplanten Komponenten des Entwurfs (Celery, Redis, MinIO, PostgreSQL, PyMuPDF) | architecture.md §1–2, design-decisions.md D1, D5, D10, technology-stack.md | `api/app.py`, `cli.py`, `infrastructure/db.py` |
 | `12_intermediate_representation` | Aufbau der IR: Dokumentebene, verankerte Primitive, logische Struktur, Invarianten | ir.md | `ir/models.py`, `ir/validation.py` |
-| `13_pdfeval_process` | Ablauf von pdfeval: Katalog, Fakten, veraPDF, D-Regeln, Integrität, Deckel-Prüfung, S-Regeln, Aggregation, Bericht | pdfeval/README.md, ADR-0001–0006, 0010 | `pdfeval/src/pdfeval/runner.py` |
-| `14_pdfeval_scoring` | Scoring von pdfeval: Regel → Anforderung → T, S, Q, Deckel, Konformitätsstatus | pdfeval ADR-0005, 0006, 0010 | `pdfeval/src/pdfeval/scoring.py`, `catalog/scoring.yaml` 1.3.0 |
+| `13_pdfeval_process` | Ablauf von pdfeval: Katalog, Fakten, veraPDF, D-Regeln, Integrität, Deckel-Prüfung, S-Regeln, Aggregation, Bericht mit Urteil je Anforderung und Belegklassen | pdfeval/README.md, ADR-0001–0006, 0010, 0013, 0014 | `pdfeval/src/pdfeval/runner.py` |
+| `14_pdfeval_scoring` | Scoring von pdfeval: Regel → Anforderung (dreistufiges Urteil) → T, S, Q, Deckel, Konformitätsstatus | pdfeval ADR-0005, 0006, 0010, 0014 | `pdfeval/src/pdfeval/scoring.py`, `catalog/scoring.yaml` 1.4.0 |
 
 ## Visuelle Konventionen
 
