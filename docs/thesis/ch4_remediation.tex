@@ -132,8 +132,8 @@ Figure~\ref{fig:layers} shows the layers as implemented.
     Batch manager with Redis, logging manager & Jobs and runs in the database; worker pool with one process per run;
       Python logging, manifest and execution report per run & A queue in the database gives the same isolation at the
       scale of this work; Redis, Celery and MinIO were not needed (D10). \\
-    YAML base configuration with deterministic and hybrid variants & 15 complete YAML pipelines; \code{baseline},
-      \code{hybrid}, \code{preserve} and \code{auto} with routing & Routing rules derived from the pipeline benchmark
+    YAML base configuration with deterministic and hybrid variants & 15 complete YAML pipelines; \texttt{baseline},
+      \texttt{hybrid}, \texttt{preserve} and \texttt{auto} with routing & Routing rules derived from the pipeline benchmark
       (D25). \\
     PDF tools: PyMuPDF, pdfplumber, Tika, pikepdf, iText & pikepdf, pdfminer.six, pdfplumber, pypdfium2 & pikepdf is
       the only candidate with full read and write access to structure tree and operators (T1); only pdfminer.six maps
@@ -152,7 +152,7 @@ Figure~\ref{fig:layers} shows the layers as implemented.
       Word F1 on scanned variants: PaddleOCR 0.999, EasyOCR 0.989, Tesseract with German and English 0.976 (benchmark);
       Nougat returns no boxes and is slow on CPU (D22); for Donut no decision is recorded. \\
     GenAI: alternative text, semantic analysis, image analysis, reading order & Alternative texts, long descriptions,
-      formulas, table structure, role and order refinement & The advantage of \code{hybrid} comes almost entirely from
+      formulas, table structure, role and order refinement & The advantage of \texttt{hybrid} comes almost entirely from
       alternative texts and formulas; 98 of 110 order proposals were rejected (benchmark). Semantic evaluation moved to
       the second artifact (D40). \\
     Validation: veraPDF, custom rule checks, semantic validity & veraPDF, structural checks S01--S15, pdfeval after
@@ -199,8 +199,8 @@ through one AI gateway.
   \centering
   \includegraphics[width=\figwidth,height=0.88\textheight,keepaspectratio]{figures/00_overview.pdf}
   \caption[Processing pipeline overview]{Overview of the processing pipeline: the thesis stages with their engine
-    steps, the default technologies of the \code{baseline}, \code{hybrid} and \code{preserve} pipelines, and the
-    result that each stage passes on. The router (R) of the \code{auto} pipeline runs once after layout extraction.
+    steps, the default technologies of the \texttt{baseline}, \texttt{hybrid} and \texttt{preserve} pipelines, and the
+    result that each stage passes on. The router (R) of the \texttt{auto} pipeline runs once after layout extraction.
     Colours mark the class of each operation: deterministic, heuristic, learned model or GenAI.}
   \label{fig:overview}
 \end{figure}
@@ -217,8 +217,8 @@ extraction; if they differ, it refuses to write. A proposal that names an identi
 to bind to and is rejected. A model therefore cannot add text that is not in the document.
 
 The second rule is \emph{no silent substitution}. If a technology is missing or fails, the engine either uses a
-declared fallback, which is recorded as a decision, or marks the run as \code{unavailable} or \code{failed}. An
-optional step that fails is rolled back to the state before the step, and the run is marked \code{partial}. A result
+declared fallback, which is recorded as a decision, or marks the run as \texttt{unavailable} or \texttt{failed}. An
+optional step that fails is rolled back to the state before the step, and the run is marked \texttt{partial}. A result
 is therefore never presented as the product of a technology that did not actually run.
 
 The third rule is \emph{evidence-gated conformance} (decision D6). The writer never declares a PDF as conforming to
@@ -229,7 +229,7 @@ rules for exactly this file. This claim covers the machine-checkable rules only.
 by its SHA-256 hash, and kept read-only. A \emph{job} groups the work of one request: a remediation, a fix or an
 evaluation of one document, a batch of several documents, or a comparison of one document across several pipelines.
 A \emph{run} is one execution of one pipeline on one document; it records the options, the selected route, the
-status (\code{queued}, \code{running}, \code{succeeded}, \code{partial}, \code{unavailable} or \code{failed}),
+status (\texttt{queued}, \texttt{running}, \texttt{succeeded}, \texttt{partial}, \texttt{unavailable} or \texttt{failed}),
 metrics and timing. For every run, the stages executed are stored as stage runs, and the files produced as
 artifacts. Each run has its own directory, which contains the output PDF, the final intermediate representation and
 one snapshot per stage, a manifest with all versions and parameters, an execution report, the validation reports and
@@ -238,7 +238,7 @@ with a hard time limit, so that a crash or a hang in a parser cannot affect the 
 
 \paragraph{GenAI model selection and use cases.} GenAI is used only for tasks in which it measurably adds something
 that rules and smaller models cannot provide. Table~\ref{tab:genai} lists these tasks. All of them reach the models
-through one gateway (Figure~\ref{fig:genai}), which resolves the role (\code{llm} for text, \code{vlm} for text and
+through one gateway (Figure~\ref{fig:genai}), which resolves the role (\texttt{llm} for text, \texttt{vlm} for text and
 images) to a configured provider, checks the consent for remote providers and the budget of the run, validates the
 answer against a JSON schema and records every call in a ledger without document text. The adapter then grounds the
 proposal and applies it only above a confidence threshold. The prompts are versioned, and each call stores the prompt
@@ -251,17 +251,17 @@ version and a hash of the prompt and the content.
     \toprule
     Step & Role & What the model returns and when it is accepted & Pipelines \\
     \midrule
-    \code{llm\_refine} & LLM & new roles for text blocks (confidence $\geq 0.7$) and a reading order per page (only if
+    \texttt{llm\_refine} & LLM & new roles for text blocks (confidence $\geq 0.7$) and a reading order per page (only if
       it is a permutation of all blocks of the page) & hybrid \\
-    \code{genai\_tables} & LLM & table cells as lists of text-segment identifiers with header flags and spans;
+    \texttt{genai\_tables} & LLM & table cells as lists of text-segment identifiers with header flags and spans;
       accepted only behind a drawn cue (ruling line, caption or scanned image) & hybrid \\
-    \code{formula\_recognition} & VLM & LaTeX and a spoken description of a formula image, cross-checked against a
+    \texttt{formula\_recognition} & VLM & LaTeX and a spoken description of a formula image, cross-checked against a
       local recogniser & hybrid \\
-    \code{genai\_alt\_text} & VLM & alternative text or the decision ``decorative'' for a figure, using the page, a
+    \texttt{genai\_alt\_text} & VLM & alternative text or the decision ``decorative'' for a figure, using the page, a
       crop and the surrounding text; author texts are never overwritten & hybrid, preserve \\
-    \code{genai\_long\_description} & VLM & facts of complex figures (grids, charts, flows) from two independent
+    \texttt{genai\_long\_description} & VLM & facts of complex figures (grids, charts, flows) from two independent
       readings; only agreeing facts are kept & hybrid, preserve \\
-    \code{vlm\_page\_structure} & VLM & typed regions of a rendered page, aligned to existing lines & image\_first
+    \texttt{vlm\_page\_structure} & VLM & typed regions of a rendered page, aligned to existing lines & image\_first
       (experimental) \\
     \bottomrule
   \end{tabularx}
@@ -282,7 +282,7 @@ The default provider is uniGPT, the language-model service of the University of 
 OpenAI-compatible interface. When the GenAI steps were first run, it was the provider available to the project: there
 was no commercial key and no local model server. According to its documentation, its internal models, among them
 gemma and DeepSeek, process requests within the university (pdfeval ADR-0007). Among these models,
-\code{gemma-4-31B-it} serves both roles. The choice is based on the technology tests. A live check with a test image
+\texttt{gemma-4-31B-it} serves both roles. The choice is based on the technology tests. A live check with a test image
 showed that gemma-4-31B-it, gemma-3-27b-it and DeepSeek-V4-Flash described the image correctly, whereas gpt-oss-120b
 invented shapes and mistral-small refused, so only the first three can receive images. For structure refinement
 (test T6, two documents, one run each), gemma-4-31B-it and gpt-oss-120b reached the highest technical score on both
@@ -291,7 +291,7 @@ quarter of the credits of gpt-oss-120b. For alternative texts (T7), it reached t
 rule scores of the semantic evaluation and needed 74\,s instead of 123\,s for 24~images compared with
 gemma-3-27b-it. For formulas (T9), the VLM transcribed 5 of 5~formulas correctly, compared with 4 of 5 for the best
 local model, PP-FormulaNet. The semantic evaluation in the second artifact deliberately uses another model,
-\code{DeepSeek-V4-Flash}, so that the judge differs from the model whose output it judges. The gateway also supports
+\texttt{DeepSeek-V4-Flash}, so that the judge differs from the model whose output it judges. The gateway also supports
 Anthropic, OpenAI, Gemini, a local Ollama server and a LiteLLM proxy; the commercial models were used only in an
 exploratory experiment with the image-first pipeline.
 
@@ -314,40 +314,40 @@ computes during parsing and layout extraction:
   \item \textbf{PDF~2.0 documents} are remediated towards PDF/UA-2, all others towards PDF/UA-1 (decision D17).
 \end{itemize}
 
-These variants lead to three main pipelines. \code{baseline} rebuilds the structure with deterministic and heuristic
-methods only and needs no AI. \code{hybrid} extends the baseline with the GenAI steps of Table~\ref{tab:genai}.
-\code{preserve} keeps a usable existing structure tree and applies only verified improvements. The default pipeline
-\code{auto} chooses among them (Figure~\ref{fig:routing}): it runs parsing, OCR and layout extraction once, computes
+These variants lead to three main pipelines. \texttt{baseline} rebuilds the structure with deterministic and heuristic
+methods only and needs no AI. \texttt{hybrid} extends the baseline with the GenAI steps of Table~\ref{tab:genai}.
+\texttt{preserve} keeps a usable existing structure tree and applies only verified improvements. The default pipeline
+\texttt{auto} chooses among them (Figure~\ref{fig:routing}): it runs parsing, OCR and layout extraction once, computes
 document features, and applies the first matching rule. A document without text even after OCR goes to the baseline
-(R0); a usable existing tree goes to \code{preserve} (R1); figures without captions or characters in mathematical
-fonts go to \code{hybrid} if a language and a vision model are available and allowed (R2), otherwise to the baseline,
+(R0); a usable existing tree goes to \texttt{preserve} (R1); figures without captions or characters in mathematical
+fonts go to \texttt{hybrid} if a language and a vision model are available and allowed (R2), otherwise to the baseline,
 recorded as a fallback (R2b); all other documents go to the baseline (R3, R4). The rules were revised after the
-pipeline benchmark, which showed that the advantage of \code{hybrid} comes almost entirely from alternative texts and
+pipeline benchmark, which showed that the advantage of \texttt{hybrid} comes almost entirely from alternative texts and
 formulas, whereas multi-column layouts and tables did not justify the GenAI route at that time (decision D25; results
 in Chapter~5).
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\figwidth,height=0.85\textheight,keepaspectratio]{figures/08_routing.pdf}
-  \caption[Automatic routing]{Automatic routing in the \code{auto} pipeline. After a shared prelude of parsing, OCR
-    and layout extraction, rules R0--R4 on the document features select \code{baseline}, \code{hybrid} or
-    \code{preserve}; the chosen pipeline continues on the prelude's intermediate representation.}
+  \caption[Automatic routing]{Automatic routing in the \texttt{auto} pipeline. After a shared prelude of parsing, OCR
+    and layout extraction, rules R0--R4 on the document features select \texttt{baseline}, \texttt{hybrid} or
+    \texttt{preserve}; the chosen pipeline continues on the prelude's intermediate representation.}
   \label{fig:routing}
 \end{figure}
 
-Besides these, the framework contains pipelines for single purposes and for comparison: \code{fix\_metadata}
-changes only document-level properties, \code{evaluate} only validates, \code{image\_first} lets a VLM segment
+Besides these, the framework contains pipelines for single purposes and for comparison: \texttt{fix\_metadata}
+changes only document-level properties, \texttt{evaluate} only validates, \texttt{image\_first} lets a VLM segment
 rendered pages, and five pipelines use external tools (OpenDataLoader, Docling, DocLayout-YOLO, PP-DocLayout) as the
 structure source or as the writer. The comparison pipelines remain available so that their results can be
 reproduced, although they performed worse than the default configuration in the benchmark.
 
-Pipelines are declarative YAML files. Listing~\ref{lst:pipeline} shows the \code{hybrid}
+Pipelines are declarative YAML files. Listing~\ref{lst:pipeline} shows the \texttt{hybrid}
 pipeline. Each step names a stage, an adapter registered under this name, its parameters and, optionally, a condition,
 a fallback chain and whether the step is optional. Before a run starts, the pipeline is validated: every adapter must
 exist and implement the stated stage, the parameters must match the adapter's parameter schema, and the stages must
 appear in order.
 
-\begin{lstlisting}[style=ch4yaml,caption={Pipeline definition \code{hybrid} (description omitted).},label={lst:pipeline}]
+\begin{lstlisting}[style=ch4yaml,caption={Pipeline definition \texttt{hybrid} (description omitted).},label={lst:pipeline}]
 name: hybrid
 version: "1"
 strategy: hybrid
@@ -399,7 +399,7 @@ parameters and durations. The \emph{grounded primitives} are produced by layout 
 their position inside the painting operator, graphics with their operator range, annotations, lines and layout
 regions, together with a digest of the page's operators. The \emph{logical structure} is a flat table of elements
 with parent and child references. Each element has a role (a standard structure type or the pseudo-role
-\code{Artifact}), content references to primitives, a reading-order index, optional alternative text, language,
+\texttt{Artifact}), content references to primitives, a reading-order index, optional alternative text, language,
 heading level and list or table attributes, a confidence value, a review flag and its provenance: which stage,
 adapter, method and, for GenAI, which model and prompt produced it. An existing structure tree is kept separately as
 the original elements, grounded to the spans through their marked-content identifiers.
@@ -415,7 +415,7 @@ alternative texts, without repeating parsing, OCR or paid GenAI calls.
 \label{sec:processing-steps}
 
 The processing follows the functional stages derived in Section~2.2.5. In the engine they are seven stage identifiers,
-from \code{parse} to \code{validate}; the repairs that the thesis treats as a separate remediation stage run inside the
+from \texttt{parse} to \texttt{validate}; the repairs that the thesis treats as a separate remediation stage run inside the
 writing stage, because they operate on the written PDF objects. Each operation is one of four classes:
 \emph{deterministic} operations follow from the PDF specification or exact data; \emph{heuristic} operations estimate
 document semantics with hand-written rules and thresholds; \emph{learned} operations use trained models with fixed
@@ -434,7 +434,7 @@ stored document.
 
 When a run starts, the engine loads and validates the pipeline, checks which technologies are available on the
 machine (validators, OCR engines, AI roles and isolated tool environments), and prepares the run directory. For the
-stages \code{parse}, \code{text\_recovery} and \code{layout}, results are cached under a key built from the source
+stages \texttt{parse}, \texttt{text\_recovery} and \texttt{layout}, results are cached under a key built from the source
 hash, the adapter, its version and parameters and a hash of the framework's source code; a repeated run on the same
 document can therefore skip these stages. GenAI steps are never cached, because their output is not deterministic.
 
@@ -522,10 +522,10 @@ element records the rule that produced it, so that errors can be attributed.
   \label{fig:structure-rules}
 \end{figure}
 
-The other strategies build on the same primitives (Figure~\ref{fig:structure-strategies}). In \code{preserve}, the
+The other strategies build on the same primitives (Figure~\ref{fig:structure-strategies}). In \texttt{preserve}, the
 existing tree is copied and improved only where the evidence is strong: a generic role is upgraded only where the
 rule-based analysis covers the same content, empty paragraphs become artifacts, and a first table row becomes a
-header row when most of its cells look like headers. In \code{hybrid}, an LLM reviews the result of the rules. It
+header row when most of its cells look like headers. In \texttt{hybrid}, an LLM reviews the result of the rules. It
 receives the top-level blocks with their position, size, weight, current role and text, fenced as untrusted content,
 and may change roles and propose a reading order; role changes are accepted at a confidence of at least 0.7, orders
 only if they are a complete permutation of the blocks of a page. A second LLM step targets tables without full
@@ -538,7 +538,7 @@ similarity; lines that no region covers remain paragraphs, so no content is lost
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\figwidth,height=0.85\textheight,keepaspectratio]{figures/03b_structure_strategies.pdf}
-  \caption[Structure strategies]{Stage~3, the structure strategies of the \code{preserve}, \code{hybrid} and
+  \caption[Structure strategies]{Stage~3, the structure strategies of the \texttt{preserve}, \texttt{hybrid} and
     comparison pipelines. All of them refer to the same grounded primitives.}
   \label{fig:structure-strategies}
 \end{figure}
@@ -558,31 +558,31 @@ steps, each of which can be switched on or off in the pipeline.
   \label{fig:enrich}
 \end{figure}
 
-\code{rule\_semantics} determines the document language with the language detector lingua, which classified all 84
+\texttt{rule\_semantics} determines the document language with the language detector lingua, which classified all 84
 test segments correctly, compared with 71\,\% for a stop-word method (T4). An existing catalogue language is kept unless
 the running text clearly contradicts it. Passages in another language and paragraphs that mix languages receive
 their own language attribute. The same step chooses the document title from metadata, the display text on the cover,
 the first coherent top-level heading or the largest line on the first page, and rejects placeholders such as
 ``Untitled''. Without GenAI, figures with a caption receive the caption as a provisional alternative text, flagged
-for review. \code{contrast\_repair} finds text whose contrast against a uniform background is below the WCAG
+for review. \texttt{contrast\_repair} finds text whose contrast against a uniform background is below the WCAG
 thresholds (4.5:1, or 3:1 for large text) and moves its colour away from the background just enough to pass; this is
-the only step that changes the appearance of the document (decision D34). \code{formula\_recognition} locates
+the only step that changes the appearance of the document (decision D34). \texttt{formula\_recognition} locates
 formulas with the layout model PP-DocLayout, transcribes them to LaTeX with the VLM or locally with PP-FormulaNet,
-cross-checks both in \code{hybrid}, and attaches a spoken description as alternative text and MathML for PDF/UA-2.
-\code{genai\_alt\_text} asks the VLM for an alternative text or a ``decorative'' decision for each figure, based on
+cross-checks both in \texttt{hybrid}, and attaches a spoken description as alternative text and MathML for PDF/UA-2.
+\texttt{genai\_alt\_text} asks the VLM for an alternative text or a ``decorative'' decision for each figure, based on
 the page, a crop and the surrounding text, in the language of the document; decorative is accepted only at a
 confidence of at least 0.85, and texts written by the author are never overwritten. The requests for all figures are
 first built in document order and then sent with up to two parallel calls; the answers are applied in the same order
 (decision D43). On the three test documents with the most figures, this shortened the step from 352\,s to 223\,s in
 total, with byte-identical requests and the same alternative texts except for two words in one of 127. The same
-scheme sends the chunks of \code{llm\_refine} and the pages of \code{genai\_tables} in parallel, and PP-DocLayout
+scheme sends the chunks of \texttt{llm\_refine} and the pages of \texttt{genai\_tables} in parallel, and PP-DocLayout
 searches for formulas only on pages with a figure, a math font or a mathematical character (decision D45); on three
 documents the stages after layout became 20--31\,\% shorter with byte-identical requests, and the formulas found
 on twelve documents were unchanged. Two further shortcuts were measured and rejected because they worsened the
 result: reusing the model's first, mis-formatted refinement answer changed heading levels, and OCR at 200 instead of
 300\,dpi lost the bullets of a scanned list. For complex figures such as
-charts and diagrams, \code{genai\_long\_description} reads the figure twice with different framings and keeps only
-the facts on which both readings agree. Finally, \code{navigation\_links} adds invisible links for cross-references
+charts and diagrams, \texttt{genai\_long\_description} reads the figure twice with different framings and keeps only
+the facts on which both readings agree. Finally, \texttt{navigation\_links} adds invisible links for cross-references
 such as ``Chapter~3.2'', for table-of-contents lines and for plain URLs.
 
 \subsubsection{Structure Tree Construction}
@@ -660,7 +660,7 @@ headings, language and the counts of lists, tables and figures.
   \includegraphics[width=\figwidth,height=0.85\textheight,keepaspectratio]{figures/07_validation_evaluation.pdf}
   \caption[Validation and evaluation]{Stage~7: internal validation within every run, the deterministic pdfeval run
     after every run, and the independent evaluation with semantic rules. A method that cannot run yields
-    \code{not\_run} or \code{inconclusive}, never \code{pass}.}
+    \texttt{not\_run} or \texttt{inconclusive}, never \texttt{pass}.}
   \label{fig:validate}
 \end{figure}
 

@@ -1,0 +1,2425 @@
+{
+ "experiment": "E6 external document-analysis tools vs pdfa11y, judged by pdfeval",
+ "date": "2026-11-17",
+ "inputs": "14 PDFs in 'Test Files/'",
+ "judge": {
+  "tool": "pdfeval",
+  "catalogue": "1.5.0",
+  "provider": "uniGPT",
+  "model": "DeepSeek-V4-Flash",
+  "depth": "quick (1 run)"
+ },
+ "configs": {
+  "opendataloader_tagged": "OpenDataLoader writes the tagged PDF itself (format tagged-pdf); pdfa11y only parses and validates",
+  "opendataloader": "OpenDataLoader structure, written by the pdfa11y writer; Tesseract OCR; no AI",
+  "docling": "Docling structure, written by the pdfa11y writer; Tesseract OCR; no AI",
+  "paddle_layout": "PaddleOCR layout model structure, written by the pdfa11y writer; Tesseract OCR; no AI",
+  "baseline": "pdfa11y rule-based structure, PaddleOCR, contrast repair, formula recognition; no AI",
+  "auto": "pdfa11y auto route incl. GenAI (gemma-4-31B-it via uniGPT); run 2026-11-16 batch_2026-11-16_181331, evaluated 2026-11-16 with catalogue 1.5.0"
+ },
+ "not_run": {
+  "doclayout_yolo": "no model weights available"
+ },
+ "remediation_runs": {
+  "opendataloader_tagged": {
+   "00_Abschlussbericht_FuE-Vorhaben-PerEpi-Final (1).pdf": {
+    "run": "run-e0d611c5c895",
+    "status": "succeeded",
+    "seconds": 22.5,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 2,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 483.5
+   },
+   "Beispiel-Dokument_Rev1.pdf": {
+    "run": "run-77b54eac0830",
+    "status": "succeeded",
+    "seconds": 4.4,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 2,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 9.8
+   },
+   "Beispiel_PDF-mit-Titel_ungetaggt_Rev1.0.0.pdf": {
+    "run": "run-99acd53be01b",
+    "status": "succeeded",
+    "seconds": 2.3,
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 8.3
+   },
+   "Beispiel_PDF-mit-Ueberschriften_ungetaggt_Rev1.0.0.pdf": {
+    "run": "run-4ccfa6143a60",
+    "status": "succeeded",
+    "seconds": 4.0,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 1,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 6.3
+   },
+   "GPT.pdf": {
+    "run": "run-d325d1287cd3",
+    "status": "succeeded",
+    "seconds": 8.0,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 10,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 357.9
+   },
+   "Informationen für Erstsemester.pdf": {
+    "run": "run-354ed6a28eed",
+    "status": "succeeded",
+    "seconds": 14.0,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 4,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 18.0
+   },
+   "gesamt_mit_db2516.pdf": {
+    "run": "run-bb72c01d3353",
+    "status": "succeeded",
+    "seconds": 10.0,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 10,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 15.6
+   },
+   "gesamt_mit_db2522.pdf": {
+    "run": "run-4a9c993a0f12",
+    "status": "succeeded",
+    "seconds": 9.2,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 10,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 472.1
+   },
+   "gesamtmitdb2518.pdf": {
+    "run": "run-32e289bcbe95",
+    "status": "succeeded",
+    "seconds": 4.4,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 11,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 294.8
+   },
+   "gesamtmitdb2632.pdf": {
+    "run": "run-7d90c02e1eac",
+    "status": "succeeded",
+    "seconds": 9.1,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 10,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 13.2
+   },
+   "info_plagiate_prueflinge.pdf": {
+    "run": "run-5027aad37d2a",
+    "status": "succeeded",
+    "seconds": 4.3,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 7,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 238.3
+   },
+   "isced_2013_fields_of_education_code_list.pdf": {
+    "run": "run-bc1c062db37c",
+    "status": "succeeded",
+    "seconds": 4.3,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 3,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 9.6
+   },
+   "lehrreich_deutsch_web.pdf": {
+    "run": "run-27a1afe4710e",
+    "status": "succeeded",
+    "seconds": 38.9,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 5,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 691.3
+   },
+   "wissen_leben_10_2026.pdf": {
+    "run": "run-5a05eab0d8d7",
+    "status": "succeeded",
+    "seconds": 27.0,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 12,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 709.5
+   }
+  },
+  "opendataloader": {
+   "00_Abschlussbericht_FuE-Vorhaben-PerEpi-Final (1).pdf": {
+    "run": "run-bec000f3e20a",
+    "status": "partial",
+    "seconds": 22.0,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 2,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 387.4
+   },
+   "Beispiel-Dokument_Rev1.pdf": {
+    "run": "run-0845dfbfc88c",
+    "status": "partial",
+    "seconds": 4.5,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 2,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 243.5
+   },
+   "Beispiel_PDF-mit-Titel_ungetaggt_Rev1.0.0.pdf": {
+    "run": "run-dc9f4980a7c6",
+    "status": "succeeded",
+    "seconds": 1.9,
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 5.9
+   },
+   "Beispiel_PDF-mit-Ueberschriften_ungetaggt_Rev1.0.0.pdf": {
+    "run": "run-eb01cfa71003",
+    "status": "partial",
+    "seconds": 2.2,
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 78.4
+   },
+   "GPT.pdf": {
+    "run": "run-a4e776148b2c",
+    "status": "partial",
+    "seconds": 7.6,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 3,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 214.7
+   },
+   "Informationen für Erstsemester.pdf": {
+    "run": "run-d29f20ddc5c7",
+    "status": "partial",
+    "seconds": 15.5,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 2,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 17.9
+   },
+   "gesamt_mit_db2516.pdf": {
+    "run": "run-3dfc2e09efa0",
+    "status": "partial",
+    "seconds": 11.7,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 2,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 331.9
+   },
+   "gesamt_mit_db2522.pdf": {
+    "run": "run-add7a81a21d5",
+    "status": "partial",
+    "seconds": 10.4,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 2,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 430.4
+   },
+   "gesamtmitdb2518.pdf": {
+    "run": "run-122025792177",
+    "status": "partial",
+    "seconds": 4.5,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 2,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 168.5
+   },
+   "gesamtmitdb2632.pdf": {
+    "run": "run-543e16ca49b8",
+    "status": "partial",
+    "seconds": 10.3,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 2,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 367.5
+   },
+   "info_plagiate_prueflinge.pdf": {
+    "run": "run-f7ab81e7386e",
+    "status": "partial",
+    "seconds": 4.4,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 2,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 203.0
+   },
+   "isced_2013_fields_of_education_code_list.pdf": {
+    "run": "run-011665f2f769",
+    "status": "partial",
+    "seconds": 3.4,
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 258.8
+   },
+   "lehrreich_deutsch_web.pdf": {
+    "run": "run-c8d60e4e2bfc",
+    "status": "partial",
+    "seconds": 41.8,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 2,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 745.2
+   },
+   "wissen_leben_10_2026.pdf": {
+    "run": "run-ef05cc16f9d6",
+    "status": "partial",
+    "seconds": 55.9,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 2,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 47.8
+   }
+  },
+  "docling": {
+   "00_Abschlussbericht_FuE-Vorhaben-PerEpi-Final (1).pdf": {
+    "run": "run-c2372f497a09",
+    "status": "partial",
+    "seconds": 41.0,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 2,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 557.1
+   },
+   "Beispiel-Dokument_Rev1.pdf": {
+    "run": "run-78761d1cd42b",
+    "status": "partial",
+    "seconds": 12.8,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 2,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 323.7
+   },
+   "Beispiel_PDF-mit-Titel_ungetaggt_Rev1.0.0.pdf": {
+    "run": "run-6172d897ec5c",
+    "status": "succeeded",
+    "seconds": 8.7,
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 5.2
+   },
+   "Beispiel_PDF-mit-Ueberschriften_ungetaggt_Rev1.0.0.pdf": {
+    "run": "run-c64062b0e6de",
+    "status": "partial",
+    "seconds": 9.1,
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 66.5
+   },
+   "GPT.pdf": {
+    "run": "run-12ca55f1a974",
+    "status": "partial",
+    "seconds": 15.7,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 2,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 11.7
+   },
+   "Informationen für Erstsemester.pdf": {
+    "run": "run-620655fa2f75",
+    "status": "partial",
+    "seconds": 25.2,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 2,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 607.7
+   },
+   "gesamt_mit_db2516.pdf": {
+    "run": "run-66cf369bfa59",
+    "status": "partial",
+    "seconds": 21.0,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 2,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 315.3
+   },
+   "gesamt_mit_db2522.pdf": {
+    "run": "run-60889738c70c",
+    "status": "partial",
+    "seconds": 19.7,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 2,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 276.8
+   },
+   "gesamtmitdb2518.pdf": {
+    "run": "run-c698893e43e5",
+    "status": "partial",
+    "seconds": 11.9,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 2,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 87.2
+   },
+   "gesamtmitdb2632.pdf": {
+    "run": "run-4ea4b5bc7cdf",
+    "status": "partial",
+    "seconds": 20.7,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 2,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 272.5
+   },
+   "info_plagiate_prueflinge.pdf": {
+    "run": "run-fb25878ab1c3",
+    "status": "partial",
+    "seconds": 12.3,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 2,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 10.8
+   },
+   "isced_2013_fields_of_education_code_list.pdf": {
+    "run": "run-b59b28611e91",
+    "status": "partial",
+    "seconds": 10.6,
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 126.8
+   },
+   "lehrreich_deutsch_web.pdf": {
+    "run": "run-5480f1899db3",
+    "status": "partial",
+    "seconds": 44.5,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 2,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 775.6
+   },
+   "wissen_leben_10_2026.pdf": {
+    "run": "run-3be9840e0d5b",
+    "status": "partial",
+    "seconds": 59.4,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 2,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 544.1
+   }
+  },
+  "paddle_layout": {
+   "00_Abschlussbericht_FuE-Vorhaben-PerEpi-Final (1).pdf": {
+    "run": "run-ef0383f6eeca",
+    "status": "partial",
+    "seconds": 81.9,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 2,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 523.0
+   },
+   "Beispiel-Dokument_Rev1.pdf": {
+    "run": "run-6d00f38e8de8",
+    "status": "partial",
+    "seconds": 10.5,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 3,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 206.5
+   },
+   "Beispiel_PDF-mit-Titel_ungetaggt_Rev1.0.0.pdf": {
+    "run": "run-81ff8aa50756",
+    "status": "succeeded",
+    "seconds": 5.7,
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 5.2
+   },
+   "Beispiel_PDF-mit-Ueberschriften_ungetaggt_Rev1.0.0.pdf": {
+    "run": "run-892c5a0bf9af",
+    "status": "partial",
+    "seconds": 5.9,
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 5.8
+   },
+   "GPT.pdf": {
+    "run": "run-dd8ab08f0114",
+    "status": "partial",
+    "seconds": 25.1,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 2,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 491.5
+   },
+   "Informationen für Erstsemester.pdf": {
+    "run": "run-67b8e04c1b59",
+    "status": "partial",
+    "seconds": 51.7,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 2,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 481.0
+   },
+   "gesamt_mit_db2516.pdf": {
+    "run": "run-da5960c76cc6",
+    "status": "partial",
+    "seconds": 36.9,
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 269.2
+   },
+   "gesamt_mit_db2522.pdf": {
+    "run": "run-630e2e3b9b38",
+    "status": "partial",
+    "seconds": 33.4,
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 326.6
+   },
+   "gesamtmitdb2518.pdf": {
+    "run": "run-2598678ef360",
+    "status": "partial",
+    "seconds": 9.8,
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 284.6
+   },
+   "gesamtmitdb2632.pdf": {
+    "run": "run-0ba67a1d4e3e",
+    "status": "partial",
+    "seconds": 36.8,
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 204.6
+   },
+   "info_plagiate_prueflinge.pdf": {
+    "run": "run-6a50940d6029",
+    "status": "partial",
+    "seconds": 11.5,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 2,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 295.7
+   },
+   "isced_2013_fields_of_education_code_list.pdf": {
+    "run": "run-965be6b7fea0",
+    "status": "partial",
+    "seconds": 8.7,
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 106.8
+   },
+   "lehrreich_deutsch_web.pdf": {
+    "run": "run-67f5e62053b1",
+    "status": "partial",
+    "seconds": 68.9,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 2,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 1025.7
+   },
+   "wissen_leben_10_2026.pdf": {
+    "run": "run-89b21c1acda9",
+    "status": "partial",
+    "seconds": 64.2,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 2,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 545.9
+   }
+  },
+  "baseline": {
+   "00_Abschlussbericht_FuE-Vorhaben-PerEpi-Final (1).pdf": {
+    "run": "run-f219c12e1b99",
+    "status": "partial",
+    "seconds": 55.6,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 2,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 250.4
+   },
+   "Beispiel-Dokument_Rev1.pdf": {
+    "run": "run-9da903ab7993",
+    "status": "partial",
+    "seconds": 7.4,
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 39.1
+   },
+   "Beispiel_PDF-mit-Titel_ungetaggt_Rev1.0.0.pdf": {
+    "run": "run-ca44488b2196",
+    "status": "succeeded",
+    "seconds": 1.5,
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 5.2
+   },
+   "Beispiel_PDF-mit-Ueberschriften_ungetaggt_Rev1.0.0.pdf": {
+    "run": "run-665f95ab2c1f",
+    "status": "partial",
+    "seconds": 2.0,
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 5.9
+   },
+   "GPT.pdf": {
+    "run": "run-810b589edaea",
+    "status": "succeeded",
+    "seconds": 80.9,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 2,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 172.0
+   },
+   "Informationen für Erstsemester.pdf": {
+    "run": "run-09ebdf610702",
+    "status": "partial",
+    "seconds": 52.0,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 2,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 253.8
+   },
+   "gesamt_mit_db2516.pdf": {
+    "run": "run-b373d8b4b106",
+    "status": "partial",
+    "seconds": 23.0,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 2,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 162.2
+   },
+   "gesamt_mit_db2522.pdf": {
+    "run": "run-35f61f0f1d4f",
+    "status": "partial",
+    "seconds": 31.1,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 2,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 345.2
+   },
+   "gesamtmitdb2518.pdf": {
+    "run": "run-ff182c402e7a",
+    "status": "partial",
+    "seconds": 9.6,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 2,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 140.6
+   },
+   "gesamtmitdb2632.pdf": {
+    "run": "run-a885d1d23c94",
+    "status": "partial",
+    "seconds": 21.5,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 2,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 143.2
+   },
+   "info_plagiate_prueflinge.pdf": {
+    "run": "run-5cd51711aae5",
+    "status": "partial",
+    "seconds": 12.7,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 2,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 43.3
+   },
+   "isced_2013_fields_of_education_code_list.pdf": {
+    "run": "run-63d22db7b7f4",
+    "status": "partial",
+    "seconds": 4.4,
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 15.4
+   },
+   "lehrreich_deutsch_web.pdf": {
+    "run": "run-dfa90742d2a3",
+    "status": "partial",
+    "seconds": 109.4,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 2,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 576.4
+   },
+   "wissen_leben_10_2026.pdf": {
+    "run": "run-9712bffcf19e",
+    "status": "partial",
+    "seconds": 83.7,
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 2,
+    "output": true,
+    "error": null,
+    "pdfeval_rc": 0,
+    "pdfeval_s": 315.8
+   }
+  }
+ },
+ "pdfeval": {
+  "rows": {
+   "opendataloader_tagged|00_Abschlussbericht_FuE-Vorhaben-PerEpi-Final (1).pdf": {
+    "status": "succeeded",
+    "Q": 0.7355,
+    "S": 0.6215,
+    "T": 0.8495,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 22.5,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "opendataloader_tagged|Beispiel-Dokument_Rev1.pdf": {
+    "status": "succeeded",
+    "Q": 0.4,
+    "S": null,
+    "T": 0.8872,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 4.4,
+    "sem": "real_model",
+    "blk": 1
+   },
+   "opendataloader_tagged|Beispiel_PDF-mit-Titel_ungetaggt_Rev1.0.0.pdf": {
+    "status": "succeeded",
+    "Q": 0.8125,
+    "S": 0.625,
+    "T": 1.0,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": true,
+    "secs": 2.3,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "opendataloader_tagged|Beispiel_PDF-mit-Ueberschriften_ungetaggt_Rev1.0.0.pdf": {
+    "status": "succeeded",
+    "Q": 0.4,
+    "S": null,
+    "T": 0.9977,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 4.0,
+    "sem": "real_model",
+    "blk": 1
+   },
+   "opendataloader_tagged|GPT.pdf": {
+    "status": "succeeded",
+    "Q": 0.4,
+    "S": 0.6884,
+    "T": 0.7903,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 8.0,
+    "sem": "real_model",
+    "blk": 1
+   },
+   "opendataloader_tagged|Informationen für Erstsemester.pdf": {
+    "status": "succeeded",
+    "Q": 0.4,
+    "S": null,
+    "T": 0.8969,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 14.0,
+    "sem": "real_model",
+    "blk": 2
+   },
+   "opendataloader_tagged|gesamt_mit_db2516.pdf": {
+    "status": "succeeded",
+    "Q": 0.4,
+    "S": null,
+    "T": 0.8578,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 10.0,
+    "sem": "real_model",
+    "blk": 1
+   },
+   "opendataloader_tagged|gesamt_mit_db2522.pdf": {
+    "status": "succeeded",
+    "Q": 0.4,
+    "S": 0.5667,
+    "T": 0.7975,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 9.2,
+    "sem": "real_model",
+    "blk": 1
+   },
+   "opendataloader_tagged|gesamtmitdb2518.pdf": {
+    "status": "succeeded",
+    "Q": 0.4,
+    "S": 0.5787,
+    "T": 0.7985,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 4.4,
+    "sem": "real_model",
+    "blk": 1
+   },
+   "opendataloader_tagged|gesamtmitdb2632.pdf": {
+    "status": "succeeded",
+    "Q": 0.4,
+    "S": null,
+    "T": 0.8429,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 9.1,
+    "sem": "real_model",
+    "blk": 1
+   },
+   "opendataloader_tagged|info_plagiate_prueflinge.pdf": {
+    "status": "succeeded",
+    "Q": 0.4,
+    "S": 0.5942,
+    "T": 0.768,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 4.3,
+    "sem": "real_model",
+    "blk": 1
+   },
+   "opendataloader_tagged|isced_2013_fields_of_education_code_list.pdf": {
+    "status": "succeeded",
+    "Q": 0.4,
+    "S": null,
+    "T": 0.9024,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 4.3,
+    "sem": "real_model",
+    "blk": 1
+   },
+   "opendataloader_tagged|lehrreich_deutsch_web.pdf": {
+    "status": "succeeded",
+    "Q": 0.4,
+    "S": 0.5761,
+    "T": 0.789,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 38.9,
+    "sem": "real_model",
+    "blk": 2
+   },
+   "opendataloader_tagged|wissen_leben_10_2026.pdf": {
+    "status": "succeeded",
+    "Q": 0.4,
+    "S": 0.4183,
+    "T": 0.7498,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 27.0,
+    "sem": "real_model",
+    "blk": 2
+   },
+   "opendataloader|00_Abschlussbericht_FuE-Vorhaben-PerEpi-Final (1).pdf": {
+    "status": "partial",
+    "Q": 0.8203,
+    "S": 0.7406,
+    "T": 0.8999,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 22.0,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "opendataloader|Beispiel-Dokument_Rev1.pdf": {
+    "status": "partial",
+    "Q": 0.8254,
+    "S": 0.7578,
+    "T": 0.893,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 4.5,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "opendataloader|Beispiel_PDF-mit-Titel_ungetaggt_Rev1.0.0.pdf": {
+    "status": "succeeded",
+    "Q": 0.875,
+    "S": 0.75,
+    "T": 1.0,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": true,
+    "secs": 1.9,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "opendataloader|Beispiel_PDF-mit-Ueberschriften_ungetaggt_Rev1.0.0.pdf": {
+    "status": "partial",
+    "Q": 0.8236,
+    "S": 0.6471,
+    "T": 1.0,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": true,
+    "secs": 2.2,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "opendataloader|GPT.pdf": {
+    "status": "partial",
+    "Q": 0.8239,
+    "S": 0.7698,
+    "T": 0.878,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 7.6,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "opendataloader|Informationen für Erstsemester.pdf": {
+    "status": "partial",
+    "Q": 0.4,
+    "S": null,
+    "T": 0.9057,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 15.5,
+    "sem": "real_model",
+    "blk": 1
+   },
+   "opendataloader|gesamt_mit_db2516.pdf": {
+    "status": "partial",
+    "Q": 0.882,
+    "S": 0.8255,
+    "T": 0.9384,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 11.7,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "opendataloader|gesamt_mit_db2522.pdf": {
+    "status": "partial",
+    "Q": 0.8069,
+    "S": 0.73,
+    "T": 0.8837,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 10.4,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "opendataloader|gesamtmitdb2518.pdf": {
+    "status": "partial",
+    "Q": 0.8513,
+    "S": 0.7718,
+    "T": 0.9308,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 4.5,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "opendataloader|gesamtmitdb2632.pdf": {
+    "status": "partial",
+    "Q": 0.8578,
+    "S": 0.7872,
+    "T": 0.9283,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 10.3,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "opendataloader|info_plagiate_prueflinge.pdf": {
+    "status": "partial",
+    "Q": 0.8557,
+    "S": 0.7965,
+    "T": 0.9149,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 4.4,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "opendataloader|isced_2013_fields_of_education_code_list.pdf": {
+    "status": "partial",
+    "Q": 0.8482,
+    "S": 0.7071,
+    "T": 0.9894,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": true,
+    "secs": 3.4,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "opendataloader|lehrreich_deutsch_web.pdf": {
+    "status": "partial",
+    "Q": 0.7938,
+    "S": 0.6992,
+    "T": 0.8884,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 41.8,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "opendataloader|wissen_leben_10_2026.pdf": {
+    "status": "partial",
+    "Q": 0.4,
+    "S": null,
+    "T": 0.9126,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 55.9,
+    "sem": "real_model",
+    "blk": 1
+   },
+   "docling|00_Abschlussbericht_FuE-Vorhaben-PerEpi-Final (1).pdf": {
+    "status": "partial",
+    "Q": 0.8409,
+    "S": 0.744,
+    "T": 0.9378,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 41.0,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "docling|Beispiel-Dokument_Rev1.pdf": {
+    "status": "partial",
+    "Q": 0.8451,
+    "S": 0.7549,
+    "T": 0.9352,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 12.8,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "docling|Beispiel_PDF-mit-Titel_ungetaggt_Rev1.0.0.pdf": {
+    "status": "succeeded",
+    "Q": 0.875,
+    "S": 0.75,
+    "T": 1.0,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": true,
+    "secs": 8.7,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "docling|Beispiel_PDF-mit-Ueberschriften_ungetaggt_Rev1.0.0.pdf": {
+    "status": "partial",
+    "Q": 0.8623,
+    "S": 0.7596,
+    "T": 0.9651,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": true,
+    "secs": 9.1,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "docling|GPT.pdf": {
+    "status": "partial",
+    "Q": 0.4,
+    "S": null,
+    "T": 0.891,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 15.7,
+    "sem": "real_model",
+    "blk": 1
+   },
+   "docling|Informationen für Erstsemester.pdf": {
+    "status": "partial",
+    "Q": 0.8729,
+    "S": 0.8459,
+    "T": 0.8999,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 25.2,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "docling|gesamt_mit_db2516.pdf": {
+    "status": "partial",
+    "Q": 0.8604,
+    "S": 0.7862,
+    "T": 0.9347,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 21.0,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "docling|gesamt_mit_db2522.pdf": {
+    "status": "partial",
+    "Q": 0.8114,
+    "S": 0.7433,
+    "T": 0.8794,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 19.7,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "docling|gesamtmitdb2518.pdf": {
+    "status": "partial",
+    "Q": 0.8714,
+    "S": 0.812,
+    "T": 0.9308,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 11.9,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "docling|gesamtmitdb2632.pdf": {
+    "status": "partial",
+    "Q": 0.8165,
+    "S": 0.7172,
+    "T": 0.9159,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 20.7,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "docling|info_plagiate_prueflinge.pdf": {
+    "status": "partial",
+    "Q": 0.4,
+    "S": null,
+    "T": 0.9008,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 12.3,
+    "sem": "real_model",
+    "blk": 1
+   },
+   "docling|isced_2013_fields_of_education_code_list.pdf": {
+    "status": "partial",
+    "Q": 0.8693,
+    "S": 0.75,
+    "T": 0.9886,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": true,
+    "secs": 10.6,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "docling|lehrreich_deutsch_web.pdf": {
+    "status": "partial",
+    "Q": 0.8055,
+    "S": 0.7531,
+    "T": 0.8579,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 44.5,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "docling|wissen_leben_10_2026.pdf": {
+    "status": "partial",
+    "Q": 0.8295,
+    "S": 0.7484,
+    "T": 0.9106,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 59.4,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "paddle_layout|00_Abschlussbericht_FuE-Vorhaben-PerEpi-Final (1).pdf": {
+    "status": "partial",
+    "Q": 0.8136,
+    "S": 0.7452,
+    "T": 0.882,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 81.9,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "paddle_layout|Beispiel-Dokument_Rev1.pdf": {
+    "status": "partial",
+    "Q": 0.8417,
+    "S": 0.8151,
+    "T": 0.8682,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 10.5,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "paddle_layout|Beispiel_PDF-mit-Titel_ungetaggt_Rev1.0.0.pdf": {
+    "status": "succeeded",
+    "Q": 0.875,
+    "S": 0.75,
+    "T": 1.0,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": true,
+    "secs": 5.7,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "paddle_layout|Beispiel_PDF-mit-Ueberschriften_ungetaggt_Rev1.0.0.pdf": {
+    "status": "partial",
+    "Q": 0.8623,
+    "S": 0.7596,
+    "T": 0.9651,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": true,
+    "secs": 5.9,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "paddle_layout|GPT.pdf": {
+    "status": "partial",
+    "Q": 0.8117,
+    "S": 0.7645,
+    "T": 0.859,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 25.1,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "paddle_layout|Informationen für Erstsemester.pdf": {
+    "status": "partial",
+    "Q": 0.8451,
+    "S": 0.7983,
+    "T": 0.8918,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 51.7,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "paddle_layout|gesamt_mit_db2516.pdf": {
+    "status": "partial",
+    "Q": 0.8236,
+    "S": 0.715,
+    "T": 0.9323,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": true,
+    "secs": 36.9,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "paddle_layout|gesamt_mit_db2522.pdf": {
+    "status": "partial",
+    "Q": 0.7993,
+    "S": 0.7199,
+    "T": 0.8786,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": true,
+    "secs": 33.4,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "paddle_layout|gesamtmitdb2518.pdf": {
+    "status": "partial",
+    "Q": 0.8171,
+    "S": 0.7229,
+    "T": 0.9113,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": true,
+    "secs": 9.8,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "paddle_layout|gesamtmitdb2632.pdf": {
+    "status": "partial",
+    "Q": 0.8615,
+    "S": 0.7955,
+    "T": 0.9274,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": true,
+    "secs": 36.8,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "paddle_layout|info_plagiate_prueflinge.pdf": {
+    "status": "partial",
+    "Q": 0.7795,
+    "S": 0.7042,
+    "T": 0.8549,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 11.5,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "paddle_layout|isced_2013_fields_of_education_code_list.pdf": {
+    "status": "partial",
+    "Q": 0.8579,
+    "S": 0.7273,
+    "T": 0.9886,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": true,
+    "secs": 8.7,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "paddle_layout|lehrreich_deutsch_web.pdf": {
+    "status": "partial",
+    "Q": 0.7796,
+    "S": 0.7174,
+    "T": 0.8419,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 68.9,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "paddle_layout|wissen_leben_10_2026.pdf": {
+    "status": "partial",
+    "Q": 0.818,
+    "S": 0.72,
+    "T": 0.916,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 64.2,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "baseline|00_Abschlussbericht_FuE-Vorhaben-PerEpi-Final (1).pdf": {
+    "status": "partial",
+    "Q": 0.8602,
+    "S": 0.7587,
+    "T": 0.9617,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 55.6,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "baseline|Beispiel-Dokument_Rev1.pdf": {
+    "status": "partial",
+    "Q": 0.95,
+    "S": 0.9211,
+    "T": 0.9789,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": true,
+    "secs": 7.4,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "baseline|Beispiel_PDF-mit-Titel_ungetaggt_Rev1.0.0.pdf": {
+    "status": "succeeded",
+    "Q": 0.875,
+    "S": 0.75,
+    "T": 1.0,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": true,
+    "secs": 1.5,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "baseline|Beispiel_PDF-mit-Ueberschriften_ungetaggt_Rev1.0.0.pdf": {
+    "status": "partial",
+    "Q": 0.7944,
+    "S": 0.5887,
+    "T": 1.0,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": true,
+    "secs": 2.0,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "baseline|GPT.pdf": {
+    "status": "succeeded",
+    "Q": 0.8616,
+    "S": 0.7978,
+    "T": 0.9254,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 80.9,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "baseline|Informationen für Erstsemester.pdf": {
+    "status": "partial",
+    "Q": 0.8655,
+    "S": 0.8262,
+    "T": 0.9048,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 52.0,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "baseline|gesamt_mit_db2516.pdf": {
+    "status": "partial",
+    "Q": 0.9008,
+    "S": 0.8632,
+    "T": 0.9384,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 23.0,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "baseline|gesamt_mit_db2522.pdf": {
+    "status": "partial",
+    "Q": 0.8212,
+    "S": 0.7589,
+    "T": 0.8834,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 31.1,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "baseline|gesamtmitdb2518.pdf": {
+    "status": "partial",
+    "Q": 0.9073,
+    "S": 0.876,
+    "T": 0.9385,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 9.6,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "baseline|gesamtmitdb2632.pdf": {
+    "status": "partial",
+    "Q": 0.8452,
+    "S": 0.7518,
+    "T": 0.9385,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 21.5,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "baseline|info_plagiate_prueflinge.pdf": {
+    "status": "partial",
+    "Q": 0.859,
+    "S": 0.8081,
+    "T": 0.9098,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 12.7,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "baseline|isced_2013_fields_of_education_code_list.pdf": {
+    "status": "partial",
+    "Q": 0.8674,
+    "S": 0.7462,
+    "T": 0.9886,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": true,
+    "secs": 4.4,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "baseline|lehrreich_deutsch_web.pdf": {
+    "status": "partial",
+    "Q": 0.8479,
+    "S": 0.7801,
+    "T": 0.9157,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 109.4,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "baseline|wissen_leben_10_2026.pdf": {
+    "status": "partial",
+    "Q": 0.836,
+    "S": 0.7429,
+    "T": 0.9292,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": false,
+    "secs": 83.7,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "auto|00_Abschlussbericht_FuE-Vorhaben-PerEpi-Final (1).pdf": {
+    "status": "succeeded",
+    "Q": 0.9094,
+    "S": 0.83,
+    "T": 0.9888,
+    "conf": "baseline_met_with_findings",
+    "integ": "passed",
+    "vera": null,
+    "secs": null,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "auto|Beispiel-Dokument_Rev1.pdf": {
+    "status": "succeeded",
+    "Q": 0.9089,
+    "S": 0.8333,
+    "T": 0.9845,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": null,
+    "secs": null,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "auto|Beispiel_PDF-mit-Titel_ungetaggt_Rev1.0.0.pdf": {
+    "status": "succeeded",
+    "Q": 0.875,
+    "S": 0.75,
+    "T": 1.0,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": null,
+    "secs": null,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "auto|Beispiel_PDF-mit-Ueberschriften_ungetaggt_Rev1.0.0.pdf": {
+    "status": "succeeded",
+    "Q": 0.7944,
+    "S": 0.5887,
+    "T": 1.0,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": null,
+    "secs": null,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "auto|GPT.pdf": {
+    "status": "succeeded",
+    "Q": 0.916,
+    "S": 0.8721,
+    "T": 0.9598,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": null,
+    "secs": null,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "auto|Informationen für Erstsemester.pdf": {
+    "status": "succeeded",
+    "Q": 0.9035,
+    "S": 0.8475,
+    "T": 0.9595,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": null,
+    "secs": null,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "auto|gesamt_mit_db2516.pdf": {
+    "status": "succeeded",
+    "Q": 0.9101,
+    "S": 0.8376,
+    "T": 0.9825,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": null,
+    "secs": null,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "auto|gesamt_mit_db2522.pdf": {
+    "status": "succeeded",
+    "Q": 0.903,
+    "S": 0.8765,
+    "T": 0.9295,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": null,
+    "secs": null,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "auto|gesamtmitdb2518.pdf": {
+    "status": "succeeded",
+    "Q": 0.9187,
+    "S": 0.8529,
+    "T": 0.9846,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": null,
+    "secs": null,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "auto|gesamtmitdb2632.pdf": {
+    "status": "succeeded",
+    "Q": 0.8547,
+    "S": 0.7248,
+    "T": 0.9846,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": null,
+    "secs": null,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "auto|info_plagiate_prueflinge.pdf": {
+    "status": "succeeded",
+    "Q": 0.8956,
+    "S": 0.8214,
+    "T": 0.9698,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": null,
+    "secs": null,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "auto|isced_2013_fields_of_education_code_list.pdf": {
+    "status": "succeeded",
+    "Q": 0.9143,
+    "S": 0.8712,
+    "T": 0.9574,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": null,
+    "secs": null,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "auto|lehrreich_deutsch_web.pdf": {
+    "status": "succeeded",
+    "Q": 0.8904,
+    "S": 0.817,
+    "T": 0.9638,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": null,
+    "secs": null,
+    "sem": "real_model",
+    "blk": 0
+   },
+   "auto|wissen_leben_10_2026.pdf": {
+    "status": "succeeded",
+    "Q": 0.878,
+    "S": 0.7753,
+    "T": 0.9807,
+    "conf": "baseline_not_met",
+    "integ": "passed",
+    "vera": null,
+    "secs": null,
+    "sem": "real_model",
+    "blk": 0
+   }
+  },
+  "summary": {
+   "opendataloader_tagged": {
+    "n": 14,
+    "Q": 0.45342857142857146,
+    "S": 0.5836125,
+    "T": 0.8519642857142857,
+    "medQ": 0.4,
+    "vera": 1,
+    "integ": {
+     "passed": 14
+    },
+    "conf": {
+     "baseline_not_met": 14
+    },
+    "secs_total": 162.4
+   },
+   "opendataloader": {
+    "n": 14,
+    "Q": 0.7759928571428572,
+    "S": 0.74855,
+    "T": 0.9259357142857143,
+    "medQ": 0.82465,
+    "vera": 3,
+    "integ": {
+     "passed": 14
+    },
+    "conf": {
+     "baseline_not_met": 14
+    },
+    "secs_total": 196.1
+   },
+   "docling": {
+    "n": 14,
+    "Q": 0.7828714285714286,
+    "S": 0.7637166666666667,
+    "T": 0.9248357142857143,
+    "medQ": 0.843,
+    "vera": 3,
+    "integ": {
+     "passed": 14
+    },
+    "conf": {
+     "baseline_not_met": 14
+    },
+    "secs_total": 312.59999999999997
+   },
+   "paddle_layout": {
+    "n": 14,
+    "Q": 0.8275642857142858,
+    "S": 0.7467785714285714,
+    "T": 0.9083642857142857,
+    "medQ": 0.8208,
+    "vera": 7,
+    "integ": {
+     "passed": 14
+    },
+    "conf": {
+     "baseline_not_met": 14
+    },
+    "secs_total": 451.00000000000006
+   },
+   "baseline": {
+    "n": 14,
+    "Q": 0.8636785714285714,
+    "S": 0.78355,
+    "T": 0.9437785714285715,
+    "medQ": 0.8609,
+    "vera": 4,
+    "integ": {
+     "passed": 14
+    },
+    "conf": {
+     "baseline_not_met": 14
+    },
+    "secs_total": 494.8
+   },
+   "auto": {
+    "n": 14,
+    "Q": 0.8908571428571429,
+    "S": 0.8070214285714286,
+    "T": 0.9746785714285714,
+    "medQ": 0.90325,
+    "vera": 0,
+    "integ": {
+     "passed": 14
+    },
+    "conf": {
+     "baseline_met_with_findings": 1,
+     "baseline_not_met": 13
+    },
+    "secs_total": null
+   }
+  }
+ },
+ "reference_structure": {
+  "script": "tests/Technology Testing/benchmark/score_reference.py",
+  "references": "Test Files Mixed/ (4 externally tagged references)",
+  "rows": [
+   {
+    "cfg": "opendataloader_tagged",
+    "src": "00_Abschlussbericht_FuE-Vorhaben-PerEpi-Final (1).pdf",
+    "res": {
+     "words_output": 15022,
+     "words_reference": 14673,
+     "aligned": 14245,
+     "order": 0.9594,
+     "role_macro_f1": 0.4897,
+     "role_f1": {
+      "heading": 0.7802,
+      "list": 0.3078,
+      "paragraph": 0.8707,
+      "toc": 0.0
+     },
+     "heading_precision": 0.6174,
+     "heading_recall": 0.9103,
+     "heading_f1": 0.7358,
+     "heading_level_accuracy": 0.9014,
+     "combined": 0.7245
+    }
+   },
+   {
+    "cfg": "opendataloader",
+    "src": "00_Abschlussbericht_FuE-Vorhaben-PerEpi-Final (1).pdf",
+    "res": {
+     "words_output": 15020,
+     "words_reference": 14673,
+     "aligned": 14246,
+     "order": 0.9596,
+     "role_macro_f1": 0.4896,
+     "role_f1": {
+      "heading": 0.7802,
+      "list": 0.3077,
+      "paragraph": 0.8706,
+      "toc": 0.0
+     },
+     "heading_precision": 0.6174,
+     "heading_recall": 0.9103,
+     "heading_f1": 0.7358,
+     "heading_level_accuracy": 0.0,
+     "combined": 0.7246
+    }
+   },
+   {
+    "cfg": "docling",
+    "src": "00_Abschlussbericht_FuE-Vorhaben-PerEpi-Final (1).pdf",
+    "res": {
+     "words_output": 15066,
+     "words_reference": 14673,
+     "aligned": 11380,
+     "order": 0.7653,
+     "role_macro_f1": 0.7266,
+     "role_f1": {
+      "heading": 0.9143,
+      "list": 0.9977,
+      "paragraph": 0.9945,
+      "toc": 0.0
+     },
+     "heading_precision": 0.7033,
+     "heading_recall": 0.8205,
+     "heading_f1": 0.7574,
+     "heading_level_accuracy": 0.5625,
+     "combined": 0.746
+    }
+   },
+   {
+    "cfg": "paddle_layout",
+    "src": "00_Abschlussbericht_FuE-Vorhaben-PerEpi-Final (1).pdf",
+    "res": {
+     "words_output": 15020,
+     "words_reference": 14673,
+     "aligned": 14218,
+     "order": 0.9577,
+     "role_macro_f1": 0.4749,
+     "role_f1": {
+      "heading": 0.9299,
+      "list": 0.0,
+      "paragraph": 0.9699,
+      "toc": 0.0
+     },
+     "heading_precision": 0.8295,
+     "heading_recall": 0.9359,
+     "heading_f1": 0.8795,
+     "heading_level_accuracy": 0.3425,
+     "combined": 0.7163
+    }
+   },
+   {
+    "cfg": "baseline",
+    "src": "00_Abschlussbericht_FuE-Vorhaben-PerEpi-Final (1).pdf",
+    "res": {
+     "words_output": 15020,
+     "words_reference": 14673,
+     "aligned": 14246,
+     "order": 0.9596,
+     "role_macro_f1": 0.9596,
+     "role_f1": {
+      "heading": 0.8475,
+      "list": 0.9993,
+      "paragraph": 0.998,
+      "toc": 0.9935
+     },
+     "heading_precision": 0.6881,
+     "heading_recall": 0.9615,
+     "heading_f1": 0.8021,
+     "heading_level_accuracy": 0.0,
+     "combined": 0.9596
+    }
+   },
+   {
+    "cfg": "auto",
+    "src": "00_Abschlussbericht_FuE-Vorhaben-PerEpi-Final (1).pdf",
+    "res": {
+     "words_output": 14720,
+     "words_reference": 14673,
+     "aligned": 14658,
+     "order": 0.9974,
+     "role_macro_f1": 0.9673,
+     "role_f1": {
+      "heading": 0.8715,
+      "list": 1.0,
+      "paragraph": 0.9975,
+      "toc": 1.0
+     },
+     "heading_precision": 0.7723,
+     "heading_recall": 1.0,
+     "heading_f1": 0.8715,
+     "heading_level_accuracy": 1.0,
+     "combined": 0.9823
+    }
+   },
+   {
+    "cfg": "opendataloader_tagged",
+    "src": "Beispiel-Dokument_Rev1.pdf",
+    "res": {
+     "words_output": 222,
+     "words_reference": 223,
+     "aligned": 205,
+     "order": 0.9213,
+     "role_macro_f1": 0.3724,
+     "role_f1": {
+      "heading": 0.6479,
+      "list": 0.2278,
+      "note": 0.0,
+      "paragraph": 0.9864,
+      "toc": 0.0
+     },
+     "heading_precision": 0.92,
+     "heading_recall": 0.5,
+     "heading_f1": 0.6479,
+     "heading_level_accuracy": 0.0,
+     "combined": 0.6469
+    }
+   },
+   {
+    "cfg": "opendataloader",
+    "src": "Beispiel-Dokument_Rev1.pdf",
+    "res": {
+     "words_output": 222,
+     "words_reference": 223,
+     "aligned": 205,
+     "order": 0.9213,
+     "role_macro_f1": 0.329,
+     "role_f1": {
+      "heading": 0.6479,
+      "list": 0.2278,
+      "note": 0.0,
+      "paragraph": 0.7692,
+      "toc": 0.0
+     },
+     "heading_precision": 0.92,
+     "heading_recall": 0.5,
+     "heading_f1": 0.6479,
+     "heading_level_accuracy": 0.0,
+     "combined": 0.6252
+    }
+   },
+   {
+    "cfg": "docling",
+    "src": "Beispiel-Dokument_Rev1.pdf",
+    "res": {
+     "words_output": 258,
+     "words_reference": 223,
+     "aligned": 205,
+     "order": 0.8524,
+     "role_macro_f1": 0.4528,
+     "role_f1": {
+      "heading": 0.9091,
+      "list": 0.75,
+      "note": 0.0,
+      "paragraph": 0.6047,
+      "toc": 0.0
+     },
+     "heading_precision": 0.9524,
+     "heading_recall": 0.8696,
+     "heading_f1": 0.9091,
+     "heading_level_accuracy": 0.575,
+     "combined": 0.6526
+    }
+   },
+   {
+    "cfg": "paddle_layout",
+    "src": "Beispiel-Dokument_Rev1.pdf",
+    "res": {
+     "words_output": 250,
+     "words_reference": 223,
+     "aligned": 205,
+     "order": 0.8668,
+     "role_macro_f1": 0.2336,
+     "role_f1": {
+      "heading": 0.5672,
+      "list": 0.0,
+      "note": 0.0,
+      "paragraph": 0.6009,
+      "toc": 0.0
+     },
+     "heading_precision": 0.9048,
+     "heading_recall": 0.413,
+     "heading_f1": 0.5672,
+     "heading_level_accuracy": 1.0,
+     "combined": 0.5502
+    }
+   },
+   {
+    "cfg": "baseline",
+    "src": "Beispiel-Dokument_Rev1.pdf",
+    "res": {
+     "words_output": 222,
+     "words_reference": 223,
+     "aligned": 205,
+     "order": 0.9213,
+     "role_macro_f1": 0.7388,
+     "role_f1": {
+      "heading": 0.9684,
+      "list": 1.0,
+      "note": 0.0,
+      "paragraph": 0.7386,
+      "toc": 0.987
+     },
+     "heading_precision": 0.9388,
+     "heading_recall": 1.0,
+     "heading_f1": 0.9684,
+     "heading_level_accuracy": 0.0,
+     "combined": 0.8301
+    }
+   },
+   {
+    "cfg": "auto",
+    "src": "Beispiel-Dokument_Rev1.pdf",
+    "res": {
+     "words_output": 215,
+     "words_reference": 223,
+     "aligned": 214,
+     "order": 0.9772,
+     "role_macro_f1": 0.8341,
+     "role_f1": {
+      "heading": 0.9787,
+      "list": 1.0,
+      "note": 0.25,
+      "paragraph": 0.9417,
+      "toc": 1.0
+     },
+     "heading_precision": 0.9583,
+     "heading_recall": 1.0,
+     "heading_f1": 0.9787,
+     "heading_level_accuracy": 1.0,
+     "combined": 0.9056
+    }
+   },
+   {
+    "cfg": "opendataloader_tagged",
+    "src": "Beispiel_PDF-mit-Titel_ungetaggt_Rev1.0.0.pdf",
+    "res": {
+     "words_output": 4,
+     "words_reference": 4,
+     "aligned": 4,
+     "order": 1.0,
+     "role_macro_f1": 0.0,
+     "role_f1": {
+      "paragraph": 0.0
+     },
+     "heading_precision": 0.0,
+     "heading_recall": 0.0,
+     "heading_f1": 0.0,
+     "heading_level_accuracy": null,
+     "combined": 0.5
+    }
+   },
+   {
+    "cfg": "opendataloader",
+    "src": "Beispiel_PDF-mit-Titel_ungetaggt_Rev1.0.0.pdf",
+    "res": {
+     "words_output": 4,
+     "words_reference": 4,
+     "aligned": 4,
+     "order": 1.0,
+     "role_macro_f1": 0.0,
+     "role_f1": {
+      "paragraph": 0.0
+     },
+     "heading_precision": 0.0,
+     "heading_recall": 0.0,
+     "heading_f1": 0.0,
+     "heading_level_accuracy": null,
+     "combined": 0.5
+    }
+   },
+   {
+    "cfg": "docling",
+    "src": "Beispiel_PDF-mit-Titel_ungetaggt_Rev1.0.0.pdf",
+    "res": {
+     "words_output": 4,
+     "words_reference": 4,
+     "aligned": 4,
+     "order": 1.0,
+     "role_macro_f1": 0.0,
+     "role_f1": {
+      "paragraph": 0.0
+     },
+     "heading_precision": 0.0,
+     "heading_recall": 0.0,
+     "heading_f1": 0.0,
+     "heading_level_accuracy": null,
+     "combined": 0.5
+    }
+   },
+   {
+    "cfg": "paddle_layout",
+    "src": "Beispiel_PDF-mit-Titel_ungetaggt_Rev1.0.0.pdf",
+    "res": {
+     "words_output": 4,
+     "words_reference": 4,
+     "aligned": 4,
+     "order": 1.0,
+     "role_macro_f1": 1.0,
+     "role_f1": {
+      "paragraph": 1.0
+     },
+     "heading_precision": 0.0,
+     "heading_recall": 0.0,
+     "heading_f1": 0.0,
+     "heading_level_accuracy": null,
+     "combined": 1.0
+    }
+   },
+   {
+    "cfg": "baseline",
+    "src": "Beispiel_PDF-mit-Titel_ungetaggt_Rev1.0.0.pdf",
+    "res": {
+     "words_output": 4,
+     "words_reference": 4,
+     "aligned": 4,
+     "order": 1.0,
+     "role_macro_f1": 1.0,
+     "role_f1": {
+      "paragraph": 1.0
+     },
+     "heading_precision": 0.0,
+     "heading_recall": 0.0,
+     "heading_f1": 0.0,
+     "heading_level_accuracy": null,
+     "combined": 1.0
+    }
+   },
+   {
+    "cfg": "auto",
+    "src": "Beispiel_PDF-mit-Titel_ungetaggt_Rev1.0.0.pdf",
+    "res": {
+     "words_output": 4,
+     "words_reference": 4,
+     "aligned": 4,
+     "order": 1.0,
+     "role_macro_f1": 1.0,
+     "role_f1": {
+      "paragraph": 1.0
+     },
+     "heading_precision": 0.0,
+     "heading_recall": 0.0,
+     "heading_f1": 0.0,
+     "heading_level_accuracy": null,
+     "combined": 1.0
+    }
+   },
+   {
+    "cfg": "opendataloader_tagged",
+    "src": "Beispiel_PDF-mit-Ueberschriften_ungetaggt_Rev1.0.0.pdf",
+    "res": {
+     "words_output": 53,
+     "words_reference": 49,
+     "aligned": 46,
+     "order": 0.902,
+     "role_macro_f1": 0.538,
+     "role_f1": {
+      "heading": 0.5882,
+      "paragraph": 0.4878
+     },
+     "heading_precision": 1.0,
+     "heading_recall": 0.3846,
+     "heading_f1": 0.5556,
+     "heading_level_accuracy": 1.0,
+     "combined": 0.72
+    }
+   },
+   {
+    "cfg": "opendataloader",
+    "src": "Beispiel_PDF-mit-Ueberschriften_ungetaggt_Rev1.0.0.pdf",
+    "res": {
+     "words_output": 53,
+     "words_reference": 49,
+     "aligned": 46,
+     "order": 0.902,
+     "role_macro_f1": 0.538,
+     "role_f1": {
+      "heading": 0.5882,
+      "paragraph": 0.4878
+     },
+     "heading_precision": 1.0,
+     "heading_recall": 0.3846,
+     "heading_f1": 0.5556,
+     "heading_level_accuracy": 1.0,
+     "combined": 0.72
+    }
+   },
+   {
+    "cfg": "docling",
+    "src": "Beispiel_PDF-mit-Ueberschriften_ungetaggt_Rev1.0.0.pdf",
+    "res": {
+     "words_output": 53,
+     "words_reference": 49,
+     "aligned": 46,
+     "order": 0.902,
+     "role_macro_f1": 0.1785,
+     "role_f1": {
+      "heading": 0.0,
+      "paragraph": 0.3571
+     },
+     "heading_precision": 0.0,
+     "heading_recall": 0.0,
+     "heading_f1": 0.0,
+     "heading_level_accuracy": null,
+     "combined": 0.5403
+    }
+   },
+   {
+    "cfg": "paddle_layout",
+    "src": "Beispiel_PDF-mit-Ueberschriften_ungetaggt_Rev1.0.0.pdf",
+    "res": {
+     "words_output": 53,
+     "words_reference": 49,
+     "aligned": 46,
+     "order": 0.902,
+     "role_macro_f1": 0.1785,
+     "role_f1": {
+      "heading": 0.0,
+      "paragraph": 0.3571
+     },
+     "heading_precision": 0.0,
+     "heading_recall": 0.0,
+     "heading_f1": 0.0,
+     "heading_level_accuracy": null,
+     "combined": 0.5403
+    }
+   },
+   {
+    "cfg": "baseline",
+    "src": "Beispiel_PDF-mit-Ueberschriften_ungetaggt_Rev1.0.0.pdf",
+    "res": {
+     "words_output": 53,
+     "words_reference": 49,
+     "aligned": 37,
+     "order": 0.7255,
+     "role_macro_f1": 0.7702,
+     "role_f1": {
+      "heading": 0.8261,
+      "paragraph": 0.7143
+     },
+     "heading_precision": 0.8261,
+     "heading_recall": 0.4872,
+     "heading_f1": 0.6129,
+     "heading_level_accuracy": 0.7895,
+     "combined": 0.7478
+    }
+   },
+   {
+    "cfg": "auto",
+    "src": "Beispiel_PDF-mit-Ueberschriften_ungetaggt_Rev1.0.0.pdf",
+    "res": {
+     "words_output": 53,
+     "words_reference": 49,
+     "aligned": 37,
+     "order": 0.7255,
+     "role_macro_f1": 0.7702,
+     "role_f1": {
+      "heading": 0.8261,
+      "paragraph": 0.7143
+     },
+     "heading_precision": 0.8261,
+     "heading_recall": 0.4872,
+     "heading_f1": 0.6129,
+     "heading_level_accuracy": 0.7895,
+     "combined": 0.7478
+    }
+   }
+  ]
+ },
+ "notes": [
+  "Q is capped at 0.4 when a blocker requirement fails (PER-06, PER-19); capped files skip the semantic evaluation, so S is missing there.",
+  "auto used the preserve route on PerEpi, Beispiel-Dokument and isced (existing author tags kept).",
+  "Runtimes: tool configs measured sequentially on the author's Mac on 2026-11-17; auto from the 2026-11-16 batch log (2 files in parallel)."
+ ]
+}

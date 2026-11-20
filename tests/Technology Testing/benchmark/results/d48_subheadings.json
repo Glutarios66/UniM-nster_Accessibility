@@ -1,0 +1,225 @@
+{
+ "decision": "D48",
+ "date": "2026-11-18",
+ "rule": "rule_based SUBHEADING_FIX, SUBHEADING_SIZE_RATIO 0.9",
+ "deterministic_comparison": {
+  "method": "rule_based structure on the latest stored layout snapshot of each input, SUBHEADING_FIX off vs on, no AI",
+  "inputs": 28,
+  "files": [
+   {
+    "file": "00_Abschlussbericht_FuE-Vorhaben-PerEpi-Final (1).pdf",
+    "snapshot": "var/storage/runs/run-f219c12e1b99/snapshots/02_layout_pdfminer_grounded.json",
+    "changed": []
+   },
+   {
+    "file": "Beispiel-Dokument_Rev1.pdf",
+    "snapshot": "var/storage/runs/run-9da903ab7993/snapshots/02_layout_pdfminer_grounded.json",
+    "changed": []
+   },
+   {
+    "file": "Beispiel_PDF-mit-Titel_ungetaggt_Rev1.0.0.pdf",
+    "snapshot": "var/storage/runs/run-ca44488b2196/snapshots/02_layout_pdfminer_grounded.json",
+    "changed": []
+   },
+   {
+    "file": "Beispiel_PDF-mit-Ueberschriften_ungetaggt_Rev1.0.0.pdf",
+    "snapshot": "var/storage/runs/run-665f95ab2c1f/snapshots/02_layout_pdfminer_grounded.json",
+    "changed": []
+   },
+   {
+    "file": "GPT.pdf",
+    "snapshot": "var/storage/runs/run-1da607fb4b64/snapshots/02_layout_pdfminer_grounded.json",
+    "changed": [
+     {
+      "index": 143,
+      "old": [
+       "H1",
+       "This complete page is a single raster image. OCR s"
+      ],
+      "new": [
+       "H2",
+       "This complete page is a single raster image. OCR s"
+      ]
+     },
+     {
+      "index": 144,
+      "old": [
+       "H1",
+       "Research note: sample observations"
+      ],
+      "new": [
+       "H2",
+       "Research note: sample observations"
+      ]
+     },
+     {
+      "index": 147,
+      "old": [
+       "H2",
+       "Variable"
+      ],
+      "new": [
+       "H3",
+       "Variable"
+      ]
+     }
+    ]
+   },
+   {
+    "file": "Informationen für Erstsemester.pdf",
+    "snapshot": "var/storage/runs/run-09ebdf610702/snapshots/02_layout_pdfminer_grounded.json",
+    "changed": []
+   },
+   {
+    "file": "gesamt_mit_db2516.pdf",
+    "snapshot": "var/storage/runs/run-b373d8b4b106/snapshots/02_layout_pdfminer_grounded.json",
+    "changed": []
+   },
+   {
+    "file": "gesamt_mit_db2522.pdf",
+    "snapshot": "var/storage/runs/run-586f24cd3e73/snapshots/02_layout_pdfminer_grounded.json",
+    "changed": []
+   },
+   {
+    "file": "gesamtmitdb2518.pdf",
+    "snapshot": "var/storage/runs/run-cd011c2aae9b/snapshots/02_layout_pdfminer_grounded.json",
+    "changed": []
+   },
+   {
+    "file": "gesamtmitdb2632.pdf",
+    "snapshot": "var/storage/runs/run-a885d1d23c94/snapshots/02_layout_pdfminer_grounded.json",
+    "changed": []
+   },
+   {
+    "file": "info_plagiate_prueflinge.pdf",
+    "snapshot": "var/storage/runs/run-def7055da66b/snapshots/02_layout_pdfminer_grounded.json",
+    "changed": []
+   },
+   {
+    "file": "isced_2013_fields_of_education_code_list.pdf",
+    "snapshot": "var/storage/runs/run-63d22db7b7f4/snapshots/02_layout_pdfminer_grounded.json",
+    "changed": []
+   },
+   {
+    "file": "lehrreich_deutsch_web.pdf",
+    "snapshot": "var/storage/runs/run-dfa90742d2a3/snapshots/02_layout_pdfminer_grounded.json",
+    "changed": []
+   },
+   {
+    "file": "wissen_leben_10_2026.pdf",
+    "snapshot": "var/storage/runs/run-9712bffcf19e/snapshots/02_layout_pdfminer_grounded.json",
+    "changed": [
+     {
+      "index": 200,
+      "old": [
+       "H1",
+       "traduzione"
+      ],
+      "new": [
+       "H2",
+       "traduzione"
+      ]
+     }
+    ]
+   },
+   {
+    "file": "memo.pdf",
+    "snapshot": "var/storage/runs/run-2b73ff5399d8/snapshots/02_layout_pdfminer_grounded.json",
+    "changed": []
+   },
+   {
+    "file": "paper.pdf",
+    "snapshot": "var/storage/runs/run-df753b58153f/snapshots/02_layout_pdfminer_grounded.json",
+    "changed": []
+   },
+   {
+    "file": "scanned_memo.pdf",
+    "snapshot": "var/storage/runs/run-6ab4366e6827/snapshots/02_layout_pdfminer_grounded.json",
+    "changed": []
+   },
+   {
+    "file": "tagged_memo.pdf",
+    "snapshot": "var/storage/runs/run-405b7e383678/snapshots/02_layout_pdfminer_grounded.json",
+    "changed": []
+   },
+   {
+    "file": "arxiv_1706.03762.pdf",
+    "snapshot": "var/storage/runs/run-8f2f01654ade/snapshots/02_layout_pdfminer_grounded.json",
+    "changed": []
+   },
+   {
+    "file": "german.pdf",
+    "snapshot": "var/storage/runs/run-e4c970aed5b0/snapshots/02_layout_pdfminer_grounded.json",
+    "changed": []
+   },
+   {
+    "file": "nonembedded_fonts.pdf",
+    "snapshot": "var/storage/runs/run-c595844881eb/snapshots/02_layout_pdfminer_grounded.json",
+    "changed": []
+   },
+   {
+    "file": "report_figure.pdf",
+    "snapshot": "var/storage/runs/run-8a40d52e7f8a/snapshots/02_layout_pdfminer_grounded.json",
+    "changed": []
+   },
+   {
+    "file": "rotated_form.pdf",
+    "snapshot": "var/storage/runs/run-0c1823be7e42/snapshots/02_layout_pdfminer_grounded.json",
+    "changed": []
+   },
+   {
+    "file": "scanned.pdf",
+    "snapshot": "var/storage/runs/run-7e66ab6d466f/snapshots/02_layout_pdfminer_grounded.json",
+    "changed": []
+   },
+   {
+    "file": "table.pdf",
+    "snapshot": "var/storage/runs/run-19623f4cf95d/snapshots/02_layout_pdfminer_grounded.json",
+    "changed": []
+   },
+   {
+    "file": "tagged_broken.pdf",
+    "snapshot": "var/storage/runs/run-f8403ed1759e/snapshots/02_layout_pdfminer_grounded.json",
+    "changed": []
+   },
+   {
+    "file": "tagged_partial.pdf",
+    "snapshot": "var/storage/runs/run-d01e1dec8170/snapshots/02_layout_pdfminer_grounded.json",
+    "changed": []
+   },
+   {
+    "file": "two_column.pdf",
+    "snapshot": "var/storage/runs/run-d17abb4652f1/snapshots/02_layout_pdfminer_grounded.json",
+    "changed": []
+   }
+  ]
+ },
+ "gpt_auto_run": {
+  "run_id": "run-21fc3d62b6bb",
+  "status": "partial",
+  "run_duration_s": 176.865,
+  "verapdf_compliant": true,
+  "generator": "gemma-4-31B-it via uniGPT",
+  "ocr": "paddleocr (local setting)",
+  "compared_with": "run-1da607fb4b64 (same code without D48)",
+  "difference": "712 elements each; only 'Research note: sample observations' H1 -> H2"
+ },
+ "pdfeval": {
+  "command": "pdfeval evaluate --provider unigpt --model DeepSeek-V4-Flash --depth quick --original GPT.pdf, one run, 2026-11-18",
+  "d48_run-21fc3d62b6bb": {
+   "T": 0.9598,
+   "S": 0.8697,
+   "Q": 0.9147
+  },
+  "before_run-1da607fb4b64": {
+   "T": 0.9598,
+   "S": 0.8451,
+   "Q": 0.9024
+  },
+  "PER-08-S1 page 13 (only sampled in the D48 report)": {
+   "score": 2,
+   "rationale": "H1/H2 correct; visible heading 'Scanned table' not tagged as a heading"
+  },
+  "note": "quick sample differs per file (seed includes SHA-256); other requirement changes (PER-10, OPE-06 pass; PER-17 fail on p. 11) are on unchanged pages"
+ }
+}

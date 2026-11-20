@@ -13,6 +13,7 @@
 | Liberation Fonts 2.1.5 (`src/pdfa11y/resources/fonts`) | bundled data; subsets embedded in output PDFs | SIL Open Font License 1.1 | redistribution and embedding allowed; files unmodified, licence text `LICENSE-OFL.txt` shipped alongside; Reserved Font Names (Liberation, Arimo, Tinos, Cousine) not used for modified versions (D30) |
 | veraPDF | external process | GPL-3.0+ or MPL-2.0 | invoked as a separate program, not linked |
 | Tesseract | external process | Apache-2.0 | — |
+| RapidOCR 3.10.0 + ONNX Runtime 1.31.0 (isolated uv environment, D47) | external process | Apache-2.0 (RapidOCR code and the PP-OCR model weights, copyright Baidu/PaddleOCR, see RapidOCR `MODEL_LICENSES.md`) / MIT (ONNX Runtime) | permissive; models downloaded on first use, not redistributed by this project |
 | Ubuntu 24.04 base image (`ubuntu:24.04`) and its packages (container, D41) | base of the local image | various free licences per package (GPL, LGPL, MIT, BSD, …); Ubuntu trademark policy | the image is built locally by each user from the `Dockerfile` and is not published; publishing it would make the project a distributor of these packages, with their source-offer and notice obligations |
 | OpenJDK 21 (`openjdk-21-jre-headless`) | runtime for veraPDF and OpenDataLoader | GPL-2.0 with Classpath Exception | programs running on it are not affected |
 | uv 0.13.7 (`ghcr.io/astral-sh/uv`) | build tool in the image | MIT or Apache-2.0 | permissive |

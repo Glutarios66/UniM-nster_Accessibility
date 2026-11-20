@@ -1,0 +1,373 @@
+{
+ "experiment": "E9 formula stage on the university VM",
+ "date": "2026-11-18",
+ "input": "Test Files/GPT.pdf, candidate pages 1,4,5 (0-based), 6 formula boxes of run-4d08969936d4",
+ "versions": {
+  "paddleocr": "3.7.0",
+  "paddlepaddle": "3.3.1"
+ },
+ "timeline_run_4d08969936d4": {
+  "layout_s": "~18 (contrast end 00:02:17 to first VLM call 00:02:36)",
+  "vlm_s": "~5 (6 calls 00:02:36-00:02:41)",
+  "pp_formulanet_crosscheck_s": "~37 (00:02:41 to stage end 00:03:18)"
+ },
+ "exact_match_vs_T9_refs": {
+  "PP-FormulaNet_plus-M": "3/5",
+  "PP-FormulaNet_plus-S": "2/5",
+  "PP-FormulaNet-S": "2/5"
+ },
+ "hpi_onnx": "PaddleOCR install_hpi_deps cpu failed on the VM: ultra_infer wheel only on paddle-model-ecology.bj.bcebos.com, read timeouts",
+ "runs": [
+  {
+   "args": "layout PP-DocLayout_plus-L GPT.pdf 1,4,5",
+   "wall": 19.83664858,
+   "out": {
+    "kind": "layout",
+    "model": "PP-DocLayout_plus-L",
+    "mkldnn": false,
+    "formula_boxes": {
+     "1": [],
+     "4": [],
+     "5": [
+      [
+       68.0,
+       392.3,
+       249.1,
+       426.8,
+       0.959
+      ],
+      [
+       66.8,
+       460.3,
+       150.2,
+       499.7,
+       0.952
+      ],
+      [
+       68.9,
+       533.5,
+       208.8,
+       568.5,
+       0.95
+      ],
+      [
+       71.0,
+       611.9,
+       185.1,
+       641.5,
+       0.938
+      ],
+      [
+       75.1,
+       314.7,
+       373.6,
+       349.9,
+       0.924
+      ],
+      [
+       174.0,
+       259.8,
+       229.8,
+       269.9,
+       0.821
+      ],
+      [
+       291.0,
+       279.8,
+       311.0,
+       288.8,
+       0.593
+      ]
+     ]
+    },
+    "t": {
+     "load": 1.84,
+     "predict": 13.67,
+     "total": 18.65
+    }
+   },
+   "err": " can download and install ccache from: https://github.com/ccache/ccache/blob/master/doc/INSTALL.md\n  warnings.warn(warning_message)\n\u001b[32mModel files already exist. Using cached files. To redownload, please delete the directory manually: `/tmp/fxbench/models/official_models/PP-DocLayout_plus-L`.\u001b[0m\n"
+  },
+  {
+   "args": "layout PP-DocLayout-L GPT.pdf 1,4,5",
+   "wall": 18.312596566,
+   "out": {
+    "kind": "layout",
+    "model": "PP-DocLayout-L",
+    "mkldnn": false,
+    "formula_boxes": {
+     "1": [],
+     "4": [],
+     "5": [
+      [
+       68.1,
+       392.5,
+       249.3,
+       426.7,
+       0.946
+      ],
+      [
+       68.4,
+       533.7,
+       209.3,
+       569.4,
+       0.944
+      ],
+      [
+       66.6,
+       460.7,
+       150.3,
+       499.6,
+       0.926
+      ],
+      [
+       71.2,
+       611.4,
+       185.1,
+       641.8,
+       0.921
+      ],
+      [
+       75.5,
+       315.7,
+       373.7,
+       350.0,
+       0.889
+      ],
+      [
+       174.3,
+       259.9,
+       230.2,
+       269.6,
+       0.798
+      ]
+     ]
+    },
+    "t": {
+     "load": 5.93,
+     "predict": 8.44,
+     "total": 17.34
+    }
+   },
+   "err": " 6 files:  17%|█▋        | 1/6 [00:00<00:03,  1.46it/s]\rFetching 6 files:  33%|███▎      | 2/6 [00:00<00:01,  2.73it/s]\rFetching 6 files: 100%|██████████| 6/6 [00:03<00:00,  1.96it/s]\rFetching 6 files: 100%|██████████| 6/6 [00:03<00:00,  1.97it/s]\n"
+  },
+  {
+   "args": "layout PP-DocLayout-M GPT.pdf 1,4,5",
+   "wall": 10.151728906,
+   "out": {
+    "kind": "layout",
+    "model": "PP-DocLayout-M",
+    "mkldnn": false,
+    "formula_boxes": {
+     "1": [],
+     "4": [],
+     "5": [
+      [
+       71.6,
+       611.1,
+       185.9,
+       642.6,
+       0.737
+      ],
+      [
+       68.7,
+       392.1,
+       249.2,
+       427.2,
+       0.729
+      ],
+      [
+       68.4,
+       460.1,
+       149.2,
+       500.1,
+       0.713
+      ],
+      [
+       70.6,
+       532.2,
+       210.2,
+       570.6,
+       0.685
+      ],
+      [
+       75.7,
+       314.0,
+       373.0,
+       350.2,
+       0.677
+      ],
+      [
+       174.6,
+       259.6,
+       231.2,
+       270.2,
+       0.656
+      ]
+     ]
+    },
+    "t": {
+     "load": 3.19,
+     "predict": 3.15,
+     "total": 9.21
+    }
+   },
+   "err": "`.\u001b[0m\n\rFetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]\rFetching 6 files:  17%|█▋        | 1/6 [00:00<00:00,  6.25it/s]\rFetching 6 files: 100%|██████████| 6/6 [00:01<00:00,  3.61it/s]\rFetching 6 files: 100%|██████████| 6/6 [00:01<00:00,  3.68it/s]\n"
+  },
+  {
+   "args": "layout PP-DocLayout-S GPT.pdf 1,4,5",
+   "wall": 8.228758957,
+   "out": {
+    "kind": "layout",
+    "model": "PP-DocLayout-S",
+    "mkldnn": false,
+    "formula_boxes": {
+     "1": [],
+     "4": [],
+     "5": [
+      [
+       71.4,
+       612.3,
+       187.6,
+       642.7,
+       0.687
+      ],
+      [
+       90.8,
+       315.1,
+       366.2,
+       352.3,
+       0.676
+      ],
+      [
+       66.6,
+       391.2,
+       250.6,
+       427.0,
+       0.664
+      ],
+      [
+       69.5,
+       533.2,
+       210.4,
+       570.3,
+       0.649
+      ],
+      [
+       68.6,
+       460.4,
+       151.4,
+       500.2,
+       0.63
+      ]
+     ]
+    },
+    "t": {
+     "load": 3.35,
+     "predict": 1.07,
+     "total": 7.22
+    }
+   },
+   "err": "`.\u001b[0m\n\rFetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]\rFetching 6 files:  17%|█▋        | 1/6 [00:00<00:00,  6.24it/s]\rFetching 6 files: 100%|██████████| 6/6 [00:01<00:00,  3.29it/s]\rFetching 6 files: 100%|██████████| 6/6 [00:01<00:00,  3.36it/s]\n"
+  },
+  {
+   "args": "layout PP-DocLayout_plus-L GPT.pdf 1,4,5 mkldnn",
+   "wall": 9.546120888,
+   "out": null,
+   "err": "/paddle_static/runner.py\", line 265, in __call__\n    self.predictor.run()\nNotImplementedError: (Unimplemented) ConvertPirAttribute2RuntimeAttribute not support [pir::ArrayAttribute<pir::DoubleAttribute>]  (at /paddle/paddle/fluid/framework/new_executor/instruction/onednn/onednn_instruction.cc:116)\n\n"
+  },
+  {
+   "args": "formula PP-FormulaNet_plus-M GPT.pdf boxes.json",
+   "wall": 36.17985439,
+   "out": {
+    "kind": "formula",
+    "model": "PP-FormulaNet_plus-M",
+    "mkldnn": false,
+    "latex": {
+     "e214": "E=m c^{2}",
+     "e215": "\\int\\limits_{0}^{\\pi}\\sin(x)d x=2",
+     "e216": "\\sum_{j\\;=\\;1}^{n}j={\\frac{n(n+1)}{2}}",
+     "e217": "\\begin{array}{r}{P(A\\mid B)=\\frac{P(B\\mid A)P(A)}{P(B)}}\\end{array}",
+     "e218": "\\mathsf{d e t}(A)=\\mathsf{a}d-b c",
+     "e219-fx0": "\\mathsf{X}^{2}+\\mathsf{y}^{2}=\\mathsf{Z}^{2},\\mathsf{V}"
+    },
+    "t": {
+     "load": 8.8,
+     "predict": 23.31,
+     "total": 35.14
+    }
+   },
+   "err": "can download and install ccache from: https://github.com/ccache/ccache/blob/master/doc/INSTALL.md\n  warnings.warn(warning_message)\n\u001b[32mModel files already exist. Using cached files. To redownload, please delete the directory manually: `/tmp/fxbench/models/official_models/PP-FormulaNet_plus-M`.\u001b[0m\n"
+  },
+  {
+   "args": "formula PP-FormulaNet_plus-S GPT.pdf boxes.json",
+   "wall": 19.744314688,
+   "out": {
+    "kind": "formula",
+    "model": "PP-FormulaNet_plus-S",
+    "mkldnn": false,
+    "latex": {
+     "e214": "E=m c^{2}",
+     "e215": "\\int_{0}^{\\pi}\\mathsf{s i n}(x)d x=2",
+     "e216": "\\sum_{j=1}^{n}j=\\frac{n(n+1)!{}}{2}",
+     "e217": "\\begin{array}{r}{P(A\\mid B)=\\frac{P(B\\mid A)P(A)}{P(B)}}\\end{array}",
+     "e218": "\\operatorname*{d e t}(A)=a d-b c",
+     "e219-fx0": "x^{2}+y^{2}=z^{2},\\cdot"
+    },
+    "t": {
+     "load": 11.57,
+     "predict": 4.42,
+     "total": 18.77
+    }
+   },
+   "err": "`.\u001b[0m\n\rFetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]\rFetching 6 files:  17%|█▋        | 1/6 [00:00<00:00,  6.10it/s]\rFetching 6 files: 100%|██████████| 6/6 [00:02<00:00,  1.97it/s]\rFetching 6 files: 100%|██████████| 6/6 [00:02<00:00,  2.04it/s]\n"
+  },
+  {
+   "args": "formula PP-FormulaNet-S GPT.pdf boxes.json",
+   "wall": 20.862385818,
+   "out": {
+    "kind": "formula",
+    "model": "PP-FormulaNet-S",
+    "mkldnn": false,
+    "latex": {
+     "e214": "E=m c^{2}",
+     "e215": "\\int_{0}^{\\pi}\\sin(x)\\,d x=2",
+     "e216": "\\sum_{i=\\ 1}^{n}i=\\frac{n(n+1)}{2}",
+     "e217": "\\ {P\\(A\\mid B)={\\frac{P(B\\mid A)P(A)}{P(B)}}}",
+     "e218": "\\mathsf{d e t}(A)=a d-b c",
+     "e219-fx0": "\\ \\ x{}^{2}+\\ {y^{{2}}}=z{}^{2},"
+    },
+    "t": {
+     "load": 12.74,
+     "predict": 4.21,
+     "total": 19.82
+    }
+   },
+   "err": "`.\u001b[0m\n\rFetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]\rFetching 6 files:  17%|█▋        | 1/6 [00:00<00:00,  5.98it/s]\rFetching 6 files: 100%|██████████| 6/6 [00:04<00:00,  1.40it/s]\rFetching 6 files: 100%|██████████| 6/6 [00:04<00:00,  1.46it/s]\n"
+  },
+  {
+   "args": "formula PP-FormulaNet_plus-M GPT.pdf boxes.json nomkldnn",
+   "wall": 35.318361088,
+   "out": {
+    "kind": "formula",
+    "model": "PP-FormulaNet_plus-M",
+    "mkldnn": false,
+    "latex": {
+     "e214": "E=m c^{2}",
+     "e215": "\\int\\limits_{0}^{\\pi}\\sin(x)d x=2",
+     "e216": "\\sum_{j\\;=\\;1}^{n}j={\\frac{n(n+1)}{2}}",
+     "e217": "\\begin{array}{r}{P(A\\mid B)=\\frac{P(B\\mid A)P(A)}{P(B)}}\\end{array}",
+     "e218": "\\mathsf{d e t}(A)=\\mathsf{a}d-b c",
+     "e219-fx0": "\\mathsf{X}^{2}+\\mathsf{y}^{2}=\\mathsf{Z}^{2},\\mathsf{V}"
+    },
+    "t": {
+     "load": 8.72,
+     "predict": 22.57,
+     "total": 34.3
+    }
+   },
+   "err": "can download and install ccache from: https://github.com/ccache/ccache/blob/master/doc/INSTALL.md\n  warnings.warn(warning_message)\n\u001b[32mModel files already exist. Using cached files. To redownload, please delete the directory manually: `/tmp/fxbench/models/official_models/PP-FormulaNet_plus-M`.\u001b[0m\n"
+  }
+ ],
+ "scripts": "tests/Technology Testing/scripts/formula_vm/"
+}

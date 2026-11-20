@@ -23,8 +23,9 @@ from sqlalchemy import func, select
 from pdfa11y.infrastructure.db import ApiKey, Database, Job, KeyGrant, Run, now
 
 PREFIX = "pa11y_"
-# without GenAI, without the heavy layout models (they need more memory than a small server has)
-DEFAULT_PIPELINES = ("auto", "baseline", "preserve", "fix_metadata", "evaluate")
+# without the heavy layout models (they need more memory than a small server has); hybrid since 2026-11-19, because
+# keys get GenAI by default (D49); a key without GenAI is still refused hybrid by the GenAI check
+DEFAULT_PIPELINES = ("auto", "baseline", "hybrid", "preserve", "fix_metadata", "evaluate")
 
 
 def hash_key(plain: str) -> str:
@@ -38,7 +39,7 @@ class KeyStore:
         self._hits: dict[str, deque] = defaultdict(deque)
 
     # -- administration --------------------------------------------------------------------------------------------
-    def create(self, name: str, *, admin: bool = False, allow_ai: bool = False, pipelines: Optional[list[str]] = None,
+    def create(self, name: str, *, admin: bool = False, allow_ai: bool = True, pipelines: Optional[list[str]] = None,
                runs_per_day: int = 50, max_pages: int = 100, requests_per_minute: int = 60,
                expires: Optional[datetime] = None) -> tuple[ApiKey, str]:
         plain = PREFIX + secrets.token_urlsafe(32)

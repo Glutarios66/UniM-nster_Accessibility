@@ -11,7 +11,7 @@ from __future__ import annotations
 import hashlib
 import os
 from pathlib import Path
-from typing import Optional
+from typing import Literal, Optional
 
 import pikepdf
 
@@ -120,7 +120,36 @@ class EasyOCRText(_ExternalOCR):
                                                    langs, str(model_dir(ctx, "easyocr"))], params.timeout_s)
 
 
-PADDLE_CMD = UV_ISOLATED + ["--with", f"paddleocr=={PADDLEOCR_VERSION}", "--with", f"paddlepaddle=={PADDLE_VERSION}",
+RAPIDOCR_VERSION = "3.10.0"
+ONNXRUNTIME_VERSION = "1.31.0"
+RAPIDOCR_CMD = UV_ISOLATED + ["--with", f"rapidocr=={RAPIDOCR_VERSION}", "--with", f"onnxruntime=={ONNXRUNTIME_VERSION}",
+                              "--with", "pypdfium2", "python"]
+
+
+class RapidOCRParams(ExternalOCRParams):
+    # PP-OCRv6 size; medium = the models PaddleOCR 3.7.0 loads for German (D47)
+    model_size: Literal["tiny", "small", "medium"] = "medium"
+
+
+class RapidOCRText(_ExternalOCR):
+    """The PP-OCRv6 models of PaddleOCR, run with ONNX Runtime: on the university VM (no oneDNN, R-24) 9 s (tiny) or
+    63 s (medium) instead of 453 s per 4-page scan at about equal word F1 (E8, technology-benchmark.md section 15)."""
+    name = "rapidocr"
+    tool = "rapidocr"
+    description = ("RapidOCR / PP-OCRv6 on ONNX Runtime (Apache-2.0): invisible OCR text layer for pages without "
+                   "real text (isolated env).")
+    requires = ("rapidocr",)
+    Params = RapidOCRParams
+
+    def _recognise(self, ctx, pages, params):
+        # the multilingual PP-OCRv6 models are routed by language code; German covers English as well
+        lang = PADDLE_LANG.get(params.lang.split("+")[0], params.lang.split("+")[0])
+        return _run_isolated("PDFA11Y_RAPIDOCR_CMD", RAPIDOCR_CMD, "rapidocr_runner.py",
+                             [str(ctx.working_pdf), ",".join(map(str, pages)), str(params.dpi), lang,
+                              str(model_dir(ctx, "rapidocr")), params.model_size], params.timeout_s)
+
+
+PADDLE_CMD = UV_ISOLATED +["--with", f"paddleocr=={PADDLEOCR_VERSION}", "--with", f"paddlepaddle=={PADDLE_VERSION}",
                             "--with", "pypdfium2", "python"]
 
 

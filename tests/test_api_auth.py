@@ -57,8 +57,8 @@ def test_users_see_only_their_own_runs(api, fixtures_dir):
 def test_pipeline_ai_quota_and_page_limits(api, fixtures_dir):
     c, ks = api
     _, plain = ks.create("limited", runs_per_day=1, max_pages=100)
-    assert _upload(c, fixtures_dir, plain, pipeline="hybrid").status_code == 403        # not in the allowed list
-    _, custom = ks.create("custom", pipelines=["hybrid"])
+    assert _upload(c, fixtures_dir, plain, pipeline="image_first").status_code == 403   # not in the allowed list
+    _, custom = ks.create("custom", allow_ai=False, pipelines=["hybrid"])
     assert _upload(c, fixtures_dir, custom, pipeline="hybrid").status_code == 403       # needs GenAI, no permission
     assert _upload(c, fixtures_dir, plain).status_code == 202
     assert _upload(c, fixtures_dir, plain).status_code == 429                           # 1 run per day
@@ -69,11 +69,25 @@ def test_pipeline_ai_quota_and_page_limits(api, fixtures_dir):
 
 def test_non_ai_keys_force_deterministic_runs(api, svc, fixtures_dir):
     c, ks = api
-    _, plain = ks.create("noai")
+    _, plain = ks.create("noai", allow_ai=False)
     run_id = _upload(c, fixtures_dir, plain, pipeline="auto").json()["run_ids"][0]
     from pdfa11y.infrastructure.db import Run
     with svc.db.session() as s:
         assert s.get(Run, run_id).options.get("deny_external_ai") is True
+
+
+def test_new_keys_get_genai_by_default(api, svc, fixtures_dir):
+    """D49: a key created without options may use GenAI, including hybrid; --no-ai still switches it off."""
+    from pdfa11y.api.auth import KeyStore
+    from pdfa11y.infrastructure.db import Run
+    c, ks = api
+    k, plain = ks.create("default")
+    assert k.allow_ai is True and "hybrid" in KeyStore.allowed_pipelines(k)
+    run_id = _upload(c, fixtures_dir, plain, pipeline="hybrid").json()["run_ids"][0]
+    with svc.db.session() as s:
+        assert not s.get(Run, run_id).options.get("deny_external_ai")
+    _, off = ks.create("off", allow_ai=False)
+    assert _upload(c, fixtures_dir, off, pipeline="hybrid").status_code == 403
 
 
 def test_rate_limit(api):

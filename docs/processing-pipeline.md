@@ -12,7 +12,7 @@ reproducibility (same input → same output?) and for the thesis question where 
 |---|---|---|---|
 | **Deterministic** | Follows from the PDF specification or exact data; no estimation | yes | ParentTree construction, ToUnicode from a font `cmap`, removing `/CIDSet` |
 | **Heuristic** | Hand-written rules with thresholds that estimate document semantics | yes (same code + parameters) | heading detection by font size, XY-cut reading order, caption regexes |
-| **Learned (non-generative ML)** | Trained models with fixed weights, run locally | yes in practice (CPU inference) | PaddleOCR, PP-DocLayout, PP-FormulaNet, lingua, Tesseract LSTM |
+| **Learned (non-generative ML)** | Trained models with fixed weights, run locally | yes in practice (CPU inference) | RapidOCR/PaddleOCR (PP-OCRv6), PP-DocLayout, PP-FormulaNet, lingua, Tesseract LSTM |
 | **GenAI** | LLM/VLM generating free text or structured proposals | no (sampling; models change server-side) | alt text, LLM structure refinement, formula LaTeX via VLM, semantic evaluation |
 
 GenAI output is never written directly: every proposal is validated against a JSON schema, grounded to existing IR
@@ -44,9 +44,13 @@ rotation, boxes, annotations, page features), `tagging`, `profile`, and the exis
    condition is stored in `tagging.problems`.
 7. Profile: `category` = born_digital / scanned / mixed / empty.
 
-**Text recovery** (`when: needs_ocr`, learned): the default chain is `paddleocr` → `tesseract_ocr` → `none`.
+**Text recovery** (`when: needs_ocr`, learned): the default chain is `rapidocr` → `paddleocr` → `tesseract_ocr` → `none`
+(D47). `PDFA11Y_OCR_ENGINE` moves another engine to the front per machine (e.g. `paddleocr` on the author's Mac).
 
-- PaddleOCR (PaddleOCR 3.7.0 default models, PP-OCRv6 medium) and EasyOCR return words with boxes from an isolated process.
+- RapidOCR (PP-OCRv6 medium on ONNX Runtime, `model_size: medium`; no downscaling, no text-line classifier),
+  PaddleOCR (PaddleOCR 3.7.0 default models, the same PP-OCRv6 medium) and EasyOCR return text lines with boxes from an
+  isolated process. RapidOCR is about 7 times faster on the university VM because Paddle runs there without oneDNN
+  (R-24); the PP-OCRv5 mobile detector was rejected because it splits lines (technology-benchmark.md §15).
 - Tesseract returns TSV word boxes.
 - In all three cases pdfa11y writes the invisible text layer itself (`adapters/ocr/text_layer.py::add_text_layer`):
   - an embedded glyphless TrueType font as Type0/Identity-H, so `.notdef` is never used;
@@ -140,7 +144,10 @@ Sequence in `_Analyzer.analyze`:
      is numbered like "2.1" or larger than body text. Levels are ranked by
      (size, bold), with numbering depth ("2.1.3") as tie-breaker. Then normalised: first heading H1, no skipped
      levels; every heading is at most one level below the previous one, so a run H1, H4, H4, H4 becomes H1, H2, H3, H4
-     (L-SEM-23; the D38 stack rule was reverted, R-25).
+     (L-SEM-23; the D38 stack rule was reverted, R-25). Styles larger than the first heading's all become H1; within
+     a run of consecutive headings (no other block in between), one of these headings whose font is at most 0.9 × the
+     size of the run's larger heading becomes H2 (D48; GPT.pdf p. 13: "SCANNED DOCUMENT PAGE" 3.3 ×, "Research note"
+     2.3 × body size).
    - **List items:** bullets (including PUA/Wingdings code points), enumerators, bare numbers. Nesting comes from the
      marker x-position.
    - **Captions:** "Figure/Abbildung/Tabelle N" patterns.
@@ -194,7 +201,9 @@ Every element carries `Provenance` (`rule:<name>`) and `Evidence`, so errors can
 
 Answer format: gemma-4-31B-it often returns `blocks` as an object keyed by ID instead of a list; the gateway then
 sends one corrective second request (343 of 656 local refine calls until 2026-11-16, L-OPS-15). Accepting the first
-answer after a lossless conversion was tried and not adopted (D45).
+answer after a lossless conversion was tried and not adopted (D45). An experimental option `answer: changes`
+(refine-1.1) asks only for corrections: 60–80 % shorter step, no second attempts, but pdfeval Q 0.835 → 0.827 on five
+documents, so it is not the default (D46).
 
 Measured on the benchmark corpus:
 - 98 of 110 order proposals in `fh_hybrid` were rejected as non-permutations

@@ -69,17 +69,18 @@ def _external(name: str) -> Capability:
         w = os.environ.get("PDFA11Y_DOCLAYOUT_YOLO_WEIGHTS")
         ok = bool(w) and os.path.exists(w) and shutil.which("uv") is not None
         return Capability(name, ok, w if ok else "set PDFA11Y_DOCLAYOUT_YOLO_WEIGHTS to a trusted .pt weights file")
-    if name in ("easyocr", "paddleocr"):
-        env = "PDFA11Y_EASYOCR_CMD" if name == "easyocr" else "PDFA11Y_PADDLE_CMD"
+    if name in ("easyocr", "paddleocr", "rapidocr"):
+        env = {"easyocr": "PDFA11Y_EASYOCR_CMD", "paddleocr": "PDFA11Y_PADDLE_CMD", "rapidocr": "PDFA11Y_RAPIDOCR_CMD"}[name]
         cmd = os.environ.get(env)
         ok = (bool(cmd) or shutil.which("uv") is not None) and cmd not in ("false", "off")  # "false" switches a tool off
-        pins = "easyocr==1.7.2" if name == "easyocr" else "paddleocr==3.7.0, paddlepaddle==3.3.1"
+        pins = {"easyocr": "easyocr==1.7.2", "paddleocr": "paddleocr==3.7.0, paddlepaddle==3.3.1",
+                "rapidocr": "rapidocr==3.10.0, onnxruntime==1.31.0"}[name]
         return Capability(name, ok, cmd or f"isolated environment via uv ({pins}; models downloaded on first run)")
     return Capability(name, False, "unknown capability")
 
 
 def get_capability(name: str) -> Capability:
-    if name in ("java", "opendataloader", "docling", "doclayout_yolo", "easyocr", "paddleocr"):
+    if name in ("java", "opendataloader", "docling", "doclayout_yolo", "easyocr", "paddleocr", "rapidocr"):
         return _external(name)
     if name == "tesseract":
         return _tesseract()
@@ -99,7 +100,7 @@ def get_capability(name: str) -> Capability:
 def capabilities_report() -> dict[str, dict[str, Any]]:
     return {n: asdict(get_capability(n)) for n in ("verapdf", "tesseract", "llm", "vlm", "pdfeval",
                                                    "java", "opendataloader", "docling", "doclayout_yolo",
-                                                   "easyocr", "paddleocr")}
+                                                   "easyocr", "paddleocr", "rapidocr")}
 
 
 def reset_capability_cache() -> None:

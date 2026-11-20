@@ -48,7 +48,7 @@ def test_own_ai_key_validation(ai_server_env, svc, fixtures_dir):
     from pdfa11y.api.auth import KeyStore
     from pdfa11y.infrastructure.secrets import VAULT
     ks = KeyStore(svc.db)
-    _, no_ai = ks.create("no-ai", pipelines=["image_first"])
+    _, no_ai = ks.create("no-ai", allow_ai=False, pipelines=["image_first"])
     _, ai = ks.create("ai", allow_ai=True, pipelines=["image_first"])
     pdf = fixtures_dir / "pilot" / "german.pdf"
     before = len(VAULT)

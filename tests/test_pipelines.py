@@ -345,3 +345,58 @@ def test_wrapped_marker_lines_and_isolated_enumerations():
     assert lone.kind == "p" and dash.kind == "p" and bullet.kind == "list_item"
     assert all(b.kind == "list_item" for b in p2) and cont.kind == "list_item"
     _ = real
+
+
+def test_rerun_after_ocr_continues_on_the_ocr_pdf(svc, fixtures_dir):
+    """L-OPS-16: a rerun from a snapshot after OCR must write into the PDF with the OCR text layer, not the source."""
+    import json
+    first = svc.process_file(fixtures_dir / "pilot" / "scanned.pdf", "baseline", {"no_cache": True, "pdfeval": False})
+    snap = sorted((first.run_dir / "snapshots").glob("*_layout_*.json"))[0]
+    wp = json.loads(snap.read_text())["stage_state"]["working_pdf"]
+    assert wp.endswith("working_ocr.pdf"), wp
+    run = svc.rerun(first.run_id, "layout")
+    second = svc.execute_run(run.id)
+    rec = svc.get_run(run.id)
+    writer = next(s for s in rec["stages"] if s["stage"] == "write" and s["adapter"] == "pikepdf_struct_writer")
+    assert writer["status"] == "ok", writer
+    assert second.output_pdf and second.output_pdf.exists()
+
+
+def test_larger_headings_than_the_first_keep_their_order(tmp_path, svc):
+    """2026-11-18 (GPT.pdf p. 13): styles larger than the first heading's all became H1. In a run of consecutive
+    headings, a clearly smaller one of these styles is now the larger one's subheading; with text in between (separate
+    stories on a front page) both stay H1."""
+    import json
+    import pikepdf
+    from pathlib import Path
+    from pdfa11y.adapters.structure import rule_based
+    pdf = pikepdf.new()
+    font = pdf.make_indirect(pikepdf.Dictionary(Type=pikepdf.Name.Font, Subtype=pikepdf.Name.Type1,
+                                                BaseFont=pikepdf.Name.Helvetica, Encoding=pikepdf.Name.WinAnsiEncoding))
+    body = lambda y: "".join(f"BT /F1 10 Tf 72 {y - 14 * i} Td (This is ordinary body text of the page, line {i}.) Tj ET "
+                             for i in range(6))
+    pages = [f"BT /F1 16 Tf 72 760 Td (Overview) Tj ET {body(730)}",
+             f"BT /F1 32 Tf 72 760 Td (SCANNED PAGE) Tj ET BT /F1 22 Tf 72 715 Td (Research note) Tj ET {body(680)}",
+             f"BT /F1 34 Tf 72 760 Td (First story) Tj ET {body(720)} BT /F1 30 Tf 72 560 Td (Second story) Tj ET "
+             f"{body(520)}"]
+    for c in pages:
+        pdf.pages.append(pikepdf.Page(pikepdf.Dictionary(Type=pikepdf.Name.Page, MediaBox=[0, 0, 595, 842],
+                                                         Resources=pikepdf.Dictionary(Font=pikepdf.Dictionary(F1=font)),
+                                                         Contents=pdf.make_stream(c.encode()))))
+    src = tmp_path / "headings.pdf"
+    pdf.save(src)
+
+    def roles():
+        rs = svc.process_file(src, "baseline", {"no_cache": True})
+        assert rs.status in ("succeeded", "partial"), rs.error
+        ir = json.loads(Path(rs.run_dir, "ir.json").read_text())
+        return {e["text"]: e["role"] for e in ir["elements"].values() if (e.get("role") or "").startswith("H")}
+    got = roles()
+    assert got["Overview"] == "H1" and got["SCANNED PAGE"] == "H1" and got["Research note"] == "H2"
+    assert got["First story"] == "H1" and got["Second story"] == "H1"
+    old = rule_based._Analyzer.SUBHEADING_FIX
+    try:
+        rule_based._Analyzer.SUBHEADING_FIX = False
+        assert roles()["Research note"] == "H1"  # the behaviour before 2026-11-18
+    finally:
+        rule_based._Analyzer.SUBHEADING_FIX = old

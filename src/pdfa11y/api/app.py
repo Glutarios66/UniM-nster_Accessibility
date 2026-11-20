@@ -81,6 +81,22 @@ def _opts(o: Optional[RunOptions]) -> dict[str, Any]:
     return {k: v for k, v in (o.model_dump() if o else {}).items() if v not in (None, False)}
 
 
+def run_summary(r: dict) -> dict:
+    """Short status of a run (default of GET /runs/{id}); the full record stays available with ?details=true."""
+    rid = r["id"]
+    m = r.get("metrics") or {}
+    out = {"run_id": rid, "status": r["status"], "pipeline": r["pipeline"],
+           "route": (r.get("route") or {}).get("route"), "duration_s": r.get("duration_s"),
+           "verapdf_compliant": m.get("verapdf_compliant"), "error": r.get("error")}
+    incomplete = [s["adapter"] for s in r.get("stages") or [] if s.get("status") in ("partial", "failed", "unavailable")]
+    if incomplete:
+        out["incomplete_steps"] = incomplete
+    if any(a.get("kind") == "output_pdf" for a in r.get("artifacts") or []):
+        out["output_pdf"] = f"/runs/{rid}/artifacts/output_pdf"
+    out["details"] = f"/runs/{rid}?details=true"
+    return out
+
+
 def create_app(service: Optional[Service] = None, embedded_worker: Optional[bool] = None,
                auth: Optional[bool] = None) -> FastAPI:
     svc = service or Service()
@@ -361,12 +377,15 @@ def create_app(service: Optional[Service] = None, embedded_worker: Optional[bool
         return {"job_id": job_id, "status": j["status"], "rows": svc.compare_runs([r["id"] for r in j["runs"]])}
 
     @app.get("/runs/{run_id}", tags=["runs"])
-    def run(run_id: str, key: Optional[ApiKey] = Depends(current_key)):
+    def run(run_id: str, details: bool = Query(False, description="full record: stages, decisions, metrics, artifacts"),
+            key: Optional[ApiKey] = Depends(current_key)):
+        """Status of a run: a short summary by default, the full record with `?details=true`."""
         check_run(key, run_id)
         try:
-            return svc.get_run(run_id)
+            r = svc.get_run(run_id)
         except KeyError:
             raise HTTPException(404, "run not found")
+        return r if details else run_summary(r)
 
     @app.get("/runs/{run_id}/report", tags=["runs"])
     def run_report(run_id: str, key: Optional[ApiKey] = Depends(current_key)):

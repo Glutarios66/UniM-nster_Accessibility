@@ -1,0 +1,388 @@
+% ---------------------------------------------------------------------------------------------------------------------
+% 5.2 Evaluation of Artifact 1: MuensterPDF Remediation
+% Sources: docs/technology-benchmark.md (sections 1, 4-10, 13), tests/Technology Testing/benchmark/results/
+% (matrix.csv, e6_tools_vs_pdfa11y.json, e2_parallel_alt_text.json, e3_parallel_structure_tables.json,
+% structure_fixes_2026-11-16/), docs/design-decisions.md (D43-D45), docs/evaluation.md (section 6),
+% docs/research-notes.md (section 4).
+% ---------------------------------------------------------------------------------------------------------------------
+
+\section{Evaluation of Artifact 1: MuensterPDF Remediation}
+\label{sec:ch5-artifact1}
+
+This section begins with the formative results that shaped the pipelines: the choice of a technology for each
+processing step (Section~\ref{sec:ch5-a1-tech}), the contribution of GenAI (Section~\ref{sec:ch5-a1-genai}) and the
+router (Section~\ref{sec:ch5-a1-routing}). It then reports the summative results: a comparison with external
+document-analysis tools (Section~\ref{sec:ch5-a1-tools}), the quality of the final default pipeline
+(Section~\ref{sec:ch5-a1-final}), robustness, efficiency and run-to-run variance. It closes by returning to the design
+requirements of Chapter~4.
+
+\subsection{Technology per Processing Step}
+\label{sec:ch5-a1-tech}
+
+The technology tests T1--T9 compared libraries and models for one processing step at a time, on sample pages of two
+or three documents. Table~\ref{tab:ch5-tech} summarises the outcome. Several choices were later confirmed or revised
+by the pipeline benchmark, which measured whole pipelines on the full corpus.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}llX@{}}
+    \toprule
+    Step & Chosen & Measured reason \\
+    \midrule
+    Parsing & pikepdf & 7\,ms for 32 pages; the only candidate with full read and write access to the structure tree
+      and the content operators (T1) \\
+    Text and layout & pdfminer.six with own glyph mapping & Word F1 on par with the alternatives; only pdfminer links
+      each glyph to its content operator, which tagging needs (T2, T6b) \\
+    OCR & PaddleOCR, fallback Tesseract & Word F1 on the scan variants: PaddleOCR 0.999, EasyOCR 0.989, Tesseract
+      \texttt{deu+eng} 0.976, Tesseract \texttt{eng} 0.837 with 0\,\% of the umlauts (benchmark, Section~6.1) \\
+    Language & lingua & 100\,\% accuracy against 71\,\% for a stop-word method, 1.6\,ms per segment (T4) \\
+    Rendering & pypdfium2 & Equal to PyMuPDF up to anti-aliasing, faster, permissive licence (T5) \\
+    Structure & rule-based & Highest $T$ in T6; external layout tools lost against it in the benchmark
+      (Section~\ref{sec:ch5-a1-genai}) \\
+    Alternative text & gemma-4-31B-it & Best scores on the alt-text rules, 74\,s instead of 123\,s (gemma-3) for
+      24~images (T7) \\
+    Formulas & PP-DocLayout + VLM, PP-FormulaNet as cross-check & VLM with cross-check 5 of 5 formulas exactly
+      right, PP-FormulaNet alone 3 of 5 (T9, benchmark) \\
+    Validation & veraPDF + \texttt{pdfeval} & veraPDF is the only PDF/UA checker that runs locally on all platforms
+      (1--1.7\,s); PAC runs only on Windows (T8) \\
+    \bottomrule
+  \end{tabularx}
+  \caption[Technology choice per processing step]{Technology choice per processing step and the measurement behind
+    it. Sources: \texttt{tests/Technology Testing/PROTOKOLL.md} (T1--T9) and \texttt{technology-benchmark.md}.}
+  \label{tab:ch5-tech}
+\end{table}
+
+Two observations from this phase are worth keeping in mind. First, the language data mattered more than the OCR engine
+for German text: Tesseract with English data alone lost every umlaut, while with German data it came within
+2.3~points of PaddleOCR. Second, the quality of a reference can change a conclusion. An OCR-based reference for
+reading order made reading order look like the main weakness of the rule-based layout (0.56 against 0.90 for
+PyMuPDF); hand-checked regions corrected the value to 0.78 and removed the apparent gap (T6b, D23).
+
+\subsection{Contribution of GenAI}
+\label{sec:ch5-a1-genai}
+
+The ablation of the pipeline benchmark switched on one GenAI function at a time on top of the rule-based baseline.
+On the six development documents, only the generated alternative texts changed the outcome clearly: with them the
+pipeline won on four documents and lost on none, and five instead of two documents became veraPDF-compliant. The
+LLM structure refinement alone (\texttt{llm\_refine}) changed nothing measurable (no win, no loss, six ties). Building
+the structure from the page image with a vision model was worse on every reference metric: reading order 0.889
+instead of 0.941, role F1 0.473 instead of 0.597, at 134\,s and 0.115 credits per document. The deep-learning layout
+detectors (Docling, DocLayout-YOLO, PP-DocLayout) and OpenDataLoader lost against the rule-based structure on four
+to six of the six documents.
+
+On the full main corpus, the final hybrid pipeline was compared with the baseline document by document
+(Table~\ref{tab:ch5-hybrid}). Hybrid won on 10~documents, lost on one and tied on three. The difference in $T$ is
+small but consistent in direction (Wilcoxon $p = 0.0039$), and the number of failed veraPDF rules fell from 1.50 to
+0.21 per document. In every one of the six holdout documents where the baseline was not compliant, the failed rule was
+PDF/UA-1 clause~7.3: a figure without alternative text.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{@{}lrrl@{}}
+    \toprule
+    Measure & Baseline & Hybrid & Difference \\
+    \midrule
+    veraPDF-compliant documents ($n = 14$) & 4 & 13 & \\
+    Failed veraPDF rules per document & 1.50 & 0.21 & $p = 0.0039$ \\
+    $T$ ($n = 14$) & 0.943 & 0.973 & $+0.030$, CI $[0.018; 0.042]$, $p = 0.0039$ \\
+    $Q$ (holdout, $n = 8$) & 0.827 & 0.858 & $+0.031$, CI $[0.018; 0.044]$ \\
+    Mean runtime per document & 40\,s & 132\,s & \\
+    Credits per document & 0 & 0.017 & \\
+    \bottomrule
+  \end{tabular}
+  \caption[Hybrid against baseline]{Hybrid against baseline on the 14 main documents (pipeline benchmark,
+    7--8~November~2026; one run per configuration). Source: \texttt{technology-benchmark.md}, Sections~1 and~8.2.}
+  \label{tab:ch5-hybrid}
+\end{table}
+
+Table~\ref{tab:ch5-genai} breaks the contribution down by sub-function. The pattern is clear. GenAI helped where the
+pipeline had to \emph{produce} information that is not in the PDF: what an image shows, and what a formula image
+means. Where the information is already in the file (text, fonts, positions, existing tags), deterministic methods
+were as good or better, faster and reproducible.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}lXl@{}}
+    \toprule
+    Sub-function & Measured effect of GenAI & Verdict \\
+    \midrule
+    Alternative text & Without GenAI, six of eight holdout documents keep figures without alternative text; with it
+      all eight are compliant. Judge scores PER-01-S1 0.97, PER-02-S1 0.95 & clearly better \\
+    Formulas & 5 of 5 exactly right instead of 3 of 5 (GPT.pdf) & better \\
+    Table structure & On GPT.pdf, all 5 reference tables rebuilt exactly, including a two-row header with merged
+      cells; Docling found all 5 but no merged cells (one document, one run; D31) & better on this document \\
+    Structure refinement & Holdout 3 wins, 3 losses, 2 ties, $\Delta Q = 0.000$, $+68$\,s per document; 98 of 110
+      proposed reading orders rejected as invalid & no measurable benefit \\
+    Structure from the page image & Worse on order, roles and $T$ (development set) & worse \\
+    \bottomrule
+  \end{tabularx}
+  \caption[Effect of GenAI per sub-function]{Effect of GenAI per sub-function. Source: \texttt{technology-benchmark.md},
+    Section~8.3, and D31.}
+  \label{tab:ch5-genai}
+\end{table}
+
+A later addendum tested the image-first path with stronger commercial vision models on eleven documents
+(\texttt{technology-benchmark.md}, Section~13). \texttt{claude-opus-5-5} made 10 of 11 documents compliant and
+\texttt{gpt-5.5} 9 of 11, against 10 of 11 for the hybrid pipeline. Their $T$ stayed below hybrid (0.958 and 0.957
+against 0.971), and their role macro-F1 stayed at 0.25--0.28 against 0.84 for the rules. The one dimension in which
+the page image was better was reading order: on the three reference documents, 0.941 (Claude) and 0.936 (gpt-5.5)
+against 0.869 for hybrid. A stronger model therefore improved the image path, but not to the point where it replaced
+the rule-based structure.
+
+\subsection{Routing}
+\label{sec:ch5-a1-routing}
+
+The router \texttt{auto} chooses between preserving existing tags, the hybrid rebuild and the baseline rebuild
+(Chapter~4, Section~\ref{sec:variants}). To judge its choices, each document was also run through all three pipelines,
+and the best of them according to the comparison rule served as an oracle. The router picked the oracle's pipeline on
+12 of 14 main documents, all 6 variants and 13 of 15 documents of the extended set. Its mean regret on the main
+documents was 0.003 on the $T$/$Q$ scale, its largest 0.031. Against always running hybrid, it was equally good
+(3~wins, 2~losses, 9~ties) but faster ($p = 0.0002$) and cheaper ($p = 0.0005$), because documents without
+figures or formulas do not need the model.
+
+The two misses on the main documents are instructive. On the code list ISCED the router preserved the existing tags
+although a rebuild scored higher on $T$ (0.989 against 0.957). The rebuild, however, turned the four tables of the
+document into 70 paragraphs, which $T$ did not notice (Section~\ref{sec:ch5-a2-discrimination}); preserving was the
+better choice in substance. On the second miss, a document without figures, hybrid would have been better by
+$\Delta Q = 0.014$. On the four third-party tagged controls the router always preserved, and preservation kept
+97--100\,\% of their structure, whereas rebuilding them lost up to a quarter of the reading order.
+
+\subsection{Comparison with Document-Analysis Tools}
+\label{sec:ch5-a1-tools}
+
+The benchmark of November~8 compared the structure tools under an earlier state of both artifacts. To answer E4 for
+the final state, the comparison was repeated on 17~November~2026 on the 14~main documents. Six configurations were
+run and every output was evaluated with \texttt{pdfeval} (catalogue 1.5.0, \texttt{DeepSeek-V4-Flash}, one run, with the
+original for the integrity check):
+
+\begin{itemize}
+  \item \texttt{opendataloader\_tagged}: OpenDataLoader PDF writes the tagged PDF itself. The remediation artifact only
+        parses and validates. This is the only configuration in which an external tool produces the whole output.
+  \item \texttt{opendataloader}, \texttt{docling}, \texttt{paddle\_layout}: the structure (regions, roles, reading
+        order) comes from OpenDataLoader, Docling or the PaddleOCR layout model; the remediation artifact grounds it
+        on its own text lines and writes the tags. OCR uses Tesseract; no AI.
+  \item \texttt{baseline}: the artifact's own rule-based structure, PaddleOCR, contrast repair and local formula
+        recognition; no AI.
+  \item \texttt{auto}: the default router, including GenAI, as run on 16~November~2026.
+\end{itemize}
+
+DocLayout-YOLO could not be included because its model weights were not available. The tool configurations differ
+from \texttt{baseline} in more than the structure source: they use Tesseract instead of PaddleOCR and have no contrast
+repair or formula step. The comparison therefore shows what a user gets from each pipeline as configured, not the
+pure effect of the layout model.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+     & ODL tagged & ODL & Docling & Paddle & Baseline & Auto \\
+    \midrule
+    veraPDF-compliant (of 14) & 1 & 3 & 3 & 7 & 4 & 14 \\
+    Integrity passed (of 14) & 14 & 14 & 14 & 14 & 14 & 14 \\
+    Q capped by a blocker & 12 & 2 & 2 & 0 & 0 & 0 \\
+    Mean $T$ & 0.852 & 0.926 & 0.925 & 0.908 & 0.944 & 0.975 \\
+    Mean $Q$ & 0.453 & 0.776 & 0.783 & 0.828 & 0.864 & 0.891 \\
+    Mean $Q$, 10 uncapped documents & -- & 0.838 & 0.846 & 0.833 & 0.867 & 0.888 \\
+    Mean $S$, 10 uncapped documents & -- & 0.742 & 0.757 & 0.747 & 0.779 & 0.798 \\
+    \midrule
+    Reference: reading order (4 docs) & 0.946 & 0.946 & 0.880 & 0.932 & 0.902 & 0.925 \\
+    Reference: role macro-F1 (4 docs) & 0.350 & 0.339 & 0.339 & 0.472 & 0.867 & 0.893 \\
+    Reference: heading F1 (3 docs) & 0.646 & 0.646 & 0.555 & 0.482 & 0.794 & 0.821 \\
+    \midrule
+    Runtime, all 14 documents & 162\,s & 196\,s & 313\,s & 451\,s & 495\,s & -- \\
+    \bottomrule
+  \end{tabular}
+  \caption[Comparison with document-analysis tools]{Comparison with document-analysis tools on the 14 main documents
+    (17~November~2026; \texttt{auto} from 16~November~2026). ODL = OpenDataLoader PDF; Paddle = PaddleOCR layout model.
+    Heading F1 excludes the document whose reference has no heading. Runtimes are sequential runs on the author's
+    laptop and include OCR where needed. Source:
+    \texttt{tests/Technology Testing/benchmark/results/e6\_tools\_vs\_pdfa11y.json}.}
+  \label{tab:ch5-tools}
+\end{table}
+
+Table~\ref{tab:ch5-tools} shows the result. The rule-based baseline, without any AI, scored a higher $Q$ than every
+external structure source, and \texttt{auto} scored higher still. Counting documents with a tolerance of 0.02 in $Q$,
+the baseline won against OpenDataLoader on 7 documents and lost on 1 (6 ties), against Docling 7 to 1 (6 ties) and
+against the Paddle layout model 9 to 1 (4 ties). \texttt{auto} won 11 to 1, 12 to 1 and 11 to 1. Against
+\texttt{opendataloader\_tagged} both won on all 14 documents.
+
+The largest differences come from failures, not from fine gradations. OpenDataLoader's own tagged output failed a
+blocker requirement on 12 of 14 documents, mostly PDF/UA-1 clause~7.21.4.1 (fonts not embedded, eight documents) and
+in three documents duplicated marked-content identifiers; it passed veraPDF on one document. When the same structure
+was written by the remediation artifact, OpenDataLoader and Docling each failed the blocker PER-06 on two documents
+because of empty structure elements; the cause in the writer was not analysed. Where the external structure was
+written without a failure, the most frequent remaining veraPDF failure was again clause~7.3, figures without
+alternative text, which no configuration without GenAI can repair. On the ten documents where no configuration was
+capped, the gaps are smaller but in the same order: $Q$ 0.833--0.846 for the tools, 0.867 for the baseline and 0.888
+for \texttt{auto}.
+
+The reference metrics confirm the ranking for roles and headings. On the four documents with a third-party tagged
+version, the rules reached a role macro-F1 of 0.867 (0.893 with \texttt{auto}) against 0.34--0.47 for the tools,
+which tag tables of contents, lists and notes as plain paragraphs. Reading order is the exception: OpenDataLoader
+(0.946) and the Paddle layout model (0.932) came closer to the reference order than the rules (0.902). The number of
+reference documents is small, and \texttt{auto} preserved the existing tags of two of them, so that its values there
+partly reflect the original author's tagging.
+
+The external tools were faster. OpenDataLoader needed about a third of the baseline's time over all 14 documents;
+most of the baseline's time goes into PaddleOCR on scanned pages and into the formula search.
+
+\subsection{Quality of the Final Pipeline}
+\label{sec:ch5-a1-final}
+
+The final state was measured with the default pipeline \texttt{auto} on the 14~main documents (batch of
+16~November~2026, \texttt{gemma-4-31B-it} via uniGPT, one run; evaluation with catalogue 1.5.0 and
+\texttt{DeepSeek-V4-Flash}, one run, with the original). The router chose preservation for three documents, the
+baseline for two small example files and hybrid for the other nine.
+
+\begin{itemize}
+  \item All 14 outputs were veraPDF-compliant under PDF/UA-1, and all 14 passed the integrity check: no page image
+        and no visible word changed beyond the tolerance, apart from the intended colour changes of low-contrast
+        text.
+  \item Mean scores: $T = 0.975$, $S = 0.807$, $Q = 0.891$. Per document, $Q$ ranged from 0.794 to 0.919.
+  \item All requirements were testable (coverage 1.0). One document (the project report) reached the status
+        \texttt{baseline\_met\_with\_findings}; the other 13 remained \texttt{baseline\_not\_met}.
+\end{itemize}
+
+The gap between $T$ and $S$ is the main result here. The outputs pass almost every machine-checkable rule, while
+the semantic judgements are clearly lower. Table~\ref{tab:ch5-notmet} lists the requirements that were most often not
+met. Several of them concern the author's content more than its tagging. Summaries of extended content (UND-06) do not
+exist in most documents and cannot be added without writing new text. The abbreviation rule (UND-04) reports every
+upper-case abbreviation without an expansion, including common ones such as ``PDF''; it is a known weak heuristic of
+the evaluator (Section~\ref{sec:ch5-a2-deterministic}). The structural requirements on grouping, headings, paragraphs
+and tables (PER-07, PER-08, PER-10, PER-13) are failures of the remediation itself and correspond to the open
+limitations of the rule-based structure: heading levels that form a staircase, multi-line titles, and tables
+without drawn lines that stay paragraphs.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{@{}llr@{}}
+    \toprule
+    Requirement & Title & Documents not met (of 14) \\
+    \midrule
+    UND-04 & Abbreviations and expanded forms & 12 \\
+    UND-06 & Summaries of extended content & 7 \\
+    OPE-04 & Document title and metadata & 4 \\
+    PER-07 & Content blocks, sections and grouping & 3 \\
+    PER-08 & Section labels and heading hierarchy & 3 \\
+    PER-10 & Paragraph structure & 3 \\
+    PER-13 & Table structure and cell relationships & 3 \\
+    \bottomrule
+  \end{tabular}
+  \caption[Requirements most often not met]{Requirements most often judged \emph{not met} in the final \texttt{auto}
+    outputs (catalogue 1.5.0). Source: \texttt{pdfeval} reports of the batch of 16~November~2026.}
+  \label{tab:ch5-notmet}
+\end{table}
+
+The per-document results also show a limit of the router. On the Beispiel-Dokument, preserving the existing tags gave
+$Q = 0.909$ while the rule-based rebuild gave 0.950, because the judge rated the rebuilt version higher on several
+semantic rules. Against the third-party reference, the preserved version was the better one (combined reference score
+0.906 against 0.830). The two measures disagree, and on a single run neither can be called decisive.
+
+\subsection{Variants and Robustness}
+\label{sec:ch5-a1-robustness}
+
+\begin{itemize}
+  \item \textbf{Scans.} All scan variants were compliant after OCR ($T$ 0.986--0.995), and the router correctly
+        chose the baseline for them. OCR needed about 225\,s per document and 11--13\,GB of memory with PaddleOCR.
+  \item \textbf{PDF 2.0.} The PDF~2.0 copy of the plagiarism notice was compliant under PDF/UA-2 with hybrid. The
+        PDF~2.0 copy of GPT.pdf failed four rules in every pipeline; all four come from the source (form fields, a
+        non-embedded font, an audio attachment).
+  \item \textbf{Extended set without AI.} None of the 15 runs crashed; 12 of 15 baseline outputs were compliant.
+  \item \textbf{Already tagged input.} Preservation refused to run on 11 of the 14 main documents because their tags
+        were missing or unusable, which is the intended behaviour; the router sent them to a rebuild instead.
+  \item \textbf{Failures of technologies.} A technology that crashes is replaced by its configured fallback; this is
+        covered by a test with a simulated crash. One failure mode remains open: when a run exceeds its time limit,
+        the OCR subprocess it started keeps running (L-OPS-14).
+\end{itemize}
+
+\subsection{Efficiency}
+\label{sec:ch5-a1-efficiency}
+
+GenAI made runs longer rather than more expensive. In the benchmark, hybrid needed a median of 88\,s per holdout
+document against 36\,s for the baseline, and 0.021 credits of the university's model service. The whole remediation
+part of the benchmark cost 0.96 credits. Memory was dominated not by GenAI but by the local models: PP-FormulaNet
+raised the peak memory to 8.7\,GB on GPT.pdf, and PaddleOCR to 11--13.5\,GB on scans.
+
+The time spent in GenAI steps was examined more closely at the end of the project. The model calls are stateless,
+and their latency depends almost entirely on the length of the answer: on the virtual machine a simple model, about
+0.5\,s plus 9\,s per 1\,000 output tokens, explained 25 calls with a residual of at most 0.54\,s. Long runs were
+therefore caused by many calls with long answers, executed one after the other. Three changes addressed this without
+changing results (D43, D45):
+
+\begin{itemize}
+  \item Alternative-text requests are sent two at a time. On three documents the step took 223\,s instead of 352\,s;
+        all requests were identical, and 5\,615 of 5\,616 figure and artifact elements came out the same.
+  \item The chunks of the structure refinement and the pages of the table step are also sent two at a time. The
+        stages after layout became 20--31\,\% shorter on three documents (e.g.\ 453\,s $\to$ 327\,s), again with
+        identical requests.
+  \item The formula detector runs only on pages with figures, math fonts or math characters. On 12 documents it found
+        the same formulas; on the project report the step took 8\,s instead of 60\,s.
+\end{itemize}
+
+On the virtual machine, GPT.pdf took 264\,s instead of 333\,s afterwards, with the same output (the same six formulas and
+tables, veraPDF-compliant). Two further ideas were measured and rejected because they made results worse: accepting
+the first answer of the structure refinement without the second attempt, and running OCR at 200 instead of 300\,dpi,
+which was 11--40\,\% faster on five of six documents but lost the bullets on a real scan.
+
+\subsection{Run-to-Run Variance}
+\label{sec:ch5-a1-variance}
+
+% Source: tests/Technology Testing/benchmark/results/e7_variance.json (part C), run records of the nine runs.
+Every GenAI configuration in this chapter was run once. To find out how much a second run would have differed, the
+default pipeline was run three more times on each of three main documents (\texttt{GPT.pdf},
+\texttt{gesamt\_mit\_db2522} and \texttt{info\_plagiate\_prueflinge}) on 17~November~2026, without the stage cache,
+and each output was evaluated once with an empty judge cache. All nine runs were routed to the hybrid pipeline and
+were veraPDF-compliant.
+
+The model calls were real: 14 to 27 calls per run, 0.002 to 0.006 credits each, with latencies that differed between
+runs. Yet \texttt{gemma-4-31B-it} at temperature~0 gave the same result every time. The sequence of structure
+elements (69 to 567 per document) and all alternative texts were identical across the three runs and identical to the
+output of the final run of 16~November. The number of output tokens differed in a single run, by three tokens,
+without any visible change in the tags. Only the bytes of the files differed, through identifiers and timestamps.
+Runtime varied more than content: 178--183\,s on \texttt{GPT.pdf}, 98--100\,s on \texttt{gesamt\_mit\_db2522} and
+33--57\,s on \texttt{info\_plagiate\_prueflinge}, where one run waited 73\,s instead of 28--35\,s for the model.
+
+The $Q$ of these outputs still varied by 0.007 to 0.021 per document, with an identical $T$. Since the outputs were
+identical in content, this spread belongs to the judge, not to the generator (Section~\ref{sec:ch5-a2-semantic}). On
+these documents, then, running GenAI once per configuration did not hide a variance of the generator; the uncertainty of
+a single result lies in its evaluation. Whether this holds for documents with more images or tables, for other models,
+or after the provider updates the model was not evaluated.
+
+\subsection{Design Requirements Revisited}
+\label{sec:ch5-a1-dr}
+
+Table~\ref{tab:ch5-dr} relates the results of this section to the design requirements of Chapter~4
+(Table~\ref{tab:dr}). Most requirements concern properties of the architecture that were demonstrated by using them
+in the evaluation itself: the benchmark could only run because technologies are exchangeable per step and pipelines
+are configurable.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}lX@{}}
+    \toprule
+    DR & Evidence from the evaluation \\
+    \midrule
+    DR1, DR2, DR5 & 26 benchmark configurations and 6 tool configurations ran on the same engine, each differing in
+      one technology or pipeline; deterministic, learned and GenAI approaches were compared on the same task \\
+    DR3, DR10, DR11 & Reruns from stored snapshots were used to measure D43--D46 with identical requests; every
+      result in this chapter can be traced to a run manifest. GenAI outputs are not bit-identical
+      (Section~\ref{sec:ch5-a1-variance}) \\
+    DR4 & The processing steps cover the requirement catalogue, but 13 of 14 final outputs still miss at least one
+      core requirement (Table~\ref{tab:ch5-notmet}) \\
+    DR6 & Integrity passed on all 14 final outputs and on all 70 outputs of the tool comparison \\
+    DR7 & 14 of 14 final outputs veraPDF-compliant; conformance was claimed only with a passing validator \\
+    DR8 & Router matched the oracle on 12 of 14 main documents, all variants and 13 of 15 extended documents \\
+    DR9 & The tool comparison and all batches ran through the batch interface; the API ran on the university VM \\
+    DR12 & Credits and runtime are recorded per run; review flags exist, but no review interface (not evaluated) \\
+    \bottomrule
+  \end{tabularx}
+  \caption[Design requirements and evidence]{Design requirements of the remediation artifact and the evidence from
+    this chapter.}
+  \label{tab:ch5-dr}
+\end{table}

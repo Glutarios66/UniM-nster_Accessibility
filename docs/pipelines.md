@@ -39,7 +39,7 @@ A stage may hold several steps (a chain). For example, `enrich` can be
 
 | Name | Strategy | Structure | Enrich | Writer mode | Needs |
 |---|---|---|---|---|---|
-| `baseline` | deterministic | `rule_based` | `rule_semantics` + `contrast_repair` + `formula_recognition` (optional, `maybe_formulas`) | rebuild | nothing (veraPDF, PaddleOCR/Tesseract optional) |
+| `baseline` | deterministic | `rule_based` | `rule_semantics` + `contrast_repair` + `formula_recognition` (optional, `maybe_formulas`) | rebuild | nothing (veraPDF, RapidOCR/PaddleOCR/Tesseract optional) |
 | `hybrid` | native + LLM/VLM | `llm_refine` (rules + LLM, ID-grounded) + `genai_tables` (optional; LLM table cells behind drawn cues, D31) | `rule_semantics` + `contrast_repair` + `formula_recognition` (VLM + PP-FormulaNet, `maybe_formulas`) + `genai_alt_text` + `genai_long_description` (both optional) | rebuild | `llm` role (else **unavailable**) |
 | `image_first` | multimodal, experimental | `vlm_page_structure` (VLM regions aligned to lines/graphics) | `rule_semantics` + `contrast_repair` | rebuild | `vlm` role (else **unavailable**) |
 | `preserve` | keep existing tags | `existing_tags` (+ verified improvements) | `rule_semantics` + `genai_alt_text` + `genai_long_description` (both optional) | preserve | a usable structure tree |

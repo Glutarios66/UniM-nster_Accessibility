@@ -142,6 +142,16 @@ REFINE_SYSTEM = (
     "reading order of the blocks on each page (consider columns, sidebars, captions). Only use the given IDs; "
     "do not merge, split or create blocks. Report a confidence between 0 and 1 for each block."
 )
+REFINE_CHANGES_VERSION = "refine-1.1"  # D46 candidate: answer only with changes (shorter output, A/B before adoption)
+REFINE_CHANGES_SYSTEM = (
+    "You review the logical structure that a rule-based analyser inferred for a PDF document. " + UNTRUSTED +
+    " You receive text blocks with IDs, page, position (normalised 0-1, origin top-left), font size, boldness and "
+    "the current role. Answer ONLY with corrections: list in 'blocks' only the blocks whose role is wrong, with the "
+    "correct role (H1-H6, P, Caption) and a confidence between 0 and 1; leave out every block whose current role is "
+    "right. List in 'page_orders' only the pages whose current reading order is wrong (consider columns, sidebars, "
+    "captions); for such a page give the complete order of all its blocks. Use empty lists if nothing needs to "
+    "change. Only use the given IDs; do not merge, split or create blocks."
+)
 REFINE_SCHEMA = {
     "type": "object",
     "properties": {

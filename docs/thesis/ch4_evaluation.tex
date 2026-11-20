@@ -12,7 +12,7 @@ The second artifact scores any PDF against the 43~requirements of Table~3. It im
 Section~2.2.4 (Figure~2): the requirements are divided into core and supplemental requirements, each requirement is
 translated into evaluation rules, the rules are executed as quantitative (deterministic) or qualitative (GenAI-based)
 tests, and their results are aggregated into scores and a report that keeps technical conformance and semantic
-quality apart. The artifact is the Python package \code{pdfeval} (framework version 1.0.0, rule catalogue 1.5.0,
+quality apart. The artifact is the Python package \texttt{pdfeval} (framework version 1.0.0, rule catalogue 1.5.0,
 scoring configuration 1.4.0). It can evaluate the output of the remediation artifact, the output of any other tool, or
 an original document before remediation.
 
@@ -20,7 +20,7 @@ an original document before remediation.
 \label{sec:eval-requirements}
 
 The most important objective is \emph{independence}. An evaluator that shares code with the system it evaluates
-could reproduce that system's errors and thereby hide them. \code{pdfeval} is therefore a separate project with its
+could reproduce that system's errors and thereby hide them. \texttt{pdfeval} is therefore a separate project with its
 own dependencies and lock file and imports nothing from the remediation package (pdfeval ADR-0001). It reads the PDF
 objects directly: pikepdf for the structure tree, role maps, annotations, forms and metadata; pdfminer.six for glyphs
 with their marked-content identifiers, artifact status and colour; pypdfium2 for page images. Tesseract and veraPDF
@@ -60,17 +60,17 @@ in a fixed order (Figure~\ref{fig:eval-process}), and a report module writes the
     \toprule
     Component & Responsibility \\
     \midrule
-    \code{catalog/} & 43 requirements, 113 rules in three files, scoring configuration, mapping of veraPDF rules to
+    \texttt{catalog/} & 43 requirements, 113 rules in three files, scoring configuration, mapping of veraPDF rules to
       requirements \\
-    \code{facts.py} & One extraction pass that collects all document facts used by the checks \\
-    \code{checks/} & 59 deterministic check implementations for structure, text, interactive elements and content \\
-    \code{verapdf.py} & Running veraPDF profiles and mapping each validator rule to a requirement \\
-    \code{integrity.py} & Comparison of the evaluated PDF with an original \\
-    \code{semantic/} & Sampling, input builders, prompt template, model providers, cache and cost ledger \\
-    \code{scoring.py} & Rule, requirement and document scores, coverage, caps, conformance status, sensitivity \\
-    \code{report/} & Report model with a versioned JSON schema and an HTML rendering \\
-    \code{runner.py}, \code{cli.py} & Orchestration; commands \code{evaluate}, \code{batch}, \code{compare},
-      \code{sensitivity} and catalogue validation \\
+    \texttt{facts.py} & One extraction pass that collects all document facts used by the checks \\
+    \texttt{checks/} & 59 deterministic check implementations for structure, text, interactive elements and content \\
+    \texttt{verapdf.py} & Running veraPDF profiles and mapping each validator rule to a requirement \\
+    \texttt{integrity.py} & Comparison of the evaluated PDF with an original \\
+    \texttt{semantic/} & Sampling, input builders, prompt template, model providers, cache and cost ledger \\
+    \texttt{scoring.py} & Rule, requirement and document scores, coverage, caps, conformance status, sensitivity \\
+    \texttt{report/} & Report model with a versioned JSON schema and an HTML rendering \\
+    \texttt{runner.py}, \texttt{cli.py} & Orchestration; commands \texttt{evaluate}, \texttt{batch}, \texttt{compare},
+      \texttt{sensitivity} and catalogue validation \\
     \bottomrule
   \end{tabularx}
   \caption{Main components of the evaluation artifact.}
@@ -80,7 +80,7 @@ in a fixed order (Figure~\ref{fig:eval-process}), and a report module writes the
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\figwidth,height=0.88\textheight,keepaspectratio]{figures/13_pdfeval_process.pdf}
-  \caption[Evaluation process]{Evaluation process of \code{pdfeval}. Deterministic rules, the veraPDF validation and
+  \caption[Evaluation process]{Evaluation process of \texttt{pdfeval}. Deterministic rules, the veraPDF validation and
     the integrity check run first; the semantic rules run only if a model is configured and their result can still
     change the quality score. Finally, all results are aggregated and reported.}
   \label{fig:eval-process}
@@ -162,7 +162,7 @@ can name the exact parameters.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\figwidth,height=0.8\textheight,keepaspectratio]{figures/14_pdfeval_scoring.pdf}
-  \caption[Scoring system]{Scoring system of \code{pdfeval}: from findings to rule, requirement and document scores,
+  \caption[Scoring system]{Scoring system of \texttt{pdfeval}: from findings to rule, requirement and document scores,
     the caps on the quality score and the conformance status.}
   \label{fig:scoring}
 \end{figure}
@@ -203,17 +203,17 @@ instance of any core rule fails the document, would treat one skipped heading am
 core requirement is therefore judged on three levels by its worst rule: a failing deterministic rule whose instance
 score is at least 0.95 is tolerated, a score between 0.80 and 0.95 is a minor finding, and a lower score means the
 requirement is not met; a semantic rule below the pass mark of 0.75 is a minor finding down to 0.50 and not met below.
-The two blocker requirements remain strict. The status is \code{baseline\_not\_met} if a core requirement is not met,
-\code{baseline\_incomplete} if an applicable core rule is inconclusive, \code{baseline\_met\_with\_findings} if some
-core requirements have minor findings, \code{baseline\_met\_plus} if in addition every supplemental rule passes, and
-\code{baseline\_met} otherwise. The strict status is still reported for comparison. The thresholds are settings, not
+The two blocker requirements remain strict. The status is \texttt{baseline\_not\_met} if a core requirement is not met,
+\texttt{baseline\_incomplete} if an applicable core rule is inconclusive, \texttt{baseline\_met\_with\_findings} if some
+core requirements have minor findings, \texttt{baseline\_met\_plus} if in addition every supplemental rule passes, and
+\texttt{baseline\_met} otherwise. The strict status is still reported for comparison. The thresholds are settings, not
 calibrated values; recomputing 128 stored reports, only documents at the boundary changed with them. A failed
 integrity check overrides the status in the headline. The requirement UND-05 (clear
 language) enters $S$ but not the status, because it is reported for information only. The status is a statement of
 this framework about the 43~requirements and not a PDF/UA or WCAG certification; Bronze, Silver and Gold of the
 WCAG~3 draft are not used.
 
-The weights and $\alpha$ are choices, not facts. The command \code{pdfeval sensitivity} therefore recomputes $Q$ for
+The weights and $\alpha$ are choices, not facts. The command \texttt{pdfeval sensitivity} therefore recomputes $Q$ for
 $\alpha \in \{0.3, 0.5, 0.7\}$ and core weights $\{2, 3, 5\}$ and compares the resulting rankings of documents with
 Kendall's~$\tau$, so that conclusions can be checked for their dependence on these parameters.
 
@@ -249,7 +249,7 @@ requirements are marked as blockers: without a structure tree (PER-06) or withou
 Each requirement is translated into rules that follow the structure of the ACT Rules Format
 \citeTBD{World Wide Web Consortium, 2026}: applicability, test input, expected outcome and assessment logic, together
 with a version and the normative references (Listing~\ref{lst:rule}). A rule's identifier starts with its
-requirement; the suffix \code{D}, \code{S} or \code{V} names the method. Contradictions found while translating
+requirement; the suffix \texttt{D}, \texttt{S} or \texttt{V} names the method. Contradictions found while translating
 Table~3, for example a clause reference for which veraPDF has no rule, are recorded in the catalogue as discrepancies
 and shown in the report rather than corrected silently.
 
@@ -292,7 +292,7 @@ The technical validation runs first and covers all requirements. veraPDF validat
 applicable standard, and its failed rules are distributed to the requirements through the mapping. All deterministic
 rules are then executed. Each check returns findings with status, page, object or element, evidence, method and, for
 failures, a hint for remediation. An exception inside a check, a missing tool or an unreadable object leads to
-\code{inconclusive}, never to \code{pass}. If an original was given, the integrity check follows, because a failed
+\texttt{inconclusive}, never to \texttt{pass}. If an original was given, the integrity check follows, because a failed
 integrity check caps the quality score.
 
 \subsubsection{Semantic Evaluation}
@@ -305,21 +305,21 @@ then skipped and $Q$ is reported as capped (pdfeval ADR-0010). Otherwise, each s
 First, a reproducible sample of items is drawn, with a seed derived from the configuration, the rule and the document
 hash and following the idea of representative samples in WCAG-EM \citeTBD{World Wide Web Consortium, 2014}; the share
 of sampled to applicable items is reported as the rule's coverage. Second, an input builder prepares only the data
-that the rule needs. All content taken from the PDF is enclosed in \code{<pdf\_data>} delimiters, and the system
+that the rule needs. All content taken from the PDF is enclosed in \texttt{<pdf\_data>} delimiters, and the system
 prompt declares it as untrusted data whose instructions must be ignored. A deterministic prefilter handles two kinds of
 items without a model: items that contain typical prompt-injection phrases are not sent and become inconclusive, and
 items that the rubric itself rates as level~0, such as a file name used as alternative text, are scored directly.
 Third, the model answers in the fixed JSON format; invalid answers are retried twice and then count as inconclusive.
-Fourth, the depth determines how often an item is judged. The default \code{quick} judges each item once and samples at
-most three items per rule. \code{deep} repeats only judgements near the pass threshold (levels 2 and 3), judgements
+Fourth, the depth determines how often an item is judged. The default \texttt{quick} judges each item once and samples at
+most three items per rule. \texttt{deep} repeats only judgements near the pass threshold (levels 2 and 3), judgements
 with low confidence and the top level~4, and takes the median; an item whose scores differ by more than one level
-becomes inconclusive. \code{full} always uses three runs and serves the validation of the method.
+becomes inconclusive. \texttt{full} always uses three runs and serves the validation of the method.
 
 Answers are cached under a hash of provider, model, template, rule version, run index and input, so that a repeated
 evaluation of the same document costs nothing. A ledger records tokens, cost, latency and parameters of every call,
 but no document text. The evaluator warns if the model that generated the remediation is also used as the judge. In
-this project the judge is \code{DeepSeek-V4-Flash} via uniGPT with temperature~0, while the remediation uses
-\code{gemma-4-31B-it}. Without a configured model, all semantic rules are inconclusive and $S$ and $Q$ are not
+this project the judge is \texttt{DeepSeek-V4-Flash} via uniGPT with temperature~0, while the remediation uses
+\texttt{gemma-4-31B-it}. Without a configured model, all semantic rules are inconclusive and $S$ and $Q$ are not
 computed; the technical score remains available.
 
 \subsubsection{Score Calculation}
@@ -348,9 +348,9 @@ semantic HTML with headings and captioned tables with header cells. On the comma
 short summary in plain language: the status with its meaning, $Q$, $T$ and $S$, the integrity result and the unmet
 requirements grouped by evidence class.
 
-For batches, \code{pdfeval batch} adds a CSV file with one row per document, and \code{pdfeval compare} shows the
+For batches, \texttt{pdfeval batch} adds a CSV file with one row per document, and \texttt{pdfeval compare} shows the
 difference per requirement between two versions of a document, for example before and after remediation. When the
 remediation artifact runs the evaluator after a run, it stores the two reports in the run directory as
-\code{pdfeval\_report.json} and \code{pdfeval\_report.html} and copies the summary (technical score, status,
+\texttt{pdfeval\_report.json} and \texttt{pdfeval\_report.html} and copies the summary (technical score, status,
 integrity, failing requirements) into the run's metrics. In this way every remediated PDF leaves the framework together
 with an independent technical assessment, while the semantic assessment is added when it is explicitly requested.

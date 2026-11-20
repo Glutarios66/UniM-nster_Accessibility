@@ -75,6 +75,10 @@ Status values:
 | D43 | `genai_alt_text` sends its requests with bounded parallelism (`PDFA11Y_AI_CONCURRENCY`, default 2) | 2026-11-15 | accepted | yes | `tests/test_parallel_ai.py`; `tests/Technology Testing/benchmark/results/e2_parallel_alt_text.json` |
 | D44 | Multi-line display titles stay one block; wrapped lines that start like list items continue the paragraph; isolated enumerations are text | 2026-11-16 | accepted | yes | `tests/test_pipelines.py` (2 tests); `tests/Technology Testing/benchmark/results/structure_fixes_2026-11-16/` |
 | D45 | Shorter runs without changed results: parallel `llm_refine` chunks and `genai_tables` pages; PP-DocLayout formula search only on candidate pages; ledger counts both attempts. Not adopted: accepting the first refine answer, OCR at 200 dpi | 2026-11-16 | accepted | yes | `tests/test_parallel_ai.py`, `tests/test_formulas.py`; `tests/Technology Testing/benchmark/results/e3_parallel_structure_tables.json`, `e4_ocr_dpi.json` |
+| D46 | `llm_refine` answer with corrections only (`answer: changes`, refine-1.1) kept as an experimental option, not the default | 2026-11-17 | experimental (not adopted) | yes | `tests/Technology Testing/benchmark/results/e5_refine_changes_only.json` |
+| D48 | Rule-based heading levels: in a run of consecutive headings larger than the first heading, a clearly smaller one (≤ 0.9 × font size) becomes H2 instead of H1 | 2026-11-18 | implemented (local; university VM not yet) | yes | `tests/test_pipelines.py::test_larger_headings_than_the_first_keep_their_order`; `tests/Technology Testing/benchmark/results/d48_subheadings.json` |
+| D49 | New API keys get GenAI by default (`allow_ai` on, `hybrid` among the default pipelines); `keys create --no-ai` switches it off | 2026-11-19 | implemented (local; university VM not yet) | yes | `tests/test_api_auth.py::test_new_keys_get_genai_by_default` |
+| D47 | Default OCR: RapidOCR (PP-OCRv6 medium on ONNX Runtime) instead of PaddleOCR; PaddleOCR and Tesseract stay as fallbacks | 2026-11-17 | implemented (local and university VM) | yes | `tests/Technology Testing/benchmark/results/e8_ocr_engines.json`, [technology-benchmark.md](technology-benchmark.md) §15 |
 | P1 | Remove `llm_refine` from `hybrid` | 2026-11-08 | proposed | yes | D25 |
 | P2 | Narrow the `maybe_formulas` condition of the baseline | 2026-11-08 | proposed | undocumented | D25 |
 | P3 | Refine R1 for documents whose existing lists or tables are defective | 2026-11-08 | proposed | undocumented | D25 |
@@ -620,7 +624,7 @@ the text) measured each sub-function separately. The correctness check against h
 | Sub-function | Result | Choice |
 |---|---|---|
 | Find formulas | PP-DocLayout 5/5, Docling 5/5, DocLayout-YOLO 3/5 (two equations as headings) | PP-DocLayout (local, already integrated via `paddle_layout`); alternatively `detector: structure` uses the formula regions of the structure stage |
-| Image → LaTeX | gemma-4-31B-it 5/5 (prompt v2; v1 1/5 because of Unicode output and lost JSON escapes), Docling CodeFormula 5/5 on the PDF page (0/5 on an image crop, also takes the equation numbers for formulas, 397 s per page), PP-FormulaNet 4/5 (i→j renamed), pix2tex 2/5 | VLM; PP-FormulaNet locally as cross-check and as the no-AI path. Docling too slow, pix2tex too inaccurate |
+| Image → LaTeX | gemma-4-31B-it 5/5 (prompt v2; v1 1/5 because of Unicode output and lost JSON escapes), Docling CodeFormula 5/5 on the PDF page (0/5 on an image crop, also takes the equation numbers for formulas; 397 s for the page; re-measured 2026-11-20 (T9b, `results/T9b_formula_warm.json`): model loading 4 s, warm inference 398–406 s per page with automatic device and 443–465 s on CPU only, peak 2.0 GB, so the time is inference, not model download), PP-FormulaNet 4/5 (i→j renamed), pix2tex 2/5 | VLM; PP-FormulaNet locally as cross-check and as the no-AI path. Docling too slow, pix2tex too inaccurate |
 | Speech (/Alt) | gemma-4 5/5; MathCAT (the NVDA/JAWS speech engine) has no ready Python binding and would need a Rust build | VLM; without AI a deterministic reader `latex_speech` (en/de), flagged for review |
 | MathML | latex2mathml 3.81.1 (MIT) for all 6 formulas | PDF/UA-2: associated file (AFRelationship Supplement) on the Formula element |
 
@@ -1327,7 +1331,7 @@ semantic (VLM classifies Figure crops) or using a layout detector, is not built 
     | lehrreich_deutsch_web | 211.8 → 118.7 s | 82.6 → 61.0 s | 556.5 → 382.3 s |
 
     Role counts after the table step are equal except one heading in lehrreich (H4 vs H5) with identical request
-    hashes, i.e. a variation of the model service. The GPT.pdf reruns ended in the writer in both variants (L-OPS-16).
+    hashes, i.e. a variation of the model service. The GPT.pdf reruns ended in the writer in both variants (L-OPS-16, resolved the same day as R-29).
 * **Not adopted.**
   - *Accepting the first refine answer.* gemma-4 returns `blocks`/`page_orders` as objects in about half of the calls
     (L-OPS-15). A lossless conversion of the first answer was implemented and replayed against the stored answers of
@@ -1338,6 +1342,83 @@ semantic (VLM classifies Figure crops) or using a layout detector, is not built 
     p. 13). On the real scan `fixtures/eval/scanned_memo.pdf`, however, the bullets "•" were not recognised at 200 dpi
     and the three list items became paragraphs; on `fixtures/pilot/scanned.pdf` paragraphs were split differently
     (`e4_ocr_dpi.json`). OCR stays at 300 dpi.
+
+## D46 `llm_refine` answers with corrections only: experimental, not adopted (2026-11-17)
+
+* **Context.** The latency of a GenAI call on the university VM follows about 0.5 s + 9 s per 1,000 output tokens
+  (25 calls of a GPT.pdf run, residual ≤ 0.54 s); the input size hardly matters. `llm_refine` (refine-1.0) returns
+  every block with its role and the full order of every page, and about half of its answers need a corrective second
+  request (L-OPS-15). The author asked whether calls could be combined or context sent once; a session does not exist
+  in the OpenAI-compatible API and combining calls would serialise the output, so the shorter answer was tried instead.
+* **Option.** `RefineParams.answer: changes` uses `REFINE_CHANGES_SYSTEM` (refine-1.1): only blocks whose role must
+  change and only pages whose order must change; missing blocks and pages keep the rule result (as before). Default
+  `full`, whose requests are byte-identical to refine-1.0.
+* **Check** (2026-11-16/17; stored hybrid runs rerun from layout with structure-only pipelines that differ only in
+  `answer`; gemma-4-31B-it via uniGPT; pdfeval catalogue 1.5.0 with DeepSeek-V4-Flash, `--depth quick`; one run each;
+  `e5_refine_changes_only.json`):
+
+  | Document | refine time full → changes | output tokens | second attempts | pdfeval Q full → changes |
+  |---|---|---|---|---|
+  | wissen_leben_10_2026 | 116.2 → 42.1 s | 18,727 → 4,212 | 4 → 0 | 0.827 → 0.824 |
+  | lehrreich_deutsch_web | 119.7 → 47.9 s | 19,967 → 5,387 | 4 → 0 | 0.829 → 0.806 |
+  | Informationen für Erstsemester | 103.2 → 27.8 s | 14,905 → 2,808 | 3 → 0 | 0.841 → 0.867 |
+  | gesamt_mit_db2522 | 50.0 → 17.0 s | 4,964 → 1,326 | 1 → 0 | 0.867 → 0.820 |
+  | gesamtmitdb2632 | 33.0 → 8.5 s | 3,690 → 458 | 0 → 0 | 0.812 → 0.819 |
+
+  Mean Q 0.835 → 0.827, S 0.758 → 0.744, T 0.912 → 0.910. The number of accepted role changes differs strongly
+  (Erstsemester 5 → 37, wissen_leben 77 → 46). GPT.pdf could not be compared: its stored snapshots predate R-29.
+* **Decision.** Not adopted as the default: the run time falls by 60–80 % in this step, but the quality is not shown to
+  be equal (two documents lower by more than the per-file sampling noise of about ±0.02, two higher). A decision would
+  need repeated runs (`--depth deep`, only on request) or more documents. Status: experimental.
+
+## D47 Default OCR: RapidOCR with the PP-OCRv6 medium models (2026-11-17)
+
+* **Context.** On the university VM, PaddleOCR (PP-OCRv6 medium, Paddle 3.3.1 without oneDNN because of R-24) took
+  92–112 s for the one scanned page of GPT.pdf and 430–473 s per 4-page scan, with up to 7.1 GB RSS. The author asked
+  for a faster OCR that is at least as effective, for the VM.
+* **Options measured** (E8, OCR only, Mac and VM, one run each): PaddleOCR model sizes (PP-OCRv6 medium/small/tiny,
+  PP-OCRv5 mobile, reduced detection size), RapidOCR 3.10.0 on ONNX Runtime 1.31.0 (same model families), Tesseract
+  deu+eng (serial and 4 pages in parallel), EasyOCR 1.7.2 (VM: F1 0.993/0.990, 87 s per scan, 4.7 GB). Word F1 against the digital originals on four rendered
+  scans; time of a fresh process including model load.
+* **Pipeline check** (Mac, no AI; pipelines `paddleocr` and `rapidocr`, identical except `text_recovery`; 4 scans,
+  GPT.pdf, `fixtures/pilot/scanned.pdf`, `fixtures/eval/scanned_memo.pdf`; structure compared with
+  `score_reference.py` against the rule-based structure of the digital originals; deterministic pdfeval):
+  * RapidOCR with the PP-OCRv5 mobile detector split lines (60 instead of 23 boxes on GPT.pdf p. 13; 240 instead of
+    132 on a scan) and lost headings and a list downstream (mean reference score 0.723 against 0.788). Rejected.
+  * With the PP-OCRv6 models the line boxes match PaddleOCR (23, 37, 18, 96/97, 131/132). PP-OCRv6 medium: success,
+    veraPDF and pdfeval T equal on all 7 inputs (T +0.001 on two); reference score one loss (db2518 clean 0.849 →
+    0.805, headings), two wins (memo 0.942 → 0.952, Plagiate noisy 0.716 → 0.726), three ties; mean 0.787 against
+    0.788. OCR time on the Mac 46–68 s instead of 219–248 s per scan, 10–13 s instead of 52–58 s per single page.
+  * PP-OCRv6 tiny: three losses (mean 0.761). Copying PaddleOCR's detection thresholds into RapidOCR did not help
+    (mean 0.782 medium, 0.746 tiny).
+  * The structure built on OCR text is sensitive to small differences in box geometry: the same PaddleOCR model gives
+    0.849 on the clean and 0.804 on the noisy scan of the same document. The one loss is of that order.
+* **Decision.** `baseline`, `hybrid` and `auto` use `rapidocr` with `model_size: medium`; fallbacks `paddleocr`,
+  `tesseract_ocr`, `none`. Under the comparison rule of the benchmark protocol RapidOCR wins 6 of 7 inputs (2 by the
+  reference score, 4 ties decided by runtime) and loses 1. New pipeline `rapidocr` for direct comparisons.
+* **Consequences.** OCR on the VM about 7 times faster (63 s instead of 453 s per 4-page scan, 15 s instead of 96 s
+  for GPT.pdf p. 13) and about half the memory, with the same models. RapidOCR checks the downloaded model files
+  against SHA-256 values pinned in its release; models are cached in `var/models/rapidocr`. Paddle stays installed for
+  the fallback, PP-DocLayout and PP-FormulaNet. Deployed on the university VM on 2026-11-17 with the author's
+  confirmation (backup `/opt/pdfa11y/backup/app-src-before-D47-2026-11-17.tgz`, `/etc/pdfa11y/env.bak-2026-11-17-D47`):
+  GPT.pdf with `baseline` used `rapidocr` without fallback, 17 s for the scanned page (PaddleOCR before: 92–112 s),
+  23 lines as before; models 133 MB in `/var/lib/pdfa11y/models/rapidocr`.
+* **Per machine** (2026-11-18, author's request): `PDFA11Y_OCR_ENGINE` puts another engine first in the default
+  chains without changing the shared pipeline files; the author's Mac uses `paddleocr` (fallbacks `rapidocr`,
+  `tesseract_ocr`, `none`), the VM keeps RapidOCR. `RapidOCRParams.model_size` defaults to `medium`, so RapidOCR as a
+  fallback uses the measured models too.
+* **Correction 2026-11-18 (box expansion).** The author's AI review of GPT.pdf from the VM (RapidOCR) found three
+  defects on p. 13 that the PaddleOCR output did not have: the scanned table was missing (PER-13), its cells were tagged
+  H3/H4 (PER-08), and "ß éñ" was read as "ßéñ" (PER-19). Cause: RapidOCR's box expansion (`unclip_ratio` 1.6 instead
+  of PaddleOCR's 1.5) gave slightly different lines; the rules and `llm_refine` then kept table cells as headings, and
+  `genai_tables` rejected the proposed table ("text belongs to ['H3', 'H4']"). With `Det.unclip_ratio` 1.5 the VM run
+  of `auto` (run-955464c93cb4) has the 4x3 table, no headings in it, the space, and is veraPDF-compliant. Rule-only
+  check on the VM (7 inputs): word F1 as PaddleOCR, veraPDF unchanged, mean reference score 0.784 (PaddleOCR 0.788,
+  RapidOCR with 1.6: 0.787). Regression tests: `test_rapidocr_runner_settings_match_paddleocr`, opt-in
+  `test_rapidocr_gpt_page13_lines` (`PDFA11Y_TEST_REAL_OCR=1`). The chain rules → `llm_refine` → table guard stays
+  sensitive to small box differences (L-STR-08).
+* **Limits.** 17 rendered scan pages and three single pages, no paper scans; the reference is pdfa11y's own rule
+  output on the digital originals, not an independent tagging; one run each.
 
 ## P1 Remove `llm_refine` from `hybrid` (proposed, 2026-11-08)
 
@@ -1364,3 +1445,44 @@ semantic (VLM classifies Figure crops) or using a layout detector, is not built 
   `preserve` (0.979/0.985 vs 0.909/0.939). On ISCED it is the other way round in content: preserve keeps 4 tables
   that the rebuild loses.
 * **Open.** Separating the cases needs a check that detects lost tables; pdfeval PER-13 does not.
+
+## D48 Subheadings below headings larger than the first heading (2026-11-18)
+
+* **Context.** The author noticed that GPT.pdf p. 13 had two H1 in a row in the local output ("SCANNED DOCUMENT
+  PAGE", "Research note: sample observations"). All stored local runs show that the rules always produced H1 for both:
+  levels are ranked by (size, bold) over the document and shifted so that the first heading is H1; every style larger
+  than the first heading's was floored to H1, so their order was lost. Until 2026-11-15 `llm_refine` (gemma-4) mostly
+  corrected the second one to H2; after the caption-pairing fix of 2026-11-16 changed its input, it no longer did.
+  The correct level depended on an AI answer.
+* **Decision.** In the level normalisation of `rule_based`, a heading whose style is larger than the first heading's
+  becomes H2 if it follows such a heading directly (only headings in between) and its font is at most 0.9 × that
+  heading's size. Text in between ends the run, so separate stories on a front page stay H1. Switch
+  `_Analyzer.SUBHEADING_FIX`, threshold `SUBHEADING_SIZE_RATIO`.
+* **Alternatives tried.** (1) Only the heading directly after a same-level heading: hit the OCR line between the two
+  (GPT.pdf p. 13), not "Research note". (2) Same page instead of consecutive headings: on the wissen_leben front page
+  the headline of a second story became H2 of the first (worse). (3) Without the size condition: a non-bold article
+  ("die") after a bold glossary headword of the same size became H2.
+* **Check.** Deterministic old/new comparison of the rule-based structure on the stored layout snapshots of 14 Test
+  Files and 14 fixtures: 26 unchanged; GPT.pdf p. 13 "Research note" and the OCR line above it H1 → H2 (and a table
+  header cell, later replaced by the table, H2 → H3); wissen_leben p. 6 the word-cloud word "traduzione" H1 → H2
+  (a false heading before and after). One GPT.pdf `auto` run with AI (run-21fc3d62b6bb, gemma-4, local PaddleOCR):
+  712 elements as in run-1da607fb4b64, only "Research note" H1 → H2; veraPDF UA-1 compliant.
+* **Consequences.** The p. 13 outline no longer depends on the `llm_refine` answer. Not evaluated with pdfeval (a
+  single quick run samples different items per file, E10). Not yet deployed to the university VM.
+
+## D49 New API keys get GenAI by default (2026-11-19)
+
+* **Context.** Until now a key needed `pdfa11y keys create --allow-ai` for GenAI. The default pipelines of a
+  non-admin key (`auto`, `baseline`, `preserve`, `fix_metadata`, `evaluate`) contained no GenAI pipeline. On the
+  university VM all three user keys had already been created with `--allow-ai` (checked 2026-11-19 with
+  `pdfa11y keys list`).
+* **Decision (author, 2026-11-19).** Every key the author issues may use GenAI without an extra option:
+  - `KeyStore.create(allow_ai=True)` and the column default of `api_keys.allow_ai` are `True`;
+  - `pdfa11y keys create` has `--allow-ai/--no-ai` with `--allow-ai` as the default;
+  - `hybrid` is part of `DEFAULT_PIPELINES`. A key created with `--no-ai` is still refused `hybrid` by the GenAI
+    check (403), and its `auto` runs keep `deny_external_ai`.
+* **Consequences.**
+  - Existing keys keep their stored `allow_ai` value; keys stored with an empty pipeline list now also get `hybrid`.
+  - All GenAI keys share the one LiteLLM virtual key and its budget (D27). There is no per-key credit budget; one
+    key can use up the period budget for all others (L-OPS-17).
+  - Own AI keys (`X-AI-Key`) are allowed for every new key as well, because they need the same permission.

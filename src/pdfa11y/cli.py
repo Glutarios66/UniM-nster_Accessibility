@@ -528,9 +528,10 @@ if __name__ == "__main__":  # pragma: no cover
 @keys_app.command("create")
 def keys_create(name: str = typer.Option(..., "--name", help="who the key is for"),
                 admin: bool = typer.Option(False, help="full access (all documents, pipelines, experiments)"),
-                allow_ai: bool = typer.Option(False, help="GenAI pipelines/evaluation (costs credits)"),
+                allow_ai: bool = typer.Option(True, "--allow-ai/--no-ai",
+                                              help="GenAI pipelines/evaluation (costs credits); on by default"),
                 pipelines: str = typer.Option("", help="comma-separated allowed pipelines (default: auto, baseline, "
-                                                       "preserve, fix_metadata, evaluate)"),
+                                                       "hybrid, preserve, fix_metadata, evaluate)"),
                 runs_per_day: int = typer.Option(50), max_pages: int = typer.Option(100),
                 requests_per_minute: int = typer.Option(60),
                 days: int = typer.Option(0, help="valid for N days (0 = no expiry)")):

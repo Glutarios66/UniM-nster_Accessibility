@@ -1,0 +1,166 @@
+{
+ "test": "T9b formula recognition, cold vs warm, with peak memory",
+ "date": "2026-11-20",
+ "input": "Test Files/GPT.pdf, page 6 (5 display equations); crops from bench_formula.py crops (300 dpi)",
+ "machine": "author's Mac (Apple M3 Pro, 18 GB), macOS; CPU unless stated",
+ "script": "tests/Technology Testing/scripts/bench_formula_warm.py (fresh process per configuration; models already cached, so no download is included)",
+ "ground_truth": "tests/Technology Testing/results/T9_formula_ground_truth.json; scored with bench_formula.py score",
+ "recognisers": {
+  "docling_codeformula_cpu": {
+   "version": "docling 2.142.0",
+   "load_s": 3.96,
+   "first_s": 451.26,
+   "warm_s": [
+    451.82,
+    443.14,
+    465.43
+   ],
+   "peak_rss_mb": 1959.3,
+   "formulas_found": 10,
+   "exact": "4/5",
+   "similarity": 0.993
+  },
+  "docling_codeformula_auto_device": {
+   "version": "docling 2.142.0",
+   "load_s": 4.1,
+   "first_s": 401.13,
+   "warm_s": [
+    397.91,
+    401.84,
+    406.49
+   ],
+   "peak_rss_mb": 1988.5,
+   "formulas_found": 10,
+   "exact": "4/5 (same LaTeX as cpu)",
+   "similarity": 0.993
+  },
+  "docling_without_formula_enrichment_cpu": {
+   "version": "docling 2.142.0",
+   "load_s": 3.44,
+   "first_s": 0.71,
+   "warm_s": [
+    0.43,
+    0.45,
+    0.43
+   ],
+   "peak_rss_mb": 1093.3
+  },
+  "pp_formulanet_plus_m": {
+   "version": "paddleocr 3.7.0 PP-FormulaNet_plus-M",
+   "load_s": 5.83,
+   "first_s": 5.57,
+   "warm_s": [
+    4.95,
+    5.22,
+    4.82
+   ],
+   "peak_rss_mb": 1469.8,
+   "input": "5 crops per pass",
+   "exact": "3/5",
+   "similarity": 0.917
+  },
+  "vlm_gemma_4_31b_it": {
+   "provider": "uniGPT",
+   "prompt_version": "2 (bench_formula.py)",
+   "runs": 1,
+   "total_s": 4.68,
+   "per_formula_s": [
+    0.86,
+    0.88,
+    0.95,
+    1.2,
+    0.79
+   ],
+   "spent": {
+    "credits": 0.0011137,
+    "usd": 0.0
+   },
+   "client_peak_rss_mb": 52.1,
+   "exact": "5/5",
+   "similarity": 1.0
+  }
+ },
+ "detection_pp_doclayout_plus_l": {
+  "page_6_only": {
+   "wall_s_incl_env_start": 5.91,
+   "peak_rss_mb": 1012.0,
+   "formula_regions": 7
+  },
+  "all_13_pages": {
+   "wall_s_incl_env_start": 18.93,
+   "peak_rss_mb": 1041.8,
+   "formula_regions": 7
+  }
+ },
+ "pipeline_baseline_no_ocr": {
+  "command": "PDFA11Y_PDFEVAL=off pdfa11y process 'Test Files/GPT.pdf' -p baseline --no-ocr --no-cache",
+  "run_id": "run-9cd7e640cc96",
+  "wall_s": 35.27,
+  "peak_rss_mb_largest_process": 1675.1,
+  "formula_recognition_stage_s": 23.3
+ },
+ "notes": [
+  "Docling CodeFormula also labels the equation numbers as formulas (10 formula items for 5 equations).",
+  "The 397 s of T9 were therefore inference time on this machine, not mainly model download.",
+  "The 8.7 GB peak attributed to PP-FormulaNet in the benchmark of 2026-11-08 was not reproduced: the whole baseline run peaked at the value above. Cause of the difference undocumented.",
+  "All Mac measurements; on the x86 university VM PP-FormulaNet runs with oneDNN (paddle_runner.py) and was not measured here."
+ ],
+ "university_vm": {
+  "date": "2026-11-20",
+  "machine": "OpenStack VM pdfa11y-uni (8 vCPU x86-64, 15.6 GB RAM, no swap, no GPU); idle memory used 1.44 GB (API, LiteLLM, Postgres)",
+  "method": "pdfa11y process 'GPT.pdf' -p baseline --no-ocr --no-cache as user pdfa11y with a temporary PDFA11Y_HOME (no entry in the production database), PDFA11Y_MODEL_DIR=/var/lib/pdfa11y/models, pdfeval off; total memory sampled with free -m every 0.5 s; GNU time -v for the largest process",
+  "single_run": {
+   "run_id": "run-3ec91fabdbb4",
+   "wall_s": 80.9,
+   "formula_recognition_s": 57.8,
+   "largest_process_mb": 1457,
+   "peak_total_used_mb": 2913
+  },
+  "two_parallel_runs": {
+   "run_ids": [
+    "run-aa80fe215e7b",
+    "run-2727578d1858"
+   ],
+   "wall_s": [
+    104.7,
+    108.1
+   ],
+   "formula_recognition_s": [
+    79.4,
+    83.4
+   ],
+   "largest_process_mb": [
+    1458,
+    1460
+   ],
+   "peak_total_used_mb": 4250
+  },
+  "formula_stage_parts": {
+   "env_start_and_import_s": 1.98,
+   "pp_doclayout_3_candidate_pages": {
+    "s": 16.76,
+    "rss_mb": 845
+   },
+   "pp_doclayout_1_page": {
+    "s": 9.21,
+    "rss_mb": 817
+   },
+   "pp_formulanet_5_formulas_process": {
+    "s": 31.29,
+    "rss_mb": 1460
+   },
+   "pp_formulanet_warm_bench": {
+    "load_s": 11.85,
+    "passes_s": [
+     17.83,
+     17.61,
+     17.23,
+     18.57
+    ],
+    "peak_rss_mb": 1441.4
+   }
+  },
+  "ocr_history_vm_db": "read-only query 2026-11-20 over 39 runs: text_recovery rapidocr ok 16, paddleocr ok 7 (mean 98 s), tesseract ok 2; recorded fallbacks only paddleocr->tesseract (2); no fallback from rapidocr to paddleocr",
+  "note": "VM measurements are one run each; the temporary directory was deleted afterwards."
+ }
+}

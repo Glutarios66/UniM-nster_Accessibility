@@ -99,6 +99,13 @@ Evidence abbreviations:
   content (OPE-05-S1 ≈ 0.43) and grouping (PER-07-S1 0.47–0.68). Several of these concern author content that remediation should not change.
 - **[O] Existing tags are an asset.** Where they are usable, preserving them beats every rebuild in reference
   metrics. Where they are partially wrong, neither strategy is clearly better (P3).
+- **[F] The runtime environment can matter more than the model.** The same PP-OCRv5 mobile models took 135 s per
+  4-page scan in Paddle without oneDNN and 15 s in ONNX Runtime (RapidOCR) on the university VM, with the same word F1
+  (TB 15). Deployment constraints (no oneDNN on x86, R-24) can dominate the choice of a technology.
+- **[O] Word accuracy is not enough to choose an OCR engine for remediation.** Two RapidOCR configurations with the
+  same word F1 differed clearly in the resulting structure: the PP-OCRv5 mobile detector split lines, and headings and a
+  list were lost (mean reference score 0.723 against 0.787 for PP-OCRv6 medium). The line geometry feeds the rule-based
+  structure (TB 15.4, D47, L-STR-08).
 - **[F] Cost of GenAI** is small in credits (≈ 0.02 per document) but large in runtime. It also adds a dependency on
   a remote, changing model; reproducibility suffers (L-SEM-05).
 

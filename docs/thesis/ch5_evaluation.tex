@@ -1,0 +1,192 @@
+% ---------------------------------------------------------------------------------------------------------------------
+% 5.3 Evaluation of Artifact 2: MuensterPDF Evaluation
+% Sources: pdfeval/docs/evaluation-report.md, pdfeval/docs/validation/ (mutations.md, validator-comparison.md,
+% rule-fixtures.md, semantic-probe-2026-11-15/, conformance-levels-2026-11-15/, false-positives-2026-11-16/),
+% pdfeval/docs/adr/0010-0015, docs/limitations.md (L-EVAL-*), docs/design-decisions.md (D18),
+% tests/Technology Testing/benchmark/results/e6_tools_vs_pdfa11y.json, ch5 variance measurement (2026-11-17).
+% ---------------------------------------------------------------------------------------------------------------------
+
+\section{Evaluation of Artifact 2: MuensterPDF Evaluation}
+\label{sec:ch5-artifact2}
+
+An evaluator is itself a measuring instrument and needs to be checked like one. The questions are the usual ones for
+an instrument: does it detect what it is meant to detect (sensitivity), does it stay quiet when there is nothing to
+detect (specificity), does it give the same answer twice (reliability), and do its scores order documents in a way
+that agrees with independent evidence? This section answers these questions separately for the deterministic part,
+which produces $T$, and the semantic part, which produces $S$. The distinction matters because the two parts can be
+validated to very different degrees.
+
+\subsection{Deterministic Checks}
+\label{sec:ch5-a2-deterministic}
+
+\paragraph{Rule fixtures.} Every deterministic rule has a registered implementation, and most have small constructed
+PDFs on which they must pass, fail or be not applicable. At the time of the first validation (4~November~2026), 40 of
+the then 58 own deterministic rules had both a passing and a failing fixture; for the rest only one side or only the
+not-applicable case could be constructed (\texttt{pdfeval/docs/validation/rule-fixtures.md}). Rules without a failing
+fixture, such as the containment rule PER-07-D1, are therefore less well supported than the others.
+
+\paragraph{Mutation tests.} To test sensitivity, 22 kinds of defect were injected into two well-tagged seed
+documents: alternative texts removed or replaced by placeholders, heading levels skipped, the structure tree reversed or
+detached, the parent tree broken, the document language removed or set wrongly, header cells turned into data cells,
+the title removed, links untagged and others. Of the 43 applicable mutations, the expected rule detected 42, and the
+technical score decreased or stayed the same in all 43 (no score rose because of a defect). The one undetected
+mutation moved a caption in a document whose caption rule was already failing, so no further drop could be observed.
+veraPDF alone detected 19 of the 43 mutations. The difference is not a weakness of veraPDF: it checks the
+machine-checkable rules of the standard, and many mutations (a wrong language, a placeholder alt text, a dangling
+marked-content reference) are syntactically valid.
+
+\paragraph{Agreement with veraPDF.} On 34 documents, the status of every requirement as judged by the own rules was
+compared with the status derived from the mapped veraPDF rules. Every disagreement was traced to one of three causes:
+the own rules check something veraPDF does not check (empty structure elements, marked-content consistency, the
+language of the text, placeholder alt texts), veraPDF checks normative details that the requirement catalogue does
+not demand (namespaces, structure destinations, font embedding), or the two count not-applicable cases differently.
+One case pointed to a possible gap in veraPDF itself: nested lists without list numbering in a PDF~1.4 file
+(\texttt{validator-comparison.md}). Neither source replaces the other; both enter $T$ as separate rules.
+
+\paragraph{Determinism.} Two evaluations of the same file produce the same digest over all deterministic results, as
+long as the tool versions are the same.
+
+\paragraph{False alarms on real documents.} The fixtures and mutations come from the author's own document builder,
+so they share its assumptions. Real documents exposed errors that the fixtures did not. The first run on the Test
+Files found two rule errors: a structure tree detached from its root was counted as tagged content, and rotated text on
+a title page produced a false OCR mismatch. Later, a systematic review of failing rules over 55~PDFs (remediated Test
+Files, batch outputs, originals and fixtures) removed 34 false alarms, among them equation numbers counted as list
+items and second ``Figure~N.'' lines taken as misplaced captions, while the real failures of the same rules remained
+(pdfeval ADR-0015). No other deterministic rule changed. On GPT.pdf this raised $Q$ from 0.896 to
+0.915; on the project report nothing changed.
+
+\paragraph{Known blind spots.} Some rules remain weak by design or by measurement. The abbreviation rule UND-04-D1
+reports every upper-case abbreviation without an expansion and fails on 12 of the 14 final outputs; as a signal it
+barely separates documents. The deterministic heading rules check only for skipped levels, so they do not notice
+when sibling headings are tagged as a staircase of descending levels (L-EVAL-16). The table rules start from tagged
+tables and therefore did not notice tables that a rebuild had turned into paragraphs (L-EVAL-01, the ISCED case in
+Section~\ref{sec:ch5-a1-routing}); a semantic rule for visible but untagged tables (PER-13-S2) closes part of this
+gap. Untagged formula images are not seen at all (L-EVAL-03).
+
+\subsection{Semantic Judgements}
+\label{sec:ch5-a2-semantic}
+
+The semantic part has no ground truth: there are no human judgements of the same items. What can be measured is
+consistency (do two models agree?), repeatability (does one model agree with itself?) and sensitivity to targeted
+defects (does the score drop when the content gets worse?). None of these establishes that the judgements are
+correct.
+
+\paragraph{Agreement between two models.} On a synthetic two-page document, \texttt{gemma-4-31B-it} and
+\texttt{DeepSeek-V4-Flash} judged the same 37 items, each three times. Their median scores were identical for 32 items
+and differed by at most one rubric point for 35; the mean absolute difference was 0.24 points. The largest remaining
+disagreement concerned whether the heading ``2.1 Procedure'' is descriptive enough, which is a matter of judgement.
+gemma was effectively deterministic at temperature~0 (37 of 37 items without spread); DeepSeek showed spread on 8 of
+37 items.
+
+\paragraph{Errors found by the first real runs.} The first runs with real models exposed five errors in the framework
+rather than in the models. The page text had been silently truncated, and the model rated the truncation as a defect
+of the PDF. One model produced whitespace until the token limit in JSON-schema mode. A text-only model described
+images it could not see. A heading judged without the headings of earlier pages looked out of place. The cache key
+ignored the request parameters. All five were fixed. The lesson is that the validity of a semantic score depends at
+least as much on how the input is prepared as on the model.
+
+\paragraph{Sensitivity to targeted defects.} Two rules were probed with controlled changes to real documents
+(pdfeval ADR-0013). When a short paragraph containing a digit was retagged as a heading in each of 13 Test Files, the
+revised heading rule PER-08-S1 scored all 13 below the pass mark (the previous version 9 of 13), while the unmodified
+controls passed equally often under both versions (7 of 13). For table headers with shifted cell references the
+revised table rule dropped from 4 to 2 points on the one clean control, but the evidence for this rule rests on only
+three tables. When 23 mutations were applied to a remediated document and the judge was replaced by a scripted
+one that gives every item the top score, none of the mutations improved the conformance status and 19 lowered it
+(pdfeval ADR-0014): the deterministic rules alone keep a defect from being hidden by a generous judge.
+
+\paragraph{Repeatability.} The benchmark evaluated every output once. An earlier check at depth \texttt{deep}
+(D18) found that all three runs agreed on 77\,\% of the items, and 9\,\% became inconclusive because of their spread.
+To measure the variance of the default single-run evaluation on real documents, three of the final outputs were
+evaluated repeatedly on 17~November~2026, under three conditions and three times each.
+% Source: tests/Technology Testing/benchmark/results/e7_variance.json (parts A, B, C). In condition~A the same file was evaluated again with an empty cache. Because \texttt{pdfeval}
+draws its sample of items from the hash of the file, the same items were judged each time, and differences come from
+the judge alone. In condition~B a metadata entry of the file was changed, which changes the hash and therefore also the
+sample of items. Condition~C evaluated three new remediation runs of the same document
+(Section~\ref{sec:ch5-a1-variance}), which turned out to be identical in content. Table~\ref{tab:ch5-variance} shows
+the result.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}Xccccc@{}}
+    \toprule
+    Document & $T$ & $Q$, A: judge & $Q$, B: sample + judge & $Q$, C: new run + judge & Changed requirements (A/B/C) \\
+    \midrule
+    \texttt{GPT.pdf} & 0.960 & 0.905--0.915 & 0.904--0.924 & 0.904--0.925 & 4 / 5 / 6 of 35 \\
+    \texttt{gesamt\_mit\_db2522} & 0.930 & 0.893--0.904 & 0.886--0.905 & 0.883--0.890 & 5 / 5 / 4 of 31 \\
+    \texttt{info\_plagiate\_prueflinge} & 0.970 & 0.878--0.900 & 0.875--0.884 & 0.866--0.882 & 3 / 3 / 6 of 24 \\
+    \midrule
+    Pooled standard deviation of $Q$ & 0 & 0.008 & 0.008 & 0.008 & \\
+    \bottomrule
+  \end{tabularx}
+  \caption[Repeatability of the evaluation]{Repeatability of the evaluation: range of $Q$ over three evaluations per
+    condition, and the number of applicable requirements whose assessment (met, minor, not met) was not the same in all
+    three. DeepSeek-V4-Flash, depth \texttt{quick}, 17~November~2026.}
+  \label{tab:ch5-variance}
+\end{table}
+
+$T$ was identical in all 27 evaluations, which confirms the determinism of the technical part on real documents.
+$Q$ varied by 0.007 to 0.022 within a condition, with a pooled standard deviation of 0.008 in all three conditions. A
+different sample of items added no measurable spread to that of the judge, and neither did a new remediation run. The
+variance of a single evaluation is therefore essentially the variance of the judge. It is larger in $S$, which varied
+by up to 0.044, and is halved in $Q$ by the weight $\alpha = 0.5$.
+
+At the level of requirements, 3 to 6 of 24 to 35 applicable requirements changed their assessment within a condition.
+Most changes were between \emph{met} and \emph{minor}, but some went from \emph{met} to \emph{not met}; on
+\texttt{info\_plagiate\_prueflinge}, for example, the table requirement PER-13 was met in one of three judge-only runs
+and not met in the other two. The conformance status did not change in any of the 27 evaluations. All three documents,
+however, also had requirements that failed in every run (UND-04 on all three), so the measurement does not show how
+stable the status is for a document close to the boundary.
+
+For the comparisons in this chapter this gives a rough scale, assuming that the noise is independent and similar across
+documents. A single document's $Q$ can move by about 0.02 between evaluations, so per-document differences below that
+are not meaningful. For a mean over 14 documents, the standard error of a difference between two configurations is
+about $0.008 \cdot \sqrt{2/14} \approx 0.003$, and over five documents about 0.005. This is an estimate from three
+documents, not a measured property of every comparison.
+
+\subsection{Discrimination and Cost}
+\label{sec:ch5-a2-discrimination}
+
+An evaluator is useful for comparing remediation approaches only if its scores order the outputs in a way that
+independent evidence supports. The tool comparison of Section~\ref{sec:ch5-a1-tools} provides such a test, because six
+configurations were scored by \texttt{pdfeval}, by veraPDF and against third-party references. By mean $Q$,
+\texttt{pdfeval} ranked \texttt{auto} first, the baseline second and the Paddle layout model third, followed by Docling,
+OpenDataLoader and OpenDataLoader's own tagged output. The combined reference score (mean of reading order and role
+macro-F1 on four documents) ranked the first three in the same order. Below them the two orders differ, but there the
+reference rests on only four documents, two of which \texttt{auto} preserved rather than rebuilt. veraPDF agreed at the
+extremes: \texttt{auto} was compliant on 14 documents and OpenDataLoader's tagged output on one.
+
+The blocker cap was the strongest discriminator. It reduced $Q$ to 0.40 for 12 of the 14 outputs of
+\texttt{opendataloader\_tagged}, in most cases because fonts were not embedded, a defect that veraPDF confirms
+independently. Whether such a hard cap is the right weighting is a normative choice. It makes a single failing
+requirement dominate every semantic gain, which is intended for defects that make content unreadable, but it also
+means that $Q$ says little about the semantic quality of capped files: their semantic evaluation is skipped.
+
+The integrity check did not reject any of the 84 outputs in the comparison and the final run. In the first validation
+it rejected one third-party remediated version, in which a visible paragraph of 32 words was missing on page~8;
+whether this was an intended correction cannot be decided automatically.
+
+\paragraph{Cost.} The 84 evaluations of the tool comparison and the final \texttt{auto} run cost 0.59 credits in
+total, about 0.007 credits per document, because answers to identical items are cached. The 70 evaluations of the tool
+comparison took a median of 241\,s per document on the author's laptop (5\,s to 17\,min, with two evaluations and
+remediation runs in parallel). The benchmark's semantic evaluations cost
+1.94~credits, about twice the remediation itself.
+
+\subsection{Limits of the Evaluator}
+\label{sec:ch5-a2-limits}
+
+\begin{itemize}
+  \item \textbf{Same author.} \texttt{pdfeval} shares no code with the remediation, but it was written by the same
+        person, who also decided which requirements count and how they are weighted. The independent parts of this
+        evaluation are veraPDF, the four third-party references and the OCR and formula references.
+  \item \textbf{No human reference for $S$.} The template for human annotations and the agreement statistics exist,
+        but no annotations were made. $S$ is a consistent, repeatable model judgement whose agreement with human
+        judgement is not evaluated.
+  \item \textbf{Normative parameters.} The weights 3:1, $\alpha = 0.5$, the pass threshold of 0.75 and the cap of 0.40
+        are set, not calibrated. A sensitivity analysis on five documents showed no change of rank, but it covered
+        only $T$.
+  \item \textbf{Static analysis.} Behaviour at run time (scripts, focus order, media) and the experience of
+        screen-reader users are outside the method.
+  \item \textbf{A status, not a certification.} A status such as \texttt{baseline\_met} refers to the 43 requirements
+        of the catalogue and is not a statement of PDF/UA or WCAG conformance.
+\end{itemize}

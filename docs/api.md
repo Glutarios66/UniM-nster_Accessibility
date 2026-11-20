@@ -20,7 +20,7 @@ unavailable | failed`).
 | `POST /jobs/batch` (multipart files) / `POST /jobs/batch-documents` (JSON) | batch |
 | `POST /jobs/compare` | one document × several pipelines (× repeats) |
 | `GET /jobs/{id}`, `GET /jobs/{id}/comparison` | aggregated status; comparison table |
-| `GET /runs/{id}` | per-stage status, timing, cache use, errors, decisions, artifacts |
+| `GET /runs/{id}` | short status (default since 2026-11-18): `run_id`, `status`, `pipeline`, `route`, `duration_s`, `verapdf_compliant`, `error`, `incomplete_steps` (only if a step was partial/failed/unavailable), `output_pdf` (download path), `details`; `?details=true`: the full record with per-stage status, timing, cache use, errors, decisions, metrics, artifacts |
 | `GET /runs/{id}/report` | evaluation report |
 | `GET /runs/{id}/artifacts/{kind}` | `output_pdf`, `ir`, `evaluation_report`, `manifest`, `verapdf_report`, `write_mapping`, `ai_calls`, `working_pdf` |
 | `POST /runs/{id}/rerun` | rerun after `from_stage` from the cached IR, optionally with reviewed `edits` (role, alt, lang) |
@@ -34,7 +34,10 @@ curl -s -X POST localhost:8000/jobs/remediate \
      -F file=@fixtures/pilot/report_figure.pdf -F pipeline=auto
 # -> {"job_id":"job-…","run_ids":["run-…"],"status":"queued",…}
 
-curl -s localhost:8000/runs/run-XXXX | jq '.status, .route, .stages[].status'
+curl -s localhost:8000/runs/run-XXXX                    # short status
+# -> {"run_id":"run-…","status":"partial","pipeline":"auto","route":"hybrid","duration_s":145.7,
+#     "verapdf_compliant":true,"error":null,"incomplete_steps":["genai_tables"],"output_pdf":"/runs/run-…/artifacts/output_pdf",…}
+curl -s 'localhost:8000/runs/run-XXXX?details=true' | jq '.status, .route, .stages[].status'
 curl -s -o remediated.pdf localhost:8000/runs/run-XXXX/artifacts/output_pdf
 curl -s localhost:8000/runs/run-XXXX/artifacts/ir > ir.json
 curl -s localhost:8000/runs/run-XXXX/report | jq .metrics
@@ -68,7 +71,7 @@ Behaviour:
 
 - The key replaces the server configuration for the remediation roles `llm` and `vlm` of these runs only. The
   evaluation after the run is pdfeval's deterministic part and uses no model (D40).
-- The API key must have GenAI permission (`allow_ai`); otherwise **403**. Header without provider (or the reverse):
+- The API key must have GenAI permission (`allow_ai`, the default for new keys since D49); otherwise **403**. Header without provider (or the reverse):
   **422**. API without embedded worker: **503**. Reruns with an own key: **422** (submit a new job).
 - The key is never stored: the run options keep only `byok: {ref, provider, model}`. The key stays in the memory of
   the API process until the embedded worker claims the run and is then passed to that run's child process only.

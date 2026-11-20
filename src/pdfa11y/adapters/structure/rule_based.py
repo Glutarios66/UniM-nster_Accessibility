@@ -29,6 +29,7 @@ NUMBERED_HEADING_RE = re.compile(r"^\s*((\d+)(\.\d+)*)\.?\s+\S")
 PAGE_NUM_RE = re.compile(r"^\s*(page\s*)?[-–—]?\s*\d{1,4}\s*[-–—]?\s*(of\s*\d+)?\s*$|^\s*seite\s*\d+", re.I)
 BARE_NUM_RE = re.compile(r"^\s*(\d{1,3})\s+\S")
 SENT_END_RE = re.compile(r"[\.\!\?:;]\s*[\"”’)]?\s*$")
+SUBHEADING_SIZE_RATIO = 0.9  # "clearly smaller" heading font for SUBHEADING_FIX (same size, only not bold: no)
 FIGURE_MAX_LABEL_TEXT = 150  # characters of text a vector figure may absorb (PER-20)
 
 
@@ -409,6 +410,7 @@ class _Analyzer:
 
     # -- paragraph segmentation ------------------------------------------
     LIST_FIXES = True  # 2026-11-16: wrapped "200. Mal." lines continue the paragraph; isolated enumerations are text
+    SUBHEADING_FIX = True  # 2026-11-18: in a run of headings larger than the first one, a smaller such heading is H2
 
     def _wrapped_marker_line(self, cur: list[Line], ln: Line) -> bool:
         """A line that starts like a list item but continues a wrapped paragraph ("... jährt sich in diesem Jahr zum" /
@@ -597,16 +599,34 @@ class _Analyzer:
                         lvl = lvl + (depth - min(depths))
                 b.level = lvl
             # normalise: first heading becomes H1, no skipped levels
-            ordered = [b for pi in sorted(blocks_by_page) for b in blocks_by_page[pi] if b.kind == "heading"]
-            prev = 0
+            seq = [b for pi in sorted(blocks_by_page) for b in blocks_by_page[pi]]
+            pos = {id(b): i for i, b in enumerate(seq)}
+            ordered = [b for b in seq if b.kind == "heading"]
+            prev, prev_b = 0, None
             shift = ordered[0].level - 1 if ordered else 0
+            anchor = None  # (rank, size) of the last heading whose style is larger than the first heading's
             for b in ordered:
-                lvl = max(1, b.level - shift)
+                if prev_b is None or pos[id(b)] != pos[id(prev_b)] + 1:
+                    anchor = None  # text in between: no longer the same group of headings
+                lvl = b.level - shift
+                if lvl < 1:
+                    # styles larger than the first heading's all become H1; in a group of consecutive headings, one in
+                    # a clearly smaller of these styles is a subheading of the larger one (GPT.pdf p. 13: "SCANNED
+                    # DOCUMENT PAGE" 3.3x, then "Research note ..." 2.3x body size)
+                    lvl = 1
+                    if self.SUBHEADING_FIX and anchor is not None and b.level > anchor[0] \
+                            and b.size <= SUBHEADING_SIZE_RATIO * anchor[1]:
+                        b.evidence.append(Evidence(kind="subheading_of_larger_heading", value={"from": 1, "to": 2}))
+                        lvl = 2
+                    else:
+                        anchor = (b.level, b.size)
+                else:
+                    anchor = None
                 if lvl > prev + 1:
                     b.evidence.append(Evidence(kind="level_clamped", value={"from": lvl, "to": prev + 1}))
                     lvl = prev + 1
                 b.level = min(lvl, 6)
-                prev = b.level
+                prev, prev_b = b.level, b
 
     def _bare_number_lists(self, blocks_by_page: dict[int, list[Block]]) -> None:
         """Blocks starting with bare integers 1, 2, 3 ... at the same indent form an ordered list."""

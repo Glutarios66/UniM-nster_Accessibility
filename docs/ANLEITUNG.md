@@ -251,6 +251,8 @@ PaddleOCR ist der Standard, braucht aber rund 11 GB Arbeitsspeicher. Auf kleiner
 
 Für deutsche Texte braucht Tesseract das Sprachpaket `deu`. Fehlt es, läuft die Erkennung ohne diese Sprache weiter und meldet `ocr.language_missing`. Liegt das Paket in einem eigenen Ordner, setze `TESSDATA_PREFIX` auf diesen Ordner.
 
+Standard-OCR ist RapidOCR (D47); PaddleOCR und Tesseract springen ein, wenn es fehlt. Mit `PDFA11Y_OCR_ENGINE=paddleocr` (oder `tesseract_ocr`, `easyocr`) in der `.env` steht auf diesem Rechner eine andere Engine an erster Stelle.
+
 **Beispiel: Formeln mit KI und lokaler Gegenprüfung**
 
 ```yaml
@@ -423,9 +425,12 @@ Aufruf mit Schlüssel:
 
 ```bash
 curl -H "X-API-Key: pa11y_..." -F file=@datei.pdf -F pipeline=baseline http://127.0.0.1:8000/jobs/remediate
-curl -H "X-API-Key: pa11y_..." http://127.0.0.1:8000/runs/<run-id>
+curl -H "X-API-Key: pa11y_..." http://127.0.0.1:8000/runs/<run-id>                 # kurzer Status
+curl -H "X-API-Key: pa11y_..." "http://127.0.0.1:8000/runs/<run-id>?details=true"    # alle Details
 curl -H "X-API-Key: pa11y_..." -o ergebnis.pdf http://127.0.0.1:8000/runs/<run-id>/artifacts/output_pdf
 ```
+
+Der Status zeigt seit 2026-11-18 nur das Wichtigste: `status`, Pipeline und Route, Dauer, ob veraPDF-konform, einen Fehler, unvollständige Schritte (bei `partial`) und den Download-Pfad des PDFs. Stufen, Entscheidungen und Metriken gibt es mit `?details=true`.
 
 **Auf der Uni-VM** (nur aus dem Uni-Netz oder über das Uni-VPN; internes Zertifikat, daher `-k`; Schlüssel anlegen siehe `deploy/server/README.md`):
 
@@ -439,13 +444,13 @@ curl -fk -H "X-API-Key: $KEY" -o ergebnis.pdf $U/runs/<run-id>/artifacts/output_
 
 - Das Feld heißt bei einem PDF `file`, beim Batch `files`. `curl: (26)` heißt, dass curl die lokale Datei nicht findet (Pfad prüfen).
 - Das PDF gibt es erst, wenn der Lauf `succeeded` oder `partial` ist. Ohne `-f` speichert curl sonst die Fehlermeldung `{"detail":"artifact not available"}` als Datei.
-- Die VM verarbeitet einen Lauf nach dem anderen; GPT.pdf mit `auto` dauert dort etwa 5 Minuten. `auto` nutzt KI nur mit einem Schlüssel mit `--allow-ai`.
+- Die VM verarbeitet einen Lauf nach dem anderen; GPT.pdf mit `auto` dauert dort etwa 5 Minuten. `auto` nutzt KI, außer der Schlüssel wurde mit `--no-ai` erstellt.
 
 Normale Schlüssel (ohne `--admin`) unterliegen diesen Beschränkungen:
 
 - Sie sehen nur ihre eigenen Dokumente, Jobs und Läufe. Fremde Läufe beantwortet die API mit 404.
-- Erlaubt sind nur die Pipelines `auto`, `baseline`, `preserve`, `fix_metadata` und `evaluate`; andere lassen sich mit `--pipelines` freigeben.
-- KI ist gesperrt, solange der Schlüssel nicht mit `--allow-ai` erstellt wurde. Auch `auto` läuft dann ohne KI.
+- Erlaubt sind nur die Pipelines `auto`, `baseline`, `hybrid`, `preserve`, `fix_metadata` und `evaluate`; andere lassen sich mit `--pipelines` freigeben.
+- KI ist seit 2026-11-19 standardmäßig erlaubt (D49). Ein Schlüssel, der mit `--no-ai` erstellt wurde, bekommt keine KI; `hybrid` wird dann abgelehnt und `auto` läuft ohne KI.
 - Es gelten Grenzen für Läufe pro 24 h, Seiten pro Dokument und Anfragen pro Minute.
 
 Gespeichert wird nur der Hash eines Schlüssels. Ein verlorener Schlüssel lässt sich nicht wiederherstellen, sondern nur widerrufen und neu erzeugen.
@@ -460,7 +465,7 @@ Lokal ohne Schlüssel geht es mit `PDFA11Y_API_AUTH=off`. Auf einem Server, der 
 |---|---|---|
 | Adresse | `https://2001-4cf0-8-8010--3af.sslip.io` (nur Uni-Netz/VPN, `curl -k`) | `http://127.0.0.1:8000` |
 | Schlüssel | nötig (`X-API-Key`, siehe Abschnitt 11 und `deploy/server/README.md`) | nicht nötig (`PDFA11Y_API_AUTH=off`, Port nur auf dem eigenen Rechner) |
-| KI | uniGPT über den Server, nur mit Schlüssel mit `--allow-ai` | aus; nur mit eigenem Schlüssel in `.env` |
+| KI | uniGPT über den Server (Standard für jeden Schlüssel, außer `--no-ai`) | aus; nur mit eigenem Schlüssel in `.env` |
 | Rechenleistung | VM der Uni, ein Lauf nach dem anderen | eigener Rechner |
 
 Die API-Aufrufe (`/jobs/remediate`, `/jobs/batch`, `/runs/<run-id>`, `/runs/<run-id>/artifacts/output_pdf`) sind in beiden Wegen gleich. Nur Adresse und Schlüssel unterscheiden sich.

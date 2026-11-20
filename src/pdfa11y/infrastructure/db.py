@@ -100,7 +100,7 @@ class ApiKey(Base):
     key_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
     prefix: Mapped[str] = mapped_column(String(20))  # first characters, for recognising a key in lists/logs
     admin: Mapped[bool] = mapped_column(default=False)
-    allow_ai: Mapped[bool] = mapped_column(default=False)
+    allow_ai: Mapped[bool] = mapped_column(default=True)  # GenAI by default since 2026-11-19 (D49)
     pipelines: Mapped[list[Any]] = mapped_column(default=list)  # allowed pipelines; empty = DEFAULT_PIPELINES
     runs_per_day: Mapped[int] = mapped_column(Integer, default=50)
     max_pages: Mapped[int] = mapped_column(Integer, default=100)

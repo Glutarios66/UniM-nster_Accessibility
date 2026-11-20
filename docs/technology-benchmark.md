@@ -251,7 +251,7 @@ Gemessen:
 Kosten der Korrekturen: Der neue optionale Formelschritt der Baseline (`when: maybe_formulas`) startet auf jedem
 Dokument mit Abbildungen die Formelerkennung. Das macht die Baseline auf dev im Median 25 s langsamer (8,1 → 33,7 s). OCR läuft auf diesen digitalen Dokumenten nicht. Der Formelschritt
 lief auf 21 von 39 Baseline-Läufen und brauchte dabei bis zu 59 s. Formeln fand er nur in GPT.pdf. Der hohe RSS
-(8,7 GB) entsteht bei GPT.pdf durch PP-FormulaNet.
+(8,7 GB) entsteht bei GPT.pdf durch PP-FormulaNet. *Nachtrag 2026-11-20 (T9b, `results/T9b_formula_warm.json`):* mit dem aktuellen Code auf dem Mac nicht reproduziert. PP-FormulaNet braucht für die 5 Formeln 1,5 GB, PP-DocLayout 1,0–1,1 GB, der ganze Baseline-Lauf ohne OCR im größten Prozess 1,7 GB. Die Ursache des früheren Werts ist nicht dokumentiert; die VM wurde nicht gemessen.
 
 ---
 
@@ -756,3 +756,144 @@ gemma-3 344 s (je 0 laut Kopf). Laufzeiten von Docling und PaddleOCR wurden nich
   den Fehltreffer auf Seite 7 nicht.
 - **Grenzen:** ein synthetisches Testdokument mit sauberen Tabellen, eine Referenz ohne zweite Annotation, ein Lauf
   je Verfahren (Modellstreuung nicht gemessen). Ob das Ergebnis auf echte Dokumente übertragbar ist, ist offen.
+
+## 15. Nachtrag 2026-11-17: OCR-Engines für die Uni-VM
+
+Frage des Autors: Welche OCR ist schneller und mindestens so gut wie die aktuelle, damit Scans auf der Uni-VM schneller
+laufen? Anlass: PaddleOCR brauchte auf der VM 92–112 s für die eine Scanseite von GPT.pdf (Laufprotokolle der VM).
+
+### 15.1 Aufbau
+
+- **Eingaben:** die vier Scan-Varianten aus 6.1 (db2518 und Plagiate, sauber und verrauscht, je 4 Seiten, gerenderte
+  Scans) und Seite 13 von GPT.pdf (echte Rasterseite, nur Zeit).
+- **Metrik:** Wort-F1 und Umlaut-Recall gegen die Textschicht der Digitalfassung, wie `score_special.py`; Zeit eines
+  frischen Prozesses einschließlich Start, Import, Modell-Laden, Rendern bei 300 dpi und Erkennung; Spitzen-RSS über
+  `/usr/bin/time`. Gemessen wird nur die OCR, nicht die ganze Pipeline.
+- **Rechner:** Mac des Autors und Uni-VM (AMD EPYC, 8 vCPU, 16 GB, Paddle ohne oneDNN wegen R-24), je ein Lauf,
+  nacheinander, die API der VM ohne Last.
+- **Versionen:** paddleocr 3.7.0 / paddlepaddle 3.3.1, rapidocr 3.10.0 / onnxruntime 1.31.0, Tesseract 5.5.3 (Mac,
+  tessdata_fast) bzw. 5.3.4 (VM, Ubuntu-Paket), jeweils `deu+eng`.
+- **Kandidaten:** PaddleOCR mit den Modellgrößen PP-OCRv6 medium (aktueller Standard), small, tiny und PP-OCRv5 mobile,
+  zum Teil mit verkleinerter Detektion (`text_det_limit_side_len` 1600); RapidOCR (dieselben PP-OCR-Modelle über ONNX
+  Runtime) mit Standardeinstellungen und in „voller Auflösung“ (keine Verkleinerung auf 2000 px, kein
+  Zeilen-Drehklassifikator, wie `paddle_runner.py`); Tesseract seriell und mit 4 Seiten parallel; EasyOCR 1.7.2 (nachträglich, gleicher Aufbau).
+- Skripte: `tests/Technology Testing/scripts/ocr_engines/`; Rohdaten: `results/e8_ocr_engines.json`.
+
+### 15.2 Ergebnis (Uni-VM)
+
+| OCR | F1 sauber | F1 verrauscht | Umlaut-Recall | Zeit je Scan (4 S.) | GPT S. 13 | Spitzen-RSS |
+|---|---|---|---|---|---|---|
+| PaddleOCR PP-OCRv6 medium (aktuell) | 0,994 | 0,993 | 0,998 | 453 s | 96 s | 7,1 GB |
+| PaddleOCR PP-OCRv6 medium, Detektion 1600 px | 0,994 | 0,995 | 0,998 | 201 s | 34 s | 2,3 GB |
+| PaddleOCR PP-OCRv6 small | 0,993 | 0,973 | 0,974 | 128 s | 29 s | 3,5 GB |
+| PaddleOCR PP-OCRv6 tiny | 0,993 | 0,993 | 1,0 | 63 s | 18 s | 2,7 GB |
+| PaddleOCR PP-OCRv5 mobile (latin) | 0,996 | 0,994 | 1,0 | 135 s | 31 s | 3,4 GB |
+| RapidOCR PP-OCRv5 mobile, Standard | 0,984 | 0,985 | 0,958 | 11 s | 4 s | 0,9 GB |
+| **RapidOCR PP-OCRv5 mobile, volle Auflösung** | **0,995** | **0,996** | **1,0** | **15 s** | **6 s** | 2,0 GB |
+| RapidOCR PP-OCRv6 tiny, volle Auflösung | 0,993 | 0,992 | 1,0 | 9 s | 4 s | 1,6 GB |
+| RapidOCR PP-OCRv6 small, volle Auflösung | 0,996 | 0,985 | 0,996 | 17 s | 6 s | 2,1 GB |
+| RapidOCR PP-OCRv6 medium, volle Auflösung | 0,994 | 0,993 | 0,998 | 63 s | 15 s | 3,6 GB |
+| EasyOCR 1.7.2 (`de`, `en`) | 0,993 | 0,990 | 1,0 | 87 s | 24 s | 4,7 GB |
+| Tesseract deu+eng | 0,979 | 0,964 | 0,971 | 16 s | 2 s | 0,2 GB |
+| Tesseract deu+eng, 4 Seiten parallel | 0,979 | 0,964 | 0,971 | 6 s | 2 s | 0,2 GB |
+
+Auf dem Mac sind die Erkennungswerte gleich (gleiche Modelle, deterministisch; Tesseract wegen anderer Version und
+Sprachdaten leicht abweichend), die Zeiten kürzer: aktuell 232 s je Scan, RapidOCR v5 mobile voll 8,9 s, Tesseract
+parallel 3,6 s. Spitzen-RSS des aktuellen Modells auf dem Mac 12,1 GB.
+
+### 15.3 Befunde
+
+- RapidOCR mit PP-OCRv5 mobile in voller Auflösung erkennt so gut wie die aktuelle Konfiguration (F1 0,995/0,996
+  gegen 0,994/0,993, Umlaute 1,0) und ist auf der VM 29-mal schneller je Scan (15 s statt 453 s) und 17-mal auf der
+  GPT-Seite (6 s statt 96 s), bei 2,0 statt 7,1 GB Spitzen-RSS.
+- Der Gewinn kommt vor allem von der Laufzeitumgebung, nicht vom Modell: dieselben PP-OCRv5-mobile-Modelle brauchen in
+  Paddle (ohne oneDNN) 135 s, in ONNX Runtime 15 s.
+- Die Standardeinstellungen von RapidOCR kosten Qualität (F1 0,984, Umlaute 0,958), weil die Seite auf 2000 px
+  verkleinert wird.
+- Tesseract ist am schnellsten und sparsamsten, verliert aber 1,5–3 Prozentpunkte F1 und Umlaute; auf der GPT-Seite
+  fehlen Wörter („Figure“, „Formula“, „Diagram“).
+- EasyOCR (nachgemessen auf Frage des Autors) erkennt fast so gut (F1 0,993/0,990), ist auf der VM aber langsamer als
+  RapidOCR v6 medium (87 s gegen 63 s je Scan) und braucht mehr Speicher (4,7 GB); im Pipeline-Vergleich nicht getestet.
+- Auf der GPT-Seite lesen alle Paddle- und RapidOCR-Varianten denselben Text; sie unterscheiden sich nur in der
+  Worttrennung der Testzeile „äöü ß éñ“.
+- **Grenzen:** Wort-F1 bewertet keine Positionen; deshalb folgte der Pipeline-Vergleich in 15.4. Gerenderte statt
+  echter Papierscans, 17 Seiten, ein Lauf je Messung.
+
+### 15.4 Pipeline-Vergleich (Mac, ohne KI)
+
+- **Aufbau:** Pipelines `paddleocr` und `rapidocr` (gleich bis auf `text_recovery`; Regeln für Struktur, kein
+  Kontrast- und Formelschritt), je ein Lauf ohne Cache auf den 4 Scans, GPT.pdf, `fixtures/pilot/scanned.pdf` und
+  `fixtures/eval/scanned_memo.pdf`. Struktur mit `score_reference.py` gegen die Regel-Struktur derselben Pipeline auf
+  den digitalen Originalen (gesamtmitdb2518.pdf, info_plagiate_prueflinge.pdf, `table.pdf`, `memo.pdf`), also gegen
+  das, was die Regeln mit fehlerfreiem Text liefern; pdfeval nur deterministisch (T).
+- **Erster Versuch, RapidOCR mit PP-OCRv5 mobile:** gleiche Wort-F1, aber zerstückelte Zeilen (240 statt 132 Kästen
+  auf einem Scan, 60 statt 23 auf GPT S. 13). Folge: Überschriften und die Liste im Memo gingen verloren, mittlerer
+  Referenzwert 0,723 gegen 0,788. Verworfen. Mit PP-OCRv6 entsprechen die Kästen PaddleOCR (23, 37, 18, 96/97,
+  131/132).
+
+| Eingabe | OCR-Zeit PaddleOCR → RapidOCR v6 medium (tiny) | Wort-F1 | T | Referenzwert (combined) |
+|---|---|---|---|---|
+| db2518 sauber | 224 → 68 s (9 s) | 0,999 / 0,999 (0,996) | 0,995 gleich | 0,849 → 0,805 (0,785) |
+| db2518 verrauscht | 219 → 46 s (5 s) | 0,999 / 0,999 (0,994) | 0,995 gleich | 0,804 → 0,809 (0,746) |
+| Plagiate sauber | 247 → 51 s (5 s) | 0,990 / 0,990 (0,991) | 0,986 → 0,988 (0,987) | 0,759 → 0,765 (0,753) |
+| Plagiate verrauscht | 248 → 53 s (5 s) | 0,987 / 0,988 (0,990) | 0,990 gleich | 0,716 → 0,726 (0,679) |
+| GPT.pdf (1 Scanseite) | 52 → 10 s (2 s) | – | 0,914 gleich | – |
+| pilot/scanned.pdf | 58 → 13 s (2 s) | – | 1,0 gleich | 0,661 gleich |
+| eval/scanned_memo.pdf | 55 → 12 s (2 s) | – | 1,0 gleich | 0,942 → 0,952 (0,942) |
+
+Alle Läufe erfolgreich, veraPDF in allen Varianten gleich (6 konform, GPT.pdf mit dieser verkürzten Pipeline 2
+verletzte Regeln). Mittlerer Referenzwert: PaddleOCR 0,788, RapidOCR v6 medium 0,787, v6 tiny 0,761. RapidOCR mit
+den Erkennungsschwellen von PaddleOCR (Box 0,6, Unclip 1,5, keine Dilatation, kein Score-Filter) brachte nichts
+(medium 0,782, tiny 0,746).
+
+### 15.5 Befunde und Entscheidung (D47)
+
+- Nach der Vergleichsregel (Protokoll) gewinnt RapidOCR v6 medium 6 von 7 Eingaben (2 über den Referenzwert, 4
+  Gleichstände über die Laufzeit) und verliert 1 (db2518 sauber, Überschriften). v6 tiny verliert 3 und scheidet aus.
+- Die Struktur auf OCR-Seiten reagiert empfindlich auf kleine Unterschiede in den Kästen: dasselbe PaddleOCR-Modell
+  ergibt 0,849 auf dem sauberen und 0,804 auf dem verrauschten Scan desselben Dokuments. Die eine Niederlage liegt in
+  dieser Größenordnung.
+- **Entscheidung:** `baseline`, `hybrid` und `auto` nutzen `rapidocr` mit `model_size: medium`; Fallback
+  `paddleocr` → `tesseract_ocr` → `none`. Auf der VM bedeutet das etwa 63 statt 453 s je 4-Seiten-Scan (15.2). Seit
+  2026-11-17 auf der VM eingespielt: GPT.pdf (`baseline`) 17 s für die Scanseite statt 92–112 s, dieselben 23 Zeilen.
+- Rohdaten: `results/e8_ocr_engines.json` (Schlüssel `pipeline_ab`).
+
+### 15.6 Nachtrag 2026-11-18: Box-Vergrößerung 1,5
+
+Die KI-Prüfung des Autors fand in der VM-Ausgabe von GPT.pdf (RapidOCR) auf Seite 13 drei Fehler, die mit PaddleOCR
+nicht auftraten: Tabelle fehlt (PER-13), Tabellenzellen als H3/H4 (PER-08), „ß éñ“ als „ßéñ“ (PER-19). Ursache war
+die Box-Vergrößerung von RapidOCR (`unclip_ratio` 1,6 statt 1,5 bei PaddleOCR): leicht andere Zeilen, daraufhin ließen
+Regeln und `llm_refine` die Zellen als Überschriften stehen, und `genai_tables` verwarf die Tabelle („text belongs to
+['H3', 'H4']“). Mit 1,5 (nur dieser Wert, nicht alle Paddle-Schwellen wie in 15.4) auf der VM:
+
+- `auto` auf GPT.pdf: Tabelle 4×3 angenommen, keine Überschriften in der Tabelle, „ß éñ“, veraPDF-konform, OCR 17 s.
+- Regel-Pipeline `rapidocr` auf den 7 Eingaben: Wort-F1 wie PaddleOCR (0,999 / 0,999 / 0,990 / 0,988), veraPDF
+  unverändert, Referenzwert 0,803 / 0,807 / 0,746 / 0,731 / 0,661 / 0,952 (Mittel 0,784; PaddleOCR 0,788). OCR-Zeit
+  48–54 s je 4-Seiten-Scan, 16–18 s je Einzelseite.
+- Rohdaten: `results/e8_ocr_engines.json` (Schlüssel `vm_unclip15_check`).
+
+## 16. Nachtrag 2026-11-18: Formelschritt auf der Uni-VM
+
+Frage des Autors: Warum dauert GPT.pdf auf der VM trotz RapidOCR so lange wie lokal? Die lokal gerechneten Schritte
+sind auf der VM etwa doppelt so langsam; der größte ist `formula_recognition` (60 s auf der VM, 29–34 s auf dem Mac).
+
+- **Zeitanteile** (Lauf run-4d08969936d4, aus Zeitstempeln): PP-DocLayout_plus-L auf 3 Kandidatenseiten ≈ 18 s,
+  6 VLM-Aufrufe ≈ 5 s, Gegenprüfung mit PP-FormulaNet_plus-M ≈ 37 s.
+- **Modellgrößen** (VM, je ein frischer Prozess; `results/e9_formula_vm.json`):
+
+| Modell | Laden | Rechnen | Gesamt | Ergebnis auf GPT.pdf |
+|---|---|---|---|---|
+| PP-DocLayout_plus-L (aktuell) | 1,8 s | 13,7 s | 18,7 s | 6 Formeln + 1 Fehltreffer (0,59) |
+| PP-DocLayout-L | 5,9 s | 8,4 s | 17,3 s | 6 Formeln |
+| PP-DocLayout-M | 3,2 s | 3,2 s | 9,2 s | 6 Formeln, Inline-Formel nur 0,66 (< `inline_min_conf` 0,75) |
+| PP-DocLayout-S | 3,4 s | 1,1 s | 7,2 s | 5 Formeln, Inline-Formel fehlt |
+| PP-FormulaNet_plus-M (aktuell) | 8,8 s | 23,3 s | 35,1 s | 3/5 exakt gegen T9 |
+| PP-FormulaNet_plus-S | 11,6 s | 4,4 s | 18,8 s | 2/5 exakt |
+| PP-FormulaNet-S | 12,7 s | 4,2 s | 19,8 s | 2/5 exakt |
+
+- oneDNN: PP-DocLayout bricht weiter ab (R-24); PP-FormulaNet ohne oneDNN gleich schnell (34,3 s).
+- ONNX über PaddleOCRs High-Performance-Inference: nicht installierbar, das Paket `ultra_infer` liegt nur auf
+  `paddle-model-ecology.bj.bcebos.com` und war von der VM aus nicht erreichbar (Zeitüberschreitung).
+- **Befund:** Kleinere Modelle sparen nur Zeit, wenn man schlechtere Ergebnisse hinnimmt (Inline-Formel, LaTeX).
+  Nicht umgesetzt.
+

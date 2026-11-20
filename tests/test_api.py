@@ -22,8 +22,13 @@ def test_api_remediate_download_and_rerun(fixtures_dir, svc):
         run_id = acc["run_ids"][0]
         assert c.get(f"/runs/{run_id}").json()["status"] == "queued"  # handler did not block
         drain(svc, 1)
-        run = c.get(f"/runs/{run_id}").json()
-        assert run["status"] in ("succeeded", "partial") and run["route"]["pipeline"]
+        run = c.get(f"/runs/{run_id}").json()  # short summary by default
+        assert run["status"] in ("succeeded", "partial") and run["route"] and run["run_id"] == run_id
+        assert run["output_pdf"] == f"/runs/{run_id}/artifacts/output_pdf" and "stages" not in run
+        assert set(run) <= {"run_id", "status", "pipeline", "route", "duration_s", "verapdf_compliant", "error",
+                            "incomplete_steps", "output_pdf", "details"}
+        full = c.get(f"/runs/{run_id}", params={"details": "true"}).json()
+        assert full["id"] == run_id and full["route"]["pipeline"] and full["stages"]
         pdf = c.get(f"/runs/{run_id}/artifacts/output_pdf")
         assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF")
         ir = c.get(f"/runs/{run_id}/artifacts/ir").json()

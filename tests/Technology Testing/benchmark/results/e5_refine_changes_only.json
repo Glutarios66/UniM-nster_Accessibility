@@ -1,0 +1,519 @@
+{
+ "experiment": "E5 llm_refine answer=changes (refine-1.1) vs full (refine-1.0)",
+ "date": "2026-11-16/17",
+ "method": "pdfa11y Service.rerun of stored hybrid runs from layout with structure-only pipelines (parse, OCR, layout, llm_refine, rule_semantics, writer, gate, structural checks) differing only in llm_refine.answer; gemma-4-31B-it via uniGPT; then pdfeval 1.0.0 catalogue 1.5.0 with DeepSeek-V4-Flash --depth quick against the original; one run each",
+ "note": "GPT.pdf failed in both variants: its stored snapshots predate the rerun fix R-29 and still name the source PDF; pdfeval sample depends on the file hash (per-file noise about +-0.02 in Q)",
+ "refine": {
+  "GPT": {
+   "full": {
+    "run": "run-31314ea5a440",
+    "status": "failed",
+    "refine_s": 48.523,
+    "summary": "blocks_sent=157, role_changes=25, role_rejected_low_conf=0, unknown_ids=0, pages_reordered=0, orders_rejected=4, levels_normalised=1",
+    "calls": 2,
+    "retries": 1,
+    "failed": 0,
+    "out_tokens": 5624,
+    "latency_s": 61.0,
+    "pdfeval_rc": 2,
+    "wall_s": 52.0
+   },
+   "changes": {
+    "run": "run-38bbd33c28d8",
+    "status": "failed",
+    "refine_s": 10.335,
+    "summary": "blocks_sent=157, role_changes=31, role_rejected_low_conf=0, unknown_ids=0, pages_reordered=0, orders_rejected=0, levels_normalised=2",
+    "calls": 2,
+    "retries": 0,
+    "failed": 0,
+    "out_tokens": 767,
+    "latency_s": 16.0,
+    "pdfeval_rc": 2,
+    "wall_s": 12.0
+   }
+  },
+  "wissen_leben": {
+   "full": {
+    "run": "run-67077007f69e",
+    "status": "partial",
+    "refine_s": 116.21,
+    "summary": "blocks_sent=459, role_changes=77, role_rejected_low_conf=0, unknown_ids=0, pages_reordered=0, orders_rejected=14, levels_normalised=2",
+    "calls": 4,
+    "retries": 4,
+    "failed": 0,
+    "out_tokens": 18727,
+    "latency_s": 215.2,
+    "pdfeval_rc": 0,
+    "wall_s": 401.6
+   },
+   "changes": {
+    "run": "run-8429e8f815f4",
+    "status": "partial",
+    "refine_s": 42.131,
+    "summary": "blocks_sent=459, role_changes=46, role_rejected_low_conf=0, unknown_ids=0, pages_reordered=2, orders_rejected=10, levels_normalised=3",
+    "calls": 4,
+    "retries": 0,
+    "failed": 0,
+    "out_tokens": 4212,
+    "latency_s": 71.2,
+    "pdfeval_rc": 0,
+    "wall_s": 412.8
+   }
+  },
+  "lehrreich": {
+   "full": {
+    "run": "run-e00174b34976",
+    "status": "partial",
+    "refine_s": 119.695,
+    "summary": "blocks_sent=497, role_changes=142, role_rejected_low_conf=0, unknown_ids=0, pages_reordered=2, orders_rejected=29, levels_normalised=17",
+    "calls": 5,
+    "retries": 4,
+    "failed": 0,
+    "out_tokens": 19967,
+    "latency_s": 225.2,
+    "pdfeval_rc": 0,
+    "wall_s": 686.6
+   },
+   "changes": {
+    "run": "run-1c932e3f91e7",
+    "status": "partial",
+    "refine_s": 47.926,
+    "summary": "blocks_sent=497, role_changes=116, role_rejected_low_conf=0, unknown_ids=0, pages_reordered=0, orders_rejected=24, levels_normalised=14",
+    "calls": 5,
+    "retries": 0,
+    "failed": 0,
+    "out_tokens": 5387,
+    "latency_s": 84.9,
+    "pdfeval_rc": 0,
+    "wall_s": 660.2
+   }
+  },
+  "Erstsemester": {
+   "full": {
+    "run": "run-75e723abcd47",
+    "status": "partial",
+    "refine_s": 103.183,
+    "summary": "blocks_sent=383, role_changes=5, role_rejected_low_conf=0, unknown_ids=0, pages_reordered=2, orders_rejected=19, levels_normalised=1",
+    "calls": 4,
+    "retries": 3,
+    "failed": 0,
+    "out_tokens": 14905,
+    "latency_s": 166.0,
+    "pdfeval_rc": 0,
+    "wall_s": 406.9
+   },
+   "changes": {
+    "run": "run-99a16765dcdd",
+    "status": "partial",
+    "refine_s": 27.849,
+    "summary": "blocks_sent=383, role_changes=37, role_rejected_low_conf=0, unknown_ids=0, pages_reordered=3, orders_rejected=13, levels_normalised=16",
+    "calls": 4,
+    "retries": 0,
+    "failed": 0,
+    "out_tokens": 2808,
+    "latency_s": 51.3,
+    "pdfeval_rc": 0,
+    "wall_s": 234.9
+   }
+  },
+  "db2522": {
+   "full": {
+    "run": "run-ab8cf04a53e7",
+    "status": "partial",
+    "refine_s": 49.962,
+    "summary": "blocks_sent=123, role_changes=69, role_rejected_low_conf=0, unknown_ids=0, pages_reordered=0, orders_rejected=7, levels_normalised=0",
+    "calls": 2,
+    "retries": 1,
+    "failed": 0,
+    "out_tokens": 4964,
+    "latency_s": 55.4,
+    "pdfeval_rc": 0,
+    "wall_s": 171.9
+   },
+   "changes": {
+    "run": "run-a5e6bc50d3f1",
+    "status": "partial",
+    "refine_s": 17.019,
+    "summary": "blocks_sent=123, role_changes=65, role_rejected_low_conf=0, unknown_ids=0, pages_reordered=0, orders_rejected=1, levels_normalised=0",
+    "calls": 2,
+    "retries": 0,
+    "failed": 0,
+    "out_tokens": 1326,
+    "latency_s": 20.7,
+    "pdfeval_rc": 0,
+    "wall_s": 200.4
+   }
+  },
+  "db2632": {
+   "full": {
+    "run": "run-e201585cec14",
+    "status": "partial",
+    "refine_s": 32.996,
+    "summary": "blocks_sent=147, role_changes=25, role_rejected_low_conf=0, unknown_ids=0, pages_reordered=0, orders_rejected=1, levels_normalised=0",
+    "calls": 2,
+    "retries": 0,
+    "failed": 0,
+    "out_tokens": 3690,
+    "latency_s": 44.5,
+    "pdfeval_rc": 0,
+    "wall_s": 254.4
+   },
+   "changes": {
+    "run": "run-be10e9af4785",
+    "status": "partial",
+    "refine_s": 8.498,
+    "summary": "blocks_sent=147, role_changes=24, role_rejected_low_conf=0, unknown_ids=0, pages_reordered=0, orders_rejected=0, levels_normalised=0",
+    "calls": 2,
+    "retries": 0,
+    "failed": 0,
+    "out_tokens": 458,
+    "latency_s": 13.9,
+    "pdfeval_rc": 0,
+    "wall_s": 292.0
+   }
+  }
+ },
+ "pdfeval": {
+  "wissen_leben": {
+   "full": {
+    "status": "baseline_not_met",
+    "Q": 0.8273,
+    "S": 0.7386,
+    "T": 0.916,
+    "requirements": {
+     "PER-07": {
+      "assessment": "met",
+      "s": 0.75,
+      "t": 1.0
+     },
+     "PER-08": {
+      "assessment": "not_met",
+      "s": 0.25,
+      "t": 0.8977
+     },
+     "PER-09": {
+      "assessment": "not_met",
+      "s": 0.3333,
+      "t": 1.0
+     },
+     "PER-10": {
+      "assessment": "minor",
+      "s": 0.6667,
+      "t": 1.0
+     },
+     "PER-11": {
+      "assessment": null,
+      "s": null,
+      "t": null
+     }
+    }
+   },
+   "changes": {
+    "status": "baseline_not_met",
+    "Q": 0.8236,
+    "S": 0.7311,
+    "T": 0.916,
+    "requirements": {
+     "PER-07": {
+      "assessment": "minor",
+      "s": 0.5,
+      "t": 1.0
+     },
+     "PER-08": {
+      "assessment": "not_met",
+      "s": 0.3333,
+      "t": 0.8977
+     },
+     "PER-09": {
+      "assessment": "minor",
+      "s": 0.6667,
+      "t": 1.0
+     },
+     "PER-10": {
+      "assessment": "minor",
+      "s": 0.5833,
+      "t": 1.0
+     },
+     "PER-11": {
+      "assessment": null,
+      "s": null,
+      "t": null
+     }
+    }
+   }
+  },
+  "lehrreich": {
+   "full": {
+    "status": "baseline_not_met",
+    "Q": 0.8286,
+    "S": 0.7376,
+    "T": 0.9197,
+    "requirements": {
+     "PER-07": {
+      "assessment": "met",
+      "s": 0.75,
+      "t": 1.0
+     },
+     "PER-08": {
+      "assessment": "not_met",
+      "s": 0.3333,
+      "t": 0.7605
+     },
+     "PER-09": {
+      "assessment": "met",
+      "s": null,
+      "t": 1.0
+     },
+     "PER-10": {
+      "assessment": "met",
+      "s": 0.75,
+      "t": 1.0
+     },
+     "PER-11": {
+      "assessment": "minor",
+      "s": 0.5833,
+      "t": 1.0
+     }
+    }
+   },
+   "changes": {
+    "status": "baseline_not_met",
+    "Q": 0.8057,
+    "S": 0.6939,
+    "T": 0.9175,
+    "requirements": {
+     "PER-07": {
+      "assessment": "not_met",
+      "s": 0.25,
+      "t": 1.0
+     },
+     "PER-08": {
+      "assessment": "not_met",
+      "s": 0.4167,
+      "t": 0.711
+     },
+     "PER-09": {
+      "assessment": "minor",
+      "s": 0.5,
+      "t": 1.0
+     },
+     "PER-10": {
+      "assessment": "minor",
+      "s": 0.5,
+      "t": 1.0
+     },
+     "PER-11": {
+      "assessment": "not_met",
+      "s": 0.3333,
+      "t": 1.0
+     }
+    }
+   }
+  },
+  "Erstsemester": {
+   "full": {
+    "status": "baseline_not_met",
+    "Q": 0.8405,
+    "S": 0.7784,
+    "T": 0.9027,
+    "requirements": {
+     "PER-07": {
+      "assessment": "not_met",
+      "s": 0.25,
+      "t": 1.0
+     },
+     "PER-08": {
+      "assessment": "minor",
+      "s": 0.5,
+      "t": 0.9528
+     },
+     "PER-09": {
+      "assessment": "met",
+      "s": 0.75,
+      "t": 1.0
+     },
+     "PER-10": {
+      "assessment": "met",
+      "s": 0.9167,
+      "t": 1.0
+     },
+     "PER-11": {
+      "assessment": null,
+      "s": null,
+      "t": null
+     }
+    }
+   },
+   "changes": {
+    "status": "baseline_not_met",
+    "Q": 0.8673,
+    "S": 0.8333,
+    "T": 0.9012,
+    "requirements": {
+     "PER-07": {
+      "assessment": "met",
+      "s": 0.75,
+      "t": 1.0
+     },
+     "PER-08": {
+      "assessment": "minor",
+      "s": 0.5833,
+      "t": 0.9245
+     },
+     "PER-09": {
+      "assessment": "met",
+      "s": 0.9167,
+      "t": 1.0
+     },
+     "PER-10": {
+      "assessment": "met",
+      "s": 0.9167,
+      "t": 1.0
+     },
+     "PER-11": {
+      "assessment": null,
+      "s": null,
+      "t": null
+     }
+    }
+   }
+  },
+  "db2522": {
+   "full": {
+    "status": "baseline_not_met",
+    "Q": 0.8667,
+    "S": 0.85,
+    "T": 0.8834,
+    "requirements": {
+     "PER-07": {
+      "assessment": "met",
+      "s": 0.75,
+      "t": 1.0
+     },
+     "PER-08": {
+      "assessment": "met",
+      "s": 1.0,
+      "t": 1.0
+     },
+     "PER-09": {
+      "assessment": "met",
+      "s": 1.0,
+      "t": 1.0
+     },
+     "PER-10": {
+      "assessment": "minor",
+      "s": 0.5833,
+      "t": 1.0
+     },
+     "PER-11": {
+      "assessment": "not_met",
+      "s": 0.5,
+      "t": 0.8817
+     }
+    }
+   },
+   "changes": {
+    "status": "baseline_not_met",
+    "Q": 0.8196,
+    "S": 0.7606,
+    "T": 0.8787,
+    "requirements": {
+     "PER-07": {
+      "assessment": "not_met",
+      "s": 0.25,
+      "t": 1.0
+     },
+     "PER-08": {
+      "assessment": "minor",
+      "s": 0.8333,
+      "t": 0.9
+     },
+     "PER-09": {
+      "assessment": "met",
+      "s": 0.8333,
+      "t": 1.0
+     },
+     "PER-10": {
+      "assessment": "minor",
+      "s": 0.5,
+      "t": 1.0
+     },
+     "PER-11": {
+      "assessment": "not_met",
+      "s": 0.4167,
+      "t": 0.8817
+     }
+    }
+   }
+  },
+  "db2632": {
+   "full": {
+    "status": "baseline_not_met",
+    "Q": 0.8119,
+    "S": 0.6853,
+    "T": 0.9385,
+    "requirements": {
+     "PER-07": {
+      "assessment": "not_met",
+      "s": 0.0,
+      "t": 1.0
+     },
+     "PER-08": {
+      "assessment": "met",
+      "s": 0.75,
+      "t": 1.0
+     },
+     "PER-09": {
+      "assessment": "met",
+      "s": 1.0,
+      "t": 1.0
+     },
+     "PER-10": {
+      "assessment": "not_met",
+      "s": 0.375,
+      "t": 1.0
+     },
+     "PER-11": {
+      "assessment": "met",
+      "s": 1.0,
+      "t": 1.0
+     }
+    }
+   },
+   "changes": {
+    "status": "baseline_not_met",
+    "Q": 0.8187,
+    "S": 0.6989,
+    "T": 0.9385,
+    "requirements": {
+     "PER-07": {
+      "assessment": "minor",
+      "s": 0.5,
+      "t": 1.0
+     },
+     "PER-08": {
+      "assessment": "not_met",
+      "s": 0.3333,
+      "t": 1.0
+     },
+     "PER-09": {
+      "assessment": "met",
+      "s": 1.0,
+      "t": 1.0
+     },
+     "PER-10": {
+      "assessment": "met",
+      "s": null,
+      "t": 1.0
+     },
+     "PER-11": {
+      "assessment": "met",
+      "s": 1.0,
+      "t": 1.0
+     }
+    }
+   }
+  }
+ },
+ "decision": "not adopted as default: mean Q 0.835 -> 0.827, S 0.758 -> 0.744 over 5 documents (db2522 -0.047, lehrreich -0.023, Erstsemester +0.026); refine time -60 to -80 %, output tokens -75 to -88 %, second attempts 13 -> 0"
+}

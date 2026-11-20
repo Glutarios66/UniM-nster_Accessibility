@@ -1,0 +1,38 @@
+% =====================================================================================================================
+% Chapter 5: System Evaluation
+% State of the code: 2026-11-17 (pdfa11y 0.1.0; pdfeval 1.0.0, catalogue 1.5.0, scoring 1.4.0, report schema 1.4.0).
+% Source of every number: the result files and documents named in the text and in docs/thesis/README.md.
+%
+% Uses the same macros as Chapter 4 (\citeTBD, \citeNEW). They are provided again here so that the chapter also
+% compiles on its own. Required packages: graphicx, booktabs, tabularx, xcolor, amsmath, multirow.
+% =====================================================================================================================
+
+\providecommand{\citeTBD}[1]{\textcolor{red}{(#1)}}
+\providecommand{\citeNEW}[1]{\textcolor{orange}{(#1; new bib entry)}}
+
+\chapter{System Evaluation}
+\label{ch05:System Evaluation}
+
+Chapter~4 described what the two artifacts do. This chapter asks how well they do it. The remediation artifact,
+\emph{MuensterPDF Remediation}, is judged by the quality of the PDFs it produces, by what that quality costs in time
+and money, and by how it compares with other tools that analyse document structure. The evaluation artifact,
+\emph{MuensterPDF Evaluation}, is judged as a measuring instrument: does it detect the errors it claims to detect,
+does it raise false alarms, and how stable are its semantic judgements when the same document is evaluated again?
+
+The two questions are not independent. Most of the measurements on the remediation artifact were taken with the
+evaluation artifact, so its weaknesses would carry over into every statement about the remediation. For this reason
+the chapter relies on three sources of evidence that do not come from the author's own code: the veraPDF validator,
+third-party tagged versions of four documents, and the text layers of digital originals as a reference for OCR.
+Everything else is labelled as a result of \texttt{pdfeval}.
+
+Section~\ref{sec:ch5-design} describes the evaluation design: the questions, the corpus, the instruments and the
+procedure. Sections~\ref{sec:ch5-artifact1} and~\ref{sec:ch5-artifact2} report the results for the two artifacts.
+The evaluation was not a single event at the end of the project; its findings repeatedly changed both artifacts.
+Section~\ref{sec:ch5-refinement} describes this loop and the changes that were adopted or rejected because of
+measurements. Section~\ref{sec:ch5-findings} summarises what the evidence supports and where it ends.
+
+\input{ch5_design}
+\input{ch5_remediation}
+\input{ch5_evaluation}
+\input{ch5_refinement}
+\input{ch5_findings}

@@ -326,8 +326,11 @@ class Engine:
     # ------------------------------------------------------------------
     def _snapshot(self, ctx: StageContext, idx: int, step: StepConfig, name: str, ir: DocumentIR) -> str:
         p = ctx.path(f"snapshots/{idx:02d}_{step.stage.value}_{name}.json")
+        # the PDF the stages work on at this point (after OCR: the PDF with the text layer); a rerun from this
+        # snapshot continues on it. Before 2026-11-16 the value was set once, after saving, so every snapshot named
+        # the source PDF and reruns after OCR failed in the writer (L-OPS-16).
+        ir.stage_state["working_pdf"] = str(ctx.working_pdf)
         save_ir(ir, p)
-        ir.stage_state.setdefault("working_pdf", str(ctx.working_pdf))
         return str(p)
 
     def _cache_get(self, key: str, ctx: StageContext) -> Optional[DocumentIR]:

@@ -49,7 +49,7 @@ def _load_builtin() -> None:
     from pdfa11y.adapters.validation.stage_adapters import (
         ConformanceGate, GroundTruthValidator, StructuralValidator, VeraPDFValidator,
     )
-    from pdfa11y.adapters.ocr.external_ocr import EasyOCRText, PaddleOCRText
+    from pdfa11y.adapters.ocr.external_ocr import EasyOCRText, PaddleOCRText, RapidOCRText
     from pdfa11y.adapters.structure.external import (
         DocLayoutYoloStructure, DoclingStructure, OpenDataLoaderStructure, PaddleLayoutStructure,
     )
@@ -61,7 +61,7 @@ def _load_builtin() -> None:
                 PikePDFStructWriter, ConformanceGate, StructuralValidator, VeraPDFValidator, GroundTruthValidator,
                 NavigationLinks, OpenDataLoaderStructure, DoclingStructure, DocLayoutYoloStructure,
                 OpenDataLoaderTaggedWriter, EasyOCRText, PaddleOCRText, PaddleLayoutStructure, FormulaRecognition,
-                GenAITables, GenAILongDescription, ContrastRepair):
+                GenAITables, GenAILongDescription, ContrastRepair, RapidOCRText):
         register(cls)
 
 

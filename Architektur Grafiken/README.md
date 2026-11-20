@@ -34,6 +34,7 @@ Jede Abbildung liegt in drei Formaten vor:
 | `12_intermediate_representation` | Aufbau der IR: Dokumentebene, verankerte Primitive, logische Struktur, Invarianten | ir.md | `ir/models.py`, `ir/validation.py` |
 | `13_pdfeval_process` | Ablauf von pdfeval: Katalog, Fakten, veraPDF, D-Regeln, Integrität, Deckel-Prüfung, S-Regeln, Aggregation, Bericht mit Urteil je Anforderung und Belegklassen | pdfeval/README.md, ADR-0001–0006, 0010, 0013, 0014 | `pdfeval/src/pdfeval/runner.py` |
 | `14_pdfeval_scoring` | Scoring von pdfeval: Regel → Anforderung (dreistufiges Urteil) → T, S, Q, Deckel, Konformitätsstatus | pdfeval ADR-0005, 0006, 0010, 0014 | `pdfeval/src/pdfeval/scoring.py`, `catalog/scoring.yaml` 1.4.0 |
+| `15_architecture_compact` | Kompakte Gesamtarchitektur im Stil der SciA11y-Übersicht (Schwarz-Weiß, 2026-11-19): Quellen bzw. Stufen füllen die DocumentIR, der Grounded Writer erzeugt das getaggte PDF, danach veraPDF und pdfeval | architecture.md §1, Abbildung 00 | – |
 
 ## Visuelle Konventionen
 

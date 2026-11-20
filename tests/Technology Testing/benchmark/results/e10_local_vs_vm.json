@@ -1,0 +1,1111 @@
+{
+ "date": "2026-11-18",
+ "input": "Test Files/GPT.pdf",
+ "pipeline": "auto (routed to hybrid), --no-cache, 1 run each",
+ "generator": "gemma-4-31B-it via uniGPT",
+ "judge": "pdfeval evaluate --provider unigpt --model DeepSeek-V4-Flash --depth quick --original GPT.pdf (both judged on the Mac)",
+ "note": "quick sample seed includes the file SHA-256, so the two outputs were judged on different sampled items",
+ "runs": {
+  "local_mac_paddleocr": {
+   "run_id": "run-1da607fb4b64",
+   "status": "partial",
+   "run_duration_s": 184.306,
+   "verapdf_compliant": true,
+   "verapdf_failed_rules": 0,
+   "stages": {
+    "parse:pikepdf_parser": {
+     "status": "ok",
+     "duration_s": 0.137,
+     "summary": "13 pages, PDF 1.4, tagged=False, scanned_pages=1, category=mixed"
+    },
+    "text_recovery:paddleocr": {
+     "status": "ok",
+     "duration_s": 50.904,
+     "summary": "paddleocr: OCR on 1 pages, 23 words; skipped []"
+    },
+    "layout:pdfminer_grounded": {
+     "status": "ok",
+     "duration_s": 0.211,
+     "summary": "2188 spans, 437 lines, 199 graphics"
+    },
+    "structure:llm_refine": {
+     "status": "ok",
+     "duration_s": 51.862,
+     "summary": "blocks_sent=157, role_changes=25, role_rejected_low_conf=0, unknown_ids=0, pages_reordered=0, orders_rejected=4, levels_normalised=1"
+    },
+    "structure:genai_tables": {
+     "status": "partial",
+     "duration_s": 32.491,
+     "summary": "accepted=6, candidate_pages=10, page_errors=1, pages_sent=9, proposals=7, replaced=1"
+    },
+    "enrich:rule_semantics": {
+     "status": "ok",
+     "duration_s": 0.18,
+     "summary": "lang=en (detected:lingua), title_source=docinfo, alt_from_caption=2, alt_missing=6"
+    },
+    "enrich:contrast_repair": {
+     "status": "ok",
+     "duration_s": 3.037,
+     "summary": "pages_changed=2, text_groups_repaired=3"
+    },
+    "enrich:formula_recognition": {
+     "status": "partial",
+     "duration_s": 27.831,
+     "summary": "boxes=7, formulas=6, unmatched_boxes=1, vlm=6, local=0, agree=4, disagree=2, not_formula=0, mathml=6, labels=5, vlm_errors=0, layout_pages=3, inline=1"
+    },
+    "enrich:genai_alt_text": {
+     "status": "ok",
+     "duration_s": 4.232,
+     "summary": "figures=3, requested=3, alt_set=2, decorative=1, rejected=0, errors=0"
+    },
+    "enrich:genai_long_description": {
+     "status": "ok",
+     "duration_s": 7.264,
+     "summary": "added_chart=1, added_flow=1, candidates=2"
+    },
+    "enrich:navigation_links": {
+     "status": "ok",
+     "duration_s": 0.005,
+     "summary": "links=0 (refs: heading=0, figure=0, table=0; toc=0, url=0, email=0); existing_toc_links_checked=0, unresolved=0, ambiguous=4, external=0, range=0, already_linked=0, mode=rebuild"
+    },
+    "write:pikepdf_struct_writer": {
+     "status": "ok",
+     "duration_s": 0.369,
+     "summary": "mode=rebuild, struct_elems=552, mcids=483, split_ops=3, conflicts=0"
+    },
+    "write:conformance_gate": {
+     "status": "ok",
+     "duration_s": 2.566,
+     "summary": "PDF/UA-1 identification ADDED: veraPDF 1.30.0 ua1: 0 failed rules for the identified file. Covers machine-checkable rules only (not alt-text quality or reading order)."
+    },
+    "validate:structural_checks": {
+     "status": "ok",
+     "duration_s": 0.037,
+     "summary": "15 checks, 0 failed"
+    },
+    "validate:verapdf": {
+     "status": "ok",
+     "duration_s": 0.004,
+     "summary": "profile=ua1 compliant=True failed_rules=0 (gate run reused)"
+    }
+   },
+   "pdfeval": {
+    "T": 0.9598,
+    "S": 0.8451,
+    "Q": 0.9024,
+    "conformance_status_strict": "baseline_not_met"
+   },
+   "semantic_rules": {
+    "PER-01-S1": {
+     "score": 1.0,
+     "items": [
+      [
+       "fig#187",
+       4.0
+      ],
+      [
+       "fig#192",
+       4.0
+      ]
+     ]
+    },
+    "PER-02-S1": {
+     "score": 1.0,
+     "items": [
+      [
+       "fig#187",
+       4.0
+      ],
+      [
+       "fig#192",
+       4.0
+      ]
+     ]
+    },
+    "PER-03-S1": {
+     "score": 1.0,
+     "items": [
+      [
+       "artifact-img p12#0",
+       4.0
+      ],
+      [
+       "fig#187",
+       4.0
+      ],
+      [
+       "fig#192",
+       4.0
+      ]
+     ]
+    },
+    "PER-04-S1": {
+     "score": 1.0,
+     "items": [
+      [
+       "caption#140",
+       4.0
+      ],
+      [
+       "caption#188",
+       4.0
+      ],
+      [
+       "caption#209",
+       4.0
+      ]
+     ]
+    },
+    "PER-05-S1": {
+     "score": null,
+     "items": []
+    },
+    "PER-07-S1": {
+     "score": 0.75,
+     "items": [
+      [
+       "document",
+       3.0
+      ]
+     ]
+    },
+    "PER-08-S1": {
+     "score": 0.5,
+     "items": [
+      [
+       "page 3",
+       1.0
+      ],
+      [
+       "page 8",
+       4.0
+      ],
+      [
+       "page 9",
+       1.0
+      ]
+     ]
+    },
+    "PER-09-S1": {
+     "score": 0.8333,
+     "items": [
+      [
+       "page 4",
+       4.0
+      ],
+      [
+       "page 5",
+       4.0
+      ],
+      [
+       "page 13",
+       2.0
+      ]
+     ]
+    },
+    "PER-10-S1": {
+     "score": 0.5833,
+     "items": [
+      [
+       "page 2",
+       2.0
+      ],
+      [
+       "page 8",
+       1.0
+      ],
+      [
+       "page 13",
+       4.0
+      ]
+     ]
+    },
+    "PER-11-S1": {
+     "score": 0.5833,
+     "items": [
+      [
+       "page 2",
+       2.0
+      ],
+      [
+       "page 3",
+       1.0
+      ],
+      [
+       "page 12",
+       4.0
+      ]
+     ]
+    },
+    "PER-13-S1": {
+     "score": 1.0,
+     "items": [
+      [
+       "table#112",
+       4.0
+      ],
+      [
+       "table#281",
+       4.0
+      ],
+      [
+       "table#455",
+       4.0
+      ]
+     ]
+    },
+    "PER-13-S2": {
+     "score": 1.0,
+     "items": [
+      [
+       "pages 1,3,4,7",
+       4.0
+      ]
+     ]
+    },
+    "PER-14-S1": {
+     "score": 1.0,
+     "items": [
+      [
+       "formula#202",
+       4.0
+      ],
+      [
+       "formula#208",
+       4.0
+      ],
+      [
+       "formula#217",
+       4.0
+      ]
+     ]
+    },
+    "PER-15-S1": {
+     "score": 1.0,
+     "items": [
+      [
+       "p7:68",
+       4.0
+      ],
+      [
+       "p7:74",
+       4.0
+      ],
+      [
+       "p7:76",
+       4.0
+      ]
+     ]
+    },
+    "PER-16-S1": {
+     "score": 1.0,
+     "items": [
+      [
+       "field full_name",
+       4.0
+      ],
+      [
+       "field email",
+       4.0
+      ],
+      [
+       "field comments",
+       4.0
+      ]
+     ]
+    },
+    "PER-17-S1": {
+     "score": 1.0,
+     "items": [
+      [
+       "p7 run9",
+       4.0
+      ],
+      [
+       "p10 run41",
+       4.0
+      ],
+      [
+       "p13 run4",
+       4.0
+      ]
+     ]
+    },
+    "PER-19-S1": {
+     "score": 0.75,
+     "items": [
+      [
+       "page 4",
+       4.0
+      ],
+      [
+       "page 6",
+       2.0
+      ],
+      [
+       "page 12",
+       3.0
+      ]
+     ]
+    },
+    "PER-21-S1": {
+     "score": null,
+     "items": []
+    },
+    "OPE-02-S1": {
+     "score": null,
+     "items": []
+    },
+    "OPE-04-S1": {
+     "score": 1.0,
+     "items": [
+      [
+       "title",
+       4.0
+      ]
+     ]
+    },
+    "OPE-05-S1": {
+     "score": 0.75,
+     "items": [
+      [
+       "outline",
+       3.0
+      ]
+     ]
+    },
+    "OPE-06-S1": {
+     "score": 0.5,
+     "items": [
+      [
+       "heading#50",
+       0.0
+      ],
+      [
+       "heading#110",
+       4.0
+      ],
+      [
+       "heading#274",
+       2.0
+      ]
+     ]
+    },
+    "OPE-07-S1": {
+     "score": 1.0,
+     "items": [
+      [
+       "link p1#2",
+       4.0
+      ],
+      [
+       "link p1#6",
+       4.0
+      ],
+      [
+       "link p7#3",
+       4.0
+      ]
+     ]
+    },
+    "OPE-08-S1": {
+     "score": 1.0,
+     "items": [
+      [
+       "page 1",
+       4.0
+      ],
+      [
+       "page 7",
+       4.0
+      ],
+      [
+       "page 8",
+       4.0
+      ]
+     ]
+    },
+    "OPE-09-S1": {
+     "score": null,
+     "items": []
+    },
+    "UND-01-S1": {
+     "score": 1.0,
+     "items": [
+      [
+       "elem#88",
+       4.0
+      ],
+      [
+       "elem#223",
+       4.0
+      ],
+      [
+       "elem#275",
+       4.0
+      ]
+     ]
+    },
+    "UND-02-S1": {
+     "score": 0.75,
+     "items": [
+      [
+       "p2:19",
+       2.0
+      ],
+      [
+       "p5:59",
+       3.0
+      ],
+      [
+       "p11:99",
+       4.0
+      ]
+     ]
+    },
+    "UND-03-S1": {
+     "score": 1.0,
+     "items": [
+      [
+       "page 2",
+       4.0
+      ],
+      [
+       "page 13",
+       4.0
+      ]
+     ]
+    },
+    "UND-04-S1": {
+     "score": 1.0,
+     "items": [
+      [
+       "abbr H2",
+       4.0
+      ],
+      [
+       "abbr FAIL",
+       4.0
+      ],
+      [
+       "abbr ID",
+       4.0
+      ]
+     ]
+    },
+    "UND-05-S1": {
+     "score": 1.0,
+     "items": [
+      [
+       "elem#40",
+       4.0
+      ],
+      [
+       "elem#216",
+       4.0
+      ],
+      [
+       "elem#255",
+       4.0
+      ]
+     ]
+    },
+    "UND-06-S1": {
+     "score": 0.0,
+     "items": [
+      [
+       "document",
+       0.0
+      ]
+     ]
+    },
+    "UND-07-S1": {
+     "score": null,
+     "items": []
+    },
+    "UND-08-S1": {
+     "score": 0.5,
+     "items": [
+      [
+       "field full_name",
+       2.0
+      ],
+      [
+       "field document_type",
+       2.0
+      ],
+      [
+       "field preferred_output",
+       2.0
+      ]
+     ]
+    },
+    "UND-09-S1": {
+     "score": null,
+     "items": []
+    },
+    "UND-10-S1": {
+     "score": null,
+     "items": []
+    },
+    "ROB-02-S1": {
+     "score": null,
+     "items": []
+    }
+   }
+  },
+  "vm_rapidocr": {
+   "run_id": "run-7e834d4744e2",
+   "status": "partial",
+   "run_duration_s": 186.347,
+   "verapdf_compliant": true,
+   "verapdf_failed_rules": 0,
+   "stages": {
+    "parse:pikepdf_parser": {
+     "status": "ok",
+     "duration_s": 0.28,
+     "summary": "13 pages, PDF 1.4, tagged=False, scanned_pages=1, category=mixed"
+    },
+    "text_recovery:rapidocr": {
+     "status": "ok",
+     "duration_s": 16.498,
+     "summary": "rapidocr: OCR on 1 pages, 23 words; skipped []"
+    },
+    "layout:pdfminer_grounded": {
+     "status": "ok",
+     "duration_s": 0.52,
+     "summary": "2188 spans, 437 lines, 199 graphics"
+    },
+    "structure:llm_refine": {
+     "status": "ok",
+     "duration_s": 49.098,
+     "summary": "blocks_sent=158, role_changes=28, role_rejected_low_conf=0, unknown_ids=0, pages_reordered=0, orders_rejected=4, levels_normalised=1"
+    },
+    "structure:genai_tables": {
+     "status": "partial",
+     "duration_s": 33.091,
+     "summary": "accepted=6, candidate_pages=10, page_errors=1, pages_sent=9, proposals=7, replaced=1"
+    },
+    "enrich:rule_semantics": {
+     "status": "ok",
+     "duration_s": 0.116,
+     "summary": "lang=en (detected:lingua), title_source=docinfo, alt_from_caption=2, alt_missing=6"
+    },
+    "enrich:contrast_repair": {
+     "status": "ok",
+     "duration_s": 6.425,
+     "summary": "pages_changed=2, text_groups_repaired=3"
+    },
+    "enrich:formula_recognition": {
+     "status": "partial",
+     "duration_s": 59.375,
+     "summary": "boxes=7, formulas=6, unmatched_boxes=1, vlm=6, local=0, agree=4, disagree=2, not_formula=0, mathml=6, labels=5, vlm_errors=0, layout_pages=3, inline=1"
+    },
+    "enrich:genai_alt_text": {
+     "status": "ok",
+     "duration_s": 3.316,
+     "summary": "figures=3, requested=3, alt_set=2, decorative=1, rejected=0, errors=0"
+    },
+    "enrich:genai_long_description": {
+     "status": "ok",
+     "duration_s": 5.927,
+     "summary": "added_chart=1, added_flow=1, candidates=2"
+    },
+    "enrich:navigation_links": {
+     "status": "ok",
+     "duration_s": 0.011,
+     "summary": "links=0 (refs: heading=0, figure=0, table=0; toc=0, url=0, email=0); existing_toc_links_checked=0, unresolved=0, ambiguous=4, external=0, range=0, already_linked=0, mode=rebuild"
+    },
+    "write:pikepdf_struct_writer": {
+     "status": "ok",
+     "duration_s": 0.686,
+     "summary": "mode=rebuild, struct_elems=553, mcids=483, split_ops=3, conflicts=0"
+    },
+    "write:conformance_gate": {
+     "status": "ok",
+     "duration_s": 5.691,
+     "summary": "PDF/UA-1 identification ADDED: veraPDF 1.30.3 ua1: 0 failed rules for the identified file. Covers machine-checkable rules only (not alt-text quality or reading order)."
+    },
+    "validate:structural_checks": {
+     "status": "ok",
+     "duration_s": 0.066,
+     "summary": "15 checks, 0 failed"
+    },
+    "validate:verapdf": {
+     "status": "ok",
+     "duration_s": 0.006,
+     "summary": "profile=ua1 compliant=True failed_rules=0 (gate run reused)"
+    }
+   },
+   "pdfeval": {
+    "T": 0.9598,
+    "S": 0.919,
+    "Q": 0.9394,
+    "conformance_status_strict": "baseline_not_met"
+   },
+   "semantic_rules": {
+    "PER-01-S1": {
+     "score": 1.0,
+     "items": [
+      [
+       "fig#187",
+       4.0
+      ],
+      [
+       "fig#192",
+       4.0
+      ]
+     ]
+    },
+    "PER-02-S1": {
+     "score": 1.0,
+     "items": [
+      [
+       "fig#187",
+       4.0
+      ],
+      [
+       "fig#192",
+       4.0
+      ]
+     ]
+    },
+    "PER-03-S1": {
+     "score": 1.0,
+     "items": [
+      [
+       "artifact-img p12#0",
+       4.0
+      ],
+      [
+       "fig#187",
+       4.0
+      ],
+      [
+       "fig#192",
+       4.0
+      ]
+     ]
+    },
+    "PER-04-S1": {
+     "score": 1.0,
+     "items": [
+      [
+       "caption#113",
+       4.0
+      ],
+      [
+       "caption#203",
+       4.0
+      ],
+      [
+       "caption#209",
+       4.0
+      ]
+     ]
+    },
+    "PER-05-S1": {
+     "score": null,
+     "items": []
+    },
+    "PER-07-S1": {
+     "score": 1.0,
+     "items": [
+      [
+       "document",
+       4.0
+      ]
+     ]
+    },
+    "PER-08-S1": {
+     "score": 1.0,
+     "items": [
+      [
+       "page 1",
+       4.0
+      ],
+      [
+       "page 8",
+       4.0
+      ],
+      [
+       "page 13",
+       4.0
+      ]
+     ]
+    },
+    "PER-09-S1": {
+     "score": 0.8333,
+     "items": [
+      [
+       "page 1",
+       4.0
+      ],
+      [
+       "page 8",
+       2.0
+      ],
+      [
+       "page 12",
+       4.0
+      ]
+     ]
+    },
+    "PER-10-S1": {
+     "score": 1.0,
+     "items": [
+      [
+       "page 3",
+       4.0
+      ],
+      [
+       "page 6",
+       4.0
+      ],
+      [
+       "page 12",
+       4.0
+      ]
+     ]
+    },
+    "PER-11-S1": {
+     "score": 0.5833,
+     "items": [
+      [
+       "page 2",
+       2.0
+      ],
+      [
+       "page 3",
+       1.0
+      ],
+      [
+       "page 12",
+       4.0
+      ]
+     ]
+    },
+    "PER-13-S1": {
+     "score": 1.0,
+     "items": [
+      [
+       "table#139",
+       4.0
+      ],
+      [
+       "table#281",
+       4.0
+      ],
+      [
+       "table#541",
+       4.0
+      ]
+     ]
+    },
+    "PER-13-S2": {
+     "score": 1.0,
+     "items": [
+      [
+       "pages 1,3,4,7",
+       4.0
+      ]
+     ]
+    },
+    "PER-14-S1": {
+     "score": 1.0,
+     "items": [
+      [
+       "formula#205",
+       4.0
+      ],
+      [
+       "formula#211",
+       4.0
+      ],
+      [
+       "formula#214",
+       4.0
+      ]
+     ]
+    },
+    "PER-15-S1": {
+     "score": 1.0,
+     "items": [
+      [
+       "p7:68",
+       4.0
+      ],
+      [
+       "p7:74",
+       4.0
+      ],
+      [
+       "p7:76",
+       4.0
+      ]
+     ]
+    },
+    "PER-16-S1": {
+     "score": 1.0,
+     "items": [
+      [
+       "field full_name",
+       4.0
+      ],
+      [
+       "field email",
+       4.0
+      ],
+      [
+       "field comments",
+       4.0
+      ]
+     ]
+    },
+    "PER-17-S1": {
+     "score": 1.0,
+     "items": [
+      [
+       "p3 run1",
+       4.0
+      ],
+      [
+       "p11 run83",
+       4.0
+      ],
+      [
+       "p13 run10",
+       4.0
+      ]
+     ]
+    },
+    "PER-19-S1": {
+     "score": 0.9167,
+     "items": [
+      [
+       "page 4",
+       4.0
+      ],
+      [
+       "page 8",
+       3.0
+      ],
+      [
+       "page 10",
+       4.0
+      ]
+     ]
+    },
+    "PER-21-S1": {
+     "score": null,
+     "items": []
+    },
+    "OPE-02-S1": {
+     "score": null,
+     "items": []
+    },
+    "OPE-04-S1": {
+     "score": 1.0,
+     "items": [
+      [
+       "title",
+       4.0
+      ]
+     ]
+    },
+    "OPE-05-S1": {
+     "score": 0.75,
+     "items": [
+      [
+       "outline",
+       3.0
+      ]
+     ]
+    },
+    "OPE-06-S1": {
+     "score": 0.9167,
+     "items": [
+      [
+       "heading#5",
+       4.0
+      ],
+      [
+       "heading#105",
+       3.0
+      ],
+      [
+       "heading#531",
+       4.0
+      ]
+     ]
+    },
+    "OPE-07-S1": {
+     "score": 1.0,
+     "items": [
+      [
+       "link p1#4",
+       4.0
+      ],
+      [
+       "link p1#6",
+       4.0
+      ],
+      [
+       "link p7#0",
+       4.0
+      ]
+     ]
+    },
+    "OPE-08-S1": {
+     "score": 1.0,
+     "items": [
+      [
+       "page 1",
+       4.0
+      ],
+      [
+       "page 7",
+       4.0
+      ],
+      [
+       "page 8",
+       4.0
+      ]
+     ]
+    },
+    "OPE-09-S1": {
+     "score": null,
+     "items": []
+    },
+    "UND-01-S1": {
+     "score": 1.0,
+     "items": [
+      [
+       "elem#91",
+       4.0
+      ],
+      [
+       "elem#94",
+       4.0
+      ],
+      [
+       "elem#269",
+       4.0
+      ]
+     ]
+    },
+    "UND-02-S1": {
+     "score": 0.75,
+     "items": [
+      [
+       "p2:19",
+       2.0
+      ],
+      [
+       "p5:59",
+       3.0
+      ],
+      [
+       "p11:99",
+       4.0
+      ]
+     ]
+    },
+    "UND-03-S1": {
+     "score": 1.0,
+     "items": [
+      [
+       "page 2",
+       4.0
+      ],
+      [
+       "page 13",
+       4.0
+      ]
+     ]
+    },
+    "UND-04-S1": {
+     "score": 1.0,
+     "items": [
+      [
+       "abbr MANY",
+       4.0
+      ],
+      [
+       "abbr OK",
+       4.0
+      ],
+      [
+       "abbr ID",
+       4.0
+      ]
+     ]
+    },
+    "UND-05-S1": {
+     "score": 1.0,
+     "items": [
+      [
+       "elem#70",
+       4.0
+      ],
+      [
+       "elem#249",
+       4.0
+      ],
+      [
+       "elem#278",
+       4.0
+      ]
+     ]
+    },
+    "UND-06-S1": {
+     "score": 0.0,
+     "items": [
+      [
+       "document",
+       0.0
+      ]
+     ]
+    },
+    "UND-07-S1": {
+     "score": null,
+     "items": []
+    },
+    "UND-08-S1": {
+     "score": 0.5,
+     "items": [
+      [
+       "field full_name",
+       2.0
+      ],
+      [
+       "field document_type",
+       2.0
+      ],
+      [
+       "field preferred_output",
+       2.0
+      ]
+     ]
+    },
+    "UND-09-S1": {
+     "score": null,
+     "items": []
+    },
+    "UND-10-S1": {
+     "score": null,
+     "items": []
+    },
+    "ROB-02-S1": {
+     "score": null,
+     "items": []
+    }
+   }
+  }
+ },
+ "structure_diff": [
+  "'Research note: sample observations' (p. 13): local H1, VM H2",
+  "'Scanned table' (p. 13): local P, VM H2",
+  "all other 134 heading/paragraph elements identical"
+ ]
+}

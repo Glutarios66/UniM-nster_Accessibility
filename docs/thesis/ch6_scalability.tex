@@ -1,0 +1,156 @@
+% =====================================================================================================================
+% Chapter 6 (draft section): Operation and Scalability
+% State of the code and of the university VM: 2026-11-20 (pdfa11y 0.1.0).
+% Sources: VM configuration /etc/pdfa11y/env (read 2026-11-20), src/pdfa11y/infrastructure/db.py (queue order),
+% src/pdfa11y/api/auth.py (key limits), docs/limitations.md (L-OPS-01, L-OPS-14, L-OPS-17, L-OPS-18),
+% docs/evaluation.md (E8, E10), docs/design-decisions.md (D10, D27, D47).
+% The chapter title and its other sections are not written yet; this file is meant to be \input into chapter6.tex.
+% General statements about how online services scale are not measured in this work and need citations (\citeTBD).
+% =====================================================================================================================
+
+\providecommand{\citeTBD}[1]{\textcolor{red}{(#1)}}
+
+\section{Operation and Scalability}
+\label{sec:ch6-scalability}
+
+The remediation artifact is offered to other users as a shared REST API on a virtual machine of the university. This
+section describes how that installation handles several requests at the same time, why it was configured this way,
+and which steps would be needed to serve a larger number of users. The first part reports the current state; the
+second part describes common approaches of online services, which were not implemented or evaluated in this work.
+
+\subsection{Current operating model}
+\label{sec:ch6-operation}
+
+The API runs on a single virtual machine with 8 virtual CPUs, about 15\,GB of main memory and no GPU. The same
+machine also hosts the reverse proxy and the LiteLLM proxy with its PostgreSQL database for the shared access to
+uniGPT (decision D27). Processing is asynchronous. An upload is accepted at once, every document becomes a
+\emph{run} with the status \texttt{queued}, and the client receives the run identifiers with which it can later
+query the status and download the result. A worker embedded in the API process takes queued runs from the
+database and executes each of them in a separate child process with a hard time limit of 1800\,s (decision D10).
+
+On the university VM, this worker is configured to execute one run at a time
+(\texttt{PDFA11Y\_WORKER\_CONCURRENCY=1}). It always takes the oldest waiting run, so the queue is processed strictly
+in the order of arrival. If three users submit a document at the same moment, all three uploads are accepted, but
+the second run starts only when the first has finished, and the third only when the second has finished. No request
+is rejected for this reason; the waiting time of a user is the sum of the run times of the runs submitted before.
+Measured run times on the VM range from 186\,s for the 13-page \texttt{GPT.pdf} with the \texttt{auto} pipeline
+(evaluation E10) to a 34-page scanned contract that reached the time limit of 1800\,s (limitation L-OPS-14). A single
+long run can therefore delay all following users by up to half an hour.
+
+The limits that are attached to every API key (by default 50 runs per day, 100 pages per document and 60 requests per
+minute) restrict how much a single key can submit, but they do not change the order of processing. There is no
+fairness between users: a key that submits many documents at once places all of them in front of the documents
+submitted after it. The GenAI functions form a second shared resource. All keys with GenAI permission use the same
+budgeted uniGPT key behind LiteLLM, and there is no separate budget per API key (limitation L-OPS-17).
+
+\subsection{Why one run at a time}
+\label{sec:ch6-memory}
+
+The reason for this configuration is the memory needed by a single run. Every run loads its models anew in its own
+processes, so the memory requirement of the machine grows roughly linearly with the number of runs that are executed
+in parallel:
+\begin{equation}
+  M_{\text{total}} \approx M_{\text{base}} + k \cdot M_{\text{run}},
+\end{equation}
+where $M_{\text{base}}$ is the memory of the permanently running services (API, LiteLLM, PostgreSQL), $k$ the number
+of parallel runs and $M_{\text{run}}$ the peak memory of one run. On the VM, $M_{\text{base}}$ was about 1.4\,GB when
+no run was active (test T9b).
+
+$M_{\text{run}}$ depends mainly on the OCR engine and the formula recogniser. The measured peak memory of PaddleOCR
+was 11 to 13.5\,GB for scanned documents (limitation L-OPS-01). With about 15\,GB of memory, two such runs cannot be
+executed side by side. An earlier benchmark attributed a peak of 8.7\,GB for \texttt{GPT.pdf} to the formula
+recogniser PP-FormulaNet; a re-measurement on the author's Mac did not reproduce it: formula detection needed 1.0 to
+1.1\,GB, the recognition of the five equations 1.5\,GB, and the largest process of the whole run without OCR 1.7\,GB
+(test T9b). Since decision D47, RapidOCR is the default OCR engine; it needed 2.0 to 3.6\,GB on the VM (evaluation
+E8), and PaddleOCR is only used as a fallback.
+
+The same test then measured the VM directly, with \texttt{GPT.pdf} and the pipeline without OCR and without GenAI,
+one run each. A single run took 81\,s, its largest process needed 1.5\,GB, and the memory in use on the machine rose
+to 2.9\,GB. Two runs started at the same time took 105 and 108\,s, and the memory in use peaked at 4.3\,GB. Both
+documents were therefore finished after 108\,s instead of about 162\,s one after the other; each run was slower
+because both shared the eight processors. Memory is thus no longer the limiting factor for parallel runs on the VM
+as long as the PaddleOCR fallback is not used; in the run database of the VM, no fallback from RapidOCR to PaddleOCR
+was recorded. The setting of one run at a time was nevertheless kept until a decision on it is taken.
+
+More users therefore do not necessarily require more memory. With the current configuration, the same memory serves
+any number of users, but the waiting time grows with the length of the queue. More memory, or less memory per run,
+would only be needed to process several runs in parallel and thus to shorten the waiting time.
+
+\subsection{How online services scale}
+\label{sec:ch6-patterns}
+
+Online services that process documents or run machine-learning models face the same trade-off between memory, cost
+and waiting time. The following approaches are common \citeTBD{sources on scalable web services and model serving};
+none of them is specific to PDF remediation.
+
+\begin{description}
+  \item[Queue and asynchronous processing.] Requests are accepted immediately and placed in a queue; the client
+    receives a job identifier and either polls for the result or is notified, for example by a webhook. Load peaks
+    lengthen the queue instead of overloading the server.
+  \item[Vertical scaling.] The service runs on a larger machine with more memory and processors. This is the simplest
+    step, but it reaches a hardware limit and incurs its cost even when the service is idle.
+  \item[Horizontal scaling.] Several worker machines take jobs from one shared queue. Input files and results are kept
+    in shared storage (often object storage), and the job state in a database that several machines can access
+    concurrently. Capacity grows by adding workers.
+  \item[Autoscaling.] Container platforms start additional workers when the queue grows and stop them when it is empty,
+    so the provider pays mainly for the load that actually occurs \citeTBD{container orchestration / autoscaling}.
+  \item[Model serving.] Large models are not loaded by every job but kept in a dedicated model service, often on a
+    GPU. Jobs send their pages to this service, which processes requests from many jobs together (batching). The memory
+    for the model is needed once, and the workers that coordinate the jobs stay small
+    \citeTBD{model serving and batching}.
+  \item[Quotas and fair scheduling.] Rate limits, quotas per user and fair or priority-based scheduling prevent a single
+    user from occupying the service for everyone else.
+  \item[Lower resource needs per job.] Lighter models, processing page by page, and limits on document size reduce
+    $M_{\text{run}}$ and thus allow more parallel jobs on the same hardware.
+\end{description}
+
+Table~\ref{tab:ch6-scaling} relates these approaches to the current state of \emph{MuensterPDF Remediation}.
+
+\begin{table}[htbp]
+  \centering
+  \caption[Scaling approaches and their state]{Common scaling approaches and their state in \emph{MuensterPDF
+    Remediation} on the university VM (2026-11-20).}
+  \label{tab:ch6-scaling}
+  \small
+  \begin{tabularx}{\textwidth}{@{}lXl@{}}
+    \toprule
+    Approach & State in MuensterPDF Remediation & Status \\
+    \midrule
+    Queue, asynchronous processing & database queue, one child process per run, status queries (D10) & implemented \\
+    Quotas per user & runs per day, pages, requests per minute, expiry per API key & implemented \\
+    Lower resource needs per job & RapidOCR instead of PaddleOCR as default (D47) & partial \\
+    Parallel runs on one machine & possible (\texttt{PDFA11Y\_WORKER\_CONCURRENCY}), set to 1 on the VM & configuration \\
+    Fair scheduling between users & queue strictly in order of arrival & not implemented \\
+    GenAI budget per user & one shared uniGPT budget for all keys (L-OPS-17) & not implemented \\
+    Horizontal scaling & several worker processes can share one database (D10); SQLite and local storage do not
+      extend to several machines & infrastructure only \\
+    Autoscaling & -- & not implemented \\
+    Model serving & every run loads its models itself & not implemented \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Path towards larger-scale operation}
+\label{sec:ch6-path}
+
+For the scale of this work, with a small group of users at the university, the current configuration is sufficient:
+it needs a single machine, and the queue ensures that no request is lost under load. For a service with many
+simultaneous users, the approaches above suggest an order of steps, from the least to the most effort:
+\begin{enumerate}
+  \item Execute two runs in parallel, which the memory measurement on the VM allows (Section~\ref{sec:ch6-memory}),
+    and keep the memory-intensive PaddleOCR fallback from running in two runs at once.
+  \item Replace the strict order of arrival with a queue that alternates between API keys, and introduce a GenAI
+    budget per key.
+  \item Move the job state to a database server such as PostgreSQL and the files to shared object storage, so that
+    worker processes on several machines can share the queue. The queue and storage ports of the framework were
+    designed for this exchange (decision D10), but it was not carried out.
+  \item Run the memory-intensive models for OCR, layout and formula recognition as a separate model service, so that
+    they are loaded once and not per run.
+  \item Start and stop worker machines automatically depending on the length of the queue.
+\end{enumerate}
+
+Steps three to five largely correspond to the infrastructure that the planned architecture already contained: a
+queue with Redis, PostgreSQL and MinIO as storage, and separate tool services. In this sense, the simplification of
+the architecture postponed these components rather than ruling them out: according to decision D10, they were not
+needed for the scale of this work, and the queue and storage ports allow adding them later. For a service with many
+simultaneous users, they would become necessary. None of these steps was implemented or evaluated in this work.

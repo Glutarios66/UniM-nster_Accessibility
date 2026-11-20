@@ -39,7 +39,7 @@ flowchart TB
     AD["Stage adapters<br/>adapters/*"]
     IR["Intermediate Representation<br/>ir/models.py · validation.py · io.py"]
     AI["AI gateway<br/>adapters/ai/gateway.py"]
-    EXT["External tools<br/>veraPDF · Tesseract · Java/OpenDataLoader ·<br/>isolated uv envs (PaddleOCR, EasyOCR, Docling, DocLayout-YOLO)"]
+    EXT["External tools<br/>veraPDF · Tesseract · Java/OpenDataLoader ·<br/>isolated uv envs (RapidOCR, PaddleOCR, EasyOCR, Docling, DocLayout-YOLO)"]
     DB[("SQLite / SQLAlchemy<br/>infrastructure/db.py")]
     ST[("Content-addressed storage<br/>infrastructure/storage.py")]
     CLI --> SVC
@@ -74,7 +74,7 @@ flowchart TB
 | `ports/stage.py` | Stage enum, adapter base class, result type | `Stage`, `StageAdapter`, `StageResult` |
 | `ir/` | Typed, versioned IR; invariant validation; JSON I/O with migrations | `DocumentIR`, `validate_ir`, `migrate` |
 | `adapters/parsing/` | Stage 1 | `PikePDFParser` |
-| `adapters/ocr/` | Optional text recovery | `PaddleOCRText`, `EasyOCRText`, `TesseractOCR`, `text_layer.add_text_layer` |
+| `adapters/ocr/` | Optional text recovery | `RapidOCRText`, `PaddleOCRText`, `EasyOCRText`, `TesseractOCR`, `text_layer.add_text_layer` |
 | `adapters/layout/` | Stage 2: grounded glyph/graphic extraction, lines, XY-cut regions | `grounded.iter_page_primitives`, `PdfminerGroundedLayout`, `xycut` |
 | `adapters/structure/` | Stage 3: rule-based, existing tags, external layout tools | `RuleBasedStructure`, `ExistingTagsStructure`, `regions.build_from_regions` |
 | `adapters/enrich/` | Stage 4: language, title, alt-text policy, formulas, navigation links | `RuleSemantics`, `FormulaRecognition`, `NavigationLinks` |
@@ -97,7 +97,7 @@ used in the thesis as follows; the full description of each stage is in
 
 | Thesis stage | Engine stage(s) | Default adapters |
 |---|---|---|
-| 1 PDF Parsing | `parse` (+ optional `text_recovery`) | `pikepdf_parser`; OCR `paddleocr` → `tesseract_ocr` → `none` |
+| 1 PDF Parsing | `parse` (+ optional `text_recovery`) | `pikepdf_parser`; OCR `rapidocr` → `paddleocr` → `tesseract_ocr` → `none` (D47) |
 | 2 Layout and Feature Extraction | `layout` | `pdfminer_grounded` |
 | 3 Document Structure Analysis | `structure` | `rule_based`, `existing_tags`, `llm_refine`, `genai_tables` |
 | 4 Semantic Tagging and Enrichment | `enrich` (chain) | `rule_semantics`, `contrast_repair`, `formula_recognition`, `genai_alt_text`, `genai_long_description`, `navigation_links` |
@@ -144,7 +144,7 @@ enables reruns from any stage (`pdfa11y rerun`, `POST /runs/{id}/rerun`).
 | `image_first` | VLM segments rendered pages; regions aligned to PDF lines | yes (VLM) | experimental; rejected in the benchmark |
 | `opendataloader`, `docling`, `doclayout_yolo`, `paddle_layout` | External layout model as structure source, grounded by pdfa11y | no | implemented; rejected in the benchmark |
 | `opendataloader_tagged` | External tool writes the tagged PDF itself | no | implemented; rejected in the benchmark |
-| `easyocr`, `paddleocr`, `formulas` | Baseline variants (OCR engine, local formulas) | no | implemented |
+| `easyocr`, `paddleocr`, `rapidocr`, `formulas` | Baseline variants (OCR engine, local formulas) | no | implemented |
 | `fix_metadata` | Document-level fixes only | no | implemented |
 | `evaluate` | Validation only | no | implemented |
 
@@ -251,9 +251,9 @@ the source of AI keys differ.
 | Host | OpenStack VM `pdfa11y-uni`, Ubuntu 24.04, x86-64; reachable only from the university network or VPN | the user's computer: Docker on Linux, Docker Desktop on macOS, Docker inside WSL 2 (Ubuntu) on Windows |
 | Installation | native: `uv` environments under `/opt/pdfa11y/app` (and `app/pdfeval`), systemd services, updated with `deploy/server/update.sh` (rsync allowlist) | image `pdfa11y:local` from `Dockerfile` (`ubuntu:24.04`, `linux/amd64`), started with `docker-compose.yml` |
 | Entry point | `pdfa11y serve` behind a reverse proxy with TLS | `pdfa11y serve` on `127.0.0.1:8000`; CLI via `docker compose run` with the folder `./work` mounted at `/work` |
-| Worker | embedded worker | embedded worker, concurrency 1 |
+| Worker | embedded worker, concurrency 1 (`PDFA11Y_WORKER_CONCURRENCY=1`, oldest queued run first; L-OPS-18) | embedded worker, concurrency 1 |
 | Authentication | API keys required (`api/auth.py`), issued by the author | off (`PDFA11Y_API_AUTH=off`); the port is bound to the loopback interface only |
-| AI | shared uniGPT key behind LiteLLM (budgeted virtual key) for keys with `allow-ai`; users' own OpenAI, Anthropic or Gemini keys per request (D27) | off unless the user puts their own key and consent into `.env` |
+| AI | shared uniGPT key behind LiteLLM (budgeted virtual key) for keys with GenAI permission (default since D49); users' own OpenAI, Anthropic or Gemini keys per request (D27) | off unless the user puts their own key and consent into `.env` |
 | Data | `/var/lib/pdfa11y` | Docker volume `pdfa11y-data` mounted at `/data` |
 | Documentation | `deploy/server/README.md` (German) | [ANLEITUNG.md](ANLEITUNG.md) section 12 (German), D41 |
 

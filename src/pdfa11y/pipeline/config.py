@@ -102,4 +102,34 @@ def load_pipeline(name_or_path: str, extra_dirs: Optional[list[Path]] = None) ->
             raise KeyError(f"unknown pipeline '{name_or_path}'; available: {sorted(files)}")
         path = files[name_or_path]
     data = yaml.safe_load(path.read_text(encoding="utf-8"))
-    return PipelineConfig.model_validate(data)
+    return apply_ocr_engine(PipelineConfig.model_validate(data))
+
+
+OCR_ENGINES = ("rapidocr", "paddleocr", "easyocr", "tesseract_ocr")
+_OCR_ONLY_PARAMS = {"rapidocr": {"model_size"}}  # parameters only one engine accepts
+
+
+def apply_ocr_engine(cfg: PipelineConfig, engine: Optional[str] = None) -> PipelineConfig:
+    """Put the configured OCR engine (PDFA11Y_OCR_ENGINE) first in every default OCR chain of ``cfg``.
+
+    Only ``text_recovery`` steps whose candidates contain at least two OCR engines are changed (the chains of
+    baseline, hybrid and auto); single-engine comparison pipelines such as ``paddleocr`` or ``rapidocr`` stay as they
+    are. The other candidates keep their order as fallbacks; parameters the new first engine does not accept are
+    dropped. The change is part of the pipeline configuration and therefore of its hash.
+    """
+    if engine is None:
+        from pdfa11y.infrastructure.settings import get_settings
+        engine = get_settings().ocr_engine
+    if not engine:
+        return cfg
+    if engine not in OCR_ENGINES:
+        raise ValueError(f"PDFA11Y_OCR_ENGINE='{engine}' unknown; allowed: {', '.join(OCR_ENGINES)}")
+    for st in cfg.steps:
+        cands = [st.adapter, *st.fallback]
+        if st.stage != Stage.TEXT_RECOVERY or sum(c in OCR_ENGINES for c in cands) < 2 or st.adapter == engine:
+            continue
+        foreign = set().union(*(v for k, v in _OCR_ONLY_PARAMS.items() if k != engine))
+        st.params = {k: v for k, v in st.params.items() if k not in foreign}
+        st.fallback = [c for c in cands if c != engine]
+        st.adapter = engine
+    return cfg

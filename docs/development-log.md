@@ -954,3 +954,288 @@ thesis relevance.
   `genai_tables` 47.8 → 33.1 s, `llm_refine` 56.3 → 48.3 s, `paddleocr` 100.1 → 96.7 s. Same results in the stage
   counts (6 formulas, 6 accepted and 1 replaced table, 27 AI calls), veraPDF UA-1 compliant in both. The earlier run
   also spent 36 s in pdfeval, which is now switched off on the VM.
+
+## 2026-11-16 Rerun after OCR fixed (R-29, was L-OPS-16)
+
+- **Cause:** `engine._snapshot` stored `stage_state.working_pdf` with `setdefault` after saving the snapshot, so every
+  snapshot named the source PDF; `pdfa11y rerun` after an OCR stage therefore wrote into the source PDF and the writer
+  refused (`GroundingError`).
+- **Fix:** the current working PDF is recorded in every snapshot before it is saved.
+- **Test:** `test_rerun_after_ocr_continues_on_the_ocr_pdf` (baseline on `fixtures/pilot/scanned.pdf`, rerun from
+  layout, writer ok); it fails with the old code.
+
+## 2026-11-17 `llm_refine` with corrections only: tried, kept experimental (D46)
+
+- **Trigger:** the author asked whether resources could be sent once instead of with every call. Measured: call time
+  ≈ 0.5 s + 9 s per 1,000 output tokens, so the output length, not the repeated input, costs the time; a shorter
+  `llm_refine` answer (corrections only) was tried instead.
+- **Change:** `RefineParams.answer` (`full` default, `changes` = refine-1.1, `REFINE_CHANGES_SYSTEM`).
+- **Result (5 documents, one run each):** refine step −60 to −80 %, no second attempts; pdfeval mean Q 0.835 → 0.827,
+  S 0.758 → 0.744. Not adopted as the default (D46); `e5_refine_changes_only.json`.
+- **Tests:** pdfa11y 206 passed (with the R-29 rerun test).
+
+## 2026-11-17 University VM updated (R-29, D46 option)
+
+- After the author's confirmation, `deploy/server/update.sh` with an empty queue; API active, `PDFA11Y_PDFEVAL=off`
+  kept; code on the VM matches the local tree (`rsync -n --checksum`: no content differences). The D46 option stays
+  off (default `answer: full`).
+
+## 2026-11-17 Thesis: `\code` replaced by `\texttt`
+
+- At the author's request, the chapter 4 files use `\texttt{...}` directly (107 occurrences); chapter 5 will do the
+  same. The `\providecommand{\code}` in `chapter4.tex` is now unused but harmless.
+
+## 2026-11-17 External document-analysis tools vs pdfa11y, judged by pdfeval (E6)
+
+- **Trigger:** the author asked whether the pure document-analysis tools (OpenDataLoader etc.) or pdfa11y perform
+  better when judged by pdfeval.
+- **Setup:** 14 Test Files; configurations `opendataloader_tagged`, `opendataloader`, `docling`, `paddle_layout`,
+  `baseline` (each one run, `--no-cache`, sequential, author's Mac) and `auto` from the batch of 2026-11-16; pdfeval
+  catalogue 1.5.0 with DeepSeek-V4-Flash (`quick`, one run, with original); `score_reference.py` (no AI) against the 4
+  third-party references. DocLayout-YOLO not run (no weights). The tool configurations use Tesseract and have no
+  contrast or formula step, so they differ from `baseline` in more than the structure source.
+- **Result:** mean Q 0.453 / 0.776 / 0.783 / 0.828 / 0.864 / 0.891 (order as above); veraPDF ua1 compliant 1 / 3 / 3 /
+  7 / 4 / 14 of 14; integrity passed on all 84 outputs; role macro-F1 against the references 0.35 / 0.34 / 0.34 / 0.47
+  / 0.87 / 0.89, reading order better for ODL (0.946) and Paddle (0.932) than for the rules (0.902). Details and
+  per-document values: `tests/Technology Testing/benchmark/results/e6_tools_vs_pdfa11y.json`; row in
+  [evaluation.md](evaluation.md) section 6.
+- **Observations:** ODL's own tagged output is capped on 12 of 14 files (mostly non-embedded fonts); via the pdfa11y
+  writer, ODL and Docling fail PER-06-D4 (empty structure element) on two files each, cause not analysed; without AI the
+  most frequent remaining veraPDF failure is PDF/UA-1 7.3 (figure without alt text).
+- **Tests:** no code changed.
+
+## 2026-11-17 Thesis chapter 5 "System Evaluation" (draft)
+
+- New files `docs/thesis/chapter5.tex`, `ch5_design.tex`, `ch5_remediation.tex`, `ch5_evaluation.tex`,
+  `ch5_refinement.tex`, `ch5_findings.tex`, with the sections named by the author (5.1 Evaluation Design, 5.2/5.3
+  evaluation of the two MuensterPDF artifacts, 5.4 Evaluation-Driven Refinement, 5.5 Findings). Every number is taken
+  from the result files and documents named in the comment header of each file; `\texttt` throughout.
+- The paragraphs on run-to-run variance were filled in from the E7 measurement (next entry); no red placeholders remain
+  except the citation macros.
+
+## 2026-11-17 Run-to-run variance of judge, item sample and generator (E7)
+
+- **Trigger:** chapter 5 needed the variance hidden by single GenAI and pdfeval runs (`--depth quick`).
+- **Setup:** 3 Test Files (`GPT`, `gesamt_mit_db2522`, `info_plagiate_prueflinge`), `auto` outputs of the
+  2026-11-16 batch. A: same file, pdfeval 3x with an empty cache; B: 3 byte-variants (Info `/PdfevalProbe`), so the
+  hash-seeded item sample differs; C: `auto` run 3x without stage cache (gemma-4-31B-it), each output evaluated once.
+  pdfeval 1.5.0, DeepSeek-V4-Flash `quick`, with original. 27 evaluations, 9 remediation runs, sequential.
+- **Result:** T identical in all 27; pooled SD of Q 0.008 in A, B and C, Q range per document up to 0.022; 3–6
+  requirements per document changed assessment; status unchanged. The generator was reproducible: structure-element
+  sequence and alt texts identical in 9/9 runs and to the 2026-11-16 output, despite real model calls. Variance of a
+  single result is therefore judge variance. Details: `tests/Technology Testing/benchmark/results/e7_variance.json`,
+  [evaluation.md](evaluation.md) section 6, L-SEM-05.
+- **Thesis:** filled in chapter 5 (5.2 Run-to-Run Variance, 5.3 Repeatability with table `tab:ch5-variance`, E5/E7
+  answers, threats to validity) and replaced the unsupported "noise about 0.02" wording in 5.4 by the measured values
+  and an estimated standard error of a mean difference (0.003 over 14, 0.005 over 5 documents; assumption: independent
+  noise of similar size).
+- **Tests:** no code changed.
+
+## 2026-11-17 OCR engines for the university VM (E8, measurement, no code change)
+
+- **Trigger:** the author asked which OCR is faster and at least as effective, to speed up scans on the university
+  VM. VM run records showed 92–112 s of PaddleOCR for the single scanned page of GPT.pdf.
+- **Setup:** OCR-only benchmark (`tests/Technology Testing/scripts/ocr_engines/`) on the 4 rendered scan variants and
+  GPT.pdf p. 13; PaddleOCR 3.7.0 model sizes, RapidOCR 3.10.0 (ONNX Runtime) with default and full-resolution
+  settings, Tesseract deu+eng serial and 4 pages in parallel. Run on the Mac and, with the author's consent, on the VM
+  in `~/ocrbench` (service untouched; folder deleted afterwards, 1.9 GB).
+- **Result (VM):** current PaddleOCR (PP-OCRv6 medium) F1 0.994/0.993, 453 s per 4-page scan, 7.1 GB; RapidOCR
+  PP-OCRv5 mobile at full resolution F1 0.995/0.996, umlaut recall 1.0, 15 s, 2.0 GB; with RapidOCR defaults F1
+  0.984/0.985. Details: [technology-benchmark.md](technology-benchmark.md) §15, `results/e8_ocr_engines.json`,
+  [evaluation.md](evaluation.md) section 6, row in [technology-stack.md](technology-stack.md).
+- **Follow-up:** integrated and adopted as the default the same evening (next entry).
+
+## 2026-11-17 RapidOCR as the default OCR (D47)
+
+- **Trigger:** after E8 the author asked whether it is safe to integrate RapidOCR and agreed to integrate it if a
+  pipeline comparison shows it is not worse.
+- **Code:** new adapter `rapidocr` (`adapters/ocr/external_ocr.py::RapidOCRText`, `RapidOCRParams.model_size`) and
+  runner `adapters/external/rapidocr_runner.py` (rapidocr 3.10.0, onnxruntime 1.31.0, isolated uv environment,
+  `PDFA11Y_RAPIDOCR_CMD`); capability `rapidocr`; pipeline `rapidocr`; `baseline`, `hybrid`, `auto` use
+  `rapidocr` (`model_size: medium`) with fallbacks `paddleocr` → `tesseract_ocr` → `none`. Test
+  `test_rapidocr_command_language_and_pins`.
+- **Pipeline A/B** (Mac, no AI, 7 inputs; [technology-benchmark.md](technology-benchmark.md) §15.4): the first runner
+  version with PP-OCRv5 mobile split lines and lost headings and a list (rejected); with PP-OCRv6 medium success,
+  veraPDF and pdfeval T equal, reference score 2 wins / 1 loss / 4 ties (decided by runtime), OCR 4–5 times faster on
+  the Mac and about 7 times on the VM. Copying PaddleOCR's detection thresholds did not help and was reverted.
+- **EasyOCR** measured afterwards at the author's question (VM: F1 0.993/0.990, 87 s per scan, 4.7 GB); not better
+  than RapidOCR v6 medium.
+- **VM:** benchmark folder `~/ocrbench` used twice with the author's consent and deleted (1.9 GB, 5.8 GB). After the
+  author's confirmation deployed with `deploy/server/update.sh` (dry run first: only the D47 files differed; backup of
+  `src` and `/etc/pdfa11y/env`). Check on the VM: `fixtures/pilot/scanned.pdf` and GPT.pdf with `baseline`
+  succeeded, `rapidocr` without fallback; GPT.pdf uncached 17 s for the scanned page (before 92–112 s), 23 lines,
+  run 85 s, peak RSS 208 MB; veraPDF 2 failed rules (7.3 figures without alt text, as expected without AI, and the
+  withheld identification). Models 133 MB downloaded on the first run. Temporary copy of GPT.pdf deleted.
+- **Docs:** D47, technology-benchmark §15, technology-stack, licensing (RapidOCR, ONNX Runtime), processing-pipeline,
+  architecture, implementation, accessibility-requirements, limitations (L-OPS-01, new L-STR-08), research notes,
+  evaluation E8, deploy/server/README; figures 00, 01 and 10 regenerated.
+- **Tests:** `uv run pytest -q`: 207 passed (2026-11-17, 5 min 15 s). pdfeval unchanged.
+
+## 2026-11-18 OCR engine per machine (`PDFA11Y_OCR_ENGINE`)
+
+- **Trigger:** the author wants the previous OCR (PaddleOCR) on the local machine while the VM keeps RapidOCR (D47).
+  Changing the shared pipeline YAML would have been reverted on the VM by the next `update.sh`.
+- **Change:** setting `PDFA11Y_OCR_ENGINE` (`Settings.ocr_engine`) and `pipeline/config.py::apply_ocr_engine`, applied in
+  `load_pipeline`: the named engine goes first in the default OCR chains of `baseline`, `hybrid`, `auto`; the others
+  stay as fallbacks; single-engine comparison pipelines unchanged. `RapidOCRParams.model_size` default `tiny` →
+  `medium` (also the runner default), so RapidOCR as a fallback uses the D47 models. Local `.env`:
+  `PDFA11Y_OCR_ENGINE=paddleocr` (effective chain `paddleocr` → `rapidocr` → `tesseract_ocr` → `none`; before D47 it was
+  `paddleocr` → `tesseract_ocr` → `none`). `.env.example` documents the variable. VM unchanged (variable unset).
+- **Tests:** new `test_ocr_engine_setting_reorders_only_default_chains`; `uv run pytest -q`: 208 passed (2026-11-18,
+  5 min 27 s).
+
+## 2026-11-18 RapidOCR regression on GPT.pdf p. 13 fixed (box expansion 1.5)
+
+- **Trigger:** the author's AI review compared two GPT.pdf outputs: with RapidOCR (VM) p. 13 had no table (PER-13), its
+  cells as H3/H4 (PER-08) and "ßéñ" instead of "ß éñ" (PER-19); with PaddleOCR not. The author asked to test on the VM
+  only and leave the local setup unchanged (local OCR stays PaddleOCR).
+- **Analysis** (local run records run-c384f61ec227 RapidOCR vs run-a2473325b877 PaddleOCR): `genai_tables` proposed the
+  4x3 table in both runs; with RapidOCR it was rejected ("text belongs to ['H3', 'H4']") because the cells were headings
+  after the rules and `llm_refine`; the line boxes and grouping on the page differed slightly. A probe of RapidOCR
+  settings on the page: `Det.unclip_ratio` 1.5 (PaddleOCR's value) restores "ß éñ"; batch size had no effect.
+- **Change:** `rapidocr_runner.py` `Det.unclip_ratio` 1.5. Deployed to the VM (backup
+  `/opt/pdfa11y/backup/app-src-D47-2026-11-18.tgz`; also carries the `PDFA11Y_OCR_ENGINE` code, unset there).
+- **Check on the VM:** `auto` on GPT.pdf (run-955464c93cb4, gemma-4-31B-it via uniGPT, one run): table accepted, no
+  headings in it, "ß éñ", veraPDF-compliant, 177 s. Rule-only `rapidocr` on 7 inputs: word F1 as PaddleOCR, veraPDF
+  unchanged, mean reference score 0.784 (PaddleOCR 0.788). Temporary input copies deleted.
+- **Tests:** conftest now also disables RapidOCR (`PDFA11Y_RAPIDOCR_CMD=false`) and empties `PDFA11Y_OCR_ENGINE` in unit
+  tests (since D47 they had started the real RapidOCR). New `test_rapidocr_runner_settings_match_paddleocr` and opt-in
+  `test_rapidocr_gpt_page13_lines` (`PDFA11Y_TEST_REAL_OCR=1`; passed locally with real RapidOCR). PER-13/PER-08 depend on
+  the LLM steps and are covered by the VM end-to-end check, not by a unit test. `uv run pytest -q`: 209 passed,
+  1 skipped (4 min 29 s).
+- **Open:** the chain rules → `llm_refine` → table guard remains sensitive to small box differences (L-STR-08); a
+  general fix in the table guard (rule-made headings inside a proposed table may become cells) is possible but not done.
+
+## 2026-11-18 Short run status by default (`GET /runs/{id}`)
+
+- **Trigger:** the author found the status response far too long for polling.
+- **Change:** `GET /runs/{id}` returns `api/app.py::run_summary` by default: `run_id`, `status`, `pipeline`, `route`,
+  `duration_s`, `verapdf_compliant`, `error`, `incomplete_steps` (adapters with status partial/failed/unavailable, only if
+  any), `output_pdf` (download path, if an output exists) and `details`. The previous full record (stages, decisions,
+  metrics, artifacts, …) with `?details=true`. `GET /jobs/{id}` unchanged.
+- **Compatibility:** clients that read `status` or `error` keep working; clients that read `stages`, `metrics` or
+  `route.pipeline` need `?details=true` (the repository's own clients only read `status`; `scripts/verify_readme.sh`
+  unchanged).
+- **Docs:** api.md, ANLEITUNG.md, deploy/server/README.md, thesis ch4_environment.tex (listing comment), openapi.json
+  regenerated. Test `test_api.py` checks the summary fields and `?details=true`.
+- **University VM:** deployed on 2026-11-18 after the author confirmed it, as a single-file update of `api/app.py`
+  (the rest of the VM tree, without D48, unchanged; backup `/opt/pdfa11y/backup/app.py.before-run-summary-2026-11-18`),
+  after the running job had finished; service restarted, `/health` ok, summary checked on run-d900d53f6348.
+
+## 2026-11-18 Formula stage on the VM measured (E9, no code change)
+
+- **Trigger:** the author asked why GPT.pdf takes as long on the VM (RapidOCR) as locally (PaddleOCR). Stage
+  comparison: AI steps ~88 s on both (remote), CPU steps about twice as slow on the VM; `formula_recognition` 60 s vs
+  29–34 s.
+- **Measured on the VM** (scratch folder `/tmp/fxbench`, deleted; service unchanged): layout ~18 s, VLM ~5 s,
+  PP-FormulaNet cross-check ~37 s. Smaller layout models lose the inline formula; smaller FormulaNet models match fewer
+  T9 formulas (2/5 instead of 3/5); oneDNN does not help; PaddleOCR's ONNX mode cannot be installed (package only on a
+  Baidu server, timeouts). Details: [technology-benchmark.md](technology-benchmark.md) §16, `results/e9_formula_vm.json`.
+- **Not adopted.** Proposed instead (not implemented): run the formula stage's local models in the background while
+  the AI structure steps wait for uniGPT.
+
+## 2026-11-18 Local vs VM run on GPT.pdf compared with pdfeval (E10, no code change)
+
+- One `auto` run of `GPT.pdf` on the Mac (PaddleOCR, per-machine setting) and one on the university VM (RapidOCR, D47),
+  both without cache; both outputs judged on the Mac with pdfeval (DeepSeek-V4-Flash, `--depth quick`, `--original`).
+- Result: both veraPDF UA-1 compliant, T 0.960 each; Q 0.902 (local) vs 0.939 (VM). The structure trees differ only in
+  two headings on the scanned p. 13, where the VM outline is the more consistent one. The S/Q gap is mostly sampling:
+  the quick sample is seeded with the file hash, so the two files were judged on different items. Run time 184 s vs
+  186 s. Details: [evaluation.md](evaluation.md) (E10), `results/e10_local_vs_vm.json`.
+- The local output is not new: its structure tree (roles, texts, alt texts) is identical to every local `auto` run of
+  `GPT.pdf` since 2026-11-16 12:13 (run-afd999822988 … run-669ed5a5fb04). The pdfeval findings on it (PER-08, PER-10,
+  OPE-06) concern pages that are the same in both outputs; E7 already reported PER-08 and OPE-06 as minor or not met for
+  this state, depending on the sampled items.
+- History of the p. 13 headings in all stored local runs: the rules tag *Research note: sample observations* as H1
+  (font-size cluster, ratio 2.27). Up to 2026-11-15 `llm_refine` (gemma-4) mostly corrected it to H2, though not in every
+  run (H1 e.g. in run-74ad56003002, run-9cc15fd6c9aa). Since the caption-pairing fix of 2026-11-16 (157 instead of 156
+  blocks sent) gemma-4 no longer makes this correction (run-afd999822988 onwards). *Scanned table* was P in every
+  PaddleOCR run since 2026-11-07. Over the whole document PER-08 did not get worse with that change (s 0.25 → 0.75,
+  `results/caption_pairing_gpt_2026-11-16.json`); the p. 13 heading level depended on the AI answer, not on a rule.
+
+## 2026-11-18 Subheadings below headings larger than the first heading (D48)
+
+- **Trigger:** the author asked why GPT.pdf p. 13 now had two H1 ("SCANNED DOCUMENT PAGE", "Research note"). The
+  rules always produced two H1 there, because heading styles larger than the first heading's were all floored to H1;
+  `llm_refine` used to correct it, but stopped after the caption-pairing fix of 2026-11-16 (E10 entry above).
+- **Change:** `rule_based` level normalisation: in a run of consecutive headings larger than the first heading, a
+  clearly smaller one (≤ 0.9 × font size) becomes H2 (`SUBHEADING_FIX`, `SUBHEADING_SIZE_RATIO`). Two drafts were
+  dropped because the comparison showed wrong hits (OCR line instead of "Research note"; second story on the
+  wissen_leben front page); see D48.
+- **Check:** old/new without AI on 28 inputs: 26 unchanged, GPT.pdf p. 13 as intended, one false heading in
+  wissen_leben H1 → H2. GPT.pdf `auto` with AI (run-21fc3d62b6bb): only "Research note" H1 → H2, veraPDF compliant,
+  176.9 s. `results/d48_subheadings.json`.
+- **pdfeval** (DeepSeek-V4-Flash, quick, one run): Q 0.915, S 0.870 (before 0.902 / 0.845). Because the quick sample
+  differs per file, only the p. 13 item is attributable: PER-08-S1 judged H1/H2 there as correct and flagged only that
+  *Scanned table* is not a heading (2/4; the VM output with RapidOCR, which tags it H2, got 4/4 in E10).
+- **Tests:** new `test_larger_headings_than_the_first_keep_their_order`; `uv run pytest -q`: 210 passed, 1 skipped.
+- **Documentation:** D48, processing-pipeline §3, implementation §5, accessibility-requirements (PER-08), evaluation,
+  figure 03a. Not deployed to the university VM.
+
+## 2026-11-19 New API keys get GenAI by default (D49)
+
+- **Trigger:** the author wants every key they issue to have the AI functions without setting an option.
+- **State before:** `allow_ai` defaulted to `False`; `hybrid` was not among the default pipelines. On the university
+  VM all three user keys already had `ai=True` (`pdfa11y keys list`, 2026-11-19); the admin key has `ai=False`, which
+  does not matter because admin keys skip the check.
+- **Change:** `KeyStore.create(allow_ai=True)`, column default `True`, CLI `--allow-ai/--no-ai` (default on),
+  `hybrid` added to `DEFAULT_PIPELINES`. Tests that need a key without GenAI now pass `allow_ai=False`; the pipeline
+  test uses `image_first` as the pipeline outside the allowed list.
+- **Tests:** new `test_new_keys_get_genai_by_default`; `uv run pytest -q`: 211 passed, 1 skipped.
+- **Documentation:** D49, L-OPS-17 (no per-key budget), implementation §12, api, architecture, ANLEITUNG §11/12,
+  `deploy/server/README.md`. Not deployed to the university VM.
+
+## 2026-11-19 Compact architecture figure (figure 15, no code change)
+
+- **Trigger:** the author sent the SciA11y overview (extractors → intermediate representation service → HTML) as the
+  intended style and asked for the current architecture in the same style.
+- **Change:** `fig15` in `Architektur Grafiken/_build/build_figures.py` draws `15_architecture_compact`
+  (SVG/PDF/PNG): stage outputs (OCR → grounded layout, rule-based structure → LLM refine and tables, existing tags,
+  language/title/formulas → VLM alt text) meet in the DocumentIR hexagon; the grounded writer with UA fixups produces
+  the PDF/UA output, validated by veraPDF and pdfeval. Content taken from figure 00; the fan-in simplifies the
+  sequential stages, which all read and extend the same IR.
+
+## 2026-11-20 Thesis section on operation and scalability (no code change)
+
+- **Trigger:** the author asked whether several users on the server are processed one after another, how online
+  services handle more users, and asked for a text for chapter 6.
+- **Finding:** on the university VM `PDFA11Y_WORKER_CONCURRENCY=1` (read-only check of `/etc/pdfa11y/env`,
+  2026-11-20; 8 vCPU, 15 GB RAM); the worker claims the oldest queued run (`db.py`), so runs of different users are
+  processed strictly in order of arrival. Recorded as L-OPS-18; architecture §deployment table updated.
+- **Change:** new `docs/thesis/ch6_scalability.tex` (operating model, memory per run, common scaling approaches with
+  `\citeTBD`, state table, ordered path towards larger-scale operation); thesis README section for chapter 6.
+- **Not evaluated:** memory of the permanent services; whether two runs with RapidOCR fit on the VM. No change to
+  the VM.
+
+## 2026-11-20 Correction: Docling CodeFormula time in D24 (documentation only)
+
+*Superseded by the T9b entry below: the re-measurement showed that the 397 s were inference time, not download.*
+
+- **Trigger:** the author asked why CodeFormula took 397 s, since other projects use it without such delays.
+- **Finding:** `tests/Technology Testing/scripts/bench_formula_docling_pdf.py` starts the timer before
+  `DocumentConverter.convert`, which loads (and on first use downloads) the layout and CodeFormula models; the
+  protocol note in `results/T9_formula.json` says "397 s/Seite inkl. Modell-Download". It was a single cold run on the
+  Mac CPU. D24 had shortened this to "397 s per page".
+- **Change:** D24 now states that the time includes download and loading and that the warm inference time was not
+  measured. No code change; no new measurement.
+
+## 2026-11-20 Formula recognition re-measured cold vs warm, with memory (T9b)
+
+- **Trigger:** the author asked why Docling CodeFormula took 397 s and whether formula recognition can move to GenAI;
+  the memory per run limits parallel runs on the VM (L-OPS-18).
+- **Change:** new script `tests/Technology Testing/scripts/bench_formula_warm.py` (load and inference timed
+  separately, peak RSS, fresh process per configuration); results in
+  `tests/Technology Testing/results/T9b_formula_warm.json`. No code change in pdfa11y.
+- **Results (Mac, GPT.pdf p. 6):** CodeFormula warm 398–406 s per page (automatic device) and 443–465 s (CPU), load
+  4 s, 2.0 GB: the 397 s of T9 were inference, so the earlier correction (download) was wrong and D24 now states the
+  measured times. PP-FormulaNet 5 s for 5 formulas, 1.5 GB, exact 3/5; gemma-4 via uniGPT 4.7 s, exact 5/5, 0.0011
+  credits (one run). PP-DocLayout 1.0–1.1 GB. Whole `baseline --no-ocr` run: largest process 1.7 GB, so the 8.7 GB
+  of 2026-11-08 were not reproduced (cause undocumented).
+- **Documentation:** D24, technology-benchmark §(Kosten der Korrekturen) Nachtrag, L-OPS-01, evaluation.md row T9b,
+  thesis `ch6_scalability.tex`.
+- **University VM (same day, author's go-ahead):** baseline `--no-ocr` on GPT.pdf as user `pdfa11y` with a
+  temporary `PDFA11Y_HOME` (no entry in the production database, temporary directory deleted afterwards). Single run
+  81 s, formula stage 57.8 s, largest process 1.5 GB, memory in use 2.9 GB; two runs in parallel 105/108 s, 4.25 GB.
+  Formula stage on the VM: PP-DocLayout 16.8 s for 3 candidate pages, PP-FormulaNet 31.3 s (11.9 s load, 17–19 s for
+  5 formulas). Run database (read only): no fallback from RapidOCR to PaddleOCR. Recorded in L-OPS-01, L-OPS-18,
+  evaluation.md T9b, `ch6_scalability.tex`. No setting changed on the VM.

@@ -1,0 +1,5505 @@
+{
+ "experiment": "E8 OCR engines: speed and accuracy for the university VM",
+ "date": "2026-11-17",
+ "inputs": "var/bench/corpus scan_db2518_{clean,noisy}, scan_plagiate_{clean,noisy} (4 pages each, rendered scans, 300 dpi); GPT.pdf page 13 (real scanned page, time only)",
+ "metric": "word F1 and umlaut recall (bag of lowercased \\w+ words) against the text layer of the digital original, as score_special.py; wall time of a fresh process incl. Python start, import, model load, rendering at 300 dpi and recognition; peak RSS via /usr/bin/time",
+ "hosts": {
+  "mac": "author's MacBook (Apple Silicon), sequential",
+  "vm": "pdfa11y-api (AMD EPYC, 8 vCPU, 16 GB), sequential, Paddle without oneDNN (R-24), API idle"
+ },
+ "versions": {
+  "paddleocr": "3.7.0",
+  "paddlepaddle": "3.3.1",
+  "rapidocr": "3.10.0",
+  "onnxruntime": "1.31.0",
+  "tesseract_mac": "5.5.3 tessdata_fast deu+eng",
+  "tesseract_vm": "5.3.4 Ubuntu deu+eng",
+  "easyocr": "1.7.2"
+ },
+ "configs": {
+  "paddle_v6_medium": "current pdfa11y default (PaddleOCR 3.7.0 lang=de -> PP-OCRv6_medium_det/rec)",
+  "paddle_*_det1600": "text_det_limit_side_len 1600, limit_type max",
+  "rapidocr_v5_latin": "RapidOCR defaults (image downscaled to max 2000 px, text-line classifier) with PP-OCRv5 mobile det + latin rec",
+  "rapidocr_*_full": "max_side_len 4000 (no downscaling of 300-dpi A4), no text-line classifier, as paddle_runner",
+  "tesseract_par4": "4 pages in parallel, OMP_THREAD_LIMIT=1"
+ },
+ "scripts": "tests/Technology Testing/scripts/ocr_engines/",
+ "mac": [
+  {
+   "config": "tesseract",
+   "doc": "scan_db2518_clean",
+   "rep": 0,
+   "wall_s": 7.41,
+   "peak_rss_mb": 279.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.16,
+    "render": 0.3,
+    "load": 0.0,
+    "recognise": 6.75,
+    "total_in_process": 7.23
+   },
+   "version": "tesseract 5.5.3",
+   "n_words": 737,
+   "precision": 0.9769,
+   "recall": 0.9756,
+   "f1": 0.9763,
+   "umlaut_recall": 0.9273
+  },
+  {
+   "config": "tesseract",
+   "doc": "scan_db2518_noisy",
+   "rep": 0,
+   "wall_s": 10.97,
+   "peak_rss_mb": 265.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.06,
+    "render": 0.16,
+    "load": 0.0,
+    "recognise": 10.63,
+    "total_in_process": 10.87
+   },
+   "version": "tesseract 5.5.3",
+   "n_words": 793,
+   "precision": 0.9206,
+   "recall": 0.9892,
+   "f1": 0.9536,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "tesseract",
+   "doc": "scan_plagiate_clean",
+   "rep": 0,
+   "wall_s": 9.4,
+   "peak_rss_mb": 280.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.06,
+    "render": 0.25,
+    "load": 0.0,
+    "recognise": 8.97,
+    "total_in_process": 9.3
+   },
+   "version": "tesseract 5.5.3",
+   "n_words": 972,
+   "precision": 0.9763,
+   "recall": 0.9804,
+   "f1": 0.9784,
+   "umlaut_recall": 0.9737
+  },
+  {
+   "config": "tesseract",
+   "doc": "scan_plagiate_noisy",
+   "rep": 0,
+   "wall_s": 10.72,
+   "peak_rss_mb": 267.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.06,
+    "render": 0.16,
+    "load": 0.0,
+    "recognise": 10.39,
+    "total_in_process": 10.62
+   },
+   "version": "tesseract 5.5.3",
+   "n_words": 970,
+   "precision": 0.9814,
+   "recall": 0.9835,
+   "f1": 0.9825,
+   "umlaut_recall": 0.9737
+  },
+  {
+   "config": "tesseract",
+   "doc": "gpt_p13",
+   "rep": 0,
+   "wall_s": 1.21,
+   "peak_rss_mb": 183.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.06,
+    "render": 0.08,
+    "load": 0.0,
+    "recognise": 0.95,
+    "total_in_process": 1.11
+   },
+   "version": "tesseract 5.5.3",
+   "n_words": 62,
+   "text": "SCANNED DOCUMENT PAGE\n\nThis complete page is a single raster image.\nOCR should recover the lines and their approximate positions.\n\nResearch note: sample observations\n\nSample A - 25 participants\nSample B - 31 participants\nAverage response rate: 76.4%\n\nContact: example.org/contact (printed, NOT clickable)\n\nScanned table\n\nTran Tran\n\nNotes: adU 8 ef 123,456.78\nPurpose: test page-level hybrid OCR detection.\n"
+  },
+  {
+   "config": "tesseract_par4",
+   "doc": "scan_db2518_clean",
+   "rep": 0,
+   "wall_s": 3.83,
+   "peak_rss_mb": 279.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.06,
+    "render": 0.24,
+    "load": 0.0,
+    "recognise": 3.41,
+    "total_in_process": 3.73
+   },
+   "version": "tesseract 5.5.3",
+   "n_words": 737,
+   "precision": 0.9769,
+   "recall": 0.9756,
+   "f1": 0.9763,
+   "umlaut_recall": 0.9273
+  },
+  {
+   "config": "tesseract_par4",
+   "doc": "scan_db2518_noisy",
+   "rep": 0,
+   "wall_s": 3.88,
+   "peak_rss_mb": 266.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.06,
+    "render": 0.16,
+    "load": 0.0,
+    "recognise": 3.55,
+    "total_in_process": 3.78
+   },
+   "version": "tesseract 5.5.3",
+   "n_words": 793,
+   "precision": 0.9206,
+   "recall": 0.9892,
+   "f1": 0.9536,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "tesseract_par4",
+   "doc": "scan_plagiate_clean",
+   "rep": 0,
+   "wall_s": 3.21,
+   "peak_rss_mb": 281.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.06,
+    "render": 0.24,
+    "load": 0.0,
+    "recognise": 2.8,
+    "total_in_process": 3.12
+   },
+   "version": "tesseract 5.5.3",
+   "n_words": 972,
+   "precision": 0.9763,
+   "recall": 0.9804,
+   "f1": 0.9784,
+   "umlaut_recall": 0.9737
+  },
+  {
+   "config": "tesseract_par4",
+   "doc": "scan_plagiate_noisy",
+   "rep": 0,
+   "wall_s": 3.3,
+   "peak_rss_mb": 267.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.06,
+    "render": 0.17,
+    "load": 0.0,
+    "recognise": 2.96,
+    "total_in_process": 3.2
+   },
+   "version": "tesseract 5.5.3",
+   "n_words": 970,
+   "precision": 0.9814,
+   "recall": 0.9835,
+   "f1": 0.9825,
+   "umlaut_recall": 0.9737
+  },
+  {
+   "config": "tesseract_par4",
+   "doc": "gpt_p13",
+   "rep": 0,
+   "wall_s": 1.23,
+   "peak_rss_mb": 183.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.06,
+    "render": 0.12,
+    "load": 0.0,
+    "recognise": 0.93,
+    "total_in_process": 1.13
+   },
+   "version": "tesseract 5.5.3",
+   "n_words": 62,
+   "text": "SCANNED DOCUMENT PAGE\n\nThis complete page is a single raster image.\nOCR should recover the lines and their approximate positions.\n\nResearch note: sample observations\n\nSample A - 25 participants\nSample B - 31 participants\nAverage response rate: 76.4%\n\nContact: example.org/contact (printed, NOT clickable)\n\nScanned table\n\nTran Tran\n\nNotes: adU 8 ef 123,456.78\nPurpose: test page-level hybrid OCR detection.\n"
+  },
+  {
+   "config": "paddle_v5_mobile",
+   "doc": "scan_db2518_clean",
+   "rep": 0,
+   "wall_s": 86.54,
+   "peak_rss_mb": 4566.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.12,
+    "render": 0.3,
+    "load": 8.72,
+    "recognise": 74.38,
+    "total_in_process": 85.89
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 740,
+   "precision": 0.9973,
+   "recall": 1.0,
+   "f1": 0.9986,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "paddle_v5_mobile",
+   "doc": "scan_db2518_noisy",
+   "rep": 0,
+   "wall_s": 74.46,
+   "peak_rss_mb": 4600.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.07,
+    "render": 0.16,
+    "load": 1.1,
+    "recognise": 71.41,
+    "total_in_process": 73.84
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 740,
+   "precision": 0.9946,
+   "recall": 0.9973,
+   "f1": 0.9959,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "paddle_v5_mobile",
+   "doc": "scan_plagiate_clean",
+   "rep": 0,
+   "wall_s": 87.45,
+   "peak_rss_mb": 4679.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.07,
+    "render": 0.24,
+    "load": 1.08,
+    "recognise": 84.5,
+    "total_in_process": 86.91
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 970,
+   "precision": 0.9918,
+   "recall": 0.9938,
+   "f1": 0.9928,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "paddle_v5_mobile",
+   "doc": "scan_plagiate_noisy",
+   "rep": 0,
+   "wall_s": 85.14,
+   "peak_rss_mb": 4637.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.07,
+    "render": 0.16,
+    "load": 1.08,
+    "recognise": 82.3,
+    "total_in_process": 84.61
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 970,
+   "precision": 0.9907,
+   "recall": 0.9928,
+   "f1": 0.9917,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "paddle_v5_mobile",
+   "doc": "gpt_p13",
+   "rep": 0,
+   "wall_s": 25.21,
+   "peak_rss_mb": 5020.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.07,
+    "render": 0.15,
+    "load": 1.06,
+    "recognise": 21.55,
+    "total_in_process": 23.86
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 77,
+   "text": "SCANNED\nDOCUMENT\nPAGE\nThis complete\npage is a single raster\n image.\nOCR should\nd recover\nthe\nlines and their\napproximate\npositions.\nResearch\nnote:\nsample\nobservations\nSample A - 25\nparticipants\n\nSample B - 31 participants\nAverage response rate: 76.4%\nContact: example.org/contact\n(printed, NOT clickable)\nScanned\ntable\nID\nVariable\nResult\nR1\nLanguage\nGerman\nR2\nFigure\nDiagram\nR3\nFormula\nx squared\nNotes: ä ö ü ß é ñ 123,456.78\nPurpose: test\npage-level hybrid OCR detection."
+  },
+  {
+   "config": "paddle_v6_tiny",
+   "doc": "scan_db2518_clean",
+   "rep": 0,
+   "wall_s": 36.17,
+   "peak_rss_mb": 4981.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.07,
+    "render": 0.24,
+    "load": 6.55,
+    "recognise": 27.71,
+    "total_in_process": 35.58
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 739,
+   "precision": 0.9946,
+   "recall": 0.9959,
+   "f1": 0.9953,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "paddle_v6_tiny",
+   "doc": "scan_db2518_noisy",
+   "rep": 0,
+   "wall_s": 29.84,
+   "peak_rss_mb": 4780.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.07,
+    "render": 0.16,
+    "load": 1.18,
+    "recognise": 26.86,
+    "total_in_process": 29.3
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 739,
+   "precision": 0.9946,
+   "recall": 0.9959,
+   "f1": 0.9953,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "paddle_v6_tiny",
+   "doc": "scan_plagiate_clean",
+   "rep": 0,
+   "wall_s": 33.66,
+   "peak_rss_mb": 4846.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.07,
+    "render": 0.24,
+    "load": 1.19,
+    "recognise": 30.64,
+    "total_in_process": 33.14
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 970,
+   "precision": 0.9887,
+   "recall": 0.9907,
+   "f1": 0.9897,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "paddle_v6_tiny",
+   "doc": "scan_plagiate_noisy",
+   "rep": 0,
+   "wall_s": 33.4,
+   "peak_rss_mb": 4717.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.07,
+    "render": 0.16,
+    "load": 1.18,
+    "recognise": 30.38,
+    "total_in_process": 32.81
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 970,
+   "precision": 0.9897,
+   "recall": 0.9917,
+   "f1": 0.9907,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "paddle_v6_tiny",
+   "doc": "gpt_p13",
+   "rep": 0,
+   "wall_s": 13.48,
+   "peak_rss_mb": 4019.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.08,
+    "render": 0.13,
+    "load": 1.23,
+    "recognise": 10.45,
+    "total_in_process": 12.95
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 76,
+   "text": "SCANNED DOCUMENT PAGE\nThis complete page is a single raster image.\nOCR should recover the lines and their approximate positions.\nResearch note: sample observations\nSample A - 25 participants\nSample B - 31 participants\nAverage response rate: 76.4%\nContact: example.org/contact (printed, NOT clickable)\nScanned table\nID\nVariable\nResult\nR1\nLanguage\nGerman\nR2\nFigure\nDiagram\nR3\nFormula\nx squared\nNotes: ä ö ü ß é ñ 123,456.78\nPurpose: test page-level hybrid OCR detection."
+  },
+  {
+   "config": "paddle_v6_small",
+   "doc": "scan_db2518_clean",
+   "rep": 0,
+   "wall_s": 77.95,
+   "peak_rss_mb": 5996.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.06,
+    "render": 0.24,
+    "load": 9.6,
+    "recognise": 66.43,
+    "total_in_process": 77.25
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 738,
+   "precision": 0.9959,
+   "recall": 0.9959,
+   "f1": 0.9959,
+   "umlaut_recall": 0.9909
+  },
+  {
+   "config": "paddle_v6_small",
+   "doc": "scan_db2518_noisy",
+   "rep": 0,
+   "wall_s": 68.93,
+   "peak_rss_mb": 5983.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.08,
+    "render": 0.16,
+    "load": 1.43,
+    "recognise": 65.54,
+    "total_in_process": 68.29
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 728,
+   "precision": 0.9835,
+   "recall": 0.9702,
+   "f1": 0.9768,
+   "umlaut_recall": 0.9909
+  },
+  {
+   "config": "paddle_v6_small",
+   "doc": "scan_plagiate_clean",
+   "rep": 0,
+   "wall_s": 75.82,
+   "peak_rss_mb": 6445.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.07,
+    "render": 0.24,
+    "load": 1.4,
+    "recognise": 72.44,
+    "total_in_process": 75.15
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 969,
+   "precision": 0.9897,
+   "recall": 0.9907,
+   "f1": 0.9902,
+   "umlaut_recall": 0.9912
+  },
+  {
+   "config": "paddle_v6_small",
+   "doc": "scan_plagiate_noisy",
+   "rep": 0,
+   "wall_s": 74.87,
+   "peak_rss_mb": 6516.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.09,
+    "render": 0.16,
+    "load": 1.48,
+    "recognise": 71.38,
+    "total_in_process": 74.26
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 956,
+   "precision": 0.9759,
+   "recall": 0.9638,
+   "f1": 0.9699,
+   "umlaut_recall": 0.9211
+  },
+  {
+   "config": "paddle_v6_small",
+   "doc": "gpt_p13",
+   "rep": 0,
+   "wall_s": 15.44,
+   "peak_rss_mb": 6384.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.08,
+    "render": 0.19,
+    "load": 1.4,
+    "recognise": 12.12,
+    "total_in_process": 14.87
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 73,
+   "text": "SCANNED DOCUMENT PAGE\nThis complete page is a single raster image.\nOCR should recover the lines and their approximate positions.\nResearch note: sample observations\nSample A - 25 participants\nSample B - 31 participants\nAverage response rate: 76.4%\nContact: example.org/contact (printed, NOT clickable)\nScanned table\nID\nVariable\nResult\nR1\nLanguage\nGerman\nR2\nFigure\nDiagram\nR3\nFormula\nx squared\nNotes: ä ö üßéñ 123,456.78\nPurpose: test page-level hybrid OCR detection."
+  },
+  {
+   "config": "paddle_v6_medium",
+   "doc": "scan_db2518_clean",
+   "rep": 0,
+   "wall_s": 220.41,
+   "peak_rss_mb": 11015.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.07,
+    "render": 0.24,
+    "load": 1.48,
+    "recognise": 216.65,
+    "total_in_process": 219.46
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 740,
+   "precision": 0.9973,
+   "recall": 1.0,
+   "f1": 0.9986,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "paddle_v6_medium",
+   "doc": "scan_db2518_noisy",
+   "rep": 0,
+   "wall_s": 223.11,
+   "peak_rss_mb": 11882.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.12,
+    "render": 0.17,
+    "load": 1.67,
+    "recognise": 217.89,
+    "total_in_process": 221.27
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 740,
+   "precision": 0.9973,
+   "recall": 1.0,
+   "f1": 0.9986,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "paddle_v6_medium",
+   "doc": "scan_plagiate_clean",
+   "rep": 0,
+   "wall_s": 250.38,
+   "peak_rss_mb": 10163.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.13,
+    "render": 0.25,
+    "load": 1.67,
+    "recognise": 245.74,
+    "total_in_process": 249.16
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 970,
+   "precision": 0.9887,
+   "recall": 0.9907,
+   "f1": 0.9897,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "paddle_v6_medium",
+   "doc": "scan_plagiate_noisy",
+   "rep": 0,
+   "wall_s": 236.17,
+   "peak_rss_mb": 12137.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.19,
+    "render": 0.17,
+    "load": 1.72,
+    "recognise": 231.46,
+    "total_in_process": 234.97
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 967,
+   "precision": 0.9876,
+   "recall": 0.9866,
+   "f1": 0.9871,
+   "umlaut_recall": 0.9912
+  },
+  {
+   "config": "paddle_v6_medium",
+   "doc": "gpt_p13",
+   "rep": 0,
+   "wall_s": 56.16,
+   "peak_rss_mb": 10523.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.18,
+    "render": 0.31,
+    "load": 1.58,
+    "recognise": 50.88,
+    "total_in_process": 54.36
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 73,
+   "text": "SCANNED DOCUMENT PAGE\nThis complete page is a single raster image.\nOCR should recover the lines and their approximate positions.\nResearch note: sample observations\nSample A - 25 participants\nSample B - 31 participants\nAverage response rate: 76.4%\nContact: example.org/contact (printed, NOT clickable)\nScanned table\nID\nVariable\nResult\nR1\nLanguage\nGerman\nR2\nFigure\nDiagram\nR3\nFormula\nx squared\nNotes: äöü ß éñ 123,456.78\nPurpose: test page-level hybrid OCR detection."
+  },
+  {
+   "config": "paddle_v6_small_det1600",
+   "doc": "scan_db2518_clean",
+   "rep": 0,
+   "wall_s": 43.54,
+   "peak_rss_mb": 3169.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.08,
+    "render": 0.24,
+    "load": 1.4,
+    "recognise": 40.26,
+    "total_in_process": 43.07
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 735,
+   "precision": 0.9905,
+   "recall": 0.9864,
+   "f1": 0.9885,
+   "umlaut_recall": 0.9909
+  },
+  {
+   "config": "paddle_v6_small_det1600",
+   "doc": "scan_db2518_noisy",
+   "rep": 0,
+   "wall_s": 41.3,
+   "peak_rss_mb": 3023.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.06,
+    "render": 0.16,
+    "load": 1.29,
+    "recognise": 38.51,
+    "total_in_process": 40.87
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 728,
+   "precision": 0.9835,
+   "recall": 0.9702,
+   "f1": 0.9768,
+   "umlaut_recall": 0.9909
+  },
+  {
+   "config": "paddle_v6_small_det1600",
+   "doc": "scan_plagiate_clean",
+   "rep": 0,
+   "wall_s": 53.69,
+   "peak_rss_mb": 2527.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.06,
+    "render": 0.24,
+    "load": 1.29,
+    "recognise": 50.84,
+    "total_in_process": 53.29
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 973,
+   "precision": 0.9846,
+   "recall": 0.9897,
+   "f1": 0.9871,
+   "umlaut_recall": 0.9912
+  },
+  {
+   "config": "paddle_v6_small_det1600",
+   "doc": "scan_plagiate_noisy",
+   "rep": 0,
+   "wall_s": 49.0,
+   "peak_rss_mb": 2509.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.05,
+    "render": 0.16,
+    "load": 1.26,
+    "recognise": 46.26,
+    "total_in_process": 48.57
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 959,
+   "precision": 0.9802,
+   "recall": 0.9711,
+   "f1": 0.9756,
+   "umlaut_recall": 0.9561
+  },
+  {
+   "config": "paddle_v6_small_det1600",
+   "doc": "gpt_p13",
+   "rep": 0,
+   "wall_s": 13.16,
+   "peak_rss_mb": 1898.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.06,
+    "render": 0.11,
+    "load": 1.26,
+    "recognise": 10.46,
+    "total_in_process": 12.74
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 71,
+   "text": "SCANNED DOCUMENT PAGE\nThis complete page is a single raster image.\nOCR should recover the lines and their approximate positions.\nResearch note: sample observations\nSample A - 25 participants\nSample B - 31 participants\nAverage response rate: 76.4%\nContact: example.org/contact (printed, NOT clickable)\nScanned table\nID\nVariable\nResult\nR1\nLanguage\nGerman\nR2\nFigure\nDiagram\nR3\nFormula\nx squared\nNotes: äöüßéñ 123,456.78\nPurpose: test page-level hybrid OCR detection."
+  },
+  {
+   "config": "paddle_v6_medium_det1600",
+   "doc": "scan_db2518_clean",
+   "rep": 0,
+   "wall_s": 104.73,
+   "peak_rss_mb": 6413.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.05,
+    "render": 0.23,
+    "load": 1.34,
+    "recognise": 101.7,
+    "total_in_process": 104.19
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 740,
+   "precision": 0.9973,
+   "recall": 1.0,
+   "f1": 0.9986,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "paddle_v6_medium_det1600",
+   "doc": "scan_db2518_noisy",
+   "rep": 0,
+   "wall_s": 100.83,
+   "peak_rss_mb": 5055.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.08,
+    "render": 0.16,
+    "load": 1.51,
+    "recognise": 97.42,
+    "total_in_process": 100.32
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 740,
+   "precision": 0.9973,
+   "recall": 1.0,
+   "f1": 0.9986,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "paddle_v6_medium_det1600",
+   "doc": "scan_plagiate_clean",
+   "rep": 0,
+   "wall_s": 124.9,
+   "peak_rss_mb": 5160.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.05,
+    "render": 0.24,
+    "load": 1.31,
+    "recognise": 121.93,
+    "total_in_process": 124.38
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 970,
+   "precision": 0.9887,
+   "recall": 0.9907,
+   "f1": 0.9897,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "paddle_v6_medium_det1600",
+   "doc": "scan_plagiate_noisy",
+   "rep": 0,
+   "wall_s": 119.2,
+   "peak_rss_mb": 4409.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.07,
+    "render": 0.16,
+    "load": 1.46,
+    "recognise": 116.01,
+    "total_in_process": 118.72
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 970,
+   "precision": 0.9897,
+   "recall": 0.9917,
+   "f1": 0.9907,
+   "umlaut_recall": 0.9912
+  },
+  {
+   "config": "paddle_v6_medium_det1600",
+   "doc": "gpt_p13",
+   "rep": 0,
+   "wall_s": 24.29,
+   "peak_rss_mb": 4040.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.06,
+    "render": 0.11,
+    "load": 1.34,
+    "recognise": 20.7,
+    "total_in_process": 23.07
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 73,
+   "text": "SCANNED DOCUMENT PAGE\nThis complete page is a single raster image.\nOCR should recover the lines and their approximate positions.\nResearch note: sample observations\nSample A - 25 participants\nSample B - 31 participants\nAverage response rate: 76.4%\nContact: example.org/contact (printed, NOT clickable)\nScanned table\nID\nVariable\nResult\nR1\nLanguage\nGerman\nR2\nFigure\nDiagram\nR3\nFormula\nx squared\nNotes: ä öü ßéñ 123,456.78\nPurpose: test page-level hybrid OCR detection."
+  },
+  {
+   "config": "rapidocr_v5_latin",
+   "doc": "scan_db2518_clean",
+   "rep": 0,
+   "wall_s": 6.3,
+   "peak_rss_mb": 1579.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.09,
+    "render": 0.24,
+    "load": 0.01,
+    "recognise": 4.79,
+    "total_in_process": 5.73
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 740,
+   "precision": 0.9973,
+   "recall": 1.0,
+   "f1": 0.9986,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "rapidocr_v5_latin",
+   "doc": "scan_db2518_noisy",
+   "rep": 0,
+   "wall_s": 5.22,
+   "peak_rss_mb": 1575.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.06,
+    "render": 0.16,
+    "load": 0.01,
+    "recognise": 4.41,
+    "total_in_process": 5.09
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 740,
+   "precision": 0.9973,
+   "recall": 1.0,
+   "f1": 0.9986,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "rapidocr_v5_latin",
+   "doc": "scan_plagiate_clean",
+   "rep": 0,
+   "wall_s": 6.26,
+   "peak_rss_mb": 1625.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.06,
+    "render": 0.23,
+    "load": 0.01,
+    "recognise": 5.39,
+    "total_in_process": 6.13
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 922,
+   "precision": 0.9924,
+   "recall": 0.9452,
+   "f1": 0.9683,
+   "umlaut_recall": 0.9035
+  },
+  {
+   "config": "rapidocr_v5_latin",
+   "doc": "scan_plagiate_noisy",
+   "rep": 0,
+   "wall_s": 5.87,
+   "peak_rss_mb": 1622.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.06,
+    "render": 0.15,
+    "load": 0.01,
+    "recognise": 5.07,
+    "total_in_process": 5.75
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 924,
+   "precision": 0.9935,
+   "recall": 0.9483,
+   "f1": 0.9704,
+   "umlaut_recall": 0.9298
+  },
+  {
+   "config": "rapidocr_v5_latin",
+   "doc": "gpt_p13",
+   "rep": 0,
+   "wall_s": 1.81,
+   "peak_rss_mb": 987.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.06,
+    "render": 0.07,
+    "load": 0.01,
+    "recognise": 1.1,
+    "total_in_process": 1.69
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 73,
+   "text": "SCANNED\nDOCUMENT\nPAGE\nThis\ncomplete\npage i\nis a\nsingle\nraster\nimage.\nOCR\nshould\nrecover \nthe\nlines\nand\ntheir\napproximate\npositions.\nResearch\nnote:\nsample\nobservations\nSample\nA - 25\nparticipants\nSample\nB - 31\nparticipants\nAverage\nresponse\nrate:\n76.4%\nContact:\nexample.org/contact\n(printed, NOT\nclickable)\nScanned\ntable\nID\nVariable\nResult\nR1\nLanguage\nGerman\nR2\nFigure\nDiagram\nR3\nFormula\nx squared\nNotes:\naöü ßén\n123,456.78\nPurpose:\ntest\npage-level hybrid\nOCR\ndetection."
+  },
+  {
+   "config": "rapidocr_v5_mobile_full",
+   "doc": "scan_db2518_clean",
+   "rep": 0,
+   "wall_s": 8.51,
+   "peak_rss_mb": 4099.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.05,
+    "render": 0.23,
+    "load": 0.01,
+    "recognise": 7.61,
+    "total_in_process": 8.36
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 740,
+   "precision": 0.9973,
+   "recall": 1.0,
+   "f1": 0.9986,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "rapidocr_v5_mobile_full",
+   "doc": "scan_db2518_noisy",
+   "rep": 0,
+   "wall_s": 8.41,
+   "peak_rss_mb": 3996.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.06,
+    "render": 0.16,
+    "load": 0.01,
+    "recognise": 7.57,
+    "total_in_process": 8.26
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 740,
+   "precision": 0.9973,
+   "recall": 1.0,
+   "f1": 0.9986,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "rapidocr_v5_mobile_full",
+   "doc": "scan_plagiate_clean",
+   "rep": 0,
+   "wall_s": 9.55,
+   "peak_rss_mb": 4086.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.06,
+    "render": 0.23,
+    "load": 0.01,
+    "recognise": 8.66,
+    "total_in_process": 9.41
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 971,
+   "precision": 0.9897,
+   "recall": 0.9928,
+   "f1": 0.9912,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "rapidocr_v5_mobile_full",
+   "doc": "scan_plagiate_noisy",
+   "rep": 0,
+   "wall_s": 9.09,
+   "peak_rss_mb": 3997.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.06,
+    "render": 0.15,
+    "load": 0.01,
+    "recognise": 8.27,
+    "total_in_process": 8.94
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 971,
+   "precision": 0.9918,
+   "recall": 0.9948,
+   "f1": 0.9933,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "rapidocr_v5_mobile_full",
+   "doc": "gpt_p13",
+   "rep": 0,
+   "wall_s": 2.55,
+   "peak_rss_mb": 2594.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.06,
+    "render": 0.1,
+    "load": 0.01,
+    "recognise": 1.81,
+    "total_in_process": 2.42
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 76,
+   "text": "SCANNED\nDOCUMENT\nPAGE\nThis\ncomplete\npage\nis a\nsingle\nraster\nimage.\nOCR\nshould\nrecover\nthe\nlines\nand\ntheir\napproximate\npositions.\nResearch\nnote:\nsample\nobservations\nSample\nA - 25\nparticipants\nSample\nB - 31\nparticipants\nAverage\nresponse\nrate:\n: 76.4%\nContact:\nexample.org/contact\n(printed,\nNOT\nclickable)\nScanned\ntable\nID\nVariable\nResult\nR1\nLanguage\nGerman\nR2\nFigure\nDiagram\nR3\nFormula\nsquared\nX\nNotes: ä ö ü ß é ñ\n123,456.78\nPurpose: test\npage-level\nhybrid\nOCR\ndetection."
+  },
+  {
+   "config": "rapidocr_v6_tiny",
+   "doc": "scan_db2518_clean",
+   "rep": 0,
+   "wall_s": 2.72,
+   "peak_rss_mb": 1184.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.06,
+    "render": 0.23,
+    "load": 0.01,
+    "recognise": 1.86,
+    "total_in_process": 2.6
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 739,
+   "precision": 0.9959,
+   "recall": 0.9973,
+   "f1": 0.9966,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "rapidocr_v6_tiny",
+   "doc": "scan_db2518_noisy",
+   "rep": 0,
+   "wall_s": 2.6,
+   "peak_rss_mb": 1169.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.06,
+    "render": 0.15,
+    "load": 0.01,
+    "recognise": 1.81,
+    "total_in_process": 2.48
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 737,
+   "precision": 0.9959,
+   "recall": 0.9946,
+   "f1": 0.9953,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "rapidocr_v6_tiny",
+   "doc": "scan_plagiate_clean",
+   "rep": 0,
+   "wall_s": 2.98,
+   "peak_rss_mb": 1183.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.06,
+    "render": 0.23,
+    "load": 0.01,
+    "recognise": 2.11,
+    "total_in_process": 2.86
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 948,
+   "precision": 0.9757,
+   "recall": 0.9556,
+   "f1": 0.9656,
+   "umlaut_recall": 0.9386
+  },
+  {
+   "config": "rapidocr_v6_tiny",
+   "doc": "scan_plagiate_noisy",
+   "rep": 0,
+   "wall_s": 2.81,
+   "peak_rss_mb": 1145.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.06,
+    "render": 0.15,
+    "load": 0.01,
+    "recognise": 2.03,
+    "total_in_process": 2.69
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 960,
+   "precision": 0.9917,
+   "recall": 0.9835,
+   "f1": 0.9876,
+   "umlaut_recall": 0.9912
+  },
+  {
+   "config": "rapidocr_v6_tiny",
+   "doc": "gpt_p13",
+   "rep": 0,
+   "wall_s": 1.17,
+   "peak_rss_mb": 729.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.06,
+    "render": 0.07,
+    "load": 0.01,
+    "recognise": 0.46,
+    "total_in_process": 1.05
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 75,
+   "text": "SCANNED DOCUMENT PAGE\nThis complete page is a single raster image.\nOCR should recover the lines and their approximate positions.\nResearch note: sample observations\nSample A - 25 participants\nSample B - 31 participants\nAverage response rate: 76.4%\nContact: example.org/contact (printed, NOT clickable)\nScanned table\nID\nVariable\nResult\nR1\nLanguage\nGerman\nR2\nFigure\nDiagram\nR3\nFormula\nx squared\nNotes: ä ö üß é ñ 123,456.78\nPurpose: test page-level hybrid OCR detection."
+  },
+  {
+   "config": "rapidocr_v6_tiny_full",
+   "doc": "scan_db2518_clean",
+   "rep": 0,
+   "wall_s": 4.67,
+   "peak_rss_mb": 2717.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.06,
+    "render": 0.23,
+    "load": 0.01,
+    "recognise": 3.77,
+    "total_in_process": 4.53
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 738,
+   "precision": 0.9959,
+   "recall": 0.9959,
+   "f1": 0.9959,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "rapidocr_v6_tiny_full",
+   "doc": "scan_db2518_noisy",
+   "rep": 0,
+   "wall_s": 4.45,
+   "peak_rss_mb": 2690.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.06,
+    "render": 0.15,
+    "load": 0.01,
+    "recognise": 3.66,
+    "total_in_process": 4.32
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 737,
+   "precision": 0.9946,
+   "recall": 0.9932,
+   "f1": 0.9939,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "rapidocr_v6_tiny_full",
+   "doc": "scan_plagiate_clean",
+   "rep": 0,
+   "wall_s": 4.89,
+   "peak_rss_mb": 2798.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.05,
+    "render": 0.23,
+    "load": 0.01,
+    "recognise": 4.01,
+    "total_in_process": 4.75
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 970,
+   "precision": 0.9897,
+   "recall": 0.9917,
+   "f1": 0.9907,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "rapidocr_v6_tiny_full",
+   "doc": "scan_plagiate_noisy",
+   "rep": 0,
+   "wall_s": 4.65,
+   "peak_rss_mb": 2696.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.06,
+    "render": 0.15,
+    "load": 0.01,
+    "recognise": 3.85,
+    "total_in_process": 4.52
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 970,
+   "precision": 0.9887,
+   "recall": 0.9907,
+   "f1": 0.9897,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "rapidocr_v6_tiny_full",
+   "doc": "gpt_p13",
+   "rep": 0,
+   "wall_s": 1.67,
+   "peak_rss_mb": 1777.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.06,
+    "render": 0.07,
+    "load": 0.01,
+    "recognise": 0.96,
+    "total_in_process": 1.54
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 76,
+   "text": "SCANNED DOCUMENT PAGE\nThis complete page is a single raster image.\nOCR should recover the lines and their approximate positions.\nResearch note: sample observations\nSample A - 25 participants\nSample B - 31 participants\nAverage response rate: 76.4%\nContact: example.org/contact (printed, NOT clickable)\nScanned table\nID\nVariable\nResult\nR1\nLanguage\nGerman\nR2\nFigure\nDiagram\nR3\nFormula\nx squared\nNotes: ä ö ü ß é ñ 123,456.78\nPurpose: test page-level hybrid OCR detection."
+  },
+  {
+   "config": "rapidocr_v6_small_full",
+   "doc": "scan_db2518_clean",
+   "rep": 0,
+   "wall_s": 10.31,
+   "peak_rss_mb": 4354.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.06,
+    "render": 0.23,
+    "load": 0.01,
+    "recognise": 9.3,
+    "total_in_process": 10.05
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 740,
+   "precision": 0.9973,
+   "recall": 1.0,
+   "f1": 0.9986,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "rapidocr_v6_small_full",
+   "doc": "scan_db2518_noisy",
+   "rep": 0,
+   "wall_s": 10.05,
+   "peak_rss_mb": 4268.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.08,
+    "render": 0.16,
+    "load": 0.01,
+    "recognise": 9.04,
+    "total_in_process": 9.76
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 731,
+   "precision": 0.9877,
+   "recall": 0.9783,
+   "f1": 0.983,
+   "umlaut_recall": 0.9909
+  },
+  {
+   "config": "rapidocr_v6_small_full",
+   "doc": "scan_plagiate_clean",
+   "rep": 0,
+   "wall_s": 11.43,
+   "peak_rss_mb": 4128.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.06,
+    "render": 0.24,
+    "load": 0.01,
+    "recognise": 10.52,
+    "total_in_process": 11.27
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 969,
+   "precision": 0.9907,
+   "recall": 0.9917,
+   "f1": 0.9912,
+   "umlaut_recall": 0.9912
+  },
+  {
+   "config": "rapidocr_v6_small_full",
+   "doc": "scan_plagiate_noisy",
+   "rep": 0,
+   "wall_s": 11.0,
+   "peak_rss_mb": 4049.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.06,
+    "render": 0.16,
+    "load": 0.01,
+    "recognise": 10.17,
+    "total_in_process": 10.85
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 963,
+   "precision": 0.9855,
+   "recall": 0.9804,
+   "f1": 0.9829,
+   "umlaut_recall": 0.9912
+  },
+  {
+   "config": "rapidocr_v6_small_full",
+   "doc": "gpt_p13",
+   "rep": 0,
+   "wall_s": 2.65,
+   "peak_rss_mb": 2437.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.06,
+    "render": 0.09,
+    "load": 0.01,
+    "recognise": 1.9,
+    "total_in_process": 2.52
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 71,
+   "text": "SCANNED DOCUMENT PAGE\nThis complete page is a single raster image.\nOCR should recover the lines and their approximate positions.\nResearch note: sample observations\nSample A - 25 participants\nSample B - 31 participants\nAverage response rate: 76.4%\nContact: example.org/contact (printed, NOT clickable)\nScanned table\nID\nVariable\nResult\nR1\nLanguage\nGerman\nR2\nFigure\nDiagram\nR3\nFormula\nx squared\nNotes: äöüßéñ 123,456.78\nPurpose: test page-level hybrid OCR detection."
+  },
+  {
+   "config": "rapidocr_v6_medium_full",
+   "doc": "scan_db2518_clean",
+   "rep": 0,
+   "wall_s": 71.07,
+   "peak_rss_mb": 6333.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.06,
+    "render": 0.23,
+    "load": 0.01,
+    "recognise": 70.08,
+    "total_in_process": 70.83
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 740,
+   "precision": 0.9973,
+   "recall": 1.0,
+   "f1": 0.9986,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "rapidocr_v6_medium_full",
+   "doc": "scan_db2518_noisy",
+   "rep": 0,
+   "wall_s": 44.99,
+   "peak_rss_mb": 8147.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.09,
+    "render": 0.16,
+    "load": 0.01,
+    "recognise": 43.83,
+    "total_in_process": 44.6
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 740,
+   "precision": 0.9973,
+   "recall": 1.0,
+   "f1": 0.9986,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "rapidocr_v6_medium_full",
+   "doc": "scan_plagiate_clean",
+   "rep": 0,
+   "wall_s": 51.07,
+   "peak_rss_mb": 8598.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.08,
+    "render": 0.24,
+    "load": 0.01,
+    "recognise": 50.01,
+    "total_in_process": 50.84
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 970,
+   "precision": 0.9887,
+   "recall": 0.9907,
+   "f1": 0.9897,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "rapidocr_v6_medium_full",
+   "doc": "scan_plagiate_noisy",
+   "rep": 0,
+   "wall_s": 49.49,
+   "peak_rss_mb": 8580.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.08,
+    "render": 0.16,
+    "load": 0.01,
+    "recognise": 48.55,
+    "total_in_process": 49.29
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 968,
+   "precision": 0.9876,
+   "recall": 0.9876,
+   "f1": 0.9876,
+   "umlaut_recall": 0.9912
+  },
+  {
+   "config": "rapidocr_v6_medium_full",
+   "doc": "gpt_p13",
+   "rep": 0,
+   "wall_s": 9.28,
+   "peak_rss_mb": 5334.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.08,
+    "render": 0.1,
+    "load": 0.01,
+    "recognise": 8.42,
+    "total_in_process": 9.1
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 72,
+   "text": "SCANNED DOCUMENT PAGE\nThis complete page is a single raster image.\nOCR should recover the lines and their approximate positions.\nResearch note: sample observations\nSample A - 25 participants\nSample B - 31 participants\nAverage response rate: 76.4%\nContact: example.org/contact (printed, NOT clickable)\nScanned table\nID\nVariable\nResult\nR1\nLanguage\nGerman\nR2\nFigure\nDiagram\nR3\nFormula\nx squared\nNotes: äöü ßéñ 123,456.78\nPurpose: test page-level hybrid OCR detection."
+  },
+  {
+   "config": "easyocr",
+   "doc": "scan_db2518_clean",
+   "rep": 0,
+   "wall_s": 133.67,
+   "peak_rss_mb": 7257.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.12,
+    "render": 0.29,
+    "load": 11.32,
+    "recognise": 116.99,
+    "total_in_process": 132.35
+   },
+   "version": "easyocr 1.7.2",
+   "n_words": 746,
+   "precision": 0.9839,
+   "recall": 0.9946,
+   "f1": 0.9892,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "easyocr",
+   "doc": "scan_db2518_noisy",
+   "rep": 0,
+   "wall_s": 106.29,
+   "peak_rss_mb": 9692.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.09,
+    "render": 0.16,
+    "load": 2.44,
+    "recognise": 99.55,
+    "total_in_process": 104.64
+   },
+   "version": "easyocr 1.7.2",
+   "n_words": 744,
+   "precision": 0.9798,
+   "recall": 0.9878,
+   "f1": 0.9838,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "easyocr",
+   "doc": "scan_plagiate_clean",
+   "rep": 0,
+   "wall_s": 100.11,
+   "peak_rss_mb": 8201.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.1,
+    "render": 0.23,
+    "load": 2.46,
+    "recognise": 93.4,
+    "total_in_process": 98.6
+   },
+   "version": "easyocr 1.7.2",
+   "n_words": 973,
+   "precision": 0.9928,
+   "recall": 0.9979,
+   "f1": 0.9954,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "easyocr",
+   "doc": "scan_plagiate_noisy",
+   "rep": 0,
+   "wall_s": 106.17,
+   "peak_rss_mb": 9541.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.09,
+    "render": 0.16,
+    "load": 2.39,
+    "recognise": 99.85,
+    "total_in_process": 104.9
+   },
+   "version": "easyocr 1.7.2",
+   "n_words": 970,
+   "precision": 0.9959,
+   "recall": 0.9979,
+   "f1": 0.9969,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "easyocr",
+   "doc": "gpt_p13",
+   "rep": 0,
+   "wall_s": 23.36,
+   "peak_rss_mb": 9388.0,
+   "host": "vpn-pool1-pnt-19349.uni-muenster.de",
+   "t": {
+    "import": 0.09,
+    "render": 0.14,
+    "load": 2.41,
+    "recognise": 17.3,
+    "total_in_process": 22.24
+   },
+   "version": "easyocr 1.7.2",
+   "n_words": 76,
+   "text": "SCANNED DOCUMENT PAGE\nThis complete page is a single raster image.\nOCR should recover the lines and their approximate positions.\nResearch note: sample observations\nSample A\n25 participants\nSample B\n31 participants\nAverage response rate: 76.4%\nContact: example org/contact (printed, NOT clickable)\nScanned table\nID\nVariable\nResult\nRl\nLanguage\nGerman\nR2\nFigure\nDiagram\nR3\nFormula\nX\nsquared\nNotes: ä ö ü ß g n 123,456.78\nPurpose: test page-level hybrid OCR detection."
+  }
+ ],
+ "vm": [
+  {
+   "config": "paddle_v6_medium",
+   "doc": "scan_db2518_clean",
+   "rep": 0,
+   "wall_s": 453.71,
+   "peak_rss_mb": 7117.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.36,
+    "render": 0.82,
+    "load": 14.51,
+    "recognise": 425.42,
+    "total_in_process": 445.33
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 740,
+   "precision": 0.9973,
+   "recall": 1.0,
+   "f1": 0.9986,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "paddle_v6_medium",
+   "doc": "scan_db2518_noisy",
+   "rep": 0,
+   "wall_s": 429.49,
+   "peak_rss_mb": 7140.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.09,
+    "render": 0.42,
+    "load": 2.02,
+    "recognise": 425.08,
+    "total_in_process": 428.7
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 740,
+   "precision": 0.9973,
+   "recall": 1.0,
+   "f1": 0.9986,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "paddle_v6_medium",
+   "doc": "scan_plagiate_clean",
+   "rep": 0,
+   "wall_s": 472.57,
+   "peak_rss_mb": 7114.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.11,
+    "render": 0.84,
+    "load": 2.53,
+    "recognise": 466.91,
+    "total_in_process": 471.61
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 970,
+   "precision": 0.9887,
+   "recall": 0.9907,
+   "f1": 0.9897,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "paddle_v6_medium",
+   "doc": "scan_plagiate_noisy",
+   "rep": 0,
+   "wall_s": 455.92,
+   "peak_rss_mb": 7050.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.09,
+    "render": 0.44,
+    "load": 2.04,
+    "recognise": 451.56,
+    "total_in_process": 455.23
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 967,
+   "precision": 0.9876,
+   "recall": 0.9866,
+   "f1": 0.9871,
+   "umlaut_recall": 0.9912
+  },
+  {
+   "config": "paddle_v6_medium",
+   "doc": "gpt_p13",
+   "rep": 0,
+   "wall_s": 96.14,
+   "peak_rss_mb": 6762.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.11,
+    "render": 0.22,
+    "load": 2.15,
+    "recognise": 91.64,
+    "total_in_process": 95.24
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 73,
+   "text": "SCANNED DOCUMENT PAGE\nThis complete page is a single raster image.\nOCR should recover the lines and their approximate positions.\nResearch note: sample observations\nSample A - 25 participants\nSample B - 31 participants\nAverage response rate: 76.4%\nContact: example.org/contact (printed, NOT clickable)\nScanned table\nID\nVariable\nResult\nR1\nLanguage\nGerman\nR2\nFigure\nDiagram\nR3\nFormula\nx squared\nNotes: äöü ß éñ 123,456.78\nPurpose: test page-level hybrid OCR detection."
+  },
+  {
+   "config": "tesseract",
+   "doc": "scan_db2518_clean",
+   "rep": 0,
+   "wall_s": 13.77,
+   "peak_rss_mb": 240.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.33,
+    "render": 0.8,
+    "load": 0.0,
+    "recognise": 11.83,
+    "total_in_process": 12.98
+   },
+   "version": "tesseract 5.3.4",
+   "n_words": 737,
+   "precision": 0.9824,
+   "recall": 0.981,
+   "f1": 0.9817,
+   "umlaut_recall": 0.9636
+  },
+  {
+   "config": "tesseract",
+   "doc": "scan_db2518_noisy",
+   "rep": 0,
+   "wall_s": 18.53,
+   "peak_rss_mb": 216.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.09,
+    "render": 0.45,
+    "load": 0.0,
+    "recognise": 17.85,
+    "total_in_process": 18.4
+   },
+   "version": "tesseract 5.3.4",
+   "n_words": 801,
+   "precision": 0.9089,
+   "recall": 0.9864,
+   "f1": 0.9461,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "tesseract",
+   "doc": "scan_plagiate_clean",
+   "rep": 0,
+   "wall_s": 15.05,
+   "peak_rss_mb": 231.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.09,
+    "render": 0.75,
+    "load": 0.0,
+    "recognise": 14.05,
+    "total_in_process": 14.91
+   },
+   "version": "tesseract 5.3.4",
+   "n_words": 971,
+   "precision": 0.9743,
+   "recall": 0.9773,
+   "f1": 0.9758,
+   "umlaut_recall": 0.9386
+  },
+  {
+   "config": "tesseract",
+   "doc": "scan_plagiate_noisy",
+   "rep": 0,
+   "wall_s": 17.99,
+   "peak_rss_mb": 216.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.09,
+    "render": 0.43,
+    "load": 0.0,
+    "recognise": 17.34,
+    "total_in_process": 17.87
+   },
+   "version": "tesseract 5.3.4",
+   "n_words": 970,
+   "precision": 0.9804,
+   "recall": 0.9824,
+   "f1": 0.9814,
+   "umlaut_recall": 0.9825
+  },
+  {
+   "config": "tesseract",
+   "doc": "gpt_p13",
+   "rep": 0,
+   "wall_s": 2.06,
+   "peak_rss_mb": 139.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.08,
+    "render": 0.21,
+    "load": 0.0,
+    "recognise": 1.65,
+    "total_in_process": 1.95
+   },
+   "version": "tesseract 5.3.4",
+   "n_words": 62,
+   "text": "SCANNED DOCUMENT PAGE\n\nThis complete page is a single raster image.\nOCR should recover the lines and their approximate positions.\n\nResearch note: sample observations\n\nSample A - 25 participants\nSample B - 31 participants\nAverage response rate: 76.4%\n\nContact: example.org/contact (printed, NOT clickable)\n\nScanned table\n\njo (erie\n\nNotes: adU& 6€N 123,456.78\nPurpose: test page-level hybrid OCR detection.\n"
+  },
+  {
+   "config": "tesseract_par4",
+   "doc": "scan_db2518_clean",
+   "rep": 0,
+   "wall_s": 6.22,
+   "peak_rss_mb": 232.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.09,
+    "render": 0.78,
+    "load": 0.0,
+    "recognise": 5.2,
+    "total_in_process": 6.09
+   },
+   "version": "tesseract 5.3.4",
+   "n_words": 737,
+   "precision": 0.9824,
+   "recall": 0.981,
+   "f1": 0.9817,
+   "umlaut_recall": 0.9636
+  },
+  {
+   "config": "tesseract_par4",
+   "doc": "scan_db2518_noisy",
+   "rep": 0,
+   "wall_s": 6.18,
+   "peak_rss_mb": 218.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.09,
+    "render": 0.44,
+    "load": 0.0,
+    "recognise": 5.5,
+    "total_in_process": 6.05
+   },
+   "version": "tesseract 5.3.4",
+   "n_words": 801,
+   "precision": 0.9089,
+   "recall": 0.9864,
+   "f1": 0.9461,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "tesseract_par4",
+   "doc": "scan_plagiate_clean",
+   "rep": 0,
+   "wall_s": 4.99,
+   "peak_rss_mb": 232.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.09,
+    "render": 0.77,
+    "load": 0.0,
+    "recognise": 3.98,
+    "total_in_process": 4.86
+   },
+   "version": "tesseract 5.3.4",
+   "n_words": 971,
+   "precision": 0.9743,
+   "recall": 0.9773,
+   "f1": 0.9758,
+   "umlaut_recall": 0.9386
+  },
+  {
+   "config": "tesseract_par4",
+   "doc": "scan_plagiate_noisy",
+   "rep": 0,
+   "wall_s": 5.51,
+   "peak_rss_mb": 218.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.09,
+    "render": 0.44,
+    "load": 0.0,
+    "recognise": 4.82,
+    "total_in_process": 5.37
+   },
+   "version": "tesseract 5.3.4",
+   "n_words": 970,
+   "precision": 0.9804,
+   "recall": 0.9824,
+   "f1": 0.9814,
+   "umlaut_recall": 0.9825
+  },
+  {
+   "config": "tesseract_par4",
+   "doc": "gpt_p13",
+   "rep": 0,
+   "wall_s": 1.92,
+   "peak_rss_mb": 139.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.09,
+    "render": 0.2,
+    "load": 0.0,
+    "recognise": 1.5,
+    "total_in_process": 1.8
+   },
+   "version": "tesseract 5.3.4",
+   "n_words": 62,
+   "text": "SCANNED DOCUMENT PAGE\n\nThis complete page is a single raster image.\nOCR should recover the lines and their approximate positions.\n\nResearch note: sample observations\n\nSample A - 25 participants\nSample B - 31 participants\nAverage response rate: 76.4%\n\nContact: example.org/contact (printed, NOT clickable)\n\nScanned table\n\njo (erie\n\nNotes: adU& 6€N 123,456.78\nPurpose: test page-level hybrid OCR detection.\n"
+  },
+  {
+   "config": "rapidocr_v5_latin",
+   "doc": "scan_db2518_clean",
+   "rep": 0,
+   "wall_s": 15.01,
+   "peak_rss_mb": 895.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.34,
+    "render": 0.82,
+    "load": 0.02,
+    "recognise": 10.58,
+    "total_in_process": 13.07
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 740,
+   "precision": 0.9973,
+   "recall": 1.0,
+   "f1": 0.9986,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "rapidocr_v5_latin",
+   "doc": "scan_db2518_noisy",
+   "rep": 0,
+   "wall_s": 8.54,
+   "peak_rss_mb": 881.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.08,
+    "render": 0.44,
+    "load": 0.03,
+    "recognise": 6.88,
+    "total_in_process": 8.26
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 740,
+   "precision": 0.9973,
+   "recall": 1.0,
+   "f1": 0.9986,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "rapidocr_v5_latin",
+   "doc": "scan_plagiate_clean",
+   "rep": 0,
+   "wall_s": 11.24,
+   "peak_rss_mb": 883.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.09,
+    "render": 0.74,
+    "load": 0.02,
+    "recognise": 9.29,
+    "total_in_process": 10.94
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 922,
+   "precision": 0.9924,
+   "recall": 0.9452,
+   "f1": 0.9683,
+   "umlaut_recall": 0.9035
+  },
+  {
+   "config": "rapidocr_v5_latin",
+   "doc": "scan_plagiate_noisy",
+   "rep": 0,
+   "wall_s": 10.51,
+   "peak_rss_mb": 883.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.09,
+    "render": 0.44,
+    "load": 0.02,
+    "recognise": 8.78,
+    "total_in_process": 10.19
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 924,
+   "precision": 0.9935,
+   "recall": 0.9483,
+   "f1": 0.9704,
+   "umlaut_recall": 0.9298
+  },
+  {
+   "config": "rapidocr_v5_latin",
+   "doc": "gpt_p13",
+   "rep": 0,
+   "wall_s": 3.59,
+   "peak_rss_mb": 598.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.1,
+    "render": 0.2,
+    "load": 0.02,
+    "recognise": 2.03,
+    "total_in_process": 3.27
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 73,
+   "text": "SCANNED\nDOCUMENT\nPAGE\nThis\ncomplete\npage i\nis a\nsingle\nraster\nimage.\nOCR\nshould\nrecover \nthe\nlines\nand\ntheir\napproximate\npositions.\nResearch\nnote:\nsample\nobservations\nSample\nA - 25\nparticipants\nSample\nB - 31\nparticipants\nAverage\nresponse\nrate:\n76.4%\nContact:\nexample.org/contact\n(printed, NOT\nclickable)\nScanned\ntable\nID\nVariable\nResult\nR1\nLanguage\nGerman\nR2\nFigure\nDiagram\nR3\nFormula\nx squared\nNotes:\naöü ßén\n123,456.78\nPurpose:\ntest\npage-level hybrid\nOCR\ndetection."
+  },
+  {
+   "config": "paddle_v5_mobile",
+   "doc": "scan_db2518_clean",
+   "rep": 0,
+   "wall_s": 130.86,
+   "peak_rss_mb": 3372.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.09,
+    "render": 0.83,
+    "load": 4.6,
+    "recognise": 123.49,
+    "total_in_process": 130.16
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 740,
+   "precision": 0.9973,
+   "recall": 1.0,
+   "f1": 0.9986,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "paddle_v5_mobile",
+   "doc": "scan_db2518_noisy",
+   "rep": 0,
+   "wall_s": 124.97,
+   "peak_rss_mb": 3351.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.1,
+    "render": 0.44,
+    "load": 1.41,
+    "recognise": 121.18,
+    "total_in_process": 124.25
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 740,
+   "precision": 0.9946,
+   "recall": 0.9973,
+   "f1": 0.9959,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "paddle_v5_mobile",
+   "doc": "scan_plagiate_clean",
+   "rep": 0,
+   "wall_s": 143.03,
+   "peak_rss_mb": 3338.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.1,
+    "render": 0.8,
+    "load": 1.38,
+    "recognise": 138.88,
+    "total_in_process": 142.35
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 970,
+   "precision": 0.9918,
+   "recall": 0.9938,
+   "f1": 0.9928,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "paddle_v5_mobile",
+   "doc": "scan_plagiate_noisy",
+   "rep": 0,
+   "wall_s": 141.25,
+   "peak_rss_mb": 3329.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.1,
+    "render": 0.44,
+    "load": 1.33,
+    "recognise": 137.39,
+    "total_in_process": 140.3
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 970,
+   "precision": 0.9907,
+   "recall": 0.9928,
+   "f1": 0.9917,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "paddle_v5_mobile",
+   "doc": "gpt_p13",
+   "rep": 0,
+   "wall_s": 30.61,
+   "peak_rss_mb": 3126.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.1,
+    "render": 0.23,
+    "load": 1.45,
+    "recognise": 27.04,
+    "total_in_process": 29.98
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 77,
+   "text": "SCANNED\nDOCUMENT\nPAGE\nThis complete\npage is a single raster\n image.\nOCR should\nd recover\nthe\nlines and their\napproximate\npositions.\nResearch\nnote:\nsample\nobservations\nSample A - 25\nparticipants\n\nSample B - 31 participants\nAverage response rate: 76.4%\nContact: example.org/contact\n(printed, NOT clickable)\nScanned\ntable\nID\nVariable\nResult\nR1\nLanguage\nGerman\nR2\nFigure\nDiagram\nR3\nFormula\nx squared\nNotes: ä ö ü ß é ñ 123,456.78\nPurpose: test\npage-level hybrid OCR detection."
+  },
+  {
+   "config": "paddle_v6_tiny",
+   "doc": "scan_db2518_clean",
+   "rep": 0,
+   "wall_s": 64.17,
+   "peak_rss_mb": 2693.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.09,
+    "render": 0.85,
+    "load": 4.52,
+    "recognise": 56.86,
+    "total_in_process": 63.42
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 739,
+   "precision": 0.9946,
+   "recall": 0.9959,
+   "f1": 0.9953,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "paddle_v6_tiny",
+   "doc": "scan_db2518_noisy",
+   "rep": 0,
+   "wall_s": 60.95,
+   "peak_rss_mb": 2637.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.11,
+    "render": 0.49,
+    "load": 1.78,
+    "recognise": 56.71,
+    "total_in_process": 60.25
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 739,
+   "precision": 0.9946,
+   "recall": 0.9959,
+   "f1": 0.9953,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "paddle_v6_tiny",
+   "doc": "scan_plagiate_clean",
+   "rep": 0,
+   "wall_s": 64.23,
+   "peak_rss_mb": 2687.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.1,
+    "render": 0.84,
+    "load": 1.5,
+    "recognise": 59.98,
+    "total_in_process": 63.59
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 970,
+   "precision": 0.9887,
+   "recall": 0.9907,
+   "f1": 0.9897,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "paddle_v6_tiny",
+   "doc": "scan_plagiate_noisy",
+   "rep": 0,
+   "wall_s": 63.66,
+   "peak_rss_mb": 2631.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.08,
+    "render": 0.43,
+    "load": 1.53,
+    "recognise": 59.88,
+    "total_in_process": 63.0
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 970,
+   "precision": 0.9897,
+   "recall": 0.9917,
+   "f1": 0.9907,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "paddle_v6_tiny",
+   "doc": "gpt_p13",
+   "rep": 0,
+   "wall_s": 17.51,
+   "peak_rss_mb": 2409.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.11,
+    "render": 0.2,
+    "load": 1.54,
+    "recognise": 13.78,
+    "total_in_process": 16.81
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 76,
+   "text": "SCANNED DOCUMENT PAGE\nThis complete page is a single raster image.\nOCR should recover the lines and their approximate positions.\nResearch note: sample observations\nSample A - 25 participants\nSample B - 31 participants\nAverage response rate: 76.4%\nContact: example.org/contact (printed, NOT clickable)\nScanned table\nID\nVariable\nResult\nR1\nLanguage\nGerman\nR2\nFigure\nDiagram\nR3\nFormula\nx squared\nNotes: ä ö ü ß é ñ 123,456.78\nPurpose: test page-level hybrid OCR detection."
+  },
+  {
+   "config": "paddle_v6_small",
+   "doc": "scan_db2518_clean",
+   "rep": 0,
+   "wall_s": 129.21,
+   "peak_rss_mb": 3519.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.12,
+    "render": 0.83,
+    "load": 6.15,
+    "recognise": 120.14,
+    "total_in_process": 128.43
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 738,
+   "precision": 0.9959,
+   "recall": 0.9959,
+   "f1": 0.9959,
+   "umlaut_recall": 0.9909
+  },
+  {
+   "config": "paddle_v6_small",
+   "doc": "scan_db2518_noisy",
+   "rep": 0,
+   "wall_s": 119.91,
+   "peak_rss_mb": 3442.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.09,
+    "render": 0.45,
+    "load": 2.01,
+    "recognise": 115.54,
+    "total_in_process": 119.22
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 728,
+   "precision": 0.9835,
+   "recall": 0.9702,
+   "f1": 0.9768,
+   "umlaut_recall": 0.9909
+  },
+  {
+   "config": "paddle_v6_small",
+   "doc": "scan_plagiate_clean",
+   "rep": 0,
+   "wall_s": 133.98,
+   "peak_rss_mb": 3430.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.09,
+    "render": 0.76,
+    "load": 1.92,
+    "recognise": 129.17,
+    "total_in_process": 133.02
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 969,
+   "precision": 0.9897,
+   "recall": 0.9907,
+   "f1": 0.9902,
+   "umlaut_recall": 0.9912
+  },
+  {
+   "config": "paddle_v6_small",
+   "doc": "scan_plagiate_noisy",
+   "rep": 0,
+   "wall_s": 130.37,
+   "peak_rss_mb": 3449.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.08,
+    "render": 0.42,
+    "load": 1.94,
+    "recognise": 126.15,
+    "total_in_process": 129.69
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 956,
+   "precision": 0.9759,
+   "recall": 0.9638,
+   "f1": 0.9699,
+   "umlaut_recall": 0.9211
+  },
+  {
+   "config": "paddle_v6_small",
+   "doc": "gpt_p13",
+   "rep": 0,
+   "wall_s": 29.37,
+   "peak_rss_mb": 3170.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.09,
+    "render": 0.21,
+    "load": 2.09,
+    "recognise": 25.13,
+    "total_in_process": 28.7
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 73,
+   "text": "SCANNED DOCUMENT PAGE\nThis complete page is a single raster image.\nOCR should recover the lines and their approximate positions.\nResearch note: sample observations\nSample A - 25 participants\nSample B - 31 participants\nAverage response rate: 76.4%\nContact: example.org/contact (printed, NOT clickable)\nScanned table\nID\nVariable\nResult\nR1\nLanguage\nGerman\nR2\nFigure\nDiagram\nR3\nFormula\nx squared\nNotes: ä ö üßéñ 123,456.78\nPurpose: test page-level hybrid OCR detection."
+  },
+  {
+   "config": "paddle_v6_small_det1600",
+   "doc": "scan_db2518_clean",
+   "rep": 0,
+   "wall_s": 64.92,
+   "peak_rss_mb": 1410.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.1,
+    "render": 0.78,
+    "load": 2.02,
+    "recognise": 60.26,
+    "total_in_process": 64.25
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 735,
+   "precision": 0.9905,
+   "recall": 0.9864,
+   "f1": 0.9885,
+   "umlaut_recall": 0.9909
+  },
+  {
+   "config": "paddle_v6_small_det1600",
+   "doc": "scan_db2518_noisy",
+   "rep": 0,
+   "wall_s": 61.21,
+   "peak_rss_mb": 1418.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.09,
+    "render": 0.45,
+    "load": 2.02,
+    "recognise": 56.86,
+    "total_in_process": 60.57
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 728,
+   "precision": 0.9835,
+   "recall": 0.9702,
+   "f1": 0.9768,
+   "umlaut_recall": 0.9909
+  },
+  {
+   "config": "paddle_v6_small_det1600",
+   "doc": "scan_plagiate_clean",
+   "rep": 0,
+   "wall_s": 78.28,
+   "peak_rss_mb": 1405.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.09,
+    "render": 0.8,
+    "load": 2.01,
+    "recognise": 73.61,
+    "total_in_process": 77.63
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 973,
+   "precision": 0.9846,
+   "recall": 0.9897,
+   "f1": 0.9871,
+   "umlaut_recall": 0.9912
+  },
+  {
+   "config": "paddle_v6_small_det1600",
+   "doc": "scan_plagiate_noisy",
+   "rep": 0,
+   "wall_s": 69.44,
+   "peak_rss_mb": 1403.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.09,
+    "render": 0.44,
+    "load": 1.88,
+    "recognise": 65.35,
+    "total_in_process": 68.8
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 959,
+   "precision": 0.9802,
+   "recall": 0.9711,
+   "f1": 0.9756,
+   "umlaut_recall": 0.9561
+  },
+  {
+   "config": "paddle_v6_small_det1600",
+   "doc": "gpt_p13",
+   "rep": 0,
+   "wall_s": 13.15,
+   "peak_rss_mb": 1131.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.09,
+    "render": 0.2,
+    "load": 1.98,
+    "recognise": 9.18,
+    "total_in_process": 12.53
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 71,
+   "text": "SCANNED DOCUMENT PAGE\nThis complete page is a single raster image.\nOCR should recover the lines and their approximate positions.\nResearch note: sample observations\nSample A - 25 participants\nSample B - 31 participants\nAverage response rate: 76.4%\nContact: example.org/contact (printed, NOT clickable)\nScanned table\nID\nVariable\nResult\nR1\nLanguage\nGerman\nR2\nFigure\nDiagram\nR3\nFormula\nx squared\nNotes: äöüßéñ 123,456.78\nPurpose: test page-level hybrid OCR detection."
+  },
+  {
+   "config": "paddle_v6_medium_det1600",
+   "doc": "scan_db2518_clean",
+   "rep": 0,
+   "wall_s": 184.76,
+   "peak_rss_mb": 2284.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.09,
+    "render": 0.79,
+    "load": 2.1,
+    "recognise": 179.99,
+    "total_in_process": 184.07
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 740,
+   "precision": 0.9973,
+   "recall": 1.0,
+   "f1": 0.9986,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "paddle_v6_medium_det1600",
+   "doc": "scan_db2518_noisy",
+   "rep": 0,
+   "wall_s": 183.71,
+   "peak_rss_mb": 2230.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.11,
+    "render": 0.48,
+    "load": 2.18,
+    "recognise": 178.88,
+    "total_in_process": 182.74
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 740,
+   "precision": 0.9973,
+   "recall": 1.0,
+   "f1": 0.9986,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "paddle_v6_medium_det1600",
+   "doc": "scan_plagiate_clean",
+   "rep": 0,
+   "wall_s": 229.34,
+   "peak_rss_mb": 2215.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.1,
+    "render": 0.78,
+    "load": 2.21,
+    "recognise": 224.36,
+    "total_in_process": 228.56
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 970,
+   "precision": 0.9887,
+   "recall": 0.9907,
+   "f1": 0.9897,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "paddle_v6_medium_det1600",
+   "doc": "scan_plagiate_noisy",
+   "rep": 0,
+   "wall_s": 205.23,
+   "peak_rss_mb": 2323.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.1,
+    "render": 0.48,
+    "load": 2.21,
+    "recognise": 200.53,
+    "total_in_process": 204.5
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 970,
+   "precision": 0.9897,
+   "recall": 0.9917,
+   "f1": 0.9907,
+   "umlaut_recall": 0.9912
+  },
+  {
+   "config": "paddle_v6_medium_det1600",
+   "doc": "gpt_p13",
+   "rep": 0,
+   "wall_s": 34.04,
+   "peak_rss_mb": 1905.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.09,
+    "render": 0.21,
+    "load": 2.09,
+    "recognise": 29.51,
+    "total_in_process": 33.07
+   },
+   "version": "paddleocr 3.7.0",
+   "n_words": 73,
+   "text": "SCANNED DOCUMENT PAGE\nThis complete page is a single raster image.\nOCR should recover the lines and their approximate positions.\nResearch note: sample observations\nSample A - 25 participants\nSample B - 31 participants\nAverage response rate: 76.4%\nContact: example.org/contact (printed, NOT clickable)\nScanned table\nID\nVariable\nResult\nR1\nLanguage\nGerman\nR2\nFigure\nDiagram\nR3\nFormula\nx squared\nNotes: ä öü ßéñ 123,456.78\nPurpose: test page-level hybrid OCR detection."
+  },
+  {
+   "config": "rapidocr_v5_mobile_full",
+   "doc": "scan_db2518_clean",
+   "rep": 0,
+   "wall_s": 15.62,
+   "peak_rss_mb": 1945.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.1,
+    "render": 0.81,
+    "load": 0.02,
+    "recognise": 13.38,
+    "total_in_process": 15.11
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 740,
+   "precision": 0.9973,
+   "recall": 1.0,
+   "f1": 0.9986,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "rapidocr_v5_mobile_full",
+   "doc": "scan_db2518_noisy",
+   "rep": 0,
+   "wall_s": 14.79,
+   "peak_rss_mb": 1972.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.09,
+    "render": 0.46,
+    "load": 0.02,
+    "recognise": 13.05,
+    "total_in_process": 14.51
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 740,
+   "precision": 0.9973,
+   "recall": 1.0,
+   "f1": 0.9986,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "rapidocr_v5_mobile_full",
+   "doc": "scan_plagiate_clean",
+   "rep": 0,
+   "wall_s": 16.28,
+   "peak_rss_mb": 1967.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.11,
+    "render": 0.78,
+    "load": 0.02,
+    "recognise": 14.26,
+    "total_in_process": 16.0
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 971,
+   "precision": 0.9897,
+   "recall": 0.9928,
+   "f1": 0.9912,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "rapidocr_v5_mobile_full",
+   "doc": "scan_plagiate_noisy",
+   "rep": 0,
+   "wall_s": 15.11,
+   "peak_rss_mb": 1985.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.1,
+    "render": 0.48,
+    "load": 0.02,
+    "recognise": 13.37,
+    "total_in_process": 14.8
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 971,
+   "precision": 0.9918,
+   "recall": 0.9948,
+   "f1": 0.9933,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "rapidocr_v5_mobile_full",
+   "doc": "gpt_p13",
+   "rep": 0,
+   "wall_s": 5.59,
+   "peak_rss_mb": 1395.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.1,
+    "render": 0.21,
+    "load": 0.02,
+    "recognise": 4.12,
+    "total_in_process": 5.33
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 76,
+   "text": "SCANNED\nDOCUMENT\nPAGE\nThis\ncomplete\npage\nis a\nsingle\nraster\nimage.\nOCR\nshould\nrecover\nthe\nlines\nand\ntheir\napproximate\npositions.\nResearch\nnote:\nsample\nobservations\nSample\nA - 25\nparticipants\nSample\nB - 31\nparticipants\nAverage\nresponse\nrate:\n: 76.4%\nContact:\nexample.org/contact\n(printed,\nNOT\nclickable)\nScanned\ntable\nID\nVariable\nResult\nR1\nLanguage\nGerman\nR2\nFigure\nDiagram\nR3\nFormula\nsquared\nX\nNotes: ä ö ü ß é ñ\n123,456.78\nPurpose: test\npage-level\nhybrid\nOCR\ndetection."
+  },
+  {
+   "config": "rapidocr_v6_tiny",
+   "doc": "scan_db2518_clean",
+   "rep": 0,
+   "wall_s": 10.36,
+   "peak_rss_mb": 713.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.09,
+    "render": 0.81,
+    "load": 0.02,
+    "recognise": 8.29,
+    "total_in_process": 10.08
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 739,
+   "precision": 0.9959,
+   "recall": 0.9973,
+   "f1": 0.9966,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "rapidocr_v6_tiny",
+   "doc": "scan_db2518_noisy",
+   "rep": 0,
+   "wall_s": 4.97,
+   "peak_rss_mb": 752.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.11,
+    "render": 0.45,
+    "load": 0.02,
+    "recognise": 3.27,
+    "total_in_process": 4.67
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 737,
+   "precision": 0.9959,
+   "recall": 0.9946,
+   "f1": 0.9953,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "rapidocr_v6_tiny",
+   "doc": "scan_plagiate_clean",
+   "rep": 0,
+   "wall_s": 6.16,
+   "peak_rss_mb": 744.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.1,
+    "render": 0.77,
+    "load": 0.02,
+    "recognise": 4.16,
+    "total_in_process": 5.88
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 961,
+   "precision": 0.9761,
+   "recall": 0.969,
+   "f1": 0.9725,
+   "umlaut_recall": 0.9649
+  },
+  {
+   "config": "rapidocr_v6_tiny",
+   "doc": "scan_plagiate_noisy",
+   "rep": 0,
+   "wall_s": 5.54,
+   "peak_rss_mb": 753.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.09,
+    "render": 0.44,
+    "load": 0.02,
+    "recognise": 3.9,
+    "total_in_process": 5.28
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 960,
+   "precision": 0.9917,
+   "recall": 0.9835,
+   "f1": 0.9876,
+   "umlaut_recall": 0.9912
+  },
+  {
+   "config": "rapidocr_v6_tiny",
+   "doc": "gpt_p13",
+   "rep": 0,
+   "wall_s": 2.44,
+   "peak_rss_mb": 524.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.1,
+    "render": 0.19,
+    "load": 0.02,
+    "recognise": 1.04,
+    "total_in_process": 2.16
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 75,
+   "text": "SCANNED DOCUMENT PAGE\nThis complete page is a single raster image.\nOCR should recover the lines and their approximate positions.\nResearch note: sample observations\nSample A - 25 participants\nSample B - 31 participants\nAverage response rate: 76.4%\nContact: example.org/contact (printed, NOT clickable)\nScanned table\nID\nVariable\nResult\nR1\nLanguage\nGerman\nR2\nFigure\nDiagram\nR3\nFormula\nx squared\nNotes: ä ö üß é ñ 123,456.78\nPurpose: test page-level hybrid OCR detection."
+  },
+  {
+   "config": "rapidocr_v6_tiny_full",
+   "doc": "scan_db2518_clean",
+   "rep": 0,
+   "wall_s": 8.64,
+   "peak_rss_mb": 1529.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.09,
+    "render": 0.81,
+    "load": 0.02,
+    "recognise": 6.6,
+    "total_in_process": 8.37
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 738,
+   "precision": 0.9959,
+   "recall": 0.9959,
+   "f1": 0.9959,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "rapidocr_v6_tiny_full",
+   "doc": "scan_db2518_noisy",
+   "rep": 0,
+   "wall_s": 8.6,
+   "peak_rss_mb": 1527.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.1,
+    "render": 0.44,
+    "load": 0.02,
+    "recognise": 6.85,
+    "total_in_process": 8.33
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 737,
+   "precision": 0.9946,
+   "recall": 0.9932,
+   "f1": 0.9939,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "rapidocr_v6_tiny_full",
+   "doc": "scan_plagiate_clean",
+   "rep": 0,
+   "wall_s": 9.03,
+   "peak_rss_mb": 1584.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.09,
+    "render": 0.79,
+    "load": 0.02,
+    "recognise": 7.02,
+    "total_in_process": 8.77
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 970,
+   "precision": 0.9897,
+   "recall": 0.9917,
+   "f1": 0.9907,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "rapidocr_v6_tiny_full",
+   "doc": "scan_plagiate_noisy",
+   "rep": 0,
+   "wall_s": 8.9,
+   "peak_rss_mb": 1589.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.09,
+    "render": 0.47,
+    "load": 0.02,
+    "recognise": 7.19,
+    "total_in_process": 8.63
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 970,
+   "precision": 0.9887,
+   "recall": 0.9907,
+   "f1": 0.9897,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "rapidocr_v6_tiny_full",
+   "doc": "gpt_p13",
+   "rep": 0,
+   "wall_s": 3.98,
+   "peak_rss_mb": 1072.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.1,
+    "render": 0.21,
+    "load": 0.02,
+    "recognise": 2.49,
+    "total_in_process": 3.7
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 76,
+   "text": "SCANNED DOCUMENT PAGE\nThis complete page is a single raster image.\nOCR should recover the lines and their approximate positions.\nResearch note: sample observations\nSample A - 25 participants\nSample B - 31 participants\nAverage response rate: 76.4%\nContact: example.org/contact (printed, NOT clickable)\nScanned table\nID\nVariable\nResult\nR1\nLanguage\nGerman\nR2\nFigure\nDiagram\nR3\nFormula\nx squared\nNotes: ä ö ü ß é ñ 123,456.78\nPurpose: test page-level hybrid OCR detection."
+  },
+  {
+   "config": "rapidocr_v6_small_full",
+   "doc": "scan_db2518_clean",
+   "rep": 0,
+   "wall_s": 16.73,
+   "peak_rss_mb": 2012.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.09,
+    "render": 0.85,
+    "load": 0.02,
+    "recognise": 14.65,
+    "total_in_process": 16.47
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 740,
+   "precision": 0.9973,
+   "recall": 1.0,
+   "f1": 0.9986,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "rapidocr_v6_small_full",
+   "doc": "scan_db2518_noisy",
+   "rep": 0,
+   "wall_s": 16.32,
+   "peak_rss_mb": 2014.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.09,
+    "render": 0.46,
+    "load": 0.02,
+    "recognise": 14.61,
+    "total_in_process": 16.02
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 731,
+   "precision": 0.9877,
+   "recall": 0.9783,
+   "f1": 0.983,
+   "umlaut_recall": 0.9909
+  },
+  {
+   "config": "rapidocr_v6_small_full",
+   "doc": "scan_plagiate_clean",
+   "rep": 0,
+   "wall_s": 17.71,
+   "peak_rss_mb": 2053.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.1,
+    "render": 0.77,
+    "load": 0.02,
+    "recognise": 15.67,
+    "total_in_process": 17.42
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 970,
+   "precision": 0.9918,
+   "recall": 0.9938,
+   "f1": 0.9928,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "rapidocr_v6_small_full",
+   "doc": "scan_plagiate_noisy",
+   "rep": 0,
+   "wall_s": 17.71,
+   "peak_rss_mb": 2034.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.1,
+    "render": 0.45,
+    "load": 0.02,
+    "recognise": 15.97,
+    "total_in_process": 17.38
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 965,
+   "precision": 0.9876,
+   "recall": 0.9845,
+   "f1": 0.986,
+   "umlaut_recall": 0.9912
+  },
+  {
+   "config": "rapidocr_v6_small_full",
+   "doc": "gpt_p13",
+   "rep": 0,
+   "wall_s": 6.28,
+   "peak_rss_mb": 1432.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.09,
+    "render": 0.21,
+    "load": 0.02,
+    "recognise": 4.76,
+    "total_in_process": 6.01
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 71,
+   "text": "SCANNED DOCUMENT PAGE\nThis complete page is a single raster image.\nOCR should recover the lines and their approximate positions.\nResearch note: sample observations\nSample A - 25 participants\nSample B - 31 participants\nAverage response rate: 76.4%\nContact: example.org/contact (printed, NOT clickable)\nScanned table\nID\nVariable\nResult\nR1\nLanguage\nGerman\nR2\nFigure\nDiagram\nR3\nFormula\nx squared\nNotes: äöüßéñ 123,456.78\nPurpose: test page-level hybrid OCR detection."
+  },
+  {
+   "config": "rapidocr_v6_medium_full",
+   "doc": "scan_db2518_clean",
+   "rep": 0,
+   "wall_s": 99.03,
+   "peak_rss_mb": 3556.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.09,
+    "render": 0.77,
+    "load": 0.02,
+    "recognise": 97.01,
+    "total_in_process": 98.74
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 740,
+   "precision": 0.9973,
+   "recall": 1.0,
+   "f1": 0.9986,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "rapidocr_v6_medium_full",
+   "doc": "scan_db2518_noisy",
+   "rep": 0,
+   "wall_s": 47.75,
+   "peak_rss_mb": 3558.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.09,
+    "render": 0.46,
+    "load": 0.02,
+    "recognise": 46.05,
+    "total_in_process": 47.47
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 740,
+   "precision": 0.9973,
+   "recall": 1.0,
+   "f1": 0.9986,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "rapidocr_v6_medium_full",
+   "doc": "scan_plagiate_clean",
+   "rep": 0,
+   "wall_s": 53.65,
+   "peak_rss_mb": 3548.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.08,
+    "render": 0.78,
+    "load": 0.02,
+    "recognise": 51.63,
+    "total_in_process": 53.36
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 970,
+   "precision": 0.9887,
+   "recall": 0.9907,
+   "f1": 0.9897,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "rapidocr_v6_medium_full",
+   "doc": "scan_plagiate_noisy",
+   "rep": 0,
+   "wall_s": 50.38,
+   "peak_rss_mb": 3579.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.09,
+    "render": 0.46,
+    "load": 0.02,
+    "recognise": 48.7,
+    "total_in_process": 50.1
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 968,
+   "precision": 0.9876,
+   "recall": 0.9876,
+   "f1": 0.9876,
+   "umlaut_recall": 0.9912
+  },
+  {
+   "config": "rapidocr_v6_medium_full",
+   "doc": "gpt_p13",
+   "rep": 0,
+   "wall_s": 15.45,
+   "peak_rss_mb": 2742.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.09,
+    "render": 0.21,
+    "load": 0.02,
+    "recognise": 14.02,
+    "total_in_process": 15.18
+   },
+   "version": "rapidocr 3.10.0",
+   "n_words": 72,
+   "text": "SCANNED DOCUMENT PAGE\nThis complete page is a single raster image.\nOCR should recover the lines and their approximate positions.\nResearch note: sample observations\nSample A - 25 participants\nSample B - 31 participants\nAverage response rate: 76.4%\nContact: example.org/contact (printed, NOT clickable)\nScanned table\nID\nVariable\nResult\nR1\nLanguage\nGerman\nR2\nFigure\nDiagram\nR3\nFormula\nx squared\nNotes: äöü ßéñ 123,456.78\nPurpose: test page-level hybrid OCR detection."
+  },
+  {
+   "config": "easyocr",
+   "doc": "scan_db2518_clean",
+   "rep": 0,
+   "wall_s": 96.92,
+   "peak_rss_mb": 4728.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.35,
+    "render": 0.82,
+    "load": 4.6,
+    "recognise": 78.48,
+    "total_in_process": 95.52
+   },
+   "version": "easyocr 1.7.2",
+   "n_words": 747,
+   "precision": 0.9853,
+   "recall": 0.9973,
+   "f1": 0.9912,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "easyocr",
+   "doc": "scan_db2518_noisy",
+   "rep": 0,
+   "wall_s": 81.71,
+   "peak_rss_mb": 4718.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.24,
+    "render": 0.46,
+    "load": 2.49,
+    "recognise": 73.77,
+    "total_in_process": 80.64
+   },
+   "version": "easyocr 1.7.2",
+   "n_words": 744,
+   "precision": 0.9798,
+   "recall": 0.9878,
+   "f1": 0.9838,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "easyocr",
+   "doc": "scan_plagiate_clean",
+   "rep": 0,
+   "wall_s": 84.6,
+   "peak_rss_mb": 4723.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.09,
+    "render": 0.76,
+    "load": 2.41,
+    "recognise": 76.79,
+    "total_in_process": 83.38
+   },
+   "version": "easyocr 1.7.2",
+   "n_words": 973,
+   "precision": 0.9928,
+   "recall": 0.9979,
+   "f1": 0.9954,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "easyocr",
+   "doc": "scan_plagiate_noisy",
+   "rep": 0,
+   "wall_s": 84.59,
+   "peak_rss_mb": 4722.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.1,
+    "render": 0.45,
+    "load": 2.47,
+    "recognise": 76.84,
+    "total_in_process": 83.34
+   },
+   "version": "easyocr 1.7.2",
+   "n_words": 970,
+   "precision": 0.9959,
+   "recall": 0.9979,
+   "f1": 0.9969,
+   "umlaut_recall": 1.0
+  },
+  {
+   "config": "easyocr",
+   "doc": "gpt_p13",
+   "rep": 0,
+   "wall_s": 23.79,
+   "peak_rss_mb": 4576.0,
+   "host": "pdfa11y-api",
+   "t": {
+    "import": 0.1,
+    "render": 0.22,
+    "load": 2.37,
+    "recognise": 16.68,
+    "total_in_process": 22.7
+   },
+   "version": "easyocr 1.7.2",
+   "n_words": 76,
+   "text": "SCANNED DOCUMENT PAGE\nThis complete page is a single raster image.\nOCR should recover the lines and their approximate positions.\nResearch note: sample observations\nSample A\n25 participants\nSample B\n31 participants\nAverage response rate: 76.4%\nContact: example org/contact (printed, NOT clickable)\nScanned table\nID\nVariable\nResult\nRl\nLanguage\nGerman\nR2\nFigure\nDiagram\nR3\nFormula\nX\nsquared\nNotes: ä ö ü ß g n 123,456.78\nPurpose: test page-level hybrid OCR detection."
+  }
+ ],
+ "pipeline_ab": {
+  "date": "2026-11-17",
+  "host": "mac",
+  "setup": "pipelines paddleocr vs rapidocr (identical except text_recovery), no AI, no cache, one run; labels rapidocr_v5mobile (first runner version, PP-OCRv5 mobile det + latin rec), rapidocr_v6tiny / rapidocr_v6medium (PP-OCRv6, RapidOCR default detection thresholds = adopted D47 settings with medium), *_pp (PaddleOCR detection thresholds, rejected)",
+  "reference": "score_reference.py vs pipeline paddleocr on the digital originals (gesamtmitdb2518.pdf, info_plagiate_prueflinge.pdf, fixtures/pilot/table.pdf, fixtures/eval/memo.pdf)",
+  "runs": [
+   {
+    "pipeline": "paddleocr",
+    "doc": "scan_db2518_clean",
+    "run": "run-ad6e111645db",
+    "status": "succeeded",
+    "wall_s": 228.7,
+    "run_duration_s": 227.515,
+    "ocr_stage": [
+     "ok",
+     224.131,
+     "paddleocr: OCR on 4 pages, 97 words; skipped []"
+    ],
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "pdfeval": {
+     "T": null,
+     "Q": null,
+     "status": null,
+     "conformance_status": null,
+     "ran": false,
+     "error": null
+    },
+    "roles": {
+     "/Document": 1,
+     "/Sect": 7,
+     "/H1": 2,
+     "/H2": 4,
+     "/H3": 1,
+     "/P": 21,
+     "/L": 9,
+     "/LI": 19,
+     "/Lbl": 19,
+     "/LBody": 19
+    },
+    "n_struct": 102,
+    "peak_rss_mb": 157.5,
+    "f1": 0.9986,
+    "umlaut_recall": 1.0
+   },
+   {
+    "pipeline": "paddleocr",
+    "doc": "scan_db2518_noisy",
+    "run": "run-ee3d6642053d",
+    "status": "succeeded",
+    "wall_s": 221.8,
+    "run_duration_s": 220.953,
+    "ocr_stage": [
+     "ok",
+     218.729,
+     "paddleocr: OCR on 4 pages, 96 words; skipped []"
+    ],
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "pdfeval": {
+     "T": null,
+     "Q": null,
+     "status": null,
+     "conformance_status": null,
+     "ran": false,
+     "error": null
+    },
+    "roles": {
+     "/Document": 1,
+     "/Sect": 5,
+     "/H1": 3,
+     "/H2": 2,
+     "/P": 22,
+     "/L": 12,
+     "/LI": 19,
+     "/Lbl": 19,
+     "/LBody": 19
+    },
+    "n_struct": 102,
+    "peak_rss_mb": 186.3,
+    "f1": 0.9986,
+    "umlaut_recall": 1.0
+   },
+   {
+    "pipeline": "paddleocr",
+    "doc": "scan_plagiate_clean",
+    "run": "run-59f7c7b1ceea",
+    "status": "succeeded",
+    "wall_s": 250.8,
+    "run_duration_s": 250.015,
+    "ocr_stage": [
+     "ok",
+     247.439,
+     "paddleocr: OCR on 4 pages, 132 words; skipped []"
+    ],
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "pdfeval": {
+     "T": null,
+     "Q": null,
+     "status": null,
+     "conformance_status": null,
+     "ran": false,
+     "error": null
+    },
+    "roles": {
+     "/Document": 1,
+     "/P": 44,
+     "/Sect": 7,
+     "/H1": 7
+    },
+    "n_struct": 59,
+    "peak_rss_mb": 186.3,
+    "f1": 0.9897,
+    "umlaut_recall": 1.0
+   },
+   {
+    "pipeline": "paddleocr",
+    "doc": "scan_plagiate_noisy",
+    "run": "run-742029f76479",
+    "status": "succeeded",
+    "wall_s": 251.4,
+    "run_duration_s": 250.82,
+    "ocr_stage": [
+     "ok",
+     248.358,
+     "paddleocr: OCR on 4 pages, 131 words; skipped []"
+    ],
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "pdfeval": {
+     "T": null,
+     "Q": null,
+     "status": null,
+     "conformance_status": null,
+     "ran": false,
+     "error": null
+    },
+    "roles": {
+     "/Document": 1,
+     "/P": 41,
+     "/Sect": 5,
+     "/H1": 4,
+     "/L": 3,
+     "/LI": 3,
+     "/Lbl": 3,
+     "/LBody": 3,
+     "/H2": 1
+    },
+    "n_struct": 64,
+    "peak_rss_mb": 186.3,
+    "f1": 0.9871,
+    "umlaut_recall": 0.9912
+   },
+   {
+    "pipeline": "paddleocr",
+    "doc": "GPT",
+    "run": "run-3f2e97af5cf4",
+    "status": "succeeded",
+    "wall_s": 57.8,
+    "run_duration_s": 57.166,
+    "ocr_stage": [
+     "ok",
+     51.506,
+     "paddleocr: OCR on 1 pages, 23 words; skipped []"
+    ],
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 2,
+    "pdfeval": {
+     "T": null,
+     "Q": null,
+     "status": null,
+     "conformance_status": null,
+     "ran": false,
+     "error": null
+    },
+    "roles": {
+     "/Document": 1,
+     "/Sect": 66,
+     "/H1": 19,
+     "/P": 93,
+     "/H2": 12,
+     "/H3": 9,
+     "/H4": 7,
+     "/TOC": 1,
+     "/TOCI": 11,
+     "/Link": 16,
+     "/Span": 2,
+     "/L": 8,
+     "/LI": 16,
+     "/Lbl": 16,
+     "/LBody": 16,
+     "/H5": 6,
+     "/H6": 11,
+     "/Table": 1,
+     "/Caption": 3,
+     "/TR": 5,
+     "/TH": 5,
+     "/TD": 20,
+     "/Div": 2,
+     "/Figure": 8,
+     "/Form": 8
+    },
+    "n_struct": 362,
+    "peak_rss_mb": 253.8
+   },
+   {
+    "pipeline": "paddleocr",
+    "doc": "fx_pilot_scanned",
+    "run": "run-6ee45e37b0e5",
+    "status": "succeeded",
+    "wall_s": 60.0,
+    "run_duration_s": 59.348,
+    "ocr_stage": [
+     "ok",
+     57.964,
+     "paddleocr: OCR on 1 pages, 37 words; skipped []"
+    ],
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "pdfeval": {
+     "T": null,
+     "Q": null,
+     "status": null,
+     "conformance_status": null,
+     "ran": false,
+     "error": null
+    },
+    "roles": {
+     "/Document": 1,
+     "/Sect": 2,
+     "/H1": 1,
+     "/H2": 1,
+     "/P": 7
+    },
+    "n_struct": 12,
+    "peak_rss_mb": 322.0
+   },
+   {
+    "pipeline": "paddleocr",
+    "doc": "fx_eval_scanned_memo",
+    "run": "run-8fffaff2d20d",
+    "status": "succeeded",
+    "wall_s": 56.9,
+    "run_duration_s": 55.988,
+    "ocr_stage": [
+     "ok",
+     54.555,
+     "paddleocr: OCR on 1 pages, 18 words; skipped []"
+    ],
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "pdfeval": {
+     "T": null,
+     "Q": null,
+     "status": null,
+     "conformance_status": null,
+     "ran": false,
+     "error": null
+    },
+    "roles": {
+     "/Document": 1,
+     "/Sect": 3,
+     "/H1": 1,
+     "/H2": 1,
+     "/P": 5,
+     "/H3": 1,
+     "/L": 1,
+     "/LI": 3,
+     "/Lbl": 3,
+     "/LBody": 3
+    },
+    "n_struct": 22,
+    "peak_rss_mb": 322.0
+   },
+   {
+    "pipeline": "rapidocr_v6tiny",
+    "doc": "scan_db2518_clean",
+    "run": "run-86f40b4fc112",
+    "status": "succeeded",
+    "wall_s": 12.7,
+    "run_duration_s": 11.935,
+    "ocr_stage": [
+     "ok",
+     8.953,
+     "rapidocr: OCR on 4 pages, 96 words; skipped []"
+    ],
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "pdfeval": {
+     "T": null,
+     "Q": null,
+     "status": null,
+     "conformance_status": null,
+     "ran": false,
+     "error": null
+    },
+    "roles": {
+     "/Document": 1,
+     "/Sect": 4,
+     "/H1": 2,
+     "/H2": 1,
+     "/H3": 1,
+     "/P": 19,
+     "/L": 9,
+     "/LI": 19,
+     "/Lbl": 19,
+     "/LBody": 19
+    },
+    "n_struct": 94,
+    "peak_rss_mb": 178.8,
+    "f1": 0.9959,
+    "umlaut_recall": 1.0
+   },
+   {
+    "pipeline": "rapidocr_v6tiny",
+    "doc": "scan_db2518_noisy",
+    "run": "run-d33c473687f3",
+    "status": "succeeded",
+    "wall_s": 7.2,
+    "run_duration_s": 6.646,
+    "ocr_stage": [
+     "ok",
+     4.799,
+     "rapidocr: OCR on 4 pages, 96 words; skipped []"
+    ],
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "pdfeval": {
+     "T": null,
+     "Q": null,
+     "status": null,
+     "conformance_status": null,
+     "ran": false,
+     "error": null
+    },
+    "roles": {
+     "/Document": 1,
+     "/P": 26,
+     "/Sect": 1,
+     "/H1": 1,
+     "/L": 12,
+     "/LI": 19,
+     "/Lbl": 19,
+     "/LBody": 19
+    },
+    "n_struct": 98,
+    "peak_rss_mb": 201.0,
+    "f1": 0.9939,
+    "umlaut_recall": 1.0
+   },
+   {
+    "pipeline": "rapidocr_v6tiny",
+    "doc": "scan_plagiate_clean",
+    "run": "run-bfa6a6574282",
+    "status": "succeeded",
+    "wall_s": 7.9,
+    "run_duration_s": 7.334,
+    "ocr_stage": [
+     "ok",
+     5.076,
+     "rapidocr: OCR on 4 pages, 131 words; skipped []"
+    ],
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "pdfeval": {
+     "T": null,
+     "Q": null,
+     "status": null,
+     "conformance_status": null,
+     "ran": false,
+     "error": null
+    },
+    "roles": {
+     "/Document": 1,
+     "/P": 36,
+     "/Sect": 14,
+     "/H1": 7,
+     "/H2": 5,
+     "/H3": 2
+    },
+    "n_struct": 65,
+    "peak_rss_mb": 211.1,
+    "f1": 0.9907,
+    "umlaut_recall": 1.0
+   },
+   {
+    "pipeline": "rapidocr_v6tiny",
+    "doc": "scan_plagiate_noisy",
+    "run": "run-b86a6050108d",
+    "status": "succeeded",
+    "wall_s": 8.2,
+    "run_duration_s": 7.364,
+    "ocr_stage": [
+     "ok",
+     5.391,
+     "rapidocr: OCR on 4 pages, 131 words; skipped []"
+    ],
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "pdfeval": {
+     "T": null,
+     "Q": null,
+     "status": null,
+     "conformance_status": null,
+     "ran": false,
+     "error": null
+    },
+    "roles": {
+     "/Document": 1,
+     "/P": 50,
+     "/L": 3,
+     "/LI": 3,
+     "/Lbl": 3,
+     "/LBody": 3,
+     "/Sect": 2,
+     "/H1": 2
+    },
+    "n_struct": 67,
+    "peak_rss_mb": 211.2,
+    "f1": 0.9897,
+    "umlaut_recall": 1.0
+   },
+   {
+    "pipeline": "rapidocr_v6tiny",
+    "doc": "GPT",
+    "run": "run-21335819a2b3",
+    "status": "succeeded",
+    "wall_s": 8.0,
+    "run_duration_s": 7.132,
+    "ocr_stage": [
+     "ok",
+     1.898,
+     "rapidocr: OCR on 1 pages, 23 words; skipped []"
+    ],
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 2,
+    "pdfeval": {
+     "T": null,
+     "Q": null,
+     "status": null,
+     "conformance_status": null,
+     "ran": false,
+     "error": null
+    },
+    "roles": {
+     "/Document": 1,
+     "/Sect": 70,
+     "/H1": 20,
+     "/P": 92,
+     "/H2": 13,
+     "/H3": 11,
+     "/H4": 7,
+     "/TOC": 1,
+     "/TOCI": 11,
+     "/Link": 16,
+     "/Span": 2,
+     "/L": 8,
+     "/LI": 16,
+     "/Lbl": 16,
+     "/LBody": 16,
+     "/H5": 6,
+     "/H6": 11,
+     "/Table": 1,
+     "/Caption": 3,
+     "/TR": 5,
+     "/TH": 5,
+     "/TD": 20,
+     "/Div": 2,
+     "/Figure": 8,
+     "/Form": 8
+    },
+    "n_struct": 369,
+    "peak_rss_mb": 312.6
+   },
+   {
+    "pipeline": "rapidocr_v6tiny",
+    "doc": "fx_pilot_scanned",
+    "run": "run-fc3cf76cc8c4",
+    "status": "succeeded",
+    "wall_s": 4.2,
+    "run_duration_s": 3.068,
+    "ocr_stage": [
+     "ok",
+     1.87,
+     "rapidocr: OCR on 1 pages, 37 words; skipped []"
+    ],
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "pdfeval": {
+     "T": null,
+     "Q": null,
+     "status": null,
+     "conformance_status": null,
+     "ran": false,
+     "error": null
+    },
+    "roles": {
+     "/Document": 1,
+     "/Sect": 2,
+     "/H1": 1,
+     "/H2": 1,
+     "/P": 7
+    },
+    "n_struct": 12,
+    "peak_rss_mb": 312.6
+   },
+   {
+    "pipeline": "rapidocr_v6tiny",
+    "doc": "fx_eval_scanned_memo",
+    "run": "run-a9b6e9f5be13",
+    "status": "succeeded",
+    "wall_s": 4.3,
+    "run_duration_s": 3.058,
+    "ocr_stage": [
+     "ok",
+     1.861,
+     "rapidocr: OCR on 1 pages, 18 words; skipped []"
+    ],
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "pdfeval": {
+     "T": null,
+     "Q": null,
+     "status": null,
+     "conformance_status": null,
+     "ran": false,
+     "error": null
+    },
+    "roles": {
+     "/Document": 1,
+     "/Sect": 3,
+     "/H1": 1,
+     "/H2": 2,
+     "/P": 3,
+     "/L": 1,
+     "/LI": 3,
+     "/Lbl": 3,
+     "/LBody": 3
+    },
+    "n_struct": 20,
+    "peak_rss_mb": 312.6
+   },
+   {
+    "pipeline": "rapidocr_v6medium",
+    "doc": "scan_db2518_clean",
+    "run": "run-cd8a43350857",
+    "status": "succeeded",
+    "wall_s": 71.7,
+    "run_duration_s": 70.771,
+    "ocr_stage": [
+     "ok",
+     67.543,
+     "rapidocr: OCR on 4 pages, 97 words; skipped []"
+    ],
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "pdfeval": {
+     "T": null,
+     "Q": null,
+     "status": null,
+     "conformance_status": null,
+     "ran": false,
+     "error": null
+    },
+    "roles": {
+     "/Document": 1,
+     "/Sect": 5,
+     "/H1": 2,
+     "/P": 15,
+     "/H2": 2,
+     "/H3": 1,
+     "/L": 6,
+     "/LI": 19,
+     "/Lbl": 19,
+     "/LBody": 19
+    },
+    "n_struct": 89,
+    "peak_rss_mb": 171.0,
+    "f1": 0.9986,
+    "umlaut_recall": 1.0
+   },
+   {
+    "pipeline": "rapidocr_v6medium",
+    "doc": "scan_db2518_noisy",
+    "run": "run-a7302a76ef98",
+    "status": "succeeded",
+    "wall_s": 48.3,
+    "run_duration_s": 47.715,
+    "ocr_stage": [
+     "ok",
+     45.755,
+     "rapidocr: OCR on 4 pages, 97 words; skipped []"
+    ],
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "pdfeval": {
+     "T": null,
+     "Q": null,
+     "status": null,
+     "conformance_status": null,
+     "ran": false,
+     "error": null
+    },
+    "roles": {
+     "/Document": 1,
+     "/P": 26,
+     "/Sect": 3,
+     "/H1": 1,
+     "/H2": 2,
+     "/L": 13,
+     "/LI": 19,
+     "/Lbl": 19,
+     "/LBody": 19
+    },
+    "n_struct": 103,
+    "peak_rss_mb": 186.7,
+    "f1": 0.9986,
+    "umlaut_recall": 1.0
+   },
+   {
+    "pipeline": "rapidocr_v6medium",
+    "doc": "scan_plagiate_clean",
+    "run": "run-57fabe3e3cbf",
+    "status": "succeeded",
+    "wall_s": 54.3,
+    "run_duration_s": 53.575,
+    "ocr_stage": [
+     "ok",
+     51.359,
+     "rapidocr: OCR on 4 pages, 132 words; skipped []"
+    ],
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "pdfeval": {
+     "T": null,
+     "Q": null,
+     "status": null,
+     "conformance_status": null,
+     "ran": false,
+     "error": null
+    },
+    "roles": {
+     "/Document": 1,
+     "/P": 30,
+     "/Sect": 13,
+     "/H1": 7,
+     "/H2": 6
+    },
+    "n_struct": 57,
+    "peak_rss_mb": 199.8,
+    "f1": 0.9897,
+    "umlaut_recall": 1.0
+   },
+   {
+    "pipeline": "rapidocr_v6medium",
+    "doc": "scan_plagiate_noisy",
+    "run": "run-3bbc41edc351",
+    "status": "succeeded",
+    "wall_s": 56.0,
+    "run_duration_s": 55.276,
+    "ocr_stage": [
+     "ok",
+     53.102,
+     "rapidocr: OCR on 4 pages, 132 words; skipped []"
+    ],
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "pdfeval": {
+     "T": null,
+     "Q": null,
+     "status": null,
+     "conformance_status": null,
+     "ran": false,
+     "error": null
+    },
+    "roles": {
+     "/Document": 1,
+     "/P": 46,
+     "/Sect": 4,
+     "/H1": 4,
+     "/L": 3,
+     "/LI": 3,
+     "/Lbl": 3,
+     "/LBody": 3
+    },
+    "n_struct": 67,
+    "peak_rss_mb": 201.2,
+    "f1": 0.9876,
+    "umlaut_recall": 0.9912
+   },
+   {
+    "pipeline": "rapidocr_v6medium",
+    "doc": "GPT",
+    "run": "run-ba0b8bfb376a",
+    "status": "succeeded",
+    "wall_s": 16.5,
+    "run_duration_s": 15.661,
+    "ocr_stage": [
+     "ok",
+     10.218,
+     "rapidocr: OCR on 1 pages, 23 words; skipped []"
+    ],
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 2,
+    "pdfeval": {
+     "T": null,
+     "Q": null,
+     "status": null,
+     "conformance_status": null,
+     "ran": false,
+     "error": null
+    },
+    "roles": {
+     "/Document": 1,
+     "/Sect": 68,
+     "/H1": 21,
+     "/P": 92,
+     "/H2": 12,
+     "/H3": 9,
+     "/H4": 7,
+     "/TOC": 1,
+     "/TOCI": 11,
+     "/Link": 16,
+     "/Span": 2,
+     "/L": 8,
+     "/LI": 16,
+     "/Lbl": 16,
+     "/LBody": 16,
+     "/H5": 6,
+     "/H6": 11,
+     "/Table": 1,
+     "/Caption": 3,
+     "/TR": 5,
+     "/TH": 5,
+     "/TD": 20,
+     "/Div": 2,
+     "/Figure": 8,
+     "/Form": 8
+    },
+    "n_struct": 365,
+    "peak_rss_mb": 291.5
+   },
+   {
+    "pipeline": "rapidocr_v6medium",
+    "doc": "fx_pilot_scanned",
+    "run": "run-fe3e8c8f0b2f",
+    "status": "succeeded",
+    "wall_s": 15.2,
+    "run_duration_s": 14.018,
+    "ocr_stage": [
+     "ok",
+     12.666,
+     "rapidocr: OCR on 1 pages, 37 words; skipped []"
+    ],
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "pdfeval": {
+     "T": null,
+     "Q": null,
+     "status": null,
+     "conformance_status": null,
+     "ran": false,
+     "error": null
+    },
+    "roles": {
+     "/Document": 1,
+     "/Sect": 2,
+     "/H1": 1,
+     "/H2": 1,
+     "/P": 8
+    },
+    "n_struct": 13,
+    "peak_rss_mb": 291.5
+   },
+   {
+    "pipeline": "rapidocr_v6medium",
+    "doc": "fx_eval_scanned_memo",
+    "run": "run-ccc6469a61d5",
+    "status": "succeeded",
+    "wall_s": 13.6,
+    "run_duration_s": 13.039,
+    "ocr_stage": [
+     "ok",
+     11.687,
+     "rapidocr: OCR on 1 pages, 18 words; skipped []"
+    ],
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "pdfeval": {
+     "T": null,
+     "Q": null,
+     "status": null,
+     "conformance_status": null,
+     "ran": false,
+     "error": null
+    },
+    "roles": {
+     "/Document": 1,
+     "/Sect": 4,
+     "/H1": 1,
+     "/H2": 2,
+     "/P": 3,
+     "/L": 1,
+     "/LI": 3,
+     "/Lbl": 3,
+     "/LBody": 3,
+     "/H3": 1
+    },
+    "n_struct": 22,
+    "peak_rss_mb": 291.5
+   },
+   {
+    "pipeline": "rapidocr_v6tiny_pp",
+    "doc": "scan_db2518_clean",
+    "run": "run-c91ebde78de3",
+    "status": "succeeded",
+    "wall_s": 8.8,
+    "run_duration_s": 7.868,
+    "ocr_stage": [
+     "ok",
+     4.964,
+     "rapidocr: OCR on 4 pages, 96 words; skipped []"
+    ],
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "pdfeval": {
+     "T": null,
+     "Q": null,
+     "status": null,
+     "conformance_status": null,
+     "ran": false,
+     "error": null
+    },
+    "roles": {
+     "/Document": 1,
+     "/Sect": 4,
+     "/H1": 2,
+     "/H2": 2,
+     "/P": 20,
+     "/L": 10,
+     "/LI": 19,
+     "/Lbl": 19,
+     "/LBody": 19
+    },
+    "n_struct": 96,
+    "peak_rss_mb": 179.3,
+    "f1": 0.9986,
+    "umlaut_recall": 1.0
+   },
+   {
+    "pipeline": "rapidocr_v6tiny_pp",
+    "doc": "scan_db2518_noisy",
+    "run": "run-85d78e8bc33c",
+    "status": "succeeded",
+    "wall_s": 7.0,
+    "run_duration_s": 6.462,
+    "ocr_stage": [
+     "ok",
+     4.676,
+     "rapidocr: OCR on 4 pages, 96 words; skipped []"
+    ],
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "pdfeval": {
+     "T": null,
+     "Q": null,
+     "status": null,
+     "conformance_status": null,
+     "ran": false,
+     "error": null
+    },
+    "roles": {
+     "/Document": 1,
+     "/P": 28,
+     "/Sect": 1,
+     "/H1": 1,
+     "/L": 14,
+     "/LI": 19,
+     "/Lbl": 19,
+     "/LBody": 19
+    },
+    "n_struct": 102,
+    "peak_rss_mb": 201.4,
+    "f1": 0.9939,
+    "umlaut_recall": 1.0
+   },
+   {
+    "pipeline": "rapidocr_v6tiny_pp",
+    "doc": "scan_plagiate_clean",
+    "run": "run-8aab39521546",
+    "status": "succeeded",
+    "wall_s": 7.9,
+    "run_duration_s": 7.272,
+    "ocr_stage": [
+     "ok",
+     5.257,
+     "rapidocr: OCR on 4 pages, 131 words; skipped []"
+    ],
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "pdfeval": {
+     "T": null,
+     "Q": null,
+     "status": null,
+     "conformance_status": null,
+     "ran": false,
+     "error": null
+    },
+    "roles": {
+     "/Document": 1,
+     "/P": 48,
+     "/Sect": 9,
+     "/H1": 6,
+     "/H2": 3
+    },
+    "n_struct": 67,
+    "peak_rss_mb": 209.2,
+    "f1": 0.9897,
+    "umlaut_recall": 1.0
+   },
+   {
+    "pipeline": "rapidocr_v6tiny_pp",
+    "doc": "scan_plagiate_noisy",
+    "run": "run-8582f153d295",
+    "status": "succeeded",
+    "wall_s": 7.6,
+    "run_duration_s": 7.016,
+    "ocr_stage": [
+     "ok",
+     5.016,
+     "rapidocr: OCR on 4 pages, 131 words; skipped []"
+    ],
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "pdfeval": {
+     "T": null,
+     "Q": null,
+     "status": null,
+     "conformance_status": null,
+     "ran": false,
+     "error": null
+    },
+    "roles": {
+     "/Document": 1,
+     "/P": 56,
+     "/L": 3,
+     "/LI": 4,
+     "/Lbl": 4,
+     "/LBody": 4
+    },
+    "n_struct": 72,
+    "peak_rss_mb": 209.4,
+    "f1": 0.9886,
+    "umlaut_recall": 1.0
+   },
+   {
+    "pipeline": "rapidocr_v6tiny_pp",
+    "doc": "GPT",
+    "run": "run-e92d58321535",
+    "status": "succeeded",
+    "wall_s": 7.7,
+    "run_duration_s": 7.133,
+    "ocr_stage": [
+     "ok",
+     1.959,
+     "rapidocr: OCR on 1 pages, 23 words; skipped []"
+    ],
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 2,
+    "pdfeval": {
+     "T": null,
+     "Q": null,
+     "status": null,
+     "conformance_status": null,
+     "ran": false,
+     "error": null
+    },
+    "roles": {
+     "/Document": 1,
+     "/Sect": 67,
+     "/H1": 19,
+     "/P": 93,
+     "/H2": 12,
+     "/H3": 9,
+     "/H4": 8,
+     "/TOC": 1,
+     "/TOCI": 11,
+     "/Link": 16,
+     "/Span": 2,
+     "/L": 8,
+     "/LI": 16,
+     "/Lbl": 16,
+     "/LBody": 16,
+     "/H5": 8,
+     "/H6": 9,
+     "/Table": 1,
+     "/Caption": 3,
+     "/TR": 5,
+     "/TH": 5,
+     "/TD": 20,
+     "/Div": 2,
+     "/Figure": 8,
+     "/Form": 8
+    },
+    "n_struct": 364,
+    "peak_rss_mb": 309.8
+   },
+   {
+    "pipeline": "rapidocr_v6tiny_pp",
+    "doc": "fx_pilot_scanned",
+    "run": "run-a88b61c9ccdb",
+    "status": "succeeded",
+    "wall_s": 3.7,
+    "run_duration_s": 3.183,
+    "ocr_stage": [
+     "ok",
+     1.93,
+     "rapidocr: OCR on 1 pages, 37 words; skipped []"
+    ],
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "pdfeval": {
+     "T": null,
+     "Q": null,
+     "status": null,
+     "conformance_status": null,
+     "ran": false,
+     "error": null
+    },
+    "roles": {
+     "/Document": 1,
+     "/Sect": 2,
+     "/H1": 1,
+     "/H2": 1,
+     "/P": 11
+    },
+    "n_struct": 16,
+    "peak_rss_mb": 309.8
+   },
+   {
+    "pipeline": "rapidocr_v6tiny_pp",
+    "doc": "fx_eval_scanned_memo",
+    "run": "run-74c14fe48249",
+    "status": "succeeded",
+    "wall_s": 3.9,
+    "run_duration_s": 3.304,
+    "ocr_stage": [
+     "ok",
+     1.975,
+     "rapidocr: OCR on 1 pages, 18 words; skipped []"
+    ],
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "pdfeval": {
+     "T": null,
+     "Q": null,
+     "status": null,
+     "conformance_status": null,
+     "ran": false,
+     "error": null
+    },
+    "roles": {
+     "/Document": 1,
+     "/Sect": 3,
+     "/H1": 1,
+     "/H2": 2,
+     "/P": 6,
+     "/L": 1,
+     "/LI": 2,
+     "/Lbl": 2,
+     "/LBody": 2
+    },
+    "n_struct": 20,
+    "peak_rss_mb": 309.8
+   },
+   {
+    "pipeline": "rapidocr_v6medium_pp",
+    "doc": "scan_db2518_clean",
+    "run": "run-f1f602e25194",
+    "status": "succeeded",
+    "wall_s": 57.9,
+    "run_duration_s": 56.928,
+    "ocr_stage": [
+     "ok",
+     53.673,
+     "rapidocr: OCR on 4 pages, 97 words; skipped []"
+    ],
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "pdfeval": {
+     "T": null,
+     "Q": null,
+     "status": null,
+     "conformance_status": null,
+     "ran": false,
+     "error": null
+    },
+    "roles": {
+     "/Document": 1,
+     "/Sect": 5,
+     "/H1": 2,
+     "/P": 19,
+     "/H2": 1,
+     "/H3": 2,
+     "/L": 7,
+     "/LI": 19,
+     "/Lbl": 19,
+     "/LBody": 19
+    },
+    "n_struct": 94,
+    "peak_rss_mb": 171.3,
+    "f1": 0.9986,
+    "umlaut_recall": 1.0
+   },
+   {
+    "pipeline": "rapidocr_v6medium_pp",
+    "doc": "scan_db2518_noisy",
+    "run": "run-6fceebb5aee2",
+    "status": "succeeded",
+    "wall_s": 51.9,
+    "run_duration_s": 51.31,
+    "ocr_stage": [
+     "ok",
+     49.212,
+     "rapidocr: OCR on 4 pages, 97 words; skipped []"
+    ],
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "pdfeval": {
+     "T": null,
+     "Q": null,
+     "status": null,
+     "conformance_status": null,
+     "ran": false,
+     "error": null
+    },
+    "roles": {
+     "/Document": 1,
+     "/Sect": 5,
+     "/H1": 5,
+     "/P": 27,
+     "/L": 14,
+     "/LI": 19,
+     "/Lbl": 19,
+     "/LBody": 19
+    },
+    "n_struct": 109,
+    "peak_rss_mb": 186.9,
+    "f1": 0.9986,
+    "umlaut_recall": 1.0
+   },
+   {
+    "pipeline": "rapidocr_v6medium_pp",
+    "doc": "scan_plagiate_clean",
+    "run": "run-5b26efdd86e9",
+    "status": "succeeded",
+    "wall_s": 59.9,
+    "run_duration_s": 58.081,
+    "ocr_stage": [
+     "ok",
+     55.857,
+     "rapidocr: OCR on 4 pages, 132 words; skipped []"
+    ],
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "pdfeval": {
+     "T": null,
+     "Q": null,
+     "status": null,
+     "conformance_status": null,
+     "ran": false,
+     "error": null
+    },
+    "roles": {
+     "/Document": 1,
+     "/P": 42,
+     "/Sect": 9,
+     "/H1": 7,
+     "/H2": 2
+    },
+    "n_struct": 61,
+    "peak_rss_mb": 189.1,
+    "f1": 0.9892,
+    "umlaut_recall": 1.0
+   },
+   {
+    "pipeline": "rapidocr_v6medium_pp",
+    "doc": "scan_plagiate_noisy",
+    "run": "run-40fcd0524db3",
+    "status": "succeeded",
+    "wall_s": 57.4,
+    "run_duration_s": 56.738,
+    "ocr_stage": [
+     "ok",
+     54.602,
+     "rapidocr: OCR on 4 pages, 132 words; skipped []"
+    ],
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "pdfeval": {
+     "T": null,
+     "Q": null,
+     "status": null,
+     "conformance_status": null,
+     "ran": false,
+     "error": null
+    },
+    "roles": {
+     "/Document": 1,
+     "/P": 54,
+     "/Sect": 5,
+     "/H1": 5
+    },
+    "n_struct": 65,
+    "peak_rss_mb": 196.7,
+    "f1": 0.9876,
+    "umlaut_recall": 0.9912
+   },
+   {
+    "pipeline": "rapidocr_v6medium_pp",
+    "doc": "GPT",
+    "run": "run-6aca4beeaac5",
+    "status": "succeeded",
+    "wall_s": 15.9,
+    "run_duration_s": 15.251,
+    "ocr_stage": [
+     "ok",
+     9.982,
+     "rapidocr: OCR on 1 pages, 23 words; skipped []"
+    ],
+    "verapdf_compliant": false,
+    "verapdf_failed_rules": 2,
+    "pdfeval": {
+     "T": null,
+     "Q": null,
+     "status": null,
+     "conformance_status": null,
+     "ran": false,
+     "error": null
+    },
+    "roles": {
+     "/Document": 1,
+     "/Sect": 68,
+     "/H1": 18,
+     "/P": 92,
+     "/H2": 12,
+     "/H3": 10,
+     "/H4": 9,
+     "/TOC": 1,
+     "/TOCI": 11,
+     "/Link": 16,
+     "/Span": 2,
+     "/L": 8,
+     "/LI": 16,
+     "/Lbl": 16,
+     "/LBody": 16,
+     "/H5": 6,
+     "/H6": 11,
+     "/Table": 1,
+     "/Caption": 3,
+     "/TR": 5,
+     "/TH": 5,
+     "/TD": 20,
+     "/Div": 2,
+     "/Figure": 8,
+     "/Form": 8
+    },
+    "n_struct": 365,
+    "peak_rss_mb": 297.1
+   },
+   {
+    "pipeline": "rapidocr_v6medium_pp",
+    "doc": "fx_pilot_scanned",
+    "run": "run-7e66ab6d466f",
+    "status": "succeeded",
+    "wall_s": 14.8,
+    "run_duration_s": 14.146,
+    "ocr_stage": [
+     "ok",
+     12.755,
+     "rapidocr: OCR on 1 pages, 37 words; skipped []"
+    ],
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "pdfeval": {
+     "T": null,
+     "Q": null,
+     "status": null,
+     "conformance_status": null,
+     "ran": false,
+     "error": null
+    },
+    "roles": {
+     "/Document": 1,
+     "/Sect": 2,
+     "/H1": 1,
+     "/H2": 1,
+     "/P": 9
+    },
+    "n_struct": 14,
+    "peak_rss_mb": 297.1
+   },
+   {
+    "pipeline": "rapidocr_v6medium_pp",
+    "doc": "fx_eval_scanned_memo",
+    "run": "run-6ab4366e6827",
+    "status": "succeeded",
+    "wall_s": 13.6,
+    "run_duration_s": 13.074,
+    "ocr_stage": [
+     "ok",
+     11.676,
+     "rapidocr: OCR on 1 pages, 18 words; skipped []"
+    ],
+    "verapdf_compliant": true,
+    "verapdf_failed_rules": 0,
+    "pdfeval": {
+     "T": null,
+     "Q": null,
+     "status": null,
+     "conformance_status": null,
+     "ran": false,
+     "error": null
+    },
+    "roles": {
+     "/Document": 1,
+     "/Sect": 4,
+     "/H1": 1,
+     "/H2": 2,
+     "/P": 3,
+     "/L": 1,
+     "/LI": 3,
+     "/Lbl": 3,
+     "/LBody": 3,
+     "/H3": 1
+    },
+    "n_struct": 22,
+    "peak_rss_mb": 297.1
+   }
+  ],
+  "reference_scores": [
+   {
+    "doc": "scan_db2518_clean",
+    "pipeline": "paddleocr",
+    "ref": "db2518",
+    "score": {
+     "words_output": 738,
+     "words_reference": 764,
+     "aligned": 709,
+     "order": 0.9441,
+     "role_macro_f1": 0.7532,
+     "role_f1": {
+      "heading": 0.5385,
+      "list": 0.9746,
+      "paragraph": 0.7466
+     },
+     "heading_precision": 0.8,
+     "heading_recall": 0.35,
+     "heading_f1": 0.487,
+     "heading_level_accuracy": 0.7857,
+     "combined": 0.8487
+    }
+   },
+   {
+    "doc": "scan_db2518_clean",
+    "pipeline": "rapidocr_v5mobile",
+    "ref": "db2518",
+    "score": {
+     "words_output": 738,
+     "words_reference": 764,
+     "aligned": 709,
+     "order": 0.9441,
+     "role_macro_f1": 0.5821,
+     "role_f1": {
+      "heading": 0.3027,
+      "list": 0.8238,
+      "paragraph": 0.6199
+     },
+     "heading_precision": 0.2333,
+     "heading_recall": 0.35,
+     "heading_f1": 0.28,
+     "heading_level_accuracy": 0.3571,
+     "combined": 0.7631
+    }
+   },
+   {
+    "doc": "scan_db2518_clean",
+    "pipeline": "rapidocr_v6tiny",
+    "ref": "db2518",
+    "score": {
+     "words_output": 736,
+     "words_reference": 764,
+     "aligned": 706,
+     "order": 0.9413,
+     "role_macro_f1": 0.6281,
+     "role_f1": {
+      "heading": 0.2791,
+      "list": 0.9488,
+      "paragraph": 0.6565
+     },
+     "heading_precision": 0.7059,
+     "heading_recall": 0.15,
+     "heading_f1": 0.2474,
+     "heading_level_accuracy": 0.8333,
+     "combined": 0.7847
+    }
+   },
+   {
+    "doc": "scan_db2518_clean",
+    "pipeline": "rapidocr_v6medium",
+    "ref": "db2518",
+    "score": {
+     "words_output": 738,
+     "words_reference": 764,
+     "aligned": 709,
+     "order": 0.9441,
+     "role_macro_f1": 0.6667,
+     "role_f1": {
+      "heading": 0.2326,
+      "list": 1.0,
+      "paragraph": 0.7676
+     },
+     "heading_precision": 0.7143,
+     "heading_recall": 0.125,
+     "heading_f1": 0.2128,
+     "heading_level_accuracy": 1.0,
+     "combined": 0.8054
+    }
+   },
+   {
+    "doc": "scan_db2518_noisy",
+    "pipeline": "paddleocr",
+    "ref": "db2518",
+    "score": {
+     "words_output": 738,
+     "words_reference": 764,
+     "aligned": 709,
+     "order": 0.9441,
+     "role_macro_f1": 0.6631,
+     "role_f1": {
+      "heading": 0.3761,
+      "list": 0.9725,
+      "paragraph": 0.6406
+     },
+     "heading_precision": 0.449,
+     "heading_recall": 0.275,
+     "heading_f1": 0.3411,
+     "heading_level_accuracy": 0.5455,
+     "combined": 0.8036
+    }
+   },
+   {
+    "doc": "scan_db2518_noisy",
+    "pipeline": "rapidocr_v5mobile",
+    "ref": "db2518",
+    "score": {
+     "words_output": 738,
+     "words_reference": 764,
+     "aligned": 709,
+     "order": 0.9441,
+     "role_macro_f1": 0.5257,
+     "role_f1": {
+      "heading": 0.0526,
+      "list": 0.9229,
+      "paragraph": 0.6016
+     },
+     "heading_precision": 1.0,
+     "heading_recall": 0.025,
+     "heading_f1": 0.0488,
+     "heading_level_accuracy": 1.0,
+     "combined": 0.7349
+    }
+   },
+   {
+    "doc": "scan_db2518_noisy",
+    "pipeline": "rapidocr_v6tiny",
+    "ref": "db2518",
+    "score": {
+     "words_output": 735,
+     "words_reference": 764,
+     "aligned": 704,
+     "order": 0.9393,
+     "role_macro_f1": 0.5528,
+     "role_f1": {
+      "heading": 0.0526,
+      "list": 0.9495,
+      "paragraph": 0.6563
+     },
+     "heading_precision": 1.0,
+     "heading_recall": 0.025,
+     "heading_f1": 0.0488,
+     "heading_level_accuracy": 1.0,
+     "combined": 0.746
+    }
+   },
+   {
+    "doc": "scan_db2518_noisy",
+    "pipeline": "rapidocr_v6medium",
+    "ref": "db2518",
+    "score": {
+     "words_output": 738,
+     "words_reference": 764,
+     "aligned": 709,
+     "order": 0.9441,
+     "role_macro_f1": 0.673,
+     "role_f1": {
+      "heading": 0.4255,
+      "list": 0.9311,
+      "paragraph": 0.6623
+     },
+     "heading_precision": 0.8696,
+     "heading_recall": 0.25,
+     "heading_f1": 0.3883,
+     "heading_level_accuracy": 0.5,
+     "combined": 0.8085
+    }
+   },
+   {
+    "doc": "scan_plagiate_clean",
+    "pipeline": "paddleocr",
+    "ref": "plagiate",
+    "score": {
+     "words_output": 970,
+     "words_reference": 968,
+     "aligned": 912,
+     "order": 0.9412,
+     "role_macro_f1": 0.5758,
+     "role_f1": {
+      "heading": 0.7959,
+      "list": 0.0,
+      "paragraph": 0.9315
+     },
+     "heading_precision": 1.0,
+     "heading_recall": 0.661,
+     "heading_f1": 0.7959,
+     "heading_level_accuracy": 1.0,
+     "combined": 0.7585
+    }
+   },
+   {
+    "doc": "scan_plagiate_clean",
+    "pipeline": "rapidocr_v5mobile",
+    "ref": "plagiate",
+    "score": {
+     "words_output": 971,
+     "words_reference": 968,
+     "aligned": 921,
+     "order": 0.95,
+     "role_macro_f1": 0.5782,
+     "role_f1": {
+      "heading": 0.8,
+      "list": 0.0,
+      "paragraph": 0.9346
+     },
+     "heading_precision": 0.7123,
+     "heading_recall": 0.8814,
+     "heading_f1": 0.7879,
+     "heading_level_accuracy": 1.0,
+     "combined": 0.7641
+    }
+   },
+   {
+    "doc": "scan_plagiate_clean",
+    "pipeline": "rapidocr_v6tiny",
+    "ref": "plagiate",
+    "score": {
+     "words_output": 970,
+     "words_reference": 968,
+     "aligned": 924,
+     "order": 0.9536,
+     "role_macro_f1": 0.5531,
+     "role_f1": {
+      "heading": 0.7239,
+      "list": 0.0,
+      "paragraph": 0.9353
+     },
+     "heading_precision": 0.5566,
+     "heading_recall": 1.0,
+     "heading_f1": 0.7152,
+     "heading_level_accuracy": 1.0,
+     "combined": 0.7533
+    }
+   },
+   {
+    "doc": "scan_plagiate_clean",
+    "pipeline": "rapidocr_v6medium",
+    "ref": "plagiate",
+    "score": {
+     "words_output": 970,
+     "words_reference": 968,
+     "aligned": 923,
+     "order": 0.9525,
+     "role_macro_f1": 0.5779,
+     "role_f1": {
+      "heading": 0.8082,
+      "list": 0.0,
+      "paragraph": 0.9254
+     },
+     "heading_precision": 0.6782,
+     "heading_recall": 1.0,
+     "heading_f1": 0.8082,
+     "heading_level_accuracy": 0.8983,
+     "combined": 0.7652
+    }
+   },
+   {
+    "doc": "scan_plagiate_noisy",
+    "pipeline": "paddleocr",
+    "ref": "plagiate",
+    "score": {
+     "words_output": 967,
+     "words_reference": 968,
+     "aligned": 938,
+     "order": 0.9695,
+     "role_macro_f1": 0.4617,
+     "role_f1": {
+      "heading": 0.549,
+      "list": 0.0,
+      "paragraph": 0.8362
+     },
+     "heading_precision": 0.6512,
+     "heading_recall": 0.4746,
+     "heading_f1": 0.549,
+     "heading_level_accuracy": 1.0,
+     "combined": 0.7156
+    }
+   },
+   {
+    "doc": "scan_plagiate_noisy",
+    "pipeline": "rapidocr_v5mobile",
+    "ref": "plagiate",
+    "score": {
+     "words_output": 971,
+     "words_reference": 968,
+     "aligned": 938,
+     "order": 0.9675,
+     "role_macro_f1": 0.4949,
+     "role_f1": {
+      "heading": 0.614,
+      "list": 0.0,
+      "paragraph": 0.8708
+     },
+     "heading_precision": 0.6364,
+     "heading_recall": 0.5932,
+     "heading_f1": 0.614,
+     "heading_level_accuracy": 0.8286,
+     "combined": 0.7312
+    }
+   },
+   {
+    "doc": "scan_plagiate_noisy",
+    "pipeline": "rapidocr_v6tiny",
+    "ref": "plagiate",
+    "score": {
+     "words_output": 970,
+     "words_reference": 968,
+     "aligned": 938,
+     "order": 0.968,
+     "role_macro_f1": 0.3901,
+     "role_f1": {
+      "heading": 0.338,
+      "list": 0.0,
+      "paragraph": 0.8324
+     },
+     "heading_precision": 1.0,
+     "heading_recall": 0.2034,
+     "heading_f1": 0.338,
+     "heading_level_accuracy": 1.0,
+     "combined": 0.6791
+    }
+   },
+   {
+    "doc": "scan_plagiate_noisy",
+    "pipeline": "rapidocr_v6medium",
+    "ref": "plagiate",
+    "score": {
+     "words_output": 968,
+     "words_reference": 968,
+     "aligned": 928,
+     "order": 0.9587,
+     "role_macro_f1": 0.4942,
+     "role_f1": {
+      "heading": 0.6437,
+      "list": 0.0,
+      "paragraph": 0.8389
+     },
+     "heading_precision": 1.0,
+     "heading_recall": 0.4746,
+     "heading_f1": 0.6437,
+     "heading_level_accuracy": 1.0,
+     "combined": 0.7264
+    }
+   },
+   {
+    "doc": "fx_pilot_scanned",
+    "pipeline": "paddleocr",
+    "ref": "table",
+    "score": {
+     "words_output": 148,
+     "words_reference": 140,
+     "aligned": 123,
+     "order": 0.8542,
+     "role_macro_f1": 0.468,
+     "role_f1": {
+      "caption": 0.0,
+      "heading": 1.0,
+      "paragraph": 0.872,
+      "table": 0.0
+     },
+     "heading_precision": 1.0,
+     "heading_recall": 1.0,
+     "heading_f1": 1.0,
+     "heading_level_accuracy": 1.0,
+     "combined": 0.6611
+    }
+   },
+   {
+    "doc": "fx_pilot_scanned",
+    "pipeline": "rapidocr_v5mobile",
+    "ref": "table",
+    "score": {
+     "words_output": 150,
+     "words_reference": 140,
+     "aligned": 123,
+     "order": 0.8483,
+     "role_macro_f1": 0.3151,
+     "role_f1": {
+      "caption": 0.0,
+      "heading": 0.4444,
+      "paragraph": 0.8159,
+      "table": 0.0
+     },
+     "heading_precision": 0.2105,
+     "heading_recall": 1.0,
+     "heading_f1": 0.3478,
+     "heading_level_accuracy": 1.0,
+     "combined": 0.5817
+    }
+   },
+   {
+    "doc": "fx_pilot_scanned",
+    "pipeline": "rapidocr_v6tiny",
+    "ref": "table",
+    "score": {
+     "words_output": 148,
+     "words_reference": 140,
+     "aligned": 123,
+     "order": 0.8542,
+     "role_macro_f1": 0.468,
+     "role_f1": {
+      "caption": 0.0,
+      "heading": 1.0,
+      "paragraph": 0.872,
+      "table": 0.0
+     },
+     "heading_precision": 1.0,
+     "heading_recall": 1.0,
+     "heading_f1": 1.0,
+     "heading_level_accuracy": 1.0,
+     "combined": 0.6611
+    }
+   },
+   {
+    "doc": "fx_pilot_scanned",
+    "pipeline": "rapidocr_v6medium",
+    "ref": "table",
+    "score": {
+     "words_output": 148,
+     "words_reference": 140,
+     "aligned": 123,
+     "order": 0.8542,
+     "role_macro_f1": 0.468,
+     "role_f1": {
+      "caption": 0.0,
+      "heading": 1.0,
+      "paragraph": 0.872,
+      "table": 0.0
+     },
+     "heading_precision": 1.0,
+     "heading_recall": 1.0,
+     "heading_f1": 1.0,
+     "heading_level_accuracy": 1.0,
+     "combined": 0.6611
+    }
+   },
+   {
+    "doc": "fx_eval_scanned_memo",
+    "pipeline": "paddleocr",
+    "ref": "memo",
+    "score": {
+     "words_output": 146,
+     "words_reference": 137,
+     "aligned": 128,
+     "order": 0.9046,
+     "role_macro_f1": 0.9788,
+     "role_f1": {
+      "heading": 0.9412,
+      "list": 1.0,
+      "paragraph": 0.9951
+     },
+     "heading_precision": 1.0,
+     "heading_recall": 0.8889,
+     "heading_f1": 0.9412,
+     "heading_level_accuracy": 0.75,
+     "combined": 0.9417
+    }
+   },
+   {
+    "doc": "fx_eval_scanned_memo",
+    "pipeline": "rapidocr_v5mobile",
+    "ref": "memo",
+    "score": {
+     "words_output": 146,
+     "words_reference": 137,
+     "aligned": 128,
+     "order": 0.9046,
+     "role_macro_f1": 0.62,
+     "role_f1": {
+      "heading": 0.9412,
+      "list": 0.0,
+      "paragraph": 0.9189
+     },
+     "heading_precision": 1.0,
+     "heading_recall": 0.8889,
+     "heading_f1": 0.9412,
+     "heading_level_accuracy": 0.75,
+     "combined": 0.7623
+    }
+   },
+   {
+    "doc": "fx_eval_scanned_memo",
+    "pipeline": "rapidocr_v6tiny",
+    "ref": "memo",
+    "score": {
+     "words_output": 146,
+     "words_reference": 137,
+     "aligned": 128,
+     "order": 0.9046,
+     "role_macro_f1": 0.9788,
+     "role_f1": {
+      "heading": 0.9412,
+      "list": 1.0,
+      "paragraph": 0.9951
+     },
+     "heading_precision": 1.0,
+     "heading_recall": 0.8889,
+     "heading_f1": 0.9412,
+     "heading_level_accuracy": 1.0,
+     "combined": 0.9417
+    }
+   },
+   {
+    "doc": "fx_eval_scanned_memo",
+    "pipeline": "rapidocr_v6medium",
+    "ref": "memo",
+    "score": {
+     "words_output": 146,
+     "words_reference": 137,
+     "aligned": 128,
+     "order": 0.9046,
+     "role_macro_f1": 1.0,
+     "role_f1": {
+      "heading": 1.0,
+      "list": 1.0,
+      "paragraph": 1.0
+     },
+     "heading_precision": 1.0,
+     "heading_recall": 1.0,
+     "heading_f1": 1.0,
+     "heading_level_accuracy": 0.8889,
+     "combined": 0.9523
+    }
+   },
+   {
+    "doc": "scan_db2518_clean",
+    "pipeline": "rapidocr_v6tiny_pp",
+    "ref": "db2518",
+    "score": {
+     "words_output": 738,
+     "words_reference": 764,
+     "aligned": 709,
+     "order": 0.9441,
+     "role_macro_f1": 0.6633,
+     "role_f1": {
+      "heading": 0.2791,
+      "list": 0.9805,
+      "paragraph": 0.7303
+     },
+     "heading_precision": 0.7059,
+     "heading_recall": 0.15,
+     "heading_f1": 0.2474,
+     "heading_level_accuracy": 1.0,
+     "combined": 0.8037
+    }
+   },
+   {
+    "doc": "scan_db2518_clean",
+    "pipeline": "rapidocr_v6medium_pp",
+    "ref": "db2518",
+    "score": {
+     "words_output": 738,
+     "words_reference": 764,
+     "aligned": 709,
+     "order": 0.9441,
+     "role_macro_f1": 0.6188,
+     "role_f1": {
+      "heading": 0.2326,
+      "list": 0.9572,
+      "paragraph": 0.6667
+     },
+     "heading_precision": 0.7143,
+     "heading_recall": 0.125,
+     "heading_f1": 0.2128,
+     "heading_level_accuracy": 1.0,
+     "combined": 0.7815
+    }
+   },
+   {
+    "doc": "scan_db2518_noisy",
+    "pipeline": "rapidocr_v6tiny_pp",
+    "ref": "db2518",
+    "score": {
+     "words_output": 735,
+     "words_reference": 764,
+     "aligned": 704,
+     "order": 0.9393,
+     "role_macro_f1": 0.5266,
+     "role_f1": {
+      "heading": 0.0526,
+      "list": 0.9248,
+      "paragraph": 0.6025
+     },
+     "heading_precision": 1.0,
+     "heading_recall": 0.025,
+     "heading_f1": 0.0488,
+     "heading_level_accuracy": 1.0,
+     "combined": 0.733
+    }
+   },
+   {
+    "doc": "scan_db2518_noisy",
+    "pipeline": "rapidocr_v6medium_pp",
+    "ref": "db2518",
+    "score": {
+     "words_output": 738,
+     "words_reference": 764,
+     "aligned": 709,
+     "order": 0.9441,
+     "role_macro_f1": 0.6205,
+     "role_f1": {
+      "heading": 0.3883,
+      "list": 0.897,
+      "paragraph": 0.5763
+     },
+     "heading_precision": 0.5882,
+     "heading_recall": 0.25,
+     "heading_f1": 0.3509,
+     "heading_level_accuracy": 0.1,
+     "combined": 0.7823
+    }
+   },
+   {
+    "doc": "scan_plagiate_clean",
+    "pipeline": "rapidocr_v6tiny_pp",
+    "ref": "plagiate",
+    "score": {
+     "words_output": 970,
+     "words_reference": 968,
+     "aligned": 936,
+     "order": 0.9659,
+     "role_macro_f1": 0.5708,
+     "role_f1": {
+      "heading": 0.7826,
+      "list": 0.0,
+      "paragraph": 0.9297
+     },
+     "heading_precision": 0.8036,
+     "heading_recall": 0.7627,
+     "heading_f1": 0.7826,
+     "heading_level_accuracy": 0.7333,
+     "combined": 0.7684
+    }
+   },
+   {
+    "doc": "scan_plagiate_clean",
+    "pipeline": "rapidocr_v6medium_pp",
+    "ref": "plagiate",
+    "score": {
+     "words_output": 969,
+     "words_reference": 968,
+     "aligned": 937,
+     "order": 0.9675,
+     "role_macro_f1": 0.5403,
+     "role_f1": {
+      "heading": 0.6964,
+      "list": 0.0,
+      "paragraph": 0.9246
+     },
+     "heading_precision": 0.7358,
+     "heading_recall": 0.661,
+     "heading_f1": 0.6964,
+     "heading_level_accuracy": 1.0,
+     "combined": 0.7539
+    }
+   },
+   {
+    "doc": "scan_plagiate_noisy",
+    "pipeline": "rapidocr_v6tiny_pp",
+    "ref": "plagiate",
+    "score": {
+     "words_output": 970,
+     "words_reference": 968,
+     "aligned": 939,
+     "order": 0.969,
+     "role_macro_f1": 0.299,
+     "role_f1": {
+      "heading": 0.0,
+      "list": 0.0,
+      "paragraph": 0.897
+     },
+     "heading_precision": 0.0,
+     "heading_recall": 0.0,
+     "heading_f1": 0.0,
+     "heading_level_accuracy": null,
+     "combined": 0.634
+    }
+   },
+   {
+    "doc": "scan_plagiate_noisy",
+    "pipeline": "rapidocr_v6medium_pp",
+    "ref": "plagiate",
+    "score": {
+     "words_output": 968,
+     "words_reference": 968,
+     "aligned": 939,
+     "order": 0.97,
+     "role_macro_f1": 0.5492,
+     "role_f1": {
+      "heading": 0.7174,
+      "list": 0.0,
+      "paragraph": 0.9303
+     },
+     "heading_precision": 1.0,
+     "heading_recall": 0.5593,
+     "heading_f1": 0.7174,
+     "heading_level_accuracy": 1.0,
+     "combined": 0.7596
+    }
+   },
+   {
+    "doc": "fx_pilot_scanned",
+    "pipeline": "rapidocr_v6tiny_pp",
+    "ref": "table",
+    "score": {
+     "words_output": 148,
+     "words_reference": 140,
+     "aligned": 117,
+     "order": 0.8125,
+     "role_macro_f1": 0.4744,
+     "role_f1": {
+      "caption": 0.0,
+      "heading": 1.0,
+      "paragraph": 0.8976,
+      "table": 0.0
+     },
+     "heading_precision": 1.0,
+     "heading_recall": 1.0,
+     "heading_f1": 1.0,
+     "heading_level_accuracy": 1.0,
+     "combined": 0.6434
+    }
+   },
+   {
+    "doc": "fx_pilot_scanned",
+    "pipeline": "rapidocr_v6medium_pp",
+    "ref": "table",
+    "score": {
+     "words_output": 148,
+     "words_reference": 140,
+     "aligned": 123,
+     "order": 0.8542,
+     "role_macro_f1": 0.468,
+     "role_f1": {
+      "caption": 0.0,
+      "heading": 1.0,
+      "paragraph": 0.872,
+      "table": 0.0
+     },
+     "heading_precision": 1.0,
+     "heading_recall": 1.0,
+     "heading_f1": 1.0,
+     "heading_level_accuracy": 1.0,
+     "combined": 0.6611
+    }
+   },
+   {
+    "doc": "fx_eval_scanned_memo",
+    "pipeline": "rapidocr_v6tiny_pp",
+    "ref": "memo",
+    "score": {
+     "words_output": 146,
+     "words_reference": 137,
+     "aligned": 128,
+     "order": 0.9046,
+     "role_macro_f1": 0.8814,
+     "role_f1": {
+      "heading": 0.9412,
+      "list": 0.7407,
+      "paragraph": 0.9623
+     },
+     "heading_precision": 1.0,
+     "heading_recall": 0.8889,
+     "heading_f1": 0.9412,
+     "heading_level_accuracy": 1.0,
+     "combined": 0.893
+    }
+   },
+   {
+    "doc": "fx_eval_scanned_memo",
+    "pipeline": "rapidocr_v6medium_pp",
+    "ref": "memo",
+    "score": {
+     "words_output": 146,
+     "words_reference": 137,
+     "aligned": 128,
+     "order": 0.9046,
+     "role_macro_f1": 1.0,
+     "role_f1": {
+      "heading": 1.0,
+      "list": 1.0,
+      "paragraph": 1.0
+     },
+     "heading_precision": 1.0,
+     "heading_recall": 1.0,
+     "heading_f1": 1.0,
+     "heading_level_accuracy": 0.8889,
+     "combined": 0.9523
+    }
+   }
+  ],
+  "pdfeval_deterministic": {
+   "fx_pilot_scanned__rapidocr_v6medium": {
+    "T": 1.0,
+    "conformance_status": "baseline_incomplete"
+   },
+   "fx_pilot_scanned__paddleocr": {
+    "T": 1.0,
+    "conformance_status": "baseline_incomplete"
+   },
+   "scan_plagiate_clean__rapidocr_v6medium": {
+    "T": 0.9877,
+    "conformance_status": "baseline_incomplete"
+   },
+   "scan_plagiate_clean__paddleocr": {
+    "T": 0.9864,
+    "conformance_status": "baseline_incomplete"
+   },
+   "fx_eval_scanned_memo__rapidocr_v6tiny": {
+    "T": 1.0,
+    "conformance_status": "baseline_incomplete"
+   },
+   "scan_plagiate_noisy__paddleocr": {
+    "T": 0.9896,
+    "conformance_status": "baseline_incomplete"
+   },
+   "scan_plagiate_noisy__rapidocr_v6medium": {
+    "T": 0.9898,
+    "conformance_status": "baseline_incomplete"
+   },
+   "GPT__rapidocr_v6tiny": {
+    "T": 0.9141,
+    "conformance_status": "baseline_not_met"
+   },
+   "GPT__paddleocr": {
+    "T": 0.9141,
+    "conformance_status": "baseline_not_met"
+   },
+   "fx_eval_scanned_memo__paddleocr": {
+    "T": 1.0,
+    "conformance_status": "baseline_incomplete"
+   },
+   "scan_db2518_clean__paddleocr": {
+    "T": 0.9949,
+    "conformance_status": "baseline_not_met"
+   },
+   "fx_pilot_scanned__rapidocr_v6tiny": {
+    "T": 1.0,
+    "conformance_status": "baseline_incomplete"
+   },
+   "scan_plagiate_noisy__rapidocr_v6tiny": {
+    "T": 0.9897,
+    "conformance_status": "baseline_incomplete"
+   },
+   "scan_db2518_noisy__rapidocr_v6medium": {
+    "T": 0.9949,
+    "conformance_status": "baseline_not_met"
+   },
+   "scan_db2518_noisy__paddleocr": {
+    "T": 0.9949,
+    "conformance_status": "baseline_not_met"
+   },
+   "scan_db2518_clean__rapidocr_v6tiny": {
+    "T": 0.9949,
+    "conformance_status": "baseline_not_met"
+   },
+   "fx_eval_scanned_memo__rapidocr_v6medium": {
+    "T": 1.0,
+    "conformance_status": "baseline_incomplete"
+   },
+   "scan_db2518_clean__rapidocr_v6medium": {
+    "T": 0.9949,
+    "conformance_status": "baseline_not_met"
+   },
+   "scan_db2518_noisy__rapidocr_v6tiny": {
+    "T": 0.9949,
+    "conformance_status": "baseline_not_met"
+   },
+   "GPT__rapidocr_v6medium": {
+    "T": 0.9141,
+    "conformance_status": "baseline_not_met"
+   },
+   "scan_plagiate_clean__rapidocr_v6tiny": {
+    "T": 0.9874,
+    "conformance_status": "baseline_incomplete"
+   }
+  },
+  "scripts": "tests/Technology Testing/scripts/ocr_engines/ab_pipeline.py"
+ },
+ "vm_unclip15_check": {
+  "date": "2026-11-18",
+  "host": "university VM",
+  "change": "rapidocr_runner Det.unclip_ratio 1.5 (was RapidOCR default 1.6)",
+  "trigger": "author's AI review of GPT.pdf: with RapidOCR p. 13 lost its table (genai_tables rejected: text belongs to H3/H4), table cells tagged H3/H4, 'ß éñ' read as 'ßéñ'; with PaddleOCR not",
+  "gpt_auto_run": {
+   "run": "run-955464c93cb4",
+   "ocr_s": 17.188,
+   "verapdf_compliant": true,
+   "page13": "Table 4x3 accepted (cue raster image), no headings in the table, 'Notes: äöü ß éñ 123,456.78'",
+   "total_s": 177.08
+  },
+  "rule_only_runs": {
+   "scan_db2518_clean": "run-823397068fd0",
+   "scan_db2518_noisy": "run-d5033053434c",
+   "scan_plagiate_clean": "run-0210d981f598",
+   "scan_plagiate_noisy": "run-e9012cc6fe21",
+   "GPT": "run-1beaa1fb166e",
+   "fx_pilot_scanned": "run-9c2e1dd7ffdf",
+   "fx_eval_scanned_memo": "run-6887ab014995"
+  },
+  "ocr_s_vm": {
+   "scan_db2518_clean": 48.37,
+   "scan_db2518_noisy": 47.99,
+   "scan_plagiate_clean": 53.89,
+   "scan_plagiate_noisy": 51.91,
+   "GPT": 15.71,
+   "fx_pilot_scanned": 18.3,
+   "fx_eval_scanned_memo": 17.7
+  },
+  "word_f1": {
+   "scan_db2518_clean": [
+    0.9986,
+    1.0
+   ],
+   "scan_db2518_noisy": [
+    0.9986,
+    1.0
+   ],
+   "scan_plagiate_clean": [
+    0.9897,
+    1.0
+   ],
+   "scan_plagiate_noisy": [
+    0.9876,
+    0.9912
+   ]
+  },
+  "verapdf": "all rule-only outputs compliant except GPT.pdf (2 failed rules, figures without alt text, as with PaddleOCR)",
+  "reference_scores": [
+   {
+    "doc": "scan_db2518_clean",
+    "pipeline": "rapidocr_v6medium_unclip15_vm",
+    "ref": "db2518",
+    "score": {
+     "words_output": 738,
+     "words_reference": 764,
+     "aligned": 709,
+     "order": 0.9441,
+     "role_macro_f1": 0.6619,
+     "role_f1": {
+      "heading": 0.2326,
+      "list": 0.9962,
+      "paragraph": 0.7569
+     },
+     "heading_precision": 0.7143,
+     "heading_recall": 0.125,
+     "heading_f1": 0.2128,
+     "heading_level_accuracy": 1.0,
+     "combined": 0.803
+    }
+   },
+   {
+    "doc": "scan_db2518_noisy",
+    "pipeline": "rapidocr_v6medium_unclip15_vm",
+    "ref": "db2518",
+    "score": {
+     "words_output": 738,
+     "words_reference": 764,
+     "aligned": 709,
+     "order": 0.9441,
+     "role_macro_f1": 0.67,
+     "role_f1": {
+      "heading": 0.3883,
+      "list": 0.9527,
+      "paragraph": 0.6691
+     },
+     "heading_precision": 0.5882,
+     "heading_recall": 0.25,
+     "heading_f1": 0.3509,
+     "heading_level_accuracy": 0.1,
+     "combined": 0.8071
+    }
+   },
+   {
+    "doc": "scan_plagiate_clean",
+    "pipeline": "rapidocr_v6medium_unclip15_vm",
+    "ref": "plagiate",
+    "score": {
+     "words_output": 970,
+     "words_reference": 968,
+     "aligned": 923,
+     "order": 0.9525,
+     "role_macro_f1": 0.5399,
+     "role_f1": {
+      "heading": 0.6964,
+      "list": 0.0,
+      "paragraph": 0.9233
+     },
+     "heading_precision": 0.7358,
+     "heading_recall": 0.661,
+     "heading_f1": 0.6964,
+     "heading_level_accuracy": 1.0,
+     "combined": 0.7462
+    }
+   },
+   {
+    "doc": "scan_plagiate_noisy",
+    "pipeline": "rapidocr_v6medium_unclip15_vm",
+    "ref": "plagiate",
+    "score": {
+     "words_output": 968,
+     "words_reference": 968,
+     "aligned": 937,
+     "order": 0.968,
+     "role_macro_f1": 0.4948,
+     "role_f1": {
+      "heading": 0.6437,
+      "list": 0.0,
+      "paragraph": 0.8408
+     },
+     "heading_precision": 1.0,
+     "heading_recall": 0.4746,
+     "heading_f1": 0.6437,
+     "heading_level_accuracy": 1.0,
+     "combined": 0.7314
+    }
+   },
+   {
+    "doc": "fx_pilot_scanned",
+    "pipeline": "rapidocr_v6medium_unclip15_vm",
+    "ref": "table",
+    "score": {
+     "words_output": 148,
+     "words_reference": 140,
+     "aligned": 123,
+     "order": 0.8542,
+     "role_macro_f1": 0.468,
+     "role_f1": {
+      "caption": 0.0,
+      "heading": 1.0,
+      "paragraph": 0.872,
+      "table": 0.0
+     },
+     "heading_precision": 1.0,
+     "heading_recall": 1.0,
+     "heading_f1": 1.0,
+     "heading_level_accuracy": 1.0,
+     "combined": 0.6611
+    }
+   },
+   {
+    "doc": "fx_eval_scanned_memo",
+    "pipeline": "rapidocr_v6medium_unclip15_vm",
+    "ref": "memo",
+    "score": {
+     "words_output": 146,
+     "words_reference": 137,
+     "aligned": 128,
+     "order": 0.9046,
+     "role_macro_f1": 1.0,
+     "role_f1": {
+      "heading": 1.0,
+      "list": 1.0,
+      "paragraph": 1.0
+     },
+     "heading_precision": 1.0,
+     "heading_recall": 1.0,
+     "heading_f1": 1.0,
+     "heading_level_accuracy": 0.8889,
+     "combined": 0.9523
+    }
+   }
+  ]
+ }
+}

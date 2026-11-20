@@ -321,6 +321,9 @@ class RefineParams(AdapterParams):
     min_role_confidence: float = 0.7
     min_order_confidence: float = 0.7
     max_blocks_per_call: int = 120
+    # "full": every block and every page order is returned (refine-1.0); "changes": only corrections (refine-1.1,
+    # shorter answers; D46 candidate). Missing blocks/pages keep the rule result in both cases.
+    answer: Literal["full", "changes"] = "full"
     sections: bool = True
     refine_reading_order: bool = True
 
@@ -371,12 +374,16 @@ class LLMStructureRefiner(StageAdapter):
                 lines.append(f"{e.id} | page {e.pages[0] if e.pages else '?'} | {pos} | size {size} | bold {bold} | "
                              f"{e.role.value} | {e.text[:140]}")
             order_hint = "\n".join(f"page {p}: " + " ".join(x.id for x in by_page.get(p, [])) for p in pages_in_chunk)
+            changes = params.answer == "changes"
+            order_rule = ("if you reorder a page, list ALL of its blocks in page_orders, "
+                          if changes else "include ALL of them in page_orders, ")
             user = ("Blocks (id | page | position | font size | bold ratio | current role | text):\n" +
                     P.fence("\n".join(lines)) +
-                    f"\nAll top-level blocks per page in the current order (include ALL of them in page_orders, "
+                    f"\nAll top-level blocks per page in the current order ({order_rule}"
                     f"including figure/list/table groups):\n{order_hint}\nBody font size is {base_params.heading_size_ratio and _body(ir)}.")
-            req = AIRequest(purpose="structure_refine", system=P.REFINE_SYSTEM, user_text=user, schema=P.REFINE_SCHEMA,
-                            max_tokens=8000, prompt_version=P.REFINE_VERSION)
+            req = AIRequest(purpose="structure_refine", system=P.REFINE_CHANGES_SYSTEM if changes else P.REFINE_SYSTEM,
+                            user_text=user, schema=P.REFINE_SCHEMA, max_tokens=8000,
+                            prompt_version=P.REFINE_CHANGES_VERSION if changes else P.REFINE_VERSION)
             prepared.append((chunk_start, chunk, req))
         if prepared:
             gw.provider("llm")  # resolve the provider once, before any thread uses it

@@ -488,7 +488,7 @@ def fig00():
     rows = [
         ("1", "PDF Parsing", "parse · text_recovery",
          [("D", "`pikepdf_parser`: metadata, fonts, existing structure tree, page features"),
-          ("L", "OCR only for pages that need it: PaddleOCR → Tesseract → none")],
+          ("L", "OCR only for pages that need it: RapidOCR → PaddleOCR → Tesseract → none")],
          ["DocumentIR: metadata, fonts, page features, tagging state, profile", "working PDF (+ invisible OCR text)"]),
         ("2", "Layout and Feature Extraction", "layout",
          [("D", "`pdfminer_grounded`: the pikepdf operator list drives pdfminer"),
@@ -681,7 +681,7 @@ def fig01():
     gi2, gy2 = f.mark(), y
     y += 40
     cx0 = 62
-    c1 = chip(f, cx0, y, 236, ["PaddleOCR (PP-OCRv5)", "isolated process, word boxes"], "L")
+    c1 = chip(f, cx0, y, 236, ["RapidOCR", "PP-OCRv6 · fallback PaddleOCR"], "L")
     arrow(f, [(cx0 + 236 + 2, y + c1 / 2), (cx0 + 236 + 78, y + c1 / 2)], "fallback", (cx0 + 248, y + c1 / 2 - 8),
           lsize=12)
     c2 = chip(f, cx0 + 318, y, 236, ["Tesseract 5", "`deu+eng`, TSV word boxes"], "L")
@@ -928,7 +928,7 @@ def fig03a():
              "≥ 0.95 × body and no sentence-final punctuation. Text with a list marker only if numbered like “2.1” "
              "or larger than body text.",
              "Levels ranked by (size, bold), numbering depth (“2.1.3”) breaks ties; then first heading = H1, no "
-             "skipped levels.",
+             "skipped levels; in a run of headings larger than the first, a clearly smaller one is H2 (D48).",
              "",
              "**List item**: bullets (incl. PUA/Wingdings), enumerators, bare numbers; nesting from the x-position of "
              "the marker.",
@@ -1709,8 +1709,8 @@ def fig10():
           ["• `/opt/pdfa11y/app/.venv` from `uv.lock` (pdfeval environment prepared for D40)",
            "• updated with `deploy/server/update.sh` (rsync allowlist, `uv sync --frozen`)"], False),
          ("System tools (Ubuntu 24.04 packages)",
-          ["veraPDF 1.30.3 · Java 21 · Tesseract 5 (deu, eng) · libgl1 · isolated PaddleOCR environment, "
-           "run without oneDNN (R-24)"], False),
+          ["veraPDF 1.30.3 · Java 21 · Tesseract 5 (deu, eng) · libgl1 · isolated RapidOCR environment (ONNX) and "
+           "PaddleOCR environment without oneDNN (R-24)"], False),
          ("LiteLLM 1.105.3 + PostgreSQL 16.4 (Docker, 127.0.0.1:4000)",
           ["shared uniGPT key in a root-only file; virtual key with 10 credits per 30 days (D27)"], False),
          ("Data", ["`/var/lib/pdfa11y` on a 100 GB volume: SQLite database, storage, caches; runs older than 7 days "
@@ -1726,8 +1726,8 @@ def fig10():
           ["• `/opt/pdfa11y/app/.venv` and `pdfeval/.venv`, built with `uv sync --frozen` from the lock files",
            "• deterministic pdfeval after every run (D40)"], False),
          ("System tools (Ubuntu 24.04 packages)",
-          ["veraPDF 1.30.3 (GPG signature verified) · OpenJDK 21 · Tesseract 5 (deu, eng) · libgl1 · PaddleOCR "
-           "environment built on first use"], False),
+          ["veraPDF 1.30.3 (GPG signature verified) · OpenJDK 21 · Tesseract 5 (deu, eng) · libgl1 · RapidOCR and "
+           "PaddleOCR environments built on first use"], False),
          ("Optional `.env` (read at start, never copied into the image)",
           ["the user's own uniGPT or provider key and consent; without it GenAI is off"], True),
          ("Data", ["volume `pdfa11y-data` → `/data` (database, storage, models); folder `./work` → `/work` for CLI "
@@ -2045,11 +2045,102 @@ def fig14():
 
 
 # --------------------------------------------------------------------------------------
+# Figure 15: compact system architecture in the style of the SciA11y overview (black line drawing)
+# --------------------------------------------------------------------------------------
+
+def fig15():
+    """Sources feed the DocumentIR hub; the grounded writer turns it into a tagged PDF. Content as in fig00."""
+    f = Fig("15_architecture_compact", w=1060)
+    K, FS = "#000000", 14
+    BW, BH = 180, 58
+    X1, X2 = 20, 250                     # left column, second column of a chain
+    BUS = X2 + BW + 36                   # vertical line where the sources meet
+
+    def box(x, y, lines, w=BW, h=BH):
+        f.add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#FFFFFF" stroke="{K}" stroke-width="1.3"/>',
+              y + h)
+        y0 = y + h / 2 - (len(lines) - 1) * FS * 0.62 + FS * 0.36
+        for i, s in enumerate(lines):
+            f.add(f'<text x="{x + w / 2}" y="{y0 + i * FS * 1.24:.1f}" font-size="{FS}" fill="{K}" '
+                  f'text-anchor="middle">{esc(s)}</text>')
+
+    def line(pts, head=False):
+        d = " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
+        mk = ' marker-end="url(#ahk)"' if head else ""
+        f.add(f'<polyline points="{d}" fill="none" stroke="{K}" stroke-width="1.3"{mk}/>')
+
+    f.add(f'<defs><marker id="ahk" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" '
+          f'markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="{K}"/></marker>'
+          f'</defs>')
+    # sources: (left box, optional second box of a chain) - pipeline stages that fill the IR (fig00)
+    rows = [
+        (["OCR (scans)", "RapidOCR / PaddleOCR"], ["pikepdf + pdfminer", "Grounded Layout"]),
+        (["Rule-based", "Structure"], ["LLM Refine + Tables", "(gemma-4, hybrid)"]),
+        (["Existing Tags", "(preserve)"], None),
+        (["Language · Title", "Formulas"], ["VLM Alt Text", "(gemma-4)"]),
+    ]
+    gap = 34
+    ys = [20 + i * (BH + gap) for i in range(len(rows))]
+    mids = []
+    for (a, b), y in zip(rows, ys):
+        box(X1, y, a)
+        cy = y + BH / 2
+        if b:
+            line([(X1 + BW, cy), (X2, cy)], head=True)
+            box(X2, y, b)
+            line([(X2 + BW, cy), (BUS, cy)])
+        else:
+            line([(X1 + BW, cy), (BUS, cy)])
+        mids.append(cy)
+    cy = (mids[0] + mids[-1]) / 2
+    line([(BUS, mids[0]), (BUS, mids[-1])])
+    # hub: hexagon
+    HX, HW, HH, TIP = BUS + 40, 230, 76, 22
+    line([(BUS, cy), (HX, cy)], head=True)
+    pts = [(HX, cy), (HX + TIP, cy - HH / 2), (HX + HW - TIP, cy - HH / 2), (HX + HW, cy),
+           (HX + HW - TIP, cy + HH / 2), (HX + TIP, cy + HH / 2)]
+    f.add('<polygon points="' + " ".join(f"{x:.1f},{y:.1f}" for x, y in pts) +
+          f'" fill="#FFFFFF" stroke="{K}" stroke-width="1.3"/>')
+    for i, s in enumerate(["Intermediate Representation", "(DocumentIR, grounded IDs)"]):
+        f.add(f'<text x="{HX + HW / 2}" y="{cy - 4 + i * 19:.1f}" font-size="{FS}" fill="{K}" '
+              f'text-anchor="middle">{esc(s)}</text>')
+    # writer
+    WX = HX + HW + 40
+    line([(HX + HW, cy), (WX, cy)], head=True)
+    box(WX, cy - BH / 2, ["Grounded Writer", "pikepdf + UA Fixups"])
+    # output icon: document with folded corner, structure-tree glyph and label
+    IX, IW, IH, FOLD = WX + BW + 48, 70, 88, 18
+    line([(WX + BW, cy), (IX - 6, cy)], head=True)
+    top = cy - IH / 2
+    f.add(f'<path d="M{IX},{top} L{IX + IW - FOLD},{top} L{IX + IW},{top + FOLD} L{IX + IW},{top + IH} '
+          f'L{IX},{top + IH} Z" fill="#FFFFFF" stroke="{K}" stroke-width="4" stroke-linejoin="round"/>'
+          f'<path d="M{IX + IW - FOLD},{top} L{IX + IW - FOLD},{top + FOLD} L{IX + IW},{top + FOLD}" fill="none" '
+          f'stroke="{K}" stroke-width="4" stroke-linejoin="round"/>')
+    tx, ty = IX + 20, top + 20                       # tree glyph: root and three children
+    f.add(f'<circle cx="{tx}" cy="{ty}" r="4.5" fill="{K}"/>'
+          f'<path d="M{tx},{ty + 4} V{ty + 30} M{tx},{ty + 12} H{tx + 18} M{tx},{ty + 21} H{tx + 18} '
+          f'M{tx},{ty + 30} H{tx + 18}" stroke="{K}" stroke-width="3" fill="none"/>')
+    LW, LH = 84, 26
+    lx, ly = IX + IW / 2 - LW / 2 + 12, top + IH - 30
+    f.add(f'<rect x="{lx}" y="{ly}" width="{LW}" height="{LH}" rx="7" fill="#FFFFFF" stroke="{K}" '
+          f'stroke-width="4"/><text x="{lx + LW / 2}" y="{ly + 18.5}" font-size="15" font-weight="700" fill="{K}" '
+          f'text-anchor="middle">PDF/UA</text>', ly + LH)
+    # validation below the output
+    VY = top + IH + 34
+    vx = IX + IW / 2 - BW / 2
+    line([(IX + IW / 2, ly + LH + 2), (IX + IW / 2, VY)], head=True)
+    box(vx, VY, ["Validation", "veraPDF + pdfeval"])
+    f.maxy = max(f.maxy, ys[-1] + BH, VY + BH) - 6
+    f.w = int(math.ceil(vx + BW + 20))
+    return f
+
+
+# --------------------------------------------------------------------------------------
 # rendering
 # --------------------------------------------------------------------------------------
 
 FIGS = [fig00, fig01, fig02, fig03a, fig03b, fig04, fig05, fig05b, fig06, fig07, fig08, fig09, fig10, fig11,
-        fig12, fig13, fig14]
+        fig12, fig13, fig14, fig15]
 
 
 def render_chrome(svg: str, w: int, h: int, pdf: Path, png: Path, tmp: Path, name: str):

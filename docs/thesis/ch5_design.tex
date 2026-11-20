@@ -1,0 +1,155 @@
+% ---------------------------------------------------------------------------------------------------------------------
+% 5.1 Evaluation Design
+% Sources: docs/evaluation.md, docs/technology-benchmark.md (sections 3, 11), tests/Technology Testing/benchmark/
+% PROTOCOL.md and corpus.yaml, pdfeval/docs/evaluation-report.md, docs/research-notes.md (section 3).
+% ---------------------------------------------------------------------------------------------------------------------
+
+\section{Evaluation Design}
+\label{sec:ch5-design}
+
+\subsection{Evaluation Questions}
+\label{sec:ch5-questions}
+
+The evaluation follows the two artifacts and the research questions. For the remediation artifact, RQ1 asks which
+processing strategy works best on which kind of document, and in particular where generative AI improves the result
+and where it does not. RQ2 asks what remains to be done by hand and what the processing costs. For the evaluation
+artifact, the question is whether its scores can be trusted enough to answer RQ1 and RQ2 at all. This leads to the
+evaluation questions in Table~\ref{tab:ch5-questions}.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}lXl@{}}
+    \toprule
+    ID & Question & Section \\
+    \midrule
+    E1 & Does the remediated PDF pass the machine-checkable PDF/UA rules, and does it keep the content of the original? &
+      \ref{sec:ch5-a1-final} \\
+    E2 & Which technology works best for each processing step, and where does GenAI measurably help? &
+      \ref{sec:ch5-a1-tech}, \ref{sec:ch5-a1-genai} \\
+    E3 & Does the router choose a suitable pipeline for each document? & \ref{sec:ch5-a1-routing} \\
+    E4 & How does the artifact compare with existing document-analysis tools? & \ref{sec:ch5-a1-tools} \\
+    E5 & What do runs cost in time, memory and model credits, and how stable are their results? &
+      \ref{sec:ch5-a1-efficiency}, \ref{sec:ch5-a1-variance} \\
+    E6 & Do the deterministic checks of the evaluator detect what they should, and only that? &
+      \ref{sec:ch5-a2-deterministic} \\
+    E7 & How consistent and how repeatable are the semantic judgements? & \ref{sec:ch5-a2-semantic} \\
+    E8 & Does the evaluator separate good from poor remediation, and what does an evaluation cost? &
+      \ref{sec:ch5-a2-discrimination} \\
+    \bottomrule
+  \end{tabularx}
+  \caption[Evaluation questions]{Evaluation questions of this chapter.}
+  \label{tab:ch5-questions}
+\end{table}
+
+All methods are automated. No human evaluation took place: there are no human judgements of alternative texts or
+heading levels and no test with screen-reader users. Section~\ref{sec:ch5-findings} returns to what this means for
+the conclusions.
+
+\subsection{Corpus}
+\label{sec:ch5-corpus}
+
+The evaluation uses real documents from the university context. They were collected opportunistically and are not
+a random sample. Table~\ref{tab:ch5-corpus} lists the parts of the corpus. The core is a set of 14~documents:
+information brochures, a magazine, official notices (\emph{Amtliche Bekanntmachungen}), a project report, a code list,
+a synthetic test document with formulas and tables, and three small example files. Eleven of them carry a structure
+tree, but only three of these trees are good enough to be preserved; the others are partial, empty or detached. Three
+documents have no tags at all. For four documents a version tagged by a third party exists. These four versions
+serve as a structural reference.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}lrX@{}}
+    \toprule
+    Part & Files & Use \\
+    \midrule
+    Main documents, development set & 6 & Choice of technologies and router rules \\
+    Main documents, holdout set & 8 & Final configuration only; not used for any choice \\
+    Third-party tagged references & 4 & Reference for role, heading and reading-order metrics; controls for the
+      preservation of good structure \\
+    Variants & 6 & Two documents rendered as clean and noisy scans (300\,dpi), two converted to PDF~2.0 \\
+    Extended set & 15 & 13 synthetic fixtures and two further PDFs, processed without AI \\
+    \bottomrule
+  \end{tabularx}
+  \caption[Evaluation corpus]{Evaluation corpus. The split into development and holdout keeps document families
+    together, so that no sibling document links the two sets (benchmark protocol, \texttt{corpus.yaml}).}
+  \label{tab:ch5-corpus}
+\end{table}
+
+The scans are rendered page images with added noise, rotation and JPEG compression, not paper scans. Test Files and
+their derived versions could be sent to the university's model service uniGPT; the author consented to this on
+4~November~2026. The fixtures and the two further PDFs were processed without AI because no such consent exists for
+them.
+
+\subsection{Instruments}
+\label{sec:ch5-instruments}
+
+Table~\ref{tab:ch5-instruments} lists the instruments and how far each is independent of the remediation code.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}lXl@{}}
+    \toprule
+    Instrument & What it measures & Independent of pdfa11y? \\
+    \midrule
+    veraPDF 1.30 & Machine-checkable rules of PDF/UA-1 (PDF 1.x) or PDF/UA-2 (PDF 2.0); compliant yes/no and number
+      of failed rules & yes (third party) \\
+    \texttt{pdfeval}, technical part & Score $T$ over 59 deterministic rules and 18 rules that map veraPDF
+      results; blocker requirements; integrity of pages and words against the original & separate code, same author \\
+    \texttt{pdfeval}, semantic part & Score $S$ from 36 rubric-based judgements (0--4) by a language model;
+      $Q = 0.5\,T + 0.5\,S$, capped at 0.40 by a failing blocker & model differs from the generator \\
+    Reference metrics & Role macro-F1, heading F1, heading-level accuracy and reading order of the structure tree
+      against a third-party tagged version (\texttt{score\_reference.py}) & yes (third-party references) \\
+    OCR and formula references & Word F1 and umlaut recall against the text layer of the digital original; exact
+      LaTeX match against five hand-written formulas & yes \\
+    Run records & Wall time, peak memory, stage durations, tokens and credits from the run manifest & -- \\
+    \bottomrule
+  \end{tabularx}
+  \caption[Evaluation instruments]{Evaluation instruments and their independence from the remediation artifact.}
+  \label{tab:ch5-instruments}
+\end{table}
+
+Two models from uniGPT were used throughout. \texttt{gemma-4-31B-it} generates content in the remediation artifact
+(structure refinement, table structure, alternative texts, formulas). \texttt{DeepSeek-V4-Flash} is the semantic judge
+of \texttt{pdfeval}. Using a different model for judging than for generating avoids the most obvious form of
+self-assessment, although both models run on the same platform and are not independent in any stronger sense.
+
+\subsection{Procedure}
+\label{sec:ch5-procedure}
+
+The evaluation ran in two phases. A \emph{formative} phase selected technologies and built the pipelines: nine
+technology tests (T1--T9, 5--6~November~2026) compared individual libraries per processing step, and a pipeline
+benchmark (7--8~November~2026) compared whole pipelines. The benchmark followed a protocol that was written down
+before the runs (\texttt{tests/Technology Testing/benchmark/PROTOCOL.md}). It comprised 271 remediation runs in
+26~configurations. Each configuration differed from its baseline in exactly one factor, so that the effect of a
+single technology could be isolated. The protocol was not followed to the letter; its five documented deviations
+are listed in \texttt{technology-benchmark.md}, Section~3.6. The most relevant one for this chapter is that GenAI ran
+once per configuration instead of three times.
+
+A \emph{summative} phase measured the state of the code at the end of the project (16--17~November~2026). It
+consists of a run of the default pipeline over the 14~main documents, a comparison with external document-analysis
+tools on the same documents, and repeat measurements of the semantic judge and of the generator. In between, a series
+of smaller experiments tested individual changes; they are the subject of Section~\ref{sec:ch5-refinement}.
+
+\paragraph{Comparison rule.} Two configurations were compared document by document in a fixed order of criteria:
+(1)~the run succeeds and the integrity check passes; (2)~the output is veraPDF-compliant; (3)~fewer failed veraPDF
+rules; (4)~higher $Q$ if both have one, otherwise higher $T$ (tolerance 0.005); (5)~higher reference score (tolerance
+0.01); (6)~lower cost, then shorter runtime. This order puts hard failures before small score differences: a
+configuration cannot buy a slightly better semantic score with a broken validator result. A candidate replaced its
+baseline only if it did not worsen criterion~1 or~2 on any document and won more documents than it lost.
+
+\paragraph{Statistics.} Paired differences over documents were tested with the exact Wilcoxon signed-rank test, and
+95\,\% confidence intervals of the mean difference were obtained by bootstrapping (10\,000 resamples, seed
+20261107). With fewer than ten documents only descriptive values are reported. The corpus is small, so the tests
+mainly show whether a difference is consistent in direction across documents, not how large it would be on another
+corpus.
+
+\paragraph{Repetitions.} GenAI runs and semantic evaluations ran once per configuration and document
+(\texttt{--depth quick}), which is the project's default to limit cost. The variance that this hides was measured
+separately at the end (Sections~\ref{sec:ch5-a1-variance} and~\ref{sec:ch5-a2-semantic}).
+
+\paragraph{Environment.} All runs in this chapter ran on the author's laptop (macOS, Apple Silicon) unless a run on
+the university's virtual machine is named. Runtimes therefore depend on that machine and are given to compare
+configurations with each other, not as absolute performance figures.

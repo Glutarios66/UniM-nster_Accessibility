@@ -16,7 +16,7 @@ Bis dahin bleibt der alte 1&1-Server (unten) in Betrieb.
   Browser-Warnung; `curl -k`). Nach der Freischaltung die Zeile `tls internal` in `/etc/caddy/Caddyfile` entfernen
   und `systemctl reload caddy` ausführen, dann holt Caddy ein Let's-Encrypt-Zertifikat.
 - **SSH:** `ssh pdfa11y-uni` (Alias in `~/.ssh/config`, Benutzer `ubuntu`, Schlüssel `~/.ssh/id_ed25519`).
-- **Code aktualisieren:** `deploy/server/update.sh` (Standardziel `pdfa11y-uni`; Positivliste der Dateien). Zuletzt am 2026-11-16 (Stand mit D40–D45 und pdfeval-Katalog 1.5.0); Abgleich vorher mit `rsync -n --checksum` (siehe Entwicklungslog).
+- **Code aktualisieren:** `deploy/server/update.sh` (Standardziel `pdfa11y-uni`; Positivliste der Dateien). Zuletzt am 2026-11-17 (Stand mit D40–D47, R-29 und pdfeval-Katalog 1.5.0); Abgleich vorher mit `rsync -n --checksum` (siehe Entwicklungslog).
 - **Admin-Schlüssel:** `sudo cat /root/pdfa11y-admin-key.txt` (nur root).
 
 | Bereich | Einrichtung |
@@ -32,8 +32,8 @@ Bis dahin bleibt der alte 1&1-Server (unten) in Betrieb.
 | Werkzeuge | Java 21, veraPDF 1.30.3 (`/opt/verapdf`, vom alten Server übernommen), Tesseract 5 (deu, eng), uv 0.13.7 (offizielles Release, Prüfsumme geprüft), Caddy 2.6.2, `libgl1` (seit 2026-11-14; OpenCV in der Paddle-Umgebung braucht `libGL.so.1`, sonst scheitern PaddleOCR und `formula_recognition`). PP-OCRv5 und PP-DocLayout laufen ohne oneDNN (`paddle_runner.py`, R-24) |
 | Dienste | `pdfa11y-api` (nur 127.0.0.1:8000, systemd-Härtung, `MemoryMax=14G`), `caddy`, `pdfa11y-cleanup.timer` (7 Tage) |
 | KI (seit 2026-11-09) | uniGPT über LiteLLM 1.105.3 + Postgres 16.4 (Docker, nur 127.0.0.1:4000). Server-Schlüssel nur in `/etc/pdfa11y/litellm.env` (root, 600). Virtueller Schlüssel `pdfa11y-api`: 10 Credits je 30 Tage, 60 Anfragen/min, nur gemma-4 und DeepSeek-V4-Flash. Obergrenze je Lauf 0,25 Credits bzw. 2 USD (eigene Schlüssel). Eigene Schlüssel der Nutzer (`X-AI-Key`) gehen direkt zum Anbieter |
-| Grenzen | Schlüsselpflicht, KI nur für Schlüssel mit `--allow-ai`, 25 MB, 200 Seiten, 1 Lauf gleichzeitig, 1800 s pro Lauf |
-| Eingeschaltet | PaddleOCR, Docling, EasyOCR (isolierte uv-Umgebungen, Modelle beim ersten Einsatz); pdfeval installiert (`/opt/pdfa11y/app/pdfeval/.venv`, 2026-11-16), aber **nicht automatisch nach jedem Lauf**: `PDFA11Y_PDFEVAL=off` in `/etc/pdfa11y/env` (Entscheidung des Autors 2026-11-16; Sicherung `env.bak-2026-11-16`). Testlauf `fixtures/pilot/german.pdf` mit `baseline`: 7 s, veraPDF-konform, pdfeval nicht ausgeführt |
+| Grenzen | Schlüsselpflicht, KI für jeden Schlüssel außer `--no-ai` (D49, seit 2026-11-19), 25 MB, 200 Seiten, 1 Lauf gleichzeitig, 1800 s pro Lauf |
+| Eingeschaltet | PaddleOCR, Docling, EasyOCR (isolierte uv-Umgebungen, Modelle beim ersten Einsatz). Standard-OCR seit 2026-11-17 ist RapidOCR (D47; Modelle 133 MB in `/var/lib/pdfa11y/models/rapidocr`), PaddleOCR und Tesseract sind Fallback. Test nach dem Einspielen: GPT.pdf mit `baseline` 17 s für die Scanseite (vorher PaddleOCR 92–112 s), dieselben 23 Zeilen; seit 2026-11-18 mit Box-Vergrößerung 1,5 (Fehler auf GPT.pdf S. 13 behoben, Sicherung davor `/opt/pdfa11y/backup/app-src-D47-2026-11-18.tgz`); Sicherung vor D47 `/opt/pdfa11y/backup/app-src-before-D47-2026-11-17.tgz` und `/etc/pdfa11y/env.bak-2026-11-17-D47`; pdfeval installiert (`/opt/pdfa11y/app/pdfeval/.venv`, 2026-11-16), aber **nicht automatisch nach jedem Lauf**: `PDFA11Y_PDFEVAL=off` in `/etc/pdfa11y/env` (Entscheidung des Autors 2026-11-16; Sicherung `env.bak-2026-11-16`). Testlauf `fixtures/pilot/german.pdf` mit `baseline`: 7 s, veraPDF-konform, pdfeval nicht ausgeführt |
 
 Geprüft am 2026-11-09: Testlauf `fixtures/pilot/german.pdf` mit `auto` → `baseline`, veraPDF-konform; ohne oder mit
 falschem Schlüssel 401; nach außen lauschen nur 22, 80, 443. KI: `hybrid` auf dem Test File
@@ -91,7 +91,7 @@ Den neuen Schlüssel gibst du der Person über einen sicheren Weg weiter. Er wir
 ```bash
 U=https://82-165-179-189.sslip.io
 curl -H "X-API-Key: pa11y_..." -F file=@datei.pdf -F pipeline=baseline $U/jobs/remediate   # -> run_ids
-curl -H "X-API-Key: pa11y_..." $U/runs/<run-id>                                            # Status
+curl -H "X-API-Key: pa11y_..." $U/runs/<run-id>                                            # kurzer Status (?details=true: alles)
 curl -H "X-API-Key: pa11y_..." -o barrierefrei.pdf $U/runs/<run-id>/artifacts/output_pdf   # Ergebnis
 curl -H "X-API-Key: pa11y_..." -F file=@datei.pdf $U/jobs/evaluate                         # nur prüfen
 ```
@@ -148,11 +148,11 @@ docker compose --env-file /etc/pdfa11y/litellm.env up -d
 BUDGET=20 PERIOD=30d ./create_key.sh
 # 3. Zeilen aus litellm/pdfa11y.env.ai.example in /etc/pdfa11y/env übernehmen, dann
 systemctl restart pdfa11y-api
-# 4. KI für Schlüssel freigeben
-$P keys create --name "Lehrstuhl X" --allow-ai --pipelines auto,baseline,hybrid,preserve,evaluate
+# 4. Schlüssel anlegen: KI ist seit D49 (2026-11-19) Standard, hybrid gehört zu den Standard-Pipelines
+$P keys create --name "Lehrstuhl X"
 ```
 
-Ohne `--allow-ai` bleibt ein Schlüssel ohne KI, auch mit eigenem `X-AI-Key`. Das Proxy-Dashboard öffnest du per
+Mit `--no-ai` bleibt ein Schlüssel ohne KI, auch mit eigenem `X-AI-Key`. Alle KI-Schlüssel teilen sich das Budget des einen virtuellen LiteLLM-Schlüssels (L-OPS-17). Das Proxy-Dashboard öffnest du per
 Tunnel: `ssh -L 4000:127.0.0.1:4000 root@<server>`, dann `http://localhost:4000/ui` (Master-Key).
 
 Geprüft am 2026-11-08 nur lokal: LiteLLM 1.105.3 lädt `litellm/config.yaml`, pdfa11y liest die Modell-Infos und

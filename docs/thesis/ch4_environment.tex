@@ -16,24 +16,24 @@ finally used compared with the technology stack that was planned at the beginnin
 
 Both artifacts are written in Python~3.12. Python was chosen because almost all relevant PDF and document-analysis
 libraries offer Python interfaces, and because the same language can host the REST interface, the pipeline engine and
-the integration of AI models. Dependencies are managed with \code{uv}\,\citeNEW{Astral, uv}. Each package has its own
-\code{pyproject.toml}, its own lock file (\code{uv.lock}) and its own project-local virtual environment
-(\code{.venv}). The lock files fix the exact version of every direct and indirect dependency, so that the
+the integration of AI models. Dependencies are managed with \texttt{uv}\,\citeNEW{Astral, uv}. Each package has its own
+\texttt{pyproject.toml}, its own lock file (\texttt{uv.lock}) and its own project-local virtual environment
+(\texttt{.venv}). The lock files fix the exact version of every direct and indirect dependency, so that the
 development machine, the university server and the container install the same versions.
 
 Some tools cannot live in the same virtual environment as the framework. Docling, for example, requires an older
-version of the command-line library that \code{pdfa11y} uses, and PaddleOCR, EasyOCR and DocLayout-YOLO bring
+version of the command-line library that \texttt{pdfa11y} uses, and PaddleOCR, EasyOCR and DocLayout-YOLO bring
 several gigabytes of machine-learning dependencies. These tools therefore run in separate, isolated environments that
-\code{uv} creates on first use (\code{uv run --no-project --with <tool>==<version>}). Small runner scripts start the
-tool in its own process and exchange JSON files with the framework; they import nothing from \code{pdfa11y}. The same
+\texttt{uv} creates on first use (\texttt{uv run --no-project --with <tool>==<version>}). Small runner scripts start the
+tool in its own process and exchange JSON files with the framework; they import nothing from \texttt{pdfa11y}. The same
 separation keeps DocLayout-YOLO, which is licensed under AGPL-3.0, out of the framework's own process.
 
 The code was developed on macOS (Apple Silicon) in Visual Studio Code and versioned with Git; the repository is hosted
 on GitHub. The development was supported by the AI coding assistants Claude and Codex, which worked on the same
-repository, its test suites and its documentation. Both packages have automated test suites based on \code{pytest}. On 16~November~2026, 205~test cases of
-\code{pdfa11y} and 131~test cases of \code{pdfeval} passed. No test calls a real AI model; providers are tested
+repository, its test suites and its documentation. Both packages have automated test suites based on \texttt{pytest}. On 16~November~2026, 206~test cases of
+\texttt{pdfa11y} and 131~test cases of \texttt{pdfeval} passed. No test calls a real AI model; providers are tested
 against local HTTP stand-ins, so the suites can run without keys and without cost. Alongside the code, a
-documentation folder records the architecture, every significant design decision (register D1--D45), known
+documentation folder records the architecture, every significant design decision (register D1--D46), known
 limitations and a chronological development log. These documents are the basis of this chapter.
 
 \subsection{Runtime Environment and Deployment}
@@ -54,8 +54,8 @@ user talks to the same REST interface with the same calls; only the address and 
 
 \paragraph{Way A: shared API on the university server.} The first way is a central API on a virtual machine in the
 OpenStack cloud of the University of Münster (8~vCPUs, 16~GB memory, Ubuntu~24.04, x86-64). The framework is
-installed natively: the code and its virtual environments lie under \code{/opt/pdfa11y}, the API runs as a
-\code{systemd} service behind the web server Caddy, which terminates HTTPS, and the data of all runs lie on a separate
+installed natively: the code and its virtual environments lie under \texttt{/opt/pdfa11y}, the API runs as a
+\texttt{systemd} service behind the web server Caddy, which terminates HTTPS, and the data of all runs lie on a separate
 100~GB volume. Because the server is shared, every request needs an API key. Keys are stored only as SHA-256 hashes
 and carry limits for the number of runs per day, the number of pages per document and the request rate; GenAI steps
 are allowed only for keys that were explicitly issued with AI access. For these keys, the server forwards model
@@ -68,37 +68,37 @@ cloud project does not have public addresses.
 \paragraph{Way B: local Docker container.} The second way lets anyone start the complete framework on their own
 computer (decision D41). Installing the toolchain by hand is the main obstacle for this: the framework needs Java
 for veraPDF, Tesseract with German language data, system libraries for the image-processing stack of PaddleOCR, and
-two Python environments. The \code{Dockerfile} therefore builds one image that contains everything:
+two Python environments. The \texttt{Dockerfile} therefore builds one image that contains everything:
 
 \begin{itemize}
-  \item a base layer on \code{ubuntu:24.04} with Python~3.12, OpenJDK~21, Tesseract~5 (German and English) and the
-        libraries required by PaddleOCR and OpenCV (\code{libgl1}, \code{libglib2.0}, \code{libgomp1});
+  \item a base layer on \texttt{ubuntu:24.04} with Python~3.12, OpenJDK~21, Tesseract~5 (German and English) and the
+        libraries required by PaddleOCR and OpenCV (\texttt{libgl1}, \texttt{libglib2.0}, \texttt{libgomp1});
   \item veraPDF~1.30.3, installed unattended after its GPG signature has been checked against the fingerprint
         published by the veraPDF project; the build stops if the signature does not match;
-  \item the virtual environments of \code{pdfa11y} and \code{pdfeval}, built with \code{uv sync --frozen} from the
+  \item the virtual environments of \texttt{pdfa11y} and \texttt{pdfeval}, built with \texttt{uv sync --frozen} from the
         lock files, so that the independent evaluation can run after every remediation run (see
         Section~\ref{sec:eval-output});
-  \item an unprivileged user and a data volume (\code{/data}) for the database, stored files, caches and downloaded
+  \item an unprivileged user and a data volume (\texttt{/data}) for the database, stored files, caches and downloaded
         models.
 \end{itemize}
 
 A Compose file starts the image as a single service. Its port is bound to the loopback interface
-(\code{127.0.0.1:8000}), so the API is reachable only from the user's own computer, and authentication is switched off
-for this reason. A local folder \code{./work} is mounted into the container for command-line batch runs. AI keys are
-never part of the image: an optional \code{.env} file is read when the container starts, and without it all GenAI
+(\texttt{127.0.0.1:8000}), so the API is reachable only from the user's own computer, and authentication is switched off
+for this reason. A local folder \texttt{./work} is mounted into the container for command-line batch runs. AI keys are
+never part of the image: an optional \texttt{.env} file is read when the container starts, and without it all GenAI
 steps are off.
 
 Ubuntu~24.04 was chosen instead of a smaller Python base image because the university server runs the same
 distribution. The container then uses the same package versions of Tesseract, Java and the system libraries, so that
 results from the container can be compared with results from the server. For the same reason the image is built for
-the x86-64 architecture (\code{linux/amd64}). This is also a technical necessity: PaddlePaddle~3.3.1, on which
+the x86-64 architecture (\texttt{linux/amd64}). This is also a technical necessity: PaddlePaddle~3.3.1, on which
 PaddleOCR and the formula recogniser depend, publishes no Linux wheels for ARM processors. On Windows and Linux
 computers with Intel or AMD processors the container therefore runs natively; on Apple-Silicon Macs, Docker emulates
 the x86 instructions. On Windows, the intended set-up is Docker inside the Windows Subsystem for Linux~2; this
 variant has not been tested.
 
 The container was built and tested on macOS on 14~November~2026. A remediation run of the test document GPT.pdf with
-the \code{auto} pipeline produced the same stage results as the native run on the development machine and the run on
+the \texttt{auto} pipeline produced the same stage results as the native run on the development machine and the run on
 the university server (21~role corrections by the LLM, six accepted tables, six recognised formulas, veraPDF-compliant
 output, pdfeval technical score $T = 0.941$). Under emulation the run took 419\,s plus 56\,s for the subsequent
 evaluation, compared with 222\,s natively; the difference comes from the CPU-bound OCR and formula models, whereas the
@@ -118,22 +118,22 @@ purpose.
     \toprule
     Route(s) & Purpose \\
     \midrule
-    \code{GET /health}, \code{GET /capabilities} & Status; available validators, OCR engines, AI roles and adapters
+    \texttt{GET /health}, \texttt{GET /capabilities} & Status; available validators, OCR engines, AI roles and adapters
       with their parameter schemas \\
-    \code{GET /pipelines}, \code{GET /pipelines/\{name\}}, \code{POST /pipelines/validate} & List, show and validate
+    \texttt{GET /pipelines}, \texttt{GET /pipelines/\{name\}}, \texttt{POST /pipelines/validate} & List, show and validate
       pipeline definitions \\
-    \code{POST /documents}, \code{GET /documents} & Upload a PDF (de-duplicated by its hash) and list documents \\
-    \code{POST /jobs/remediate}, \code{/jobs/fix}, \code{/jobs/evaluate} & Start a remediation, a metadata-only fix or
+    \texttt{POST /documents}, \texttt{GET /documents} & Upload a PDF (de-duplicated by its hash) and list documents \\
+    \texttt{POST /jobs/remediate}, \texttt{/jobs/fix}, \texttt{/jobs/evaluate} & Start a remediation, a metadata-only fix or
       an evaluation-only run \\
-    \code{POST /jobs/batch}, \code{/jobs/batch-documents}, \code{/jobs/compare} & Several documents in one job; one
+    \texttt{POST /jobs/batch}, \texttt{/jobs/batch-documents}, \texttt{/jobs/compare} & Several documents in one job; one
       document with several pipelines \\
-    \code{GET /jobs/\{id\}}, \code{GET /jobs/\{id\}/comparison} & Aggregated job status and comparison table \\
-    \code{GET /runs/\{id\}}, \code{GET /runs/\{id\}/report} & Status, timing, decisions and artifacts of a run; its
+    \texttt{GET /jobs/\{id\}}, \texttt{GET /jobs/\{id\}/comparison} & Aggregated job status and comparison table \\
+    \texttt{GET /runs/\{id\}}, \texttt{GET /runs/\{id\}/report} & Status, timing, decisions and artifacts of a run; its
       evaluation report \\
-    \code{GET /runs/\{id\}/artifacts/\{kind\}} & Download the output PDF, the intermediate representation, reports or
+    \texttt{GET /runs/\{id\}/artifacts/\{kind\}} & Download the output PDF, the intermediate representation, reports or
       the AI call ledger \\
-    \code{POST /runs/\{id\}/rerun} & Repeat a run from a given stage, optionally with reviewed edits \\
-    \code{POST /experiments}, \code{GET /experiments/\{name\}} & Run an experiment matrix in the background \\
+    \texttt{POST /runs/\{id\}/rerun} & Repeat a run from a given stage, optionally with reviewed edits \\
+    \texttt{POST /experiments}, \texttt{GET /experiments/\{name\}} & Run an experiment matrix in the background \\
     \bottomrule
   \end{tabularx}
   \caption{Routes of the REST API, grouped by purpose.}
@@ -148,14 +148,14 @@ for the shared server; for the local container only the address changes and the 
 \begin{lstlisting}[style=ch4yaml,caption={Typical use of the REST API: submit, poll, download.},label={lst:api}]
 curl -H "X-API-Key: $KEY" -F file=@report.pdf -F pipeline=auto $URL/jobs/remediate
 #  -> 202 {"job_id": "job-...", "run_ids": ["run-..."], "status": "queued"}
-curl -H "X-API-Key: $KEY" $URL/runs/run-...                 # status, stages, decisions
+curl -H "X-API-Key: $KEY" $URL/runs/run-...                 # short status; ?details=true: stages, decisions
 curl -H "X-API-Key: $KEY" -o report_accessible.pdf \
      $URL/runs/run-.../artifacts/output_pdf
 \end{lstlisting}
 
 The same use cases are also available as a command-line interface built with Typer\,\citeNEW{Typer}, for example
-\code{pdfa11y process} for one file, \code{pdfa11y batch} for a folder, \code{pdfa11y compare} for several pipelines on
-one document and \code{pdfa11y keys} for the administration of API keys. The command line was not part of the initial
+\texttt{pdfa11y process} for one file, \texttt{pdfa11y batch} for a folder, \texttt{pdfa11y compare} for several pipelines on
+one document and \texttt{pdfa11y keys} for the administration of API keys. The command line was not part of the initial
 design but became the main tool for development and experiments, because it gives direct access to the run
 directories. Both interfaces call the same application service, so a run started on the command line and a run
 started through the API behave identically. The command line reports its result in plain language: whether the run
@@ -197,7 +197,7 @@ described together with the processing steps in Section~\ref{sec:processing-step
     Pipeline definition & YAML & YAML & unchanged; 15 pipeline definitions \\
     Containerisation & Docker Compose & Docker Compose & local container (D41); the server runs natively \\
     Environments & -- & uv & lock files and isolated tool environments \\
-    Testing & pytest & pytest & 205 + 131 passing test cases (16 Nov 2026) \\
+    Testing & pytest & pytest & 206 + 131 passing test cases (17 Nov 2026) \\
     \bottomrule
   \end{tabularx}
   \caption[Planned and implemented technology stack]{Planned and implemented technology stack of the proof of

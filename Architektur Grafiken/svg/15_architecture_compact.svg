@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1149" height="374" viewBox="0 0 1149 374" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">
+<rect width="1149" height="374" fill="#FFFFFF"/>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4F5A66"/></marker></defs>
+<defs><marker id="ahk" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#000000"/></marker></defs>
+<rect x="20" y="20" width="180" height="58" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<text x="110.0" y="45.4" font-size="14" fill="#000000" text-anchor="middle">OCR (scans)</text>
+<text x="110.0" y="62.7" font-size="14" fill="#000000" text-anchor="middle">RapidOCR / PaddleOCR</text>
+<polyline points="200.0,49.0 250.0,49.0" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ahk)"/>
+<rect x="250" y="20" width="180" height="58" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<text x="340.0" y="45.4" font-size="14" fill="#000000" text-anchor="middle">pikepdf + pdfminer</text>
+<text x="340.0" y="62.7" font-size="14" fill="#000000" text-anchor="middle">Grounded Layout</text>
+<polyline points="430.0,49.0 466.0,49.0" fill="none" stroke="#000000" stroke-width="1.3"/>
+<rect x="20" y="112" width="180" height="58" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<text x="110.0" y="137.4" font-size="14" fill="#000000" text-anchor="middle">Rule-based</text>
+<text x="110.0" y="154.7" font-size="14" fill="#000000" text-anchor="middle">Structure</text>
+<polyline points="200.0,141.0 250.0,141.0" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ahk)"/>
+<rect x="250" y="112" width="180" height="58" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<text x="340.0" y="137.4" font-size="14" fill="#000000" text-anchor="middle">LLM Refine + Tables</text>
+<text x="340.0" y="154.7" font-size="14" fill="#000000" text-anchor="middle">(gemma-4, hybrid)</text>
+<polyline points="430.0,141.0 466.0,141.0" fill="none" stroke="#000000" stroke-width="1.3"/>
+<rect x="20" y="204" width="180" height="58" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<text x="110.0" y="229.4" font-size="14" fill="#000000" text-anchor="middle">Existing Tags</text>
+<text x="110.0" y="246.7" font-size="14" fill="#000000" text-anchor="middle">(preserve)</text>
+<polyline points="200.0,233.0 466.0,233.0" fill="none" stroke="#000000" stroke-width="1.3"/>
+<rect x="20" y="296" width="180" height="58" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<text x="110.0" y="321.4" font-size="14" fill="#000000" text-anchor="middle">Language · Title</text>
+<text x="110.0" y="338.7" font-size="14" fill="#000000" text-anchor="middle">Formulas</text>
+<polyline points="200.0,325.0 250.0,325.0" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ahk)"/>
+<rect x="250" y="296" width="180" height="58" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<text x="340.0" y="321.4" font-size="14" fill="#000000" text-anchor="middle">VLM Alt Text</text>
+<text x="340.0" y="338.7" font-size="14" fill="#000000" text-anchor="middle">(gemma-4)</text>
+<polyline points="430.0,325.0 466.0,325.0" fill="none" stroke="#000000" stroke-width="1.3"/>
+<polyline points="466.0,49.0 466.0,325.0" fill="none" stroke="#000000" stroke-width="1.3"/>
+<polyline points="466.0,187.0 506.0,187.0" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ahk)"/>
+<polygon points="506.0,187.0 528.0,149.0 714.0,149.0 736.0,187.0 714.0,225.0 528.0,225.0" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<text x="621.0" y="183.0" font-size="14" fill="#000000" text-anchor="middle">Intermediate Representation</text>
+<text x="621.0" y="202.0" font-size="14" fill="#000000" text-anchor="middle">(DocumentIR, grounded IDs)</text>
+<polyline points="736.0,187.0 776.0,187.0" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ahk)"/>
+<rect x="776" y="158.0" width="180" height="58" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<text x="866.0" y="183.4" font-size="14" fill="#000000" text-anchor="middle">Grounded Writer</text>
+<text x="866.0" y="200.7" font-size="14" fill="#000000" text-anchor="middle">pikepdf + UA Fixups</text>
+<polyline points="956.0,187.0 998.0,187.0" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ahk)"/>
+<path d="M1004,143.0 L1056,143.0 L1074,161.0 L1074,231.0 L1004,231.0 Z" fill="#FFFFFF" stroke="#000000" stroke-width="4" stroke-linejoin="round"/><path d="M1056,143.0 L1056,161.0 L1074,161.0" fill="none" stroke="#000000" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="1024" cy="163.0" r="4.5" fill="#000000"/><path d="M1024,167.0 V193.0 M1024,175.0 H1042 M1024,184.0 H1042 M1024,193.0 H1042" stroke="#000000" stroke-width="3" fill="none"/>
+<rect x="1009.0" y="201.0" width="84" height="26" rx="7" fill="#FFFFFF" stroke="#000000" stroke-width="4"/><text x="1051.0" y="219.5" font-size="15" font-weight="700" fill="#000000" text-anchor="middle">PDF/UA</text>
+<polyline points="1039.0,229.0 1039.0,265.0" fill="none" stroke="#000000" stroke-width="1.3" marker-end="url(#ahk)"/>
+<rect x="949.0" y="265.0" width="180" height="58" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<text x="1039.0" y="290.4" font-size="14" fill="#000000" text-anchor="middle">Validation</text>
+<text x="1039.0" y="307.7" font-size="14" fill="#000000" text-anchor="middle">veraPDF + pdfeval</text>
+</svg>

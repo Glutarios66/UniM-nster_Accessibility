@@ -611,6 +611,7 @@
      "runs"
     ],
     "summary": "Run",
+    "description": "Status of a run: a short summary by default, the full record with `?details=true`.",
     "operationId": "run_runs__run_id__get",
     "security": [
      {
@@ -626,6 +627,18 @@
        "type": "string",
        "title": "Run Id"
       }
+     },
+     {
+      "name": "details",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "full record: stages, decisions, metrics, artifacts",
+       "default": false,
+       "title": "Details"
+      },
+      "description": "full record: stages, decisions, metrics, artifacts"
      }
     ],
     "responses": {

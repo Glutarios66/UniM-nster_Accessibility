@@ -1,0 +1,167 @@
+% ---------------------------------------------------------------------------------------------------------------------
+% 5.4 Evaluation-Driven Refinement
+% Sources: docs/design-decisions.md (D17, D25, D28-D31, D34, D38, D44-D46, R-25), docs/technology-benchmark.md
+% (sections 3.6, 5.2, 9.2), pdfeval/docs/evaluation-report.md (sections 1.3, 2.2), pdfeval/docs/adr/0010-0015,
+% docs/limitations.md, docs/research-notes.md, docs/evaluation.md (section 6).
+% ---------------------------------------------------------------------------------------------------------------------
+
+\section{Evaluation-Driven Refinement}
+\label{sec:ch5-refinement}
+
+In design science research, evaluation is part of the build cycle: an artifact is evaluated, the results show where
+it falls short, and the artifact is improved and evaluated again \citeNEW{Hevner et al., 2004}. This project
+followed that cycle in many small iterations. Each began with a finding from an evaluation run, usually a failing
+requirement in a \texttt{pdfeval} report, a veraPDF failure or a gap against a reference. The finding was traced to its
+cause in the code, a general change was made, and the change was measured against the previous state before it was
+kept. This section describes how the loop worked, which changes it produced in both artifacts, and which proposals
+it rejected.
+
+\subsection{The Refinement Loop}
+\label{sec:ch5-loop}
+
+Three rules governed the loop, partly set by the author during the project:
+
+\begin{enumerate}
+  \item \textbf{General fixes only.} A finding on one document was fixed by a rule that applies to every document,
+        never by a special case for that file. The fixes were checked on all 14 main documents and, where relevant,
+        on the fixtures.
+  \item \textbf{No change without a before/after measurement.} Every change was run against the previous code on the
+        same inputs. Changes of the deterministic pipeline were compared without AI, so that model variance could not
+        hide or fake an effect. Where possible, changes that involve the model were compared on stored intermediate
+        results, rerun from the stage before the change, so that both variants received the same input.
+  \item \textbf{GenAI only where it cannot make things worse.} A GenAI step may decide only cases that the rules have
+        already settled by a safe default; if the model fails or its answer cannot be verified, the rule result
+        stays (D28). A change that improved the deterministic pipeline but degraded the hybrid one was not kept.
+\end{enumerate}
+
+The loop ran in both directions. Evaluation results changed the remediation artifact, but remediation results also
+exposed errors in the evaluator: a rule that disagreed with an obviously correct output was examined as carefully as an
+output that failed a rule.
+
+\subsection{Refinements of the Remediation Artifact}
+\label{sec:ch5-refine-a1}
+
+Table~\ref{tab:ch5-refine-a1} lists the main iterations on the remediation side in chronological order. Three of them
+illustrate the pattern.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}lXXX@{}}
+    \toprule
+    Ref. & Finding & Change & Measured effect \\
+    \midrule
+    Benchmark & Role F1 against the references only 0.597; tables of contents and footnotes tagged as paragraphs &
+      Detection of tables of contents in the rebuild; empty paragraphs as artifacts and header cells in preservation &
+      Role F1 0.597 $\to$ 0.839; $T$ of preservation $+0.047$ \\
+    D28 & PAC: a brochure's table of contents not recognised, the logo an artifact, a URL broken at a hyphen &
+      TOC from linked entries; vector logos confirmed by the VLM; URL rule & No document worse on 14; TOC of 35 entries
+      recognised \\
+    D29 & 79 of 279 VLM alt texts in the image-first path in another language than the document & Document language
+      in the prompt; check of every generated alt text & 0 of 1\,594 in the wrong language in the default path \\
+    D30 & veraPDF: standard fonts not embedded (clause 7.21.4.1) & Embedded metric-compatible substitute when every
+      glyph keeps its width & GPT.pdf compliant; no document worse \\
+    D31 & PER-13-S2: tables on GPT.pdf tagged as paragraphs (score 0.125) & LLM table structure from text-segment IDs,
+      only behind drawn table lines & 5 of 5 reference tables; the other documents unchanged (all 12 proposals
+      rejected) \\
+    D34 & PER-18-D1: grey text at 1.55:1 contrast & Colour moved away from the background until WCAG 1.4.3 passes &
+      PER-18-D1 pass; first version darkened white text on 483 runs and was corrected \\
+    D38 & Sibling headings tagged as a staircase of levels & Consistent levels & Passed the baseline A/B, degraded
+      hybrid (tables 7 $\to$ 3, $T$ 0.941 $\to$ 0.935): \textbf{reverted} \\
+    D44 & PER-07, PER-08, PER-10, PER-11 most often failing & Multi-line titles kept together; wrapped lines no
+      longer list items & Mean $Q$ 0.879 $\to$ 0.891, $S$ 0.783 $\to$ 0.807 \\
+    D45 & GPT.pdf took 333\,s on the VM; time in sequential model calls & Parallel requests; formula search on candidate
+      pages & Stages after layout $-20$ to $-31$\,\%, identical requests \\
+    D46 & Second attempts of the structure refinement & Answers with corrections only & Refinement time $-60$ to
+      $-80$\,\%, but $Q$ 0.835 $\to$ 0.827: \textbf{not adopted} \\
+    \bottomrule
+  \end{tabularx}
+  \caption[Refinements of the remediation artifact]{Main refinements of the remediation artifact triggered by
+    evaluation results. Source: \texttt{design-decisions.md} and \texttt{technology-benchmark.md}, Section~5.2.}
+  \label{tab:ch5-refine-a1}
+\end{table}
+
+\paragraph{Structure fixes from the semantic evaluation (D44).} The semantic evaluation of all 14 Test Files named
+the same requirements again and again: grouping, headings, paragraphs and lists. Their findings pointed to two causes
+in the rule-based segmentation. Titles set with wide line spacing were split into several headings, and every line
+that happened to start with a number or a dash began a new one-item list, including ordinary wrapped lines such as
+``\ldots{} jährt sich in diesem Jahr zum / 200.~Mal''. The fix was first checked without AI on 14 Test Files and 13
+fixtures. Two of its first versions produced new errors (a label ending in a colon joined to the next paragraph, a
+list continued on the next page turned into text), and each led to an additional rule before the change was
+accepted. With AI, the mean $Q$ rose from 0.879 to 0.891 and the number of documents failing PER-07 and PER-08 fell
+from five to three each. One requirement got worse (PER-10, two to three documents). The judge's noise of about 0.02
+per document makes single-document changes unreliable, but over 14 documents the estimated standard error of the
+difference in means is about 0.003 (Section~\ref{sec:ch5-a2-semantic}), so a gain of 0.012 is unlikely to be noise
+alone.
+
+\paragraph{A fix that was reverted (D38).} Heading levels in the rule-based structure follow the rule ``at most one
+level deeper than the previous heading''. Locally this never skips a level, which is what validators check, but it
+turns a run of equal headings into a staircase: §~1 becomes H2, §~2 H3 and §~3 H4. A replacement that keeps equal
+headings at the same level passed the baseline comparison, with no deterministic rule changed. In the hybrid
+pipeline, however, it removed a correction nobody had designed: the implausible levels had prompted the language model
+to turn table header cells, which the rules had mistaken for headings, back into table cells. With consistent levels
+the model left them alone, and the table step rejected four of seven tables on GPT.pdf. The change was reverted. The
+episode shows that an A/B test on one pipeline does not cover another pipeline that shares the step, and that a
+deterministic improvement can remove an accidental benefit of a GenAI step.
+
+\paragraph{Speed without loss (D45, D46).} Two changes reduced runtime: parallel model requests and a narrower
+formula search. Both were kept only after showing identical requests and identical outputs. A third, answering the
+structure refinement with corrections only instead of the full block order, saved 60--80\,\% of the refinement time
+and removed all second attempts, but on five documents the mean $Q$ fell from 0.835 to 0.827 and $S$ from 0.758 to
+0.744. With an estimated standard error of about 0.005 for a mean over five documents, this difference is not
+clearly above the noise. It does, however, point in the wrong direction on average, and under the third rule above the
+option was kept as an experiment and not made the default.
+
+\subsection{Refinements of the Evaluation Artifact}
+\label{sec:ch5-refine-a2}
+
+The evaluator changed as much as the remediation. Most of its refinements were triggered by outputs of the remediation
+artifact or by real documents on which a rule behaved differently than on the fixtures.
+
+\begin{itemize}
+  \item \textbf{Errors in the input of the judge.} The first runs with real models revealed five framework errors,
+        among them silent truncation of the page text and missing context across page boundaries
+        (Section~\ref{sec:ch5-a2-semantic}).
+  \item \textbf{Standard by PDF version.} Scoring PDF~1.7 files against PDF/UA-2 failed every file on the namespace
+        rule and capped $Q$ through a blocker. The validator profile now follows the PDF version (D17). Scores from
+        before and after this change are not comparable.
+  \item \textbf{Untagged tables (ADR-0011).} The ISCED case showed that the table rules could not see tables that
+        had been lost. A semantic rule now looks for visible tables that are not tagged as such; on GPT.pdf before D31
+        it named the missing tables by page.
+  \item \textbf{Integrity and colour (ADR-0012).} The contrast repair of D34 changed pixels, and the integrity check
+        treated this as a content change. Colour changes of existing text are now separated from changes of shape.
+        Remediation and evaluation had to agree on what ``unchanged'' means.
+  \item \textbf{Mis-tagged headings (ADR-0013).} The heading rule was revised and probed with 13 mutated documents
+        (Section~\ref{sec:ch5-a2-semantic}).
+  \item \textbf{Three-level judgement (ADR-0014).} Under the original strict rule, a single failing instance among
+        dozens of passing ones gave a requirement the same weight as lost content; the project report, for example,
+        scored $Q = 0.905$ but \texttt{baseline\_not\_met} because of four isolated findings. Each core requirement is
+        now judged \emph{met}, \emph{minor} or \emph{not met}.
+        Recomputing 128 stored reports changed the status of 1 of 13 reports with AI and 8 of 115 without.
+  \item \textbf{False alarms (ADR-0015).} A review of failing rules over 55 PDFs removed 34 false alarms
+        (Section~\ref{sec:ch5-a2-deterministic}).
+  \item \textbf{Cost (ADR-0010).} Repeating only scores at the pass boundary and confirming top scores needed 23
+        instead of 39 calls on one document and found the same unstable items.
+\end{itemize}
+
+\subsection{Risks of Evaluation-Driven Development}
+\label{sec:ch5-refine-risks}
+
+Improving a system against its own evaluator invites a familiar problem: the system may learn to satisfy the
+measure rather than the goal behind it. In this project the risk was real, because the same person wrote both
+artifacts and could adjust either side whenever the two disagreed. Several safeguards limit it, without removing it:
+
+\begin{itemize}
+  \item The formative choices of the benchmark were made on the development set; the holdout set was used only once,
+        for the final configuration.
+  \item Every change of the evaluator was checked against outputs whose quality was known from other sources, and
+        its effect on unrelated rules was measured (for example, no other deterministic rule changed with
+        ADR-0015).
+  \item Independent evidence (veraPDF, third-party references, OCR and formula references) was used alongside
+        \texttt{pdfeval} wherever it existed.
+  \item Changes were rejected or reverted when the measurement went against them (D38, D46, OCR at 200\,dpi, the
+        first-answer shortcut of D45), and these decisions are recorded alongside the adopted ones.
+\end{itemize}
+
+What remains is that the later refinements (D28--D46) were measured on the same 14 documents on which their findings
+were made. They are improvements on this corpus. Whether they generalise was not evaluated on a fresh corpus.

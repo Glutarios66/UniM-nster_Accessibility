@@ -53,3 +53,60 @@ The bibliography keys are not in the repository, so citations are placeholders:
 - **Planned vs implemented (Table `tab:planned-actual`):** reasons come from the technology tests T1–T9, the pipeline
   benchmark and the decision register. For PAVE and Donut no decision is recorded; the table says so.
 - The Docker container was tested on macOS only (D41, L-OPS-12). The text says so.
+
+# Thesis chapter 5: System Evaluation
+
+LaTeX text of chapter 5, written on 2026-11-17 from the result files of this repository and the scratch measurements of
+that day (state of the code: pdfa11y 0.1.0; pdfeval 1.0.0, catalogue 1.5.0, scoring configuration 1.4.0).
+
+## Files
+
+| File | Content |
+|---|---|
+| `chapter5.tex` | `\chapter{System Evaluation}` with `\label{ch05:System Evaluation}`, introduction, `\input` of the five sections |
+| `ch5_design.tex` | 5.1 Evaluation Design: evaluation questions E1–E8, corpus, instruments, procedure (comparison rule, statistics, repetitions) |
+| `ch5_remediation.tex` | 5.2 Evaluation of Artifact 1: technology per step, GenAI contribution, routing, comparison with document-analysis tools (E6), final pipeline, robustness, efficiency, run-to-run variance, design requirements DR1–DR12 |
+| `ch5_evaluation.tex` | 5.3 Evaluation of Artifact 2: deterministic checks (fixtures, mutations, veraPDF agreement, false alarms, blind spots), semantic judgements (two-model agreement, probes, repeatability), discrimination and cost, limits |
+| `ch5_refinement.tex` | 5.4 Evaluation-Driven Refinement: the loop and its rules, refinements of both artifacts (adopted, reverted, rejected), risks |
+| `ch5_findings.tex` | 5.5 Findings: answers to E1–E8, six main findings, threats to validity |
+
+## Sources of the numbers
+
+- Pipeline benchmark and technology tests: `docs/technology-benchmark.md`, `tests/Technology Testing/`.
+- Tool comparison (5.2.4, 5.3.3): `tests/Technology Testing/benchmark/results/e6_tools_vs_pdfa11y.json`.
+- Run-to-run variance (5.2.8, 5.3.2, table `tab:ch5-variance`): `tests/Technology Testing/benchmark/results/e7_variance.json`.
+- Final pipeline (5.2.5): pdfeval reports of the `auto` batch of 2026-11-16 (summarised in the same JSON, config `auto`).
+- Evaluator validation: `pdfeval/docs/evaluation-report.md`, `pdfeval/docs/validation/`, pdfeval ADR-0010 to 0015.
+- Refinements: `docs/design-decisions.md` (D17, D28–D46), `docs/limitations.md`.
+
+## Points the author must check
+
+- Section 5.4 opens with design science research and cites `\citeNEW{Hevner et al., 2004}`; drop the sentence if the
+  thesis does not use that framing.
+- Table and section numbers of chapters 2 and 4 are referenced by `\ref` (chapter 4 labels) or by number (Table 3).
+- 5.3.2 gives an estimated standard error of a mean difference (0.003 / 0.005) from the pooled SD of three documents;
+  drop it if you prefer to report only measured spreads.
+- The text was not compiled here (no LaTeX installation). Packages: as chapter 4 plus `multirow` (not used yet).
+
+# Thesis chapter 6 (draft section): Operation and Scalability
+
+Section written on 2026-11-20 for a chapter 6 whose title and other sections are not yet defined. There is no
+`chapter6.tex` yet; the file is meant to be included with `\input{ch6_scalability}`.
+
+| File | Content |
+|---|---|
+| `ch6_scalability.tex` | Operation and Scalability: current operating model on the university VM (one run at a time, order of arrival, key limits, shared GenAI budget), memory per run as the reason, common scaling approaches of online services, table `tab:ch6-scaling` with their state, ordered path towards larger-scale operation |
+
+## Sources of the numbers
+
+- VM settings (`PDFA11Y_WORKER_CONCURRENCY=1`, `PDFA11Y_RUN_TIMEOUT_S=1800`, 8 vCPU, 15 GB RAM): read on the VM
+  2026-11-20; L-OPS-18.
+- Queue order: `src/pdfa11y/infrastructure/db.py` (oldest queued run first). Key defaults: `src/pdfa11y/api/auth.py`.
+- Memory per run: L-OPS-01, evaluation E8. Run times: evaluation E10, L-OPS-14. Shared GenAI budget: L-OPS-17, D27.
+
+## Points the author must check
+
+- The subsection on how online services scale describes general practice; it is not measured in this work and has
+  three `\citeTBD` placeholders for sources.
+- The memory of the permanent services ($M_{\text{base}}$) and parallel runs with RapidOCR were not measured; the text
+  says so.

@@ -102,6 +102,9 @@ before a run.
 - **Module-level regular expressions** carry most of the domain knowledge (German and English):
   - `TOC_ENTRY_RE`, `CAPTION_RE`, `BULLET_RE`, `ENUM_RE`;
   - `NUMBERED_HEADING_RE`, `PAGE_NUM_RE`, `BARE_NUM_RE`, `SENT_END_RE`.
+- **Switches and thresholds of `_Analyzer`:** `LIST_FIXES` (D44), `SUBHEADING_FIX` with `SUBHEADING_SIZE_RATIO = 0.9`
+  (D48: in a run of consecutive headings larger than the first heading, a clearly smaller one becomes H2; evidence
+  `subheading_of_larger_heading`). Both are class attributes so that old/new comparisons can switch them off.
 - **Tunable parameters:** `RuleStructureParams`, among them `heading_size_ratio=1.12`, `margin_ratio=0.07`,
   `min_figure_area_ratio=0.004`, `vector_figure_min_paths=4`.
 - **Tree utilities:** `adapters/structure/tree_ops.py` (`flatten_sections`, `normalize_heading_levels` (first
@@ -229,7 +232,25 @@ model=…, prompt_hash="<version>:<hash>")` to every element they change.
   Type0/CIDFontType2, Identity-H, with a ToUnicode CMap mapping each UTF-16 code unit to itself.
 - `add_text_layer(pdf, page_words)` appends per page one content stream: `BT`, `3 Tr`, per word `Tf` with size = box
   height, `Tz` so the advance fills the box width, `Tj`, then a space, `ET`.
-- Used by PaddleOCR, EasyOCR and (since 2026-11-07) Tesseract (`_tsv_words`).
+- Used by RapidOCR, PaddleOCR, EasyOCR and (since 2026-11-07) Tesseract (`_tsv_words`).
+
+`adapters/ocr/external_ocr.py::RapidOCRText` (adapter `rapidocr`, default since D47) runs
+`adapters/external/rapidocr_runner.py` in an isolated uv environment (`rapidocr==3.10.0`, `onnxruntime==1.31.0`,
+command overridable with `PDFA11Y_RAPIDOCR_CMD`, `false`/`off` disables). `RapidOCRParams` adds
+`model_size: tiny | small | medium` (default and pipelines `medium`) to `ExternalOCRParams` (`dpi` 300, `lang`, 
+`min_mean_confidence` 60, `timeout_s` 1800). The language code is the first language (`deu` → `de`), which routes
+RapidOCR's multilingual PP-OCRv6 models; the runner passes it as an ad-hoc `Enum` because RapidOCR's own enums have no
+`de`. Runner settings: `Global.max_side_len` 10000 (no downscaling), `Global.use_cls` false, `Det.unclip_ratio` 1.5 (as
+PaddleOCR; 2026-11-18), otherwise RapidOCR's own detection thresholds. Models are stored in `var/models/rapidocr` (`PDFA11Y_MODEL_DIR`) and checked against the SHA-256 values of
+the RapidOCR release.
+
+`pipeline/config.py::apply_ocr_engine` (called by `load_pipeline`) puts the engine named in `PDFA11Y_OCR_ENGINE`
+(`rapidocr`, `paddleocr`, `easyocr`, `tesseract_ocr`; setting `Settings.ocr_engine`) first in every `text_recovery`
+step whose candidates contain at least two OCR engines (the chains of `baseline`, `hybrid`, `auto`); the other
+candidates stay as fallbacks in their order, parameters only the old first engine accepts (`model_size`) are dropped,
+and single-engine pipelines (`paddleocr`, `rapidocr`, `easyocr`) are not changed. The override is part of the pipeline
+configuration and therefore of `config_hash`. Unset: the YAML chain (RapidOCR since D47). The author's machine sets
+`PDFA11Y_OCR_ENGINE=paddleocr` in its `.env` (2026-11-18); the university VM leaves it unset.
 
 ## 10. Validation components
 
@@ -272,16 +293,18 @@ model=…, prompt_hash="<version>:<hash>")` to every element they change.
 
 ## 12. REST API and authentication
 
-`api/app.py::create_app`, `api/auth.py::KeyStore`; endpoint list in [api.md](api.md).
+`api/app.py::create_app`, `api/auth.py::KeyStore`; endpoint list in [api.md](api.md). `api/app.py::run_summary` builds
+the short default answer of `GET /runs/{id}` (full record with `?details=true`, 2026-11-18).
 
 - **Keys:**
   - format `pa11y_<43 url-safe characters>`; only the SHA-256 is stored;
   - sent as `X-API-Key` or `Authorization: Bearer`;
   - `PDFA11Y_API_AUTH=required` by default (`off` for local use).
 - **Non-admin keys** see only their own documents, jobs and runs. They are limited to allowed pipelines (default
-  `auto`, `baseline`, `preserve`, `fix_metadata`, `evaluate`, i.e. no GenAI), runs per day, pages per document and
-  requests per minute.
-- Key management: `pdfa11y keys create|list|revoke`.
+  `auto`, `baseline`, `hybrid`, `preserve`, `fix_metadata`, `evaluate`), runs per day, pages per document and
+  requests per minute. GenAI (`allow_ai`) is on by default since D49 (2026-11-19); a key without it is refused
+  pipelines with a GenAI step (403) and its runs get `deny_external_ai`.
+- Key management: `pdfa11y keys create [--no-ai]|list|revoke`.
 - **Own AI keys** (`_byok`, D27): header `X-AI-Key` with `options.ai_provider` (`openai`, `anthropic`, `gemini`) and
   optional `options.ai_model` (pattern `^[A-Za-z0-9._:/\-]{1,80}$`). Checks: both or neither (422), `allow_ai` (403),
   embedded worker (503). `gateway.byok_env` builds the overrides for the roles `llm` and `vlm`
@@ -327,7 +350,8 @@ the template is `.env.example`. The most relevant are listed below.
 | `PDFA11Y_AI_CONCURRENCY` | 2 | Parallel GenAI calls within one stage (`genai_alt_text` D43, `genai_tables` and `llm_refine` D45); with the default 2 workers at most 4 requests per uniGPT key |
 | `PDFA11Y_BYOK_TTL_S` | 21600 | How long a user's own AI key waits in memory for its run |
 | `PDFA11Y_VERAPDF_BIN`, `PDFA11Y_TESSERACT_BIN`, `TESSDATA_PREFIX` | PATH | External tools |
-| `PDFA11Y_PADDLE_CMD`, `PDFA11Y_EASYOCR_CMD`, `PDFA11Y_DOCLING_CMD`, `PDFA11Y_DOCLAYOUT_YOLO_CMD`, `PDFA11Y_DOCLAYOUT_YOLO_WEIGHTS` | isolated uv env | Heavy tools; `false`/`off` disables |
+| `PDFA11Y_OCR_ENGINE` | empty (YAML chain: RapidOCR) | first OCR engine of the default chains (`rapidocr`, `paddleocr`, `easyocr`, `tesseract_ocr`) |
+| `PDFA11Y_RAPIDOCR_CMD`, `PDFA11Y_PADDLE_CMD`, `PDFA11Y_EASYOCR_CMD`, `PDFA11Y_DOCLING_CMD`, `PDFA11Y_DOCLAYOUT_YOLO_CMD`, `PDFA11Y_DOCLAYOUT_YOLO_WEIGHTS` | isolated uv env | Heavy tools; `false`/`off` disables |
 | `PDFA11Y_API_AUTH` | required | API keys |
 | `PDFA11Y_AUTO_OUT` | `out` | CLI copy of remediated PDFs |
 
@@ -356,7 +380,7 @@ sets all of them except `UV_CACHE_DIR` and the `UV_*` build variables.
 | `PDFA11Y_EMBEDDED_WORKER` | `true` | one process; users' own AI keys need the embedded worker (L-OPS-07) |
 | `PDFA11Y_AUTO_OUT` | `off` | CLI batches write to the folder given with `--out`, e.g. `/work/out` |
 | `PDFA11Y_API_AUTH` | `off` | local use only; the port is bound to 127.0.0.1 |
-| `PDFA11Y_WORKER_CONCURRENCY` | `1` | PaddleOCR needs up to about 13 GB RAM per run |
+| `PDFA11Y_WORKER_CONCURRENCY` | `1` | PaddleOCR (now fallback, D47) and PP-FormulaNet need up to about 13 GB RAM per run |
 | `UV_PYTHON`, `UV_PYTHON_DOWNLOADS`, `UV_LINK_MODE`, `UV_COMPILE_BYTECODE` | `/usr/bin/python3.12`, `never`, `copy`, `1` | the environments use Ubuntu's Python, like on the VM |
 
 The pdfeval hook (D40) finds `pdfeval/.venv/bin/pdfeval` at the same relative path as in a local checkout
@@ -364,7 +388,7 @@ The pdfeval hook (D40) finds `pdfeval/.venv/bin/pdfeval` at the same relative pa
 
 ## 15. Tests
 
-`tests/` (pytest; 205 tests passed on 2026-11-16, about 4.5 minutes). Fixtures are generated by `devtools/fixtures.py`.
+`tests/` (pytest; 211 tests passed and 1 skipped on 2026-11-19, about 4.5 minutes; unit tests run with `PDFA11Y_PADDLE_CMD=false`, `PDFA11Y_RAPIDOCR_CMD=false` and an empty `PDFA11Y_OCR_ENGINE`, so OCR falls back to Tesseract; `PDFA11Y_TEST_REAL_OCR=1` enables the real-RapidOCR regression test). Fixtures are generated by `devtools/fixtures.py`.
 
 | File | Test functions | Covers |
 |---|---|---|
@@ -381,7 +405,7 @@ The pdfeval hook (D40) finds `pdfeval/.venv/bin/pdfeval` at the same relative pa
 | `test_litellm_provider.py`, `test_unigpt_provider.py` | 7, 6 | Provider clients against local HTTP stand-ins |
 | `test_api_auth.py`, `test_api.py` | 5, 2 | Keys, grants, quotas; API flow |
 | `test_api_byok.py` | 4 | Own AI keys: validation (403/422/503), key used by the run and found in no stored file, worker without the key, redaction |
-| `test_external_structure.py`, `test_external_ocr.py` | 5, 2 | Region grounding, external tool adapters (stubbed commands) |
+| `test_external_structure.py`, `test_external_ocr.py` | 5, 6 | Region grounding, external tool adapters (stubbed commands; RapidOCR command, pins, language code and model size; `PDFA11Y_OCR_ENGINE` reorders only default OCR chains; regression for GPT.pdf p. 13: runner settings, opt-in real RapidOCR lines) |
 | `test_formulas.py` | 6 | Formula matching, labels, speech, rollback on crash; candidate pages for PP-DocLayout (D45) |
 | `test_ua2.py` | 5 | PDF/UA-2 conversion |
 | `test_genai.py` | 26 | GenAI adapters against a scripted Anthropic stand-in (`fake_anthropic.py`); pixel/0-1000 box conventions, table regions with rule cells, author artifacts in form XObjects, OpenAI/Gemini request parameters; vector logo candidates (VLM confirmation, decorative, baseline, not over photos); figure content reservation; alt text language (D29: detection, prompt language, translation, Figure `/Lang` fallback, wrong catalog `/Lang`, language in the image-first prompt); LLM tables (D31: accepted with a ruling cue; without cue not sent (cue first) or, with `cue_first: false`, rejected after the call; rejected with an unknown ID; an existing grid table revised to two header rows); long descriptions (D32: agreement rules, strips; only agreed chart values appended) |
