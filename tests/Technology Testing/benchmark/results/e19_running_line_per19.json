@@ -1,0 +1,889 @@
+{
+ "experiment": "E19: D58 running line as Pagination + title from 3 words (pdfa11y); PER-19-S1 1.1.0 with figures and Alt (pdfeval 1.9.0, ADR-0019)",
+ "date": "2026-11-21",
+ "trigger": "author's pdfeval run on out/batch_2026-11-21_122203/01030000000100.pdf (hybrid, run-c672122c314e): baseline_not_met by OPE-04 (file-name title) and PER-19-S1 = 0.5 (chart labels in a raster image)",
+ "d58_dry_run": {
+  "method": "rule_based (detect_tables off) on the newest layout snapshot per source in var/storage/runs, rule off vs on, no AI",
+  "documents": 56,
+  "changed": [
+   {
+    "source": "01030000000066.pdf",
+    "run": "run-835f3c264444",
+    "pages": 1,
+    "new_artifacts": [
+     [
+      1,
+      "18StudyonPlasticsUseandWasteManagementintheFoodServiceIndustry"
+     ]
+    ],
+    "running_title_old": "Study on Plastics Use and Waste Management in the Food Service Industry",
+    "running_title_new": "Study on Plastics Use and Waste Management in the Food Service Industry"
+   },
+   {
+    "source": "01030000000100.pdf",
+    "run": "run-c672122c314e",
+    "pages": 1,
+    "new_artifacts": [
+     [
+      1,
+      "BEHAVIORALECONOMICSPRACTICUM213"
+     ]
+    ],
+    "running_title_old": null,
+    "running_title_new": "BEHAVIORAL ECONOMICS PRACTICUM"
+   },
+   {
+    "source": "Informationen_fu_r_Erstsemester.pdf",
+    "run": "run-6cafd33864a3",
+    "pages": 32,
+    "new_artifacts": [
+     [
+      3,
+      "4/Inhalt"
+     ],
+     [
+      3,
+      "Inhalt/5"
+     ],
+     [
+      4,
+      "6/GrußwortdesRektors"
+     ],
+     [
+      4,
+      "GrußwortdesRektors/7"
+     ],
+     [
+      5,
+      "8/GrußwortdesOberbürgermeistersderStadtMünster"
+     ],
+     [
+      5,
+      "GrußwortdesOberbürgermeistersderStadtMünster/9"
+     ],
+     [
+      14,
+      "26/ZurerstenOrientierunganderUniversitätMünster"
+     ],
+     [
+      14,
+      "UniversitäreEinrichtungenimÜberblick/27"
+     ],
+     [
+      29,
+      "56/LebenundStudiereninMünster"
+     ],
+     [
+      29,
+      "ChecklistezumStudienstartanderUniversitätMünster/57"
+     ]
+    ],
+    "running_title_old": null,
+    "running_title_new": null
+   }
+  ],
+  "note": "first version also took ISCED code rows ('0521 Environmental sciences') as running lines; changed before adoption: no leading zero, at most two lines per band"
+ },
+ "d58_end_to_end": {
+  "input": "opendataloader_pdfs/01030000000100.pdf",
+  "runs": {
+   "on": "run-877a4a76e292",
+   "off": "run-f3867e001050"
+  },
+  "pipeline": "baseline (no AI); off = rerun from the layout snapshot with running_line_artifacts: false",
+  "judge": "pdfeval 1.9.0, DeepSeek-V4-Flash via uniGPT, quick, --original",
+  "off": {
+   "title": "01030000000100",
+   "T": 0.9273,
+   "S": 0.7308,
+   "Q": 0.8291,
+   "status": "baseline_not_met",
+   "verapdf_ua1_failed_rules": 2,
+   "integrity": "passed",
+   "catalogue": "1.9.0"
+  },
+  "on": {
+   "title": "BEHAVIORAL ECONOMICS PRACTICUM",
+   "T": 0.9455,
+   "S": 0.8173,
+   "Q": 0.8814,
+   "status": "baseline_not_met",
+   "verapdf_ua1_failed_rules": 2,
+   "integrity": "passed",
+   "catalogue": "1.9.0"
+  },
+  "changed_rules": "only OPE-04-D2 fail -> pass and OPE-04-S1 0 -> 0.75"
+ },
+ "per19_ab": {
+  "method": "PER-19-S1 alone, old input vs new input, pages with tagged figures only (max 3 per document), newest pdfa11y output per document in out/batch_* plus control 01030000000100 with alt_removed; one run per item",
+  "draft_prompt_1_1": {
+   "counts": {
+    "items": 26,
+    "higher": 12,
+    "equal": 13,
+    "lower": 1,
+    "pass_old": 19,
+    "pass_new": 25
+   },
+   "credits": 0.014047,
+   "rows": [
+    {
+     "doc": "01030000000100.pdf",
+     "item": "page 1",
+     "figures": 1,
+     "figures_without_alt": 0,
+     "old": 2.0,
+     "new": 4.0,
+     "old_rationale": "Der extrahierte Text gibt den Fließtext und die Fußzeile korrekt wieder, aber die umfangreichen Textelemente der beiden Diagramme (Achsenbeschriftungen, Legenden, Kategorien, Prozentwerte) fehlen vollständig. Daher ist der sichtbare Text nur teilweise extrahiert.",
+     "new_rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Die Diagrammbeschriftungen und Achsenbeschriftungen in den Abbildungen sind über den Alternativtext der getaggten Abbildungen abgedeckt, sodass kein sichtbarer Text außerhalb der Abbildungen fehlt.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "01030000000100_alt_removed.pdf",
+     "item": "page 1",
+     "figures": 1,
+     "figures_without_alt": 1,
+     "old": 2.0,
+     "new": 2.0,
+     "old_rationale": "Der extrahierte Text gibt den Fließtext und die Fußzeile korrekt wieder, aber die umfangreichen Textelemente der beiden Diagramme (Achsenbeschriftungen, Legenden, Kategorien, Prozentwerte) fehlen vollständig. Daher ist der sichtbare Text nur teilweise extrahiert.",
+     "new_rationale": "Der Fließtext der Seite ist korrekt extrahiert, aber die gesamten Beschriftungen der beiden Diagramme (A, B, Achsen, Legenden, Datenwerte) fehlen im extrahierten Text, da die Abbildung ohne Alternativtext vorliegt. Somit ist der sichtbare Text nur teilweise korrekt wiedergegeben.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "01030000000066.pdf",
+     "item": "page 1",
+     "figures": 1,
+     "figures_without_alt": 0,
+     "old": 3.0,
+     "new": 4.0,
+     "old_rationale": "Der extrahierte Text gibt den sichtbaren Text inhaltlich vollständig wieder, jedoch in abweichender Lesereihenfolge: Fußnoten und Bildunterschrift erscheinen vor dem Fließtext. Dies ist ein kleiner Fehler in der korrekten Wiedergabe.",
+     "new_rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Alle Textpassagen, Fußnoten und die Bildunterschrift sind vorhanden. Die Abbildung ist als getaggte Abbildung mit Alternativtext ausgezeichnet, sodass der in den Bildern enthaltene Text (z.B. 'Full service', 'Limited Service') über den Alternativtext abgedeckt ist und nicht als fehlender Text zählt.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "Beispiel-Dokument_Rev1.pdf",
+     "item": "page 2",
+     "figures": 1,
+     "figures_without_alt": 0,
+     "old": 4.0,
+     "new": 4.0,
+     "old_rationale": "Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder. Alle Überschriften, Tabelleninhalte, Listeneinträge, der Link, die Fußnote sowie Kopf- und Fußzeile sind vorhanden. Die Reihenfolge der Fußzeile am Anfang ist ein Extraktionsartefakt, beeinträchtigt aber nicht die Korrektheit und Vollständigkeit des Textes.",
+     "new_rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Alle Überschriften, Tabelleninhalte, Listeneinträge, der Linktext, die Fußnote sowie Kopf- und Fußzeile sind im extrahierten Text vorhanden. Es fehlen keine sichtbaren Textpassagen, und es liegt kein Zeichenmüll vor.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "01030000000038.pdf",
+     "item": "page 1",
+     "figures": 2,
+     "figures_without_alt": 0,
+     "old": 4.0,
+     "new": 4.0,
+     "old_rationale": "Der extrahierte Text gibt den sichtbaren Inhalt der Seite vollständig und korrekt wieder. Alle Überschriften, Fließtextabsätze, Fußnote, Diagrammtitel, Legenden, Achsenbeschriftungen und Zahlenwerte sind vorhanden und in sinnvoller Reihenfolge. Es sind keine Auslassungen oder Zeichenmüll erkennbar.",
+     "new_rationale": "Der extrahierte Text gibt den sichtbaren Text außerhalb der getaggten Abbildungen vollständig und korrekt wieder. Die Diagrammbeschriftungen liegen in getaggten Abbildungen mit Alternativtext und sind daher nicht zu bewerten.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "GPT.pdf",
+     "item": "page 5",
+     "figures": 2,
+     "figures_without_alt": 0,
+     "old": 2.0,
+     "new": 4.0,
+     "old_rationale": "Der extrahierte Text gibt die Überschriften und Bildunterschriften korrekt wieder, aber die sichtbaren Beschriftungen innerhalb der Abbildungen (Diagramm und Balkendiagramm) fehlen vollständig. Daher ist der Text nur teilweise korrekt extrahiert.",
+     "new_rationale": "Der extrahierte Text gibt alle sichtbaren Textelemente außerhalb der getaggten Abbildungen vollständig und korrekt wieder. Die in den Abbildungen enthaltenen Texte (z.B. 'Acquire', 'Analyze', 'Remediate', Diagrammbeschriftungen) sind durch die vorhandenen Alternativtexte abgedeckt, sodass kein sichtbarer Text fehlt.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "wissen_leben_10_2026.pdf",
+     "item": "page 1",
+     "figures": 4,
+     "figures_without_alt": 0,
+     "old": 4.0,
+     "new": 4.0,
+     "old_rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Die Reihenfolge der Textblöcke entspricht der visuellen Anordnung, und es sind keine offensichtlichen Fehler oder Auslassungen im sichtbaren Bereich erkennbar.",
+     "new_rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Text in getaggten Abbildungen ist durch Alternativtexte abgedeckt und daher nicht zu bewerten. Es wurden keine fehlenden oder fehlerhaften Textpassagen außerhalb der Abbildungen festgestellt.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "wissen_leben_10_2026.pdf",
+     "item": "page 2",
+     "figures": 4,
+     "figures_without_alt": 0,
+     "old": 3.0,
+     "new": 4.0,
+     "old_rationale": "Der extrahierte Text gibt den sichtbaren Text weitgehend korrekt wieder, weist jedoch mehrere OCR-Artefakte auf, bei denen einzelne Buchstaben fälschlich als separate Wörter mit Leerzeichen getrennt wurden (z.B. 'I n', 'E ine', 'R adio Q'). Dadurch ist der Text nicht vollständig korrekt, aber inhaltlich gut lesbar.",
+     "new_rationale": "Der extrahierte Text gibt den sichtbaren Text korrekt und vollständig wieder. Es sind keine offensichtlichen Fehler wie Zeichenmüll oder falsche Zeichen erkennbar. Das gekürzte Ende ist laut Hinweis kein Mangel.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "wissen_leben_10_2026.pdf",
+     "item": "page 3",
+     "figures": 2,
+     "figures_without_alt": 0,
+     "old": 4.0,
+     "new": 4.0,
+     "old_rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Die Überschriften, der Fließtext und die Bildunterschrift stimmen mit dem Bild überein. Es sind keine inhaltlichen Fehler oder Auslassungen erkennbar.",
+     "new_rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Die beiden getaggten Abbildungen sind mit Alternativtext versehen, sodass deren Bildinhalte abgedeckt sind. Es wurden keine fehlenden oder fehlerhaften Textpassagen festgestellt.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "lehrreich_deutsch_web.pdf",
+     "item": "page 1",
+     "figures": 1,
+     "figures_without_alt": 0,
+     "old": 2.0,
+     "new": 3.0,
+     "old_rationale": "Der extrahierte Text gibt den sichtbaren Text nur teilweise korrekt wieder. Zwei sichtbare Textelemente (\"Universität Münster\" und \"wissen.leben\") fehlen vollständig. Zudem sind einige Wörter durch OCR-Artefakte mit Leerzeichen zerstückelt (z.B. \"Gesc hi c ht e/ Phil osophi e\"). Der Großteil der Fachbereichsnamen ist jedoch korrekt erkennbar.",
+     "new_rationale": "Der sichtbare Text ist vollständig vorhanden, aber die Extraktion zerlegt viele Wörter in einzelne Buchstaben (z.B. 'E v a n g e l i s c h - T h e o l o g i s c h e F a k u l t ä t'). Dies ist ein kleiner Fehler in der Struktur, der Inhalt ist jedoch korrekt und lesbar.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "lehrreich_deutsch_web.pdf",
+     "item": "page 2",
+     "figures": 2,
+     "figures_without_alt": 0,
+     "old": 4.0,
+     "new": 4.0,
+     "old_rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Alle Absätze, Zeilenumbrüche und Sonderzeichen (z.B. Anführungszeichen) sind korrekt übernommen.",
+     "new_rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Die beiden getaggten Abbildungen (Porträtfoto und handschriftliche Unterschrift) sind mit Alternativtext versehen, sodass deren Inhalt abgedeckt ist. Es sind keine Textfehler oder fehlenden Textpassagen erkennbar.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "lehrreich_deutsch_web.pdf",
+     "item": "page 3",
+     "figures": 1,
+     "figures_without_alt": 0,
+     "old": 4.0,
+     "new": 4.0,
+     "old_rationale": "Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder. Alle Textpassagen sind vorhanden, inklusive Titel, Fließtext, Seitennummern und QR-Code-Text. Die Reihenfolge der Spalten weicht von der visuellen Lesereihenfolge ab, was jedoch nicht unter diese Regel fällt.",
+     "new_rationale": "Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder. Alle Textblöcke, Überschriften, Seitenzahlen und die URL sind vorhanden. Die getaggte Abbildung besitzt einen Alternativtext, der den Bildinhalt beschreibt; ein darin enthaltener Text (rote Aufschrift) ist nicht als Textinhalt relevant.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "info_plagiate_prueflinge.pdf",
+     "item": "page 1",
+     "figures": 1,
+     "figures_without_alt": 0,
+     "old": 2.0,
+     "new": 4.0,
+     "old_rationale": "Der extrahierte Text gibt den sichtbaren Inhalt nicht vollständig und in korrekter Reihenfolge wieder. Die Kopfzeile der Universität fehlt, und die Abschnitte sind in einer anderen Reihenfolge als im Layout angeordnet.",
+     "new_rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Alle Textpassagen sind enthalten, die getaggte Abbildung (Logo) ist über den Alternativtext abgedeckt.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "info_plagiate_prueflinge.pdf",
+     "item": "page 2",
+     "figures": 4,
+     "figures_without_alt": 0,
+     "old": 3.0,
+     "new": 4.0,
+     "old_rationale": "Der extrahierte Text gibt den sichtbaren Text inhaltlich vollständig und fehlerfrei wieder, jedoch ist die Lesereihenfolge an einer Stelle vertauscht: Der Absatz zu Frage 3 erscheint im extrahierten Text erst nach der Überschrift 4.1, während er im Bild direkt unter Frage 3 steht. Dies ist ein kleiner Fehler in der korrekten Wiedergabe.",
+     "new_rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Alle Überschriften, der Fließtext sowie die Beschriftungen und Inhalte der Prozessdiagramm-Boxen sind im extrahierten Text enthalten. Die getaggten Abbildungen besitzen Alternativtexte, die den Inhalt zusätzlich abdecken.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "info_plagiate_prueflinge.pdf",
+     "item": "page 3",
+     "figures": 2,
+     "figures_without_alt": 0,
+     "old": 4.0,
+     "new": 4.0,
+     "old_rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder, einschließlich Überschriften, Zwischenüberschriften und aller Aufzählungspunkte.",
+     "new_rationale": "Der extrahierte Text gibt alle sichtbaren Textpassagen der Seite vollständig und korrekt wieder. Auch die Texte in den getaggten Abbildungen sind im extrahierten Text enthalten, sodass kein sichtbarer Text fehlt oder fehlerhaft ist.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "gesamtmitdb2632.pdf",
+     "item": "page 1",
+     "figures": 1,
+     "figures_without_alt": 0,
+     "old": 4.0,
+     "new": 4.0,
+     "old_rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Alle Überschriften, Datumsangaben, Seitenzahlen und Einträge des Inhaltsverzeichnisses sind vorhanden und stimmen mit dem Bild überein.",
+     "new_rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Alle Überschriften, Metadaten, Inhaltsangaben und Seitenzahlen sind vorhanden. Das Logo ist als getaggte Abbildung mit Alternativtext abgedeckt und zählt daher nicht als fehlender Text.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "gesamtmitdb2518.pdf",
+     "item": "page 1",
+     "figures": 1,
+     "figures_without_alt": 0,
+     "old": 4.0,
+     "new": 4.0,
+     "old_rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Alle Textelemente sind in der richtigen Reihenfolge vorhanden, ohne erkennbare Fehler oder Auslassungen.",
+     "new_rationale": "Der extrahierte Text gibt alle sichtbaren Textelemente der Seite vollständig und korrekt wieder. Das Logo ist als getaggte Abbildung mit Alternativtext abgedeckt und stellt keinen fehlenden Text dar.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "gesamt_mit_db2522.pdf",
+     "item": "page 1",
+     "figures": 1,
+     "figures_without_alt": 0,
+     "old": 4.0,
+     "new": 4.0,
+     "old_rationale": "Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder. Alle Überschriften, Inhaltsangaben, Seitennummern und Fußzeilen sind vorhanden und stimmen mit dem Bild überein.",
+     "new_rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Alle Textelemente (Überschrift, Datum, Inhaltsverzeichnis, Fußzeile) sind vorhanden. Das Logo ist als getaggte Abbildung mit Alternativtext abgedeckt und zählt daher nicht als fehlender Text.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "gesamt_mit_db2522.pdf",
+     "item": "page 3",
+     "figures": 2,
+     "figures_without_alt": 0,
+     "old": 3.0,
+     "new": 4.0,
+     "old_rationale": "Der extrahierte Text gibt den Hauptinhalt der Seite korrekt und vollständig wieder, jedoch fehlt die im Bild sichtbare Kopfzeile mit 'Universität Münster' und 'CO COMPLIANCE OFFICE'. Dies ist ein kleiner Fehler, da der wesentliche Text korrekt extrahiert wurde.",
+     "new_rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Alle Textpassagen, einschließlich Titel, Präambel, Abschnitte und Seitenzahl, sind vorhanden und stimmen mit dem Bild überein. Die Logos sind als getaggte Abbildungen mit Alternativtext abgedeckt.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "gesamt_mit_db2522.pdf",
+     "item": "page 4",
+     "figures": 2,
+     "figures_without_alt": 0,
+     "old": 3.0,
+     "new": 3.0,
+     "old_rationale": "Der extrahierte Text gibt den sichtbaren Text inhaltlich vollständig und wortgetreu wieder, jedoch ist die Seitenzahl '2054' am Ende des Textes statt in der Kopfzeile positioniert, was die Lesereihenfolge beeinträchtigt.",
+     "new_rationale": "Der extrahierte Text gibt den sichtbaren Text nahezu vollständig und korrekt wieder. Es gibt nur eine kleine Abweichung: Im ersten Satz fehlt der Bindestrich in 'Compliance-Berater*in' (extrahiert als 'Compliance Berater*in'). Alle anderen Textpassagen, Aufzählungen und die Seitenzahl sind korrekt. Die Logos sind als getaggte Abbildungen mit Alternativtext abgedeckt.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "gesamt_mit_db2516.pdf",
+     "item": "page 1",
+     "figures": 1,
+     "figures_without_alt": 0,
+     "old": 4.0,
+     "new": 4.0,
+     "old_rationale": "Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder.",
+     "new_rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Das Logo ist als getaggte Abbildung mit Alternativtext vorhanden, der den Schriftzug „Universität Münster“ enthält, sodass kein sichtbarer Text fehlt.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "Informationen für Erstsemester.pdf",
+     "item": "page 1",
+     "figures": 3,
+     "figures_without_alt": 0,
+     "old": 3.0,
+     "new": 4.0,
+     "old_rationale": "Der extrahierte Text gibt den sichtbaren Text weitgehend korrekt wieder, aber der Slogan 'wissen.leben.' fehlt vollständig.",
+     "new_rationale": "Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder. Der Slogan 'wissen.leben' ist Teil des Logos der Zentralen Studienberatung und wird über den Alternativtext der getaggten Abbildung abgedeckt, daher zählt er nicht als fehlender Text. Alle übrigen sichtbaren Textelemente sind im extrahierten Text enthalten.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "Informationen für Erstsemester.pdf",
+     "item": "page 4",
+     "figures": 2,
+     "figures_without_alt": 0,
+     "old": 4.0,
+     "new": 3.0,
+     "old_rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Alle Textblöcke, Überschriften, Seitennummern und der Name des Rektors sind vorhanden und inhaltlich korrekt.",
+     "new_rationale": "Der extrahierte Text gibt den sichtbaren Text vollständig und inhaltlich korrekt wieder. Lediglich das vor der Überschrift stehende '>' ist ein Artefakt des grafischen Pfeils und gehört nicht zum Textinhalt, was als kleiner Fehler gewertet wird.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "Informationen für Erstsemester.pdf",
+     "item": "page 5",
+     "figures": 2,
+     "figures_without_alt": 0,
+     "old": 3.0,
+     "new": 4.0,
+     "old_rationale": "Der extrahierte Text enthält den sichtbaren Text vollständig, aber mit Duplikaten und in nicht-visueller Reihenfolge (Überschrift erscheint nach dem linken Textblock, Kopfzeilen mehrfach).",
+     "new_rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Alle Textpassagen (Kopfzeile, Überschrift, linker und rechter Textblock, Signaturzeile) sind vorhanden. Die beiden getaggten Abbildungen (Porträtfoto und handschriftliche Unterschrift) besitzen Alternativtexte, sodass kein sichtbarer Text außerhalb der Abbildungen fehlt.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "00_Abschlussbericht_FuE-Vorhaben-PerEpi-Final (1).pdf",
+     "item": "page 9",
+     "figures": 1,
+     "figures_without_alt": 0,
+     "old": 2.0,
+     "new": 4.0,
+     "old_rationale": "Der extrahierte Text gibt den sichtbaren Text nur teilweise wieder. Die Textabsätze und die Abbildungsunterschrift sind korrekt, aber der gesamte Inhalt der Tabelle (Work Packages, Beschreibungen, Organisationen, Zeitangaben) fehlt vollständig.",
+     "new_rationale": "Der extrahierte Text gibt den sichtbaren Fließtext der Seite vollständig und korrekt wieder. Die Tabelle ist als getaggte Abbildung mit Alternativtext vorhanden, sodass ihr Inhalt über den Alternativtext abgedeckt ist und nicht als fehlender Text gewertet wird.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "00_Abschlussbericht_FuE-Vorhaben-PerEpi-Final (1).pdf",
+     "item": "page 10",
+     "figures": 1,
+     "figures_without_alt": 0,
+     "old": 1.0,
+     "new": 4.0,
+     "old_rationale": "Der extrahierte Text enthält nur die Seitenzahl und die Bildunterschrift, aber der gesamte sichtbare Text innerhalb der Abbildung (die Arbeitspakete und deren Beschreibungen) fehlt. Damit ist der Großteil des Seitentextes nicht extrahiert.",
+     "new_rationale": "Der sichtbare Text außerhalb der getaggten Abbildung (Seitenzahl und Bildunterschrift) ist vollständig und korrekt im extrahierten Text vorhanden. Der Text innerhalb der Abbildung ist durch den vorhandenen Alternativtext abgedeckt, sodass kein fehlender extrahierter Text vorliegt.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    }
+   ],
+   "note": "too lenient: ignored split words it had named before; replaced"
+  },
+  "adopted_prompt_1_2": {
+   "counts": {
+    "items": 26,
+    "higher": 10,
+    "equal": 14,
+    "lower": 2,
+    "pass_old": 19,
+    "pass_new": 23
+   },
+   "credits": 0.014897,
+   "rows": [
+    {
+     "doc": "01030000000100.pdf",
+     "item": "page 1",
+     "figures": 1,
+     "figures_without_alt": 0,
+     "old": 2.0,
+     "new": 4.0,
+     "old_rationale": "Der extrahierte Text gibt den Fließtext und die Fußzeile korrekt wieder, aber die umfangreichen Textelemente der beiden Diagramme (Achsenbeschriftungen, Legenden, Kategorien, Prozentwerte) fehlen vollständig. Daher ist der sichtbare Text nur teilweise extrahiert.",
+     "new_rationale": "Der sichtbare Text außerhalb der getaggten Abbildung ist vollständig und korrekt im extrahierten Text enthalten. Die Diagrammbeschriftungen und Legenden in der Abbildung sind durch den vorhandenen Alternativtext abgedeckt und müssen daher nicht als fehlend gewertet werden. Es wurden keine Fehler wie zerstückelte Wörter oder falsche Zeichen festgestellt.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "01030000000100_alt_removed.pdf",
+     "item": "page 1",
+     "figures": 1,
+     "figures_without_alt": 1,
+     "old": 2.0,
+     "new": 2.0,
+     "old_rationale": "Der extrahierte Text gibt den Fließtext und die Fußzeile korrekt wieder, aber die umfangreichen Textelemente der beiden Diagramme (Achsenbeschriftungen, Legenden, Kategorien, Prozentwerte) fehlen vollständig. Daher ist der sichtbare Text nur teilweise extrahiert.",
+     "new_rationale": "Der extrahierte Text gibt den sichtbaren Fließtext korrekt wieder, aber die Diagrammbeschriftungen der Abbildung (Achsen, Legenden, Kategorien) fehlen vollständig, da die Abbildung keinen Alternativtext hat. Somit ist der Text nur teilweise korrekt extrahierbar.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "01030000000066.pdf",
+     "item": "page 1",
+     "figures": 1,
+     "figures_without_alt": 0,
+     "old": 3.0,
+     "new": 3.0,
+     "old_rationale": "Der extrahierte Text gibt den sichtbaren Text inhaltlich vollständig wieder, jedoch in abweichender Lesereihenfolge: Fußnoten und Bildunterschrift erscheinen vor dem Fließtext. Dies ist ein kleiner Fehler in der korrekten Wiedergabe.",
+     "new_rationale": "Der sichtbare Text der Seite ist weitgehend vollständig und korrekt extrahiert. Die getaggte Abbildung mit Alternativtext deckt den Text in den Fotos ab. Es gibt jedoch kleine Formatierungsfehler: Die Fußnotenverweise sind ohne Leerzeichen direkt an das vorhergehende Wort angehängt (z.B. 'type8', 'grade.9'), was die Lesbarkeit beeinträchtigt, aber den Inhalt nicht verfälscht.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "Beispiel-Dokument_Rev1.pdf",
+     "item": "page 2",
+     "figures": 1,
+     "figures_without_alt": 0,
+     "old": 4.0,
+     "new": 4.0,
+     "old_rationale": "Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder. Alle Überschriften, Tabelleninhalte, Listeneinträge, der Link, die Fußnote sowie Kopf- und Fußzeile sind vorhanden. Die Reihenfolge der Fußzeile am Anfang ist ein Extraktionsartefakt, beeinträchtigt aber nicht die Korrektheit und Vollständigkeit des Textes.",
+     "new_rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Alle Überschriften, Tabelleninhalte, Listeneinträge, der Link, die Fußnote sowie Kopf- und Fußzeile sind vorhanden. Die getaggte Abbildung (Logo) ist über den Alternativtext abgedeckt. Es sind keine fehlenden Texte, Zeichenmüll oder zerstückelte Wörter erkennbar.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "01030000000038.pdf",
+     "item": "page 1",
+     "figures": 2,
+     "figures_without_alt": 0,
+     "old": 4.0,
+     "new": 4.0,
+     "old_rationale": "Der extrahierte Text gibt den sichtbaren Inhalt der Seite vollständig und korrekt wieder. Alle Überschriften, Fließtextabsätze, Fußnote, Diagrammtitel, Legenden, Achsenbeschriftungen und Zahlenwerte sind vorhanden und in sinnvoller Reihenfolge. Es sind keine Auslassungen oder Zeichenmüll erkennbar.",
+     "new_rationale": "Der sichtbare Text außerhalb der Abbildungen (Fließtext, Überschriften, Fußnote, Seitenzahl) ist vollständig und korrekt extrahiert. Die Diagramme sind getaggte Abbildungen mit Alternativtext, sodass deren Beschriftungen und Legenden abgedeckt sind und nicht als fehlend gewertet werden.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "GPT.pdf",
+     "item": "page 5",
+     "figures": 2,
+     "figures_without_alt": 0,
+     "old": 2.0,
+     "new": 4.0,
+     "old_rationale": "Der extrahierte Text gibt die Überschriften und Bildunterschriften korrekt wieder, aber die sichtbaren Beschriftungen innerhalb der Abbildungen (Diagramm und Balkendiagramm) fehlen vollständig. Daher ist der Text nur teilweise korrekt extrahiert.",
+     "new_rationale": "Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder. Alle Textelemente außerhalb der Abbildungen sind vorhanden. Die Beschriftungen in den Diagrammen (Acquire/Analyze/Remediate, Parsing/Analysis/Tagging/Validation, Prozentwerte) sind durch die Alternativtexte der getaggten Abbildungen abgedeckt. Es wurden keine Fehler wie Zeichenmüll, zerstückelte Wörter oder Dopplungen festgestellt.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "wissen_leben_10_2026.pdf",
+     "item": "page 1",
+     "figures": 4,
+     "figures_without_alt": 0,
+     "old": 4.0,
+     "new": 4.0,
+     "old_rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Die Reihenfolge der Textblöcke entspricht der visuellen Anordnung, und es sind keine offensichtlichen Fehler oder Auslassungen im sichtbaren Bereich erkennbar.",
+     "new_rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Es sind keine zerstückelten Wörter, falschen Zeichen oder Dopplungen erkennbar. Die in den getaggten Abbildungen enthaltenen Texte sind durch Alternativtexte abgedeckt und daher nicht als fehlend zu werten.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "wissen_leben_10_2026.pdf",
+     "item": "page 2",
+     "figures": 4,
+     "figures_without_alt": 0,
+     "old": 3.0,
+     "new": 3.0,
+     "old_rationale": "Der extrahierte Text gibt den sichtbaren Text weitgehend korrekt wieder, weist jedoch mehrere OCR-Artefakte auf, bei denen einzelne Buchstaben fälschlich als separate Wörter mit Leerzeichen getrennt wurden (z.B. 'I n', 'E ine', 'R adio Q'). Dadurch ist der Text nicht vollständig korrekt, aber inhaltlich gut lesbar.",
+     "new_rationale": "Der extrahierte Text ist weitgehend korrekt und vollständig, enthält jedoch zerstückelte Wörter in der Überschrift und der Bildunterschrift (z.B. 'E D I T O R I A L' und 'F o t o : U n i M S - L i n u s P e i k e n k a m p'), was als kleiner Fehler zu werten ist. Die Abbildungen sind mit Alternativtext abgedeckt.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "wissen_leben_10_2026.pdf",
+     "item": "page 3",
+     "figures": 2,
+     "figures_without_alt": 0,
+     "old": 4.0,
+     "new": 3.0,
+     "old_rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Die Überschriften, der Fließtext und die Bildunterschrift stimmen mit dem Bild überein. Es sind keine inhaltlichen Fehler oder Auslassungen erkennbar.",
+     "new_rationale": "Der extrahierte Text gibt den sichtbaren Text weitgehend korrekt und vollständig wieder. Es gibt jedoch einen kleinen Fehler: Das Wort 'In' wurde als 'I n' zerstückelt extrahiert. Die Abbildungen sind getaggt und enthalten Alternativtexte, sodass kein Text in Abbildungen fehlt.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "lehrreich_deutsch_web.pdf",
+     "item": "page 1",
+     "figures": 1,
+     "figures_without_alt": 0,
+     "old": 2.0,
+     "new": 2.0,
+     "old_rationale": "Der extrahierte Text gibt den sichtbaren Text nur teilweise korrekt wieder. Zwei sichtbare Textelemente (\"Universität Münster\" und \"wissen.leben\") fehlen vollständig. Zudem sind einige Wörter durch OCR-Artefakte mit Leerzeichen zerstückelt (z.B. \"Gesc hi c ht e/ Phil osophi e\"). Der Großteil der Fachbereichsnamen ist jedoch korrekt erkennbar.",
+     "new_rationale": "Der extrahierte Text enthält viele zerstückelte Wörter (einzelne Buchstaben mit Leerzeichen), was einen erheblichen Fehler in der Textextraktion darstellt. Obwohl der Inhalt der Abbildung durch den Alternativtext abgedeckt ist, sind die Fehler im extrahierten Text selbst gemäß Regel zu bewerten. Der Text ist nicht vollständig korrekt extrahierbar, aber der Inhalt ist teilweise erkennbar.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "lehrreich_deutsch_web.pdf",
+     "item": "page 2",
+     "figures": 2,
+     "figures_without_alt": 0,
+     "old": 4.0,
+     "new": 4.0,
+     "old_rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Alle Absätze, Zeilenumbrüche und Sonderzeichen (z.B. Anführungszeichen) sind korrekt übernommen.",
+     "new_rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Alle Textpassagen (Überschrift, Anrede, Fließtext, Grußformel, Name und Titel) sind vorhanden und fehlerfrei. Die beiden Abbildungen (Porträtfoto und handschriftliche Unterschrift) sind getaggt und mit Alternativtext versehen, sodass deren Inhalt abgedeckt ist.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "lehrreich_deutsch_web.pdf",
+     "item": "page 3",
+     "figures": 1,
+     "figures_without_alt": 0,
+     "old": 4.0,
+     "new": 2.0,
+     "old_rationale": "Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder. Alle Textpassagen sind vorhanden, inklusive Titel, Fließtext, Seitennummern und QR-Code-Text. Die Reihenfolge der Spalten weicht von der visuellen Lesereihenfolge ab, was jedoch nicht unter diese Regel fällt.",
+     "new_rationale": "Der extrahierte Text gibt den sichtbaren Text weitgehend wieder, enthält jedoch mehrere inhaltliche Fehler: 'hoch-angebotenen' statt 'angebotenen', 'schuldidaktische' statt 'hochschuldidaktische', 'Lernbegleiterinnnen' statt 'Lernbegleiterinnen' und 'eta-bliert' statt 'etabliert'. Zudem ist die Lesereihenfolge nicht korrekt. Dies sind mehr als nur kleine Fehler, daher keine volle Punktzahl, aber der Großteil des Textes ist korrekt.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "info_plagiate_prueflinge.pdf",
+     "item": "page 1",
+     "figures": 1,
+     "figures_without_alt": 0,
+     "old": 2.0,
+     "new": 4.0,
+     "old_rationale": "Der extrahierte Text gibt den sichtbaren Inhalt nicht vollständig und in korrekter Reihenfolge wieder. Die Kopfzeile der Universität fehlt, und die Abschnitte sind in einer anderen Reihenfolge als im Layout angeordnet.",
+     "new_rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Alle Textpassagen, Überschriften und das Muster sind enthalten. Das Logo ist als getaggte Abbildung mit Alternativtext abgedeckt und zählt daher nicht als fehlend. Es sind keine Fehler wie zerstückelte Wörter oder falsche Zeichen erkennbar.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "info_plagiate_prueflinge.pdf",
+     "item": "page 2",
+     "figures": 4,
+     "figures_without_alt": 0,
+     "old": 3.0,
+     "new": 4.0,
+     "old_rationale": "Der extrahierte Text gibt den sichtbaren Text inhaltlich vollständig und fehlerfrei wieder, jedoch ist die Lesereihenfolge an einer Stelle vertauscht: Der Absatz zu Frage 3 erscheint im extrahierten Text erst nach der Überschrift 4.1, während er im Bild direkt unter Frage 3 steht. Dies ist ein kleiner Fehler in der korrekten Wiedergabe.",
+     "new_rationale": "Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder. Alle Überschriften, der Fließtext und die Texte in den Prozessdiagrammen sind enthalten. Die Abbildungen sind getaggt und mit Alternativtext versehen, sodass der Text in den Abbildungen abgedeckt ist. Es sind keine Fehler wie Zeichenmüll oder zerstückelte Wörter erkennbar.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "info_plagiate_prueflinge.pdf",
+     "item": "page 3",
+     "figures": 2,
+     "figures_without_alt": 0,
+     "old": 4.0,
+     "new": 4.0,
+     "old_rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder, einschließlich Überschriften, Zwischenüberschriften und aller Aufzählungspunkte.",
+     "new_rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Alle Textblöcke (Überschrift, Unterüberschrift und die vier Prozessschritte) sind vorhanden, ohne Zeichenmüll oder zerstückelte Wörter. Die getaggten Abbildungen mit Alternativtext decken zusätzlich den Text ab, der auch im Fließtext extrahiert wurde.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "gesamtmitdb2632.pdf",
+     "item": "page 1",
+     "figures": 1,
+     "figures_without_alt": 0,
+     "old": 4.0,
+     "new": 4.0,
+     "old_rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Alle Überschriften, Datumsangaben, Seitenzahlen und Einträge des Inhaltsverzeichnisses sind vorhanden und stimmen mit dem Bild überein.",
+     "new_rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Das Logo ist als getaggte Abbildung mit Alternativtext abgedeckt. Es sind keine Fehler wie zerstückelte Wörter oder falsche Zeichen im extrahierten Text erkennbar.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "gesamtmitdb2518.pdf",
+     "item": "page 1",
+     "figures": 1,
+     "figures_without_alt": 0,
+     "old": 4.0,
+     "new": 4.0,
+     "old_rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Alle Textelemente sind in der richtigen Reihenfolge vorhanden, ohne erkennbare Fehler oder Auslassungen.",
+     "new_rationale": "Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder. Das Logo ist als getaggte Abbildung mit Alternativtext vorhanden und daher abgedeckt. Es wurden keine Fehler wie zerstückelte Wörter, falsche Zeichen oder Dopplungen festgestellt.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "gesamt_mit_db2522.pdf",
+     "item": "page 1",
+     "figures": 1,
+     "figures_without_alt": 0,
+     "old": 4.0,
+     "new": 4.0,
+     "old_rationale": "Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder. Alle Überschriften, Inhaltsangaben, Seitennummern und Fußzeilen sind vorhanden und stimmen mit dem Bild überein.",
+     "new_rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Das Logo ist als getaggte Abbildung mit Alternativtext abgedeckt und zählt daher nicht als fehlend. Es sind keine Fehler wie zerstückelte Wörter oder falsche Zeichen erkennbar.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "gesamt_mit_db2522.pdf",
+     "item": "page 3",
+     "figures": 2,
+     "figures_without_alt": 0,
+     "old": 3.0,
+     "new": 4.0,
+     "old_rationale": "Der extrahierte Text gibt den Hauptinhalt der Seite korrekt und vollständig wieder, jedoch fehlt die im Bild sichtbare Kopfzeile mit 'Universität Münster' und 'CO COMPLIANCE OFFICE'. Dies ist ein kleiner Fehler, da der wesentliche Text korrekt extrahiert wurde.",
+     "new_rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Die beiden Logos sind als getaggte Abbildungen mit Alternativtext vorhanden und daher abgedeckt. Es wurden keine Fehler wie zerstückelte Wörter, falsche Zeichen oder Dopplungen festgestellt.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "gesamt_mit_db2522.pdf",
+     "item": "page 4",
+     "figures": 2,
+     "figures_without_alt": 0,
+     "old": 3.0,
+     "new": 4.0,
+     "old_rationale": "Der extrahierte Text gibt den sichtbaren Text inhaltlich vollständig und wortgetreu wieder, jedoch ist die Seitenzahl '2054' am Ende des Textes statt in der Kopfzeile positioniert, was die Lesereihenfolge beeinträchtigt.",
+     "new_rationale": "Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder. Die beiden Logos sind als getaggte Abbildungen mit Alternativtext abgedeckt und daher nicht als fehlend zu werten. Es sind keine Fehler wie zerstückelte Wörter oder falsche Zeichen erkennbar.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "gesamt_mit_db2516.pdf",
+     "item": "page 1",
+     "figures": 1,
+     "figures_without_alt": 0,
+     "old": 4.0,
+     "new": 4.0,
+     "old_rationale": "Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder.",
+     "new_rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Die einzige Abbildung (Logo) ist getaggt und besitzt einen Alternativtext, der den enthaltenen Text abdeckt. Es sind keine Fehler wie zerstückelte Wörter oder falsche Zeichen erkennbar.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "Informationen für Erstsemester.pdf",
+     "item": "page 1",
+     "figures": 3,
+     "figures_without_alt": 0,
+     "old": 3.0,
+     "new": 4.0,
+     "old_rationale": "Der extrahierte Text gibt den sichtbaren Text weitgehend korrekt wieder, aber der Slogan 'wissen.leben.' fehlt vollständig.",
+     "new_rationale": "Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder. Alle Textelemente sind vorhanden, keine zerstückelten Wörter oder falschen Zeichen. Text in Abbildungen ist durch Alternativtext abgedeckt.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "Informationen für Erstsemester.pdf",
+     "item": "page 4",
+     "figures": 2,
+     "figures_without_alt": 0,
+     "old": 4.0,
+     "new": 4.0,
+     "old_rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Alle Textblöcke, Überschriften, Seitennummern und der Name des Rektors sind vorhanden und inhaltlich korrekt.",
+     "new_rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Alle Textpassagen (Überschrift, Kopfzeilen, Fließtext, Grußformel und Absender) sind vorhanden. Die beiden Abbildungen (Porträtfoto und handschriftliche Unterschrift) sind als getaggte Abbildungen mit Alternativtext abgedeckt, sodass deren Inhalt nicht als fehlend zu werten ist. Es wurden keine Fehler wie Zeichenmüll, Dopplungen oder zerstückelte Wörter festgestellt.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "Informationen für Erstsemester.pdf",
+     "item": "page 5",
+     "figures": 2,
+     "figures_without_alt": 0,
+     "old": 3.0,
+     "new": 4.0,
+     "old_rationale": "Der extrahierte Text enthält den sichtbaren Text vollständig, aber mit Duplikaten und in nicht-visueller Reihenfolge (Überschrift erscheint nach dem linken Textblock, Kopfzeilen mehrfach).",
+     "new_rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Es gibt keine offensichtlichen Fehler wie Zeichenmüll oder zerstückelte Wörter. Die beiden Abbildungen (Porträtfoto und handschriftliche Unterschrift) sind mit Alternativtext getaggt und daher abgedeckt.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "00_Abschlussbericht_FuE-Vorhaben-PerEpi-Final (1).pdf",
+     "item": "page 9",
+     "figures": 1,
+     "figures_without_alt": 0,
+     "old": 2.0,
+     "new": 4.0,
+     "old_rationale": "Der extrahierte Text gibt den sichtbaren Text nur teilweise wieder. Die Textabsätze und die Abbildungsunterschrift sind korrekt, aber der gesamte Inhalt der Tabelle (Work Packages, Beschreibungen, Organisationen, Zeitangaben) fehlt vollständig.",
+     "new_rationale": "Der sichtbare Text der Seite ist vollständig und korrekt im extrahierten Text enthalten. Die Abbildung (GANTT-Diagramm) ist als getaggte Abbildung mit Alternativtext vorhanden, wodurch ihr Inhalt abgedeckt ist. Es wurden keine Fehler wie zerstückelte Wörter oder falsche Zeichen festgestellt.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    },
+    {
+     "doc": "00_Abschlussbericht_FuE-Vorhaben-PerEpi-Final (1).pdf",
+     "item": "page 10",
+     "figures": 1,
+     "figures_without_alt": 0,
+     "old": 1.0,
+     "new": 4.0,
+     "old_rationale": "Der extrahierte Text enthält nur die Seitenzahl und die Bildunterschrift, aber der gesamte sichtbare Text innerhalb der Abbildung (die Arbeitspakete und deren Beschreibungen) fehlt. Damit ist der Großteil des Seitentextes nicht extrahiert.",
+     "new_rationale": "Der sichtbare Text außerhalb der Abbildung (Seitenzahl und Bildunterschrift) ist vollständig und korrekt im extrahierten Text enthalten. Der Text innerhalb des Diagramms ist durch den Alternativtext der getaggten Abbildung abgedeckt und muss daher nicht im Fließtext erscheinen.",
+     "status": [
+      "scored",
+      "scored"
+     ]
+    }
+   ]
+  }
+ },
+ "per19_author_hybrid_output": {
+  "report_1_8_0": "pdfeval/reports/01030000000100.report.json (author, no --original): PER-19-S1 0.5",
+  "catalogue_1_9_0": {
+   "title": "01030000000100",
+   "T": 0.9818,
+   "S": 0.875,
+   "Q": 0.9284,
+   "status": "baseline_not_met",
+   "verapdf_ua1_failed_rules": 0,
+   "integrity": "passed",
+   "catalogue": "1.9.0"
+  },
+  "PER-19-S1": 1.0
+ }
+}

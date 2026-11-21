@@ -1,0 +1,1001 @@
+{
+ "test": "E11 / D50: narrower formula candidate pages and no PP-FormulaNet cross-check in hybrid",
+ "date": "2026-11-20",
+ "part_1_no_ai": {
+  "method": "formula_recognition (PP-DocLayout + PP-FormulaNet, no AI) on the stored IR before the formula stage of the latest run of 27 documents (Test Files, fixtures, arXiv:1706.03762, PDF 2.0 copies), D45 rule vs D50 rule, same code, author's Mac",
+  "identical_formulas": "27/27",
+  "candidate_pages": {
+   "old": 114,
+   "new": 67
+  },
+  "detected_boxes": {
+   "old": 89,
+   "new": 89
+  },
+  "stage_s": {
+   "old": 320.8,
+   "new": 259.9
+  },
+  "per_document": [
+   {
+    "doc": "00_Abschlussbericht_FuE-Vorhaben-PerEpi-Final_1_.pdf",
+    "pages": [
+     4,
+     2
+    ],
+    "boxes": [
+     1,
+     1
+    ],
+    "formulas": [
+     0,
+     0
+    ],
+    "s": [
+     8.26,
+     5.83
+    ],
+    "identical": true
+   },
+   {
+    "doc": "00_Abschlussbericht_FuE-Vorhaben-PerEpi-Final_Barrierefrei_1_.pdf",
+    "pages": [
+     4,
+     2
+    ],
+    "boxes": [
+     1,
+     1
+    ],
+    "formulas": [
+     0,
+     0
+    ],
+    "s": [
+     7.98,
+     5.66
+    ],
+    "identical": true
+   },
+   {
+    "doc": "Beispiel-Dokument_Rev1.pdf",
+    "pages": [
+     1,
+     1
+    ],
+    "boxes": [
+     0,
+     0
+    ],
+    "formulas": [
+     0,
+     0
+    ],
+    "s": [
+     4.4,
+     4.07
+    ],
+    "identical": true
+   },
+   {
+    "doc": "Beispiel-Dokument_Rev1_PDF-UA_erfuellt.pdf",
+    "pages": [
+     1,
+     1
+    ],
+    "boxes": [
+     0,
+     0
+    ],
+    "formulas": [
+     0,
+     0
+    ],
+    "s": [
+     4.15,
+     4.29
+    ],
+    "identical": true
+   },
+   {
+    "doc": "GPT.pdf",
+    "pages": [
+     3,
+     3
+    ],
+    "boxes": [
+     7,
+     7
+    ],
+    "formulas": [
+     6,
+     6
+    ],
+    "s": [
+     23.23,
+     23.31
+    ],
+    "identical": true
+   },
+   {
+    "doc": "GPT_pdf20.pdf",
+    "pages": [
+     3,
+     3
+    ],
+    "boxes": [
+     7,
+     7
+    ],
+    "formulas": [
+     6,
+     6
+    ],
+    "s": [
+     23.08,
+     24.79
+    ],
+    "identical": true
+   },
+   {
+    "doc": "Informationen_fu_r_Erstsemester.pdf",
+    "pages": [
+     15,
+     4
+    ],
+    "boxes": [
+     0,
+     0
+    ],
+    "formulas": [
+     0,
+     0
+    ],
+    "s": [
+     21.92,
+     9.13
+    ],
+    "identical": true
+   },
+   {
+    "doc": "arxiv_1706.03762.pdf",
+    "pages": [
+     10,
+     10
+    ],
+    "boxes": [
+     66,
+     66
+    ],
+    "formulas": [
+     25,
+     25
+    ],
+    "s": [
+     69.11,
+     66.66
+    ],
+    "identical": true
+   },
+   {
+    "doc": "cl.pdf",
+    "pages": [
+     1,
+     0
+    ],
+    "boxes": [
+     0,
+     0
+    ],
+    "formulas": [
+     0,
+     0
+    ],
+    "s": [
+     5.23,
+     0.0
+    ],
+    "identical": true
+   },
+   {
+    "doc": "gesamt_mit_db2516.pdf",
+    "pages": [
+     1,
+     1
+    ],
+    "boxes": [
+     0,
+     0
+    ],
+    "formulas": [
+     0,
+     0
+    ],
+    "s": [
+     4.32,
+     4.26
+    ],
+    "identical": true
+   },
+   {
+    "doc": "gesamt_mit_db2522.pdf",
+    "pages": [
+     9,
+     9
+    ],
+    "boxes": [
+     0,
+     0
+    ],
+    "formulas": [
+     0,
+     0
+    ],
+    "s": [
+     13.53,
+     14.0
+    ],
+    "identical": true
+   },
+   {
+    "doc": "gesamtmitdb2518.pdf",
+    "pages": [
+     1,
+     1
+    ],
+    "boxes": [
+     0,
+     0
+    ],
+    "formulas": [
+     0,
+     0
+    ],
+    "s": [
+     4.4,
+     4.11
+    ],
+    "identical": true
+   },
+   {
+    "doc": "gesamtmitdb2632.pdf",
+    "pages": [
+     1,
+     1
+    ],
+    "boxes": [
+     0,
+     0
+    ],
+    "formulas": [
+     0,
+     0
+    ],
+    "s": [
+     4.36,
+     4.45
+    ],
+    "identical": true
+   },
+   {
+    "doc": "gpt_pdf20.pdf",
+    "pages": [
+     3,
+     3
+    ],
+    "boxes": [
+     7,
+     7
+    ],
+    "formulas": [
+     6,
+     6
+    ],
+    "s": [
+     23.18,
+     22.85
+    ],
+    "identical": true
+   },
+   {
+    "doc": "info_plagiate_prueflinge.pdf",
+    "pages": [
+     3,
+     3
+    ],
+    "boxes": [
+     0,
+     0
+    ],
+    "formulas": [
+     0,
+     0
+    ],
+    "s": [
+     7.27,
+     6.43
+    ],
+    "identical": true
+   },
+   {
+    "doc": "isced_2013_fields_of_education_code_list.pdf",
+    "pages": [
+     0,
+     0
+    ],
+    "boxes": [
+     0,
+     0
+    ],
+    "formulas": [
+     0,
+     0
+    ],
+    "s": [
+     0.0,
+     0.0
+    ],
+    "identical": true
+   },
+   {
+    "doc": "lehrreich_deutsch_web.pdf",
+    "pages": [
+     28,
+     7
+    ],
+    "boxes": [
+     0,
+     0
+    ],
+    "formulas": [
+     0,
+     0
+    ],
+    "s": [
+     39.89,
+     14.35
+    ],
+    "identical": true
+   },
+   {
+    "doc": "nonembedded_fonts.pdf",
+    "pages": [
+     1,
+     1
+    ],
+    "boxes": [
+     0,
+     0
+    ],
+    "formulas": [
+     0,
+     0
+    ],
+    "s": [
+     4.7,
+     4.75
+    ],
+    "identical": true
+   },
+   {
+    "doc": "paper.pdf",
+    "pages": [
+     1,
+     1
+    ],
+    "boxes": [
+     0,
+     0
+    ],
+    "formulas": [
+     0,
+     0
+    ],
+    "s": [
+     4.18,
+     4.12
+    ],
+    "identical": true
+   },
+   {
+    "doc": "plagiate_pdf20.pdf",
+    "pages": [
+     3,
+     3
+    ],
+    "boxes": [
+     0,
+     0
+    ],
+    "formulas": [
+     0,
+     0
+    ],
+    "s": [
+     6.54,
+     6.51
+    ],
+    "identical": true
+   },
+   {
+    "doc": "report_figure.pdf",
+    "pages": [
+     1,
+     1
+    ],
+    "boxes": [
+     0,
+     0
+    ],
+    "formulas": [
+     0,
+     0
+    ],
+    "s": [
+     4.06,
+     4.11
+    ],
+    "identical": true
+   },
+   {
+    "doc": "scan_db2518_clean.pdf",
+    "pages": [
+     0,
+     0
+    ],
+    "boxes": [
+     0,
+     0
+    ],
+    "formulas": [
+     0,
+     0
+    ],
+    "s": [
+     0.0,
+     0.0
+    ],
+    "identical": true
+   },
+   {
+    "doc": "scan_db2518_noisy.pdf",
+    "pages": [
+     0,
+     0
+    ],
+    "boxes": [
+     0,
+     0
+    ],
+    "formulas": [
+     0,
+     0
+    ],
+    "s": [
+     0.0,
+     0.0
+    ],
+    "identical": true
+   },
+   {
+    "doc": "tagged_partial.pdf",
+    "pages": [
+     1,
+     1
+    ],
+    "boxes": [
+     0,
+     0
+    ],
+    "formulas": [
+     0,
+     0
+    ],
+    "s": [
+     4.07,
+     4.15
+    ],
+    "identical": true
+   },
+   {
+    "doc": "test2.pdf",
+    "pages": [
+     5,
+     4
+    ],
+    "boxes": [
+     0,
+     0
+    ],
+    "formulas": [
+     0,
+     0
+    ],
+    "s": [
+     8.84,
+     8.19
+    ],
+    "identical": true
+   },
+   {
+    "doc": "test5.pdf",
+    "pages": [
+     3,
+     1
+    ],
+    "boxes": [
+     0,
+     0
+    ],
+    "formulas": [
+     0,
+     0
+    ],
+    "s": [
+     6.47,
+     4.19
+    ],
+    "identical": true
+   },
+   {
+    "doc": "wissen_leben_10_2026.pdf",
+    "pages": [
+     11,
+     4
+    ],
+    "boxes": [
+     0,
+     0
+    ],
+    "formulas": [
+     0,
+     0
+    ],
+    "s": [
+     17.58,
+     9.71
+    ],
+    "identical": true
+   }
+  ]
+ },
+ "part_2_genai": {
+  "method": "9 Test Files that auto routes to hybrid (batch 2026-11-18); pdfa11y rerun --from-stage structure of the stored run with hybrid variants differing only in formula_recognition params: old = cross_check true, photo_white_min 0, skip_arrow_only false (D45); new = cross_check false, D50 defaults; gemma-4-31B-it via uniGPT (llm and vlm), one run each; pdfeval 1.5.0 (scoring 1.4.0) with original, semantic DeepSeek-V4-Flash, --depth quick, one run each",
+  "summary": {
+   "mean_Q": {
+    "old": 0.8894,
+    "new": 0.8877
+   },
+   "mean_S": {
+    "old": 0.8104,
+    "new": 0.8071
+   },
+   "T_identical": "9/9",
+   "formula_stage_s": {
+    "old": 152.04,
+    "new": 88.7
+   },
+   "run_duration_s": {
+    "old": 749.07,
+    "new": 725.46
+   },
+   "ai_credits": {
+    "old": 0.0211,
+    "new": 0.0211
+   },
+   "role_changes": 0,
+   "latex_changes": 0,
+   "alt_changes": 2
+  },
+  "per_document": [
+   {
+    "doc": "GPT.pdf",
+    "base_run": "run-d269cc0c5099",
+    "runs": {
+     "old": "run-8548f91aff11",
+     "new": "run-ad8756d1e6df"
+    },
+    "formula_stage_s": {
+     "old": 30.02,
+     "new": 13.83
+    },
+    "candidate_pages": {
+     "old": 3,
+     "new": 3
+    },
+    "run_duration_s": {
+     "old": 48.864,
+     "new": 31.009
+    },
+    "ai_credits": {
+     "old": 0.001047,
+     "new": 0.001047
+    },
+    "pdfeval": {
+     "old": {
+      "T": 0.9598,
+      "S": 0.8627,
+      "Q": 0.9113
+     },
+     "new": {
+      "T": 0.9598,
+      "S": 0.8744,
+      "Q": 0.9171
+     }
+    },
+    "elements": {
+     "role_changed": 0,
+     "alt_changed": [],
+     "latex_changed": 0,
+     "needs_review_changed": [
+      "e216",
+      "e219-fx0"
+     ],
+     "formulas_old": 6,
+     "formulas_new": 6
+    }
+   },
+   {
+    "doc": "Informationen_fu_r_Erstsemester.pdf",
+    "base_run": "run-9accfbfa3e44",
+    "runs": {
+     "old": "run-a404ec35a118",
+     "new": "run-4156cf75a694"
+    },
+    "formula_stage_s": {
+     "old": 22.29,
+     "new": 9.43
+    },
+    "candidate_pages": {
+     "old": 15,
+     "new": 4
+    },
+    "run_duration_s": {
+     "old": 117.272,
+     "new": 107.531
+    },
+    "ai_credits": {
+     "old": 0.003917,
+     "new": 0.003918
+    },
+    "pdfeval": {
+     "old": {
+      "T": 0.9595,
+      "S": 0.7961,
+      "Q": 0.8778
+     },
+     "new": {
+      "T": 0.9595,
+      "S": 0.7946,
+      "Q": 0.877
+     }
+    },
+    "elements": {
+     "role_changed": 0,
+     "alt_changed": [],
+     "latex_changed": 0,
+     "needs_review_changed": [],
+     "formulas_old": 0,
+     "formulas_new": 0
+    }
+   },
+   {
+    "doc": "gesamt_mit_db2516.pdf",
+    "base_run": "run-7fc329543d05",
+    "runs": {
+     "old": "run-311332c681fe",
+     "new": "run-0cd99ad62034"
+    },
+    "formula_stage_s": {
+     "old": 6.31,
+     "new": 5.33
+    },
+    "candidate_pages": {
+     "old": 1,
+     "new": 1
+    },
+    "run_duration_s": {
+     "old": 25.437,
+     "new": 23.933
+    },
+    "ai_credits": {
+     "old": 9.8e-05,
+     "new": 9.8e-05
+    },
+    "pdfeval": {
+     "old": {
+      "T": 0.9825,
+      "S": 0.8136,
+      "Q": 0.8981
+     },
+     "new": {
+      "T": 0.9825,
+      "S": 0.8362,
+      "Q": 0.9094
+     }
+    },
+    "elements": {
+     "role_changed": 0,
+     "alt_changed": [],
+     "latex_changed": 0,
+     "needs_review_changed": [],
+     "formulas_old": 0,
+     "formulas_new": 0
+    }
+   },
+   {
+    "doc": "gesamt_mit_db2522.pdf",
+    "base_run": "run-95224027cf38",
+    "runs": {
+     "old": "run-86f937778cfb",
+     "new": "run-ea3bf027417d"
+    },
+    "formula_stage_s": {
+     "old": 14.75,
+     "new": 14.86
+    },
+    "candidate_pages": {
+     "old": 9,
+     "new": 9
+    },
+    "run_duration_s": {
+     "old": 43.322,
+     "new": 43.014
+    },
+    "ai_credits": {
+     "old": 0.001207,
+     "new": 0.001207
+    },
+    "pdfeval": {
+     "old": {
+      "T": 0.9295,
+      "S": 0.8616,
+      "Q": 0.8956
+     },
+     "new": {
+      "T": 0.9295,
+      "S": 0.8289,
+      "Q": 0.8792
+     }
+    },
+    "elements": {
+     "role_changed": 0,
+     "alt_changed": [],
+     "latex_changed": 0,
+     "needs_review_changed": [],
+     "formulas_old": 0,
+     "formulas_new": 0
+    }
+   },
+   {
+    "doc": "gesamtmitdb2518.pdf",
+    "base_run": "run-e4b3320ee131",
+    "runs": {
+     "old": "run-ef6e93ba5dc1",
+     "new": "run-d7ea54998cd9"
+    },
+    "formula_stage_s": {
+     "old": 5.35,
+     "new": 4.07
+    },
+    "candidate_pages": {
+     "old": 1,
+     "new": 1
+    },
+    "run_duration_s": {
+     "old": 10.951,
+     "new": 10.699
+    },
+    "ai_credits": {
+     "old": 9.8e-05,
+     "new": 9.8e-05
+    },
+    "pdfeval": {
+     "old": {
+      "T": 0.9846,
+      "S": 0.8529,
+      "Q": 0.9187
+     },
+     "new": {
+      "T": 0.9846,
+      "S": 0.8274,
+      "Q": 0.906
+     }
+    },
+    "elements": {
+     "role_changed": 0,
+     "alt_changed": [],
+     "latex_changed": 0,
+     "needs_review_changed": [],
+     "formulas_old": 0,
+     "formulas_new": 0
+    }
+   },
+   {
+    "doc": "gesamtmitdb2632.pdf",
+    "base_run": "run-e40bddc6af63",
+    "runs": {
+     "old": "run-4230835fef5a",
+     "new": "run-a8d6b2c58c57"
+    },
+    "formula_stage_s": {
+     "old": 4.63,
+     "new": 5.58
+    },
+    "candidate_pages": {
+     "old": 1,
+     "new": 1
+    },
+    "run_duration_s": {
+     "old": 21.544,
+     "new": 22.701
+    },
+    "ai_credits": {
+     "old": 9.6e-05,
+     "new": 9.6e-05
+    },
+    "pdfeval": {
+     "old": {
+      "T": 0.9846,
+      "S": 0.7311,
+      "Q": 0.8579
+     },
+     "new": {
+      "T": 0.9846,
+      "S": 0.728,
+      "Q": 0.8563
+     }
+    },
+    "elements": {
+     "role_changed": 0,
+     "alt_changed": [],
+     "latex_changed": 0,
+     "needs_review_changed": [],
+     "formulas_old": 0,
+     "formulas_new": 0
+    }
+   },
+   {
+    "doc": "info_plagiate_prueflinge.pdf",
+    "base_run": "run-40847799ec91",
+    "runs": {
+     "old": "run-ee9c9ba0cb7c",
+     "new": "run-c2ef3d25114d"
+    },
+    "formula_stage_s": {
+     "old": 9.19,
+     "new": 8.13
+    },
+    "candidate_pages": {
+     "old": 3,
+     "new": 3
+    },
+    "run_duration_s": {
+     "old": 33.441,
+     "new": 50.891
+    },
+    "ai_credits": {
+     "old": 0.001372,
+     "new": 0.001372
+    },
+    "pdfeval": {
+     "old": {
+      "T": 0.9698,
+      "S": 0.8367,
+      "Q": 0.9032
+     },
+     "new": {
+      "T": 0.9698,
+      "S": 0.8503,
+      "Q": 0.9101
+     }
+    },
+    "elements": {
+     "role_changed": 0,
+     "alt_changed": [],
+     "latex_changed": 0,
+     "needs_review_changed": [],
+     "formulas_old": 0,
+     "formulas_new": 0
+    }
+   },
+   {
+    "doc": "lehrreich_deutsch_web.pdf",
+    "base_run": "run-3dcb61030120",
+    "runs": {
+     "old": "run-facf1c9410a4",
+     "new": "run-23b2ddcf4fdd"
+    },
+    "formula_stage_s": {
+     "old": 40.36,
+     "new": 16.48
+    },
+    "candidate_pages": {
+     "old": 28,
+     "new": 7
+    },
+    "run_duration_s": {
+     "old": 248.485,
+     "new": 230.409
+    },
+    "ai_credits": {
+     "old": 0.006579,
+     "new": 0.006579
+    },
+    "pdfeval": {
+     "old": {
+      "T": 0.9638,
+      "S": 0.7655,
+      "Q": 0.8646
+     },
+     "new": {
+      "T": 0.9638,
+      "S": 0.798,
+      "Q": 0.8809
+     }
+    },
+    "elements": {
+     "role_changed": 0,
+     "alt_changed": [
+      "e820"
+     ],
+     "latex_changed": 0,
+     "needs_review_changed": [],
+     "formulas_old": 0,
+     "formulas_new": 0
+    }
+   },
+   {
+    "doc": "wissen_leben_10_2026.pdf",
+    "base_run": "run-1ab0d4c09d12",
+    "runs": {
+     "old": "run-873db56f0d8d",
+     "new": "run-398a97e7f997"
+    },
+    "formula_stage_s": {
+     "old": 19.14,
+     "new": 10.99
+    },
+    "candidate_pages": {
+     "old": 11,
+     "new": 4
+    },
+    "run_duration_s": {
+     "old": 199.751,
+     "new": 205.276
+    },
+    "ai_credits": {
+     "old": 0.006691,
+     "new": 0.006687
+    },
+    "pdfeval": {
+     "old": {
+      "T": 0.9807,
+      "S": 0.7738,
+      "Q": 0.8773
+     },
+     "new": {
+      "T": 0.9807,
+      "S": 0.7262,
+      "Q": 0.8535
+     }
+    },
+    "elements": {
+     "role_changed": 0,
+     "alt_changed": [
+      "e250"
+     ],
+     "latex_changed": 0,
+     "needs_review_changed": [],
+     "formulas_old": 0,
+     "formulas_new": 0
+    }
+   }
+  ]
+ },
+ "interpretation_notes": [
+  "gesamt_mit_db2522: IR identical in both variants, PDF bytes differ (timestamps/IDs), so the pdfeval quick sample differs (seed includes the file SHA-256): S 0.8616 vs 0.8289, Q 0.8956 vs 0.8792 for the same content. The changed semantic rules in db2522 and wissen_leben (OPE-06, PER-08/09/10/11/17/19, UND-02/04) do not concern formulas or the changed alt texts.",
+  "GPT.pdf: the two needs_review flags that disappear (e216, e219-fx0) came from PP-FormulaNet disagreeing with the VLM; the VLM LaTeX is unchanged and correct by the T9 ground truth for e216 (sum of i); old formula stage status partial, new succeeded.",
+  "alt_changed in lehrreich (e820) and wissen_leben (e250): paraphrases of the same content by gemma-4 (model variation; the formula stage does not touch these figures)."
+ ]
+}

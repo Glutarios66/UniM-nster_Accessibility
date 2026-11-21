@@ -1,0 +1,473 @@
+{
+ "test": "E13 / D52 word_spaces (strict, v1.1) A/B",
+ "date": "2026-11-21",
+ "method": "stored baseline runs of 14 Test Files and 01030000000030.pdf rerun from the text-recovery snapshot (layout recomputed for the space_char fields) with baseline without (old) and with (new) word_spaces; no generation AI; pdfeval catalogue 1.6.0 (UND-03-D2 1.1.0) deterministic with veraPDF and original for all, semantic DeepSeek-V4-Flash quick one run for Test Files whose output changed",
+ "rows": [
+  {
+   "doc": "00_Abschlussbericht_FuE-Vorhaben-PerEpi-Final (1).pdf",
+   "actual_text_set": 79,
+   "skipped": {
+    "skipped_children": 14,
+    "skipped_wide_gap": 1
+   },
+   "verapdf": [
+    false,
+    false
+   ],
+   "T": [
+    0.9617,
+    0.9617
+   ],
+   "UND-03-D2": [
+    "pass",
+    "pass"
+   ],
+   "S": [
+    0.7384,
+    0.6983
+   ],
+   "Q": [
+    0.85,
+    0.83
+   ],
+   "runs": [
+    "run-cb53c45243c3",
+    "run-2df6233bb278"
+   ]
+  },
+  {
+   "doc": "01030000000030.pdf",
+   "actual_text_set": 4,
+   "skipped": {
+    "skipped_children": 1,
+    "skipped_order": 5
+   },
+   "verapdf": [
+    true,
+    true
+   ],
+   "T": [
+    0.9199,
+    0.9199
+   ],
+   "UND-03-D2": [
+    "fail",
+    "fail"
+   ],
+   "S": [
+    null,
+    null
+   ],
+   "Q": [
+    null,
+    null
+   ],
+   "runs": [
+    "run-2605b9c78a4f",
+    "run-34de61b17a17"
+   ]
+  },
+  {
+   "doc": "Beispiel-Dokument_Rev1.pdf",
+   "actual_text_set": 15,
+   "skipped": {},
+   "verapdf": [
+    true,
+    true
+   ],
+   "T": [
+    0.9789,
+    0.9789
+   ],
+   "UND-03-D2": [
+    "fail",
+    "fail"
+   ],
+   "S": [
+    0.8991,
+    0.9211
+   ],
+   "Q": [
+    0.939,
+    0.95
+   ],
+   "runs": [
+    "run-6f2f7571332c",
+    "run-1e396979e043"
+   ]
+  },
+  {
+   "doc": "Beispiel_PDF-mit-Titel_ungetaggt_Rev1.0.0.pdf",
+   "actual_text_set": 0,
+   "skipped": {},
+   "verapdf": [
+    true,
+    true
+   ],
+   "T": [
+    1.0,
+    1.0
+   ],
+   "UND-03-D2": [
+    "not_applicable",
+    "not_applicable"
+   ],
+   "S": [
+    null,
+    null
+   ],
+   "Q": [
+    null,
+    null
+   ],
+   "runs": [
+    "run-5a26596ec56d",
+    "run-e92405570e51"
+   ]
+  },
+  {
+   "doc": "Beispiel_PDF-mit-Ueberschriften_ungetaggt_Rev1.0.0.pdf",
+   "actual_text_set": 1,
+   "skipped": {
+    "skipped_wide_gap": 3
+   },
+   "verapdf": [
+    true,
+    true
+   ],
+   "T": [
+    1.0,
+    1.0
+   ],
+   "UND-03-D2": [
+    "not_applicable",
+    "not_applicable"
+   ],
+   "S": [
+    0.5887,
+    0.5887
+   ],
+   "Q": [
+    0.7944,
+    0.7944
+   ],
+   "runs": [
+    "run-ea9fec5e065a",
+    "run-ea9d0e34b31a"
+   ]
+  },
+  {
+   "doc": "GPT.pdf",
+   "actual_text_set": 0,
+   "skipped": {
+    "skipped_wide_gap": 9
+   },
+   "verapdf": [
+    false,
+    false
+   ],
+   "T": [
+    0.9127,
+    0.9127
+   ],
+   "UND-03-D2": [
+    "pass",
+    "pass"
+   ],
+   "S": [
+    null,
+    null
+   ],
+   "Q": [
+    null,
+    null
+   ],
+   "runs": [
+    "run-953f0955c298",
+    "run-772391ba84c5"
+   ]
+  },
+  {
+   "doc": "Informationen für Erstsemester.pdf",
+   "actual_text_set": 63,
+   "skipped": {
+    "skipped_children": 25
+   },
+   "verapdf": [
+    false,
+    false
+   ],
+   "T": [
+    0.9048,
+    0.9048
+   ],
+   "UND-03-D2": [
+    "pass",
+    "pass"
+   ],
+   "S": [
+    0.7417,
+    0.8233
+   ],
+   "Q": [
+    0.8233,
+    0.864
+   ],
+   "runs": [
+    "run-4cfca8b91ce5",
+    "run-732a690799ec"
+   ]
+  },
+  {
+   "doc": "gesamt_mit_db2516.pdf",
+   "actual_text_set": 61,
+   "skipped": {
+    "skipped_children": 8,
+    "skipped_wide_gap": 3
+   },
+   "verapdf": [
+    false,
+    false
+   ],
+   "T": [
+    0.9384,
+    0.9458
+   ],
+   "UND-03-D2": [
+    "fail",
+    "pass"
+   ],
+   "S": [
+    0.8679,
+    0.8601
+   ],
+   "Q": [
+    0.9032,
+    0.9029
+   ],
+   "runs": [
+    "run-d88e85995bd1",
+    "run-0cace9409eae"
+   ]
+  },
+  {
+   "doc": "gesamt_mit_db2522.pdf",
+   "actual_text_set": 96,
+   "skipped": {
+    "skipped_wide_gap": 4
+   },
+   "verapdf": [
+    false,
+    false
+   ],
+   "T": [
+    0.8834,
+    0.891
+   ],
+   "UND-03-D2": [
+    "fail",
+    "pass"
+   ],
+   "S": [
+    0.7208,
+    0.7183
+   ],
+   "Q": [
+    0.8021,
+    0.8047
+   ],
+   "runs": [
+    "run-3c3ca29df882",
+    "run-86f0e6c1fc64"
+   ]
+  },
+  {
+   "doc": "gesamtmitdb2518.pdf",
+   "actual_text_set": 21,
+   "skipped": {
+    "skipped_wide_gap": 2
+   },
+   "verapdf": [
+    false,
+    false
+   ],
+   "T": [
+    0.9385,
+    0.9385
+   ],
+   "UND-03-D2": [
+    "pass",
+    "pass"
+   ],
+   "S": [
+    0.8207,
+    0.8266
+   ],
+   "Q": [
+    0.8796,
+    0.8825
+   ],
+   "runs": [
+    "run-af05795b2b96",
+    "run-82a65b161c87"
+   ]
+  },
+  {
+   "doc": "gesamtmitdb2632.pdf",
+   "actual_text_set": 59,
+   "skipped": {
+    "skipped_wide_gap": 7
+   },
+   "verapdf": [
+    false,
+    false
+   ],
+   "T": [
+    0.9385,
+    0.9385
+   ],
+   "UND-03-D2": [
+    "pass",
+    "pass"
+   ],
+   "S": [
+    0.7837,
+    0.773
+   ],
+   "Q": [
+    0.8611,
+    0.8558
+   ],
+   "runs": [
+    "run-79a1ddb5bab4",
+    "run-1fcaac47acfe"
+   ]
+  },
+  {
+   "doc": "info_plagiate_prueflinge.pdf",
+   "actual_text_set": 13,
+   "skipped": {
+    "skipped_order": 2
+   },
+   "verapdf": [
+    false,
+    false
+   ],
+   "T": [
+    0.9098,
+    0.9098
+   ],
+   "UND-03-D2": [
+    "pass",
+    "pass"
+   ],
+   "S": [
+    0.7791,
+    0.8043
+   ],
+   "Q": [
+    0.8445,
+    0.8571
+   ],
+   "runs": [
+    "run-6d285351084f",
+    "run-1b8c77d1258e"
+   ]
+  },
+  {
+   "doc": "isced_2013_fields_of_education_code_list.pdf",
+   "actual_text_set": 2,
+   "skipped": {},
+   "verapdf": [
+    true,
+    true
+   ],
+   "T": [
+    0.9886,
+    0.9886
+   ],
+   "UND-03-D2": [
+    "pass",
+    "pass"
+   ],
+   "S": [
+    0.7462,
+    0.7462
+   ],
+   "Q": [
+    0.8674,
+    0.8674
+   ],
+   "runs": [
+    "run-7125bea69e4b",
+    "run-1d1c2f8047cf"
+   ]
+  },
+  {
+   "doc": "lehrreich_deutsch_web.pdf",
+   "actual_text_set": 40,
+   "skipped": {
+    "skipped_children": 1,
+    "skipped_order": 1,
+    "skipped_vertical": 1
+   },
+   "verapdf": [
+    false,
+    false
+   ],
+   "T": [
+    0.9157,
+    0.9157
+   ],
+   "UND-03-D2": [
+    "pass",
+    "pass"
+   ],
+   "S": [
+    0.6862,
+    0.7033
+   ],
+   "Q": [
+    0.801,
+    0.8095
+   ],
+   "runs": [
+    "run-c7223c2dbb1c",
+    "run-b964187a0f00"
+   ]
+  },
+  {
+   "doc": "wissen_leben_10_2026.pdf",
+   "actual_text_set": 24,
+   "skipped": {
+    "skipped_children": 2,
+    "skipped_order": 1,
+    "skipped_wide_gap": 2
+   },
+   "verapdf": [
+    false,
+    false
+   ],
+   "T": [
+    0.9292,
+    0.9292
+   ],
+   "UND-03-D2": [
+    "pass",
+    "pass"
+   ],
+   "S": [
+    0.6439,
+    0.6312
+   ],
+   "Q": [
+    0.7866,
+    0.7802
+   ],
+   "runs": [
+    "run-169cb796740c",
+    "run-0ac91654936b"
+   ]
+  }
+ ]
+}

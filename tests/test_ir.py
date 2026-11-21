@@ -82,7 +82,7 @@ def test_migration_and_unknown_version():
     raw = json.loads(ir_to_json(_doc()))
     raw["schema_version"] = "0.9.0"
     raw["routing"] = raw.pop("decisions")
-    out = migrate(raw)  # 0.9 -> 1.0 -> 1.1 (current)
+    out = migrate(raw)  # 0.9 -> 1.0 -> 1.1 -> 1.2 (current)
     assert out["schema_version"] == IR_SCHEMA_VERSION and "decisions" in out and "routing" not in out
     with pytest.raises(IRVersionError):
         migrate({"schema_version": "7.0.0"})

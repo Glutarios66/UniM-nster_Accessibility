@@ -71,6 +71,7 @@ class NavigationParams(AdapterParams):
     urls: bool = True
     max_existing_overlap: float = 0.3  # skip when an existing link covers this share of the candidate
     url_slug_hyphen: bool = True  # join URLs broken at a hyphen inside slug paths (_slug_hyphen)
+    url_same_line: bool = True  # join a URL split into touching runs on one line (2026-11-20)
 
 
 def auto_write_mode(ir: DocumentIR) -> str:
@@ -183,7 +184,8 @@ def _slug_hyphen(raw: str, cont: str) -> bool:
             and len(first) >= 2 and all(SLUG_WORD.match(w) for w in first))
 
 
-def _join_wrapped_url(toks: list[TextSpan], i: int, slug: bool = True) -> tuple[list[TextSpan], str, int, bool]:
+def _join_wrapped_url(toks: list[TextSpan], i: int, slug: bool = True,
+                      same_line: bool = True) -> tuple[list[TextSpan], str, int, bool]:
     """Join a URL broken at a line end. Returns (tokens, url, next_index, ambiguous).
 
     * '…' + '.' at the line end + TLD-like start ('de/…')        -> joined (the dot belongs to the URL)
@@ -200,6 +202,17 @@ def _join_wrapped_url(toks: list[TextSpan], i: int, slug: bool = True) -> tuple[
         prev = used[-1]
         new_line = abs(toks[j].bbox.cy - prev.bbox.cy) >= 0.5 * max(prev.font_size, 1) or toks[j].page != prev.page
         if not new_line:
+            # same line: a run that touches the URL without a space or word gap is part of it (the source split the
+            # URL into two text operators, e.g. "http://dx.doi.org/10." + "5772/intechopen.90696"; 2026-11-20)
+            gap = toks[j].bbox.x0 - prev.bbox.x1
+            glued = (gap <= 0.12 * max(prev.font_size, 1) and not prev.space_after and not prev.space_char_after
+                     and not toks[j].space_char_before and nxt and not any(ch.isspace() for ch in toks[j].text))
+            core = nxt.rstrip(TRAIL_PUNCT)  # a run of punctuation alone ("." "," after the URL) is not part of it
+            if same_line and glued and core and URL_CONT_RE.match(core):
+                raw += nxt
+                used.append(toks[j])
+                j += 1
+                continue
             break
         core = nxt if nxt.endswith("/") else nxt.rstrip(TRAIL_PUNCT)
         if raw.endswith("-") and URL_CONT_RE.match(core):
@@ -247,7 +260,7 @@ class NavigationLinks(StageAdapter):
         c = {k: 0 for k in ("heading", "figure", "table", "toc", "url", "email", "refs_found", "no_target",
                             "ambiguous_target", "self_reference", "already_linked", "skipped_rotated", "annotations",
                             "external_reference", "range_reference", "url_wrapped", "url_ambiguous_wrap",
-                            "toc_existing_checked")}
+                            "toc_existing_checked", "footnote", "footnote_existing_link", "footnote_mark_unlinked")}
         lang_de = (ir.metadata.lang or "").lower().startswith("de")
 
         # ---- targets (unique only) -------------------------------------------------
@@ -313,12 +326,14 @@ class NavigationLinks(StageAdapter):
 
         def label(kind: str, num: Optional[str], t: Optional[Element]) -> str:
             names = {"heading": ("Abschnitt", "Section"), "figure": ("Abbildung", "Figure"),
-                     "table": ("Tabelle", "Table"), "toc": ("Abschnitt", "Section")}
+                     "table": ("Tabelle", "Table"), "toc": ("Abschnitt", "Section"), "footnote": ("Fußnote", "Footnote")}
             if t is None:
                 return ""
             name = names[kind][0 if lang_de else 1]
             page = t.pages[0] + 1
             title = re.sub(r"\s+", " ", t.text).strip()[:90]
+            if kind == "footnote":
+                return f"Fußnote {num} (PDF-Seite {page})" if lang_de else f"Footnote {num} (PDF page {page})"
             if kind in ("figure", "table"):
                 cap = next((x for x in ir.elements.values() if x.caption_for == t.id), None)
                 title = re.sub(r"\s+", " ", (cap.text if cap else t.text)).strip()[:90] or f"{name} {num}"
@@ -407,6 +422,43 @@ class NavigationLinks(StageAdapter):
                     c["toc_existing_checked"] += 1
                     used.update(r.ref_id for r in el.content if r.kind == "span")
 
+        # ---- footnote marks -> their Note (D55; the structure stage recorded the mark) -------------------------
+        if mode == "rebuild":
+            owner_of = {r.ref_id: e for e in ir.elements.values() if e.role in SOURCE_ROLES and e.role != Role.NOTE
+                        for r in e.content if r.kind == "span"}
+            spans_by_id = ir.span_index()
+            for note in [e for e in ir.elements.values() if e.role == Role.NOTE and e.attributes.get("footnote_mark")]:
+                mark = spans_by_id.get(note.attributes["footnote_mark"])
+                src = owner_of.get(note.attributes["footnote_mark"])
+                if mark is not None and src is None:
+                    # D63: the source already links the mark (publisher's footnote link, 01030000000001.pdf): keep
+                    # that Link and connect it with the Note by /Ref in both directions
+                    link = next((e for e in ir.elements.values() if e.role == Role.LINK
+                                 and any(r.ref_id == mark.id for r in e.content)), None)
+                    if link is not None:
+                        link.attributes["ref_ids"] = [note.id]
+                        note.attributes.setdefault("ref_ids", []).append(link.id)
+                        aids = {r.ref_id for r in link.content if r.kind == "annotation"}
+                        for pg in link.pages:
+                            for a in ir.pages[pg].annotations:
+                                if a.id in aids and a.subtype == "Link" and not a.uri and not a.generated:
+                                    # its destination is checked and, if it misses the Note, corrected by the writer
+                                    a.target_page, a.target_xy = target_point(note)
+                                    a.target_element_id, a.nav_kind = note.id, "footnote_existing"
+                                    if not (a.contents or "").strip():
+                                        a.contents = label("footnote", note.attributes.get("footnote_number"), note)
+                        c["footnote_existing_link"] += 1
+                        continue
+                if mark is None or src is None or mark.id in used:
+                    c["footnote_mark_unlinked"] += 1
+                    continue
+                if make_link(src, [mark], "footnote", target=note, num=note.attributes.get("footnote_number")):
+                    link = next((e for e in ir.elements.values() if e.role == Role.LINK
+                                 and any(r.ref_id == mark.id for r in e.content)), None)
+                    if link is not None:  # the writer sets /Ref in both directions (PDF/UA-2 8.2.5.14)
+                        link.attributes["ref_ids"] = [note.id]
+                        note.attributes.setdefault("ref_ids", []).append(link.id)
+
         # ---- scan source elements ---------------------------------------------------
         for el in list(ir.elements.values()):
             if el.role not in SOURCE_ROLES or not el.content:
@@ -466,7 +518,7 @@ class NavigationLinks(StageAdapter):
                 if params.urls:
                     w = tok.text.strip().lstrip(LEAD_PUNCT).rstrip(TRAIL_PUNCT)
                     if URL_RE.match(w) and tok.id not in used:
-                        url_toks, full, j, amb = _join_wrapped_url(toks, i, params.url_slug_hyphen)
+                        url_toks, full, j, amb = _join_wrapped_url(toks, i, params.url_slug_hyphen, params.url_same_line)
                         if amb:
                             c["url_ambiguous_wrap"] += 1
                             unresolved_urls.append(f"{full[:80]} (S. {tok.page + 1})")

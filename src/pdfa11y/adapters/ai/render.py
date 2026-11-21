@@ -24,7 +24,14 @@ def render_page_png(pdf: Path, page_index: int, max_px: int = 1600, scale: Optio
     return buf.getvalue(), img.width, img.height
 
 
+def visible_on_page(nbox: BBox) -> bool:
+    """True if a normalised box (0..1 page coordinates) overlaps the page at all."""
+    return nbox.x1 > 0 and nbox.y1 > 0 and nbox.x0 < 1 and nbox.y0 < 1
+
+
 def crop_png(png: bytes, nbox: BBox, pad: float = 0.01, min_px: int = 64) -> bytes:
+    """Crop of the box, at least ``min_px`` per side; the box is clamped to the image. Callers skip boxes that are
+    not ``visible_on_page`` (a box fully outside the page has nothing to crop)."""
     from PIL import Image
     im = Image.open(io.BytesIO(png))
     W, H = im.size
@@ -34,6 +41,8 @@ def crop_png(png: bytes, nbox: BBox, pad: float = 0.01, min_px: int = 64) -> byt
         cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
         x0, x1 = max(0, cx - min_px), min(W, cx + min_px)
         y0, y1 = max(0, cy - min_px), min(H, cy + min_px)
+    x0, y0 = min(x0, max(W - 1, 0)), min(y0, max(H - 1, 0))       # never an inverted or empty box
+    x1, y1 = max(x1, x0 + 1), max(y1, y0 + 1)
     out = io.BytesIO()
     im.crop((x0, y0, x1, y1)).save(out, "PNG")
     return out.getvalue()

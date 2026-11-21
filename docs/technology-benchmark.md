@@ -389,6 +389,9 @@ den einzigen Absatz zu einer Überschrift.
 |---|---|---|---|---|
 | Alternativtexte | VLM gemma-4 | Bildunterschrift als Alt-Text | Ohne KI bleiben auf 6 von 8 Holdout-Dokumenten Abbildungen ohne Alt-Text: nicht konform. Mit KI alle konform. Qualität laut Bewerter PER-01-S1 0,97, PER-02-S1 0,95 (Holdout, n = 6) | **GenAI klar besser.** Es gibt keine konventionelle Technik, die Bildinhalte beschreibt |
 | Formeln | VLM + PP-FormulaNet als Gegenprüfung | PP-FormulaNet allein | 5/5 gegen 3/5 exakt richtig (GPT.pdf). 2 Abweichungen zwischen beiden werden zur Prüfung markiert | **GenAI besser.** Lokal brauchbar als Ersatz ohne KI |
+
+*Nachtrag 2026-11-20 (D50, E11):* In `hybrid` ist die Gegenprüfung abgeschaltet; PP-FormulaNet läuft dort nur noch, wenn das VLM ausfällt. Auf 9 Test Files blieben Formeln, Rollen und LaTeX gleich, die Formelstufe wurde 42 % kürzer (`results/e11_formula_candidates.json`).
+
 | Struktur verfeinern | `llm_refine` (LLM, ID-gebunden) | regelbasiert | Holdout 3 : 3 : 2, ΔQ 0,000. Vorgeschlagene Lesereihenfolgen werden in 98 von 110 Fällen verworfen, weil sie keine gültige Permutation der Blöcke sind. Semantische Regeln: Überschriftenebenen (PER-08-S1) 0,52 → 0,73, Gruppierung nach Abschnitten (PER-07-S1) 0,61 → 0,47. Titel: Absatz wird fälschlich Überschrift | **kein messbarer Nutzen** bei +68 s und +0,008 Credits je Dokument |
 | Struktur aus dem Seitenbild | `vlm_page_structure` (VLM) | regelbasiert | dev: T 0,930 statt 0,946, Reihenfolge 0,889 statt 0,941, Rollen-F1 0,473 statt 0,597, 134 s, 0,115 Credits | **GenAI schlechter** |
 | Layout-Erkennung | Docling, DocLayout-YOLO, PP-DocLayout (Deep Learning) | regelbasiert | verlieren auf 4–6 von 6 Dokumenten, Rollen-F1 0,37–0,61 | konventionell (regelbasiert) besser |

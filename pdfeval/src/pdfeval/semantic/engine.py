@@ -111,6 +111,8 @@ class SemanticEngine:
         self.ledger: list[dict] = []
         self.warnings: list[str] = []
         self.stats = {"items_genai": 0, "items_deterministic": 0, "items_repeated": 0, "items_borderline": 0}
+        import threading
+        self._lock = threading.Lock()
         if provider is not None and generator_model and generator_model.strip().lower() == provider.model.lower():
             self.warnings.append(f"Bewertendes Modell ({provider.model}) entspricht dem erzeugenden Modell – Unabhängigkeit verletzt.")
 
@@ -142,6 +144,14 @@ class SemanticEngine:
 
     # -- evaluation -------------------------------------------------------
     def evaluate(self, rule, ctx: CheckContext) -> SemanticOutcome:
+        p = self._prepare(rule, ctx)
+        if isinstance(p, SemanticOutcome):
+            return p
+        return self._finish(rule, p, [self._item(rule, it) for it in p[1]])
+
+    def _prepare(self, rule, ctx: CheckContext):
+        """Build and sample the items of a rule (renders pages: not thread-safe, always in the calling thread).
+        Returns a final SemanticOutcome or (number of applicable items, sampled items)."""
         builder = BUILDERS.get(rule.semantic.task)
         if builder is None:
             return SemanticOutcome("inconclusive", None, [], 0, 0, reason=f"kein Eingabe-Builder für Aufgabe {rule.semantic.task}")
@@ -156,16 +166,74 @@ class SemanticEngine:
             return SemanticOutcome("inconclusive", None, [ItemResult(i.item_id, i.page, i.element, "inconclusive",
                                                                      reason="kein Modell konfiguriert") for i in sampled],
                                    len(items), len(sampled), reason=self.unavailable_reason or "kein Modell konfiguriert")
-        results = [self._item(rule, it) for it in sampled]
+        return len(items), sampled
+
+    def _finish(self, rule, prepared, results: list[ItemResult]) -> SemanticOutcome:
+        n_items, sampled = prepared
         scored = [r for r in results if r.status == "scored"]
         if not scored:
-            return SemanticOutcome("inconclusive", None, results, len(items), len(sampled),
+            return SemanticOutcome("inconclusive", None, results, n_items, len(sampled),
                                    reason="alle Items inconclusive (" + "; ".join(sorted({r.reason or "" for r in results}))[:200] + ")")
         score = round(statistics.mean(r.median for r in scored) / 4, 4)
         status = "pass" if score >= self.cfg["pass_threshold"] else "fail"
         if len(scored) < len(results):
             status = "inconclusive" if status == "pass" else status  # unvollständige Stichprobe kann nicht bestanden sein
-        return SemanticOutcome(status, score, results, len(items), len(sampled))
+        return SemanticOutcome(status, score, results, n_items, len(sampled))
+
+    def evaluate_many(self, rules: list, ctx: CheckContext, workers: int) -> dict[str, Any]:
+        """Alle S-Regeln eines Dokuments: Items nacheinander vorbereiten (wie evaluate), dann die Regeln parallel
+        (höchstens ``workers`` gleichzeitig; die Items einer Regel nacheinander wie bei evaluate).
+        Gleiche Anfragen und gleiche Bewertungslogik wie nacheinander; nur die Wartezeiten überlappen. Ergebnis je
+        rule_id: SemanticOutcome oder die Ausnahme der Regel. Der Ledger wird danach in Katalog-/Itemreihenfolge
+        sortiert."""
+        from concurrent.futures import ThreadPoolExecutor
+        prepared: dict[str, Any] = {}
+        order: dict[tuple[str, str], tuple[int, int]] = {}
+        for ri, rule in enumerate(rules):
+            try:
+                prepared[rule.rule_id] = self._prepare(rule, ctx)
+            except Exception as exc:  # noqa: BLE001 - reported per rule by the caller
+                prepared[rule.rule_id] = exc
+            p = prepared[rule.rule_id]
+            if isinstance(p, tuple):
+                for ii, it in enumerate(p[1]):
+                    order[(rule.rule_id, it.item_id)] = (ri, ii)
+        # one job per rule: the items of a rule run one after another exactly as in evaluate (two items with the same
+        # input share a cache key only within a rule, so the second still reads the first one's answer); rules overlap
+        jobs = [rule for rule in rules if isinstance(prepared[rule.rule_id], tuple)]
+
+        def one(rule):
+            res = []
+            for it in prepared[rule.rule_id][1]:
+                try:
+                    res.append(self._item(rule, it))
+                except Exception as exc:  # noqa: BLE001 - the rule's exception, handled by the caller
+                    return exc
+            return res
+
+        done: dict[str, Any] = {}
+        if workers <= 1 or len(jobs) <= 1:
+            for rule in jobs:
+                done[rule.rule_id] = one(rule)
+        else:
+            with ThreadPoolExecutor(max_workers=workers) as ex:
+                for rule, res in zip(jobs, ex.map(one, jobs)):
+                    done[rule.rule_id] = res
+        out: dict[str, Any] = {}
+        for rule in rules:
+            p = prepared[rule.rule_id]
+            if not isinstance(p, tuple):
+                out[rule.rule_id] = p
+                continue
+            res = done[rule.rule_id]
+            out[rule.rule_id] = res if isinstance(res, BaseException) else self._finish(rule, p, res)
+        big = (len(rules), 0)
+        self.ledger.sort(key=lambda c: order.get((c.get("rule"), c.get("item")), big))  # stable: runs/attempts keep order
+        return out
+
+    def _inc(self, key: str) -> None:
+        with self._lock:  # items run in parallel threads (evaluate_many)
+            self.stats[key] += 1
 
     def _borderline(self, score: float) -> bool:
         return score in {float(x) for x in self.cfg.get("adaptive_borderline_scores", [2, 3])}
@@ -173,7 +241,7 @@ class SemanticEngine:
     def _item(self, rule, it: Item) -> ItemResult:
         if it.prefilter is not None and self.cfg.get("prefilter", True):
             sc, why = it.prefilter
-            self.stats["items_deterministic"] += 1
+            self._inc("items_deterministic")
             return ItemResult(it.item_id, it.page, it.element, "scored", float(sc), [int(sc)], 0, why, None, 1.0,
                               method="deterministic", runs=0, borderline=self._borderline(float(sc)))
         if INJECTION_RE.search(it.data):
@@ -227,9 +295,9 @@ class SemanticEngine:
                     break  # eindeutiges Urteil: weitere Läufe würden pass/fail nicht ändern
                 if run == 1 and not uncertain and abs(parsed_runs[1]["score"] - first["score"]) <= 1:
                     break  # Höchstnote durch einen zweiten Lauf bestätigt (falsche 4 verdeckt eine Barriere)
-        self.stats["items_genai"] += 1
+        self._inc("items_genai")
         if len(parsed_runs) > 1:
-            self.stats["items_repeated"] += 1
+            self._inc("items_repeated")
         scores = [r["score"] for r in parsed_runs]
         med = float(statistics.median(scores))
         rng = max(scores) - min(scores)
@@ -237,7 +305,7 @@ class SemanticEngine:
         conf = statistics.median(r["confidence"] for r in parsed_runs)
         border = self._borderline(med)
         if border:
-            self.stats["items_borderline"] += 1
+            self._inc("items_borderline")
         kw = dict(method="genai", runs=len(parsed_runs), borderline=border)
         if rng > int(self.cfg.get("max_score_range", 1)):
             return ItemResult(it.item_id, it.page, it.element, "inconclusive", med, scores, rng, best["rationale"], best["evidence"], conf,

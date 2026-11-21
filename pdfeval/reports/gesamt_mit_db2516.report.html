@@ -1,0 +1,1862 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barrierefreiheitsbericht – gesamt_mit_db2516.pdf</title>
+<style>
+  :root { --fg:#1b1b1b; --bg:#ffffff; --muted:#4a4a4a; --line:#c8c8c8; --pass:#0b6b2e; --fail:#a1121a; --na:#4a4a4a; --inc:#7a4b00; --focus:#1a4fd6; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--fg); background:var(--bg); margin:0; line-height:1.5; }
+  main { max-width: 1100px; margin: 0 auto; padding: 1rem 1.25rem 4rem; }
+  a { color:#0645ad; } a:focus, summary:focus, button:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .skip { position:absolute; left:-9999px; } .skip:focus { left:1rem; top:1rem; background:#fff; padding:.5rem; z-index:10; }
+  table { border-collapse: collapse; width:100%; margin: .75rem 0 1.25rem; }
+  th, td { border:1px solid var(--line); padding:.35rem .5rem; text-align:left; vertical-align:top; }
+  th { background:#f2f2f2; }
+  .status { font-weight:700; white-space:nowrap; }
+  .pass { color:var(--pass); } .fail { color:var(--fail); } .not_applicable { color:var(--na); } .inconclusive { color:var(--inc); }
+  .kpi { display:grid; grid-template-columns: repeat(auto-fit, minmax(160px,1fr)); gap:.75rem; margin:1rem 0; }
+  .kpi div { border:1px solid var(--line); border-radius:6px; padding:.6rem .8rem; }
+  .kpi .v { font-size:1.6rem; font-weight:700; display:block; }
+  .note { color:var(--muted); font-size:.95rem; }
+  details { margin:.25rem 0 .5rem; } summary { cursor:pointer; }
+  code { background:#f4f4f4; padding:0 .2rem; }
+  .disclaimer { border-left:4px solid #555; padding:.5rem .75rem; background:#f7f7f7; }
+</style>
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+<main id="inhalt">
+<h1>Barrierefreiheitsbericht: gesamt_mit_db2516.pdf</h1>
+<p class="note">Erstellt 2026-11-21T14:58:29+00:00 · pdfeval 1.0.0 · Berichtsschema 1.4.0 · SHA-256 <code>9d15c6b7c41ff5e0…</code></p>
+
+<h2 id="ergebnis">Gesamtergebnis</h2>
+<div class="kpi" role="list">
+  <div role="listitem"><span class="v">0.93</span>Quality Score Q <span class="note">(berechnet)</span></div>
+  <div role="listitem"><span class="v">0.99</span>Technical Score T</div>
+  <div role="listitem"><span class="v">0.88</span>Semantic Score S</div>
+  <div role="listitem"><span class="v">100%</span>Coverage Core (25/25)</div>
+  <div role="listitem"><span class="v">100%</span>Coverage Supplemental (5/5)</div>
+  <div role="listitem"><span class="v">Baseline weitgehend erfüllt (Einzelmängel)</span>Status</div>
+</div>
+<table>
+  <caption class="note">Kennzahlen und Status</caption>
+  <tbody>
+  <tr><th scope="row">Konformitätsstatus</th><td>Baseline weitgehend erfüllt (Einzelmängel) <span class="note">(nach der strengen Regel bis Konfiguration 1.3.0: Baseline nicht erfüllt)</span></td></tr>
+  <tr><th scope="row">Integritätsprüfung</th><td>not_performed</td></tr>
+  <tr><th scope="row">Gewichte / α</th><td>Core 3.0, Supplemental 1.0, α = 0.5</td></tr>
+  <tr><th scope="row">Hinweise zum Score</th><td>–</td></tr>
+  <tr><th scope="row">Grundlage von S</th><td>52 bewertete Items in 24 Regeln (52 GenAI, 0 deterministisch), davon 12 an der Bestehensgrenze und 0 wiederholt; 0 inconclusive</td></tr>
+  <tr><th scope="row">Belegklassen</th><td>2 bestätigte Fehler, 4 plausible Risiken (Modellurteil), 0 ungeprüft<br><span class="note">Belegklassen nicht bestandener Regeln: confirmed = deterministisch belegter Fehler (D-Regel oder veraPDF, bzw. S-Regel, deren bewertete Items alle deterministisch bewertet wurden); plausible_risk = Fehler nach Modellurteil (GenAI-Rubrik); unverified = nicht entscheidbar (inconclusive: Werkzeugfehler, Streuung, kein Modell, Injection-Verdacht, unvollständige Stichprobe). Die Klassen ändern keinen Score.</span></td></tr>
+  <tr><th scope="row">GenAI-Evaluation</th><td>unigpt / DeepSeek-V4-Flash (9 Aufrufe, 43 aus Cache, 9639+5959 Tokens, 0 USD)</td></tr>
+  <tr><th scope="row">Validator</th><td>veraPDF 1.30.0; ua1: konform (0 Regeln verletzt); ua2: nicht konform (4 Regeln verletzt)</td></tr>
+  </tbody>
+</table>
+<p class="disclaimer">Der Konformitätsstatus ist eine Aussage dieses Evaluationsframeworks über die 43 synthetisierten Anforderungen. Er ist KEINE PDF/UA- oder WCAG-Zertifizierung. WCAG 3 ist ein Arbeitsentwurf; Bronze/Silver/Gold werden nicht als offizielle Stufen verwendet.</p>
+
+<h2 id="anforderungen">Ergebnisse nach POUR-Prinzip</h2>
+<p class="note">Status je Anforderung; jeder Befund nennt Regel, Seite, Objekt/Element, Beleg und Prüfmethode. <a href="#methodik">Zur Methodik</a>.</p>
+
+<h3 id="p-perceivable">Wahrnehmbar (Perceivable)</h3>
+<table>
+  <caption class="note">Anforderungen – Wahrnehmbar (Perceivable)</caption>
+  <thead><tr><th scope="col">ID</th><th scope="col">Anforderung</th><th scope="col">Stufe/Typ</th><th scope="col">Status</th><th scope="col">t</th><th scope="col">s</th></tr></thead>
+  <tbody>
+  
+  <tr><th scope="row"><a href="#PER-01">PER-01</a></th><td>Alternativtext für informative Abbildungen</td><td>core / H</td>
+      <td class="status pass">✓ bestanden</td><td>1.00</td><td>1.00</td></tr>
+  
+  <tr><th scope="row"><a href="#PER-02">PER-02</a></th><td>Äquivalenz und Qualität des Alternativtexts</td><td>core / S</td>
+      <td class="status pass">✓ bestanden</td><td>–</td><td>1.00</td></tr>
+  
+  <tr><th scope="row"><a href="#PER-03">PER-03</a></th><td>Dekorative Inhalte und Artefakte</td><td>core / H</td>
+      <td class="status pass">✓ bestanden</td><td>1.00</td><td>1.00</td></tr>
+  
+  <tr><th scope="row"><a href="#PER-04">PER-04</a></th><td>Bildunterschriften</td><td>core / H</td>
+      <td class="status not_applicable">– nicht anwendbar</td><td>–</td><td>–</td></tr>
+  
+  <tr><th scope="row"><a href="#PER-05">PER-05</a></th><td>Medienalternativen</td><td>core / H</td>
+      <td class="status not_applicable">– nicht anwendbar</td><td>–</td><td>–</td></tr>
+  
+  <tr><th scope="row"><a href="#PER-06">PER-06</a></th><td>Semantische Tags und Structure Tree</td><td>core, Blocker / D</td>
+      <td class="status pass">✓ bestanden</td><td>1.00</td><td>–</td></tr>
+  
+  <tr><th scope="row"><a href="#PER-07">PER-07</a></th><td>Inhaltsblöcke und Gruppierung</td><td>core / H</td>
+      <td class="status pass">✓ bestanden</td><td>1.00</td><td>1.00</td></tr>
+  
+  <tr><th scope="row"><a href="#PER-08">PER-08</a></th><td>Abschnittslabels und Überschriftenhierarchie</td><td>core / H</td>
+      <td class="status pass">✓ bestanden</td><td>1.00</td><td>0.75</td></tr>
+  
+  <tr><th scope="row"><a href="#PER-09">PER-09</a></th><td>Logische Lesereihenfolge</td><td>core / H</td>
+      <td class="status pass">✓ bestanden</td><td>1.00</td><td>1.00</td></tr>
+  
+  <tr><th scope="row"><a href="#PER-10">PER-10</a></th><td>Absatzstruktur</td><td>core / H</td>
+      <td class="status pass">✓ bestanden</td><td>1.00</td><td>0.75</td></tr>
+  
+  <tr><th scope="row"><a href="#PER-11">PER-11</a></th><td>Listen</td><td>core / H</td>
+      <td class="status fail">✗ nicht bestanden (toleriert)</td><td>0.98</td><td>1.00</td></tr>
+  
+  <tr><th scope="row"><a href="#PER-12">PER-12</a></th><td>Fortgesetzte Listen</td><td>supplemental / D</td>
+      <td class="status not_applicable">– nicht anwendbar</td><td>–</td><td>–</td></tr>
+  
+  <tr><th scope="row"><a href="#PER-13">PER-13</a></th><td>Tabellen und Zellbeziehungen</td><td>core / H</td>
+      <td class="status pass">✓ bestanden</td><td>1.00</td><td>1.00</td></tr>
+  
+  <tr><th scope="row"><a href="#PER-14">PER-14</a></th><td>Mathematische Ausdrücke</td><td>core / H</td>
+      <td class="status not_applicable">– nicht anwendbar</td><td>–</td><td>–</td></tr>
+  
+  <tr><th scope="row"><a href="#PER-15">PER-15</a></th><td>Sinnesunabhängige Anweisungen</td><td>core / S</td>
+      <td class="status pass">✓ bestanden</td><td>–</td><td>1.00</td></tr>
+  
+  <tr><th scope="row"><a href="#PER-16">PER-16</a></th><td>Orientierung und Eingabezweck</td><td>core / H</td>
+      <td class="status pass">✓ bestanden</td><td>1.00</td><td>–</td></tr>
+  
+  <tr><th scope="row"><a href="#PER-17">PER-17</a></th><td>Bedeutung unabhängig von Farbe</td><td>core / H</td>
+      <td class="status pass">✓ bestanden</td><td>1.00</td><td>1.00</td></tr>
+  
+  <tr><th scope="row"><a href="#PER-18">PER-18</a></th><td>Text- und Nicht-Text-Kontrast</td><td>core / D</td>
+      <td class="status pass">✓ bestanden</td><td>1.00</td><td>–</td></tr>
+  
+  <tr><th scope="row"><a href="#PER-19">PER-19</a></th><td>Textrepräsentation, Unicode, OCR</td><td>core, Blocker / H</td>
+      <td class="status pass">✓ bestanden</td><td>1.00</td><td>0.92</td></tr>
+  
+  <tr><th scope="row"><a href="#PER-20">PER-20</a></th><td>Vergrößerung, Reflow, Textanpassung</td><td>core / D</td>
+      <td class="status pass">✓ bestanden</td><td>1.00</td><td>–</td></tr>
+  
+  <tr><th scope="row"><a href="#PER-21">PER-21</a></th><td>Audio- und Hover-Inhalte</td><td>core / H</td>
+      <td class="status not_applicable">– nicht anwendbar</td><td>–</td><td>–</td></tr>
+  
+  </tbody>
+</table>
+
+<section aria-labelledby="PER-01">
+<h4 id="PER-01">PER-01 – Alternativtext für informative Abbildungen <span class="status pass">[✓ bestanden]</span></h4>
+<p class="note">WCAG 2.2: 1.1.1 · WCAG 3: 2.1.1 Image alternatives · PDF/UA-2: 8.2.5.28, 8.5 · WTPDF: –</p>
+<p class="note">Katalog-Hinweis: PDF/UA-2 8.5: im veraPDF-Profil PDFUA-2-ISO32005 existiert keine Regel unter 8.5; die Figure-Regel liegt unter 8.2.5.28.2. Klauseltitel von 8.5 gegen ISO 14289-2 prüfen.</p>
+
+<ul>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-01-D1</strong> (v1.0.0, D) Figure-Elemente haben einen inhaltlichen Alternativtext – Score 1.00
+     <span class="note">[1 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> Alternativtext vorhanden · Seite 1 · Figure #1 354 0 R (Document/Figure) · Beleg: <q>Logo der Universität Münster mit einem abstrakten grafischen Symbol aus horizontalen Linien links neben dem Schriftzug „</q> <span class="note">(structural:pikepdf+pdfminer)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-01-S1</strong> (v1.0.0, S) Alternativtext ist eine inhaltliche Beschreibung und kein generischer Text – Score 1.00
+    
+    
+    
+    
+    <details><summary>Semantische Items (1 von 1 geprüft)</summary>
+      <ul><li>fig#1 (Seite 1): Median 4.0 aus [4] · Konfidenz 1.00 · Der Alternativtext beschreibt das konkrete Bild inhaltlich: Er benennt das Logo, die Universität, das abstrakte grafische Symbol aus horizontalen Linien und dessen Position links neben dem Schriftzug. Es handelt sich um eine vollständige, bildbezogene Beschreibung ohne generische Platzhalter. · Beleg: <q>Logo der Universität Münster mit einem abstrakten grafischen Symbol aus horizontalen Linien links neben dem Schriftzug „Universität Münster“.</q></li></ul>
+    </details>
+  </li>
+
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-01-V1</strong> (v1.0.0, D) veraPDF-Regeln zu Alternativtexten (Mapping)
+     <span class="note">[0 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status not_applicable">– nicht anwendbar</span> Keine zugeordneten Validator-Regeln mit geprüften Objekten <span class="note">(validator:verapdf)</span></li></ul>
+    </details>
+    
+  </li>
+
+</ul>
+</section>
+
+<section aria-labelledby="PER-02">
+<h4 id="PER-02">PER-02 – Äquivalenz und Qualität des Alternativtexts <span class="status pass">[✓ bestanden]</span></h4>
+<p class="note">WCAG 2.2: 1.1.1 · WCAG 3: 2.1.1 Image alternatives equivalent · PDF/UA-2: 8.2.5.28, 8.5 · WTPDF: –</p>
+<p class="note">Katalog-Hinweis: wie PER-01 (8.5)</p>
+
+<ul>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-02-S1</strong> (v1.0.0, S) Alternativtext ist äquivalent zum Informationsgehalt und Zweck – Score 1.00
+    
+    
+    
+    
+    <details><summary>Semantische Items (1 von 1 geprüft)</summary>
+      <ul><li>fig#1 (Seite 1): Median 4.0 aus [4] · Konfidenz 1.00 · Der Alternativtext identifiziert das Bild korrekt als Logo der Universität Münster und beschreibt das grafische Element sowie den Schriftzug. Damit wird der Informationsgehalt und der Zweck des Bildes (Identifikation der Institution) vollständig und angemessen knapp vermittelt. · Beleg: <q>Alternativtext: &#34;Logo der Universität Münster mit einem abstrakten grafischen Symbol aus horizontalen Linien links neben dem Schriftzug „Universität Münster“.&#34;</q></li></ul>
+    </details>
+  </li>
+
+</ul>
+</section>
+
+<section aria-labelledby="PER-03">
+<h4 id="PER-03">PER-03 – Dekorative Inhalte und Artefakte <span class="status pass">[✓ bestanden]</span></h4>
+<p class="note">WCAG 2.2: 1.1.1 · WCAG 3: 2.1.1 Decorative images hidden · PDF/UA-2: 8.3 · WTPDF: Annex B.5 (I)</p>
+<p class="note">Katalog-Hinweis: PDF/UA-2 8.3: veraPDF führt die Artefaktregel (&#39;Content that is not considered real shall be an artifact&#39;) unter 8.2.2.</p>
+
+<ul>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-03-D1</strong> (v1.1.0, D) Aller gezeichneter Inhalt ist getaggt oder als Artefakt gekennzeichnet – Score 1.00
+     <span class="note">[21 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (15, gekürzt)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> 506 Malvorgänge, alle getaggt oder Artefakt · Seite 1 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> 7 Malvorgänge, alle getaggt oder Artefakt · Seite 2 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> 1108 Malvorgänge, alle getaggt oder Artefakt · Seite 3 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> 1785 Malvorgänge, alle getaggt oder Artefakt · Seite 4 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> 1967 Malvorgänge, alle getaggt oder Artefakt · Seite 5 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> 2176 Malvorgänge, alle getaggt oder Artefakt · Seite 6 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> 1640 Malvorgänge, alle getaggt oder Artefakt · Seite 7 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> 1894 Malvorgänge, alle getaggt oder Artefakt · Seite 8 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> 2561 Malvorgänge, alle getaggt oder Artefakt · Seite 9 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> 1842 Malvorgänge, alle getaggt oder Artefakt · Seite 10 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> 1710 Malvorgänge, alle getaggt oder Artefakt · Seite 11 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> 2505 Malvorgänge, alle getaggt oder Artefakt · Seite 12 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> 2182 Malvorgänge, alle getaggt oder Artefakt · Seite 13 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> 2549 Malvorgänge, alle getaggt oder Artefakt · Seite 14 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> 2211 Malvorgänge, alle getaggt oder Artefakt · Seite 15 <span class="note">(structural:pikepdf+pdfminer)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-03-D2</strong> (v1.0.0, D) Artefakte sind korrekt gekennzeichnet und nicht verschachtelt – Score 1.00
+     <span class="note">[661 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (15, gekürzt)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> Artefakt (Layout/-) · Seite 1 · Artifact-Sequenz <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> Artefakt (Layout/-) · Seite 1 · Artifact-Sequenz <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> Artefakt (Layout/-) · Seite 1 · Artifact-Sequenz <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> Artefakt (Layout/-) · Seite 1 · Artifact-Sequenz <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> Artefakt (Layout/-) · Seite 1 · Artifact-Sequenz <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> Artefakt (Layout/-) · Seite 1 · Artifact-Sequenz <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> Artefakt (Layout/-) · Seite 1 · Artifact-Sequenz <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> Artefakt (Layout/-) · Seite 1 · Artifact-Sequenz <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> Artefakt (Layout/-) · Seite 1 · Artifact-Sequenz <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> Artefakt (Layout/-) · Seite 1 · Artifact-Sequenz <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> Artefakt (Layout/-) · Seite 1 · Artifact-Sequenz <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> Artefakt (Layout/-) · Seite 1 · Artifact-Sequenz <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> Artefakt (Layout/-) · Seite 1 · Artifact-Sequenz <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> Artefakt (Layout/-) · Seite 1 · Artifact-Sequenz <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> Artefakt (Layout/-) · Seite 1 · Artifact-Sequenz <span class="note">(structural:pikepdf+pdfminer)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-03-S1</strong> (v1.1.0, S) Einstufung dekorativ/informativ ist inhaltlich richtig – Score 1.00
+    
+    
+    
+    
+    <details><summary>Semantische Items (1 von 1 geprüft)</summary>
+      <ul><li>fig#1 (Seite 1): Median 4.0 aus [4] · Konfidenz 0.98 · Das Bild zeigt das Logo der Universität Münster, das als informatives Element die Identität der Institution vermittelt. Die Einstufung als Figure mit passendem Alternativtext ist eindeutig richtig, da es sich nicht um ein rein dekoratives Bild handelt. · Beleg: <q>Bild: als Figure getaggtes Bild; Alternativtext: Logo der Universität Münster mit einem abstrakten grafischen Symbol aus horizontalen Linien links neben dem Schriftzug „Universität Münster“.</q></li></ul>
+    </details>
+  </li>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-03-V1</strong> (v1.0.0, D) veraPDF-Regeln zu Artefakten (Mapping) – Score 1.00
+     <span class="note">[5 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (5)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> ISO_14289_1|7.1|1: 260 Prüfungen bestanden · ISO_14289_1|7.1|1 <span class="note">(validator:verapdf 1.30.0 ua1)</span></li><li><span class="status pass">✓ bestanden</span> ISO_14289_1|7.1|2: 260 Prüfungen bestanden · ISO_14289_1|7.1|2 <span class="note">(validator:verapdf 1.30.0 ua1)</span></li><li><span class="status pass">✓ bestanden</span> ISO_14289_1|7.1|3: 259 Prüfungen bestanden · ISO_14289_1|7.1|3 <span class="note">(validator:verapdf 1.30.0 ua1)</span></li><li><span class="status pass">✓ bestanden</span> ISO_14289_1|7.20|1: 1 Prüfungen bestanden · ISO_14289_1|7.20|1 <span class="note">(validator:verapdf 1.30.0 ua1)</span></li><li><span class="status pass">✓ bestanden</span> ISO_14289_1|7.20|2: 1 Prüfungen bestanden · ISO_14289_1|7.20|2 <span class="note">(validator:verapdf 1.30.0 ua1)</span></li></ul>
+    </details>
+    
+  </li>
+
+</ul>
+</section>
+
+<section aria-labelledby="PER-04">
+<h4 id="PER-04">PER-04 – Bildunterschriften <span class="status not_applicable">[– nicht anwendbar]</span></h4>
+<p class="note">WCAG 2.2: 1.1.1 · WCAG 3: 2.1.2 Figure captions · PDF/UA-2: 8.2.5.27, 8.2.5.28 · WTPDF: –</p>
+
+
+<ul>
+
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-04-D1</strong> (v1.0.0, D) Caption-Elemente sind korrekt platziert
+     <span class="note">[0 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status not_applicable">– nicht anwendbar</span> Keine Caption-Elemente <span class="note">(structural:pikepdf+pdfminer)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-04-D2</strong> (v1.1.0, D) Sichtbare Bild- und Tabellenunterschriften sind als Caption getaggt
+     <span class="note">[0 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status not_applicable">– nicht anwendbar</span> Keine Bild-/Tabellenunterschriften erkannt <span class="note">(heuristic:layout)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-04-S1</strong> (v1.0.0, S) Bildunterschrift gehört zur richtigen Abbildung
+    
+    
+    
+    
+    <details><summary>Semantische Items (0 von 0 geprüft): Regel nicht anwendbar (keine Prüfobjekte)</summary>
+      <ul></ul>
+    </details>
+  </li>
+
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-04-V1</strong> (v1.0.0, D) veraPDF-Regeln zu Captions (Mapping)
+     <span class="note">[0 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status not_applicable">– nicht anwendbar</span> Keine zugeordneten Validator-Regeln mit geprüften Objekten <span class="note">(validator:verapdf)</span></li></ul>
+    </details>
+    
+  </li>
+
+</ul>
+</section>
+
+<section aria-labelledby="PER-05">
+<h4 id="PER-05">PER-05 – Medienalternativen <span class="status not_applicable">[– nicht anwendbar]</span></h4>
+<p class="note">WCAG 2.2: 1.2.1, 1.2.2, 1.2.3, 1.2.4, 1.2.5 · WCAG 3: 2.1 Images and media · PDF/UA-2: 8.9 (partial) · WTPDF: –</p>
+
+
+<ul>
+
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-05-D1</strong> (v1.0.0, D) Eingebettete Medien haben eine Textalternative
+     <span class="note">[0 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status not_applicable">– nicht anwendbar</span> Keine eingebetteten Medien <span class="note">(structural:pikepdf+pdfminer)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-05-S1</strong> (v1.0.0, S) Medienbeschreibung ist eine brauchbare Alternative
+    
+    
+    
+    
+    <details><summary>Semantische Items (0 von 0 geprüft): Regel nicht anwendbar (keine Prüfobjekte)</summary>
+      <ul></ul>
+    </details>
+  </li>
+
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-05-V1</strong> (v1.0.0, D) veraPDF-Regeln zu Medienannotationen (Mapping)
+     <span class="note">[0 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status not_applicable">– nicht anwendbar</span> Keine zugeordneten Validator-Regeln mit geprüften Objekten <span class="note">(validator:verapdf)</span></li></ul>
+    </details>
+    
+  </li>
+
+</ul>
+</section>
+
+<section aria-labelledby="PER-06">
+<h4 id="PER-06">PER-06 – Semantische Tags und Structure Tree <span class="status pass">[✓ bestanden]</span></h4>
+<p class="note">WCAG 2.2: 1.3.1 · WCAG 3: 2.7.3 Structure · PDF/UA-2: 8.2.2, 8.2.4 · WTPDF: Annex B.1 (I)</p>
+
+
+<ul>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-06-D1</strong> (v1.0.0, D) Structure Tree vorhanden und Dokument als getaggt markiert – Score 1.00
+     <span class="note">[3 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (3)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> /StructTreeRoot vorhanden; 442 Strukturelemente · Catalog /StructTreeRoot <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> /MarkInfo /Marked = True · Catalog /MarkInfo <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> /Suspects nicht gesetzt oder false · Catalog /MarkInfo <span class="note">(structural:pikepdf+pdfminer)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-06-D2</strong> (v1.0.0, D) Strukturtypen sind gültig oder korrekt rollengemappt – Score 1.00
+     <span class="note">[18 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (15, gekürzt)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> &#39;Document&#39; (1×, Namespace http://iso.org/pdf/ssn) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> &#39;Figure&#39; (1×, Namespace http://iso.org/pdf/ssn) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> &#39;H1&#39; (6×, Namespace http://iso.org/pdf/ssn) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> &#39;H2&#39; (2×, Namespace http://iso.org/pdf/ssn) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> &#39;H3&#39; (1×, Namespace http://iso.org/pdf/ssn) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> &#39;H4&#39; (16×, Namespace http://iso.org/pdf/ssn) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> &#39;L&#39; (30×, Namespace http://iso.org/pdf/ssn) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> &#39;LBody&#39; (78×, Namespace http://iso.org/pdf/ssn) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> &#39;LI&#39; (78×, Namespace http://iso.org/pdf/ssn) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> &#39;Lbl&#39; (78×, Namespace http://iso.org/pdf/ssn) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> &#39;Link&#39; (44×, Namespace http://iso.org/pdf/ssn) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> &#39;P&#39; (72×, Namespace http://iso.org/pdf/ssn) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> &#39;Sect&#39; (25×, Namespace http://iso.org/pdf/ssn) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> &#39;Span&#39; (1×, Namespace http://iso.org/pdf/ssn) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> &#39;TD&#39; (2×, Namespace http://iso.org/pdf/ssn) <span class="note">(structural:pikepdf+pdfminer)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-06-D3</strong> (v1.1.0, D) MCID- und ParentTree-Integrität – Score 1.00
+     <span class="note">[1311 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (15, gekürzt)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> konsistent · Seite 1 · MCID 0 · H1 #3 192 0 R (Document/Sect/H1) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> konsistent · Seite 1 · MCID 1 · H1 #3 192 0 R (Document/Sect/H1) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> konsistent · Seite 1 · MCID 2 · P #4 193 0 R (Document/Sect/P) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> konsistent · Seite 1 · MCID 3 · P #4 193 0 R (Document/Sect/P) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> konsistent · Seite 1 · MCID 4 · P #4 193 0 R (Document/Sect/P) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> konsistent · Seite 1 · MCID 5 · P #4 193 0 R (Document/Sect/P) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> konsistent · Seite 1 · MCID 6 · P #4 193 0 R (Document/Sect/P) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> konsistent · Seite 1 · MCID 7 · P #4 193 0 R (Document/Sect/P) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> konsistent · Seite 1 · MCID 8 · P #4 193 0 R (Document/Sect/P) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> konsistent · Seite 1 · MCID 9 · P #4 193 0 R (Document/Sect/P) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> konsistent · Seite 1 · MCID 10 · P #4 193 0 R (Document/Sect/P) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> konsistent · Seite 1 · MCID 11 · P #4 193 0 R (Document/Sect/P) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> konsistent · Seite 1 · MCID 12 · P #4 193 0 R (Document/Sect/P) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> konsistent · Seite 1 · MCID 13 · P #4 193 0 R (Document/Sect/P) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> konsistent · Seite 1 · MCID 14 · P #4 193 0 R (Document/Sect/P) <span class="note">(structural:pikepdf+pdfminer)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-06-D4</strong> (v1.0.0, D) Strukturbaum ist wohlgeformt – Score 1.00
+     <span class="note">[3 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (3)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> Einziges Wurzelkind ist Document · /StructTreeRoot /K <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> Alle /P-Einträge zeigen auf den tatsächlichen Elternknoten <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> keine leeren Elemente unter 442 <span class="note">(structural:pikepdf+pdfminer)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-06-V1</strong> (v1.0.0, D) veraPDF-Regeln zur Struktur (Mapping, inkl. ISO 32005 Containment) – Score 1.00
+     <span class="note">[4 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (4)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> ISO_14289_1|6.2|1: 1 Prüfungen bestanden · ISO_14289_1|6.2|1 <span class="note">(validator:verapdf 1.30.0 ua1)</span></li><li><span class="status pass">✓ bestanden</span> ISO_14289_1|7.1|4: 1 Prüfungen bestanden · ISO_14289_1|7.1|4 <span class="note">(validator:verapdf 1.30.0 ua1)</span></li><li><span class="status pass">✓ bestanden</span> ISO_14289_1|7.1|11: 1 Prüfungen bestanden · ISO_14289_1|7.1|11 <span class="note">(validator:verapdf 1.30.0 ua1)</span></li><li><span class="status pass">✓ bestanden</span> ISO_14289_1|7.18.1|1: 19 Prüfungen bestanden · ISO_14289_1|7.18.1|1 <span class="note">(validator:verapdf 1.30.0 ua1)</span></li></ul>
+    </details>
+    
+  </li>
+
+</ul>
+</section>
+
+<section aria-labelledby="PER-07">
+<h4 id="PER-07">PER-07 – Inhaltsblöcke und Gruppierung <span class="status pass">[✓ bestanden]</span></h4>
+<p class="note">WCAG 2.2: 1.3.1 · WCAG 3: 2.7.3 Blocks of content available · PDF/UA-2: 8.2.5 · WTPDF: Annex B.1 (I)</p>
+
+
+<ul>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-07-D1</strong> (v1.0.0, D) Gruppierungselemente sind gültig verwendet – Score 1.00
+     <span class="note">[25 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (15, gekürzt)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> gültig · Sect #2 191 0 R (Document/Sect) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> gültig · Sect #5 194 0 R (Document/Sect/Sect) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> gültig · Sect #12 358 0 R (Document/Sect) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> gültig · Sect #14 360 0 R (Document/Sect) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> gültig · Sect #16 362 0 R (Document/Sect) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> gültig · Sect #39 385 0 R (Document/Sect/Sect) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> gültig · Sect #42 388 0 R (Document/Sect/Sect/Sect) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> gültig · Sect #52 398 0 R (Document/Sect/Sect/Sect/Sect) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> gültig · Sect #56 402 0 R (Document/Sect/Sect/Sect/Sect) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> gültig · Sect #60 406 0 R (Document/Sect/Sect/Sect/Sect) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> gültig · Sect #118 577 0 R (Document/Sect/Sect/Sect/Sect) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> gültig · Sect #127 586 0 R (Document/Sect/Sect/Sect/Sect) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> gültig · Sect #157 616 0 R (Document/Sect/Sect/Sect/Sect) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> gültig · Sect #200 659 0 R (Document/Sect/Sect/Sect/Sect) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> gültig · Sect #221 681 0 R (Document/Sect/Sect/Sect/Sect) <span class="note">(structural:pikepdf+pdfminer)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-07-S1</strong> (v1.1.0, S) Gruppierung entspricht den inhaltlichen Abschnitten – Score 1.00
+    
+    
+    
+    
+    <details><summary>Semantische Items (1 von 1 geprüft)</summary>
+      <ul><li>document (Seite 1): Median 4.0 aus [4] · Konfidenz 0.95 · Die Gruppierung bildet die sichtbaren Abschnitte vollständig und sinnvoll ab: Titelseite mit Logo, Überschrift und Inhaltsangabe sind als eigener Sect gruppiert, die Prüfungsordnung mit ihren Paragraphen (H1-H4) und zugehörigen Inhalten (P, L, Table) ist hierarchisch korrekt strukturiert. Es gibt keine vermischten Abschnitte oder grobe Fehler. · Beleg: <q>Document &gt; Figure (Logo), Sect (Titelseite mit H1 &#39;AMTLICHE BEKANNTMACHUNGEN&#39;, P, H2 &#39;Inhalt Seite&#39;, P), Sect (H1 &#39;Prüfungsordnung&#39;, H2 &#39;§ 1 Geltungsbereich&#39;, H3 &#39;§ 2 Ziele...&#39;, H4 &#39;§ 3 Zuständigkeit&#39; usw.)</q></li></ul>
+    </details>
+  </li>
+
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-07-V1</strong> (v1.0.0, D) veraPDF-Regeln zum Containment von Gruppierungselementen (Mapping)
+     <span class="note">[0 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status not_applicable">– nicht anwendbar</span> Keine zugeordneten Validator-Regeln mit geprüften Objekten <span class="note">(validator:verapdf)</span></li></ul>
+    </details>
+    
+  </li>
+
+</ul>
+</section>
+
+<section aria-labelledby="PER-08">
+<h4 id="PER-08">PER-08 – Abschnittslabels und Überschriftenhierarchie <span class="status pass">[✓ bestanden]</span></h4>
+<p class="note">WCAG 2.2: 1.3.1, 2.4.6 · WCAG 3: 2.7.3 Sections labeled, 2.7.3 Heading structure available · PDF/UA-2: 8.2.5.5, 8.2.5.12 · WTPDF: –</p>
+<p class="note">Katalog-Hinweis: PDF/UA-2 8.2.5.5: keine veraPDF-Regel unter dieser Klausel; Inhalt gegen ISO 14289-2 prüfen (8.2.5.12 &#39;H shall not be used&#39; ist bestätigt).</p>
+
+<ul>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-08-D1</strong> (v1.0.0, D) Überschriftenhierarchie ohne ungültige Sprünge – Score 1.00
+     <span class="note">[24 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (15, gekürzt)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> H1 → H2 · Seite 1 · H2 #6 195 0 R (Document/Sect/Sect/H2) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> H2 → H1 · Seite 3 · H1 #13 359 0 R (Document/Sect/H1) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> H1 → H1 · Seite 3 · H1 #15 361 0 R (Document/Sect/H1) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> H1 → H1 · Seite 3 · H1 #17 363 0 R (Document/Sect/H1) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> H1 → H2 · Seite 4 · H2 #40 386 0 R (Document/Sect/Sect/H2) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> H2 → H3 · Seite 4 · H3 #43 389 0 R (Document/Sect/Sect/Sect/H3) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> H3 → H4 · Seite 4 · H4 #53 399 0 R (Document/Sect/Sect/Sect/Sect/H4) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> H4 → H4 · Seite 5 · H4 #57 403 0 R (Document/Sect/Sect/Sect/Sect/H4) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> H4 → H4 · Seite 5 · H4 #61 407 0 R (Document/Sect/Sect/Sect/Sect/H4) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> H4 → H4 · Seite 7 · H4 #119 578 0 R (Document/Sect/Sect/Sect/Sect/H4) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> H4 → H4 · Seite 7 · H4 #128 587 0 R (Document/Sect/Sect/Sect/Sect/H4) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> H4 → H4 · Seite 8 · H4 #158 617 0 R (Document/Sect/Sect/Sect/Sect/H4) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> H4 → H4 · Seite 11 · H4 #201 661 0 R (Document/Sect/Sect/Sect/Sect/H4) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> H4 → H4 · Seite 11 · H4 #222 682 0 R (Document/Sect/Sect/Sect/Sect/H4) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> H4 → H4 · Seite 13 · H4 #242 702 0 R (Document/Sect/Sect/Sect/Sect/H4) <span class="note">(structural:pikepdf+pdfminer)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-08-D2</strong> (v1.0.0, D) Visuell erkennbare Überschriften sind als Überschrift getaggt – Score 1.00
+     <span class="note">[2 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (2)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> als Überschrift getaggt · Seite 1 · Beleg: <q>AMTLICHE</q> <span class="note">(heuristic:layout)</span></li><li><span class="status pass">✓ bestanden</span> als Überschrift getaggt · Seite 1 · Beleg: <q>BEKANNTMACHUNGEN</q> <span class="note">(heuristic:layout)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-08-S1</strong> (v1.2.0, S) Überschriftenebenen passen zur sichtbaren Gliederung – Score 0.75
+    
+    
+    
+    
+    <details><summary>Semantische Items (3 von 14 geprüft)</summary>
+      <ul><li>page 3 (Seite 3): Median 1.0 aus [1] · Konfidenz 0.95 · Die sichtbare Gliederung wird nicht korrekt abgebildet: Der mehrzeilige Titel (Prüfungsordnung, Universität, Datum) ist als drei separate H1-Elemente getaggt, obwohl er inhaltlich eine zusammengehörige Überschrift bildet. Zudem fehlt die sichtbare Überschrift „Inhaltsverzeichnis:“ als getaggte Überschrift. Damit sind mehrere Ebenen falsch und eine Überschrift fehlt. · Beleg: <q>Getaggte Überschriften: H1: Prüfungsordnung; H1: der Universität Münster für das weiterbildende Zertifikatsstudium „Sustainability Performance Manag […gekürzt]; H1: vom 26 . Februar 20 25. Sichtbare Überschrift „Inhaltsverzeichnis:“ ist nicht als Überschrift getaggt.</q></li><li>page 13 (Seite 13): Median 4.0 aus [4] · Konfidenz 0.95 · Die getaggten Überschriften § 11 und § 12 sind echte Abschnittsüberschriften und auf Ebene H4 konsistent mit der auf früheren Seiten etablierten Hierarchie (H4 für Paragraphen). Die sichtbare Gliederung wird korrekt abgebildet. · Beleg: <q>H4: § 11 Ungültigkeit der Prüfung; H4: § 12 Wiederholung von Prüfungsleistungen</q></li><li>page 17 (Seite 17): Median 4.0 aus [4] · Konfidenz 0.95 · Die einzige getaggte Überschrift dieser Seite ist eine echte Überschrift und ihre Ebene (H4) passt zur sichtbaren und inhaltlichen Gliederung, da sie der vorherigen H4-Überschrift (§ 14) folgt. Es sind keine falschen Überschriften oder Ebenenfehler vorhanden. · Beleg: <q>Getaggte Überschrift: H4: § 15 Prüfende und Beisitzende; im Bild als zentrierte Zeile sichtbar.</q></li></ul>
+    </details>
+  </li>
+
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-08-V1</strong> (v1.0.0, D) veraPDF-Regeln zu Überschriften (Mapping)
+     <span class="note">[0 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status not_applicable">– nicht anwendbar</span> Keine zugeordneten Validator-Regeln mit geprüften Objekten <span class="note">(validator:verapdf)</span></li></ul>
+    </details>
+    
+  </li>
+
+</ul>
+</section>
+
+<section aria-labelledby="PER-09">
+<h4 id="PER-09">PER-09 – Logische Lesereihenfolge <span class="status pass">[✓ bestanden]</span></h4>
+<p class="note">WCAG 2.2: 1.3.2 · WCAG 3: 2.7.3 Order detectable · PDF/UA-2: 8.2.3 · WTPDF: –</p>
+
+
+<ul>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-09-D1</strong> (v1.0.0, D) Aller echte Inhalt ist über den Baum erreichbar, genau einmal – Score 1.00
+     <span class="note">[1266 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (15, gekürzt)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> genau einmal erreichbar · Seite 1 · MCID 0 · Beleg: <q>AMTLICHE</q> <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> genau einmal erreichbar · Seite 1 · MCID 1 · Beleg: <q>BEKANNTMACHUNGEN</q> <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> genau einmal erreichbar · Seite 1 · MCID 2 · Beleg: <q>Jahrgang 202</q> <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> genau einmal erreichbar · Seite 1 · MCID 3 · Beleg: <q>5</q> <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> genau einmal erreichbar · Seite 1 · MCID 4 · Beleg: <q>Ausgegeben zu Münster </q> <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> genau einmal erreichbar · Seite 1 · MCID 5 · Beleg: <q>am </q> <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> genau einmal erreichbar · Seite 1 · MCID 6 · Beleg: <q>1</q> <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> genau einmal erreichbar · Seite 1 · MCID 7 · Beleg: <q>3</q> <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> genau einmal erreichbar · Seite 1 · MCID 8 · Beleg: <q>. </q> <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> genau einmal erreichbar · Seite 1 · MCID 9 · Beleg: <q>März</q> <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> genau einmal erreichbar · Seite 1 · MCID 10 · Beleg: <q>202</q> <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> genau einmal erreichbar · Seite 1 · MCID 11 · Beleg: <q>5</q> <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> genau einmal erreichbar · Seite 1 · MCID 12 · Beleg: <q>Nr. </q> <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> genau einmal erreichbar · Seite 1 · MCID 13 · Beleg: <q>1</q> <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> genau einmal erreichbar · Seite 1 · MCID 14 · Beleg: <q>6</q> <span class="note">(structural:pikepdf+pdfminer)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-09-D2</strong> (v1.0.0, D) Strukturreihenfolge ist mit der geometrischen Anordnung plausibel – Score 1.00
+     <span class="note">[14 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (14)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> 0 von 7 Übergängen innerhalb einer Spalte springen nach oben (0%, Schwelle 20 %) · Seite 1 <span class="note">(heuristic:layout)</span></li><li><span class="status pass">✓ bestanden</span> 0 von 22 Übergängen innerhalb einer Spalte springen nach oben (0%, Schwelle 20 %) · Seite 3 <span class="note">(heuristic:layout)</span></li><li><span class="status pass">✓ bestanden</span> 0 von 6 Übergängen innerhalb einer Spalte springen nach oben (0%, Schwelle 20 %) · Seite 4 <span class="note">(heuristic:layout)</span></li><li><span class="status pass">✓ bestanden</span> 0 von 11 Übergängen innerhalb einer Spalte springen nach oben (0%, Schwelle 20 %) · Seite 5 <span class="note">(heuristic:layout)</span></li><li><span class="status pass">✓ bestanden</span> 0 von 6 Übergängen innerhalb einer Spalte springen nach oben (0%, Schwelle 20 %) · Seite 6 <span class="note">(heuristic:layout)</span></li><li><span class="status pass">✓ bestanden</span> 0 von 4 Übergängen innerhalb einer Spalte springen nach oben (0%, Schwelle 20 %) · Seite 7 <span class="note">(heuristic:layout)</span></li><li><span class="status pass">✓ bestanden</span> 0 von 5 Übergängen innerhalb einer Spalte springen nach oben (0%, Schwelle 20 %) · Seite 8 <span class="note">(heuristic:layout)</span></li><li><span class="status pass">✓ bestanden</span> 0 von 8 Übergängen innerhalb einer Spalte springen nach oben (0%, Schwelle 20 %) · Seite 10 <span class="note">(heuristic:layout)</span></li><li><span class="status pass">✓ bestanden</span> 0 von 7 Übergängen innerhalb einer Spalte springen nach oben (0%, Schwelle 20 %) · Seite 11 <span class="note">(heuristic:layout)</span></li><li><span class="status pass">✓ bestanden</span> 0 von 4 Übergängen innerhalb einer Spalte springen nach oben (0%, Schwelle 20 %) · Seite 14 <span class="note">(heuristic:layout)</span></li><li><span class="status pass">✓ bestanden</span> 0 von 5 Übergängen innerhalb einer Spalte springen nach oben (0%, Schwelle 20 %) · Seite 18 <span class="note">(heuristic:layout)</span></li><li><span class="status pass">✓ bestanden</span> 0 von 7 Übergängen innerhalb einer Spalte springen nach oben (0%, Schwelle 20 %) · Seite 19 <span class="note">(heuristic:layout)</span></li><li><span class="status pass">✓ bestanden</span> 0 von 8 Übergängen innerhalb einer Spalte springen nach oben (0%, Schwelle 20 %) · Seite 20 <span class="note">(heuristic:layout)</span></li><li><span class="status pass">✓ bestanden</span> 0 von 6 Übergängen innerhalb einer Spalte springen nach oben (0%, Schwelle 20 %) · Seite 21 <span class="note">(heuristic:layout)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-09-D3</strong> (v1.0.0, D) Kein Blockelement liest zwei Textspalten zeilenweise abwechselnd
+     <span class="note">[0 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status not_applicable">– nicht anwendbar</span> Kein Blockelement erstreckt sich über zwei Textspalten <span class="note">(heuristic:layout)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-09-S1</strong> (v1.0.0, S) Linearisierte Abfolge entspricht der Lesereihenfolge des Seitenbilds – Score 1.00
+    
+    
+    
+    
+    <details><summary>Semantische Items (3 von 20 geprüft)</summary>
+      <ul><li>page 3 (Seite 3): Median 4.0 aus [4] · Konfidenz 0.95 · Die Textblöcke folgen exakt der natürlichen Lesereihenfolge des Seitenbilds: Titel, Untertitel, Datum, Einleitungsabsatz, Überschrift &#39;Inhaltsverzeichnis&#39; und die Liste der Paragraphen. Es gibt keine Spalten, Seitenleisten oder andere Layout-Elemente, die eine abweichende Reihenfolge erfordern würden. · Beleg: <q>Die Reihenfolge im Strukturbaum (1. Prüfungsordnung, 2. der Universität Münster..., 3. vom 26. Februar 2025, 4. Aufgrund der §§..., 5. Inhaltsverzeichnis:, 6. §1 Geltungsbereich...) entspricht der visuellen Anordnung auf der Seite.</q></li><li>page 11 (Seite 11): Median 4.0 aus [4] · Konfidenz 0.95 · Die Textblöcke folgen exakt der visuellen Lesereihenfolge des Seitenbilds: Einleitender Absatz, Überschrift § 9, nummerierte Liste (1) mit Unterpunkten a) und b), Absatz (2), Notenliste, weiterer Absatz und Überschrift § 10. Es gibt keine Vertauschungen oder vermischte Spalten. · Beleg: <q>Die Reihenfolge der Strukturbaum-Elemente entspricht der sichtbaren Abfolge: [P] Sollte in einem Fachbereich... → [H4] § 9 Erwerb des Zertifikates, Gesamtnote → [LBody] Zum Erwerb des Zertifikats... → [LBody] Das Bestehen... → [LBody] der Erwerb von 16 LP. → [LBody] Aus dem mit den jeweiligen Leistungspunkten... → [P] Das nunmehr ermittelte Ergebnis... → [P] 1,0 – 1,5 sehr gut... → [P] Zusätzlich zur Gesamtnote... → [H4] § 10 Versäumnis, Ordnungsverstoß.</q></li><li>page 20 (Seite 20): Median 4.0 aus [4] · Konfidenz 0.98 · Die linearisierte Abfolge der Textblöcke entspricht exakt der natürlichen Lesereihenfolge des Seitenbilds: Titel, Datum, einleitende Absätze und abschließende Aufzählungspunkte. Es gibt keine Spalten oder verschachtelten Layouts, die eine abweichende Reihenfolge erfordern würden. · Beleg: <q>Die Strukturbaum-Reihenfolge [H1] Titel, [H1] Datum, [P] Absätze, [LBody] Aufzählungspunkte entspricht der visuellen Anordnung von oben nach unten.</q></li></ul>
+    </details>
+  </li>
+
+</ul>
+</section>
+
+<section aria-labelledby="PER-10">
+<h4 id="PER-10">PER-10 – Absatzstruktur <span class="status pass">[✓ bestanden]</span></h4>
+<p class="note">WCAG 2.2: 1.3.1 · WCAG 3: 2.7.3 Structure · PDF/UA-2: 8.2.5.11 · WTPDF: Annex B.1 (I)</p>
+
+
+<ul>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-10-D1</strong> (v1.0.0, D) Fließtext ist in P-Elementen strukturiert – Score 1.00
+     <span class="note">[2 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (2)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> 72 P-Elemente bei 34309 Textzeichen <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> alle P-Elemente haben Inhalt <span class="note">(structural:pikepdf+pdfminer)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-10-S1</strong> (v1.0.0, S) Absatzgrenzen sind richtig gesetzt – Score 0.75
+    
+    
+    
+    
+    <details><summary>Semantische Items (3 von 17 geprüft)</summary>
+      <ul><li>page 1 (Seite 1): Median 4.0 aus [4] · Konfidenz 0.95 · Die Absatzgrenzen sind korrekt gesetzt. Die vier P-Elemente entsprechen den sichtbaren Absätzen der Seite: P1 die Kopfzeile mit Jahrgang, Ausgabedatum und Nummer, P2 und P3 die beiden Einträge des Inhaltsverzeichnisses, P4 das Impressum. Es gibt keine fälschlich getrennten oder zusammengelegten Absätze. · Beleg: <q>P1: &#39;Jahrgang 202 5 Ausgegeben zu Münster am 1 3 . März 202 5 Nr. 1 6&#39; – eine Zeile; P2: &#39;Prüfungsordnung ... Zertifikatsstu- 1749 dium ...&#39; – ein umbrochener Absatz; P3: &#39;Digitalisierungsleitlinie ... 1766&#39; – ein Absatz; P4: &#39;Herausgegeben vom Rektor ...&#39; – ein zusammenhängender Impressumsblock.</q></li><li>page 15 (Seite 15): Median 3.0 aus [3] · Konfidenz 0.95 · Ein zusammenhängender Absatz wurde fälschlich in zwei P-Elemente geteilt. · Beleg: <q>P1 endet mit &#39;die a&#39; und P2 beginnt mit &#39;Hochschulen erbracht worden sind&#39; – offensichtlich ein fortlaufender Satz.</q></li><li>page 17 (Seite 17): Median 2.0 aus [2] · Konfidenz 0.95 · Der Absatz (7) wurde fälschlich in zwei P-Elemente geteilt, wobei die Reihenfolge der Fragmente sogar vertauscht ist. Dies stellt eine klare falsche Absatzgrenze dar, aber keine völlig fehlende Absatzstruktur. · Beleg: <q>P1: &#39;des Prüfungsausschusses ist das Wirtschaftswissenschaftlichen Fakultät der Universität Münster.&#39; P2: &#39;Dekanat der&#39; – im Bild lautet der vollständige Satz: &#39;Geschäftsstelle des Prüfungsausschusses ist das Dekanat der Wirtschaftswissenschaftlichen Fakultät der Universität Münster.&#39;</q></li></ul>
+    </details>
+  </li>
+
+</ul>
+</section>
+
+<section aria-labelledby="PER-11">
+<h4 id="PER-11">PER-11 – Listen <span class="status fail">[✗ nicht bestanden]</span></h4>
+<p class="note">WCAG 2.2: 1.3.1, 1.3.2 · WCAG 3: 2.7.3 Order detectable · PDF/UA-2: 8.2.5.25 · WTPDF: Annex B.2 (I)</p>
+
+
+<ul>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-11-D1</strong> (v1.0.0, D) Listenstruktur ist gültig – Score 1.00
+     <span class="note">[30 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (15, gekürzt)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> gültig (2 Einträge, ListNumbering=Decimal) · L #44 390 0 R (Document/Sect/Sect/Sect/L) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> gültig (1 Einträge, ListNumbering=Decimal) · L #62 408 0 R (Document/Sect/Sect/Sect/Sect/L) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> gültig (2 Einträge, ListNumbering=LowerAlpha) · Seite 5 · L #66 412 0 R (Document/Sect/Sect/Sect/Sect/L/LI/LBody/L) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> gültig (1 Einträge, ListNumbering=Decimal) · L #76 422 0 R (Document/Sect/Sect/Sect/Sect/L) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> gültig (2 Einträge, ListNumbering=LowerAlpha) · Seite 5 · L #80 426 0 R (Document/Sect/Sect/Sect/Sect/L/LI/LBody/L) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> gültig (1 Einträge, ListNumbering=LowerAlpha) · L #94 440 0 R (Document/Sect/Sect/Sect/Sect/L) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> gültig (3 Einträge, ListNumbering=LowerAlpha) · L #103 449 0 R (Document/Sect/Sect/Sect/Sect/L) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> gültig (1 Einträge, ListNumbering=Decimal) · L #114 573 0 R (Document/Sect/Sect/Sect/Sect/L) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> gültig (2 Einträge, ListNumbering=Decimal) · L #120 579 0 R (Document/Sect/Sect/Sect/Sect/L) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> gültig (3 Einträge, ListNumbering=Decimal) · L #129 588 0 R (Document/Sect/Sect/Sect/Sect/L) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> gültig (1 Einträge, ListNumbering=Decimal) · L #153 612 0 R (Document/Sect/Sect/Sect/Sect/L) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> gültig (1 Einträge, ListNumbering=Decimal) · L #159 618 0 R (Document/Sect/Sect/Sect/Sect/L) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> gültig (2 Einträge, ListNumbering=Decimal) · L #164 623 0 R (Document/Sect/Sect/Sect/Sect/L) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> gültig (2 Einträge, ListNumbering=Decimal) · L #176 635 0 R (Document/Sect/Sect/Sect/Sect/L) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> gültig (2 Einträge, ListNumbering=Decimal) · L #188 647 0 R (Document/Sect/Sect/Sect/Sect/L) <span class="note">(structural:pikepdf+pdfminer)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status fail">✗ nicht bestanden</span> <strong>PER-11-D2</strong> (v1.3.0, D) Sichtbare Listen sind als Listen getaggt <span class="note">[bestätigt]</span> – Score 0.96
+     <span class="note">[46 bestanden, 2 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (17, gekürzt)</summary>
+      <ul><li><span class="status fail">✗ nicht bestanden</span> listenartige Zeile nicht als Liste getaggt (Rollen: [&#39;P&#39;, &#39;Sect&#39;, &#39;Document&#39;]) · Seite 3 · Beleg: <q>16. September 2014 (GV. NRW. 2014, S. 547), zuletzt geändert durch Artikel 2 des Gesetzes vom</q> <span class="note">(heuristic:layout)</span></li><li><span class="status fail">✗ nicht bestanden</span> listenartige Zeile nicht als Liste getaggt (Rollen: [&#39;P&#39;, &#39;Sect&#39;, &#39;Document&#39;]) · Seite 3 · Beleg: <q>19. Dezember 2024 (GV. NRW. S. 1222), hat die Universität Münster die folgende</q> <span class="note">(heuristic:layout)</span></li><li><span class="status pass">✓ bestanden</span> in LI getaggt · Seite 5 · Beleg: <q>(1) Auf Antrag können Bewerber*innen zum weiterbildenden Zertifikatsstudium „Sustainability</q> <span class="note">(heuristic:layout)</span></li><li><span class="status pass">✓ bestanden</span> in LI getaggt · Seite 5 · Beleg: <q>a) an einer Hochschule im In- oder im Ausland einen ersten einschlägigen</q> <span class="note">(heuristic:layout)</span></li><li><span class="status pass">✓ bestanden</span> in LI getaggt · Seite 5 · Beleg: <q>b) über eine qualifizierte einschlägige, mindestens einjährige Berufserfahrung</q> <span class="note">(heuristic:layout)</span></li><li><span class="status pass">✓ bestanden</span> in LI getaggt · Seite 5 · Beleg: <q>(2) Als ein erster einschlägiger berufsqualifizierender Hochschulabschluss werden anerkannt:</q> <span class="note">(heuristic:layout)</span></li><li><span class="status pass">✓ bestanden</span> in LI getaggt · Seite 5 · Beleg: <q>a) Bachelor in einem wissenschaftlichen Studiengang an einer Hochschule mit</q> <span class="note">(heuristic:layout)</span></li><li><span class="status pass">✓ bestanden</span> in LI getaggt · Seite 6 · Beleg: <q>c) Berufliche Handlungskompetenzen (z. B. Führung von Mitarbeitenden in der</q> <span class="note">(heuristic:layout)</span></li><li><span class="status pass">✓ bestanden</span> in LI getaggt · Seite 6 · Beleg: <q>d) Besondere Kompetenzen (z. B. Lösung komplexer Problemstellungen, Einsatz</q> <span class="note">(heuristic:layout)</span></li><li><span class="status pass">✓ bestanden</span> in LI getaggt · Seite 7 · Beleg: <q>(2) Die Präsenzveranstaltungen werden in Form von praktischen Übungen, Seminaren oder</q> <span class="note">(heuristic:layout)</span></li><li><span class="status pass">✓ bestanden</span> in LI getaggt · Seite 7 · Beleg: <q>(3) Die angebotenen Module sind nach Inhalt und Umfang wie folgt strukturiert:</q> <span class="note">(heuristic:layout)</span></li><li><span class="status pass">✓ bestanden</span> in LI getaggt · Seite 10 · Beleg: <q>(4) Eine Prüfungsleistung ist bestanden, wenn ihre Gesamtnote mit mindestens ausreichend</q> <span class="note">(heuristic:layout)</span></li><li><span class="status pass">✓ bestanden</span> in LI getaggt · Seite 10 · Beleg: <q>(5) Für jedes Modul wird aus den Noten der ihm zugeordneten Prüfungsleistungen eine Note</q> <span class="note">(heuristic:layout)</span></li><li><span class="status pass">✓ bestanden</span> in LI getaggt · Seite 10 · Beleg: <q>(6) Die Bewertung der Modulabschlussprüfungen ist den Teilnehmenden spätestens 10</q> <span class="note">(heuristic:layout)</span></li><li><span class="status pass">✓ bestanden</span> in LI getaggt · Seite 10 · Beleg: <q>(7) Macht ein*e Teilnehmende*r glaubhaft, dass sie*er wegen einer Behinderung oder einer</q> <span class="note">(heuristic:layout)</span></li><li><span class="status pass">✓ bestanden</span> in LI getaggt · Seite 11 · Beleg: <q>(1) Zum Erwerb des Zertifikats ist erforderlich:</q> <span class="note">(heuristic:layout)</span></li><li><span class="status pass">✓ bestanden</span> in LI getaggt · Seite 11 · Beleg: <q>a) Das Bestehen von allen gem. § 8 zu absolvierenden Prüfungen mit mindestens der</q> <span class="note">(heuristic:layout)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-11-S1</strong> (v1.0.0, S) Listen sind inhaltlich richtig erkannt und gegliedert – Score 1.00
+    
+    
+    
+    
+    <details><summary>Semantische Items (3 von 18 geprüft)</summary>
+      <ul><li>page 8 (Seite 8): Median 4.0 aus [4] · Konfidenz 0.95 · Die sichtbaren nummerierten Listen sind als L-Elemente mit korrekter Dezimalnummerierung getaggt. Es gibt keine Verschachtelungsfehler oder fehlende Listenelemente. · Beleg: <q>L (ListNumbering=Decimal): - (4) ... und L (ListNumbering=Decimal): - (1) ...</q></li><li>page 13 (Seite 13): Median 4.0 aus [4] · Konfidenz 0.95 · Die sichtbare Liste unter § 11 ist vollständig als Liste mit korrekter Dezimalnummerierung erkannt und gegliedert. Alle vier Listeneinträge sind vorhanden und inhaltlich korrekt zugeordnet. · Beleg: <q>L (ListNumbering=Decimal) mit den Einträgen (1) bis (4) unter der Überschrift &#39;§ 11 Ungültigkeit der Prüfung&#39;.</q></li><li>page 20 (Seite 20): Median 4.0 aus [4] · Konfidenz 0.95 · Die sichtbare Aufzählungsliste ist vollständig als Liste mit ListNumbering=Disc getaggt. Alle drei sichtbaren Aufzählungspunkte sind als Listenelemente vorhanden, korrekt gegliedert und ohne Verschachtelungs- oder Nummerierungsfehler. · Beleg: <q>Liste mit ListNumbering=Disc und drei Listenelementen, die den sichtbaren Aufzählungspunkten (•) entsprechen.</q></li></ul>
+    </details>
+  </li>
+
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-11-V1</strong> (v1.0.0, D) veraPDF-Regeln zu Listen (Mapping)
+     <span class="note">[0 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status not_applicable">– nicht anwendbar</span> Keine zugeordneten Validator-Regeln mit geprüften Objekten <span class="note">(validator:verapdf)</span></li></ul>
+    </details>
+    
+  </li>
+
+</ul>
+</section>
+
+<section aria-labelledby="PER-12">
+<h4 id="PER-12">PER-12 – Fortgesetzte Listen <span class="status not_applicable">[– nicht anwendbar]</span></h4>
+<p class="note">WCAG 2.2: 1.3.1 · WCAG 3: 2.7.3 Structure · PDF/UA-2: 8.2.5.25 · WTPDF: 8.2.5.25 (R)</p>
+<p class="note">Katalog-Hinweis: Stufenregel: Verweis auf WCAG 2.2 1.3.1 (Stufe A) und normativ PDF/UA-2 8.2.5.25 ergäbe &#39;Core&#39;; laut Auftrag und WTPDF-Reuse-Bezug &#39;Supplemental&#39;. Beibehalten wie vorgegeben.</p>
+
+<ul>
+
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-12-D1</strong> (v1.0.0, D) ContinuedList/ContinuedFrom-Referenzen sind gültig
+     <span class="note">[0 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status not_applicable">– nicht anwendbar</span> Keine fortgesetzten Listen <span class="note">(structural:pikepdf+pdfminer)</span></li></ul>
+    </details>
+    
+  </li>
+
+</ul>
+</section>
+
+<section aria-labelledby="PER-13">
+<h4 id="PER-13">PER-13 – Tabellen und Zellbeziehungen <span class="status pass">[✓ bestanden]</span></h4>
+<p class="note">WCAG 2.2: 1.3.1 · WCAG 3: 2.7.3 Relationships detectable · PDF/UA-2: 8.2.5.26 · WTPDF: Annex B.4 (I)</p>
+
+
+<ul>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-13-D1</strong> (v1.0.0, D) Tabellen sind strukturell gültig und regelmäßig – Score 1.00
+     <span class="note">[1 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> regelmäßig (3 × 3) · Table #139 598 0 R (Document/Sect/Sect/Sect/Sect/Table) <span class="note">(structural:pikepdf+pdfminer)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-13-D2</strong> (v1.0.0, D) Kopfzellen sind vorhanden und zuordenbar – Score 1.00
+     <span class="note">[1 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> Kopfzellen über Scope bzw. Headers zugeordnet · Table #139 598 0 R (Document/Sect/Sect/Sect/Sect/Table) <span class="note">(structural:pikepdf+pdfminer)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-13-D3</strong> (v1.0.0, D) Table-Elemente enthalten Datentabellen, keine Diagramme oder Layoutraster – Score 1.00
+     <span class="note">[1 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> 5 Zellen, 2 leer · Seite 7 · Document/Sect/Sect/Sect/Sect/Table · Beleg: <q>Module Modul 1 (4 LP): S ustainability Strategy (Präsenzveranstaltung an 3 Tagen) Modulabschlussprüfung 1: Schriftliche </q> <span class="note">(structural:pikepdf+pdfminer)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-13-S1</strong> (v1.1.0, S) Kopfzellen sind inhaltlich richtig – Score 1.00
+    
+    
+    
+    
+    <details><summary>Semantische Items (1 von 1 geprüft)</summary>
+      <ul><li>table#139 (Seite 7): Median 4.0 aus [4] · Konfidenz 1.00 · Die Kopfzellen sind korrekt als TH mit Scope=Column ausgezeichnet, die Spannweiten der Datenzellen (ColSpan=3) entsprechen dem Bild, und es sind keine Headers gesetzt, was bei vorhandenem Scope kein Mangel ist. · Beleg: <q>TH(Scope=Column): Module; TD(ColSpan=3): Modul 1 (4 LP)...; TD(ColSpan=3): Modul 2 (4 LP)...</q></li></ul>
+    </details>
+  </li>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-13-S2</strong> (v1.0.0, S) Sichtbare Datentabellen sind als Tabelle getaggt – Score 1.00
+    
+    
+    
+    
+    <details><summary>Semantische Items (1 von 1 geprüft)</summary>
+      <ul><li>pages 1,6 (Seite 1): Median 4.0 aus [4] · Konfidenz 0.95 · Es sind keine sichtbaren Datentabellen vorhanden. Die auf Seite 1 nebeneinanderstehenden Texte sind ein Inhaltsverzeichnis und eine Kopfzeile, die laut Hinweis keine Datentabellen darstellen. Die Textzeilen auf Seite 6 gehören zu einer Aufzählung in Fließtext und sind ebenfalls keine Datentabelle. Daher ist die Regel erfüllt. · Beleg: <q>Seite 1: als Table getaggt: 0; Zeilen mit nebeneinanderstehendem Text außerhalb von Table: &#39;Jahrgang 2025 | Ausgegeben zu Münster am 13. März 2025 | Nr. 16&#39; und Inhaltsverzeichniszeilen. Seite 6: als Table getaggt: 0; Textzeilen wie &#39;a) Theoretisches | Fachwissen, | nachgewiesen | durch | absolvierte | Fort- | und&#39; sind Fließtext.</q></li></ul>
+    </details>
+  </li>
+
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-13-V1</strong> (v1.0.0, D) veraPDF-Regeln zu Tabellen (Mapping)
+     <span class="note">[0 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status not_applicable">– nicht anwendbar</span> Keine zugeordneten Validator-Regeln mit geprüften Objekten <span class="note">(validator:verapdf)</span></li></ul>
+    </details>
+    
+  </li>
+
+</ul>
+</section>
+
+<section aria-labelledby="PER-14">
+<h4 id="PER-14">PER-14 – Mathematische Ausdrücke <span class="status not_applicable">[– nicht anwendbar]</span></h4>
+<p class="note">WCAG 2.2: 1.1.1, 1.3.1 · WCAG 3: 2.7.3 Structure · PDF/UA-2: 8.2.5.29 · WTPDF: –</p>
+
+
+<ul>
+
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-14-D1</strong> (v1.0.0, D) Formula-Elemente haben MathML oder eine Textalternative
+     <span class="note">[0 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status not_applicable">– nicht anwendbar</span> Keine Formula-Elemente <span class="note">(structural:pikepdf+pdfminer)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-14-D2</strong> (v1.0.0, D) Mathematischer Satz ist als Formula getaggt
+     <span class="note">[0 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status not_applicable">– nicht anwendbar</span> Keine Mathematik-Schriften erkannt <span class="note">(heuristic:layout)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-14-S1</strong> (v1.0.0, S) Formel-Alternative stimmt mit der Darstellung überein
+    
+    
+    
+    
+    <details><summary>Semantische Items (0 von 0 geprüft): Regel nicht anwendbar (keine Prüfobjekte)</summary>
+      <ul></ul>
+    </details>
+  </li>
+
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-14-V1</strong> (v1.0.0, D) veraPDF-Regeln zu Formeln (Mapping)
+     <span class="note">[0 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status not_applicable">– nicht anwendbar</span> Keine zugeordneten Validator-Regeln mit geprüften Objekten <span class="note">(validator:verapdf)</span></li></ul>
+    </details>
+    
+  </li>
+
+</ul>
+</section>
+
+<section aria-labelledby="PER-15">
+<h4 id="PER-15">PER-15 – Sinnesunabhängige Anweisungen <span class="status pass">[✓ bestanden]</span></h4>
+<p class="note">WCAG 2.2: 1.3.3 · WCAG 3: – · PDF/UA-2: – · WTPDF: –</p>
+
+
+<ul>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-15-S1</strong> (v1.0.0, S) Anweisungen beruhen nicht nur auf Farbe, Form oder Position – Score 1.00
+    
+    
+    
+    
+    <details><summary>Semantische Items (1 von 1 geprüft)</summary>
+      <ul><li>p16:166 (Seite 16): Median 4.0 aus [4] · Konfidenz 1.00 · Die Aussage ist rein textlich formuliert und enthält keinerlei Bezüge zu Farbe, Form oder Position. Sie ist vollständig sinnesunabhängig verständlich, da keine Anweisung auf visuelle oder räumliche Merkmale angewiesen ist. · Beleg: <q>Der Fachbereichsrat wählt aus dem Kreis der dem Prüfungsausschuss angehörenden Hochschullehrenden die*den Vorsitzende*n und deren*dessen ständige*n Vertreter*in.</q></li></ul>
+    </details>
+  </li>
+
+</ul>
+</section>
+
+<section aria-labelledby="PER-16">
+<h4 id="PER-16">PER-16 – Orientierung und Eingabezweck <span class="status pass">[✓ bestanden]</span></h4>
+<p class="note">WCAG 2.2: 1.3.4, 1.3.5 · WCAG 3: – · PDF/UA-2: 8.10 (partial) · WTPDF: –</p>
+
+
+<ul>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-16-D1</strong> (v1.0.0, D) Keine erzwungene, inhaltlich unbegründete Ausrichtung – Score 1.00
+     <span class="note">[20 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (15, gekürzt)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> 100% des Texts in Anzeige aufrecht (/Rotate 0) · Seite 1 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> 100% des Texts in Anzeige aufrecht (/Rotate 0) · Seite 3 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> 100% des Texts in Anzeige aufrecht (/Rotate 0) · Seite 4 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> 100% des Texts in Anzeige aufrecht (/Rotate 0) · Seite 5 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> 100% des Texts in Anzeige aufrecht (/Rotate 0) · Seite 6 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> 100% des Texts in Anzeige aufrecht (/Rotate 0) · Seite 7 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> 100% des Texts in Anzeige aufrecht (/Rotate 0) · Seite 8 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> 100% des Texts in Anzeige aufrecht (/Rotate 0) · Seite 9 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> 100% des Texts in Anzeige aufrecht (/Rotate 0) · Seite 10 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> 100% des Texts in Anzeige aufrecht (/Rotate 0) · Seite 11 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> 100% des Texts in Anzeige aufrecht (/Rotate 0) · Seite 12 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> 100% des Texts in Anzeige aufrecht (/Rotate 0) · Seite 13 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> 100% des Texts in Anzeige aufrecht (/Rotate 0) · Seite 14 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> 100% des Texts in Anzeige aufrecht (/Rotate 0) · Seite 15 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> 100% des Texts in Anzeige aufrecht (/Rotate 0) · Seite 16 <span class="note">(structural:pikepdf+pdfminer)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-16-D2</strong> (v1.0.0, D) Zweck von Formularfeldern ist programmatisch bestimmbar
+     <span class="note">[0 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status not_applicable">– nicht anwendbar</span> Keine Eingabefelder <span class="note">(structural:pikepdf)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-16-S1</strong> (v1.0.0, S) Beschreibung nennt den tatsächlichen Eingabezweck
+    
+    
+    
+    
+    <details><summary>Semantische Items (0 von 0 geprüft): Regel nicht anwendbar (keine Prüfobjekte)</summary>
+      <ul></ul>
+    </details>
+  </li>
+
+</ul>
+</section>
+
+<section aria-labelledby="PER-17">
+<h4 id="PER-17">PER-17 – Bedeutung unabhängig von Farbe <span class="status pass">[✓ bestanden]</span></h4>
+<p class="note">WCAG 2.2: 1.4.1 · WCAG 3: Hue not relied on · PDF/UA-2: – · WTPDF: –</p>
+
+
+<ul>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-17-D1</strong> (v1.0.0, D) Keine Textauszeichnung, die sich nur durch Farbe unterscheidet – Score 1.00
+     <span class="note">[19 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (15, gekürzt)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> farbig, zusätzlich Link-Annotation, Unterstreichung · Seite 1 · Beleg: <q>http://www.uni-muenster.de/Rektorat/abuni/index.html</q> <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> farbig, zusätzlich Schriftschnitt, Link-Annotation · Seite 3 · Beleg: <q>§1Geltungsbereich</q> <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> farbig, zusätzlich Schriftschnitt, Link-Annotation · Seite 3 · Beleg: <q>§2ZieledesStudiumsundZweckderPrüfungen</q> <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> farbig, zusätzlich Schriftschnitt, Link-Annotation · Seite 3 · Beleg: <q>§3Zuständigkeit</q> <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> farbig, zusätzlich Schriftschnitt, Link-Annotation · Seite 3 · Beleg: <q>§4Zertifikat</q> <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> farbig, zusätzlich Schriftschnitt, Link-Annotation · Seite 3 · Beleg: <q>§5Zugangs-undZulassungsvoraussetzungen</q> <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> farbig, zusätzlich Schriftschnitt, Link-Annotation · Seite 3 · Beleg: <q>§6RegelstudienzeitundStudienumfang</q> <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> farbig, zusätzlich Schriftschnitt, Link-Annotation · Seite 3 · Beleg: <q>§7AufbaudesStudiums</q> <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> farbig, zusätzlich Schriftschnitt, Link-Annotation · Seite 3 · Beleg: <q>§8Prüfungs-undStudienleistungen</q> <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> farbig, zusätzlich Schriftschnitt, Link-Annotation · Seite 3 · Beleg: <q>§9ErwerbdesZertifikates,Gesamtnote</q> <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> farbig, zusätzlich Schriftschnitt, Link-Annotation · Seite 3 · Beleg: <q>§10Versäumnis,Ordnungsverstoß</q> <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> farbig, zusätzlich Schriftschnitt, Link-Annotation · Seite 3 · Beleg: <q>§11UngültigkeitderPrüfung</q> <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> farbig, zusätzlich Schriftschnitt, Link-Annotation · Seite 3 · Beleg: <q>§12WiederholungvonPrüfungsleistungen</q> <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> farbig, zusätzlich Schriftschnitt, Link-Annotation · Seite 3 · Beleg: <q>§13AnerkennungvonStudien-undPrüfungsleistungen</q> <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> farbig, zusätzlich Schriftschnitt, Link-Annotation · Seite 3 · Beleg: <q>§14Prüfungsausschuss</q> <span class="note">(structural:pikepdf+pdfminer)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-17-S1</strong> (v1.0.0, S) Farbkodierte Bedeutung hat eine Text- oder Symbolalternative – Score 1.00
+    
+    
+    
+    
+    <details><summary>Semantische Items (3 von 20 geprüft)</summary>
+      <ul><li>p3 run15 (Seite 3): Median 4.0 aus [4] · Konfidenz 1.00 · Die Farbe des Textes ist rein dekorativ und trägt keine eigenständige Bedeutung. Die Information (Paragraphennummer und Titel) ist vollständig über den Textinhalt erschließbar, sodass keine Farbwahrnehmung erforderlich ist. · Beleg: <q>Farbig abgesetzter Text: §5Zugangs-undZulassungsvoraussetzungen – die Bedeutung ist durch die Textzeichen selbst gegeben.</q></li><li>p3 run21 (Seite 3): Median 4.0 aus [4] · Konfidenz 0.95 · Die farbliche Darstellung der Überschriften (blau) trägt keine eigenständige Bedeutung; die Information ist vollständig im Textinhalt enthalten. Die Bedeutung ist daher ohne Farbwahrnehmung vollständig erschließbar. · Beleg: <q>Der Text &#39;§ 11 Ungültigkeit der Prüfung&#39; ist in blauer Schrift dargestellt, aber die Bedeutung ergibt sich allein aus dem Wortlaut.</q></li><li>p3 run28 (Seite 3): Median 4.0 aus [4] · Konfidenz 0.95 · Die Farbe dient nur der Hervorhebung und trägt keine eigenständige Bedeutung. Die Information ist vollständig im Text enthalten und ohne Farbwahrnehmung erschließbar. · Beleg: <q>Der Text &#39;§ 18 Inkrafttreten und Übergangsbestimmungen&#39; ist blau eingefärbt, aber die Bedeutung ist ausschließlich durch den Textinhalt gegeben.</q></li></ul>
+    </details>
+  </li>
+
+</ul>
+</section>
+
+<section aria-labelledby="PER-18">
+<h4 id="PER-18">PER-18 – Text- und Nicht-Text-Kontrast <span class="status pass">[✓ bestanden]</span></h4>
+<p class="note">WCAG 2.2: 1.4.3, 1.4.11 · WCAG 3: Text appearance · PDF/UA-2: No direct thresholds · WTPDF: –</p>
+
+
+<ul>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-18-D1</strong> (v1.0.0, D) Textkontrast erfüllt WCAG 1.4.3 – Score 1.00
+     <span class="note">[636 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (15, gekürzt)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> 21.00:1 ≥ 3.0:1 · Seite 1 · Beleg: <q>AMTLICHE</q> <span class="note">(render:pypdfium2)</span></li><li><span class="status pass">✓ bestanden</span> 21.00:1 ≥ 3.0:1 · Seite 1 · Beleg: <q>BEKANNTMACHUNGEN</q> <span class="note">(render:pypdfium2)</span></li><li><span class="status pass">✓ bestanden</span> 20.97:1 ≥ 4.5:1 · Seite 1 · Beleg: <q>Jahrgang2025</q> <span class="note">(render:pypdfium2)</span></li><li><span class="status pass">✓ bestanden</span> 20.97:1 ≥ 4.5:1 · Seite 1 · Beleg: <q>AusgegebenzuMünsteram13.März2025</q> <span class="note">(render:pypdfium2)</span></li><li><span class="status pass">✓ bestanden</span> 20.98:1 ≥ 4.5:1 · Seite 1 · Beleg: <q>Nr.16</q> <span class="note">(render:pypdfium2)</span></li><li><span class="status pass">✓ bestanden</span> 20.97:1 ≥ 4.5:1 · Seite 1 · Beleg: <q>Inhalt</q> <span class="note">(render:pypdfium2)</span></li><li><span class="status pass">✓ bestanden</span> 20.96:1 ≥ 4.5:1 · Seite 1 · Beleg: <q>Seite</q> <span class="note">(render:pypdfium2)</span></li><li><span class="status pass">✓ bestanden</span> 20.97:1 ≥ 4.5:1 · Seite 1 · Beleg: <q>PrüfungsordnungderUniversitätMünsterfürd</q> <span class="note">(render:pypdfium2)</span></li><li><span class="status pass">✓ bestanden</span> 20.96:1 ≥ 4.5:1 · Seite 1 · Beleg: <q>weiterbildendeZertifikatsstu-</q> <span class="note">(render:pypdfium2)</span></li><li><span class="status pass">✓ bestanden</span> 20.96:1 ≥ 4.5:1 · Seite 1 · Beleg: <q>dium„SustainabilityPerformanceManagement</q> <span class="note">(render:pypdfium2)</span></li><li><span class="status pass">✓ bestanden</span> 20.97:1 ≥ 4.5:1 · Seite 1 · Beleg: <q>vom26.Februar2025</q> <span class="note">(render:pypdfium2)</span></li><li><span class="status pass">✓ bestanden</span> 20.97:1 ≥ 4.5:1 · Seite 1 · Beleg: <q>1749</q> <span class="note">(render:pypdfium2)</span></li><li><span class="status pass">✓ bestanden</span> 20.95:1 ≥ 4.5:1 · Seite 1 · Beleg: <q>Digitalisierungsleitlinie</q> <span class="note">(render:pypdfium2)</span></li><li><span class="status pass">✓ bestanden</span> 20.97:1 ≥ 4.5:1 · Seite 1 · Beleg: <q>derUniversitätMünstervom05.03.2025</q> <span class="note">(render:pypdfium2)</span></li><li><span class="status pass">✓ bestanden</span> 20.97:1 ≥ 4.5:1 · Seite 1 · Beleg: <q>1766</q> <span class="note">(render:pypdfium2)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-18-D2</strong> (v1.1.0, D) Nicht-Text-Kontrast grafischer Objekte erfüllt WCAG 1.4.11
+     <span class="note">[0 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status not_applicable">– nicht anwendbar</span> Keine Vektorgrafiken in Figure-Elementen <span class="note">(render:pypdfium2)</span></li></ul>
+    </details>
+    
+  </li>
+
+</ul>
+</section>
+
+<section aria-labelledby="PER-19">
+<h4 id="PER-19">PER-19 – Textrepräsentation, Unicode, OCR <span class="status pass">[✓ bestanden]</span></h4>
+<p class="note">WCAG 2.2: 1.4.5, 1.3.1 · WCAG 3: 2.2.2 Text detectable · PDF/UA-2: 8.4 · WTPDF: –</p>
+
+
+<ul>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-19-D1</strong> (v1.0.0, D) Alle verwendeten Zeichen haben eine Unicode-Abbildung – Score 1.00
+     <span class="note">[10 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (10)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> 59 Glyphen, 0 ohne Unicode, 0 PUA ohne ActualText · Seite 20 · Font BCDEEE+MetaOffcPro-Bold <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> 364 Glyphen, 0 ohne Unicode, 0 PUA ohne ActualText · Seite 1 · Font BCDEEE+MetaOffcPro-Norm <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> 1317 Glyphen, 0 ohne Unicode, 0 PUA ohne ActualText · Seite 1 · Font BCDFEE+MetaOffcPro-Bold <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> 3797 Glyphen, 0 ohne Unicode, 0 PUA ohne ActualText · Seite 20 · Font BCDFEE+MetaOffcPro-Norm <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> 84 Glyphen, 0 ohne Unicode, 0 PUA ohne ActualText · Seite 20 · Font BCDGEE+MetaOffcPro-Norm <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> 6 Glyphen, 0 ohne Unicode, 0 PUA ohne ActualText · Seite 1 · Font BCDGEE+MetaOffcPro-NormIta <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> 41 Glyphen, 0 ohne Unicode, 0 PUA ohne ActualText · Seite 1 · Font BCDHEE+MetaOffcPro-Bold <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> 28690 Glyphen, 0 ohne Unicode, 0 PUA ohne ActualText · Seite 3 · Font BCDHEE+MetaOffcPro-Norm <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> 24 Glyphen, 0 ohne Unicode, 0 PUA ohne ActualText · Seite 19 · Font BCDIEE+MetaNormal-Roman <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> 3 Glyphen, 0 ohne Unicode, 0 PUA ohne ActualText · Seite 20 · Font SymbolMT <span class="note">(structural:pikepdf+pdfminer)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-19-D2</strong> (v1.0.0, D) Seiten mit Bildinhalt haben eine Textschicht
+     <span class="note">[0 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status not_applicable">– nicht anwendbar</span> Keine überwiegend bildbasierten Seiten <span class="note">(structural:pikepdf+pdfminer)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-19-D3</strong> (v1.1.0, D) Extrahierbarer Text entspricht dem Seitenbild (OCR-Abgleich) – Score 1.00
+     <span class="note">[5 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (5)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> 91% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng) · Seite 1 · Beleg: <q>nicht im Bild gefunden: [&#39;fur&#39;, &#39;munster&#39;, &#39;prufungsordnung&#39;]</q> <span class="note">(ocr:tesseract)</span></li><li><span class="status pass">✓ bestanden</span> 93% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng) · Seite 4 · Beleg: <q>nicht im Bild gefunden: [&#39;durchgefuhrt&#39;, &#39;forschungsstande&#39;, &#39;munster&#39;, &#39;prufungen&#39;, &#39;prufungsausschuss&#39;, &#39;prufungsordnung&#39;, &#39;verfugen&#39;, &#39;zertifikatsprufungen&#39;]</q> <span class="note">(ocr:tesseract)</span></li><li><span class="status pass">✓ bestanden</span> 91% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng) · Seite 10 · Beleg: <q>nicht im Bild gefunden: [&#39;berucksichtigung&#39;, &#39;einschlie&#39;, &#39;erhohen&#39;, &#39;genugt&#39;, &#39;konnen&#39;, &#39;lich&#39;, &#39;modulabschlussprufungen&#39;, &#39;prufungsausschusses&#39;]</q> <span class="note">(ocr:tesseract)</span></li><li><span class="status pass">✓ bestanden</span> 88% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng) · Seite 14 · Beleg: <q>nicht im Bild gefunden: [&#39;anschlie&#39;, &#39;end&#39;, &#39;endgultig&#39;, &#39;endgultiges&#39;, &#39;erhalb&#39;, &#39;erhalt&#39;, &#39;fur&#39;, &#39;gema&#39;]</q> <span class="note">(ocr:tesseract)</span></li><li><span class="status pass">✓ bestanden</span> 91% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng) · Seite 16 · Beleg: <q>nicht im Bild gefunden: [&#39;angehorenden&#39;, &#39;durchfuhrung&#39;, &#39;konnen&#39;, &#39;munster&#39;, &#39;protokollfuhrung&#39;, &#39;prufungen&#39;, &#39;prufungs&#39;, &#39;prufungsausschuss&#39;]</q> <span class="note">(ocr:tesseract)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-19-S1</strong> (v1.2.0, S) Text der Seite ist korrekt und vollständig extrahierbar – Score 0.92
+    
+    
+    
+    
+    <details><summary>Semantische Items (3 von 20 geprüft)</summary>
+      <ul><li>page 1 (Seite 1): Median 4.0 aus [4] · Konfidenz 0.95 · Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Das Logo ist eine getaggte Abbildung mit Alternativtext und daher abgedeckt. Es sind keine Fehler im extrahierten Text erkennbar. · Beleg: <q>Der Text enthält alle sichtbaren Elemente wie &#39;AMTLICHE BEKANNTMACHUNGEN&#39;, &#39;Jahrgang 2025&#39;, &#39;Prüfungsordnung...&#39;, &#39;Digitalisierungsleitlinie...&#39;, &#39;Herausgegeben vom&#39;, &#39;Rektor der Universität Münster&#39;, &#39;Schlossplatz 2, 48149 Münster&#39;, &#39;AB Uni 2025/16&#39; und die URL. Das Logo ist als getaggte Abbildung mit Alt-Text vorhanden.</q></li><li>page 9 (Seite 9): Median 4.0 aus [4] · Konfidenz 0.95 · Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder. Es sind keine offensichtlichen Fehler wie Zeichenmüll, zerstückelte Wörter oder fehlende Passagen erkennbar. Es gibt keine Abbildungen oder Formeln, die separat zu bewerten wären. · Beleg: <q>Der Text beginnt mit &#39;der*dem einzelnen Kandidierenden...&#39; und endet mit &#39;3,0 = befriedigend (eine Leistung, die durchschnittlichen Anforderungen entspricht)&#39; sowie der Seitenzahl &#39;1755&#39;. Alle sichtbaren Textblöcke sind vollständig vorhanden.</q></li><li>page 20 (Seite 20): Median 3.0 aus [3] · Konfidenz 0.95 · Der extrahierte Text gibt den sichtbaren Text weitgehend korrekt wieder, enthält aber mehrere kleine Fehler wie Dopplungen, fehlende Leerzeichen und Tippfehler. · Beleg: <q>Im extrahierten Text steht &#39;Nordrhein-Westfalen Westfalen&#39; (Dopplung), &#39;GV. NRW.S. 90&#39; (fehlendes Leerzeichen) und &#39;Digitalisierungsleitline&#39; statt &#39;Digitalisierungsleitlinie&#39;.</q></li></ul>
+    </details>
+  </li>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-19-V1</strong> (v1.0.0, D) veraPDF-Regeln zu Text, Fonts und Unicode (Mapping) – Score 1.00
+     <span class="note">[14 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (14)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> ISO_14289_1|7.21.3.1|1: 3 Prüfungen bestanden · ISO_14289_1|7.21.3.1|1 <span class="note">(validator:verapdf 1.30.0 ua1)</span></li><li><span class="status pass">✓ bestanden</span> ISO_14289_1|7.21.3.2|1: 3 Prüfungen bestanden · ISO_14289_1|7.21.3.2|1 <span class="note">(validator:verapdf 1.30.0 ua1)</span></li><li><span class="status pass">✓ bestanden</span> ISO_14289_1|7.21.3.3|1: 3 Prüfungen bestanden · ISO_14289_1|7.21.3.3|1 <span class="note">(validator:verapdf 1.30.0 ua1)</span></li><li><span class="status pass">✓ bestanden</span> ISO_14289_1|7.21.4.1|1: 14 Prüfungen bestanden · ISO_14289_1|7.21.4.1|1 <span class="note">(validator:verapdf 1.30.0 ua1)</span></li><li><span class="status pass">✓ bestanden</span> ISO_14289_1|7.21.4.1|2: 1605 Prüfungen bestanden · ISO_14289_1|7.21.4.1|2 <span class="note">(validator:verapdf 1.30.0 ua1)</span></li><li><span class="status pass">✓ bestanden</span> ISO_14289_1|7.21.4.2|2: 3 Prüfungen bestanden · ISO_14289_1|7.21.4.2|2 <span class="note">(validator:verapdf 1.30.0 ua1)</span></li><li><span class="status pass">✓ bestanden</span> ISO_14289_1|7.21.5|1: 1605 Prüfungen bestanden · ISO_14289_1|7.21.5|1 <span class="note">(validator:verapdf 1.30.0 ua1)</span></li><li><span class="status pass">✓ bestanden</span> ISO_14289_1|7.21.6|1: 8 Prüfungen bestanden · ISO_14289_1|7.21.6|1 <span class="note">(validator:verapdf 1.30.0 ua1)</span></li><li><span class="status pass">✓ bestanden</span> ISO_14289_1|7.21.6|2: 8 Prüfungen bestanden · ISO_14289_1|7.21.6|2 <span class="note">(validator:verapdf 1.30.0 ua1)</span></li><li><span class="status pass">✓ bestanden</span> ISO_14289_1|7.21.6|3: 8 Prüfungen bestanden · ISO_14289_1|7.21.6|3 <span class="note">(validator:verapdf 1.30.0 ua1)</span></li><li><span class="status pass">✓ bestanden</span> ISO_14289_1|7.21.6|4: 8 Prüfungen bestanden · ISO_14289_1|7.21.6|4 <span class="note">(validator:verapdf 1.30.0 ua1)</span></li><li><span class="status pass">✓ bestanden</span> ISO_14289_1|7.21.7|1: 1605 Prüfungen bestanden · ISO_14289_1|7.21.7|1 <span class="note">(validator:verapdf 1.30.0 ua1)</span></li><li><span class="status pass">✓ bestanden</span> ISO_14289_1|7.21.7|2: 1605 Prüfungen bestanden · ISO_14289_1|7.21.7|2 <span class="note">(validator:verapdf 1.30.0 ua1)</span></li><li><span class="status pass">✓ bestanden</span> ISO_14289_1|7.21.8|1: 1604 Prüfungen bestanden · ISO_14289_1|7.21.8|1 <span class="note">(validator:verapdf 1.30.0 ua1)</span></li></ul>
+    </details>
+    
+  </li>
+
+</ul>
+</section>
+
+<section aria-labelledby="PER-20">
+<h4 id="PER-20">PER-20 – Vergrößerung, Reflow, Textanpassung <span class="status pass">[✓ bestanden]</span></h4>
+<p class="note">WCAG 2.2: 1.4.4, 1.4.10, 1.4.12 · WCAG 3: 2.2.1 Text appearance, adjustable viewport · PDF/UA-2: 8.2, 8.4 (partial) · WTPDF: Annex B.1 (I)</p>
+
+
+<ul>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-20-D1</strong> (v1.1.0, D) Voraussetzungen für Reflow und alternative Darstellung – Score 1.00
+     <span class="note">[3 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (3)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> getaggt: True, Marked: True <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> 100.0% des sichtbaren Texts im Strukturbaum (Schwelle 95%) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> 0 Zeichen ohne Unicode-Abbildung <span class="note">(structural:pikepdf+pdfminer)</span></li></ul>
+    </details>
+    
+  </li>
+
+</ul>
+</section>
+
+<section aria-labelledby="PER-21">
+<h4 id="PER-21">PER-21 – Audio- und Hover-Inhalte <span class="status not_applicable">[– nicht anwendbar]</span></h4>
+<p class="note">WCAG 2.2: 1.4.2, 1.4.13 · WCAG 3: – · PDF/UA-2: 8.9, 8.13 (partial) · WTPDF: –</p>
+<p class="note">Katalog-Hinweis: PDF/UA-2 8.13: keine veraPDF-Regel unter dieser Klausel; Klauseltitel gegen ISO 14289-2 prüfen.</p>
+
+<ul>
+
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-21-D1</strong> (v1.0.0, D) Keine automatisch startenden Medien oder Hover-Aktionen
+     <span class="note">[0 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status not_applicable">– nicht anwendbar</span> Keine Medien oder Hover-Aktionen <span class="note">(structural:pikepdf)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-21-S1</strong> (v1.0.0, S) Hover-/Fokus-Inhalte sind steuerbar (Skriptprüfung)
+    
+    
+    
+    
+    <details><summary>Semantische Items (0 von 0 geprüft): Regel nicht anwendbar (keine Prüfobjekte)</summary>
+      <ul></ul>
+    </details>
+  </li>
+
+</ul>
+</section>
+
+
+<h3 id="p-operable">Bedienbar (Operable)</h3>
+<table>
+  <caption class="note">Anforderungen – Bedienbar (Operable)</caption>
+  <thead><tr><th scope="col">ID</th><th scope="col">Anforderung</th><th scope="col">Stufe/Typ</th><th scope="col">Status</th><th scope="col">t</th><th scope="col">s</th></tr></thead>
+  <tbody>
+  
+  <tr><th scope="row"><a href="#OPE-01">OPE-01</a></th><td>Tastaturbedienung</td><td>core / D</td>
+      <td class="status pass">✓ bestanden</td><td>1.00</td><td>–</td></tr>
+  
+  <tr><th scope="row"><a href="#OPE-02">OPE-02</a></th><td>Zeitlimits und Bewegung</td><td>core / H</td>
+      <td class="status not_applicable">– nicht anwendbar</td><td>–</td><td>–</td></tr>
+  
+  <tr><th scope="row"><a href="#OPE-03">OPE-03</a></th><td>Blitzende Inhalte</td><td>core / D</td>
+      <td class="status not_applicable">– nicht anwendbar</td><td>–</td><td>–</td></tr>
+  
+  <tr><th scope="row"><a href="#OPE-04">OPE-04</a></th><td>Titel und Metadaten</td><td>core / H</td>
+      <td class="status fail">✗ nicht bestanden (Einzelmangel)</td><td>1.00</td><td>0.50</td></tr>
+  
+  <tr><th scope="row"><a href="#OPE-05">OPE-05</a></th><td>Lesezeichen, TOC, Seitenlabels</td><td>core / H</td>
+      <td class="status pass">✓ bestanden</td><td>1.00</td><td>0.75</td></tr>
+  
+  <tr><th scope="row"><a href="#OPE-06">OPE-06</a></th><td>Aussagekräftige Überschriften und Labels</td><td>core / S</td>
+      <td class="status pass">✓ bestanden</td><td>–</td><td>0.75</td></tr>
+  
+  <tr><th scope="row"><a href="#OPE-07">OPE-07</a></th><td>Links und Linkzweck</td><td>core / H</td>
+      <td class="status pass">✓ bestanden</td><td>1.00</td><td>0.83</td></tr>
+  
+  <tr><th scope="row"><a href="#OPE-08">OPE-08</a></th><td>Fokusreihenfolge und sichtbarer Fokus</td><td>core / H</td>
+      <td class="status pass">✓ bestanden</td><td>1.00</td><td>1.00</td></tr>
+  
+  <tr><th scope="row"><a href="#OPE-09">OPE-09</a></th><td>Zeiger, Gesten, Alternativen</td><td>core / H</td>
+      <td class="status pass">✓ bestanden</td><td>1.00</td><td>–</td></tr>
+  
+  <tr><th scope="row"><a href="#OPE-10">OPE-10</a></th><td>Zielgröße und Abstand</td><td>core / D</td>
+      <td class="status pass">✓ bestanden</td><td>1.00</td><td>–</td></tr>
+  
+  </tbody>
+</table>
+
+<section aria-labelledby="OPE-01">
+<h4 id="OPE-01">OPE-01 – Tastaturbedienung <span class="status pass">[✓ bestanden]</span></h4>
+<p class="note">WCAG 2.2: 2.1.1, 2.1.2, 2.1.4 · WCAG 3: 2.4 Keyboard input · PDF/UA-2: 8.9, 8.10 (partial) · WTPDF: –</p>
+
+
+<ul>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>OPE-01-D1</strong> (v1.0.0, D) Interaktive Elemente sind im Strukturbaum erreichbar – Score 1.00
+     <span class="note">[44 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (15, gekürzt)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> Link in Link · Seite 1 · Annot p1#0 · Link #11 357 0 R (Document/Sect/Sect/P/Link) <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> Link in Link · Seite 3 · Annot p3#0 · Link #21 367 0 R (Document/Sect/P/Link) <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> Link in Link · Seite 3 · Annot p3#1 · Link #22 368 0 R (Document/Sect/P/Link) <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> Link in Link · Seite 3 · Annot p3#2 · Link #23 369 0 R (Document/Sect/P/Link) <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> Link in Link · Seite 3 · Annot p3#3 · Link #24 370 0 R (Document/Sect/P/Link) <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> Link in Link · Seite 3 · Annot p3#4 · Link #25 371 0 R (Document/Sect/P/Link) <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> Link in Link · Seite 3 · Annot p3#5 · Link #26 372 0 R (Document/Sect/P/Link) <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> Link in Link · Seite 3 · Annot p3#6 · Link #27 373 0 R (Document/Sect/P/Link) <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> Link in Link · Seite 3 · Annot p3#7 · Link #28 374 0 R (Document/Sect/P/Link) <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> Link in Link · Seite 3 · Annot p3#8 · Link #29 375 0 R (Document/Sect/P/Link) <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> Link in Link · Seite 3 · Annot p3#9 · Link #30 376 0 R (Document/Sect/P/Link) <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> Link in Link · Seite 3 · Annot p3#10 · Link #31 377 0 R (Document/Sect/P/Link) <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> Link in Link · Seite 3 · Annot p3#11 · Link #32 378 0 R (Document/Sect/P/Link) <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> Link in Link · Seite 3 · Annot p3#12 · Link #33 379 0 R (Document/Sect/P/Link) <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> Link in Link · Seite 3 · Annot p3#13 · Link #34 380 0 R (Document/Sect/P/Link) <span class="note">(structural:pikepdf)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>OPE-01-D2</strong> (v1.0.0, D) Keine ableitbaren Tastaturfallen in Skripten
+     <span class="note">[0 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status not_applicable">– nicht anwendbar</span> Kein JavaScript <span class="note">(static:script-analysis)</span></li></ul>
+    </details>
+    
+  </li>
+
+</ul>
+</section>
+
+<section aria-labelledby="OPE-02">
+<h4 id="OPE-02">OPE-02 – Zeitlimits und Bewegung <span class="status not_applicable">[– nicht anwendbar]</span></h4>
+<p class="note">WCAG 2.2: 2.2.1, 2.2.2 · WCAG 3: – · PDF/UA-2: 8.13 (partial) · WTPDF: –</p>
+<p class="note">Katalog-Hinweis: PDF/UA-2 8.13: siehe PER-21.</p>
+
+<ul>
+
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>OPE-02-D1</strong> (v1.0.0, D) Keine unkontrollierten Zeitvorgaben oder Bewegungen
+     <span class="note">[0 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status not_applicable">– nicht anwendbar</span> Keine Zeitvorgaben, Animationen oder Timer <span class="note">(structural:pikepdf)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>OPE-02-S1</strong> (v1.0.0, S) Zeitbegrenzungen in Skripten sind steuerbar
+    
+    
+    
+    
+    <details><summary>Semantische Items (0 von 0 geprüft): Regel nicht anwendbar (keine Prüfobjekte)</summary>
+      <ul></ul>
+    </details>
+  </li>
+
+</ul>
+</section>
+
+<section aria-labelledby="OPE-03">
+<h4 id="OPE-03">OPE-03 – Blitzende Inhalte <span class="status not_applicable">[– nicht anwendbar]</span></h4>
+<p class="note">WCAG 2.2: 2.3.1 · WCAG 3: – · PDF/UA-2: No direct equivalent · WTPDF: –</p>
+
+
+<ul>
+
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>OPE-03-D1</strong> (v1.0.0, D) Blitzende Inhalte
+     <span class="note">[0 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status not_applicable">– nicht anwendbar</span> Keine Video-, Animations- oder Medieninhalte <span class="note">(structural:pikepdf)</span></li></ul>
+    </details>
+    
+  </li>
+
+</ul>
+</section>
+
+<section aria-labelledby="OPE-04">
+<h4 id="OPE-04">OPE-04 – Titel und Metadaten <span class="status fail">[✗ nicht bestanden]</span></h4>
+<p class="note">WCAG 2.2: 2.4.2 · WCAG 3: 2.7.2 User orientation · PDF/UA-2: 8.11 · WTPDF: –</p>
+
+
+<ul>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>OPE-04-D1</strong> (v1.0.0, D) Titel in Metadaten vorhanden und wird angezeigt – Score 1.00
+     <span class="note">[2 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (2)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> XMP vorhanden, dc:title = &#39;AMTLICHE BEKANNTMACHUNGEN&#39; · Catalog /Metadata <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> /DisplayDocTitle = True · Catalog /ViewerPreferences <span class="note">(structural:pikepdf)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>OPE-04-D2</strong> (v1.0.0, D) Titel ist kein Platzhalter – Score 1.00
+     <span class="note">[1 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> Titel &#39;AMTLICHE BEKANNTMACHUNGEN&#39; <span class="note">(structural:pikepdf)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status fail">✗ nicht bestanden</span> <strong>OPE-04-S1</strong> (v1.0.0, S) Titel beschreibt das Dokument <span class="note">[plausibles Risiko]</span> – Score 0.50
+    
+    
+    
+    
+    <details><summary>Semantische Items (1 von 1 geprüft)</summary>
+      <ul><li>title (Seite 1): Median 2.0 aus [2] · Konfidenz 0.90 · Der Titel &#39;AMTLICHE BEKANNTMACHUNGEN&#39; benennt die Art des Dokuments, aber nicht das konkrete Thema oder den spezifischen Zweck der enthaltenen Bekanntmachungen. Er ist daher nur teilweise beschreibend. · Beleg: <q>Titel im PDF: &#39;AMTLICHE BEKANNTMACHUNGEN&#39;; erste Überschrift: &#39;AMTLICHE BEKANNTMACHUNGEN&#39;</q></li></ul>
+    </details>
+  </li>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>OPE-04-V1</strong> (v1.0.0, D) veraPDF-Regeln zu Metadaten (Mapping) – Score 1.00
+     <span class="note">[2 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (2)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> ISO_14289_1|7.1|8: 1 Prüfungen bestanden · ISO_14289_1|7.1|8 <span class="note">(validator:verapdf 1.30.0 ua1)</span></li><li><span class="status pass">✓ bestanden</span> ISO_14289_1|7.1|10: 1 Prüfungen bestanden · ISO_14289_1|7.1|10 <span class="note">(validator:verapdf 1.30.0 ua1)</span></li></ul>
+    </details>
+    
+  </li>
+
+</ul>
+</section>
+
+<section aria-labelledby="OPE-05">
+<h4 id="OPE-05">OPE-05 – Lesezeichen, TOC, Seitenlabels <span class="status pass">[✓ bestanden]</span></h4>
+<p class="note">WCAG 2.2: 2.4.1, 2.4.5 (context-dependent) · WCAG 3: 2.7.2 User orientation · PDF/UA-2: 8.2.5.8, 8.12 · WTPDF: –</p>
+<p class="note">Katalog-Hinweis: PDF/UA-2 8.12: keine veraPDF-Regel unter dieser Klausel; Klauseltitel gegen ISO 14289-2 prüfen.</p>
+
+<ul>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>OPE-05-D1</strong> (v1.0.0, D) Lesezeichen oder Inhaltsverzeichnis ab konfigurierter Seitenzahl – Score 1.00
+     <span class="note">[1 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> 25 Lesezeichen, 0 TOC-Elemente bei 21 Seiten <span class="note">(structural:pikepdf)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>OPE-05-D2</strong> (v1.0.0, D) Lesezeichenziele sind gültig – Score 1.00
+     <span class="note">[25 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (15, gekürzt)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> &#39;AMTLICHE BEKANNTMACHUNGEN&#39;: ok · Seite 1 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> &#39;Inhalt Seite&#39;: ok · Seite 1 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> &#39;Prüfungsordnung&#39;: ok · Seite 3 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> &#39;der Universität Münster für das weiterbildende Zertifikatsstudium „Sustainability Performance Management“&#39;: ok · Seite 3 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> &#39;vom 26. Februar 2025&#39;: ok · Seite 3 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> &#39;§ 1 Geltungsbereich&#39;: ok · Seite 4 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> &#39;§ 2 Ziele des Studiums und Zweck der Prüfungen&#39;: ok · Seite 4 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> &#39;§ 3 Zuständigkeit&#39;: ok · Seite 4 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> &#39;§ 4 Zertifikat&#39;: ok · Seite 5 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> &#39;§ 5 Zugangs- und Zulassungsvoraussetzungen&#39;: ok · Seite 5 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> &#39;§ 6 Regelstudienzeit und Studienumfang&#39;: ok · Seite 7 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> &#39;§ 7 Aufbau des Studiums&#39;: ok · Seite 7 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> &#39;§ 8 Prüfungs- und Studienleistungen&#39;: ok · Seite 8 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> &#39;§ 9 Erwerb des Zertifikates, Gesamtnote&#39;: ok · Seite 11 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> &#39;§ 10 Versäumnis, Ordnungsverstoß&#39;: ok · Seite 11 <span class="note">(structural:pikepdf)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>OPE-05-D3</strong> (v1.0.0, D) Seitenlabels sind gültig
+     <span class="note">[0 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status not_applicable">– nicht anwendbar</span> Keine /PageLabels <span class="note">(structural:pikepdf)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>OPE-05-S1</strong> (v1.0.0, S) Lesezeichen passen zu den Inhalten – Score 0.75
+    
+    
+    
+    
+    <details><summary>Semantische Items (1 von 1 geprüft)</summary>
+      <ul><li>outline: Median 3.0 aus [3] · Konfidenz 0.80 · Die Lesezeichen sind vollständig vorhanden und führen zu den richtigen Seiten, aber die Hierarchie der Lesezeichen entspricht nicht exakt der Überschriftenstruktur: &#39;der Universität Münster...&#39; und &#39;vom 26. Februar 2025&#39; sind als Unterpunkte von &#39;Prüfungsordnung&#39; angelegt, obwohl sie als H1 ausgezeichnet sind; auch die Paragraphen sind unterschiedlich tief verschachtelt. · Beleg: <q>Lesezeichen: &#39;Prüfungsordnung -&gt; S. 3&#39; mit Unterpunkten &#39;der Universität Münster... -&gt; S. 3&#39; und &#39;vom 26. Februar 2025 -&gt; S. 3&#39;; Überschriften: alle drei als H1 (S. 3) getaggt.</q></li></ul>
+    </details>
+  </li>
+
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>OPE-05-V1</strong> (v1.0.0, D) veraPDF-Regeln zu TOC und Zielen (Mapping)
+     <span class="note">[0 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status not_applicable">– nicht anwendbar</span> Keine zugeordneten Validator-Regeln mit geprüften Objekten <span class="note">(validator:verapdf)</span></li></ul>
+    </details>
+    
+  </li>
+
+</ul>
+</section>
+
+<section aria-labelledby="OPE-06">
+<h4 id="OPE-06">OPE-06 – Aussagekräftige Überschriften und Labels <span class="status pass">[✓ bestanden]</span></h4>
+<p class="note">WCAG 2.2: 2.4.6 · WCAG 3: 2.7.3 Heading structure available · PDF/UA-2: 8.2.5.12, 8.10 · WTPDF: –</p>
+
+
+<ul>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>OPE-06-S1</strong> (v1.0.0, S) Überschriften beschreiben den folgenden Inhalt – Score 0.75
+    
+    
+    
+    
+    <details><summary>Semantische Items (3 von 25 geprüft)</summary>
+      <ul><li>heading#6 (Seite 1): Median 1.0 aus [1] · Konfidenz 0.90 · Die Überschrift &#39;Inhalt Seite&#39; ist sehr vage und benennt weder Thema noch Zweck des Abschnitts präzise. Sie lässt lediglich vermuten, dass es sich um ein Inhaltsverzeichnis handelt, ohne den konkreten Inhalt zu beschreiben. · Beleg: <q>Überschrift: &#39;Inhalt Seite&#39;</q></li><li>heading#222 (Seite 11): Median 4.0 aus [4] · Konfidenz 0.95 · Die Überschrift benennt mit „Versäumnis“ und „Ordnungsverstoß“ präzise das Thema des Abschnitts, der das Nichterscheinen bzw. den Rücktritt von Prüfungen und die Folgen behandelt. · Beleg: <q>Überschrift: „§ 10 Versäumnis, Ordnungsverstoß“; Inhalt: „Eine Prüfungsleistung gilt als mit „nicht ausreichend“ (5,0) bewertet, wenn die zu prüfende Person zu einem Prüfungstermin ohne wichtigen Grund nicht erscheint …“</q></li><li>heading#327 (Seite 17): Median 4.0 aus [4] · Konfidenz 1.00 · Die Überschrift benennt präzise das Thema des Abschnitts: Prüfende und Beisitzende. Der folgende Inhalt behandelt genau diese Personen und ihre Bestellung. · Beleg: <q>Überschrift: &#39;§ 15 Prüfende und Beisitzende&#39;; Inhalt beginnt mit &#39;Die vorsitzende Person des Prüfungsausschusses bestellt die Prüfenden und Beisitzenden.&#39;</q></li></ul>
+    </details>
+  </li>
+
+</ul>
+</section>
+
+<section aria-labelledby="OPE-07">
+<h4 id="OPE-07">OPE-07 – Links und Linkzweck <span class="status pass">[✓ bestanden]</span></h4>
+<p class="note">WCAG 2.2: 2.4.4 · WCAG 3: 2.3.5 Interactive elements · PDF/UA-2: 8.2.5.20, 8.9 · WTPDF: –</p>
+
+
+<ul>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>OPE-07-D1</strong> (v1.0.0, D) Links sind als Link-Element mit Annotation im Baum – Score 1.00
+     <span class="note">[44 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (15, gekürzt)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> in Link, Text &#39;http://www.uni - muenster.de/Rektorat/ab&#39; · Seite 1 · Annot p1#0 · Link #11 357 0 R (Document/Sect/Sect/P/Link) <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> in Link, Text &#39;§1 Geltungsbereich&#39; · Seite 3 · Annot p3#0 · Link #21 367 0 R (Document/Sect/P/Link) <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> in Link, Text &#39;§2 Ziele des Studiums und Zweck der Prüf&#39; · Seite 3 · Annot p3#1 · Link #22 368 0 R (Document/Sect/P/Link) <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> in Link, Text &#39;§3 Zuständigkeit&#39; · Seite 3 · Annot p3#2 · Link #23 369 0 R (Document/Sect/P/Link) <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> in Link, Text &#39;§4 Zertifikat&#39; · Seite 3 · Annot p3#3 · Link #24 370 0 R (Document/Sect/P/Link) <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> in Link, Text &#39;§5 Zugangs - und Zulassungsvoraussetzung&#39; · Seite 3 · Annot p3#4 · Link #25 371 0 R (Document/Sect/P/Link) <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> in Link, Text &#39;§6 Regelstudienzeit und Studienumfang&#39; · Seite 3 · Annot p3#5 · Link #26 372 0 R (Document/Sect/P/Link) <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> in Link, Text &#39;§7 Aufbau des Studiums&#39; · Seite 3 · Annot p3#6 · Link #27 373 0 R (Document/Sect/P/Link) <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> in Link, Text &#39;§8 Prüfungs - und Studienleistungen&#39; · Seite 3 · Annot p3#7 · Link #28 374 0 R (Document/Sect/P/Link) <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> in Link, Text &#39;§9 Erwerb des Zertifikates, Gesamtnote&#39; · Seite 3 · Annot p3#8 · Link #29 375 0 R (Document/Sect/P/Link) <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> in Link, Text &#39;§10 Versäumnis, Ordnungsve rstoß&#39; · Seite 3 · Annot p3#9 · Link #30 376 0 R (Document/Sect/P/Link) <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> in Link, Text &#39;§11 Ungültigkeit der Prüfung&#39; · Seite 3 · Annot p3#10 · Link #31 377 0 R (Document/Sect/P/Link) <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> in Link, Text &#39;§12 Wiederholung von Prüfungsleistungen&#39; · Seite 3 · Annot p3#11 · Link #32 378 0 R (Document/Sect/P/Link) <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> in Link, Text &#39;§13 Anerkennung von Studien - und Prüfun&#39; · Seite 3 · Annot p3#12 · Link #33 379 0 R (Document/Sect/P/Link) <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> in Link, Text &#39;§14 Prüfungsausschuss&#39; · Seite 3 · Annot p3#13 · Link #34 380 0 R (Document/Sect/P/Link) <span class="note">(structural:pikepdf)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>OPE-07-D2</strong> (v1.0.0, D) Linkziele sind gültig – Score 1.00
+     <span class="note">[44 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (15, gekürzt)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> Ziel: http://www.uni-muenster.de/Rektorat/abuni/index.html · Seite 1 · Annot p1#0 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> Ziel: page 4 · Seite 3 · Annot p3#0 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> Ziel: page 4 · Seite 3 · Annot p3#1 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> Ziel: page 4 · Seite 3 · Annot p3#2 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> Ziel: page 5 · Seite 3 · Annot p3#3 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> Ziel: page 5 · Seite 3 · Annot p3#4 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> Ziel: page 7 · Seite 3 · Annot p3#5 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> Ziel: page 7 · Seite 3 · Annot p3#6 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> Ziel: page 8 · Seite 3 · Annot p3#7 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> Ziel: page 11 · Seite 3 · Annot p3#8 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> Ziel: page 11 · Seite 3 · Annot p3#9 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> Ziel: page 13 · Seite 3 · Annot p3#10 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> Ziel: page 13 · Seite 3 · Annot p3#11 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> Ziel: page 14 · Seite 3 · Annot p3#12 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> Ziel: page 15 · Seite 3 · Annot p3#13 <span class="note">(structural:pikepdf)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>OPE-07-S1</strong> (v1.0.0, S) Linkzweck ist aus Linktext und Kontext verständlich – Score 0.83
+    
+    
+    
+    
+    <details><summary>Semantische Items (3 von 44 geprüft)</summary>
+      <ul><li>link p3#5 (Seite 3): Median 4.0 aus [4] · Konfidenz 1.00 · Der Linktext ist eindeutig und beschreibt präzise den Inhalt des Ziels (Regelstudienzeit und Studienumfang). Der Zweck ist ohne visuellen Kontext verständlich. · Beleg: <q>Linktext: §6 Regelstudienzeit und Studienumfang</q></li><li>link p3#15 (Seite 3): Median 4.0 aus [4] · Konfidenz 1.00 · Der Linktext ist eindeutig beschreibend und nennt den Inhalt des Ziels (Abschlusszeugnis und Zertifikat). Der Zweck ist ohne visuellen Kontext verständlich. · Beleg: <q>Linktext: &#39;§16 Abschlusszeugnis und Zertifikat&#39;</q></li><li>link p14#0 (Seite 14): Median 2.0 aus [2] · Konfidenz 0.90 · Der Linktext ist lediglich eine Paragraphenangabe (&#34;§§ 4&#34;) und ohne den umgebenden Kontext nicht als Linkzweck erkennbar. Erst aus der Zeile &#34;gem. §§ 4, 16 Abs. 1&#34; wird deutlich, dass der Link auf die entsprechende Rechtsnorm verweist. Der Linktext selbst ist unklar, der Zweck ist nur aus dem Kontext erschließbar. · Beleg: <q>Linktext: &#34;§§ 4 ,&#34; | Umgebende Zeile: &#34;teilnehmende Person endgültig kein Zertifikat gem. §§ 4, 16 Abs. 1 und darf keine weiteren&#34; | Ziel: page 5</q></li></ul>
+    </details>
+  </li>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>OPE-07-V1</strong> (v1.0.0, D) veraPDF-Regeln zu Links (Mapping) – Score 1.00
+     <span class="note">[3 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (3)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> ISO_14289_1|7.18.1|2: 19 Prüfungen bestanden · ISO_14289_1|7.18.1|2 <span class="note">(validator:verapdf 1.30.0 ua1)</span></li><li><span class="status pass">✓ bestanden</span> ISO_14289_1|7.18.5|1: 19 Prüfungen bestanden · ISO_14289_1|7.18.5|1 <span class="note">(validator:verapdf 1.30.0 ua1)</span></li><li><span class="status pass">✓ bestanden</span> ISO_14289_1|7.18.5|2: 19 Prüfungen bestanden · ISO_14289_1|7.18.5|2 <span class="note">(validator:verapdf 1.30.0 ua1)</span></li></ul>
+    </details>
+    
+  </li>
+
+</ul>
+</section>
+
+<section aria-labelledby="OPE-08">
+<h4 id="OPE-08">OPE-08 – Fokusreihenfolge und sichtbarer Fokus <span class="status pass">[✓ bestanden]</span></h4>
+<p class="note">WCAG 2.2: 2.4.3, 2.4.7, 2.4.11 · WCAG 3: 2.3.3 Focus order meaningful · PDF/UA-2: 8.9, 8.10 (partial) · WTPDF: –</p>
+
+
+<ul>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>OPE-08-D1</strong> (v1.0.0, D) Tab-Reihenfolge folgt der Struktur – Score 1.00
+     <span class="note">[12 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (12)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> /Tabs = S · Seite 1 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> /Tabs = S · Seite 3 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> /Tabs = S · Seite 4 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> /Tabs = S · Seite 5 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> /Tabs = S · Seite 9 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> /Tabs = S · Seite 11 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> /Tabs = S · Seite 12 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> /Tabs = S · Seite 13 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> /Tabs = S · Seite 14 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> /Tabs = S · Seite 16 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> /Tabs = S · Seite 17 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> /Tabs = S · Seite 18 <span class="note">(structural:pikepdf)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>OPE-08-S1</strong> (v1.0.0, S) Fokusreihenfolge ist logisch – Score 1.00
+    
+    
+    
+    
+    <details><summary>Semantische Items (3 von 10 geprüft)</summary>
+      <ul><li>page 4 (Seite 4): Median 4.0 aus [4] · Konfidenz 0.95 · Die Fokusreihenfolge der beiden Links entspricht der natürlichen Lesereihenfolge des Dokuments von oben nach unten. Der erste Link (§ 5 Abs. 1) erscheint im oberen Textabschnitt, der zweite Link (§ 14) im unteren Abschnitt. Es gibt keine Sprünge oder Unregelmäßigkeiten. · Beleg: <q>Link 1: &#39;§ 5 Abs. 1&#39; bei (210,287) erscheint vor Link 2: &#39;§ 14&#39; bei (431,629), entsprechend der Position im Textfluss.</q></li><li>page 9 (Seite 9): Median 4.0 aus [4] · Konfidenz 0.95 · Die Fokusreihenfolge der beiden Links entspricht der natürlichen Lesereihenfolge des Textes: Der Verweis auf § 5 erscheint im Fließtext vor dem Verweis auf § 12. Die Positionen (y=520 und y=647) bestätigen die Abfolge von oben nach unten. Es gibt keine Sprünge oder Unlogik. · Beleg: <q>Link 1: § 5 @(326,520) erscheint vor Link 2: § 12 . @(246,647) in der Strukturreihenfolge, entsprechend der Textposition.</q></li><li>page 18 (Seite 18): Median 4.0 aus [4] · Konfidenz 1.00 · Die Fokusreihenfolge der Links entspricht der Lesereihenfolge des Inhalts: Zuerst der Verweis in Absatz (7) (aufgeteilt in zwei Links wegen Zeilenumbruch), dann der zweite Verweis in Absatz (7), schließlich der Verweis in § 16. Keine Sprünge oder willkürliche Anordnung. · Beleg: <q>Links in Strukturreihenfolge: 1. &#39;§ 12, Sätze&#39; (470,202), 2. &#39;4 und 5&#39; (63,223), 3. &#39;§ 12, Sätze 4 und 5&#39; (216,244), 4. &#39;§ 9&#39; (206,320) – folgt der Textposition.</q></li></ul>
+    </details>
+  </li>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>OPE-08-V1</strong> (v1.0.0, D) veraPDF-Regeln zur Tab-Reihenfolge (Mapping) – Score 1.00
+     <span class="note">[1 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> ISO_14289_1|7.18.3|1: 4 Prüfungen bestanden · ISO_14289_1|7.18.3|1 <span class="note">(validator:verapdf 1.30.0 ua1)</span></li></ul>
+    </details>
+    
+  </li>
+
+</ul>
+</section>
+
+<section aria-labelledby="OPE-09">
+<h4 id="OPE-09">OPE-09 – Zeiger, Gesten, Alternativen <span class="status pass">[✓ bestanden]</span></h4>
+<p class="note">WCAG 2.2: 2.5.1, 2.5.2, 2.5.3, 2.5.4, 2.5.7 · WCAG 3: 2.4 Input · PDF/UA-2: – · WTPDF: –</p>
+
+
+<ul>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>OPE-09-D1</strong> (v1.0.0, D) Keine ausschließlich zeiger-/gestenbasierte Bedienung – Score 1.00
+     <span class="note">[1 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> Aktivierung über A[] · Seite 1 · Annot p1#0 <span class="note">(structural:pikepdf)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>OPE-09-S1</strong> (v1.0.0, S) Zeigerinteraktionen haben Alternativen (Skriptprüfung)
+    
+    
+    
+    
+    <details><summary>Semantische Items (0 von 0 geprüft): Regel nicht anwendbar (keine Prüfobjekte)</summary>
+      <ul></ul>
+    </details>
+  </li>
+
+</ul>
+</section>
+
+<section aria-labelledby="OPE-10">
+<h4 id="OPE-10">OPE-10 – Zielgröße und Abstand <span class="status pass">[✓ bestanden]</span></h4>
+<p class="note">WCAG 2.2: 2.5.8 · WCAG 3: – · PDF/UA-2: No direct equivalent · WTPDF: –</p>
+
+
+<ul>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>OPE-10-D1</strong> (v1.0.0, D) Zielgröße interaktiver Elemente (WCAG 2.5.8) – Score 1.00
+     <span class="note">[44 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (15, gekürzt)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> 300 × 15 pt &lt; 18 pt, aber ausreichender Abstand · Seite 1 · Annot p1#0 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> 463 × 28 pt · Seite 3 · Annot p3#0 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> 463 × 22 pt · Seite 3 · Annot p3#1 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> 463 × 22 pt · Seite 3 · Annot p3#2 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> 463 × 22 pt · Seite 3 · Annot p3#3 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> 463 × 22 pt · Seite 3 · Annot p3#4 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> 463 × 22 pt · Seite 3 · Annot p3#5 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> 463 × 22 pt · Seite 3 · Annot p3#6 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> 463 × 22 pt · Seite 3 · Annot p3#7 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> 463 × 22 pt · Seite 3 · Annot p3#8 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> 463 × 22 pt · Seite 3 · Annot p3#9 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> 463 × 22 pt · Seite 3 · Annot p3#10 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> 463 × 22 pt · Seite 3 · Annot p3#11 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> 463 × 22 pt · Seite 3 · Annot p3#12 <span class="note">(structural:pikepdf)</span></li><li><span class="status pass">✓ bestanden</span> 463 × 22 pt · Seite 3 · Annot p3#13 <span class="note">(structural:pikepdf)</span></li></ul>
+    </details>
+    
+  </li>
+
+</ul>
+</section>
+
+
+<h3 id="p-understandable">Verständlich (Understandable)</h3>
+<table>
+  <caption class="note">Anforderungen – Verständlich (Understandable)</caption>
+  <thead><tr><th scope="col">ID</th><th scope="col">Anforderung</th><th scope="col">Stufe/Typ</th><th scope="col">Status</th><th scope="col">t</th><th scope="col">s</th></tr></thead>
+  <tbody>
+  
+  <tr><th scope="row"><a href="#UND-01">UND-01</a></th><td>Sprache von Dokument und Passagen</td><td>core / H</td>
+      <td class="status pass">✓ bestanden</td><td>1.00</td><td>1.00</td></tr>
+  
+  <tr><th scope="row"><a href="#UND-02">UND-02</a></th><td>Numerischer Kontext</td><td>supplemental / S</td>
+      <td class="status pass">✓ bestanden</td><td>–</td><td>1.00</td></tr>
+  
+  <tr><th scope="row"><a href="#UND-03">UND-03</a></th><td>Diakritika und Zeichensemantik</td><td>supplemental / H</td>
+      <td class="status pass">✓ bestanden</td><td>1.00</td><td>1.00</td></tr>
+  
+  <tr><th scope="row"><a href="#UND-04">UND-04</a></th><td>Abkürzungen und Langformen</td><td>supplemental / H</td>
+      <td class="status fail">✗ nicht bestanden</td><td>0.38</td><td>0.50</td></tr>
+  
+  <tr><th scope="row"><a href="#UND-05">UND-05</a></th><td>Klare Sprache</td><td>supplemental / S</td>
+      <td class="status fail">✗ nicht bestanden (Einzelmangel)</td><td>–</td><td>0.58</td></tr>
+  
+  <tr><th scope="row"><a href="#UND-06">UND-06</a></th><td>Zusammenfassungen längerer Inhalte</td><td>supplemental / S</td>
+      <td class="status fail">✗ nicht bestanden</td><td>–</td><td>0.00</td></tr>
+  
+  <tr><th scope="row"><a href="#UND-07">UND-07</a></th><td>Vorhersehbare Interaktion</td><td>core / H</td>
+      <td class="status not_applicable">– nicht anwendbar</td><td>–</td><td>–</td></tr>
+  
+  <tr><th scope="row"><a href="#UND-08">UND-08</a></th><td>Formularlabels und Vorgaben</td><td>core / H</td>
+      <td class="status not_applicable">– nicht anwendbar</td><td>–</td><td>–</td></tr>
+  
+  <tr><th scope="row"><a href="#UND-09">UND-09</a></th><td>Fehlermeldungen und Vermeidung</td><td>core / H</td>
+      <td class="status not_applicable">– nicht anwendbar</td><td>–</td><td>–</td></tr>
+  
+  <tr><th scope="row"><a href="#UND-10">UND-10</a></th><td>Wiederholte Eingabe, Authentifizierung</td><td>core / H</td>
+      <td class="status not_applicable">– nicht anwendbar</td><td>–</td><td>–</td></tr>
+  
+  </tbody>
+</table>
+
+<section aria-labelledby="UND-01">
+<h4 id="UND-01">UND-01 – Sprache von Dokument und Passagen <span class="status pass">[✓ bestanden]</span></h4>
+<p class="note">WCAG 2.2: 3.1.1, 3.1.2 · WCAG 3: 2.2.2 Human language detectable · PDF/UA-2: 8.2, 8.4 · WTPDF: –</p>
+
+
+<ul>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>UND-01-D1</strong> (v1.0.0, D) Dokumentsprache ist gesetzt und gültig – Score 1.00
+     <span class="note">[1 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> /Lang = &#39;de&#39; (gültig) · Catalog /Lang <span class="note">(structural:pikepdf+pdfminer)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>UND-01-D2</strong> (v1.0.0, D) Dokumentsprache stimmt mit der erkannten Sprache überein – Score 1.00
+     <span class="note">[1 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> /Lang de vs. erkannt &#39;de&#39; (Konfidenz 0.698, 4686 Wörter) · Catalog /Lang <span class="note">(langid:stopwords)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>UND-01-D3</strong> (v1.0.0, D) Anderssprachige Passagen sind ausgezeichnet – Score 1.00
+     <span class="note">[57 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (15, gekürzt)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> wirksame Sprache de, erkannt de (Konfidenz 0.778) · Seite 3 · P #20 366 0 R (Document/Sect/P) · Beleg: <q>§1 Geltungsbereich §2 Ziele des Studiums und Zweck der Prüfungen §3 Zuständigkei</q> <span class="note">(langid:stopwords)</span></li><li><span class="status pass">✓ bestanden</span> wirksame Sprache de, erkannt de (Konfidenz 0.857) · Seite 4 · LBody #47 393 0 R (Document/Sect/Sect/Sect/L/LI/LBody) · Beleg: <q>Das Zertifikatsstudium „ Sustainability Performance Management “ ist ein weiterb</q> <span class="note">(langid:stopwords)</span></li><li><span class="status pass">✓ bestanden</span> wirksame Sprache de, erkannt de (Konfidenz 0.492) · Seite 4 · LBody #51 397 0 R (Document/Sect/Sect/Sect/L/LI/LBody) · Beleg: <q>Durch studienbegleitende Prüfungen soll festgestellt werden, inwieweit die Teiln</q> <span class="note">(langid:stopwords)</span></li><li><span class="status pass">✓ bestanden</span> wirksame Sprache de, erkannt de (Konfidenz 0.63) · Seite 4 · P #54 400 0 R (Document/Sect/Sect/Sect/Sect/P) · Beleg: <q>Für die Organisation der Zertifikatsprüfungen ist der Prüfungsausschuss gem. zus</q> <span class="note">(langid:stopwords)</span></li><li><span class="status pass">✓ bestanden</span> wirksame Sprache de, erkannt de (Konfidenz 0.5) · Seite 5 · LBody #65 411 0 R (Document/Sect/Sect/Sect/Sect/L/LI/LBody) · Beleg: <q>Auf Antrag können Bewerber*innen zum weiterbildenden Zertifikatsstudium „ Sustai</q> <span class="note">(langid:stopwords)</span></li><li><span class="status pass">✓ bestanden</span> wirksame Sprache de, erkannt de (Konfidenz 0.842) · Seite 5 · P #75 421 0 R (Document/Sect/Sect/Sect/Sect/P) · Beleg: <q>Für Bewerber*innen, die ihre Hochschulzugangsberechtigung nicht an einer deutsch</q> <span class="note">(langid:stopwords)</span></li><li><span class="status pass">✓ bestanden</span> wirksame Sprache de, erkannt de (Konfidenz 0.494) · Seite 6 · P #90 436 0 R (Document/Sect/Sect/Sect/Sect/P) · Beleg: <q>Vorbehalt aussprechen, dass ein gültiger Studienvertrag m it der Universität Mün</q> <span class="note">(langid:stopwords)</span></li><li><span class="status pass">✓ bestanden</span> wirksame Sprache de, erkannt de (Konfidenz 0.737) · Seite 6 · LBody #117 576 0 R (Document/Sect/Sect/Sect/Sect/L/LI/LBody) · Beleg: <q>Die Entscheidung über die Zulassung wird der*dem Bewerb er*in vom Prüfungsaussch</q> <span class="note">(langid:stopwords)</span></li><li><span class="status pass">✓ bestanden</span> wirksame Sprache de, erkannt de (Konfidenz 0.484) · Seite 7 · LBody #123 582 0 R (Document/Sect/Sect/Sect/Sect/L/LI/LBody) · Beleg: <q>Die Regelstudienzeit des Zertifikatsstudiums „ Sustainability Performance Manage</q> <span class="note">(langid:stopwords)</span></li><li><span class="status pass">✓ bestanden</span> wirksame Sprache de, erkannt de (Konfidenz 0.706) · Seite 7 · LBody #126 585 0 R (Document/Sect/Sect/Sect/Sect/L/LI/LBody) · Beleg: <q>Mit mindestens ausreichenden (4,0) Prüfungsleistungen zu jedem Modul erwerben di</q> <span class="note">(langid:stopwords)</span></li><li><span class="status pass">✓ bestanden</span> wirksame Sprache de, erkannt de (Konfidenz 0.667) · Seite 7 · LBody #132 591 0 R (Document/Sect/Sect/Sect/Sect/L/LI/LBody) · Beleg: <q>Das Lehrprogramm des Weiterbildungsstudiums ist modular aufgebaut. Das Zertifika</q> <span class="note">(langid:stopwords)</span></li><li><span class="status pass">✓ bestanden</span> wirksame Sprache de, erkannt de (Konfidenz 0.625) · Seite 8 · LBody #156 615 0 R (Document/Sect/Sect/Sect/Sect/L/LI/LBody) · Beleg: <q>Die Lehrveranstaltungen der Module zielen darauf ab, in den verschiedenen Fachge</q> <span class="note">(langid:stopwords)</span></li><li><span class="status pass">✓ bestanden</span> wirksame Sprache de, erkannt de (Konfidenz 0.695) · Seite 8 · LBody #162 621 0 R (Document/Sect/Sect/Sect/Sect/L/LI/LBody) · Beleg: <q>Die Prüfungen zum Erwerb des Universitätsz ertifikates werden studienbegleitend </q> <span class="note">(langid:stopwords)</span></li><li><span class="status pass">✓ bestanden</span> wirksame Sprache de, erkannt de (Konfidenz 0.6) · Seite 9 · P #163 622 0 R (Document/Sect/Sect/Sect/Sect/P) · Beleg: <q>der*dem einzelnen Kandidierenden aufgrund der Angabe von Abschnitten, Seitenzahl</q> <span class="note">(langid:stopwords)</span></li><li><span class="status pass">✓ bestanden</span> wirksame Sprache de, erkannt de (Konfidenz 0.686) · Seite 9 · LBody #167 626 0 R (Document/Sect/Sect/Sect/Sect/L/LI/LBody) · Beleg: <q>Die Module werden jeweils mit einer Modul a bschlussprüfung in Form einer schrif</q> <span class="note">(langid:stopwords)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>UND-01-S1</strong> (v1.0.0, S) Sprachauszeichnung ist inhaltlich korrekt – Score 1.00
+    
+    
+    
+    
+    <details><summary>Semantische Items (3 von 102 geprüft)</summary>
+      <ul><li>elem#117 (Seite 6): Median 4.0 aus [4] · Konfidenz 1.00 · Der Text ist vollständig in deutscher Sprache verfasst und die wirksame Sprachangabe ist &#39;de&#39;, was inhaltlich korrekt ist. · Beleg: <q>Wirksame Sprachangabe: de; Text: &#39;Die Entscheidung über die Zulassung wird der*dem Bewerb er*in ...&#39;</q></li><li>elem#304 (Seite 16): Median 4.0 aus [4] · Konfidenz 1.00 · Die Passage ist vollständig in deutscher Sprache verfasst und die wirksame Sprachangabe ist korrekt als &#39;de&#39; gesetzt. Es gibt keine fremdsprachigen Passagen oder Mischtext, die eine abweichende Auszeichnung erfordern würden. · Beleg: <q>Wirksame Sprachangabe: de; Text: &#39;Der Fachbereichsrat der Wirtschaftswissenschaftlichen Fakultät bestellt ...&#39;</q></li><li>elem#350 (Seite 18): Median 4.0 aus [4] · Konfidenz 1.00 · Die wirksame Sprachangabe &#39;de&#39; entspricht dem tatsächlichen Inhalt der Passage, die vollständig auf Deutsch verfasst ist. Es gibt keine fremdsprachigen Passagen oder Abweichungen. · Beleg: <q>Text: &#39;Schriftliche Prüfungsleistungen im Rahmen von Modulen werden von einer prüfenden Person bewertet.&#39; – durchgehend Deutsch, Sprachangabe &#39;de&#39; korrekt.</q></li></ul>
+    </details>
+  </li>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>UND-01-V1</strong> (v1.0.0, D) veraPDF-Regeln zur Sprache (Mapping) – Score 1.00
+     <span class="note">[5 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (5)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> ISO_14289_1|7.2|24: 19 Prüfungen bestanden · ISO_14289_1|7.2|24 <span class="note">(validator:verapdf 1.30.0 ua1)</span></li><li><span class="status pass">✓ bestanden</span> ISO_14289_1|7.2|30: 260 Prüfungen bestanden · ISO_14289_1|7.2|30 <span class="note">(validator:verapdf 1.30.0 ua1)</span></li><li><span class="status pass">✓ bestanden</span> ISO_14289_1|7.2|31: 260 Prüfungen bestanden · ISO_14289_1|7.2|31 <span class="note">(validator:verapdf 1.30.0 ua1)</span></li><li><span class="status pass">✓ bestanden</span> ISO_14289_1|7.2|32: 260 Prüfungen bestanden · ISO_14289_1|7.2|32 <span class="note">(validator:verapdf 1.30.0 ua1)</span></li><li><span class="status pass">✓ bestanden</span> ISO_14289_1|7.2|34: 253 Prüfungen bestanden · ISO_14289_1|7.2|34 <span class="note">(validator:verapdf 1.30.0 ua1)</span></li></ul>
+    </details>
+    
+  </li>
+
+</ul>
+</section>
+
+<section aria-labelledby="UND-02">
+<h4 id="UND-02">UND-02 – Numerischer Kontext <span class="status pass">[✓ bestanden]</span></h4>
+<p class="note">WCAG 2.2: – · WCAG 3: 2.2.2 Numerical metadata available · PDF/UA-2: No dedicated equivalent · WTPDF: –</p>
+
+
+<ul>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>UND-02-S1</strong> (v1.0.0, S) Zahlen, Daten und Einheiten sind eindeutig – Score 1.00
+    
+    
+    
+    
+    <details><summary>Semantische Items (3 von 26 geprüft)</summary>
+      <ul><li>p3:6 (Seite 3): Median 4.0 aus [4] · Konfidenz 0.95 · Das Datum &#39;September 2014&#39; ist eindeutig als Monat und Jahr erkennbar. Es sind keine Einheiten, Dezimaltrennzeichen oder Bezugsgrößen vorhanden, die Mehrdeutigkeiten verursachen könnten. Das Fragment &#39;(GV.&#39; ist keine Zahl, kein Datum und keine Einheit und fällt daher nicht unter die Regel. · Beleg: <q>September 2014</q></li><li>p19:221 (Seite 19): Median 4.0 aus [4] · Konfidenz 1.00 · Der Satz enthält nur das Datum &#39;Februar 2025&#39;, das eindeutig als Monat und Jahr interpretierbar ist. Es gibt keine Einheiten, Dezimaltrennzeichen oder Bezugsgrößen, die Mehrdeutigkeit verursachen könnten. · Beleg: <q>Februar 2025</q></li><li>p20:251 (Seite 20): Median 4.0 aus [4] · Konfidenz 1.00 · Das Datum 31.03.2026 ist im deutschen Format TT.MM.JJJJ eindeutig. Es gibt keine Einheiten oder Dezimaltrennzeichen, die mehrdeutig sein könnten. Die Bezugsgröße HDVO ist zwar eine Abkürzung, aber im Kontext der Zahlen/Daten/Einheiten nicht relevant. Insgesamt vollständig eindeutig. · Beleg: <q>31.03.2026</q></li></ul>
+    </details>
+  </li>
+
+</ul>
+</section>
+
+<section aria-labelledby="UND-03">
+<h4 id="UND-03">UND-03 – Diakritika und Zeichensemantik <span class="status pass">[✓ bestanden]</span></h4>
+<p class="note">WCAG 2.2: – · WCAG 3: 2.2.3 Diacritics available · PDF/UA-2: 8.4 · WTPDF: –</p>
+<p class="note">Katalog-Hinweis: Stufenregel: normativer PDF/UA-2-Bezug (8.4) ergäbe &#39;Core&#39;; laut Auftrag &#39;Supplemental&#39;. Beibehalten wie vorgegeben.</p>
+
+<ul>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>UND-03-D1</strong> (v1.1.0, D) Keine verlorenen oder zerlegten Zeichen – Score 1.00
+     <span class="note">[20 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (15, gekürzt)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> keine zerlegten oder verlorenen Zeichen · Seite 1 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> keine zerlegten oder verlorenen Zeichen · Seite 3 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> keine zerlegten oder verlorenen Zeichen · Seite 4 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> keine zerlegten oder verlorenen Zeichen · Seite 5 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> keine zerlegten oder verlorenen Zeichen · Seite 6 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> keine zerlegten oder verlorenen Zeichen · Seite 7 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> keine zerlegten oder verlorenen Zeichen · Seite 8 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> keine zerlegten oder verlorenen Zeichen · Seite 9 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> keine zerlegten oder verlorenen Zeichen · Seite 10 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> keine zerlegten oder verlorenen Zeichen · Seite 11 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> keine zerlegten oder verlorenen Zeichen · Seite 12 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> keine zerlegten oder verlorenen Zeichen · Seite 13 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> keine zerlegten oder verlorenen Zeichen · Seite 14 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> keine zerlegten oder verlorenen Zeichen · Seite 15 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> keine zerlegten oder verlorenen Zeichen · Seite 16 <span class="note">(structural:pikepdf+pdfminer)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>UND-03-D2</strong> (v1.1.0, D) Wortabstände innerhalb von Zeilen sind als echte Leerzeichen kodiert – Score 1.00
+     <span class="note">[1 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> 23 von 4298 Wortabständen innerhalb von Zeilen sind nur geometrisch kodiert, ohne Leerzeichen (0.5%, Schwelle 1%); 58 weitere durch ActualText mit Leerzeichen oder Alt einer Formel/Abbildung abgedeckt · Beleg: <q>„des|Sustainability“ (S. 4), „Managements|für“ (S. 4), „eingehendes|Verständnis“ (S. 4), „einer|Hochschule“ (S. 5), „In-|oder“ (S. 5), „Zugangs-|und“ (S. 5), „jeweils|mit“ (S. 9), „10|Textseiten)abge“ (S. 9)</q> <span class="note">(structural:content-order)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>UND-03-D3</strong> (v1.0.0, D) ActualText eines Textblocks gibt dessen Glyphen wieder – Score 1.00
+     <span class="note">[60 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (15, gekürzt)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> ActualText entspricht dem Glyphentext (bis auf Leerraum, Trennstriche) · Document/Sect/H1 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> ActualText entspricht dem Glyphentext (bis auf Leerraum, Trennstriche) · Document/Sect/H1 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> ActualText entspricht dem Glyphentext (bis auf Leerraum, Trennstriche) · Document/Sect/P <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> ActualText entspricht dem Glyphentext (bis auf Leerraum, Trennstriche) · Document/Sect/Sect/Sect/Sect/H4 <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> ActualText entspricht dem Glyphentext (bis auf Leerraum, Trennstriche) · Document/Sect/Sect/Sect/Sect/P <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> ActualText entspricht dem Glyphentext (bis auf Leerraum, Trennstriche) · Document/Sect/Sect/Sect/Sect/P <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> ActualText entspricht dem Glyphentext (bis auf Leerraum, Trennstriche) · Document/Sect/Sect/Sect/Sect/L/LI/LBody/L/LI/LBody <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> ActualText entspricht dem Glyphentext (bis auf Leerraum, Trennstriche) · Document/Sect/Sect/Sect/Sect/P <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> ActualText entspricht dem Glyphentext (bis auf Leerraum, Trennstriche) · Document/Sect/Sect/Sect/Sect/P <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> ActualText entspricht dem Glyphentext (bis auf Leerraum, Trennstriche) · Document/Sect/Sect/Sect/Sect/L/LI/LBody <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> ActualText entspricht dem Glyphentext (bis auf Leerraum, Trennstriche) · Document/Sect/Sect/Sect/Sect/L/LI/LBody <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> ActualText entspricht dem Glyphentext (bis auf Leerraum, Trennstriche) · Document/Sect/Sect/Sect/Sect/L/LI/LBody <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> ActualText entspricht dem Glyphentext (bis auf Leerraum, Trennstriche) · Document/Sect/Sect/Sect/Sect/L/LI/LBody <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> ActualText entspricht dem Glyphentext (bis auf Leerraum, Trennstriche) · Document/Sect/Sect/Sect/Sect/Table/TR/TD <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> ActualText entspricht dem Glyphentext (bis auf Leerraum, Trennstriche) · Document/Sect/Sect/Sect/Sect/P <span class="note">(structural:pikepdf+pdfminer)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status pass">✓ bestanden</span> <strong>UND-03-S1</strong> (v1.0.0, S) Diakritika im Text entsprechen dem Seitenbild – Score 1.00
+    
+    
+    
+    
+    <details><summary>Semantische Items (3 von 20 geprüft)</summary>
+      <ul><li>page 5 (Seite 5): Median 4.0 aus [4] · Konfidenz 0.95 · Alle diakritischen Zeichen (Umlaute, ß) sind im extrahierten Text korrekt und vollständig vorhanden und entsprechen dem Seitenbild. · Beleg: <q>Zum Beispiel: &#39;Prüfungen&#39;, &#39;Universitätszertifikat&#39;, &#39;gemäß&#39;, &#39;Überprüfung&#39;, &#39;Zulassungsvoraussetzungen&#39;.</q></li><li>page 9 (Seite 9): Median 4.0 aus [4] · Konfidenz 1.00 · Alle diakritischen Zeichen (Umlaute und ß) sind im extrahierten Text korrekt und vollständig vorhanden und entsprechen dem Seitenbild. · Beleg: <q>Beispiele: &#39;ermöglichen&#39;, &#39;können&#39;, &#39;Prüfungsordnung&#39;, &#39;Maßgabe&#39;, &#39;selbständig&#39;, &#39;Erklärung&#39;, &#39;Übereinstimmungen&#39;, &#39;Gründen&#39;, &#39;durchschnittlichen&#39; – alle mit korrekten Umlauten bzw. ß.</q></li><li>page 21 (Seite 21): Median 4.0 aus [4] · Konfidenz 1.00 · Alle diakritischen Zeichen (Umlaute) im extrahierten Text sind korrekt und vollständig vorhanden. Es wurden keine fehlenden oder falschen Diakritika festgestellt. · Beleg: <q>Korrekte Umlaute in Wörtern wie &#39;gemäß&#39;, &#39;Münster&#39;, &#39;öffentlichen&#39; und &#39;Rügeausschlusses&#39;.</q></li></ul>
+    </details>
+  </li>
+
+</ul>
+</section>
+
+<section aria-labelledby="UND-04">
+<h4 id="UND-04">UND-04 – Abkürzungen und Langformen <span class="status fail">[✗ nicht bestanden]</span></h4>
+<p class="note">WCAG 2.2: 3.1.4 (AAA) · WCAG 3: 2.2.3 Abbreviations explained · PDF/UA-2: 8.2 · WTPDF: –</p>
+<p class="note">Katalog-Hinweis: Stufenregel: WCAG-Bezug ist AAA (-&gt; Supplemental), aber zugleich normativer PDF/UA-2-Bezug (8.2) (-&gt; Core). Beibehalten: Supplemental.</p>
+
+<ul>
+
+  <li><span class="status fail">✗ nicht bestanden</span> <strong>UND-04-D1</strong> (v1.0.0, D) Abkürzungen haben eine Langform <span class="note">[bestätigt]</span> – Score 0.38
+     <span class="note">[3 bestanden, 5 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (8)</summary>
+      <ul><li><span class="status fail">✗ nicht bestanden</span> &#39;NRW&#39; (10×) ohne erkennbare Langform · Beleg: <q>NRW</q> <span class="note">(heuristic:text)</span></li><li><span class="status fail">✗ nicht bestanden</span> &#39;HG&#39; (9×) ohne erkennbare Langform · Beleg: <q>HG</q> <span class="note">(heuristic:text)</span></li><li><span class="status fail">✗ nicht bestanden</span> &#39;GV&#39; (6×) ohne erkennbare Langform · Beleg: <q>GV</q> <span class="note">(heuristic:text)</span></li><li><span class="status fail">✗ nicht bestanden</span> &#39;AB&#39; (1×) ohne erkennbare Langform · Beleg: <q>AB</q> <span class="note">(heuristic:text)</span></li><li><span class="status fail">✗ nicht bestanden</span> &#39;DSH&#39; (1×) ohne erkennbare Langform · Beleg: <q>DSH</q> <span class="note">(heuristic:text)</span></li><li><span class="status pass">✓ bestanden</span> &#39;LP&#39; (13×) mit erkennbare Langform · Beleg: <q>LP</q> <span class="note">(heuristic:text)</span></li><li><span class="status pass">✓ bestanden</span> &#39;HDVO&#39; (10×) mit erkennbare Langform · Beleg: <q>HDVO</q> <span class="note">(heuristic:text)</span></li><li><span class="status pass">✓ bestanden</span> &#39;ECTS&#39; (2×) mit erkennbare Langform · Beleg: <q>ECTS</q> <span class="note">(heuristic:text)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status fail">✗ nicht bestanden</span> <strong>UND-04-S1</strong> (v1.0.0, S) Abkürzungen sind verständlich erklärt <span class="note">[plausibles Risiko]</span> – Score 0.50
+    
+    
+    
+    
+    <details><summary>Semantische Items (3 von 8 geprüft)</summary>
+      <ul><li>abbr AB: Median 2.0 aus [2] · Konfidenz 0.80 · Die Abkürzung &#39;AB&#39; wird nicht explizit erklärt. Aus dem Kontext (URL &#39;abuni&#39;, Format &#39;AB Uni 2025/16&#39;) lässt sich vermuten, dass es sich um das &#39;Amtsblatt&#39; der Universität handelt, aber die Bedeutung ist nicht eindeutig und nicht allgemein bekannt. · Beleg: <q>&#39;AB Uni 2025/16&#39; und URL &#39;http://www.uni-muenster.de/Rektorat/abuni/index.html&#39;</q></li><li>abbr GV: Median 2.0 aus [2] · Konfidenz 0.90 · Die Abkürzung &#39;GV&#39; wird im Text nicht aufgelöst. Sie erscheint in Zitaten wie &#39;GV. NRW. 2014, S. 547&#39;, was auf ein amtliches Verkündungsblatt hindeutet, aber die genaue Bedeutung ist nur teilweise aus dem Kontext erschließbar. · Beleg: <q>&#39;GV. NRW. 2014, S. 547&#39; und &#39;GV. NRW. S. 1222&#39; ohne Erläuterung der Abkürzung.</q></li><li>abbr LP: Median 2.0 aus [2] · Konfidenz 0.80 · Die Abkürzung LP wird nicht explizit erklärt, ist aber aus dem Kontext (Hochschulabschluss, Bachelor, Studiengang) als Leistungspunkte erschließbar. · Beleg: <q>mindestens 210 LP (z. B. in Wirtschafts- oder Sozialwissenschaften...)</q></li></ul>
+    </details>
+  </li>
+
+</ul>
+</section>
+
+<section aria-labelledby="UND-05">
+<h4 id="UND-05">UND-05 – Klare Sprache <span class="status fail">[✗ nicht bestanden]</span></h4>
+<p class="note">WCAG 2.2: – · WCAG 3: 2.2.3 Clear language, common words, non-literal language, sentence complexity · PDF/UA-2: No dedicated equivalent · WTPDF: –</p>
+
+
+<ul>
+
+  <li><span class="status fail">✗ nicht bestanden</span> <strong>UND-05-S1</strong> (v1.0.0, S) Verständlichkeit der Sprache (nur berichtet) <span class="note">[plausibles Risiko]</span> – Score 0.58
+    
+    
+    
+    
+    <details><summary>Semantische Items (3 von 12 geprüft)</summary>
+      <ul><li>elem#90 (Seite 6): Median 2.0 aus [2] · Konfidenz 0.90 · Der Text ist fachsprachlich und enthält komplexe Satzstrukturen sowie zahlreiche Fachbegriffe (z.B. &#39;berufsqualifizierender Hochschulabschluss&#39;, &#39;Anrechnung&#39;, &#39;LP&#39;). Die mittlere Satzlänge von 19 Wörtern und die verschachtelte Formulierung erschweren das Verständnis für eine allgemeine Zielgruppe. Zudem stören Tippfehler wie &#39;v orangehenden&#39; den Lesefluss. Insgesamt mittlere Verständlichkeit. · Beleg: <q>&#39;Vorbehalt aussprechen, dass ein gültiger Studienvertrag m it der Universität Münster Professional School gGmbH vorgelegt wird.&#39; sowie &#39;eine*einen Bewerber*in&#39; und &#39;v orangehenden beruflichen Praxis&#39;</q></li><li>elem#372 (Seite 18): Median 3.0 aus [3] · Konfidenz 0.80 · Der Text ist für die Zielgruppe (Studierende) gut verständlich, weist jedoch typische juristische Formulierungen und komplexe Satzstrukturen auf, die die Klarheit leicht einschränken. · Beleg: <q>Mittlere Satzlänge 22 Wörter; Formulierung &#39;Der Antrag ist spätestens innerhalb von 4 Wochen nach Bekanntgabe des Ergebnisses der Prüfungsleistung beim Prüfungsausschuss zu stellen&#39; ist verständlich, aber verschachtelt.</q></li><li>elem#411 (Seite 20): Median 2.0 aus [2] · Konfidenz 0.80 · Der Text ist fachsprachlich und juristisch geprägt, mit vielen Paragraphenverweisen und Bedingungskonstruktionen. Die Satzlänge ist moderat, aber die inhaltliche Komplexität und die Verwendung von Fachtermini wie &#39;Fachbereichsrat&#39;, &#39;Studienbeirat&#39; und &#39;Prüfungsordnung&#39; erschweren das Verständnis für eine allgemeine Zielgruppe. Daher ist die Verständlichkeit als mittel einzustufen. · Beleg: <q>&#39;Solche Lehrveranstaltungen sind nur dann zugelassen, wenn für sie gemäß § 14 Abs. 1 HDVO ein vorheriger Beschluss des Fachbereichsrats unter Zustimmung des Studienbeirats vorliegt oder dies gemäß § 14 Abs. 4 HDVO in der jeweils einschlägigen Prüfungsordnung geregelt ist.&#39;</q></li></ul>
+    </details>
+  </li>
+
+</ul>
+</section>
+
+<section aria-labelledby="UND-06">
+<h4 id="UND-06">UND-06 – Zusammenfassungen längerer Inhalte <span class="status fail">[✗ nicht bestanden]</span></h4>
+<p class="note">WCAG 2.2: – · WCAG 3: 2.2.3 Summaries available · PDF/UA-2: No dedicated equivalent · WTPDF: –</p>
+
+
+<ul>
+
+  <li><span class="status fail">✗ nicht bestanden</span> <strong>UND-06-S1</strong> (v1.0.0, S) Lange Inhalte haben eine getaggte Zusammenfassung <span class="note">[plausibles Risiko]</span> – Score 0.00
+    
+    
+    
+    
+    <details><summary>Semantische Items (1 von 1 geprüft)</summary>
+      <ul><li>document (Seite 1): Median 0.0 aus [0] · Konfidenz 0.95 · Im bereitgestellten Dokumentanfang ist keine Zusammenfassung des Inhalts vorhanden. Es handelt sich lediglich um eine Titelseite mit Überschriften und einem Inhaltsverzeichnis, aber nicht um eine getaggte Zusammenfassung, die den Inhalt wiedergibt. · Beleg: <q>Keine Zusammenfassung im Text; nur Überschriften wie &#39;AMTLICHE BEKANNTMACHUNGEN&#39; und &#39;Inhalt Seite&#39; sowie Titel der Dokumente.</q></li></ul>
+    </details>
+  </li>
+
+</ul>
+</section>
+
+<section aria-labelledby="UND-07">
+<h4 id="UND-07">UND-07 – Vorhersehbare Interaktion <span class="status not_applicable">[– nicht anwendbar]</span></h4>
+<p class="note">WCAG 2.2: 3.2.1, 3.2.2, 3.2.3, 3.2.4 · WCAG 3: – · PDF/UA-2: 8.9, 8.10, 8.13 (partial) · WTPDF: –</p>
+
+
+<ul>
+
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>UND-07-D1</strong> (v1.0.0, D) Keine unerwarteten Kontextwechsel bei Öffnen, Fokus oder Eingabe
+     <span class="note">[0 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status not_applicable">– nicht anwendbar</span> Keine Öffnen-/Fokus-/Eingabeaktionen <span class="note">(structural:pikepdf)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>UND-07-S1</strong> (v1.0.0, S) Skripte erzeugen keine unerwarteten Aktionen
+    
+    
+    
+    
+    <details><summary>Semantische Items (0 von 0 geprüft): Regel nicht anwendbar (keine Prüfobjekte)</summary>
+      <ul></ul>
+    </details>
+  </li>
+
+</ul>
+</section>
+
+<section aria-labelledby="UND-08">
+<h4 id="UND-08">UND-08 – Formularlabels und Vorgaben <span class="status not_applicable">[– nicht anwendbar]</span></h4>
+<p class="note">WCAG 2.2: 3.3.2 · WCAG 3: 2.3.5 Interactive elements · PDF/UA-2: 8.10 · WTPDF: Annex B.3 (I)</p>
+
+
+<ul>
+
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>UND-08-D1</strong> (v1.0.0, D) Formularfelder haben Labels und Strukturbezug
+     <span class="note">[0 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status not_applicable">– nicht anwendbar</span> Keine Formularfelder <span class="note">(structural:pikepdf)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>UND-08-S1</strong> (v1.0.0, S) Label beschreibt das Feld und seine Vorgaben
+    
+    
+    
+    
+    <details><summary>Semantische Items (0 von 0 geprüft): Regel nicht anwendbar (keine Prüfobjekte)</summary>
+      <ul></ul>
+    </details>
+  </li>
+
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>UND-08-V1</strong> (v1.0.0, D) veraPDF-Regeln zu Formularlabels (Mapping)
+     <span class="note">[0 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status not_applicable">– nicht anwendbar</span> Keine zugeordneten Validator-Regeln mit geprüften Objekten <span class="note">(validator:verapdf)</span></li></ul>
+    </details>
+    
+  </li>
+
+</ul>
+</section>
+
+<section aria-labelledby="UND-09">
+<h4 id="UND-09">UND-09 – Fehlermeldungen und Vermeidung <span class="status not_applicable">[– nicht anwendbar]</span></h4>
+<p class="note">WCAG 2.2: 3.3.1, 3.3.3, 3.3.4 · WCAG 3: 2.5 Error handling · PDF/UA-2: 8.10, 8.13 (partial) · WTPDF: –</p>
+
+
+<ul>
+
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>UND-09-D1</strong> (v1.1.0, D) Pflichtfelder und Validierungen sind benannt
+     <span class="note">[0 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status not_applicable">– nicht anwendbar</span> Keine Pflichtfelder oder Validierungen <span class="note">(structural:pikepdf)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>UND-09-S1</strong> (v1.0.0, S) Fehlermeldungen benennen Fehler und Korrektur
+    
+    
+    
+    
+    <details><summary>Semantische Items (0 von 0 geprüft): Regel nicht anwendbar (keine Prüfobjekte)</summary>
+      <ul></ul>
+    </details>
+  </li>
+
+</ul>
+</section>
+
+<section aria-labelledby="UND-10">
+<h4 id="UND-10">UND-10 – Wiederholte Eingabe, Authentifizierung <span class="status not_applicable">[– nicht anwendbar]</span></h4>
+<p class="note">WCAG 2.2: 3.3.7, 3.3.8 · WCAG 3: 2.9.4 Retain information, 2.9.1 Accessible authentication · PDF/UA-2: No direct equivalent · WTPDF: –</p>
+
+
+<ul>
+
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>UND-10-D1</strong> (v1.0.0, D) Wiederholte Eingabe und Authentifizierung
+     <span class="note">[0 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status not_applicable">– nicht anwendbar</span> Keine Authentifizierung oder wiederholte Eingaben <span class="note">(structural:pikepdf)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>UND-10-S1</strong> (v1.0.0, S) Authentifizierungs- und Wiederholungslogik ist zugänglich (Skriptprüfung)
+    
+    
+    
+    
+    <details><summary>Semantische Items (0 von 0 geprüft): Regel nicht anwendbar (keine Prüfobjekte)</summary>
+      <ul></ul>
+    </details>
+  </li>
+
+</ul>
+</section>
+
+
+<h3 id="p-robust">Robust</h3>
+<table>
+  <caption class="note">Anforderungen – Robust</caption>
+  <thead><tr><th scope="col">ID</th><th scope="col">Anforderung</th><th scope="col">Stufe/Typ</th><th scope="col">Status</th><th scope="col">t</th><th scope="col">s</th></tr></thead>
+  <tbody>
+  
+  <tr><th scope="row"><a href="#ROB-01">ROB-01</a></th><td>Name, Rolle, Wert</td><td>core / D</td>
+      <td class="status not_applicable">– nicht anwendbar</td><td>–</td><td>–</td></tr>
+  
+  <tr><th scope="row"><a href="#ROB-02">ROB-02</a></th><td>Dynamische Änderungen und Status</td><td>core / H</td>
+      <td class="status not_applicable">– nicht anwendbar</td><td>–</td><td>–</td></tr>
+  
+  </tbody>
+</table>
+
+<section aria-labelledby="ROB-01">
+<h4 id="ROB-01">ROB-01 – Name, Rolle, Wert <span class="status not_applicable">[– nicht anwendbar]</span></h4>
+<p class="note">WCAG 2.2: 4.1.2 · WCAG 3: 2.3.5 Roles, values and states · PDF/UA-2: 8.9, 8.10 · WTPDF: –</p>
+
+
+<ul>
+
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>ROB-01-D1</strong> (v1.0.0, D) Widgets haben programmatisch bestimmbaren Namen, Rolle und Wert
+     <span class="note">[0 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status not_applicable">– nicht anwendbar</span> Keine Formularfelder <span class="note">(structural:pikepdf)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>ROB-01-V1</strong> (v1.0.0, D) veraPDF-Regeln zu Widgets (Mapping)
+     <span class="note">[0 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status not_applicable">– nicht anwendbar</span> Keine zugeordneten Validator-Regeln mit geprüften Objekten <span class="note">(validator:verapdf)</span></li></ul>
+    </details>
+    
+  </li>
+
+</ul>
+</section>
+
+<section aria-labelledby="ROB-02">
+<h4 id="ROB-02">ROB-02 – Dynamische Änderungen und Status <span class="status not_applicable">[– nicht anwendbar]</span></h4>
+<p class="note">WCAG 2.2: 4.1.3 · WCAG 3: 2.3.5 Changes and notifications · PDF/UA-2: 8.13 (partial) · WTPDF: –</p>
+
+
+<ul>
+
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>ROB-02-D1</strong> (v1.0.0, D) Dynamische Änderungen
+     <span class="note">[0 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+    
+    
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status not_applicable">– nicht anwendbar</span> Kein JavaScript <span class="note">(static:script-analysis)</span></li></ul>
+    </details>
+    
+  </li>
+
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>ROB-02-S1</strong> (v1.0.0, S) Statusmeldungen sind zugänglich (Skriptprüfung)
+    
+    
+    
+    
+    <details><summary>Semantische Items (0 von 0 geprüft): Regel nicht anwendbar (keine Prüfobjekte)</summary>
+      <ul></ul>
+    </details>
+  </li>
+
+</ul>
+</section>
+
+
+
+<h2 id="manuell">Punkte für die menschliche Prüfung</h2>
+<p>Keine.</p>
+
+<h2 id="navigation">Navigationsprofil (informativ)</h2>
+
+
+<p class="note">Nicht Teil von T/S/Q und keine Anforderung aus Tabelle 3; misst Navigationshilfen für alle Lesenden.</p>
+<table><caption class="note">Navigationshilfen im Dokument</caption>
+<thead><tr><th scope="col">Element</th><th scope="col">erkannt</th><th scope="col">mit eindeutigem Ziel</th><th scope="col">verlinkt</th><th scope="col">Ziel korrekt</th></tr></thead>
+<tbody>
+<tr><th scope="row">Querverweise (Kapitel, Abbildung, Tabelle)</th><td>0</td><td>0</td><td>0 (–)</td><td>0</td></tr>
+<tr><th scope="row">Inhaltsverzeichnis-Einträge</th><td>0</td><td>0</td><td>0 (–)</td><td>0</td></tr>
+<tr><th scope="row">URLs und E-Mail-Adressen</th><td>1</td><td>–</td><td>1 (100%)</td><td>1</td></tr>
+<tr><th scope="row">Lesezeichen</th><td colspan="4">vorhanden (25)</td></tr>
+</tbody></table>
+<p>Anteil verlinkter Navigationsstellen insgesamt: <strong>100%</strong>. Verweise ohne eindeutiges Ziel (zum Beispiel auf ein anderes Dokument, Bereiche wie „Kap. 6–7“): 0.</p>
+
+
+
+
+<h2 id="integritaet">Integrität</h2>
+<p>Nicht durchgeführt (kein Original übergeben).</p>
+
+<h2 id="validator">Standard-Validator</h2>
+<p>Jede ausgeführte Validator-Regel ist über catalog/verapdf_mapping.yaml einer Anforderung zugeordnet oder unter &#39;unmapped&#39; (mit Begründung) bzw. &#39;not_in_mapping&#39; aufgeführt. Mapping-Version 1.1.0; nicht zuordenbar: 21; nicht im Mapping: 0.</p>
+<details><summary>Nicht zugeordnete Validator-Regeln</summary><ul><li>ua1 ISO_14289_1|5|1 (PASSED): PDF/UA-1-Kennzeichnung – keine der 43 Anforderungen; Status separat berichtet</li><li>ua1 ISO_14289_1|5|2 (PASSED): PDF/UA-1-Kennzeichnung – keine der 43 Anforderungen; Status separat berichtet</li><li>ua1 ISO_14289_1|5|3 (PASSED): PDF/UA-1-Kennzeichnung – keine der 43 Anforderungen; Status separat berichtet</li><li>ua1 ISO_14289_1|5|4 (PASSED): PDF/UA-1-Kennzeichnung – keine der 43 Anforderungen; Status separat berichtet</li><li>ua1 ISO_14289_1|5|5 (PASSED): PDF/UA-1-Kennzeichnung – keine der 43 Anforderungen; Status separat berichtet</li><li>ua1 ISO_14289_1|6.1|1 (PASSED): Dateiheader PDF-1.n – keine der 43 Anforderungen</li><li>ua1 ISO_14289_1|7.10|1 (PASSED): Optional Content – keine der 43 Anforderungen</li><li>ua1 ISO_14289_1|7.10|2 (PASSED): Optional Content – keine der 43 Anforderungen</li><li>ua1 ISO_14289_1|7.11|1 (PASSED): Eingebettete Dateien – keine der 43 Anforderungen</li><li>ua1 ISO_14289_1|7.16|1 (PASSED): Verschlüsselung – keine der 43 Anforderungen</li><li>ua1 ISO_14289_1|7.18.2|1 (PASSED): TrapNet unzulässig – keine der 43 Anforderungen</li><li>ua2 ISO_14289_2|5|1 (PASSED): Konformitätskennzeichnung (pdfuaid) – keine der 43 Anforderungen; Status separat berichtet</li><li>ua2 ISO_14289_2|5|2 (FAILED): Konformitätskennzeichnung (pdfuaid) – keine der 43 Anforderungen; Status separat berichtet</li><li>ua2 ISO_14289_2|5|3 (PASSED): Konformitätskennzeichnung (pdfuaid) – keine der 43 Anforderungen; Status separat berichtet</li><li>ua2 ISO_14289_2|5|4 (PASSED): Konformitätskennzeichnung (pdfuaid) – keine der 43 Anforderungen; Status separat berichtet</li><li>ua2 ISO_14289_2|5|5 (FAILED): Konformitätskennzeichnung (pdfuaid) – keine der 43 Anforderungen; Status separat berichtet</li><li>ua2 ISO_14289_2|8.14.1|1 (PASSED): Desc für eingebettete Dateien – keine der 43 Anforderungen</li><li>ua2 ISO_14289_2|8.7|1 (PASSED): Optional Content – keine der 43 Anforderungen</li><li>ua2 ISO_14289_2|8.7|2 (PASSED): Optional Content – keine der 43 Anforderungen</li><li>ua2 ISO_14289_2|8.9.2.4.10|1 (PASSED): AFRelationship bei Dateianhängen – keine der 43 Anforderungen</li><li>ua2 ISO_14289_2|8.9.2.4.15|1 (PASSED): TrapNet unzulässig – keine der 43 Anforderungen</li></ul></details>
+
+<h2 id="methodik">Methodik</h2>
+<ol><li>Core/Supplemental-Anforderungen (43)</li><li>Evaluationskriterien je Regel (Applicability, Test Input, Expected Outcome, Assessment Logic)</li><li>quantitative (D) und qualitative (S) Tests</li><li>deterministisch: pass/fail/N/A/inconclusive</li><li>GenAI: Rubrik 0–4, Median aus Läufen</li><li>Zusammenführung zu T, S, Q</li><li>Bericht mit Technical, Semantic und Quality Score</li></ol>
+<table><caption class="note">Versionen und Konfiguration</caption><tbody>
+<tr><th scope="row">Regelkatalog</th><td>1.11.0 (116 Regeln, Digest 1cb2e8dc3900c7e9)</td></tr>
+<tr><th scope="row">Scoring-Konfiguration</th><td>1.4.0 (Digest 8e52130c02394d87)</td></tr>
+<tr><th scope="row">Stichprobe</th><td>Seed 20261104, max. 5 Seiten / 6 Items je Regel</td></tr>
+<tr><th scope="row">Werkzeuge</th><td>pdfeval 1.0.0; python 3.12.15; platform macOS-26.6.2-arm64-arm-64bit; pikepdf 10.17.0; pdfminer.six 20260107; pypdfium2 5.14.0; numpy 2.5.4; pydantic 2.14.2; anthropic 2.4.0; pillow 13.0.0; pdfium unknown; verapdf 1.30.0; tesseract tesseract 5.5.3</td></tr>
+<tr><th scope="row">GenAI</th><td>Vorlage eval-template-1.1, Tiefe quick: 1 Lauf je Item (Schnelldurchlauf, keine Streuungskontrolle)</td></tr>
+<tr><th scope="row">Deterministischer Digest</th><td><code>08ef0d23c6e21b4df410f3a58e05da97631bed0096c299f80a29d57ce436d139</code></td></tr>
+</tbody></table>
+
+<h2 id="grenzen">Bekannte Grenzen</h2>
+<ul><li>Deterministische Heuristiken (visuelle Überschriften, Listen, Captions, Mathematikschriften, Abkürzungen) können Fehlalarme erzeugen; sie sind als &#39;heuristic&#39; gekennzeichnet.</li><li>veraPDF prüft nur maschinell prüfbare Regeln. Bewertet wird nach dem Standard, der zur PDF-Version passt: PDF 1.x nach PDF/UA-1 (ISO 14289-1), PDF 2.0 nach PDF/UA-2 (ISO 14289-2 mit ISO/TS 32005); das jeweils andere Profil läuft nur informativ mit (Kennzeichnungsregeln sind keiner Anforderung zugeordnet).</li><li>Das Matterhorn Protocol 1.1 (PDF/UA-1) diente als methodische Orientierung.</li><li>Reflow, sichtbarer Fokus und Tastaturbedienung hängen vom Viewer ab und werden nur über ihre Voraussetzungen geprüft.</li><li>Eingebettete Medien (Untertitel, Audiodeskription, Blitzfrequenz) werden nicht abgespielt oder analysiert.</li><li>JavaScript wird statisch analysiert, nicht ausgeführt.</li><li>Der Kontrast nutzt die deklarierte Füllfarbe und die häufigste Hintergrundfarbe im gerenderten Glyphenbereich; Transparenzen, Verläufe und Bildhintergründe können abweichen.</li><li>GenAI-Bewertungen sind Modellurteile, keine Ground Truth; Übereinstimmung mit menschlichen Annotationen ist gesondert zu belegen (reference/).</li><li>Q = α·T + (1−α)·S ist kompensatorisch: ein hohes S kann ein schwächeres T ausgleichen (außer bei Blocker- und Integritätsdeckel). Hauptergebnisse sind T, S (mit seiner Grundlage scores.S_basis) und der Konformitätsstatus; Q fasst sie nur zusammen.</li><li>T zählt Prüfinstanzen gleich: eine einzelne fehlende Bildbeschreibung unter vielen guten senkt T kaum, ist für Betroffene aber eine Barriere; der Konformitätsstatus (jeder Core-Fail) bildet das ab.</li><li>Schnelldurchlauf (--depth quick): 1 GenAI-Lauf je Item und eine kleinere Stichprobe je Regel; die Streuung der Modellurteile ist nicht geprüft. Für belastbare Werte --depth deep (adaptiv) oder full.</li></ul>
+</main>
+</body>
+</html>

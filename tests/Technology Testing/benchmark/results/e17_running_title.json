@@ -1,0 +1,95 @@
+{
+ "experiment": "E17 D57 title from running header/footer",
+ "date": "2026-11-21",
+ "method": "baseline (rule on) vs rerun from the structure snapshot with title_from_running_text false; pdfeval 1.7.0 with --original, judge unigpt DeepSeek-V4-Flash, --depth quick, one run, --semantic-when-capped",
+ "dry_run": {
+  "stored_documents": 68,
+  "title_from_filename_before": 5,
+  "changed": [
+   "01030000000052.pdf",
+   "01030000000066.pdf"
+  ],
+  "unchanged_filename": [
+   "01030000000030.pdf",
+   "cl.pdf",
+   "logo_dbg.pdf"
+  ],
+  "candidates_where_rule_does_not_apply": {
+   "GPT.pdf (docinfo title)": "ACCESSIBILITY TEST FIXTURE | intentionally not tagged",
+   "Technologietest_Protokoll.pdf (docinfo)": "Technologietest pdfa11y · Testprotokoll",
+   "nonembedded_fonts.pdf (cover)": "Report with Standard Fonts"
+  }
+ },
+ "documents": {
+  "01030000000066": {
+   "runs": {
+    "off": "run-6e39da1e8e35",
+    "on": "run-ea38d299ccbd"
+   },
+   "title_on": "Study on Plastics Use and Waste Management in the Food Service Industry",
+   "title_source_on": "layout:running-header-footer",
+   "structure_identical": true,
+   "verapdf_failed_rules": {
+    "off": 0,
+    "on": 0
+   },
+   "pdfeval": {
+    "off": {
+     "T": 0.9907,
+     "S": 0.7019,
+     "Q": 0.8463
+    },
+    "on": {
+     "T": 0.9907,
+     "S": 0.7685,
+     "Q": 0.8796
+    }
+   },
+   "changed_rules": {
+    "OPE-04-S1": [
+     "fail 0.0",
+     "pass 1.0"
+    ]
+   },
+   "integrity": [
+    "passed",
+    "passed"
+   ]
+  },
+  "01030000000052": {
+   "runs": {
+    "off": "run-3b15611ccbbf",
+    "on": "run-c78a54fa8d6d"
+   },
+   "title_on": "Overcoming Barriers to Filipino Women’s Political Representation",
+   "title_source_on": "layout:running-header-footer",
+   "structure_identical": true,
+   "verapdf_failed_rules": {
+    "off": 0,
+    "on": 0
+   },
+   "pdfeval": {
+    "off": {
+     "T": 1.0,
+     "S": 0.8333,
+     "Q": 0.9166
+    },
+    "on": {
+     "T": 1.0,
+     "S": 0.9583,
+     "Q": 0.9791
+    }
+   },
+   "changed_rules": {
+    "OPE-04-S1": [
+     "fail 0.0",
+     "pass 1.0"
+    ]
+   },
+   "integrity": [
+    "passed",
+    "passed"
+   ]
+  }
+ }
+}

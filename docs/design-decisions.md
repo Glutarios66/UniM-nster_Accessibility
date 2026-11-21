@@ -78,6 +78,18 @@ Status values:
 | D46 | `llm_refine` answer with corrections only (`answer: changes`, refine-1.1) kept as an experimental option, not the default | 2026-11-17 | experimental (not adopted) | yes | `tests/Technology Testing/benchmark/results/e5_refine_changes_only.json` |
 | D48 | Rule-based heading levels: in a run of consecutive headings larger than the first heading, a clearly smaller one (≤ 0.9 × font size) becomes H2 instead of H1 | 2026-11-18 | implemented (local; university VM not yet) | yes | `tests/test_pipelines.py::test_larger_headings_than_the_first_keep_their_order`; `tests/Technology Testing/benchmark/results/d48_subheadings.json` |
 | D49 | New API keys get GenAI by default (`allow_ai` on, `hybrid` among the default pipelines); `keys create --no-ai` switches it off | 2026-11-19 | implemented (local; university VM not yet) | yes | `tests/test_api_auth.py::test_new_keys_get_genai_by_default` |
+| D50 | Formula stage: narrower candidate pages (no photo-like Figures, no arrow-only pages) and no PP-FormulaNet cross-check in `hybrid` | 2026-11-20 | implemented (local; university VM not yet) | yes | `tests/test_formulas.py`; `tests/Technology Testing/benchmark/results/e11_formula_candidates.json` |
+| D51 | Content drawn completely outside the visible page becomes an Artifact; inline formulas take operator glyphs of the same line; `maybe_formulas` also counts fonts named *Math* | 2026-11-20 | implemented (local; university VM not yet) | yes | `tests/test_offpage.py`, `tests/test_formulas.py`; `tests/Technology Testing/benchmark/results/e12_offpage_inline_formulas.json` |
+| D52 | Word spaces as ActualText (`word_spaces`) only where the ActualText is exactly the glyph text plus spaces | 2026-11-21 | implemented (local; university VM not yet) | yes | `tests/test_word_spaces.py`; `tests/Technology Testing/benchmark/results/e13_word_spaces.json` |
+| D53 | Narrow column gutters (0.6–1.2 em) are cut only between two blocks of running text side by side | 2026-11-21 | implemented (local; university VM not yet) | yes | `tests/test_xycut_narrow.py`; `tests/Technology Testing/benchmark/results/e14_columns_charts.json` |
+| D54 | A ruled grid with >= 12 cells, >= 70 % empty and only numbers otherwise is a chart, not a Table | 2026-11-21 | implemented (local; university VM not yet) | yes | `tests/test_offpage.py`; `tests/Technology Testing/benchmark/results/e14_columns_charts.json` |
+| D55 | Footnotes in rebuild: small-print numbered paragraphs in the footnote area become Note + Lbl; marks linked with /Ref; Note /ID | 2026-11-21 | implemented (local; university VM not yet) | yes | `tests/test_footnotes_rebuild.py`; `tests/Technology Testing/benchmark/results/e15_footnotes.json` |
+| D56 | Captioned figures get VLM alt text: route `figures` (baseline + `genai_alt_text` + `genai_long_description`), router rule R2c | 2026-11-21 | implemented (local; university VM not yet) | yes | `tests/test_router_figures.py`; `tests/Technology Testing/benchmark/results/e16_figures_route.json` |
+| D57 | Title from a running header or footer before the file-name fallback | 2026-11-21 | implemented (local; university VM not yet) | yes | `tests/test_running_title.py`; `tests/Technology Testing/benchmark/results/e17_running_title.json` |
+| D58 | A single “running title + page number” band line is Pagination; running-text title from 3 words | 2026-11-21 | implemented (local; university VM not yet) | yes | `tests/test_running_line.py`; `tests/Technology Testing/benchmark/results/e19_running_line_per19.json` |
+| D59 | A line of glyph-sized paths (outlined equation) is a Figure and thus a formula candidate | 2026-11-21 | implemented (local; university VM not yet) | yes | `tests/test_glyph_runs.py`; `tests/Technology Testing/benchmark/results/e20_glyph_run_formulas.json` |
+| D60 | Rule-based formula speech marks the end of a compound fraction or root | 2026-11-21 | implemented (local; university VM not yet) | yes | `tests/test_formulas.py`; `tests/Technology Testing/benchmark/results/e21_formula_speech_end.json` |
+| D61 | Non-embedded fonts that share a FontDescriptor get their own copy before embedding | 2026-11-21 | implemented (local; university VM not yet) | yes | `tests/test_font_descriptor_unshare.py`; `tests/Technology Testing/benchmark/results/e22_font_descriptor_unshare.json` |
 | D47 | Default OCR: RapidOCR (PP-OCRv6 medium on ONNX Runtime) instead of PaddleOCR; PaddleOCR and Tesseract stay as fallbacks | 2026-11-17 | implemented (local and university VM) | yes | `tests/Technology Testing/benchmark/results/e8_ocr_engines.json`, [technology-benchmark.md](technology-benchmark.md) §15 |
 | P1 | Remove `llm_refine` from `hybrid` | 2026-11-08 | proposed | yes | D25 |
 | P2 | Narrow the `maybe_formulas` condition of the baseline | 2026-11-08 | proposed | undocumented | D25 |
@@ -636,7 +648,7 @@ the text) measured each sub-function separately. The correctness check against h
   Formula + Caption in a Sect, as for Figure, because the Alt replaces the content.
 - **Cross-check:** If the VLM and PP-FormulaNet disagree after normalisation, the formula gets `needs_review` and
   the issue `enrich.formula_disagreement`.
-- **Pipelines:** `formulas` (deterministic) and `hybrid` (VLM + cross-check).
+- **Pipelines:** `formulas` (deterministic) and `hybrid` (VLM + cross-check; the cross-check is off in `hybrid` since D50).
 
 Results on GPT.pdf:
 
@@ -1486,3 +1498,401 @@ semantic (VLM classifies Figure crops) or using a layout detector, is not built 
   - All GenAI keys share the one LiteLLM virtual key and its budget (D27). There is no per-key credit budget; one
     key can use up the period budget for all others (L-OPS-17).
   - Own AI keys (`X-AI-Key`) are allowed for every new key as well, because they need the same permission.
+
+## D50 Formula stage: narrower candidate pages, no cross-check in hybrid (2026-11-20)
+
+* **Context.** The author wants several users to remediate in parallel on the university VM and asked whether the
+  formula stage can be made cheaper without breaking what works.
+  - On the VM the formula stage took 57.8 s of an 81 s baseline run of GPT.pdf. Of this, PP-DocLayout needed 16.8 s
+    for 3 candidate pages and PP-FormulaNet 31.3 s, of which 11.9 s were model loading (T9b).
+  - In the latest local runs, 314 s of formula stage time were spent on documents without any formula and 168 s on
+    documents with formulas. Detection ran on every page with a Figure, e.g. all 28 pages of lehrreich.
+  - The VLM recognised the five equations of GPT.pdf page 6 exactly (5/5), PP-FormulaNet 3/5 (T9b). The cross-check
+    in `hybrid` therefore mainly flagged PP-FormulaNet's own errors.
+  - Docling CodeFormula was not an alternative: 398–465 s per page on the Mac CPU, also warm (T9b).
+* **Decision.**
+  1. `formula_candidate_pages` (used when `candidate_pages_only` is on, D45) takes two new parameters of
+     `formula_recognition`:
+     - `photo_white_min` (default 0.5): a Figure makes its page a candidate only if at least this share of its box,
+       rendered at 72 dpi with pypdfium2, is near-white (all channels > 230). Formula images are dark glyphs on white;
+       the five equation images of GPT.pdf had 0.87–0.91, photos far less. A Figure that cannot be rendered counts.
+     - `skip_arrow_only` (default true): characters whose Unicode name contains ARROW (↑ ← →) no longer count as math
+       characters for the page rule. Other math characters and math fonts still do.
+     `photo_white_min: 0` and `skip_arrow_only: false` restore the D45 rule.
+  2. `hybrid` sets `cross_check: false`. PP-FormulaNet runs in `hybrid` only if the VLM fails or does not answer
+     for every formula (`len(vlm_out) < len(items)`), as before. `baseline` and `formulas` are unchanged
+     (PP-FormulaNet is their recogniser).
+  3. The candidate pages are computed once per run and passed to the detector (`ctx.shared`); adapter version 1.1.
+  4. Correction the same day: a Figure drawn completely outside the visible page (document `01030000000030.pdf`,
+     run-87f33163a938, x from −419 to −93 pt) made the white-share crop fail with an inverted box, so the formula
+     stage failed. Such a Figure now gets the white share 1.0 (kept as a candidate, D45 rule). The same document showed
+     the same crash in `genai_alt_text` (`render.crop_png`, older code): see the development log of 2026-11-20.
+* **Check** (2026-11-20, author's Mac; `tests/Technology Testing/benchmark/results/e11_formula_candidates.json`):
+  - *Without AI*, on the stored IR before the formula stage of 27 documents (Test Files, fixtures, arXiv:1706.03762,
+    PDF 2.0 copies), PP-DocLayout + PP-FormulaNet with the D45 vs the D50 rule:
+    - formulas identical in 27/27 documents;
+    - detected formula boxes 89 vs 89;
+    - candidate pages 114 → 67;
+    - stage time 320.8 → 259.9 s; lehrreich 39.9 → 14.4 s, Erstsemester 21.9 → 9.1 s, wissen_leben 17.6 → 9.7 s.
+  - *With GenAI*, on the 9 Test Files that `auto` routes to `hybrid`: `pdfa11y rerun --from-stage structure` of the
+    stored runs of 2026-11-18 with two hybrid variants that differ only in the formula parameters (old: D45 rule and
+    cross-check; new: D50). gemma-4-31B-it via uniGPT, one run each; pdfeval 1.5.0 with original, DeepSeek-V4-Flash,
+    `--depth quick`, one run each.
+
+    | | old | new |
+    |---|---|---|
+    | Role changes / LaTeX changes | – | 0 / 0 |
+    | Formulas | 6 (GPT.pdf) | 6, identical |
+    | `needs_review` flags | – | 2 fewer (GPT.pdf: the two PP-FormulaNet disagreements) |
+    | Alt texts that differ | – | 2 (paraphrases on figures the formula stage does not touch) |
+    | pdfeval T | 9 documents | identical in 9/9 |
+    | mean S / mean Q | 0.8104 / 0.8894 | 0.8071 / 0.8877 |
+    | formula stage, 9 documents | 152.0 s | 88.7 s (−42 %) |
+    | run time, 9 documents | 749.1 s | 725.5 s |
+    | AI cost | 0.0211 credits | 0.0211 credits |
+
+  - The per-document differences in S (−0.048 to +0.033) lie in rules unrelated to formulas (headings, lists,
+    reading order, OPE-06, UND-04). For gesamt_mit_db2522 the IR of both variants is identical and only the PDF bytes
+    differ, yet S was 0.8616 vs 0.8289: this is the sampling of `--depth quick`, whose seed includes the file hash
+    (E10, E7). The comparison therefore rests on the element-level identity; pdfeval shows no systematic change.
+* **Consequences.**
+  - Shorter formula stage on documents with many photos and on formula documents in `hybrid`. On the VM the
+    cross-check alone took 31 s for GPT.pdf (T9b); the effect on the VM was not measured after the change.
+  - In `hybrid`, a wrong VLM transcription is no longer flagged by a disagreement with PP-FormulaNet (L-SEM-07).
+  - Formula images that render mostly dark or coloured (white share < 0.5), and formulas whose only non-ASCII math
+    characters are arrows, are no longer searched for unless the page is a candidate for another reason (L-SEM-26).
+
+## D51 Invisible off-page content, operator glyphs in inline formulas (2026-11-20)
+
+* **Context.** The author checked run-87f33163a938 (`01030000000030.pdf`, one page, `auto` → `hybrid`) in PAC and
+  found two "Figures" that are white blocks without alt text, paragraphs whose text makes no sense, text without
+  spaces, and an equation tagged as plain text.
+  - The page was cut out of a two-page spread (Producer PyPDF2). Its content stream still draws the left page
+    (book page 316: running head, a paragraph, equations (7)–(9), heading "7. Modeling …") and two equation images
+    at x from −421 to −90 pt, outside the media/crop box (0, 0, 510, 737). Viewers clip it; pdfa11y tagged it.
+  - The invisible heading also became the document title.
+  - Equation (10) was detected (confidence 0.94) but not matched: the "=" glyphs of `TeXCMMathsSymbols` have boxes
+    7 pt below the detected box, so the run of words was not contiguous. In (11) and (12) the "+" glyphs (same font,
+    boxes 6 pt lower, own layout line, drawn after the label) stayed in the paragraph.
+  - Missing spaces (no space character in the content stream) are L-SEM-10; the wrong characters ("¼" for "=",
+    "þ" for "+", "ð Þ" for parentheses) come from wrong glyph names and a wrong ToUnicode in the source (L-SEM-27).
+* **Decision.**
+  1. `rule_based` (`offpage_artifacts`, default true): spans and graphics whose box lies completely outside the
+     visible area (crop box within the media box, 1 pt tolerance; rotated pages: whole page) become one Layout
+     Artifact per page, before all other rules; issue `structure.content_outside_page` (info). Partly visible content
+     is unchanged.
+  2. `formula_recognition` (`inline_tolerant`, default true): after the D24 test (word centre within 1 pt of the box),
+     a word also belongs to an inline formula if its horizontal centre lies in the box and it is on the same layout
+     line as words already inside, or it is set in a font whose name contains "Math" or a TeX math font and overlaps
+     the box vertically by at least 15 % of its height. A run that is not contiguous in content order is accepted only
+     if all its words overlap the box band and the words in between lie outside the box horizontally (the label);
+     the formula's words are then read left to right.
+  3. Condition `maybe_formulas`: when `MATH_FONT_RE` finds no math-font characters, characters in fonts whose name
+     contains "math" count as well. The router's `MATH_FONT_RE` (routing) is unchanged.
+* **Check** (2026-11-20, author's Mac, no AI; `tests/Technology Testing/benchmark/results/e12_offpage_inline_formulas.json`):
+  - Structure: 52 stored documents, rule off vs on: identical in 51; only `01030000000030.pdf` changes (15 elements
+    fewer: the invisible heading, paragraphs, equations (7)–(9) and two Figures).
+  - Formulas: 28 documents, D24 vs D51 matching: LaTeX identical in 27; GPT.pdf 6/6 formulas word for word
+    identical; arXiv:1706.03762 25 formulas, one now includes its radical ("√ d k" instead of "d k" plus a stray
+    "√" in the paragraph); `01030000000030.pdf` 2 → 3 formulas, "+" inside (11) and (12).
+    A first variant (35 % vertical tolerance) lost a correct arXiv formula because it reached the line above; it was
+    replaced by the line and font rule before adoption.
+  - `maybe_formulas`: over the stored structure IRs only `01030000000030.pdf` changes (a rule counting every math
+    character would also have changed one further document; not chosen).
+  - End to end, `baseline`, no AI (the document is not a Test File): veraPDF UA-1 failed rules 2 → 0 (7.3 and the
+    withheld identification), Figures 2 → 0, Formulas 3 with alt text, each before its label (run-64b821902822).
+  - The Test Files' structure and formula elements are unchanged, so no GenAI rerun or semantic evaluation was made
+    for them: identical IR gives identical output, and a semantic score would only show sampling noise (E11).
+* **Consequences.**
+  - The document title of such a page falls back to the file name instead of the invisible heading.
+  - Content that is drawn outside the page but meant to be visible on another page of the same file is not
+    affected (it lies on its own page).
+  - Not solved: missing word spaces (L-SEM-10) and wrong glyph names of the source (L-SEM-27); the formula Alt
+    text gives screen readers the right reading of (10)–(12).
+
+## D52 Word spaces as ActualText, only when exact (2026-11-21)
+
+* **Context.** L-SEM-10: many PDFs set word gaps only by moving the text position, without a space character. Readers
+  that follow the characters (PAC, some screen readers) read "Asforthenormalphase". The author saw this in PAC on
+  `01030000000030.pdf` (no space character in 303 text operators). The writer does not add glyphs (D2).
+* **Decision.** A deterministic enrich step `word_spaces` (baseline and hybrid, after `navigation_links`) sets an
+  `/ActualText` on a text block (P, H1–H6, Lbl, LBody, Caption, TD, TH, Quote, TOCI) when at least one gap between two
+  runs on one line is wider than 0.12 em and has no whitespace character. The ActualText is the element's glyph text in
+  the writer's order with a space at every word gap, a line change and a real space, but none inside letter-spaced runs
+  ("S P E R R"). It is set only when it is guaranteed to be exactly that:
+  - no structure children (Link, Formula, Span …), no existing ActualText or Alt;
+  - the reading sequence (`ContentRef.seq`) follows the content stream, and no run starts left of the previous run on a
+    line or changes line by less than 0.8 em downwards (`order`);
+  - no gap above 3 em inside a line (`wide_gap`: table columns, margin labels), no stacked single characters
+    (`vertical`: rotated labels), no private-use characters, no glyphs without Unicode, no overprinted text;
+  - no LBody whose list item holds a nested list (the writer moves it into the LBody, PDF/UA 7.2-20; `ua_fixups` drops
+    an ActualText there as a safety net);
+  - a final check: the ActualText without whitespace equals the glyph text without whitespace.
+  The layout stage records real whitespace characters on each span (`TextSpan.space_char_after`, `space_char_before`,
+  IR schema 1.2.0): `space_after` is also true for a gap that split one operator's glyphs.
+* **History of the check.** The first version reordered runs by their position and joined lines over wide gaps. A
+  review of GPT.pdf p. 10 found "Embedded audio file and written alternative L A" (letters of a rotated margin label)
+  and table cells joined into one text. Versions 1.1–1.3 added the conditions above; the pdfeval check UND-03-D3
+  (ADR-0017) then found five more kinds of wrong ActualText (icon character, overprint "FACHFACH", "(cid:41)", order
+  against the stream, nested list hidden), each excluded before adoption.
+* **Check** (2026-11-21, `tests/Technology Testing/benchmark/results/e13_word_spaces.json`): 14 Test Files and `01030000000030.pdf`, stored baseline runs rerun from the
+  text-recovery snapshot without and with `word_spaces`; no generation AI; pdfeval catalogue 1.6.0.
+  - Final version 1.3: UND-03-D3 finds no mismatch in the 13 outputs with ActualText; veraPDF unchanged in 15/15;
+    T unchanged except gesamt_mit_db2516 0.9384 → 0.9458 and gesamt_mit_db2522 0.8834 → 0.8910 (UND-03-D2 fail →
+    pass).
+  - Semantic, earlier version 1.1 (DeepSeek-V4-Flash quick, one run, 12 Test Files with changed output): mean S
+    0.7514 → 0.7579, mean Q 0.8460 → 0.8499, per-document changes in both directions (sampling noise, E11). The
+    final version sets fewer ActualTexts (a subset), so it was not evaluated semantically again.
+* **Consequences.** Correctness before coverage: on `01030000000030.pdf` only 4 paragraphs get an ActualText and
+  UND-03-D2 still fails (342 of 441 gaps uncovered), because its lists and first paragraph hold math glyphs drawn out of
+  reading order. L-SEM-10 is partly mitigated.
+
+## D53 Narrow column gutters between running text (2026-11-21)
+
+* **Context.** `01030000000038.pdf` (author's run run-86a8cb13766f): a two-column text with a 9 pt gutter at 9.5 pt
+  text (0.95 em) was read line by line across both columns ("…had laid off January 2021, 20% said…"), because XY-cut
+  needs 1.2 em (`col_gap_em`; L-LAY-01).
+* **Decision.** `xycut(narrow_gap_em=0.6)` (layout parameter `narrow_col_gap_em`, 0 = off): a vertical gap from 0.6 to
+  1.2 em is a gutter only if both sides are >= 8 em wide and >= half the region high, hold running text (rows fill
+  >= 80 % of the side's width and hold >= 4 words in the median), have >= 4 rows side by side, and no text in the
+  region is larger than 1.15 em.
+* **Check** (`tests/Technology Testing/benchmark/results/e14_columns_charts.json`): layout + rule_based on the stored snapshots of 52 documents, rule off vs on. The first
+  version (no running-text and font-size conditions) split the title of paper.pdf ("Evaluating Structure PDFs") and the
+  label/value rows of test2.pdf; both were excluded. Final: 50/52 identical; changed: `01030000000038.pdf` (columns now
+  read one after the other) and Erstsemester (a word hyphenated across a column, "Einführungsveran- / staltungen",
+  is now joined in its paragraph instead of starting another paragraph next to a URL margin column).
+* **Consequences.** L-LAY-01 is partly mitigated (narrow gutters between running text). Blocks that already mix a
+  column with a box remain (L-SEM-28).
+
+## D54 Charts are not tables (2026-11-21)
+
+* **Context.** On `01030000000038.pdf` pdfplumber read the gridlines and bars of two bar charts as ruled tables; the
+  data labels became TH/TD with row spans up to 5 and most cells empty. pdfeval PER-13-D1/D2 passed them (formally
+  regular), the semantic judge scored PER-13-S1 0/4 ("TH cells hold chart values"), and the new PER-13-D3 fails them.
+* **Decision.** `rule_based` (`chart_table_filter`, default on): a pdfplumber table with >= 12 cells, >= 70 % of them
+  empty and only numbers in the others (`_chart_like`) is not tagged as Table (decision `table.chart_rejected`); its
+  graphics and text stay free for the figure detection.
+  A vector figure that covers a rejected chart grid keeps its axis, legend and data labels even beyond
+  `FIGURE_MAX_LABEL_TEXT` (150 characters); the 400-character and sentence guards still apply.
+* **Check** (`tests/Technology Testing/benchmark/results/e14_columns_charts.json`): 54 documents, filter off vs on:
+  identical in 53; `01030000000038.pdf`: 2 Tables → 0, both charts with their labels as Figures.
+  - First version (labels of the second chart, 264 characters, left outside by the 150-character limit): the labels
+    became dozens of one-number paragraphs; semantic S fell to 0.7595 (PER-10-S1 0/4, PER-09-S1 1/4). Not adopted.
+  - Final version, end to end with `auto` → baseline (run-5aac15bbe4c0, pdfeval 1.7.0, DeepSeek-V4-Flash quick, one
+    run, author's consent): S 0.8759 (author's original run 0.7991), PER-09-S1 4/4, PER-10-S1 4/4, PER-13-S2 4/4 ("no
+    data tables"), PER-09-D3 pass; trade-off PER-20-D1 fails (labels in the Figure), T 0.9644 → 0.9494. Q stays capped
+    at 0.4 by PER-19 (fonts, L-WR-14).
+
+## D55 Footnotes in documents without tags (2026-11-21)
+
+* **Context.** L-SEM-29: `rule_based` had no footnote rule, so footnotes became P in `baseline` and `hybrid`;
+  D19 (Lbl, Link + /Ref) worked only for existing Note tags in `preserve`. Found by the author on
+  `01030000000066.pdf` (run-520c2d1238bb): two footnotes at 9 pt (body 11 pt) with superscript numbers.
+* **Decision.**
+  - `rule_based.detect_footnotes` (`footnotes`, default on; after the tree is built): a P on one page that starts
+    with a number run (`n`, `n.`, `n)`), is set at most 0.92 of the body size and has no body-size text below it
+    (page numbers and other runs of up to 3 characters and artifacts ignored) is a footnote if its number is
+    superscript (<= 0.8 of its text size) or exactly one superscript mark `n` (<= 0.8 of the body size, a run of its
+    own) stands above it on the page. A paragraph holding several footnotes (superscript numbers at line starts) is
+    split, one Note per footnote; all parts must qualify. The number becomes the Note's Lbl.
+  - `navigation_links` links a recorded mark to its Note (kind `footnote`, "Footnote n (PDF page p)"); the link and
+    the Note carry `ref_ids`, from which the writer sets `/Ref` in both directions (`_set_refs`).
+  - `ua_fixups._fix_note_ids` gives every Note without `/ID` a unique ID in the IDTree (PDF/UA-1 7.9-1).
+  - `llm_refine` (hybrid) does not send Notes to the model, so they stay Notes.
+* **Check** (`tests/Technology Testing/benchmark/results/e15_footnotes.json`, 2026-11-21):
+  - Structure, no AI, 55 stored documents: identical in 47; changed only by P → Note (+ Lbl): PerEpi (2 notes),
+    Beispiel-Dokument and its copies ("Das ist der Inhalt der Fußnote"), arXiv:1706.03762 (2), `01030000000066.pdf`
+    (2, split from one P). No numbered list or other small print became a Note.
+  - End to end (baseline, no generation AI; pdfeval 1.7.0): veraPDF failed rules identical old/new (0 for the two
+    short documents, PerEpi [5, 7.3], arXiv [5, 7.21.7, 7.3]); T identical; semantic (DeepSeek-V4-Flash quick, one
+    run): Beispiel-Dokument S 0.8991 → 0.9254, PerEpi 0.6983 → 0.7332, `01030000000066.pdf` 0.6984 → 0.7019.
+  - The first version had no Note /ID: veraPDF 7.9-1 failed twice; fixed before adoption.
+* **Consequences.** Coverage is partial: PerEpi has 21 footnotes (D19) and only 2 are found in rebuild, because most
+  of them do not meet the conditions; footnote marks on another page than the note are not linked. L-SEM-29 is
+  partly mitigated.
+
+## D56 Captioned figures get a VLM alternative text (2026-11-21)
+
+* **Context.** Since D25, `auto` sent a born-digital document to `hybrid` only for figures *without* a caption or for
+  formulas (R2). Documents whose figures all have captions took R4 (`baseline`), and `rule_semantics` set the caption
+  as a provisional alt text (`alt_source: caption`, `needs_review`). The rationale recorded in R4 was that GenAI
+  "adds nothing measurable" there. The author's run run-59c5355415fd (`01030000000066.pdf`) showed the result: the
+  figure's alt text was "Figure 1. FSI Segmentation". The author judged this insufficient. pdfeval agreed: PER-01-S1
+  0.5 and PER-02-S1 0.25 on this document, 0.5 / 0.375 on `01030000000038.pdf` (E16, baseline). A caption names a
+  figure; it does not describe it.
+* **Decision.**
+  - New pipeline `figures`: exactly the `baseline` steps plus `genai_alt_text` and `genai_long_description` (both
+    optional, `when: has_figures`) after `formula_recognition`. The structure stays rule-based; no `llm_refine` (D25:
+    no measurable benefit). `genai_alt_text` already replaces caption-derived alt texts (`replace_caption_alt: true`).
+  - New router rule R2c (after R2/R2b, before R3): figure captions ≥ 1 or large images ≥ 1, no scanned or OCR pages
+    (a page scan counts as a large image), VLM available with consent, `RouterConfig.captioned_figures_genai` (default
+    true) and a route `figures` in `auto.yaml`. Without a VLM the document still takes R4, as before.
+* **Check** (E16, `tests/Technology Testing/benchmark/results/e16_figures_route.json`, 2026-11-21). `baseline` run,
+  then `rerun --from-stage structure` with `figures` (same structure input). Generator gemma-4-31B-it via uniGPT;
+  pdfeval 1.7.0, judge DeepSeek-V4-Flash, `--depth quick`, one run. Documents: Test Files `GPT.pdf` and
+  `Informationen für Erstsemester.pdf`, and `01030000000038.pdf` / `01030000000066.pdf` (author's consent).
+  - Structure identical except for figures the VLM classified as decorative (they became Artifacts): GPT.pdf 1 (a
+    dot pattern that the text itself calls decorative), Erstsemester 1 (a building photo; see L-SEM-30).
+  - veraPDF failed rules: GPT.pdf 2 → 0, Erstsemester 2 → 0 (7.3 Figure without alt, and 5 that follows from it);
+    `01030000000038.pdf` 3 → 3 (font rules, L-WR-14); `01030000000066.pdf` 0 → 0.
+  - pdfeval figure rules: PER-01-S1 0.5 → 1.0 on both short documents and n/a → 1.0 on Erstsemester (the baseline had
+    no alt text to judge); PER-02-S1 0.25 → 1.0 (066), 0.375 → 1.0 (038), 0.875 → 1.0 (GPT), n/a → 1.0
+    (Erstsemester); PER-01-D1 0.67 → 1.0 (GPT) and 0 → 1.0 (Erstsemester). T rose on GPT.pdf (0.925 → 0.950) and
+    Erstsemester (0.905 → 0.956) and stayed equal on the other two.
+  - S: 066 0.702 → 0.785, 038 0.876 → 0.960, GPT 0.806 → 0.818, Erstsemester 0.853 → 0.778. The non-figure semantic
+    rules judged *different* items in the two variants (the quick sample is seeded with the file hash) although the
+    structure was identical, so their changes are sampling noise. Erstsemester's lower S comes from such rules
+    (PER-10-S1, PER-13-S2, PER-17-S1, OPE-07-S1 on other pages) and from PER-01/02-S1 entering S at all. S is
+    therefore not used as the decision criterion here; the figure rules, veraPDF and T are.
+  - Cost of the generation steps: 0.00012 (066, 1 call), 0.00083 (038, 8 calls), 0.00069 (GPT, 9 calls) and 0.0038
+    (Erstsemester, 41 calls) uniGPT credits; AI latency 2 s, 29 s, 17 s and 101 s.
+  - Router effect on stored runs: of 49 documents with a stored `auto` route, 5 would change from R4 to R2c:
+    `01030000000038.pdf`, `01030000000066.pdf` and the synthetic fixtures `paper.pdf`, `report_figure.pdf`,
+    `nonembedded_fonts.pdf`. The Test Files GPT.pdf and Erstsemester already took R2 and R1.
+* **Consequences.** A born-digital document with captioned figures now costs VLM calls when a VLM is configured;
+  without one, nothing changes. The alt-text quality is judged only by another model (PER-02, automated). The VLM's
+  decorative decisions are not checked (L-SEM-30). The rationale given for R4 in D25 ("captioned figures: GenAI adds
+  nothing measurable") is superseded for figures. L-SEM-01 is mitigated further.
+
+## D57 Title from a running header or footer (2026-11-21)
+
+* **Context.** `rule_semantics` derives the title from metadata, cover display text (D35), the first coherent H1 or the
+  largest line on page 1; otherwise it uses the file name. On the author's pdfeval run of run-59c5355415fd
+  (`01030000000066.pdf`), OPE-04-D2 and OPE-04-S1 failed with 0: the title was "01030000000066". The page has no
+  heading; the document title exists only in the running footer ("18 Study on Plastics Use and Waste Management in
+  the Food Service Industry"), which the author had marked as artifact.
+* **Decision.** `rule_semantics.running_title` (param `title_from_running_text`, default on) runs only where the file
+  name would be used. Candidates are Pagination Artifacts (header/footer band or author-marked artifacts in a form
+  near the page edge). Per page, the glyph text is joined with word spaces at gaps; leading and trailing numbers and
+  separators (page numbers) are removed. A candidate is kept if it has 4-20 words, at least 60 % letters, and is not
+  a copyright line, URL, e-mail address, date or page/chapter/section label. The most frequent candidate wins if it
+  appears on at least half of the pages (ties: header). Decision `title.from_running_text`, `title_source:
+  layout:running-header-footer`.
+* **Check** (E17, `tests/Technology Testing/benchmark/results/e17_running_title.json`, 2026-11-21).
+  - Dry run on the final IRs of 68 stored documents: 5 had a file-name title; 2 change (`01030000000066.pdf`,
+    `01030000000052.pdf`: "Overcoming Barriers to Filipino Women’s Political Representation"), 3 keep the file name
+    (no candidate). Candidates also exist where the rule does not apply because a better title exists; one of them
+    would be weak (GPT.pdf: "ACCESSIBILITY TEST FIXTURE | intentionally not tagged", metadata title used instead).
+  - End to end, `baseline` vs a rerun from the same structure snapshot with the rule off: structure identical,
+    veraPDF 0 failed rules in all four runs, integrity passed. pdfeval 1.7.0 (DeepSeek-V4-Flash, quick, one run): only
+    OPE-04-S1 changed, 0.0 → 1.0 on both documents; S 0.702 → 0.769 (066) and 0.833 → 0.958 (052), Q 0.846 → 0.880
+    and 0.917 → 0.979.
+  - OPE-04-D2 (placeholder title) depends on the evaluated file's name: it compares the title with the file name, so
+    it failed on the author's file `01030000000066.pdf` but not on `output.pdf` in either variant.
+* **Consequences.** A header or footer that names an organisation, a series or a journal with 4-20 words would also
+  become the title of a document without headings. This is accepted because the rule only replaces the file name;
+  it is a heuristic (`needs_review` is not set). 
+
+## D58 Single running line as Pagination; running-text title from three words (2026-11-21)
+
+* **Context.** The author's pdfeval run on `01030000000100.pdf` (hybrid, run-c672122c314e; one page, a book excerpt
+  with two bar charts) failed OPE-04 with the file name as title. D57 did not apply: the footer
+  "BEHAVIORAL ECONOMICS PRACTICUM 213" was tagged as P, because the band rule marks a line only if it repeats on
+  ≥ 2 pages or is a bare page number, and its text has three words (D57 required four).
+* **Decision.**
+  - `rule_based._running_line` (param `running_line_artifacts`, default on): a line in the top/bottom band
+    (`margin_ratio`) is a `Pagination` artifact even on one page if it is "running title + page number". Required:
+    a page number of 1-4 digits at the start or end, without a leading zero and not a year (19xx/20xx); 1-12 further
+    words, ≥ 60 % letters, no sentence-final punctuation; at most two lines in that band of the page; font size at
+    most 1.05 × body size; a vertical gap to the nearest body line of at least one line height. Reason
+    "running title with page number in … band".
+  - `running_title` (D57) accepts candidates from three words (`min_words` 4 → 3).
+* **Check** (E19, `tests/Technology Testing/benchmark/results/e19_running_line_per19.json`, 2026-11-21).
+  - Dry run, `rule_based` (tables off) on the newest layout snapshot of 56 stored documents, rule off/on, no AI. The
+    first version also took four ISCED code rows ("0521 Environmental sciences", `isced_2013…`) as running lines;
+    the leading-zero and two-lines-per-band conditions were added before adoption. Final version: three documents
+    change. `01030000000100.pdf` (footer → Pagination, title "BEHAVIORAL ECONOMICS PRACTICUM"),
+    `01030000000066.pdf` (footer already an artifact through the form-XObject rule; now claimed by this rule, same
+    title), Erstsemester (10 spread headers such as "4 / Inhalt" and "Grußwort des Rektors / 7" become Pagination;
+    no title change).
+  - End to end, `baseline` (no AI) on `01030000000100.pdf` (run-877a4a76e292) vs a rerun from the layout snapshot
+    with the rule off (run-f3867e001050); pdfeval 1.9.0, DeepSeek-V4-Flash, quick, one run, with original: only
+    OPE-04 changed (OPE-04-D2 fail → pass, OPE-04-S1 0 → 0.75); T 0.927 → 0.945, S 0.731 → 0.817, Q 0.829 → 0.881;
+    integrity passed in both. Both stay `baseline_not_met` because `baseline` has no VLM for the uncaptioned chart
+    (PER-01, veraPDF 2 failed rules); the routed run (hybrid) writes its alt text.
+  - Not measured: a new hybrid run of `01030000000100.pdf` with D58 (it would send the page to uniGPT again).
+* **Consequences.** The title of this document is the book's name in capitals, not the topic of the page; OPE-04-S1
+  rated it 3 of 4. Running heads that name the section ("Grußwort des Rektors / 7") are now artifacts, as in a
+  repeated header. A body line in the band that ends in a small number and is separated from the text (for example a
+  short caption) can still be taken as pagination; the gap, font and band-count conditions limit this but are
+  heuristic.
+
+## D59 Outlined equations as Figures, so that formula recognition sees them (2026-11-21)
+
+* **Context.** In the author's run on `01030000000111.pdf` (auto → `figures`, run-54d8563bd8a1) the three display
+  equations ("v = k/r (1)", "v²/2g + z = C (2)", "k²/2gr² + z = C (3)") are drawn as outlines: 34 paths, no text.
+  `rule_based` makes a vector cluster a Figure only from ≥ 4 paths and ≥ 2500 pt²; the equations have 519–1477 pt², so
+  each glyph became a Layout artifact ("unclassified vector graphic"). `formula_recognition` then had no candidate
+  page (0 layout pages: the only Figure was a photo, D50), and the equations were missing from the tagged content.
+  pdfeval reported them as missing text (PER-19-S1 = 0.5).
+* **Decision.** `rule_based._glyph_runs` (param `vector_glyph_runs`, default on), after the vector clusters: clusters
+  whose paths are all glyph-sized (height ≤ 1.6 × body size, width ≤ 2.5 × body size) are joined along a line
+  (vertical overlap ≥ 50 %, horizontal gap ≤ 3 × body size, so the equation number joins its equation). A run becomes
+  a Figure (`rule:vector-glyph-run-figure`, confidence 0.5) if it has ≥ 4 paths, at most a third straight lines,
+  width ≥ 2 × and height ≤ 3.5 × body size, no text inside, and lies outside the header/footer band. No change in
+  `formula_recognition`: the Figure is on white, so the page becomes a candidate (D45/D50), and a detected formula box
+  is matched to it.
+* **Check** (E20, `tests/Technology Testing/benchmark/results/e20_glyph_run_formulas.json`, 2026-11-21).
+  - Dry run, `rule_based` (tables off) on the newest layout snapshot of 57 stored documents, no AI: runs on two
+    documents only, `01030000000111.pdf` (the three equations, each with its number) and `test5.pdf` (the outlined
+    word "ChatGPT" of a logo, before: artifacts).
+  - End to end, `baseline` (no generation AI) on `01030000000111.pdf`, rule on (run-da0ecaa73119) vs a rerun from
+    the layout snapshot with the rule off (run-7cc3b562e98c). On: PP-DocLayout found 3 boxes, PP-FormulaNet
+    recognised 3 formulas, written as Formula with MathML and spoken alt text ("v equals k over r"; "the fraction
+    with numerator v squared and denominator 2 g plus z equals C"; "the fraction with numerator k squared and
+    denominator 2 g r squared plus z equals C"), between the paragraphs in reading order. Off: 34 artifacts.
+    veraPDF 0 failed rules and integrity passed in both.
+  - pdfeval (DeepSeek-V4-Flash, quick, one run, with original): with catalogue 1.9.0 PER-14 became applicable and
+    passed (PER-14-S1 0.83), but PER-19-S1 still reported the equations as missing (0.5 in both variants); with
+    catalogue 1.10.0 (pdfeval ADR-0020) PER-19-S1 is 0.5 without and 1.0 with the formulas; Q 0.907 → 0.924.
+  - Both variants stay `baseline_not_met`: the title "7. THEORY" (first H1; OPE-04-S1 0.25) and "P6238" without a
+    long form (UND-04, supplemental, source content).
+* **Consequences.** Outlined text that is not an equation (a logo word) becomes a Figure. With a VLM it gets an alt
+  text or is judged decorative; in `baseline` it has no alt text (as any uncaptioned figure, L-SEM-01). Equations
+  drawn as outlines on a page where PP-DocLayout finds no formula box stay Figures without alt text in `baseline`.
+  The routed run of the author (`figures`) was not repeated (it would send the page to uniGPT again); the formula
+  step is the same local step in `figures` and `baseline`.
+
+## D60 End markers in rule-based formula speech (2026-11-21)
+
+* **Context.** The author's pdfeval run on the D59 output of `01030000000111.pdf` scored the spoken alt text of
+  equation (2) with 2 of 4 (PER-14-S1): "the fraction with numerator v squared and denominator 2 g plus z equals C"
+  can be heard as v²/(2g + z). `latex_speech.py` claims to read unambiguously but had no end marker for fractions or
+  roots.
+* **Decision.** `_Reader._end`: a compound fraction (the "the fraction with numerator … and denominator …" form) or a
+  root over more than one word is followed by ", end fraction," / ", end root," (German ", Ende des Bruchs," / ",
+  Ende der Wurzel,") when more of the same expression follows; not at the end of a group or before ")" or ",", which
+  close it anyway. Simple fractions ("k over r") are unchanged. Double commas are collapsed.
+* **Check** (E21, `tests/Technology Testing/benchmark/results/e21_formula_speech_end.json`).
+  - Spoken text recomputed for the LaTeX of 42 stored Formula elements (newest IR per document, no AI): 4 change
+    (111: 2, arxiv_1706.03762.pdf: 2). The first version wrote "end fraction,," before a comma and a marker before
+    ")"; both were changed before adoption.
+  - End to end, `baseline` rerun of 111 from the structure snapshot (run-da0ecaa73119 → run-110c973a6c78); pdfeval 1.10.0,
+    DeepSeek-V4-Flash, quick, one run, with original: PER-14-S1 0.833 → 1.0 (equation (2) 2 → 4), S 0.866 → 0.877,
+    Q 0.924 → 0.929; veraPDF 0 and integrity passed in both.
+* **Consequences.** Longer spoken text for compound fractions; the VLM speech in `hybrid` is not affected. Not fixed:
+  words in `\mathrm{…}` that are not known function names are spelled letter by letter ("s o f t m a x",
+  arxiv_1706.03762.pdf), observed during the check.
+
+## D61 One FontDescriptor per embedded font subset (2026-11-21)
+
+* **Context.** The author's run on `01030000000038.pdf` (auto → `figures`, run-3b71cb4c83b9) failed veraPDF with 3
+  rules; pdfeval capped Q at 0.40 (blocker PER-19). All 30 failed checks of 7.21.4.1-2 and 7.21.5-1 concern one font,
+  `/TT1 ArialMT`. In the source, `/TT0` and `/TT1` (ArialMT, not embedded, different `/Widths`) share one
+  FontDescriptor. `ua_fixups._from_system` (D30) embedded a system-Arial subset for the codes of `/TT0` into that
+  shared descriptor; `/TT1` then rendered its own codes ("9", "T" …) with it: missing glyphs and wrong widths.
+  L-WR-14 had attributed the failure to the Univers CFF fonts; that was wrong.
+* **Decision.** `ua_fixups._unshare_descriptors`, before embedding: when several shown, non-embedded fonts share one
+  indirect FontDescriptor, every font after the first gets its own copy, so each receives its own subset (and its own
+  subset tag). Counter `font_descriptors_unshared`.
+* **Check** (E22, `tests/Technology Testing/benchmark/results/e22_font_descriptor_unshare.json`).
+  - Scan of 222 source PDFs: shared non-embedded descriptors in four (038; Test Files gesamt_mit_db2516 and
+    gesamt_mit_db2522, ArialMT; `01030000000163.pdf`, fonts without BaseFont).
+  - 038, `baseline` rerun from the structure snapshot (run-06979376b130 → run-604ea6f35134): veraPDF 3 → 0 failed rules, PDF/UA-1
+    identification added. pdfeval 1.10.0 (DeepSeek-V4-Flash, quick, one run, with original): no blocker; T 0.953,
+    S 0.928, Q 0.941 (author's report of the `figures` route: Q 0.40); integrity passed.
+  - 2516 and 2522 rewritten with `baseline`: no font check fails; each ArialMT has its own subset. (Their 2 failed
+    rules are a Figure without alt and the withheld identification, because `baseline` has no VLM; the stored
+    hybrid runs had 0.)
+* **Consequences.** A file can contain two subsets of the same system font. In 2516/2522 the shared descriptor had not
+  caused failures (their fonts showed compatible codes); `01030000000163.pdf` was not rerun.

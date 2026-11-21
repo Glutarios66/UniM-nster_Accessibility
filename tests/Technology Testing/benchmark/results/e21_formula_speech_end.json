@@ -1,0 +1,72 @@
+{
+ "experiment": "E21: D60 end markers in rule-based formula speech",
+ "date": "2026-11-21",
+ "trigger": "author's pdfeval run on out/batch_2026-11-21_132540/01030000000111.pdf (catalogue 1.10.0): PER-14-S1 item formula#13 = 2, 'denominator 2 g plus z' can be read as 2g+z",
+ "end_to_end": {
+  "input": "opendataloader_pdfs/01030000000111.pdf",
+  "old_run": "run-da0ecaa73119 (baseline, D59)",
+  "new_run": "run-110c973a6c78 (rerun from the structure snapshot, baseline, D60)",
+  "judge": "pdfeval 1.10.0, DeepSeek-V4-Flash via uniGPT, quick, one run, with original",
+  "old": {
+   "T": 0.9811,
+   "S": 0.8661,
+   "Q": 0.9236,
+   "PER-14-S1": [
+    "pass",
+    0.8333,
+    [
+     [
+      "formula#11",
+      4.0,
+      "Die Alternative 'v equals k over r' gibt die dargestellte Formel v = k/r exakt und vollständig wieder."
+     ],
+     [
+      "formula#13",
+      2.0,
+      "Die Alternative beschreibt die Formel nicht eindeutig: 'denominator 2 g plus z' kann als Nenner (2g+z) gelesen werden, während die Darstellung v^2/(2g) + z = C zeigt. Die Struktur ist teilweise korrekt, aber die Abgrenzung des Nenners fehlt, was zu einer falschen Interpretation führen kann."
+     ],
+     [
+      "formula#15",
+      4.0,
+      "Die Alternative beschreibt die dargestellte Formel vollständig und korrekt: Zähler k^2, Nenner 2 g r^2, plus z, gleich C."
+     ]
+    ]
+   ]
+  },
+  "new": {
+   "T": 0.9811,
+   "S": 0.8768,
+   "Q": 0.9289,
+   "PER-14-S1": [
+    "pass",
+    1.0,
+    [
+     [
+      "formula#11",
+      4.0,
+      "Die Alternative 'v equals k over r' gibt die dargestellte Formel v = k/r exakt und vollständig wieder."
+     ],
+     [
+      "formula#13",
+      4.0,
+      "Die Alternative beschreibt die dargestellte Formel exakt: Bruch mit Zähler v^2 und Nenner 2g, plus z, gleich C. Die Gleichungsnummer (2) ist nicht Teil der Formel selbst."
+     ],
+     [
+      "formula#15",
+      4.0,
+      "Die Alternative beschreibt die dargestellte Formel vollständig und korrekt: Zähler k^2, Nenner 2 g r^2, plus z gleich C. Die Gleichungsnummer (3) ist keine Formelkomponente und muss nicht in der Alternative erscheinen."
+     ]
+    ]
+   ]
+  },
+  "verapdf_ua1_failed_rules": [
+   0,
+   0
+  ],
+  "integrity": [
+   "passed",
+   "passed"
+  ]
+ },
+ "dry_run": "spoken text recomputed for the LaTeX of 42 Formula elements in the newest IR per stored document (no AI): 4 change (111: 2, arxiv_1706.03762: 2); a first version wrote 'end fraction,,' before a comma and a marker before ')'; changed before adoption"
+}

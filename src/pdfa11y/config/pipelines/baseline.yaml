@@ -16,6 +16,7 @@ steps:
   - {stage: enrich, adapter: contrast_repair, optional: true}
   - {stage: enrich, adapter: formula_recognition, optional: true, when: maybe_formulas, params: {recognizer: pp_formulanet, cross_check: false, speech: rules}}
   - {stage: enrich, adapter: navigation_links, optional: true}
+  - {stage: enrich, adapter: word_spaces, optional: true}
   - {stage: write, adapter: pikepdf_struct_writer, params: {mode: rebuild}}
   - {stage: write, adapter: conformance_gate, params: {claim: evidence_gated}}
   - {stage: validate, adapter: structural_checks}

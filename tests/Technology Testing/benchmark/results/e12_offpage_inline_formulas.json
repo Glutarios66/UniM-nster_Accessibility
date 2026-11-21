@@ -1,0 +1,118 @@
+{
+ "test": "E12 / D51: content outside the visible page as Artifact; tolerant inline formula matching; maybe_formulas with fonts named *Math*",
+ "date": "2026-11-20",
+ "trigger": "author's run run-87f33163a938 of 01030000000030.pdf (1 page cut out of a two-page spread with PyPDF2; the other page's text, equations (7)-(9) and two equation images drawn at x < 0); checked by the author in PAC",
+ "part_1_structure_no_ai": {
+  "method": "rule_based on the latest stored layout snapshot of every stored document, offpage_artifacts false vs true, same code, author's Mac",
+  "documents": 52,
+  "identical": 51,
+  "changed": [
+   {
+    "doc": "01030000000030.pdf",
+    "elements_old": 37,
+    "elements_new": 22,
+    "offpage": [
+     "outside the visible page area (469 spans, 2 graphics)"
+    ],
+    "removed": [
+     [
+      "Figure",
+      ""
+     ],
+     [
+      "Figure",
+      ""
+     ],
+     [
+      "H1",
+      "7. Modeling the combinatorial multiverse as a probability space"
+     ],
+     [
+      "P",
+      "8 ð Þ"
+     ],
+     [
+      "P",
+      "9 ð Þ"
+     ],
+     [
+      "P",
+      "B12 0 0101 (the first element is always a 0 and among the other four, two ¼ ð j Þ randomly chosen elements will be one instead of zero). For the following matrix, we obtain (with certain random choices of ones as before)"
+     ],
+     [
+      "P",
+      "B12 : 1 5, B23 : 5 21, B34 : 21 85, B45 : 85 341: (7) � � � �"
+     ],
+     [
+      "P",
+      "Both C1 and C3 have rows containing only zeros, except for two randomly chosen positions where there are ones instead (these are the edges which connect to states with higher entropy one unit of time later), and C2 is a column of zeros with two randomly chosen ones instead (these are the edges which connect to states with lower entropy one unit of time later). The structures of B34 and B45 are similar:"
+     ],
+     [
+      "P",
+      "For the quadratic adjacency matrix A, this gives the format 453 453. The � matrices Bk,k 1 can also be described as block matrices in the following way:"
+     ],
+     [
+      "P",
+      "Now when we have specified the dynamics of the model, i.e., decided which paths (universes) can occur, it is time to attribute to each such path its probability weight so that the multiverse becomes a probability space. Following the tradition in statistical mechanics, I will frequently make use of un-normalized probabilities. This means that summing up all (un-normalized) probabilities will give the “state sum,” which in general is not equal to one. To obtain the usual probabilities, one has to divide by the state sum. This may seem unnatural at first but turns out to be very practical in situations where only the relative sizes of the probabilities are needed."
+     ],
+     [
+      "P",
+      "Probability, Combinatorics and Control"
+     ],
+     [
+      "P",
+      "With this setup and the random dynamics introduced earlier, each B-matrix contains all the information about the edges from all the states at one moment of time to the states at the next one. For example, B12 contains the information about all edges from the single state with S 0 at time t 2 to the five states with S ≤ 1 ¼ ¼ � when t 1. In the same way, B23 gives a complete description of the edges from ¼ � the 5 states with S ≤ 1 at time t 1 to the 21 states with S ≤ 2 when t 0. ¼ � ¼ The number of rows and columns in the B-matrices are now given as follows:"
+     ],
+     [
+      "P",
+      "where now all D:s and E:s with odd indices have rows with two randomly chosen ones and those with even indices have columns with two randomly chosen ones."
+     ],
+     [
+      "P",
+      "þ"
+     ],
+     [
+      "Sect",
+      ""
+     ]
+    ]
+   }
+  ]
+ },
+ "part_2_formulas_no_ai": {
+  "method": "formula_recognition (PP-DocLayout + PP-FormulaNet, D50 rule) on the stored pre-formula IR of 28 documents, inline_tolerant false vs true; LaTeX per formula and, for GPT.pdf, arXiv:1706.03762 and 01030000000030.pdf, the words inside each Formula element",
+  "documents": 28,
+  "identical_latex": 27,
+  "word_level": {
+   "GPT.pdf": "6/6 formulas identical",
+   "arxiv_1706.03762.pdf": "25 formulas, 24 identical; e62-fx1 'd k' -> '√ d k' (radical of sqrt(d_k) now inside the formula instead of a stray '√' in the paragraph)",
+   "01030000000030.pdf": "2 -> 3 formulas: (10) newly matched; (11), (12) now contain their '+' glyphs; paragraphs keep only the labels"
+  }
+ },
+ "part_3_end_to_end_no_ai": {
+  "method": "pdfa11y process 01030000000030.pdf -p baseline --no-cache (document is not a Test File, so no GenAI)",
+  "before": {
+   "run": "run-87f33163a938 (auto -> hybrid, before the changes)",
+   "veraPDF_ua1_failed_rules": [
+    "7.3 (2 Figures without alt text)",
+    "5 (identification withheld)"
+   ],
+   "figures": 2,
+   "formula_stage": "failed (D50 crop regression, fixed earlier the same day)"
+  },
+  "after": {
+   "run": "run-64b821902822",
+   "veraPDF_ua1_failed_rules": [],
+   "status": "succeeded",
+   "figures": 0,
+   "formulas": 3,
+   "formula_order": "Formula before its label in each P",
+   "title": "file name (the former title came from the invisible heading '7. Modeling the combinatorial multiverse ...')"
+  },
+  "maybe_formulas": "without the font rule the formula stage did not run on the fixed IR (run-78980ea46169: no Figure, fonts TeXCMMaths* not in MATH_FONT_RE)"
+ },
+ "not_changed": [
+  "missing word spaces in the source (L-SEM-10)",
+  "wrong glyph names / ToUnicode of the source's math fonts: '¼' for '=', 'þ' for '+', 'ð Þ' for parentheses (L-SEM-27)"
+ ]
+}

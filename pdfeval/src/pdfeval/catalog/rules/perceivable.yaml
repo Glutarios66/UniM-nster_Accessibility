@@ -302,16 +302,16 @@ rules:
     requirement_id: PER-07
     tier: core
     test_type: S
-    version: 1.0.0
+    version: 1.1.0  # 1.1.0: Gliederung zeigt auch Inhaltsblöcke (P, Note, Caption …), sichtbare Kürzung (ADR-0018)
     title: Gruppierung entspricht den inhaltlichen Abschnitten
     applicability: Getaggte Dokumente mit mindestens zwei Überschriften oder Gruppierungselementen.
-    test_input: [Gliederung der Gruppierungselemente mit Überschriften und Textanfängen, Seitenbild der ersten Seite]
+    test_input: [Gliederung des Strukturbaums (Gruppierungen, Überschriften, Inhaltsblöcke mit Textanfang; Listen, Tabellen, Abbildungen je als ein Block), Seitenbild der ersten Seite]
     expected_outcome: Gruppen bilden die sichtbaren Abschnitte/Blöcke sinnvoll ab.
     assessment_logic: {implementation: semantic, description: Rubrik 0–4 je Dokument.}
     references: {wcag22: ["1.3.1"], wcag3: ["Blocks of content available"], pdfua2: ["8.2.5"], wtpdf: []}
     semantic:
       task: grouping
-      prompt_version: "1.0"
+      prompt_version: "1.1"
       max_items: 1
       rubric:
         0: Keine erkennbare Gruppierung oder Gruppierung widerspricht dem Inhalt.
@@ -410,6 +410,17 @@ rules:
     test_input: [Blattelemente in Baumreihenfolge, Glyphenboxen je Seite]
     expected_outcome: Innerhalb derselben Spalte springt die Baumreihenfolge höchstens in 20 % der Übergänge nach oben zurück.
     assessment_logic: {implementation: structure_order_plausible, description: "Heuristik: Übergang a→b ist vergleichbar, wenn sich die x-Bereiche zu ≥ 30 % überlappen; Rückwärtssprung, wenn b deutlich über a beginnt. Instanz je Seite."}
+    references: {wcag22: ["1.3.2"], wcag3: ["Order detectable"], pdfua2: ["8.2.3"], wtpdf: []}
+  - rule_id: PER-09-D3
+    requirement_id: PER-09
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Kein Blockelement liest zwei Textspalten zeilenweise abwechselnd
+    applicability: Blockelemente (P, H1–H6, LBody, Lbl, Caption …), deren Glyphen zwei Spalten Fließtext bilden. Keine → N/A.
+    test_input: [Glyphen je Blockelement in Strukturreihenfolge (MCID-Reihenfolge im Baum, darin Inhaltsreihenfolge), Glyphenboxen]
+    expected_outcome: Die Strukturreihenfolge wechselt höchstens zweimal zwischen den Spalten (eine Spalte nach der anderen).
+    assessment_logic: {implementation: blocks_not_interleaved, description: "Spalten = leere senkrechte Spur ≥ 0,5 em mit je ≥ 3 Zeilen Fließtext (Median ≥ 4 Wörter je Zeile) und ≥ 2 Zeilen auf gleicher Höhe; Bezeichnung/Wert-Zeilen gelten nicht als Spalten. Instanz je betroffenem Blockelement und Seite (ADR-0017)."}
     references: {wcag22: ["1.3.2"], wcag3: ["Order detectable"], pdfua2: ["8.2.3"], wtpdf: []}
   - rule_id: PER-09-S1
     requirement_id: PER-09
@@ -554,6 +565,17 @@ rules:
     test_input: [TH, Scope, Headers, IDs]
     expected_outcome: Mindestens eine TH; jede TH hat Scope oder jede TD hat auflösbare Headers; Headers-IDs verweisen auf TH.
     assessment_logic: {implementation: table_headers_associated, description: Instanz je Tabelle; ungültige Headers-Referenzen einzeln belegt.}
+    references: {wcag22: ["1.3.1"], wcag3: ["Relationships detectable"], pdfua2: ["8.2.5.26"], wtpdf: ["8.2.5.26"]}
+  - rule_id: PER-13-D3
+    requirement_id: PER-13
+    tier: core
+    test_type: D
+    version: 1.0.0
+    title: Table-Elemente enthalten Datentabellen, keine Diagramme oder Layoutraster
+    applicability: Table-Elemente. Keine → N/A.
+    test_input: [Table, TR, TH, TD, Text je Zelle, Figure-Boxen]
+    expected_outcome: Keine Table liegt zu ≥ 50 % ihrer Fläche in einer Figure; keine Table mit ≥ 12 Zellen ist zu ≥ 70 % leer.
+    assessment_logic: {implementation: tables_plausible, description: "Typischer Fall: Gitterlinien und Balken eines Diagramms als Tabelle erkannt, Datenbeschriftungen als TH/TD. Instanz je Tabelle (ADR-0017)."}
     references: {wcag22: ["1.3.1"], wcag3: ["Relationships detectable"], pdfua2: ["8.2.5.26"], wtpdf: ["8.2.5.26"]}
   - rule_id: PER-13-S1
     requirement_id: PER-13
@@ -826,16 +848,16 @@ rules:
     requirement_id: PER-19
     tier: core
     test_type: S
-    version: 1.0.0
+    version: 1.2.0  # 1.2.0: auch Formula-Elemente mit Alt (ADR-0020); 1.1.0: Abbildungen mit Lage und Alt in der Eingabe (ADR-0019)
     title: Text der Seite ist korrekt und vollständig extrahierbar
     applicability: Seiten mit Text (Stichprobe).
-    test_input: [Seitenbild, extrahierter Text der Seite]
-    expected_outcome: Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder.
+    test_input: [Seitenbild, extrahierter Text der Seite, getaggte Abbildungen und Formeln der Seite mit Lage und Alternativtext]
+    expected_outcome: Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder; Grafiktext (Diagrammbeschriftungen, Logos, Text in Fotos) in einer getaggten Abbildung mit Alternativtext ist über den Alternativtext abgedeckt (PER-01); Bilder von Fließtext, Listen oder Tabellen sind es nicht. Eine getaggte Formel mit Alternativtext ist abgedeckt (PER-14).
     assessment_logic: {implementation: semantic, description: Rubrik 0–4 je Seite.}
     references: {wcag22: ["1.4.5"], wcag3: ["Text detectable"], pdfua2: ["8.4"], wtpdf: []}
     semantic:
       task: text_image
-      prompt_version: "1.0"
+      prompt_version: "1.3"  # 1.3: Formeln (ADR-0020); 1.2: ADR-0019; 1.1: Entwurf, zu nachsichtig bei Bildern von Text
       max_items: 3
       rubric:
         0: Text fehlt oder ist Zeichenmüll.
@@ -859,11 +881,11 @@ rules:
     requirement_id: PER-20
     tier: core
     test_type: D
-    version: 1.0.0
+    version: 1.1.0  # 1.1.0: Fließtext in Figure = mindestens zwei Sätze; Diagrammbeschriftungen zählen nicht (WCAG-1.4.10-Ausnahme)
     title: Voraussetzungen für Reflow und alternative Darstellung
     applicability: Dokumente mit Text.
     test_input: [Structure Tree, Text-MCID-Abdeckung, Unicode-Abbildung, Figure-Inhalte]
-    expected_outcome: Getaggt; ≥ 95 % des sichtbaren Nicht-Artefakt-Texts im Baum; Unicode vollständig; kein Fließtext (> 200 Zeichen) innerhalb von Figure.
+    expected_outcome: Getaggt; ≥ 95 % des sichtbaren Nicht-Artefakt-Texts im Baum; Unicode vollständig; kein Fließtext (> 200 Zeichen und mindestens zwei Sätze) innerhalb von Figure; Beschriftungen von Diagrammen und Schaubildern sind kein Fließtext.
     assessment_logic: {implementation: reflow_prerequisites, description: "Instanz je Voraussetzung. Tatsächliches Reflow-Verhalten hängt vom Viewer ab (Grenze)."}
     references: {wcag22: ["1.4.4", "1.4.10", "1.4.12"], wcag3: ["Text appearance", "adjustable viewport"], pdfua2: ["8.2", "8.4"], wtpdf: ["Annex B.1 (I)"]}
 

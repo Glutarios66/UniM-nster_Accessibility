@@ -16,7 +16,7 @@ from pdfa11y.adapters.ai import prompts as P
 from pdfa11y.adapters.ai.base import AIBudgetExceeded, AIError, AIImage, AIRequest, AIUnavailable
 from pdfa11y.adapters.ai.gateway import AIGateway
 from pdfa11y.adapters.ai.parallel import NotSent, call_all
-from pdfa11y.adapters.ai.render import crop_png, render_page_png
+from pdfa11y.adapters.ai.render import crop_png, render_page_png, visible_on_page
 from pdfa11y.adapters.enrich.langdetect import alt_language_mismatch, detect, prompt_language
 from pdfa11y.adapters.structure.rule_based import RuleBasedStructure, RuleStructureParams, _join, _marker
 from pdfa11y.adapters.structure.tree_ops import (
@@ -112,10 +112,16 @@ class GenAIAltText(StageAdapter):
         for e in todo:
             pg = e.pages[0]
             page = ir.pages[pg]
-            if pg not in renders:
-                renders[pg] = render_page_png(ctx.working_pdf, pg, max_px=params.render_px)[0]
             nb = BBox(x0=e.bbox.x0 / page.width, y0=1 - e.bbox.y1 / page.height,
                       x1=e.bbox.x1 / page.width, y1=1 - e.bbox.y0 / page.height)
+            if not visible_on_page(nb):  # drawn outside the page: nothing a VLM (or a reader) can see
+                counts["offpage_skipped"] = counts.get("offpage_skipped", 0) + 1
+                ir.add_issue("enrich.figure_outside_page", f"figure {e.id} lies outside the visible page; no alt text "
+                             "requested", Severity.WARNING, stage="enrich", page=pg, element_id=e.id,
+                             requirement_ids=["PER-02"])
+                continue
+            if pg not in renders:
+                renders[pg] = render_page_png(ctx.working_pdf, pg, max_px=params.render_px)[0]
             crop = crop_png(renders[pg], nb)
             cap = ir.elements.get(e.caption_id).text if e.caption_id and e.caption_id in ir.elements else ""
             near = _context_text(ir, e, spans)

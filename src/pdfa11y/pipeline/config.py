@@ -40,6 +40,9 @@ class RouterConfig(BaseModel):
     uncaptioned_figures_min: int = 1
     formula_chars_min: int = 20  # characters in math fonts
     prefer_genai: bool = True
+    # D56: captioned figures get VLM alt text through the route "figures" (baseline + GenAI for figures only);
+    # without the route or this switch they keep the caption as provisional alt text (R4)
+    captioned_figures_genai: bool = True
 
 
 class CacheConfig(BaseModel):

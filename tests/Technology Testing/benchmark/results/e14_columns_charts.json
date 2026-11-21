@@ -1,0 +1,68 @@
+{
+ "test": "E14 / D53 narrow column gutters and D54 chart filter",
+ "date": "2026-11-21",
+ "method": "pdfminer_grounded + rule_based (no AI) on the stored text-recovery or parse snapshot of the latest run of every stored document; D53: narrow_col_gap_em 0 vs 0.6; D54: chart_table_filter false vs true; elements in reading order compared",
+ "d53": {
+  "documents": 53,
+  "identical": 51,
+  "changed": [
+   "01030000000038.pdf",
+   "Informationen_fu_r_Erstsemester.pdf"
+  ],
+  "rejected_first_version": "without the running-text and font-size conditions paper.pdf (title split: 'Evaluating Structure PDFs') and test2.pdf (label/value rows split) changed for the worse; arxiv, isced, wissen_leben also changed; all identical in the final version"
+ },
+ "d54": {
+  "documents": 53,
+  "identical": 52,
+  "changed": [
+   "01030000000038.pdf"
+  ],
+  "01030000000038.pdf": "Table 2 -> 0, TD 107 -> 0, TH 22 -> 0; first chart's labels inside its Figure; second chart's labels (264 characters) stay text (FIGURE_MAX_LABEL_TEXT 150)",
+  "chart_labels_in_figure": {
+   "first_version": {
+    "S": 0.7595,
+    "PER-10-S1": 0.0,
+    "PER-09-S1": 0.25,
+    "T": 0.9644,
+    "note": "labels as one-number paragraphs, not adopted"
+   },
+   "final_version": {
+    "run": "run-5aac15bbe4c0",
+    "pipeline": "auto -> baseline",
+    "catalog": "1.7.0",
+    "S": 0.8759,
+    "T": 0.9494,
+    "Q": 0.4,
+    "PER-09-S1": 1.0,
+    "PER-10-S1": 1.0,
+    "PER-13-S2": 1.0,
+    "PER-20-D1": "fail",
+    "PER-09-D3": "pass"
+   },
+   "documents": 54,
+   "identical": 53
+  }
+ },
+ "affected_document_semantic": {
+  "note": "author's consent 2026-11-21 to send 01030000000038.pdf to uniGPT for pdfeval; DeepSeek-V4-Flash quick, one run, --semantic-when-capped",
+  "old_run": "run-86a8cb13766f",
+  "new_run": "run-9708d2947c2a (D53 only)",
+  "S": [
+   0.7991,
+   0.8186
+  ],
+  "PER-09-S1": [
+   0.25,
+   0.25
+  ],
+  "PER-13-S1": [
+   0.0,
+   0.0
+  ],
+  "PER-13-S2": [
+   1.0,
+   1.0
+  ],
+  "judge_notes": "PER-13-S1: 'TH cells hold chart values'; PER-09-S1 rationale names chart parts, not the interleaved columns; PER-13-S2 took the charts for data tables"
+ }
+}

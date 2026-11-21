@@ -21,7 +21,9 @@
 * `TextSpan`: word-level: `page`, `op_index`, `char_start`/`char_end` (glyphs
   inside the operator), text, `bbox` (page space), `nbox` (normalised,
   top-left), font, size, bold/italic, `existing_mcid`, `in_form_xobject`,
-  `invisible`, `unicode_ok`, `color`, `fill_override` (D34: new fill colour "r,g,b" for low contrast, set by
+  `invisible`, `unicode_ok`, `space_after` (a word break follows: whitespace glyph or a splitting gap),
+  `space_char_after` / `space_char_before` (a whitespace *character* follows / precedes inside the operator; schema
+  1.2.0, D52; migration 1.1 → 1.2 only raises the version), `color`, `fill_override` (D34: new fill colour "r,g,b" for low contrast, set by
   `contrast_repair`, applied by the writer).
 * `GraphicObject`: image/inline image/path/shading/form with `op_start..op_end`.
 * `Annotation`: subtype, rect, `annot_index`, URI or destination.

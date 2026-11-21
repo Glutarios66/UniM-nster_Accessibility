@@ -48,7 +48,9 @@ before a run.
     package).
   - Only deterministic adapters in the cached stages are cached; the working PDF is cached alongside the IR.
 - **Routing.**
-  - For `kind: auto`, after the last `layout` step, `router.select_route` returns a `RouteDecision`.
+  - For `kind: auto`, after the last `layout` step, `router.select_route` returns a `RouteDecision` (rules R0–R4;
+    R2c selects `figures` for born-digital documents with captions or large images when a VLM is available,
+    `RouterConfig.captioned_figures_genai`, D56).
   - The engine appends the steps after `layout` of the selected pipeline and records `route` and `fallback`
     decisions.
 - **Snapshots** after each step: `snapshots/NN_<stage>_<adapter>.json`.
@@ -106,7 +108,12 @@ before a run.
   (D48: in a run of consecutive headings larger than the first heading, a clearly smaller one becomes H2; evidence
   `subheading_of_larger_heading`). Both are class attributes so that old/new comparisons can switch them off.
 - **Tunable parameters:** `RuleStructureParams`, among them `heading_size_ratio=1.12`, `margin_ratio=0.07`,
-  `min_figure_area_ratio=0.004`, `vector_figure_min_paths=4`.
+  `min_figure_area_ratio=0.004`, `vector_figure_min_paths=4`, `offpage_artifacts=True` (D51: `visible_box`,
+  `detect_offpage`), `chart_table_filter=True` (D54: `_chart_like`, `NUMBER_CELL`, `chart_regions`), `footnotes=True` (D55: `detect_footnotes`),
+  `running_line_artifacts=True` (D58: `_running_line`, `RUNNING_PNUM_RE`), `vector_glyph_runs=True` (D59: `_glyph_runs`).
+- **Layout (`adapters/layout/pdfminer_layout.py`, `xycut.py`):** `LayoutParams.col_gap_em=1.2`,
+  `narrow_col_gap_em=0.6` (D53: `xycut(narrow_gap_em)` with `_side_by_side_rows`, `_rows`, `_row_fill`,
+  `_running_text`); spans record `space_char_after` / `space_char_before` (D52).
 - **Tree utilities:** `adapters/structure/tree_ops.py` (`flatten_sections`, `normalize_heading_levels` (first
   heading H1, at most previous level + 1; the D38 `consistent_levels` was reverted on 2026-11-14, R-25),
   `regroup_sections`, `assign_reading_order`, `resequence_content`). They are shared by the rule-based, LLM and
@@ -177,9 +184,10 @@ before a run.
 | `unigpt_provider.py`, `litellm_provider.py`, `openai_provider.py` | Thin subclasses; uniGPT records credits and the cost reported in its response header. `OpenAIProvider`: reasoning models (`gpt-5*`, `o1/o3/o4`) get `max_completion_tokens`, no `temperature`, at least 16 000 output tokens. `GeminiProvider`: strips the `models/` prefix of `/models`; Gemini 3 without `temperature`; Gemini 2.5/3 at least 16 000 output tokens (live check 2026-11-08). OpenAI and Gemini compute no cost (`cost_usd` = None) |
 | `anthropic_provider.py`, `ollama_provider.py` | Official SDK, native Ollama `/api/chat` with JSON-schema format |
 | `prompts.py` | Versioned system prompts and JSON schemas; `fence()` wraps document text as untrusted content; `page_system(units, w, h)` builds the page-structure prompt (`page-1.2`); `ALT_LANG_*` (`alt-lang-1.0`) with 0-1000 or pixel coordinates |
-| `render.py` | pypdfium2 page renders and crops for VLM input |
+| `render.py` | pypdfium2 page renders and crops for VLM input; `visible_on_page` (normalised box overlaps the page); `crop_png` clamps the box and never returns an inverted or empty crop (2026-11-20) |
 | `stage_adapters.py` | `GenAIAltText`, `LLMStructureRefiner`, `VLMPageStructure` (asks each provider for its `bbox_units`; reads values > 1050 as pixels if 0-1000 was requested, Decision `vlm.bbox.pixels_detected`; document language in the user text, `language_in_prompt`), `GenAISemanticEvaluator`; `ensure_alt_language` and `text_language` (D29: translation or Figure `/Lang`, Decision `genai.alt.language`, issue `enrich.alt_language_mismatch`, counters `alt_lang_mismatch`/`alt_lang_translated`/`alt_lang_tagged`; parameter `check_language` in both stages) |
 | `../enrich/contrast.py` | `ContrastRepair` (`contrast_repair`, D34): `parse_color`, `to_rgb`, `luminance`, `ratio`, `repaired` (mix away from the background, rounding safe), `background` (dominant colour, ≥ 60 %); sets `TextSpan.fill_override`; issues `enrich.contrast_repaired`, `enrich.contrast_not_repairable`; Decision `contrast.repair`. Writer: `pikepdf_writer._color_overrides` (set/restore operators; pages with cs/sc/scn skipped, counter `contrast_pages_skipped_colorspace`) and `content_tagger.tag_page(color_overrides=…)` |
+| `../enrich/word_spaces.py` | `WordSpaces` (`word_spaces`, version 1.3, D52): `letter_spaced`, `unsuitable` (order, wide gap, vertical), `missing_space_gaps`, `spaced_text`, guards `_pua`, `_unmapped`, `_overprinted`, `_stream_order`; params `min_gap_em` 0.12, `max_gap_em` 3.0, `max_chars` 5000 |
 | `../enrich/rule_semantics.py` (D33, D35) | `_split_languages`: line-wise lingua, runs confirmed as a whole, Span children with `/Lang`, Decision `lang.mixed_paragraph`; `cover_title`, `_join_display`, `_coherent_heading`: title from cover display type, Decisions `title.from_cover`, `title.h1_rejected` |
 | `long_description.py` | `GenAILongDescription` (`genai_long_description`, D32): `_candidates`, `figure_box` (bbox from graphics for adopted figures), `strips`, readings via `_grid`/`_one`, `agree_grid`/`agree_chart`/`agree_nodes`/`agree_flow`, `same` (normalised text, numbers within 1 %), `_grounded`, `_compose` (`LABELS`, `FIELD_NAMES`, `CONNECTED`, `tidy`); prompts `LONGDESC_*` (`longdesc-1.2`); Decisions `genai.long_description.add|skip` |
 | `tables.py` | `GenAITables` (`genai_tables`, D31): `_candidate_pages` (with `_bands`, `_band_has_cue`: cue first, counter `pages_skipped_no_cue`), `page_segments`, one `llm` call per page (`TABLES_*`, `tables-1.0`), `_apply` (checks), `_cue` (ruling/fill ≥ 60 % width, caption, raster image), `_create` (spans out of P/list parts into TR/TH/TD, empty owners dropped, preceding "Table N" → Caption), `_replace` (existing table: same text and rows, header positions kept) |
@@ -208,7 +216,7 @@ model=…, prompt_hash="<version>:<hash>")` to every element they change.
 
 ## 8. Formula recognition
 
-`adapters/enrich/formulas.py::FormulaRecognition` (stage `enrich`, version 1.0)
+`adapters/enrich/formulas.py::FormulaRecognition` (stage `enrich`, version 1.1)
 
 1. Renders pages at 300 dpi and runs PP-DocLayout (`paddle_runner.py layout`) or uses formula regions of the
    structure stage (`detector: structure`).
@@ -218,9 +226,13 @@ model=…, prompt_hash="<version>:<hash>")` to every element they change.
    - `recognizer: vlm` uses the gateway with `FORMULA_SYSTEM` (`formula-1.0`); `fix_json_escapes` repairs LaTeX
      backslashes lost to JSON escapes;
    - `pp_formulanet` runs the local model;
-   - the cross-check compares `norm_latex` of both.
+   - with `cross_check: true` the cross-check compares `norm_latex` of both (off in `hybrid` since D50).
+   - candidate pages: `formula_candidate_pages(ir, pdf, photo_white_min, skip_arrows)` with `figure_white_share`
+     (pypdfium2 at 72 dpi; share of pixels whose darkest channel is > 230); parameters `photo_white_min` (0.5) and
+     `skip_arrow_only` (true) of `FormulaParams` (D50); adapter version 1.1.
 4. Spoken text: VLM or `latex_speech.latex_to_speech`, a recursive reader for fractions, roots, scripts, sums,
-   integrals, limits, functions and Greek letters in English and German. The rule-based result is flagged for
+   integrals, limits, functions and Greek letters in English and German; since D60 ", end fraction," / ", end root,"
+   (`_Reader._end`) when a compound fraction or root is followed by more terms. The rule-based result is flagged for
    review.
 5. MathML via `to_mathml` (latex2mathml); written as an associated file by `ua2.py` for PDF 2.0.
 
@@ -388,11 +400,11 @@ The pdfeval hook (D40) finds `pdfeval/.venv/bin/pdfeval` at the same relative pa
 
 ## 15. Tests
 
-`tests/` (pytest; 211 tests passed and 1 skipped on 2026-11-19, about 4.5 minutes; unit tests run with `PDFA11Y_PADDLE_CMD=false`, `PDFA11Y_RAPIDOCR_CMD=false` and an empty `PDFA11Y_OCR_ENGINE`, so OCR falls back to Tesseract; `PDFA11Y_TEST_REAL_OCR=1` enables the real-RapidOCR regression test). Fixtures are generated by `devtools/fixtures.py`.
+`tests/` (pytest; 248 tests passed and 1 skipped on 2026-11-21, about 5 minutes; unit tests run with `PDFA11Y_PADDLE_CMD=false`, `PDFA11Y_RAPIDOCR_CMD=false` and an empty `PDFA11Y_OCR_ENGINE`, so OCR falls back to Tesseract; `PDFA11Y_TEST_REAL_OCR=1` enables the real-RapidOCR regression test). Fixtures are generated by `devtools/fixtures.py`.
 
 | File | Test functions | Covers |
 |---|---|---|
-| `test_pipelines.py` | 19 | Pipelines end to end, auto routing (R1, R2, R4), execution report, fallback after crash, batch/compare, batch progress messages; evidence-gated claim (substitutes disabled) and the standard-font fixture compliant with Liberation (D30); veraPDF run of the gate reused only for identical bytes, profile and failure limit (D42) |
+| `test_pipelines.py` | 19 | Pipelines end to end (built-in list incl. `figures`), auto routing (R1, R2, R4), execution report, fallback after crash, batch/compare, batch progress messages; evidence-gated claim (substitutes disabled) and the standard-font fixture compliant with Liberation (D30); veraPDF run of the gate reused only for identical bytes, profile and failure limit (D42) |
 | `test_parallel_ai.py` | 11 | Bounded parallel GenAI calls (D43, D45): result order, stop after budget/unavailable, `PDFA11Y_AI_CONCURRENCY`; with scripted gateways `genai_alt_text`, `genai_tables` (incl. revised tables on a three-page copy of `table.pdf`) and `llm_refine` (chunks of 4 blocks, different page orders per chunk) give the same IR sequentially and in parallel; budget stop; unavailable provider raised; the gateway ledger sums both attempts |
 | `test_outline.py` | 3 | Outline grounding, file-name outline rebuilt from headings, grounded author outline kept (D38) |
 | `test_outline_titles.py` | 9 | Bookmark titles: tilted two-line title, overprinted letter-spaced text, letter spacing with word gaps, numbers not taken for letter spacing, drop cap and hyphenation, smaller text dropped, closing quote, text on a curve, plain heading unchanged (D39) |
@@ -400,16 +412,21 @@ The pdfeval hook (D40) finds `pdfeval/.venv/bin/pdfeval` at the same relative pa
 | `test_writer_tabs.py` | 2 | `/Tabs` values outside the file's PDF version replaced by `/S`; valid values on pages without annotations kept (D36) |
 | `test_ua_fixups.py` | 13 | Each deterministic PDF/UA repair (including painting operators without a path and embedded-file names) |
 | `test_ir.py` | 9 | IR validation, JSON round trip, migrations |
-| `test_navigation.py` | 11 | Cross-reference, TOC and URL links (slug hyphens); existing TOC links retargeted; brochure TOC with leading page numbers; pages visually unchanged |
+| `test_navigation.py` | 12 | Cross-reference, TOC and URL links (slug hyphens); existing TOC links retargeted; brochure TOC with leading page numbers; pages visually unchanged; URL split into touching runs on one line |
 | `test_tagging.py` | 7 | Content tagging, glyph-level split (pixel-identical rendering), MCID/ParentTree |
 | `test_litellm_provider.py`, `test_unigpt_provider.py` | 7, 6 | Provider clients against local HTTP stand-ins |
 | `test_api_auth.py`, `test_api.py` | 5, 2 | Keys, grants, quotas; API flow |
 | `test_api_byok.py` | 4 | Own AI keys: validation (403/422/503), key used by the run and found in no stored file, worker without the key, redaction |
 | `test_external_structure.py`, `test_external_ocr.py` | 5, 6 | Region grounding, external tool adapters (stubbed commands; RapidOCR command, pins, language code and model size; `PDFA11Y_OCR_ENGINE` reorders only default OCR chains; regression for GPT.pdf p. 13: runner settings, opt-in real RapidOCR lines) |
-| `test_formulas.py` | 6 | Formula matching, labels, speech, rollback on crash; candidate pages for PP-DocLayout (D45) |
+| `test_formulas.py`, `test_offpage.py`, `test_word_spaces.py`, `test_xycut_narrow.py` | 10, 3, 9, 3 | Formula matching, labels, speech, rollback on crash; candidate pages for PP-DocLayout (D45); photo-like Figures and arrow-only pages are no candidates, white share of a rendered Figure (D50); a Figure outside the page breaks neither the white share nor the alt-text stage; operator glyphs of the same line join an inline formula (D51); text and images outside the visible page become an artifact, crop box as visible area (D51); chart grids are no tables (D54); word spaces as ActualText with all guards, real space characters recorded by the layout stage (D52); narrow gutters between running text, not under a larger title or for label/value rows (D53) |
+| `test_footnotes_rebuild.py` | 2 | D55: footnote → Note with Lbl, Link with /Ref both ways, Note /ID in the IDTree; small-print numbered list without marks stays no Note |
+| `test_running_title.py` | 4 | D57: footer text without the page number becomes the title; at least half of the pages; copyright, URL, short names, chapter labels and dates rejected; only Pagination artifacts |
+| `test_running_line.py` | 4 | D58: a single footer “title + page number” on a one-page document becomes Pagination and gives the title; number first; codes with a leading zero, years, sentence ends and table rows in the band are not running lines; a line touching the body or with a larger font is not |
+| `test_glyph_runs.py` | 2 | D59: an outlined equation and its number form one Figure; switch off, three glyphs, glyph-large shapes and the header band give none; two equations stay separate |
+| `test_router_figures.py` | 6 | D56: R2c chooses `figures` for captions or large images with a VLM; R4 without VLM or figures; R3 for scans; R2 keeps priority; `figures` = baseline steps + the two figure steps |
 | `test_ua2.py` | 5 | PDF/UA-2 conversion |
 | `test_genai.py` | 26 | GenAI adapters against a scripted Anthropic stand-in (`fake_anthropic.py`); pixel/0-1000 box conventions, table regions with rule cells, author artifacts in form XObjects, OpenAI/Gemini request parameters; vector logo candidates (VLM confirmation, decorative, baseline, not over photos); figure content reservation; alt text language (D29: detection, prompt language, translation, Figure `/Lang` fallback, wrong catalog `/Lang`, language in the image-first prompt); LLM tables (D31: accepted with a ruling cue; without cue not sent (cue first) or, with `cue_first: false`, rejected after the call; rejected with an unknown ID; an existing grid table revised to two header rows); long descriptions (D32: agreement rules, strips; only agreed chart values appended) |
 | `test_footnotes.py`, `test_fonts.py`, `test_layout.py`, `test_langdetect.py`, `test_contrast.py` | 3, 8, 2, 7, 4 | Footnotes, font repairs (CIDSet, incomplete ToUnicode of Type 1 fonts, standard fonts → Liberation: form appearance with a shared `/DR` font, differing width not substituted, StandardEncoding kept), layout, language (mixed-language paragraph → Spans, D33; cover title, D35; contradicted catalog `/Lang` replaced, short text keeps it, D37), contrast (repair colour, pale text recoloured and restored, colour-space pages skipped, D34) |
 
-pdfeval has its own suite (`pdfeval/tests`, 131 tests passed on 2026-11-16). Tests that use AI providers use local
+pdfeval has its own suite (`pdfeval/tests`, 140 tests passed on 2026-11-21). Tests that use AI providers use local
 stand-ins; no test calls a real model.

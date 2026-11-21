@@ -108,11 +108,18 @@ def select_route(ir: DocumentIR, cfg: RouterConfig, allow_external_ai: bool) -> 
                   if not (llm.available and vlm.available) else
                   "GenAI configured but external transmission is not allowed (PDFA11Y_ALLOW_EXTERNAL_AI)")
         return RouteDecision("baseline", routes["baseline"], "R2b.genai_benefit_without_genai", reason, f, fallback_from="hybrid")
+    figures = f["figure_captions"] >= 1 or f["large_images"] >= 1
+    scanned = bool(f["ocr_pages"] or f["scanned_pages"])  # a page scan counts as a large image, not as a figure
+    if figures and not scanned and cfg.captioned_figures_genai and "figures" in routes and vlm_ok:
+        # D56: a caption names a figure but does not describe it; without a VLM the caption stays the provisional
+        # alt text (needs_review) and the document takes R4
+        return RouteDecision("figures", routes["figures"], "R2c.captioned_figures",
+                             "figures have captions; the VLM writes their alternative text (structure stays rule-based)", f)
     if f["ocr_pages"] or f["scanned_pages"]:
         return RouteDecision("baseline", routes["baseline"], "R3.scanned_after_ocr",
                              "scanned pages received an OCR text layer; deterministic structure inference", f)
     return RouteDecision("baseline", routes["baseline"], "R4.default_deterministic",
-                         "born-digital document; figures are captioned or absent, so GenAI adds nothing measurable", f)
+                         "born-digital document without figures (or no VLM for them); deterministic path", f)
 
 
 _ = Role

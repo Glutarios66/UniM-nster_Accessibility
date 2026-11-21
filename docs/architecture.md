@@ -69,7 +69,7 @@ flowchart TB
 | `pipeline/config.py` | Pydantic schema of pipeline YAML, step conditions, router section | `PipelineConfig`, `StepConfig`, `RouterConfig`, `CONDITIONS` |
 | `pipeline/registry.py` | Adapter registry, capability check, static pipeline validation | `register`, `validate_pipeline` |
 | `pipeline/engine.py` | Executes steps: conditions, capability checks, fallbacks, caching, IR validation, snapshots, auto-routing | `Engine.run`, `Engine._run_step` |
-| `pipeline/router.py` | Content-driven choice of baseline / hybrid / preserve | `document_features`, `select_route`, `math_font_chars` |
+| `pipeline/router.py` | Content-driven choice of baseline / hybrid / figures / preserve | `document_features`, `select_route`, `math_font_chars` |
 | `pipeline/execution_report.py` | Human/machine-readable report per run | `build_execution_report`, `render_text` |
 | `ports/stage.py` | Stage enum, adapter base class, result type | `Stage`, `StageAdapter`, `StageResult` |
 | `ir/` | Typed, versioned IR; invariant validation; JSON I/O with migrations | `DocumentIR`, `validate_ir`, `migrate` |
@@ -195,8 +195,9 @@ The router runs once, after the `layout` step of the `auto` prelude (`Engine.run
 | R1 `usable_existing_tags` | existing tree usable (`TaggingState.usable`: ParentTree consistent, no untagged MCIDs, no dangling MCIDs, ≥ 99 % of text pages tagged, no untagged visible glyphs, only standard or role-mapped roles) | preserve |
 | R2 `genai_benefit` | (uncaptioned large images ≥ `uncaptioned_figures_min` **or** characters in math fonts ≥ `formula_chars_min`) and LLM **and** VLM available with consent | hybrid |
 | R2b `genai_benefit_without_genai` | the same benefit, but no provider or no consent | baseline, recorded as fallback from hybrid |
+| R2c `captioned_figures` | figure captions ≥ 1 or large images ≥ 1, no scanned or OCR pages, VLM available with consent, `captioned_figures_genai` (default true) (D56) | figures (baseline + `genai_alt_text`, `genai_long_description`) |
 | R3 `scanned_after_ocr` | scanned or OCR pages | baseline |
-| R4 `default_deterministic` | otherwise | baseline |
+| R4 `default_deterministic` | otherwise (no figures, or figures without a VLM: the caption stays the provisional alt text, `needs_review`) | baseline |
 
 "Uncaptioned figures" is a heuristic: number of images covering more than 1 % of the page area minus the number of
 caption-like strings ("Abbildung 3", "Fig. 2", ...) in the text (`document_features`). The feature `complexity` is
@@ -251,7 +252,7 @@ the source of AI keys differ.
 | Host | OpenStack VM `pdfa11y-uni`, Ubuntu 24.04, x86-64; reachable only from the university network or VPN | the user's computer: Docker on Linux, Docker Desktop on macOS, Docker inside WSL 2 (Ubuntu) on Windows |
 | Installation | native: `uv` environments under `/opt/pdfa11y/app` (and `app/pdfeval`), systemd services, updated with `deploy/server/update.sh` (rsync allowlist) | image `pdfa11y:local` from `Dockerfile` (`ubuntu:24.04`, `linux/amd64`), started with `docker-compose.yml` |
 | Entry point | `pdfa11y serve` behind a reverse proxy with TLS | `pdfa11y serve` on `127.0.0.1:8000`; CLI via `docker compose run` with the folder `./work` mounted at `/work` |
-| Worker | embedded worker, concurrency 1 (`PDFA11Y_WORKER_CONCURRENCY=1`, oldest queued run first; L-OPS-18) | embedded worker, concurrency 1 |
+| Worker | embedded worker, concurrency 2 since 2026-11-20 (`PDFA11Y_WORKER_CONCURRENCY=2`, before 1; oldest queued run first; L-OPS-18) | embedded worker, concurrency 1 |
 | Authentication | API keys required (`api/auth.py`), issued by the author | off (`PDFA11Y_API_AUTH=off`); the port is bound to the loopback interface only |
 | AI | shared uniGPT key behind LiteLLM (budgeted virtual key) for keys with GenAI permission (default since D49); users' own OpenAI, Anthropic or Gemini keys per request (D27) | off unless the user puts their own key and consent into `.env` |
 | Data | `/var/lib/pdfa11y` | Docker volume `pdfa11y-data` mounted at `/data` |

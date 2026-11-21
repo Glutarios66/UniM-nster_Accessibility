@@ -1,0 +1,112 @@
+{
+ "test": "E15 / D55 footnotes in rebuild",
+ "date": "2026-11-21",
+ "structure_ab": {
+  "method": "layout + rule_based on stored snapshots, footnotes off/on, no AI",
+  "documents": 55,
+  "identical": 47,
+  "notes_found": {
+   "00_Abschlussbericht_FuE-Vorhaben-PerEpi-.pdf": [
+    "Email vom BVA (Nora Ingenleuf) vom 17.4.2024, 11:03",
+    "French National Commission for Data Protection and Liberties (CNIL, French Refer"
+   ],
+   "00_Abschlussbericht_FuE-Vorhaben-PerEpi-Final_1_.pdf": [
+    "Email vom BVA (Nora Ingenleuf) vom 17.4.2024, 11:03",
+    "French National Commission for Data Protection and Liberties (CNIL, French Refer"
+   ],
+   "00_Abschlussbericht_FuE-Vorhaben-PerEpi-Final_Barrierefrei_1_.pdf": [
+    "Email vom BVA (Nora Ingenleuf) vom 17.4.2024, 11:03",
+    "French National Commission for Data Protection and Liberties (CNIL, French Refer"
+   ],
+   "01030000000066.pdf": [
+    "Filipino word for restaurants where a menu of cooked or ready-to-eat food are on",
+    "Food grade plastics refer to plastic containers, tools or other supplies made of"
+   ],
+   "Beispiel-Dokument_Rev1.pdf": [
+    "Das ist der Inhalt der Fußnote"
+   ],
+   "Beispiel-Dokument_Rev1_PDF-UA_erfuellt.pdf": [
+    "Das ist der Inhalt der Fußnote"
+   ],
+   "arxiv_1706.03762.pdf": [
+    "To illustrate why the dot products get large, assume that the components of q an",
+    "We used values of 2.8, 3.7, 6.0 and 9.5 TFLOPS for K80, K40, M40 and P100, respe"
+   ],
+   "beispiel_20.pdf": [
+    "Das ist der Inhalt der Fußnote"
+   ]
+  },
+  "other_changes": "none besides P -> Note (+ Lbl); 01030000000066.pdf: one P holding two footnotes split into two Notes"
+ },
+ "end_to_end": {
+  "method": "stored baseline runs rerun from the text-recovery snapshot with baseline footnotes off (old) / on (new); veraPDF; pdfeval 1.7.0 deterministic; semantic DeepSeek-V4-Flash quick one run for the Test Files and 01030000000066.pdf (author's consent 2026-11-21)",
+  "rows": {
+   "01030000000066.pdf": {
+    "old": {
+     "run": "run-90f2458ad507",
+     "verapdf": true,
+     "T": 0.9907,
+     "S": 0.6984,
+     "Q": 0.8446
+    },
+    "new": {
+     "run": "run-08f505b9752c",
+     "verapdf": true,
+     "T": 0.9907,
+     "S": 0.7019,
+     "Q": 0.8463
+    }
+   },
+   "Beispiel-Dokument_Rev1.pdf": {
+    "old": {
+     "run": "run-5dacca4b59fa",
+     "verapdf": true,
+     "T": 0.9812,
+     "S": 0.8991,
+     "Q": 0.9402
+    },
+    "new": {
+     "run": "run-cdbdefaea1bd",
+     "verapdf": true,
+     "T": 0.9812,
+     "S": 0.9254,
+     "Q": 0.9533
+    }
+   },
+   "00_Abschlussbericht_FuE-Vorhaben-PerEpi-Final (1).pdf": {
+    "old": {
+     "run": "run-8f9ad91ad92b",
+     "verapdf": false,
+     "T": 0.9617,
+     "S": 0.6983,
+     "Q": 0.83
+    },
+    "new": {
+     "run": "run-8667589e1bbf",
+     "verapdf": false,
+     "T": 0.9617,
+     "S": 0.7332,
+     "Q": 0.8475
+    }
+   },
+   "arxiv_1706.03762.pdf": {
+    "old": {
+     "run": "run-b31da6315f58",
+     "verapdf": false,
+     "T": 0.8832,
+     "S": null,
+     "Q": null
+    },
+    "new": {
+     "run": "run-444d670fd157",
+     "verapdf": false,
+     "T": 0.8832,
+     "S": null,
+     "Q": null
+    }
+   }
+  },
+  "verapdf_failed_rules_unchanged": "PerEpi [5, 7.3] and arXiv [5, 7.21.7, 7.3] identical old/new; 01030000000066.pdf and Beispiel-Dokument 0 failed rules in both",
+  "first_version": "without a Note /ID veraPDF failed 7.9-1 twice on 01030000000066.pdf; fixed by ua_fixups._fix_note_ids before adoption"
+ }
+}

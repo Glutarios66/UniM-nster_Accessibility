@@ -187,22 +187,75 @@ def caption_association(ctx, params) -> list[Item]:
     return items
 
 
-def _outline(ctx: CheckContext, max_lines: int = 120) -> str:
-    lines = []
+OUTLINE_GROUPS = ("Document", "Part", "Art", "Sect", "Div", "Aside", "DocumentFragment")
+OUTLINE_HEADINGS = ("H", "H1", "H2", "H3", "H4", "H5", "H6", "Title")
+# shown with their text start, not expanded: a list, table or figure is one block of the grouping
+OUTLINE_SUMMARIZED = ("L", "Table", "Figure", "TOC")
+# content blocks (since PER-07-S1 1.1.0): without them the model saw only containers and judged paragraphs as missing
+# (01030000000066: Document > P · L · P · Div/Sect/Figure · P · Note · Note · P was shown as "Document > L > Div > Sect > Figure")
+OUTLINE_BLOCKS = ("P", "BlockQuote", "Note", "Caption", "Code", "Formula", "Form", "Index", "Bibliography", "Lbl")
+OUTLINE_RUN_MAX = 3  # a longer run of sibling blocks with the same role is shortened to its first two and a count
 
-    def rec(i, d):
-        if len(lines) >= max_lines or d > 12:
+
+def _outline(ctx: CheckContext, max_lines: int = 120) -> str:
+    """Gliederung des Strukturbaums: Gruppierungen, Überschriften, Inhaltsblöcke mit Textanfang; Listen, Tabellen und
+    Abbildungen als ein Block. Kürzungen sind sichtbar markiert, damit das Modell sie nicht als Mangel bewertet."""
+    lines: list[str] = []
+    omitted = 0
+
+    def emit(line: str) -> None:
+        nonlocal omitted
+        if len(lines) < max_lines:
+            lines.append(line)
+        else:
+            omitted += 1
+
+    def label(i: int, r: str) -> str:
+        e = ctx.facts.elems[i]
+        if r in OUTLINE_GROUPS:
+            return r
+        if r == "L":
+            n = sum(1 for c in e.children if ctx.role(ctx.facts.elems[c]) == "LI")
+            return f"L ({n} Einträge): {_et(ctx, i, 60)}"
+        if r == "Figure" and not ctx.facts.elem_text(i, 1).strip():
+            a = (e.alt or "").strip()
+            if not a:
+                return "Figure (ohne Text und Alt)"
+            return f"Figure (Alt: {a[:50]}{f' […gekürzt, Alt hat {len(a)} Zeichen]' if len(a) > 50 else ''})"
+        return f"{r} {_et(ctx, i, 70 if r in OUTLINE_HEADINGS else 50)}"
+
+    def rec(i: int, d: int) -> None:
+        if d > 12:
             return
         e = ctx.facts.elems[i]
         r = ctx.role(e)
-        if r in ("Document", "Part", "Art", "Sect", "Div", "Aside", "DocumentFragment", "BlockQuote", "H1", "H2", "H3", "H4", "H5",
-                 "H6", "Title", "L", "Table", "Figure", "TOC"):
-            txt = _et(ctx, i, 70) if r not in ("Document", "Part", "Sect", "Div", "Art", "Aside") else ""
-            lines.append("  " * d + f"{r} {txt}")
-        for c in e.children:
-            rec(c, d + 1)
-    for r in ctx.facts.root_kids:
-        rec(r, 0)
+        shown = r in OUTLINE_GROUPS or r in OUTLINE_HEADINGS or r in OUTLINE_SUMMARIZED or r in OUTLINE_BLOCKS
+        if shown:
+            emit("  " * d + label(i, r))
+        if r in OUTLINE_SUMMARIZED or (r in OUTLINE_BLOCKS and r != "BlockQuote"):
+            return  # the content of a list, table, figure or paragraph is not part of the grouping
+        kids(e.children, d + 1 if shown else d)
+
+    def kids(children: list[int], d: int) -> None:
+        k = 0
+        while k < len(children):
+            r = ctx.role(ctx.facts.elems[children[k]])
+            j = k
+            while j < len(children) and ctx.role(ctx.facts.elems[children[j]]) == r:
+                j += 1
+            if r in OUTLINE_BLOCKS and r != "BlockQuote" and j - k > OUTLINE_RUN_MAX:
+                for c in children[k:k + 2]:
+                    rec(c, d)
+                emit("  " * d + f"[… {j - k - 2} weitere {r} in Folge]")
+            else:
+                for c in children[k:j]:
+                    rec(c, d)
+            k = j
+
+    kids(ctx.facts.root_kids, 0)
+    if omitted:
+        lines.append(f"[… vom Prüfwerkzeug gekürzt: {omitted} weitere Zeilen der Gliederung nicht gezeigt. "
+                     "Das ist KEIN Mangel des Dokuments und darf nicht bewertet werden.]")
     return "\n".join(lines)
 
 
@@ -212,7 +265,9 @@ def grouping(ctx, params) -> list[Item]:
     if n < 2:
         return []
     return [Item("document", 0, None, _outline(ctx), [_page_png(ctx, 0)],
-                 "Bild: erste Seite. Daten: Gliederung des Strukturbaums (Gruppierungen, Überschriften).")]
+                 "Bild: erste Seite. Daten: Gliederung des Strukturbaums in Lesereihenfolge – Gruppierungen, "
+                 "Überschriften und Inhaltsblöcke (P, Note, Caption …) mit Textanfang; Listen, Tabellen und Abbildungen "
+                 "je als ein Block. Einrückung = Verschachtelung.")]
 
 
 def _pages_with(ctx: CheckContext, roles: set[str]) -> dict[int, list[int]]:
@@ -489,11 +544,51 @@ def color_meaning(ctx, params) -> list[Item]:
     return items
 
 
+def _figures_on_page(ctx: CheckContext, page) -> list[str]:
+    """Getaggte Abbildungen und Formeln einer Seite mit Lage (Prozent der Seite, von oben links) und Alt-Anfang
+    (PER-19-S1 1.1.0; Formeln seit 1.2.0: eine aus Pfaden gezeichnete Gleichung hat keinen extrahierbaren Text, ihre
+    Wiedergabe ist der Alt/MathML des Formula-Elements)."""
+    out = []
+    for i, e in enumerate(ctx.facts.elems):
+        role = ctx.role(e)
+        if role not in ("Figure", "Formula"):
+            continue
+        b = ctx.facts.elem_bbox(i)
+        if not b or b[0] != page.index or not page.width or not page.height:
+            continue
+        x0, y0, x1, y1 = b[1]
+        pos = (f"x {max(0, round(100 * x0 / page.width))}–{min(100, round(100 * x1 / page.width))} %, "
+               f"y {max(0, round(100 * (1 - y1 / page.height)))}–{min(100, round(100 * (1 - y0 / page.height)))} % von oben")
+        a = " ".join((e.alt or e.actual_text or "").split())
+        alt = (f"Alt: {a[:160]}{f' […gekürzt, Alt hat {len(a)} Zeichen]' if len(a) > 160 else ''}" if a
+               else "OHNE Alt/ActualText")
+        out.append(f"- {'Formel' if role == 'Formula' else 'Abbildung'} ({pos}); {alt}")
+    return out
+
+
 @builder("text_image")
 def text_image(ctx, params) -> list[Item]:
-    return [Item(f"page {p.index + 1}", p.index, None, _clip("\n".join(l.text for l in p.lines), 4000), [_page_png(ctx, p.index)],
-                 "Bild: Seite. Daten: extrahierter Text der Seite (inkl. unsichtbarer OCR-Schicht).")
-            for p in ctx.facts.pages if sum(len(l.text) for l in p.lines) >= 100]
+    items = []
+    for p in ctx.facts.pages:
+        if sum(len(l.text) for l in p.lines) < 100:
+            continue
+        data = _clip("\n".join(l.text for l in p.lines), 4000)
+        figs = _figures_on_page(ctx, p)
+        if figs:
+            data += "\n\nGetaggte Abbildungen und Formeln dieser Seite:\n" + "\n".join(figs[:12])
+        items.append(Item(f"page {p.index + 1}", p.index, None, data, [_page_png(ctx, p.index)],
+                          "Bild: Seite. Daten: extrahierter Text der Seite (inkl. unsichtbarer OCR-Schicht), danach die "
+                          "getaggten Abbildungen und Formeln mit Lage und Alternativtext. Abgedeckt, also NICHT als "
+                          "fehlend werten: eine getaggte Formel MIT Alternativtext (ihre Zeichen sind oft nur gezeichnet "
+                          "und deshalb nicht extrahierbar); "
+                          "Text, der als Teil einer Grafik in einer getaggten Abbildung MIT Alternativtext steht "
+                          "(Diagramm- und Achsenbeschriftungen, Legenden, Logos, Text in Fotos oder Schaubildern); die "
+                          "Qualität des Alternativtexts ist hier nicht zu bewerten. Weiterhin zu bewerten: (a) sichtbarer "
+                          "Text außerhalb solcher Abbildungen; (b) Text in Abbildungen OHNE Alternativtext; (c) Abbildungen, "
+                          "die überwiegend aus Fließtext, Listen oder Tabellen bestehen (Bild von Text) – ihr Text zählt "
+                          "als nicht extrahiert, auch mit Alternativtext; (d) Fehler im extrahierten Text selbst "
+                          "(zerstückelte Wörter, falsche Zeichen, Dopplungen)."))
+    return items
 
 
 @builder("title")

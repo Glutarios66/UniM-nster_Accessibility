@@ -13,7 +13,7 @@ from pdfa11y.pipeline.registry import validate_pipeline
 
 
 def test_builtin_pipelines_are_valid():
-    for name in ("baseline", "hybrid", "image_first", "preserve", "auto", "fix_metadata", "evaluate"):
+    for name in ("baseline", "hybrid", "figures", "image_first", "preserve", "auto", "fix_metadata", "evaluate"):
         cfg = load_pipeline(name)
         errors = [i for i in validate_pipeline(cfg, check_capabilities=False) if i.level == "error"]
         assert not errors, (name, errors)

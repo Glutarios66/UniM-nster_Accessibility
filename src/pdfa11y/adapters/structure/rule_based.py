@@ -28,6 +28,10 @@ ENUM_RE = re.compile(r"^\s*(\(?(\d{1,3}|[a-zA-Z]|[ivxlcdm]{1,6}|[IVXLCDM]{1,6})[
 NUMBERED_HEADING_RE = re.compile(r"^\s*((\d+)(\.\d+)*)\.?\s+\S")
 PAGE_NUM_RE = re.compile(r"^\s*(page\s*)?[-–—]?\s*\d{1,4}\s*[-–—]?\s*(of\s*\d+)?\s*$|^\s*seite\s*\d+", re.I)
 BARE_NUM_RE = re.compile(r"^\s*(\d{1,3})\s+\S")
+# D58: "running title + page number" in a header/footer band, number first or last
+# a page number may contain a glyph without Unicode ("3\ufffd4" before the ToUnicode repair at write time, D63)
+RUNNING_PNUM_RE = re.compile(r"^(?P<a>(?=[\d\ufffd]*\d)[\d\ufffd]{1,4})\s+(?P<ra>\D.*)$"
+                             r"|^(?P<rb>.*\D)\s+(?P<b>(?=[\d\ufffd]*\d)[\d\ufffd]{1,4})$")
 SENT_END_RE = re.compile(r"[\.\!\?:;]\s*[\"”’)]?\s*$")
 SUBHEADING_SIZE_RATIO = 0.9  # "clearly smaller" heading font for SUBHEADING_FIX (same size, only not bold: no)
 FIGURE_MAX_LABEL_TEXT = 150  # characters of text a vector figure may absorb (PER-20)
@@ -40,6 +44,18 @@ class RuleStructureParams(AdapterParams):
     max_heading_chars: int = 160
     min_figure_area_ratio: float = 0.004  # images smaller than this (and in margins) are decorative candidates
     detect_tables: bool = True
+    # content drawn completely outside the visible page (crop box) is invisible: tag it as Artifact (2026-11-20, D51)
+    offpage_artifacts: bool = True
+    running_line_artifacts: bool = True  # D58: one band line "running title + page number" is Pagination even on one page
+    vector_glyph_runs: bool = True  # D59: a line of glyph-sized paths in the text (outlined equation) is a Figure
+    # D54: a ruled "table" with >= 12 cells, >= 70 % of them empty and only numbers in the others is a chart (gridlines
+    # and bars read by pdfplumber); it is not tagged as Table
+    chart_table_filter: bool = True
+    # D55: a small-print paragraph at the bottom that starts with a number n and has exactly one superscript mark n
+    # above it on the page becomes a Note (number as Lbl); navigation_links links the mark to it
+    footnotes: bool = True
+    superior_digit_marks: bool = True  # D63: narrow attached digits (superior figures) count as footnote marks
+    footnote_continuations: bool = True  # D63: a small-print paragraph continuing the footnote above joins it
     sections: bool = True  # group content into Sect elements by heading hierarchy
     merge_continuations: bool = True  # merge paragraphs split across columns/pages
     vector_figure_min_paths: int = 4
@@ -116,6 +132,8 @@ class _Analyzer:
         self.elements: dict[str, Element] = {}
         self.consumed_spans: set[str] = set()
         self.consumed_graphics: set[str] = set()
+        self.chart_regions: list[tuple[int, BBox]] = []  # D54: ruled grids rejected as charts (page, bbox)
+        self._line_of_span: Optional[dict[str, Line]] = None  # D63
         self.body_size = self._body_size()
 
     # ---------------------------------------------------------------- utils
@@ -188,33 +206,310 @@ class _Analyzer:
         self.build_tree(blocks_by_page, figures_by_page, tables_by_page)
         self.attach_links()
         self.attach_remaining()
+        if self.p.footnotes:
+            self.detect_footnotes()
         ir.elements = self.elements
         ir.root_id = root.id
         self.assign_reading_order()
 
+    # -- footnotes (D55) ----------------------------------------------------
+    def _superior_digits(self, page: PageIR, s: TextSpan) -> bool:
+        """D63: a footnote mark drawn with the font's superior figures ("trial).¹⁸" encoded as "18" at body size and on
+        the baseline, 01030000000001.pdf): the digits are narrow (advance <= 0.4 em each; lining figures are about
+        0.5 em) and attached to the preceding word without a gap."""
+        if not self.p.superior_digit_marks or not s.text.strip().isdigit():
+            return False
+        n = len(s.text.strip())
+        if (s.bbox.x1 - s.bbox.x0) / n > 0.4 * s.font_size:
+            return False
+        if self._line_of_span is None:
+            self._line_of_span = {sid: ln for ln in (l for p in self.ir.pages for l in p.lines) for sid in ln.span_ids}
+        ln = self._line_of_span.get(s.id)
+        if ln is None:
+            return False
+        i = ln.span_ids.index(s.id)
+        if i == 0:
+            return False
+        prev = self.spans.get(ln.span_ids[i - 1])
+        return prev is not None and abs(prev.bbox.x1 - s.bbox.x0) <= 0.6 and bool(prev.text.strip()) \
+            and not prev.text.strip()[-1].isdigit()
+
+    def _footnote_continuations(self) -> None:
+        """D63: in a footnote block with hanging numbers (number at x, text indented), paragraph building can cut a
+        footnote after its first line ("26 For the association … see Ralph" / "S. Hattox, Coffee … 27 A Collection …",
+        01030000000008.pdf). A small-print P that directly follows a P starting with a number, in the same column and
+        size, without a sentence end between them and without its own number, is that footnote's continuation up to
+        the first line that starts with a number at the hanging position; the rest stays a P of its own."""
+        body = self.body_size or 10.0
+        num_re = re.compile(r"(\d{1,3})[.)]?")
+        if self._line_of_span is None:
+            self._line_of_span = {sid: ln for ln in (l for p in self.ir.pages for l in p.lines) for sid in ln.span_ids}
+
+        def refs_of(e):
+            return sorted((r for r in e.content if r.kind == "span" and r.ref_id in self.spans), key=lambda r: r.seq)
+
+        for parent in list(self.elements.values()):
+            kids = parent.children
+            i = 1
+            while i < len(kids):
+                e, prev = self.elements.get(kids[i]), self.elements.get(kids[i - 1])
+                ok = (e is not None and prev is not None and e.role == Role.P and prev.role == Role.P
+                      and not e.children and not prev.children and len(e.pages) == 1 and e.pages == prev.pages
+                      and e.bbox is not None and prev.bbox is not None)
+                if not ok:
+                    i += 1
+                    continue
+                er, pr = refs_of(e), refs_of(prev)
+                sp, pp = [self.spans[r.ref_id] for r in er], [self.spans[r.ref_id] for r in pr]
+                if not sp or len(pp) < 2 or not num_re.fullmatch(pp[0].text.strip()) or num_re.fullmatch(sp[0].text.strip()):
+                    i += 1
+                    continue
+                size, psize = median(x.font_size for x in sp), median(x.font_size for x in pp[1:])
+                label_x = pp[0].bbox.x0
+                if (size > 0.92 * body or abs(size - psize) > 0.3 or not (label_x + 4 <= sp[0].bbox.x0 <= prev.bbox.x1)
+                        or e.bbox.y1 > prev.bbox.y0 + 1 or prev.bbox.y0 - e.bbox.y1 > 1.6 * size
+                        or SENT_END_RE.search(prev.text or "")):
+                    i += 1
+                    continue
+                cut = len(er)
+                for k in range(1, len(sp)):
+                    ln, pln = self._line_of_span.get(sp[k].id), self._line_of_span.get(sp[k - 1].id)
+                    if ln is not None and ln is not pln and num_re.fullmatch(sp[k].text.strip()) \
+                            and sp[k].bbox.x0 <= label_x + 2:
+                        cut = k
+                        break
+                prev.content = list(prev.content) + list(er[:cut])
+                moved = pp + sp[:cut]
+                prev.text, prev.bbox = _join(moved), BBox.union_all([x.bbox for x in moved])
+                self.ir.add_decision(stage="structure", rule="structure.footnote_continuation", outcome=prev.id,
+                                     reason=f"'{_join(sp[:cut])[:40]}' continues '{(prev.text or '')[:30]}'",
+                                     features={"page": e.pages[0], "moved_spans": cut})
+                rest = er[cut:]
+                others = [r for r in e.content if not (r.kind == "span" and r.ref_id in self.spans)]
+                if rest or others:
+                    e.content = others + list(rest)
+                    if rest:
+                        rs = [self.spans[r.ref_id] for r in rest]
+                        e.text, e.bbox = _join(rs), BBox.union_all([x.bbox for x in rs])
+                    i += 1
+                else:
+                    kids.pop(i)
+                    del self.elements[e.id]
+
+    def detect_footnotes(self) -> None:
+        """Footnotes in documents without tags. A paragraph in the footnote area (no body-size text below it, page
+        numbers and artifacts aside) that is set smaller than the body text (median <= 0.92) and starts with a number
+        n is a footnote if
+        - the number is set as a superscript (<= 0.8 of the note's text size), or
+        - there is exactly one superscript mark n (a run of its own, <= 0.8 of the body size) above it on the page.
+        Each footnote becomes a Note with the number as Lbl; a paragraph that holds several footnotes (superscript
+        numbers at line starts) is split into one Note per footnote. A mark found on the page is recorded for
+        navigation_links (Link + /Ref)."""
+        if self.p.footnote_continuations:
+            self._footnote_continuations()
+        body = self.body_size or 10.0
+        mark_owner = {r.ref_id for e in self.elements.values() if e.role != Role.ARTIFACT
+                      for r in e.content if r.kind == "span"}
+        artifact_spans = {r.ref_id for e in self.elements.values() if e.role == Role.ARTIFACT
+                          for r in e.content if r.kind == "span"}
+        num_re = re.compile(r"(\d{1,3})[.)]?")
+        for e in list(self.elements.values()):
+            if e.role != Role.P or len(e.pages) != 1 or e.children or e.bbox is None:
+                continue
+            page = self.ir.pages[e.pages[0]]
+            refs = sorted((r for r in e.content if r.kind == "span" and r.ref_id in self.spans), key=lambda r: r.seq)
+            sp = [self.spans[r.ref_id] for r in refs]
+            if len(sp) < 2 or not num_re.fullmatch(sp[0].text.strip()):
+                continue
+            text_size = median(s.font_size for s in sp[1:])
+            if text_size > 0.92 * body:
+                continue
+            if any(s.bbox.y1 < e.bbox.y0 - 1 and s.font_size >= 0.95 * body and s.id not in artifact_spans
+                   and len(s.text.strip()) > 3 for s in page.spans):
+                continue  # running text below: not the footnote area (short numbers = page numbers are ignored)
+            own = {s.id for s in sp}
+
+            def marks_for(num: str) -> list[TextSpan]:
+                return [s for s in page.spans if s.id not in own and s.id not in artifact_spans
+                        and s.text.strip() == num and s.bbox.y0 > e.bbox.y1 and s.id in mark_owner
+                        and (s.font_size <= 0.8 * body or self._superior_digits(page, s))]
+            # split points: the first run, and every number that starts a line and is a superscript or (D63) has
+            # exactly one mark on the page ("… 791. / 31 Again, …" with full-size numbers)
+            starts = [0]
+            for i in range(1, len(sp)):
+                s, prev = sp[i], sp[i - 1]
+                m = num_re.fullmatch(s.text.strip())
+                if (m and s.bbox.x0 <= e.bbox.x0 + 2.0 and abs(prev.bbox.cy - s.bbox.cy) > 0.5 * text_size
+                        and (s.font_size <= 0.8 * text_size
+                             or (self.p.superior_digit_marks and len(marks_for(m.group(1))) == 1))):
+                    starts.append(i)
+            segments = [(starts[k], starts[k + 1] if k + 1 < len(starts) else len(sp)) for k in range(len(starts))]
+            notes = []
+            for k, (i0, i1) in enumerate(segments):
+                lab = sp[i0]
+                num = num_re.fullmatch(lab.text.strip()).group(1)
+                marks = marks_for(num)
+                superscript = lab.font_size <= 0.8 * text_size
+                if i1 - i0 < 2 or not (superscript or len(marks) == 1):
+                    notes = []
+                    break  # every part must be a footnote, else the paragraph stays as it is
+                notes.append((i0, i1, num, marks[0] if len(marks) == 1 else None))
+            if not notes:
+                continue
+            parent = self.elements.get(e.parent_id) if e.parent_id else None
+            for k, (i0, i1, num, mark) in enumerate(notes):
+                if k == 0:
+                    note = e
+                    note.role = Role.NOTE
+                else:
+                    note = Element(id=self._id(), role=Role.NOTE, parent_id=e.parent_id, pages=list(e.pages),
+                                   source_adapter=self.adapter.name, confidence=e.confidence)
+                    self.elements[note.id] = note
+                    if parent is not None:
+                        parent.children.insert(parent.children.index(e.id) + k, note.id)
+                part = refs[i0:i1]
+                note.content = list(part[1:])
+                note.text = _join(sp[i0 + 1:i1])
+                note.bbox = BBox.union_all([s.bbox for s in sp[i0:i1]])
+                lbl = self.new_el(Role.LBL, note, confidence=0.8, provenance=[self.prov("rule:footnote-number")])
+                lbl.content.append(part[0])
+                lbl.pages, lbl.text, lbl.bbox = list(e.pages), sp[i0].text, sp[i0].bbox
+                note.children = [lbl.id]
+                note.attributes["footnote_number"] = num
+                if mark is not None:
+                    note.attributes["footnote_mark"] = mark.id
+                note.evidence.append(Evidence(kind="footnote", value=num,
+                                              detail="small print in the footnote area, number "
+                                                     + ("superscript" if mark is None else "with a mark above")))
+                self.ir.add_decision(stage="structure", rule="structure.footnote", outcome="Note",
+                                     reason=f"footnote {num}: '{note.text[:40]}'",
+                                     features={"page": page.index, "element": note.id,
+                                               "mark": mark.id if mark is not None else None})
+
     # -- artifacts --------------------------------------------------------
+    @staticmethod
+    def visible_box(page) -> BBox:
+        """The visible page area (crop box within the media box) in the IR's page coordinates. Rotated pages and
+        crop boxes that cannot be mapped fall back to the whole page."""
+        full = BBox(x0=0.0, y0=0.0, x1=page.width, y1=page.height)
+        try:
+            mb, cb = page.mediabox, page.cropbox or page.mediabox
+            if page.rotation % 360:
+                return full
+            b = BBox(x0=max(cb[0], mb[0]) - mb[0], y0=max(cb[1], mb[1]) - mb[1],
+                     x1=min(cb[2], mb[2]) - mb[0], y1=min(cb[3], mb[3]) - mb[1])
+            return b if b.x1 > b.x0 and b.y1 > b.y0 else full
+        except Exception:  # noqa: BLE001
+            return full
+
+    def detect_offpage(self) -> None:
+        """Text and graphics drawn completely outside the visible page area are never shown (seen in a page cut out
+        of a two-page spread: the other page's text and images lay at x < 0). Tagging them would put invisible text
+        and image-less Figures into the structure tree; they become Artifacts."""
+        tol = 1.0
+        for page in self.ir.pages:
+            vis = self.visible_box(page)
+
+            def outside(b: BBox) -> bool:
+                return (b.x1 <= vis.x0 + tol or b.x0 >= vis.x1 - tol or b.y1 <= vis.y0 + tol or b.y0 >= vis.y1 - tol)
+            spans = [s for s in page.spans if s.id not in self.consumed_spans and outside(s.bbox)]
+            graphics = [g for g in page.graphics if g.id not in self.consumed_graphics and outside(g.bbox)]
+            if not spans and not graphics:
+                continue
+            reason = f"outside the visible page area ({len(spans)} spans, {len(graphics)} graphics)"
+            el = self.new_el(Role.ARTIFACT, self.artifact_root, artifact=ArtifactInfo(type="Layout", reason=reason),
+                             confidence=0.95, evidence=[Evidence(kind="outside_page", detail=reason)],
+                             provenance=[self.prov("rule:artifact-outside-page")])
+            self.attach_spans(el, spans)
+            for g in graphics:
+                self.attach_graphic(el, g)
+            self.ir.add_issue("structure.content_outside_page", f"page {page.index + 1}: {reason} tagged as Artifact",
+                              Severity.INFO, stage="structure", page=page.index)
+
+    def _running_line(self, page, ln: Line, text: Optional[str] = None) -> bool:
+        """D58: a single band line "running title + page number" ("BEHAVIORAL ECONOMICS PRACTICUM 213", "18 Study on …").
+        Such a line is pagination even when it occurs on one page only (single-page excerpts). Required: a page number
+        of 1-4 digits (no leading zero, not a year) at the start or end, 1-12 further words that are mostly letters and
+        do not end a sentence, at most two lines in that band of the page, a font no larger than the body text, and a
+        gap to the nearest body line of at least one line height."""
+        m = RUNNING_PNUM_RE.match((text or ln.text).strip())
+        if not m:
+            return False
+        num = m.group("a") or m.group("b")
+        rest = (m.group("ra") or m.group("rb") or "").strip()
+        if num.startswith("0") or re.fullmatch(r"(19|20)\d\d", num) or SENT_END_RE.search(rest):
+            return False  # "0521 Environmental sciences" is a code, 2013 a year
+        h = page.height
+        def cy(o):
+            return (o.bbox.y0 + o.bbox.y1) / 2
+        top = cy(ln) > h * (1 - self.p.margin_ratio)
+        same_band = [o for o in page.lines if (cy(o) > h * (1 - self.p.margin_ratio)) == top
+                     and (cy(o) < h * self.p.margin_ratio or cy(o) > h * (1 - self.p.margin_ratio))]
+        if len(same_band) > 2:
+            return False  # more than two lines in one band: table rows or a text block, not a running line
+        words = rest.split()
+        if not 1 <= len(words) <= 12 or sum(c.isalpha() for c in rest) < 0.6 * len(rest.replace(" ", "")):
+            return False
+        if self.body_size and ln.font_size > self.body_size * 1.05:
+            return False
+        others = [o for o in page.lines if o is not ln and h * self.p.margin_ratio <= (o.bbox.y0 + o.bbox.y1) / 2
+                  <= h * (1 - self.p.margin_ratio)]
+        if not others:
+            return True
+        gap = min(max(o.bbox.y0 - ln.bbox.y1, ln.bbox.y0 - o.bbox.y1) for o in others)
+        return gap >= max(ln.font_size, ln.bbox.y1 - ln.bbox.y0)
+
     def detect_artifacts(self) -> None:
         ir = self.ir
+        if self.p.offpage_artifacts:
+            self.detect_offpage()
         band: dict[str, list[tuple[int, Line]]] = defaultdict(list)
+        band_lines: dict[int, list[Line]] = defaultdict(list)
         for page in ir.pages:
             h = page.height
+            # D64: the outermost line of a page may reach 1.5 x the band if it carries a page number (a running head at
+            # 7.25 % of the page height, 01030000000006.pdf); _running_line still requires the gap to the body
+            outer = (max(page.lines, key=lambda l: l.bbox.y1, default=None), min(page.lines, key=lambda l: l.bbox.y0,
+                                                                                 default=None))
             for ln in page.lines:
                 top = ln.bbox.y0 > h * (1 - self.p.margin_ratio)
                 bottom = ln.bbox.y1 < h * self.p.margin_ratio
+                if not (top or bottom) and (PAGE_NUM_RE.match(ln.text) or RUNNING_PNUM_RE.match(ln.text.strip())):
+                    # D63: a line with a page number counts if its centre is in the band (the running head of
+                    # 01030000000001.pdf reaches 1.4 pt below it); other lines must lie inside the band, so that an
+                    # author line near the bottom ("Text: …", lehrreich) is not taken for a repeated footer
+                    cy = (ln.bbox.y0 + ln.bbox.y1) / 2
+                    top, bottom = cy > h * (1 - self.p.margin_ratio), cy < h * self.p.margin_ratio
+                    if not (top or bottom) and self.p.running_line_artifacts:
+                        top = ln is outer[0] and cy > h * (1 - 1.5 * self.p.margin_ratio)
+                        bottom = ln is outer[1] and cy < h * 1.5 * self.p.margin_ratio
                 if not (top or bottom):
                     continue
                 key = ("T" if top else "B") + re.sub(r"\d+", "#", ln.text.strip().lower())
                 band[key].append((page.index, ln))
+                band_lines[page.index].append(ln)
         n_pages = len(ir.pages)
         for key, items in band.items():
             pages = {pi for pi, _ in items}
             for pi, ln in items:
                 is_pnum = bool(PAGE_NUM_RE.match(ln.text))
                 repeated = len(pages) >= 2 or n_pages == 1 and False
-                if not (is_pnum or repeated):
+                running = (self.p.running_line_artifacts and not (is_pnum or repeated)
+                           and self._running_line(ir.pages[pi], ln))
+                if self.p.running_line_artifacts and not (is_pnum or repeated or running):
+                    # D64: title and page number set as two lines on one baseline ("Circulating Things, Circulating
+                    # Stereotypes" … "73", 01030000000008.pdf): judged as one running line
+                    cy = (ln.bbox.y0 + ln.bbox.y1) / 2
+                    for o in band_lines[pi]:
+                        if o is not ln and PAGE_NUM_RE.match(o.text) and \
+                                abs((o.bbox.y0 + o.bbox.y1) / 2 - cy) <= 0.5 * max(o.font_size, ln.font_size):
+                            running = self._running_line(ir.pages[pi], ln, text=f"{ln.text.strip()} {o.text.strip()}")
+                            break
+                if not (is_pnum or repeated or running):
                     continue
                 sub = "Header" if key.startswith("T") else "Footer"
-                reason = ("page-number pattern" if is_pnum else f"repeated on {len(pages)} pages") + f" in {sub.lower()} band"
+                reason = ("page-number pattern" if is_pnum else f"repeated on {len(pages)} pages" if repeated
+                          else "running title with page number") + f" in {sub.lower()} band"
                 el = self.new_el(Role.ARTIFACT, self.artifact_root, artifact=ArtifactInfo(
                     type="Pagination", subtype=sub if not is_pnum else "Footer" if sub == "Footer" else "Header", reason=reason),
                     confidence=0.9 if repeated else 0.75,
@@ -331,6 +626,13 @@ class _Analyzer:
                     filled = sum(1 for c in grid if c["spans"])
                     if filled < 2:
                         continue
+                    if self.p.chart_table_filter and _chart_like(grid):
+                        self.chart_regions.append((page.index, tb))
+                        self.ir.add_decision(stage="structure", rule="table.chart_rejected", outcome="not_a_table",
+                                             reason=f"{len(grid) - filled} of {len(grid)} cells empty, the others hold "
+                                                    "only numbers (chart gridlines and data labels)",
+                                             features={"page": page.index, "cells": len(grid), "filled": filled})
+                        continue
                     for c in grid:
                         for s in c["spans"]:
                             self.consumed_spans.add(s.id)
@@ -381,8 +683,12 @@ class _Analyzer:
                         continue
                     # infographics (numbers, labels, short phrases): more than label-length text stays outside the
                     # Figure as real text so it can reflow (pdfeval PER-20 flags > 200 characters in a Figure;
-                    # 150 leaves room for differences in how spaces are counted)
-                    if len(" ".join(s.text.strip() for s in inside)) > FIGURE_MAX_LABEL_TEXT:
+                    # 150 leaves room for differences in how spaces are counted). Exception (D54): a chart whose
+                    # grid was rejected as a table keeps its axis, legend and data labels; outside the Figure they
+                    # would be read as dozens of one-number paragraphs between the charts.
+                    chart = any(pg == page.index and r.intersection_area(bb) >= 0.5 * max(r.area, 1e-6)
+                                for pg, r in self.chart_regions)
+                    if len(" ".join(s.text.strip() for s in inside)) > FIGURE_MAX_LABEL_TEXT and not chart:
                         inside = []
                     out[page.index].append({"bbox": bb, "graphics": cl, "spans": inside, "rule": "rule:vector-cluster-figure",
                                             "conf": 0.6, "caption": None})
@@ -406,6 +712,53 @@ class _Analyzer:
                                             "conf": 0.4, "caption": None, "candidate": True})
                     for g in cl:  # only the graphics are reserved; the text stays free for its own P
                         self.consumed_graphics.add(g.id)
+            if self.p.vector_glyph_runs:
+                for run in self._glyph_runs(page):
+                    bb = BBox.union_all([g.bbox for g in run])
+                    out[page.index].append({"bbox": bb, "graphics": run, "spans": [], "rule": "rule:vector-glyph-run-figure",
+                                            "conf": 0.5, "caption": None})
+                    for g in run:
+                        self.consumed_graphics.add(g.id)
+        return out
+
+    def _glyph_runs(self, page: PageIR) -> list[list[GraphicObject]]:
+        """D59: text drawn as outlines (typically a display equation such as "v = k/r (1)") is a row of small paths in
+        the text column. Each cluster is below ``vector_figure_min_area`` and would fall apart into one Layout artifact
+        per glyph, so the content would be lost. Clusters whose paths are all glyph-sized (height <= 1.6 x body size,
+        width <= 2.5 x body size) are joined along a line (vertical overlap >= 50 %, gap <= 3 x body size); a run becomes
+        a Figure if it has >= ``vector_figure_min_paths`` paths, at most a third of them straight lines, a width of >= 2 x
+        and a height of <= 3.5 x body size, no text inside, lies outside the header/footer band, and the page has text.
+        The Figure is then a formula candidate (D45/D50) or gets an alt text like any other figure."""
+        body = self.body_size or 10.0
+        h = page.height
+        if not page.spans:
+            return []
+        paths = [g for g in page.graphics if g.id not in self.consumed_graphics and g.kind == GraphicKind.PATH]
+        small = [cl for cl in _cluster(paths, gap=6.0)
+                 if all(g.bbox.y1 - g.bbox.y0 <= 1.6 * body and g.bbox.x1 - g.bbox.x0 <= 2.5 * body for g in cl)]
+        boxes = [(BBox.union_all([g.bbox for g in cl]), cl) for cl in small]
+        boxes.sort(key=lambda t: (-t[0].y1, t[0].x0))
+        runs: list[tuple[BBox, list[GraphicObject]]] = []
+        for bb, cl in boxes:
+            for k, (rb, rl) in enumerate(runs):
+                ov = min(rb.y1, bb.y1) - max(rb.y0, bb.y0)
+                gap = max(bb.x0 - rb.x1, rb.x0 - bb.x1)
+                if ov >= 0.5 * min(rb.y1 - rb.y0, bb.y1 - bb.y0) and gap <= 3 * body:
+                    runs[k] = (BBox.union_all([rb, bb]), rl + cl)
+                    break
+            else:
+                runs.append((bb, list(cl)))
+        out = []
+        for rb, rl in runs:
+            if len(rl) < self.p.vector_figure_min_paths or sum(g.is_line for g in rl) > len(rl) / 3:
+                continue
+            if rb.x1 - rb.x0 < 2 * body or rb.y1 - rb.y0 > 3.5 * body:
+                continue
+            if rb.y0 > h * (1 - self.p.margin_ratio) or rb.y1 < h * self.p.margin_ratio:
+                continue
+            if any(s.id not in self.consumed_spans and rb.contains_point(s.bbox.cx, s.bbox.cy) for s in page.spans):
+                continue
+            out.append(rl)
         return out
 
     # -- paragraph segmentation ------------------------------------------
@@ -1003,6 +1356,17 @@ class _Analyzer:
 
 def _inside(a: BBox, b: BBox, tol: float = 0.0) -> bool:
     return a.x0 >= b.x0 - tol and a.x1 <= b.x1 + tol and a.y0 >= b.y0 - tol and a.y1 <= b.y1 + tol
+
+
+NUMBER_CELL = re.compile(r"^[\s\d.,%+\-\u2013\u2212()]+$")
+
+
+def _chart_like(grid: list[dict]) -> bool:
+    """A ruled grid that is a chart: >= 12 cells, >= 70 % empty, every filled cell holds only a number (D54)."""
+    filled = [c for c in grid if c["spans"]]
+    if len(grid) < 12 or len(filled) > 0.3 * len(grid):
+        return False
+    return all(NUMBER_CELL.match(" ".join(s.text for s in c["spans"])) for c in filled)
 
 
 def _join(spans: list[TextSpan]) -> str:

@@ -415,3 +415,48 @@ def math_content_tagged(ctx: CheckContext, rule) -> list[Finding]:
     if not out:
         out.append(Finding("not_applicable", "Keine Mathematik-Schriften erkannt", M_H))
     return out
+
+
+# --- ADR-0017: a Table element must hold a data table, not a chart ---------------------------------------------------
+def _area(b) -> float:
+    return max(0.0, b[2] - b[0]) * max(0.0, b[3] - b[1])
+
+
+def _inter(a, b) -> float:
+    return _area((max(a[0], b[0]), max(a[1], b[1]), min(a[2], b[2]), min(a[3], b[3])))
+
+
+@check("tables_plausible")
+def tables_plausible(ctx: CheckContext, rule) -> list[Finding]:
+    """A Table that lies inside a Figure, or whose cells are mostly empty, is most likely a chart or a layout grid read
+    as a table (e.g. gridlines and bars of a bar chart): a screen reader announces rows and columns that do not exist."""
+    tables = ctx.elems_with_role("Table")
+    if not tables:
+        return [Finding("not_applicable", "Keine Table-Elemente", M)]
+    figs = []
+    for f in ctx.elems_with_role("Figure"):
+        bb = ctx.facts.elem_bbox(f.idx)
+        attr = f.attrs.get("BBox")
+        if bb is None and isinstance(attr, (list, tuple)) and len(attr) == 4 and f.page is not None:
+            bb = (f.page, tuple(float(x) for x in attr))
+        if bb is not None:
+            figs.append(bb)
+    out = []
+    for t in tables:
+        rows, _ = _rows(ctx, t)
+        cells = [c for r in rows for c in r.children if ctx.role(ctx.facts.elems[c]) in ("TH", "TD")]
+        empty = sum(1 for c in cells if not ctx.facts.elem_text(c, 200).strip())
+        share = empty / len(cells) if cells else 0.0
+        tb = ctx.facts.elem_bbox(t.idx)
+        in_fig = tb is not None and any(pg == tb[0] and _area(tb[1]) > 0 and _inter(tb[1], fb) >= 0.5 * _area(tb[1])
+                                        for pg, fb in figs)
+        problems = []
+        if in_fig:
+            problems.append("liegt in einer Abbildung (Diagramm als Tabelle getaggt?)")
+        if len(cells) >= 12 and share >= 0.7:
+            problems.append(f"{empty} von {len(cells)} Zellen leer ({share:.0%})")
+        out.append(Finding("fail" if problems else "pass",
+                           "; ".join(problems) if problems else f"{len(cells)} Zellen, {empty} leer",
+                           M, page=tb[0] if tb else t.page, element=ctx.path_of(t.idx),
+                           evidence=ctx.facts.elem_text(t.idx, 120) or None))
+    return out

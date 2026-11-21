@@ -85,6 +85,7 @@ class PikePDFStructWriter(StageAdapter):
                     report["navigation_links_written"] = nav_created
                 report["structure_destinations"] = _structure_destinations(pdf, ir, se_lookup)
             if se_lookup is not None:
+                report["refs_set"] = _set_refs(ir, se_lookup)
                 el_by_objgen = {se.objgen: ir.elements[eid] for eid, se in se_lookup.items() if eid in ir.elements}
             else:
                 el_by_objgen = {e.existing_objgen: e for e in ir.elements.values() if e.existing_objgen}
@@ -279,7 +280,8 @@ def _rebuild(pdf: pikepdf.Pdf, ir: DocumentIR, ctx, params: WriterParams) -> dic
                 next_key += 1
                 objr_count += 1
                 if "/Contents" not in annot_obj or not pdf_text(annot_obj.get("/Contents")).strip():
-                    desc = el.alt or el.text.strip() or a.uri or a.dest or a.subtype
+                    desc = (a.contents if a.nav_kind == "footnote_existing" and a.contents else None) \
+                        or el.alt or el.text.strip() or a.uri or a.dest or a.subtype
                     annot_obj.Contents = pikepdf.String(desc[:500])
                 items.append((ref.seq, pikepdf.Dictionary(Type=pikepdf.Name.OBJR, Obj=annot_obj, Pg=page_objs[a.page])))
         has_direct = bool(items)
@@ -392,6 +394,18 @@ def _check_content_state(pdf: pikepdf.Pdf, ir: DocumentIR, report: dict) -> None
             ir.add_issue("write.marked_content_state", f"page {pi + 1}: {'; '.join(errs[:3])}", Severity.ERROR,
                          stage="write", page=pi, requirement_ids=["PER-06"])
     report["marked_content_state_errors"] = sum(len(v) for v in bad.values())
+
+
+def _set_refs(ir: DocumentIR, se_lookup: dict) -> int:
+    """/Ref from the IR attribute ``ref_ids`` (D55: footnote mark Link <-> Note, PDF/UA-2 8.2.5.14)."""
+    n = 0
+    for eid, se in se_lookup.items():
+        el = ir.elements.get(eid)
+        targets = [se_lookup[r] for r in (el.attributes.get("ref_ids") or []) if r in se_lookup] if el else []
+        if targets:
+            se.Ref = pikepdf.Array(targets)
+            n += 1
+    return n
 
 
 def _attributes(d: pikepdf.Dictionary, el: Element, ir: DocumentIR, params: WriterParams) -> None:
@@ -812,12 +826,17 @@ def _revert_unconfirmed_candidates(ir: DocumentIR) -> None:
             revert_candidate(ir, el, "no VLM confirmation before writing")
 
 
+EXISTING_NAV = ("toc_existing", "footnote_existing")  # D63: existing footnote-mark links are checked as well
+
+
 def _retarget_toc_links(pdf: pikepdf.Pdf, ir: DocumentIR) -> int:
-    """Correct existing TOC links whose destination misses the heading of their entry (see TOC_DEST_*)."""
+    """Correct existing TOC links whose destination misses the heading of their entry (see TOC_DEST_*), and (D63)
+    existing footnote-mark links whose destination misses their Note (e.g. a named destination of the full book
+    that this excerpt does not contain)."""
     n = 0
     for ir_page in ir.pages:
         for a in ir_page.annotations:
-            if a.generated or a.nav_kind != "toc_existing" or a.objgen is None or a.target_page is None:
+            if a.generated or a.nav_kind not in EXISTING_NAV or a.objgen is None or a.target_page is None:
                 continue
             try:
                 obj = pdf.get_object(a.objgen)
@@ -840,7 +859,8 @@ def _retarget_toc_links(pdf: pikepdf.Pdf, ir: DocumentIR) -> int:
             if "/Dest" in obj:
                 del obj["/Dest"]
             n += 1
-            ir.add_decision(stage="write", rule="writer.toc_link.retarget", outcome="corrected",
+            ir.add_decision(stage="write", rule="writer.toc_link.retarget" if a.nav_kind == "toc_existing"
+                            else "writer.footnote_link.retarget", outcome="corrected",
                             reason="TOC link did not lead to its heading (other page, whole page or outside "
                                    f"-{TOC_DEST_BELOW_PT:g}/+{TOC_DEST_ABOVE_PT:g} pt of the heading's top)",
                             features={"annotation": a.id, "heading": a.target_element_id, "old_page": None if pg is None else pg + 1,
@@ -855,7 +875,7 @@ def _structure_destinations(pdf: pikepdf.Pdf, ir: DocumentIR, se_lookup: Optiona
     n = 0
     for ir_page in ir.pages:
         for a in ir_page.annotations:
-            if not (a.objgen and a.target_element_id and (a.generated or a.nav_kind == "toc_existing")):
+            if not (a.objgen and a.target_element_id and (a.generated or a.nav_kind in EXISTING_NAV)):
                 continue
             t = ir.elements.get(a.target_element_id)
             se = None

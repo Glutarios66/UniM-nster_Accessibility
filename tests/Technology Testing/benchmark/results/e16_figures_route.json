@@ -1,0 +1,364 @@
+{
+ "experiment": "E16 D56 route figures (baseline + genai_alt_text + genai_long_description) vs baseline",
+ "date": "2026-11-21",
+ "method": "baseline run, then rerun from the structure snapshot with pipeline figures (identical structure input); pdfeval 1.7.0 semantic, judge unigpt DeepSeek-V4-Flash, --depth quick (one run), --semantic-when-capped; generator VLM gemma-4-31B-it (uniGPT)",
+ "note": "quick samples are seeded with the file hash, so non-figure semantic rules judge different items in the two variants; compare only figure rules, veraPDF and T",
+ "documents": {
+  "GPT": {
+   "runs": {
+    "baseline": "run-41d13267cdae",
+    "figures": "run-a8aae5fbc787"
+   },
+   "verapdf_failed_rules": {
+    "baseline": 2,
+    "figures": 0
+   },
+   "conformance_claimed": {
+    "baseline": false,
+    "figures": true
+   },
+   "pdfeval": {
+    "baseline": {
+     "T": 0.9254,
+     "S": 0.806,
+     "Q": 0.8657
+    },
+    "figures": {
+     "T": 0.9504,
+     "S": 0.8184,
+     "Q": 0.8844
+    }
+   },
+   "figure_rules": {
+    "PER-01-D1": {
+     "baseline": [
+      "fail",
+      0.6667
+     ],
+     "figures": [
+      "pass",
+      1.0
+     ]
+    },
+    "PER-01-V1": {
+     "baseline": [
+      "fail",
+      0.0
+     ],
+     "figures": [
+      "not_applicable",
+      null
+     ]
+    },
+    "PER-01-S1": {
+     "baseline": [
+      "pass",
+      1.0
+     ],
+     "figures": [
+      "pass",
+      1.0
+     ]
+    },
+    "PER-02-S1": {
+     "baseline": [
+      "pass",
+      0.875
+     ],
+     "figures": [
+      "pass",
+      1.0
+     ]
+    }
+   },
+   "genai_stages": [
+    {
+     "adapter": "genai_alt_text",
+     "duration_s": 5.806,
+     "summary": "figures=3, requested=3, alt_set=2, decorative=1, rejected=0, errors=0"
+    },
+    {
+     "adapter": "genai_long_description",
+     "duration_s": 7.583,
+     "summary": "added_chart=1, added_flow=1, candidates=2"
+    }
+   ],
+   "generation_ai_totals": {
+    "calls": 9,
+    "ok": 9,
+    "input_tokens": 6656,
+    "output_tokens": 541,
+    "unigpt_credits": 0.0006856,
+    "latency_s": 17.232
+   },
+   "rerun_wall_s_from_structure": 45
+  },
+  "Informationen_für_Erstsemester": {
+   "runs": {
+    "baseline": "run-6cafd33864a3",
+    "figures": "run-0b07076b15dd"
+   },
+   "verapdf_failed_rules": {
+    "baseline": 2,
+    "figures": 0
+   },
+   "conformance_claimed": {
+    "baseline": false,
+    "figures": true
+   },
+   "pdfeval": {
+    "baseline": {
+     "T": 0.9048,
+     "S": 0.8533,
+     "Q": 0.879
+    },
+    "figures": {
+     "T": 0.9556,
+     "S": 0.7783,
+     "Q": 0.8669
+    }
+   },
+   "figure_rules": {
+    "PER-01-D1": {
+     "baseline": [
+      "fail",
+      0.0
+     ],
+     "figures": [
+      "pass",
+      1.0
+     ]
+    },
+    "PER-01-V1": {
+     "baseline": [
+      "fail",
+      0.0
+     ],
+     "figures": [
+      "not_applicable",
+      null
+     ]
+    },
+    "PER-01-S1": {
+     "baseline": [
+      "not_applicable",
+      null
+     ],
+     "figures": [
+      "pass",
+      1.0
+     ]
+    },
+    "PER-02-S1": {
+     "baseline": [
+      "not_applicable",
+      null
+     ],
+     "figures": [
+      "pass",
+      1.0
+     ]
+    }
+   },
+   "genai_stages": [
+    {
+     "adapter": "genai_alt_text",
+     "duration_s": 44.932,
+     "summary": "figures=24, requested=24, alt_set=23, decorative=1, rejected=0, errors=0"
+    },
+    {
+     "adapter": "genai_long_description",
+     "duration_s": 25.996,
+     "summary": "added_flow=1, candidates=15, simple=14"
+    }
+   ],
+   "generation_ai_totals": {
+    "calls": 41,
+    "ok": 41,
+    "input_tokens": 36541,
+    "output_tokens": 2960,
+    "unigpt_credits": 0.00376229,
+    "latency_s": 100.533
+   },
+   "rerun_wall_s_from_structure": 110
+  },
+  "01030000000038": {
+   "runs": {
+    "baseline": "run-06979376b130",
+    "figures": "run-6882f95efe75"
+   },
+   "verapdf_failed_rules": {
+    "baseline": 3,
+    "figures": 3
+   },
+   "conformance_claimed": {
+    "baseline": false,
+    "figures": false
+   },
+   "pdfeval": {
+    "baseline": {
+     "T": 0.9494,
+     "S": 0.8759,
+     "Q": 0.4
+    },
+    "figures": {
+     "T": 0.9494,
+     "S": 0.9601,
+     "Q": 0.4
+    }
+   },
+   "figure_rules": {
+    "PER-01-D1": {
+     "baseline": [
+      "pass",
+      1.0
+     ],
+     "figures": [
+      "pass",
+      1.0
+     ]
+    },
+    "PER-01-V1": {
+     "baseline": [
+      "pass",
+      1.0
+     ],
+     "figures": [
+      "pass",
+      1.0
+     ]
+    },
+    "PER-01-S1": {
+     "baseline": [
+      "fail",
+      0.5
+     ],
+     "figures": [
+      "pass",
+      1.0
+     ]
+    },
+    "PER-02-S1": {
+     "baseline": [
+      "fail",
+      0.375
+     ],
+     "figures": [
+      "pass",
+      1.0
+     ]
+    }
+   },
+   "genai_stages": [
+    {
+     "adapter": "genai_alt_text",
+     "duration_s": 3.655,
+     "summary": "figures=2, requested=2, alt_set=2, decorative=0, rejected=0, errors=0"
+    },
+    {
+     "adapter": "genai_long_description",
+     "duration_s": 22.891,
+     "summary": "added_chart=2, candidates=2"
+    }
+   ],
+   "generation_ai_totals": {
+    "calls": 8,
+    "ok": 8,
+    "input_tokens": 5982,
+    "output_tokens": 1817,
+    "unigpt_credits": 0.0008291,
+    "latency_s": 28.902
+   },
+   "rerun_wall_s_from_structure": 36
+  },
+  "01030000000066": {
+   "runs": {
+    "baseline": "run-55b46d7ee7e5",
+    "figures": "run-a14a4b8668f9"
+   },
+   "verapdf_failed_rules": {
+    "baseline": 0,
+    "figures": 0
+   },
+   "conformance_claimed": {
+    "baseline": true,
+    "figures": true
+   },
+   "pdfeval": {
+    "baseline": {
+     "T": 0.9907,
+     "S": 0.7019,
+     "Q": 0.8463
+    },
+    "figures": {
+     "T": 0.9907,
+     "S": 0.7852,
+     "Q": 0.888
+    }
+   },
+   "figure_rules": {
+    "PER-01-D1": {
+     "baseline": [
+      "pass",
+      1.0
+     ],
+     "figures": [
+      "pass",
+      1.0
+     ]
+    },
+    "PER-01-V1": {
+     "baseline": [
+      "pass",
+      1.0
+     ],
+     "figures": [
+      "pass",
+      1.0
+     ]
+    },
+    "PER-01-S1": {
+     "baseline": [
+      "fail",
+      0.5
+     ],
+     "figures": [
+      "pass",
+      1.0
+     ]
+    },
+    "PER-02-S1": {
+     "baseline": [
+      "fail",
+      0.25
+     ],
+     "figures": [
+      "pass",
+      1.0
+     ]
+    }
+   },
+   "genai_stages": [
+    {
+     "adapter": "genai_alt_text",
+     "duration_s": 2.196,
+     "summary": "figures=1, requested=1, alt_set=1, decorative=0, rejected=0, errors=0"
+    },
+    {
+     "adapter": "genai_long_description",
+     "duration_s": 0.113,
+     "summary": "candidates=0"
+    }
+   ],
+   "generation_ai_totals": {
+    "calls": 1,
+    "ok": 1,
+    "input_tokens": 1127,
+    "output_tokens": 86,
+    "unigpt_credits": 0.00011519,
+    "latency_s": 1.851
+   },
+   "rerun_wall_s_from_structure": 7
+  }
+ }
+}

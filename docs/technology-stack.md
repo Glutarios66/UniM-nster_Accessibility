@@ -51,7 +51,7 @@ the pipeline benchmark). Licences: [licensing.md](licensing.md).
 |---|---|---|---|---|---|
 | **lingua** (lingua-language-detector) | 2.2.0 | Document and passage language | `adapters/enrich/langdetect.py`, default of `rule_semantics.lang_detector` | T4: 100 % accuracy vs 71 % (stop words) on 84 segments | used |
 | Stop-word identifier | own | Fallback language detection | `langdetect.detect_language` | T4: 71 % | fallback |
-| **PP-FormulaNet** | PP-FormulaNet_plus-M | Formula image → LaTeX without AI; cross-check of the VLM | `paddle_runner.py formula` | T9: 4/5; benchmark: 3/5 exact | used |
+| **PP-FormulaNet** | PP-FormulaNet_plus-M | Formula image → LaTeX without AI (`baseline`, `formulas`); in `hybrid` only if the VLM fails (cross-check off since D50) | `paddle_runner.py formula` | T9: 4/5; benchmark: 3/5 exact | used |
 | **latex2mathml** | 3.81.1 | LaTeX → MathML (associated file in PDF/UA-2) | `adapters/enrich/formulas.py::to_mathml` | – | used |
 | Own LaTeX reader | `latex_speech.py` | Deterministic spoken text for formulas (en, de) | `formula_recognition` with `speech: rules` | not separately measured | used (baseline) |
 
@@ -84,7 +84,7 @@ model rejects it (D20). OpenAI reasoning models and Gemini 3 are sent without `t
 |---|---|---|---|---|
 | **veraPDF** | 1.30.0 (Java; OpenJDK 26.0.2.1 locally; 1.30.3 on the server) | PDF/UA-1 (`ua1`), PDF/UA-2 + ISO/TS 32005 (`ua2`), WTPDF 1.0 (`wt1a`, `wt1r`) | External process (`adapters/validation/verapdf.py`), profile chosen by PDF version | used |
 | Own structural checker | pdfa11y | Checks S01–S15 on the output PDF (independent of the writer) | `adapters/validation/structural.py` | used |
-| **pdfeval** | 1.0.0 framework, catalogue 1.3.0 (43 requirements, 113 rules; 1.2.0 adds PER-13-S2, pdfeval ADR-0011; 1.3.0 revises PER-08-S1 and PER-13-S1, ADR-0013; 1.4.0 and 1.5.0 fewer false positives, ADR-0015), report schema 1.4.0 | Requirement-level evaluation T/S/Q | separate package, CLI `pdfeval` | used |
+| **pdfeval** | 1.0.0 framework, catalogue 1.10.0 (43 requirements, 116 rules; 1.10.0 PER-19-S1 1.2.0 also sees Formula elements (ADR-0020); 1.9.0 PER-19-S1 1.1.0 sees tagged figures and their Alt (ADR-0019); 1.8.0 PER-07-S1 1.1.0 sees content blocks (ADR-0018); 1.6.0 UND-03-D2 honours ActualText/Alt (ADR-0016), 1.7.0 adds PER-09-D3, PER-13-D3, UND-03-D3 (ADR-0017); 1.2.0 adds PER-13-S2, pdfeval ADR-0011; 1.3.0 revises PER-08-S1 and PER-13-S1, ADR-0013; 1.4.0 and 1.5.0 fewer false positives, ADR-0015), report schema 1.4.0 | Requirement-level evaluation T/S/Q | separate package, CLI `pdfeval` | used |
 | PAC 2024 | – | – | not integrated (Windows only) | not used |
 | Apache Tika | 3.3.3 | Considered as independent reader view | rejected after measurement (D23) | not used |
 

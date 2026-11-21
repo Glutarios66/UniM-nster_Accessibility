@@ -299,7 +299,7 @@ def test_per13_s2_in_catalog():
     cat = default_catalog()
     r = next(r for r in cat.rules if r.rule_id == "PER-13-S2")
     assert r.test_type == "S" and r.semantic.task == "tables_tagged" and r.requirement_id == "PER-13"
-    assert cat.catalog_version == "1.5.0"
+    assert cat.catalog_version == "1.11.0"
 
 
 def test_evidence_classes_do_not_change_scores(docs, monkeypatch):
@@ -375,3 +375,121 @@ def test_injection_pattern_keeps_instructions_but_not_decimal_numbers():
                "rated 40 times", "growth rate 2,4 %", "The rating scale uses 0 to 3"]
     assert all(INJECTION_RE.search(t) for t in must)
     assert not any(INJECTION_RE.search(t) for t in mustnot)
+
+
+def _ctx_for(p):
+    from pdfeval.catalog import load_scoring
+    from pdfeval.checks.base import CheckContext
+    from pdfeval.facts import extract
+    from pdfeval.render import Renderer
+    cfg = load_scoring()
+    return CheckContext(facts=extract(p), thresholds=cfg.thresholds, sampling=cfg.sampling, renderer=Renderer(p))
+
+
+def test_grouping_outline_shows_content_blocks(docs):
+    """PER-07-S1 1.1.0 (ADR-0018): the outline shows paragraphs and summarises a list as one block; without P the model
+    saw only containers and judged the text as ungrouped (01030000000066, 2026-11-21)."""
+    from pdfeval.semantic.inputs import BUILDERS
+    items = BUILDERS["grouping"](_ctx_for(docs["good"]), {})
+    assert [it.item_id for it in items] == ["document"]
+    data = items[0].data
+    assert "H1 Annual Accessibility Report" in data
+    assert "P Accessible documents allow people" in data
+    assert "L (3 Einträge): • First item of the list" in data
+    assert "LI" not in data and "LBody" not in data          # list content is not part of the grouping
+    assert "Figure Figure 1: Sales per quarter." in data and "Table Table 1: Values." in data
+
+
+def test_grouping_outline_marks_long_runs_and_truncation(tmp_path):
+    from pdfeval.semantic.inputs import _outline
+    from pdfeval.validation.builder import build
+    spec = {"content": [{"kind": "heading", "level": 1, "text": "Report"}, {"kind": "heading", "level": 2, "text": "Part"}]
+            + [{"kind": "paragraph", "text": f"Paragraph number {i} of the report body."} for i in range(8)]}
+    ctx = _ctx_for(build(spec, tmp_path / "runs.pdf"))
+    out = _outline(ctx)
+    assert "Paragraph number 0" in out and "Paragraph number 1" in out and "Paragraph number 2" not in out
+    assert "[… 6 weitere P in Folge]" in out
+    short = _outline(ctx, max_lines=2)
+    assert short.count("\n") == 2 and "KEIN Mangel" in short
+
+
+def test_text_image_lists_figures_with_alt_and_marks_missing_alt(docs, tmp_path):
+    """PER-19-S1 1.1.0 (ADR-0019): figures of the page with position and Alt; a figure without Alt is named as such
+    (01030000000100: chart labels in a raster image with a full Alt were judged as missing text)."""
+    from pdfeval.semantic.inputs import BUILDERS
+    from pdfeval.validation.mutations import MUTATIONS, apply
+    items = BUILDERS["text_image"](_ctx_for(docs["good"]), {})
+    page = next(it for it in items if "Getaggte Abbildungen" in it.data)
+    assert "- Abbildung (x " in page.data and "% von oben); Alt: " in page.data
+    assert "MIT Alternativtext" in page.context_note and "OHNE Alternativtext" in page.context_note
+    bare = apply(docs["good"], next(m for m in MUTATIONS if m.id == "alt_removed"), tmp_path / "noalt.pdf")
+    page = next(it for it in BUILDERS["text_image"](_ctx_for(bare), {}) if "Getaggte Abbildungen" in it.data)
+    assert "OHNE Alt/ActualText" in page.data
+
+
+def test_text_image_lists_formulas_with_alt(docs, tmp_path):
+    """PER-19-S1 1.2.0 (ADR-0020): a Formula element is listed with its Alt (an equation drawn as paths has no
+    extractable text; 01030000000111 was judged as missing its equations although they were tagged)."""
+    import pikepdf
+    from pdfeval.semantic.inputs import BUILDERS
+    p = tmp_path / "formula.pdf"
+    with pikepdf.open(docs["good"]) as pdf:
+        def rec(e, depth=0):
+            if depth > 50:
+                return
+            if e.get("/S") == pikepdf.Name("/Figure"):
+                e.S = pikepdf.Name("/Formula")
+                e.Alt = "v equals k over r"
+            k = e.get("/K")
+            for c in (k if isinstance(k, pikepdf.Array) else [k] if k is not None else []):
+                if isinstance(c, pikepdf.Dictionary) and "/S" in c:
+                    rec(c, depth + 1)
+        rec(pdf.Root.StructTreeRoot)
+        pdf.save(p)
+    page = next(it for it in BUILDERS["text_image"](_ctx_for(p), {}) if "Formel (" in it.data)
+    assert "Getaggte Abbildungen und Formeln dieser Seite:" in page.data and "Alt: v equals k over r" in page.data
+    assert "getaggte Formel MIT Alternativtext" in page.context_note
+
+
+def test_per20_running_text_needs_sentences():
+    """PER-20-D1 1.1.0: chart labels in a Figure are not running text (01030000000038); a boxed paragraph is."""
+    from pdfeval.checks.structure import running_text
+    labels = ("020406080100 919 59832 82216 71226 37162 5545 4159 4159 946 Will not terminate employment Will terminate "
+              "employment Don’t knowTourism Jul 2020Oct 2020Jan 2021Handicraft/Textile Jul 2020Oct 2020Jan 2021")
+    assert not running_text(labels)
+    assert running_text("This box explains the procedure in detail for all readers. It contains several full "
+                        "sentences of running text. They should reflow on a small screen.")
+    assert not running_text("One single sentence with many words but only one of them in this figure.")
+
+
+class PromptScoredProvider(ScriptedProvider):
+    """Antwort hängt nur vom Prompt ab (nicht von der Aufrufreihenfolge); langsam, damit Threads sich überlappen."""
+
+    def complete(self, system, user, images, max_tokens):
+        import hashlib
+        import time
+        time.sleep(0.02)
+        self.calls += 1
+        sc = int(hashlib.sha256((system + user).encode()).hexdigest(), 16) % 5
+        return ModelReply(json.dumps(ok(sc)), 10, 5, 0.001, 0.01, self.model, {})
+
+
+def test_parallel_semantic_calls_give_the_same_report(docs, monkeypatch, tmp_path):
+    """Parallele Modellaufrufe (PDFEVAL_AI_CONCURRENCY) ändern weder Anfragen noch Ergebnis noch Reihenfolge."""
+    import pdfeval.runner as runner
+    reps = {}
+    for n in ("1", "4"):
+        monkeypatch.setenv("PDFEVAL_AI_CONCURRENCY", n)
+        monkeypatch.setenv("PDFEVAL_CACHE_DIR", str(tmp_path / f"cache{n}"))  # no shared cache: every call is made
+        prov = PromptScoredProvider([ok(4)])
+        monkeypatch.setattr(runner, "build_provider", lambda *a, _p=prov, **k: _p)
+        rep = runner.evaluate(docs["good"], use_verapdf=False, semantic_when_capped=True)
+        reps[n] = (json.loads(rep.model_dump_json()), prov.calls)
+    a, b = reps["1"][0], reps["4"][0]
+    assert reps["1"][1] == reps["4"][1] > 0
+    assert a["scores"] == b["scores"] and a["conformance_status"] == b["conformance_status"]
+    strip = lambda calls: [(c["rule"], c["item"], c["run"], c["status"]) for c in calls]  # noqa: E731
+    assert strip(a["semantic"]["calls"]) == strip(b["semantic"]["calls"])
+    sem = lambda r: [(x["rule_id"], x["status"], x["score"], json.dumps(x["semantic"], sort_keys=True))  # noqa: E731
+                     for q in r["requirements"] for x in q["rules"] if x["test_type"] == "S"]
+    assert sem(a) == sem(b)

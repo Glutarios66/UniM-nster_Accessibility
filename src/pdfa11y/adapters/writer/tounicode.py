@@ -299,6 +299,16 @@ def _type1_glyphs(font: pikepdf.Dictionary) -> Optional[set[str]]:
     (e.g. StandardEncoding names in a MnSymbol subset)."""
     fd = font.get("/FontDescriptor")
     ff = fd.get("/FontFile") if isinstance(fd, pikepdf.Dictionary) else None
+    ff3 = fd.get("/FontFile3") if isinstance(fd, pikepdf.Dictionary) else None
+    if not isinstance(ff, pikepdf.Stream) and isinstance(ff3, pikepdf.Stream) and ff3.get("/Subtype") == N.Type1C:
+        try:  # D63: CFF (Type1C) program, e.g. InDesign subsets (01030000000001.pdf)
+            import io
+            from fontTools.cffLib import CFFFontSet
+            cff = CFFFontSet()
+            cff.decompile(io.BytesIO(ff3.read_bytes()), None)
+            return set(cff[cff.fontNames[0]].CharStrings.keys()) - {".notdef"}
+        except Exception:
+            return None
     if not isinstance(ff, pikepdf.Stream):
         return None
     try:
@@ -337,7 +347,10 @@ def repair_incomplete(pdf: pikepdf.Pdf, ir: DocumentIR, changes: dict) -> None:
         if not glyphs:
             continue  # without the font program the glyph behind a code cannot be confirmed: nothing is written
         names = _simple_font_glyph_names(f)
-        missing = sorted(c for c in _shown_codes(f) & set(names) if not mapping.get(c) and names[c] in glyphs)
+        # D63: an entry mapped to U+FFFD (replacement character, 01030000000001.pdf: /one.SP, /zero.ST, /two.SP) has
+        # no meaning either and is completed like a missing one
+        missing = sorted(c for c in _shown_codes(f) & set(names)
+                         if (not mapping.get(c) or mapping.get(c) == "\ufffd") and names[c] in glyphs)
         if not missing:
             continue
         added, unknown = {}, []

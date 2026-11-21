@@ -209,6 +209,8 @@ class Engine:
             from pdfa11y.pipeline.router import math_font_chars
             figures = sum(1 for e in ir.elements.values() if e.role.value == "Figure")
             math = math_font_chars(ir)
+            if not math:  # D51: also fonts named "...Math..." (e.g. TeXCMMathsSymbols), which MATH_FONT_RE leaves out
+                math = sum(len(s.text) for p in ir.pages for s in p.spans if "math" in (s.font_name or "").lower())
             return figures > 0 or math > 0, f"figures={figures}, math_font_chars={math}"
         if when == "complex":
             return ir.profile.complexity == "complex", f"complexity={ir.profile.complexity}"

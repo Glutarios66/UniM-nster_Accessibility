@@ -230,3 +230,53 @@ Evidence abbreviations:
   so the "uniform" Ubuntu image must be x86 and is emulated on Apple Silicon (D41). With the same architecture as the
   VM it also reproduces the VM's oneDNN behaviour (R-24).
 
+- [F] 2026-11-20: A local cross-check can be weaker than the model it checks. On GPT.pdf the VLM transcribed 5/5
+  equations exactly and PP-FormulaNet 3/5 (T9b); the disagreements the cross-check flagged were PP-FormulaNet's own
+  errors. Switching it off in `hybrid` changed no formula, role or LaTeX on 9 Test Files and shortened the formula
+  stage by 42 % (D50, E11).
+- [F] 2026-11-20: Most formula-stage time went to documents without formulas: detection ran on every page with a
+  photo. Filtering Figures by their rendered white share cut candidate pages from 114 to 67 on 27 documents with
+  identical detections (89 boxes in both; D50, E11).
+- [O] 2026-11-20: Two outputs with identical IR but different file bytes received S 0.8616 and 0.8289 from pdfeval
+  `--depth quick` (gesamt_mit_db2522, E11), because the sample seed includes the file hash. Single-run semantic
+  scores per document cannot separate changes of about ±0.03 in S from sampling; element-level comparison of the IR
+  is the stronger evidence for "no change".
+- [F] 2026-11-21: An ActualText that only adds spaces is hard to get exactly right. Five versions of `word_spaces`
+  produced wrong ActualTexts (rotated margin letters, table columns, an icon, overprinted "FACHFACH", "(cid:41)",
+  order against the content stream, a nested list hidden); each was found by a deterministic consistency check
+  (pdfeval UND-03-D3), not by the semantic judge (D52, E13).
+- [F] 2026-11-21: Fixing one structure error can expose another: rejecting chart grids as tables (D54) left the chart
+  labels as one-number paragraphs and lowered S from 0.82 to 0.76; keeping them in the Figure raised it to 0.88 at
+  the cost of PER-20-D1 (E14). Single-document numbers, one judge run.
+- [O] 2026-11-21: The semantic judge missed two of three structural errors on 01030000000038.pdf (interleaved
+  columns not named, charts taken for data tables), while three new geometric checks found them (ADR-0017). This
+  supports keeping deterministic coherence checks next to the semantic rubric.
+- [F] 2026-11-21: A caption is not a text alternative. On two captioned figures the judge scored the caption-derived
+  alt text 0.25–0.5 (PER-01/02-S1) and the VLM text 1.0 (E16, one run). The D25 assumption that captioned figures
+  gain nothing from GenAI did not hold for alt-text quality; it was based on veraPDF and T, which a caption already
+  satisfies.
+- [O] 2026-11-21: With identical structure, quick-sample semantic scores of non-figure rules still moved by up to
+  ±0.25 per rule because the sample depends on the file hash (E16). Component A/B comparisons should compare the
+  affected rules, not S.
+- [F] 2026-11-21: A judge can only be as good as its input. PER-07-S1 scored a correctly grouped page 0 in every run
+  because the outline omitted paragraphs; the judge then described a tree that did not exist. With the blocks shown,
+  the score rose to 3 of 4 (E18, pdfeval ADR-0018). Repeating a run would not have revealed this: the input was the same.
+- [O] 2026-11-21: Showing more of the tree also exposed what the rubric leaves open. A flat tree with correct headings
+  fell from 2 to 0 because the judge treats missing Sect elements as missing grouping (E18, L-EVAL-17).
+- [H] 2026-11-21: A rubric that names its accepted forms (for example "headings without Sect are a valid grouping")
+  would reduce such judge-dependent penalties; not evaluated.
+- [F] 2026-11-21: A judge without the tags cannot know what the tags already cover. PER-19-S1 counted chart labels in a
+  raster image as missing text although the figure's Alt listed every value; with the figures and their Alt in the
+  input, the page scored 4 of 4 (E19, pdfeval ADR-0019).
+- [O] 2026-11-21: Telling the judge what to ignore can make it ignore too much. The first prompt ("text in a figure with
+  Alt is covered") also stopped the judge from naming split words it had named before; listing what still counts
+  (text outside figures, figures without Alt, images of text, extraction errors) restored this (E19).
+- [O] 2026-11-21: A single-page excerpt has no repetition, so the usual header/footer rule cannot see its running
+  footer; the shape "title + page number" alone identified it in 3 of 56 stored documents without a false positive
+  after two guards (no leading zero, at most two lines per band) were added (E19, D58).
+- [F] 2026-11-21: Content can disappear without any validator failing. Three equations drawn as outlines became 34
+  Layout artifacts; veraPDF reported 0 failed rules and pdfeval's deterministic rules saw nothing (no Formula, so PER-14
+  was not applicable). Only the semantic page check (PER-19-S1) named the missing equations (E20, D59).
+- [O] 2026-11-21: Once the equations were tagged, the same semantic check still reported them as missing, because it
+  compared the page image with extracted text only. Each evaluation input has to include every way the tags can carry
+  content (text, Alt of figures, Alt/MathML of formulas) (E20, pdfeval ADR-0020).

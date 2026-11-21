@@ -1239,3 +1239,225 @@ thesis relevance.
   Formula stage on the VM: PP-DocLayout 16.8 s for 3 candidate pages, PP-FormulaNet 31.3 s (11.9 s load, 17–19 s for
   5 formulas). Run database (read only): no fallback from RapidOCR to PaddleOCR. Recorded in L-OPS-01, L-OPS-18,
   evaluation.md T9b, `ch6_scalability.tex`. No setting changed on the VM.
+
+## 2026-11-20 Narrower formula candidate pages, no cross-check in hybrid (D50)
+
+- **Trigger:** the author asked to make the formula stage more efficient without breaking what works, and to check
+  it with the semantic evaluation.
+- **Change:** `formula_recognition` 1.1: `formula_candidate_pages` gets `photo_white_min` (0.5; Figure counts only
+  if its rendered box is mostly white, `figure_white_share` via pypdfium2 at 72 dpi) and `skip_arrow_only` (true);
+  candidate pages are computed once per run. `hybrid.yaml`: `cross_check: false`. Old behaviour via
+  `photo_white_min: 0`, `skip_arrow_only: false`, `cross_check: true`.
+- **Checks:** see D50 and `tests/Technology Testing/benchmark/results/e11_formula_candidates.json`.
+  - No AI, 27 documents: formulas identical 27/27, boxes 89/89, candidate pages 114 → 67, stage 320.8 → 259.9 s.
+  - GenAI, 9 Test Files (rerun from structure, gemma-4-31B-it, one run each; pdfeval DeepSeek-V4-Flash quick, one
+    run each): 0 role and 0 LaTeX changes, 2 fewer `needs_review` (GPT.pdf), 2 alt-text paraphrases, T identical
+    9/9, mean Q 0.8894 → 0.8877 (within sampling noise; db2522 with identical IR differs by 0.016), formula stage
+    152.0 → 88.7 s.
+- **Tests:** 2 new tests in `tests/test_formulas.py`; `uv run pytest -q`: 213 passed, 1 skipped. pdfeval unchanged.
+- **Documentation:** D50 (register + entry, D24 note), processing-pipeline, implementation (§ formula, tests, count),
+  technology-stack (PP-FormulaNet), limitations (L-SEM-07, new L-SEM-26), evaluation (E11), ANLEITUNG, technology
+  benchmark note, research notes, thesis ch4 (table, listing, text, register D1–D50) and ch5 (technology table),
+  figure 04 text in `build_figures.py` (all figures regenerated).
+- **Not done:** deployment to the university VM (needs the author's confirmation); measurement of the effect on the
+  VM after the change.
+
+## 2026-11-20 University VM: two parallel runs (server change, author's confirmation)
+
+- **Trigger:** the author confirmed "Punkt 1": run two remediations at the same time on the VM.
+- **Basis:** T9b on the VM (two parallel baseline runs of GPT.pdf: 4.25 GB in use of 15.6 GB, 105/108 s instead of
+  81 s each); no fallback from RapidOCR to PaddleOCR in the VM's run database.
+- **Change:** `/etc/pdfa11y/env` `PDFA11Y_WORKER_CONCURRENCY=1` → `2` (backup
+  `/etc/pdfa11y/env.bak-2026-11-20-concurrency`); no run was active; `systemctl restart pdfa11y-api`; `/health` ok.
+  No code deployed (D48–D50 are still local only).
+- **Check:** two baseline runs (GPT.pdf, info_plagiate_prueflinge.pdf; Test Files, no AI) queued together as
+  job-accfcbe8da7f: claimed by workers `pdfa11y-api:3644884/1` and `/0` within 0.1 s, ran side by side, 105.7 s
+  (succeeded) and 45.8 s (partial, as usual for this document); memory in use 4.6 GB during the runs. Temporary files
+  removed.
+- **Open risk:** two runs that both need the PaddleOCR fallback could exceed `MemoryMax=14G` (L-OPS-18); the API now
+  sends up to 2 × `PDFA11Y_AI_CONCURRENCY` (2) = 4 parallel requests to uniGPT, the per-key limit (D43).
+- **Documentation:** L-OPS-18, architecture (deployment table), `deploy/server/README.md`, thesis `ch6_scalability.tex`.
+
+## 2026-11-20 Fix: Figures outside the visible page crashed the formula and alt-text stages
+
+- **Trigger:** the author's local run run-87f33163a938 (`01030000000030.pdf`, 1 page, auto → hybrid): `formula_recognition`
+  and `genai_alt_text` failed with `ValueError: Coordinate 'right' is less than 'left'`. Both Figures of the page lie
+  completely outside the visible page (x from −419 to −93 pt; page 510 × 737 pt).
+- **Cause:** formula stage: the new D50 white-share crop (`figure_white_share`) clamped only the left/top edge, so a
+  box left of the page became inverted — a regression of D50 (the D45 rule did not crop). Alt text: `render.crop_png`
+  had the same problem before D50; there the whole step failed and was rolled back, so no Figure of such a page got an
+  alt text.
+- **Change:** `figure_white_share` clamps the box to the rendered page and gives a Figure without visible area the
+  share 1.0 (kept, D45 rule). `render.visible_on_page` and a clamped `crop_png`; `genai_alt_text` skips Figures that
+  are not visible, counts them (`offpage_skipped`) and adds the warning `enrich.figure_outside_page` (PER-02). Their
+  tagging is unchanged (still Figure without alt text); turning invisible images into artifacts was not decided.
+- **Check:** formula and alt-text stages on the stored IR of run-87f33163a938 without AI (document is not a Test File,
+  so nothing was sent): formula stage ok, 2 inline formulas found (PP-FormulaNet, as the VLM was switched off for the
+  check); alt text ok, 2 Figures skipped, 0 AI calls. New test
+  `test_figure_outside_the_page_does_not_break_formulas_or_alt_text`; `uv run pytest -q`: 214 passed, 1 skipped.
+- **Documentation:** D50 (point 4), processing-pipeline (`genai_alt_text`), implementation (`render.py`, tests, count).
+
+## 2026-11-20 Invisible off-page content and operator glyphs in inline formulas (D51)
+
+- **Trigger:** the author's PAC check of run-87f33163a938 (`01030000000030.pdf`): white-block Figures without alt
+  text, nonsense paragraphs, text without spaces, equation (10) not recognised.
+- **Findings:** the page still draws the other half of a two-page spread outside the page (x < 0); equation (10)
+  failed matching because the "=" glyph boxes reach 7 pt below the detected box; the "+" of (11)/(12) were left in
+  the paragraph; the formula stage would not have run on the corrected IR (`maybe_formulas` did not know
+  `TeXCMMaths*`); missing spaces (L-SEM-10) and wrong glyph names (new L-SEM-27) come from the source.
+- **Change:** `rule_based` `detect_offpage` / `visible_box` (`offpage_artifacts`); `formula_recognition`
+  `inline_tolerant` with `OPERATOR_FONT`; engine condition `maybe_formulas` counts fonts named *Math*.
+- **Checks:** see D51 and `e12_offpage_inline_formulas.json` (structure 51/52 identical, formulas 27/28 identical
+  LaTeX, end to end veraPDF 2 → 0 failed rules). New `tests/test_offpage.py` (2 tests) and one formula test;
+  `uv run pytest -q`: 217 passed, 1 skipped. An empty `tests/test_rule_based.py` created by mistake during the work
+  was removed.
+- **Documentation:** D51, processing-pipeline, implementation, limitations (L-SEM-10 example, new L-SEM-27),
+  evaluation E12, figure 03a text (figures regenerated).
+- **Not done:** VM deployment; missing spaces (ActualText, L-SEM-10) — a separate decision.
+
+## 2026-11-20/21 Word spaces, columns, charts, URL join, off-page fixes; pdfeval coherence rules (D52–D54, ADR-0016/0017)
+
+- **Trigger:** the author's runs and PAC checks of `01030000000030.pdf` (no space characters, link cut at "10.") and
+  `01030000000038.pdf` (interleaved columns, charts as tables, font errors), a review of GPT.pdf p. 10 (wrong
+  ActualText), and the request to check that pdfeval finds what was found by hand (semantic evaluation of
+  `01030000000038.pdf` with the author's consent).
+- **pdfa11y changes:**
+  - D52 `word_spaces` 1.3 (new enrich step in baseline and hybrid; layout records `space_char_after/_before`, IR
+    schema 1.2.0 with migration; `ua_fixups` drops an ActualText on an LBody that receives a nested list).
+  - D53 narrow column gutters in XY-cut (`narrow_col_gap_em` 0.6).
+  - D54 chart grids are not tables; their figures keep their labels.
+  - `navigation_links`: a URL split into touching runs on one line is joined (`url_same_line`); punctuation stays out.
+- **pdfeval changes:** catalogue 1.6.0 (UND-03-D2 honours ActualText/Alt, ADR-0016) and 1.7.0 (PER-09-D3, PER-13-D3,
+  UND-03-D3, 116 rules, ADR-0017).
+- **Checks:** E13 (`e13_word_spaces.json`), E14 (`e14_columns_charts.json`), pdfeval validation on 37 PDFs; several
+  first versions failed their check and were changed before adoption (see D52–D54 and ADR-0017). The font errors of
+  `01030000000038.pdf` are not caused by pdfa11y (L-WR-14).
+- **Tests:** pdfa11y 229 passed, 1 skipped (new: `test_word_spaces.py` 9, `test_xycut_narrow.py` 3, more in
+  `test_offpage.py`, `test_navigation.py`; IR migration); pdfeval 140 passed (new: `test_actualtext_spaces.py`,
+  `test_coherence_checks.py`, rule cases).
+- **Documentation:** D52–D54 + register, ADR-0016/0017, limitations (L-LAY-01 and L-SEM-10 partly mitigated, new
+  L-SEM-28, L-WR-14), processing-pipeline, pipelines, implementation, ir.md, evaluation (E13, E14, pdfeval rules),
+  accessibility-requirements (PER-09, PER-13, UND-03), technology-stack, research notes, thesis README (state after the
+  chapters), pdfeval README.
+- **Not done:** deployment to the university VM (needs confirmation); thesis chapters 4/5 keep their dated state.
+
+## 2026-11-21 Gap documented: no footnote detection in baseline/hybrid (L-SEM-29)
+
+- **Trigger:** the author's run run-520c2d1238bb (`01030000000066.pdf`): footnotes at the bottom were tagged as P.
+- **Finding:** `rule_based` has no footnote rule; `footnotes.py` (D19) adds Lbl and Link/Ref only for existing Note
+  tags (preserve). The gap was not listed as a limitation; now L-SEM-29. No code change.
+
+## 2026-11-21 Footnotes in rebuild (D55)
+
+- **Trigger:** L-SEM-29 on the author's run run-520c2d1238bb (`01030000000066.pdf`); the author agreed to implement it
+  and to send the document to uniGPT for pdfeval.
+- **Change:** `rule_based.detect_footnotes` (Note + Lbl, split per footnote), `navigation_links` footnote links with
+  `ref_ids`, writer `_set_refs` (/Ref both ways), `ua_fixups._fix_note_ids` (PDF/UA-1 7.9-1).
+- **Checks:** E15 (`e15_footnotes.json`): structure identical in 47/55 documents, the 8 changed ones only P → Note
+  (all real footnotes); end to end veraPDF and T unchanged, S +0.004 to +0.035 (one run each). The first version
+  failed veraPDF 7.9-1 (Note without ID) and was fixed before adoption.
+- **Tests:** new `tests/test_footnotes_rebuild.py` (2); `uv run pytest -q`: 231 passed, 1 skipped.
+- **Documentation:** D55, L-SEM-29 (partly mitigated), processing-pipeline, implementation, ua_fixups table.
+- **Process note:** a documentation script was first run through an unquoted shell heredoc; the shell tried to run
+  the Markdown backticks as commands (all "command not found"); nothing was written, and the step was repeated with a
+  quoted heredoc.
+
+## 2026-11-21 Captioned figures get VLM alt text (D56)
+
+- **Trigger:** the author's run run-59c5355415fd (`01030000000066.pdf`, route R4): the figure kept the caption as alt
+  text; the author judged this insufficient and agreed to send the figures of `01030000000038.pdf` and
+  `01030000000066.pdf` to uniGPT.
+- **Change:** pipeline `figures.yaml` (baseline + `genai_alt_text` + `genai_long_description`), router rule R2c and
+  `RouterConfig.captioned_figures_genai`, route `figures` in `auto.yaml`; routing figure 08 (and 00, 15) regenerated.
+- **Checks:** E16 (`e16_figures_route.json`): figure rules 1.0 on all four documents, veraPDF 2 → 0 on two Test
+  Files, structure otherwise identical; S differences outside figure rules are sampling noise. New limitation
+  L-SEM-30 (unverified decorative decisions).
+- **Tests:** new `tests/test_router_figures.py` (6), `figures` in the built-in pipeline test; `uv run pytest -q`:
+  237 passed, 1 skipped.
+- **Documentation:** D56 + register, architecture (router table), pipelines, processing-pipeline, implementation,
+  limitations (L-SEM-01, L-SEM-30), evaluation (E16), accessibility-requirements, research notes, thesis register.
+- **Not done:** deployment to the university VM (needs confirmation).
+
+## 2026-11-21 Title from a running header or footer (D57)
+
+- **Trigger:** review of the author's pdfeval run on run-59c5355415fd (`01030000000066.pdf`): OPE-04-D2/S1 failed
+  because the title was the file name. The author declined the page-number fix ("18" tagged as P does not hurt
+  understanding) and asked for the title fix.
+- **Change:** `rule_semantics.running_title` and param `title_from_running_text` (before the file-name fallback);
+  figure 04 regenerated.
+- **Checks:** E17 (`e17_running_title.json`): 2 of 5 file-name titles replaced over 68 stored documents; end to end
+  only OPE-04-S1 changed (0 → 1.0 on 066 and 052); structure, veraPDF and integrity unchanged.
+- **Consent:** the author allowed pdfeval semantic evaluation (uniGPT) for all documents in all future tasks
+  (2026-11-21); `01030000000052.pdf` was therefore also judged semantically.
+- **Tests:** new `tests/test_running_title.py` (4); `uv run pytest -q`: 241 passed, 1 skipped.
+- **Documentation:** D57 + register, processing-pipeline, accessibility-requirements (OPE-04), implementation,
+  evaluation (E17), thesis register.
+- **Not done:** deployment to the university VM (needs confirmation).
+
+## 2026-11-21 pdfeval: PER-07-S1 outline with content blocks (ADR-0018, catalogue 1.8.0)
+
+- **Trigger:** the author's pdfeval run on `out/batch_2026-11-21_115242/01030000000066.pdf` (after D57) still gave
+  `baseline_not_met`; the only cause was PER-07-S1 = 0. The judge saw no paragraphs because `_outline` listed only
+  groups, headings and L/Table/Figure/TOC. The author asked for this fix (proposal 1).
+- **Change:** `pdfeval/semantic/inputs.py::_outline`: content blocks (P, Note, Caption, …) with text start, lists,
+  tables and figures as one block (entry count, figure Alt), runs of more than 3 equal blocks shortened, visible
+  truncation note; PER-07-S1 1.1.0 / prompt 1.1; catalogue 1.8.0.
+- **Checks:** E18 (`e18_per07_outline.json`): 066 PER-07-S1 0 → 0.75, status `baseline_met_with_findings`, other
+  semantic rules identical; over 17 applicable documents 8 higher, 6 equal, 3 lower; reversed-order control stays 0;
+  the flat fixture `good.pdf` fell 2 → 0 (new L-EVAL-17). R-30 resolved.
+- **Tests:** two new tests in `pdfeval/tests/test_semantic.py`, catalogue version assertion 1.8.0;
+  `cd pdfeval && uv run pytest -q`: 142 passed; `uv run pytest -q`: 241 passed, 1 skipped.
+- **Documentation:** pdfeval ADR-0018 and README, accessibility-requirements, evaluation (E18), limitations
+  (R-30, L-EVAL-17), technology-stack, research notes.
+- **Not done:** PER-07-S1 rubric for flat trees (L-EVAL-17, needs a decision); VM deployment (needs confirmation).
+
+## 2026-11-21 Single running line as Pagination (D58); pdfeval PER-19-S1 with figures (ADR-0019, catalogue 1.9.0)
+
+- **Trigger:** the author's pdfeval run on `out/batch_2026-11-21_122203/01030000000100.pdf` (hybrid,
+  run-c672122c314e): `baseline_not_met` because of OPE-04 (file-name title) and PER-19-S1 = 0.5 (chart labels in a
+  raster image). The author agreed to both proposed fixes (pdfeval input for PER-19-S1, D58 variant without AI).
+- **pdfa11y change (D58):** `rule_based._running_line`, `RUNNING_PNUM_RE`, param `running_line_artifacts`;
+  `running_title` from three words; figures 03a and 04 regenerated.
+- **pdfeval change:** `semantic/inputs.py::_figures_on_page` and `text_image` (figures with position and Alt, rules
+  (a)–(d) in the note); PER-19-S1 1.1.0, prompt 1.2 (1.1 was a draft that turned out too lenient); catalogue 1.9.0.
+- **Checks:** E19 (`e19_running_line_per19.json`): D58 first version hit ISCED code rows and was tightened; end to end
+  only OPE-04 changed; PER-19-S1 prompt 1.2 passing pages 19 → 23 of 26, control without Alt stays 2. R-31, R-32
+  resolved; new L-EVAL-18.
+- **Tests:** new `tests/test_running_line.py` (4), one new pdfeval test, catalogue assertion 1.9.0;
+  `uv run pytest -q`: 245 passed, 1 skipped; `cd pdfeval && uv run pytest -q`: 143 passed.
+- **Not done:** a new hybrid run of `01030000000100.pdf` with D58 (would send the page to uniGPT generation again);
+  VM deployment (needs confirmation).
+
+## 2026-11-21 Outlined equations as glyph-run Figures (D59); pdfeval PER-19-S1 with Formula elements (ADR-0020, catalogue 1.10.0)
+
+- **Trigger:** the author's run on `01030000000111.pdf` (auto → `figures`, run-54d8563bd8a1): the three display
+  equations were not recognised and not included; they are outlined glyphs and became 34 Layout artifacts.
+- **pdfa11y change (D59):** `rule_based._glyph_runs`, param `vector_glyph_runs`; figure 03a regenerated.
+- **pdfeval change:** `_figures_on_page` also lists Formula elements; PER-19-S1 1.2.0, prompt 1.3; catalogue 1.10.0.
+- **Checks:** E20 (`e20_glyph_run_formulas.json`): glyph runs in 2 of 57 stored documents; on 111 3/3 equations
+  recognised locally with MathML and spoken alt, veraPDF 0; PER-19-S1 0.5 → 1.0 with catalogue 1.10.0; the formula
+  A/B on 6 pages changed only pages with formulas lacking extractable text. R-33, R-34 resolved; new L-EVAL-19.
+- **Tests:** new `tests/test_glyph_runs.py` (2), one new pdfeval test, catalogue assertion 1.10.0;
+  `uv run pytest -q`: 247 passed, 1 skipped; `cd pdfeval && uv run pytest -q`: 144 passed.
+- **Not done:** a new routed (`figures`) run of 111 (would send the page to uniGPT again); VM deployment.
+
+## 2026-11-21 End markers in rule-based formula speech (D60)
+
+- **Trigger:** review of the author's pdfeval run on the D59 output of `01030000000111.pdf`: PER-14-S1 = 2 for
+  equation (2), whose spoken text was ambiguous. Status `baseline_not_met` only because of the title "7. THEORY"
+  (OPE-04-S1 0.25); minor findings PER-02 (photo alt without labels), OPE-06 (heading "THEORY", source content),
+  UND-04 "P6238" (supplemental, source content).
+- **Change:** `latex_speech._Reader._end`, `WORDS` keys `end_frac`, `end_root`; double-comma cleanup.
+- **Checks:** E21 (`e21_formula_speech_end.json`): 4 of 42 stored formulas change; PER-14-S1 0.833 → 1.0 on 111. R-35.
+- **Tests:** one new test in `tests/test_formulas.py`; `uv run pytest -q`: 248 passed, 1 skipped (pdfeval unchanged).
+
+## 2026-11-21 One FontDescriptor per embedded font subset (D61)
+
+- **Trigger:** the author's pdfeval run on `out/batch_2026-11-21_133503/01030000000038.pdf`: Q capped at 0.40 by the
+  blocker PER-19 (veraPDF 7.21.4.1-2, 7.21.5-1); all failed checks on `/TT1 ArialMT`.
+- **Cause:** `/TT0` and `/TT1` share one non-embedded FontDescriptor; the subset embedded for `/TT0` served `/TT1`.
+  L-WR-14 had named the wrong fonts (Univers); corrected (R-36).
+- **Change:** `ua_fixups._unshare_descriptors` (called in `_embed_missing_fonts`).
+- **Checks:** E22 (`e22_font_descriptor_unshare.json`): 038 veraPDF 3 → 0, Q 0.40 → 0.94; 2516/2522 without font
+  failures. Remaining on 038: PER-20-D1 counts chart labels in a Figure as running text (pdfeval, not changed).
+- **Tests:** new `tests/test_font_descriptor_unshare.py` (2); `uv run pytest -q`: see below.

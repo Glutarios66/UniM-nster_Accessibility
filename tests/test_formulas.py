@@ -127,3 +127,109 @@ def test_formula_detection_only_on_candidate_pages(fixtures_dir, tmp_path, monke
     p1.text, p2.font_name = "plain", "Helvetica"
     calls.clear()
     assert a._detect(ir, ctx, a.parse_params({})) == {} and calls == []   # no candidate page: no Paddle process
+
+
+def test_d50_photos_and_arrow_only_pages_are_no_candidates(fixtures_dir, tmp_path, monkeypatch):
+    """D50: a Figure counts only if its rendered box is mostly white (formula image), and arrows alone do not make a
+    page a candidate. With the defaults of formula_candidate_pages (0 / False) the D45 rule is unchanged."""
+    ir, ctx, fig = _ir_with_figure(fixtures_dir, tmp_path)
+    pg = fig.pages[0]
+    for p in ir.pages:  # no math text anywhere, so only the Figure decides
+        for s in p.spans:
+            s.text, s.font_name = "plain", "Helvetica"
+    share = {"value": 0.2}
+    monkeypatch.setattr(F, "figure_white_share", lambda pdf, figs, dpi=72: {e.id: share["value"] for e in figs})
+    assert F.formula_candidate_pages(ir) == [pg]                                     # D45: every Figure
+    assert F.formula_candidate_pages(ir, ctx.working_pdf, 0.5, True) == []           # photo-like: left out
+    share["value"] = 0.9
+    assert F.formula_candidate_pages(ir, ctx.working_pdf, 0.5, True) == [pg]         # formula-like image: kept
+    share["value"] = 0.2
+    span = ir.pages[pg].spans[0]
+    span.text = "Weiter → Seite 3 ↑"                                                  # arrows only
+    assert F.formula_candidate_pages(ir, ctx.working_pdf, 0.5, True) == []
+    assert F.formula_candidate_pages(ir, ctx.working_pdf, 0.5, False) == [pg]        # D45 counted arrows
+    span.text = "x → ∞, α ≤ 1"                                                        # arrows next to real math
+    assert F.formula_candidate_pages(ir, ctx.working_pdf, 0.5, True) == [pg]
+    a = F.FormulaRecognition()
+    assert a.parse_params({}).photo_white_min == 0.5 and a.parse_params({}).skip_arrow_only is True
+
+
+def test_d50_white_share_is_measured_on_the_rendered_figure(fixtures_dir, tmp_path):
+    ir, ctx, fig = _ir_with_figure(fixtures_dir, tmp_path)
+    share = F.figure_white_share(ctx.working_pdf, [fig])
+    assert set(share) == {fig.id} and 0.0 <= share[fig.id] <= 1.0
+    assert F.figure_white_share(tmp_path / "missing.pdf", [fig]) == {fig.id: 1.0}     # not renderable: kept
+
+
+def test_figure_outside_the_page_does_not_break_formulas_or_alt_text(fixtures_dir, tmp_path):
+    """A Figure drawn completely outside the visible page (seen 2026-11-20: x from -419 to -93 pt) made both the D50
+    white-share filter and the alt-text crop fail with an inverted crop box. Now the formula filter keeps the Figure
+    (D45 rule) and the alt-text stage skips it with a warning; no AI call is made for it."""
+    from pdfa11y.adapters.ai.gateway import AIGateway
+    from pdfa11y.adapters.ai.render import crop_png, render_page_png, visible_on_page
+    from pdfa11y.adapters.ai.stage_adapters import GenAIAltText
+    from pdfa11y.ir.models import BBox
+    ir, ctx, fig = _ir_with_figure(fixtures_dir, tmp_path)
+    fig.bbox = BBox(x0=-418.96, y0=387.95, x1=-92.57, y1=494.82)
+    fig.alt, fig.attributes = None, {}
+    assert F.figure_white_share(ctx.working_pdf, [fig]) == {fig.id: 1.0}
+    assert fig.pages[0] in F.formula_candidate_pages(ir, ctx.working_pdf, 0.5, True)
+    nb = BBox(x0=-0.8, y0=0.3, x1=-0.2, y1=0.5)
+    assert not visible_on_page(nb) and visible_on_page(BBox(x0=-0.1, y0=0.1, x1=0.3, y1=0.4))
+    png = render_page_png(ctx.working_pdf, fig.pages[0], max_px=400)[0]
+    assert crop_png(png, nb)                                   # clamped, no exception
+    ctx.ai = AIGateway(allow_external=False)
+    a = GenAIAltText()
+    res = a.run(ir, ctx, a.parse_params({}))
+    assert res.counts["offpage_skipped"] == 1 and res.counts["alt_set"] == 0 and not ctx.ai.ledger
+    assert any(i.code == "enrich.figure_outside_page" and i.element_id == fig.id for i in ir.issues)
+
+
+def test_d51_inline_formula_takes_operator_glyphs_of_the_same_line(fixtures_dir, tmp_path):
+    """D51: operator glyphs whose boxes reach below the detected formula box (wrong font metrics), or that the content
+    stream draws after the equation label, belong to the inline formula; the label stays in the paragraph. With
+    inline_tolerant false the D24 rule (centre within 1 pt, contiguous run) applies."""
+    from pdfa11y.ir.models import BBox, ContentRef, Element, Line, TextSpan
+    ir, ctx, fig = _ir_with_figure(fixtures_dir, tmp_path)
+    page = ir.pages[0]
+    words = [("P", 112, 184, 118, 194, "FSBrabo-Italic"), ("=", 129, 178, 137, 188, "TeXCMMathsSymbols"),
+             ("N", 140, 184, 148, 194, "FSBrabo-Italic"), (":", 160, 184, 163, 194, "TeXCMMathsItalic"),
+             ("(10)", 405, 184, 424, 194, "FSBrabo-Regular"), ("+", 150, 180, 157, 190, "TeXCMMathsSymbols")]
+    spans = []
+    for i, (t, x0, y0, x1, y1, font) in enumerate(words):
+        s = TextSpan(id=f"tsp{i}", page=0, text=t, bbox=BBox(x0=x0, y0=y0, x1=x1, y1=y1), font_name="AB+" + font,
+                     font_size=10, op_index=900 + i, char_start=0, char_end=len(t))
+        page.spans.append(s)
+        spans.append(s)
+    page.lines.append(Line(id="tl0", page=0, span_ids=[s.id for s in spans[:5]], bbox=BBox(x0=112, y0=178, x1=424, y1=194),
+                           text="P = N : (10)", font_size=10))
+    page.lines.append(Line(id="tl1", page=0, span_ids=["tsp5"], bbox=spans[5].bbox, text="+", font_size=10))
+    p = Element(id="tp", role=Role.P, pages=[0], bbox=BBox(x0=112, y0=176, x1=424, y1=194),
+                content=[ContentRef(kind="span", ref_id=s.id, page=0) for s in spans], text="P = N : (10) +")
+    ir.elements[p.id] = p
+    box = BBox(x0=109, y0=185, x1=166, y1=196)
+    a = F.FormulaRecognition()
+    old = a._match(ir, 0, box, 0.94, a.parse_params({"inline_tolerant": False}), set())
+    assert old is None                                             # "=" breaks the run, "+" lies outside: no formula
+    child = a._match(ir, 0, box, 0.94, a.parse_params({}), set())
+    assert child is not None and child.parent_id == "tp"
+    assert [r.ref_id for r in child.content] == ["tsp0", "tsp1", "tsp2", "tsp5", "tsp3"]   # left to right
+    assert [r.ref_id for r in p.content] == ["tsp4"]               # only the label "(10)" stays in the paragraph
+
+
+def test_speech_marks_the_end_of_a_compound_fraction_or_root():
+    """D60: "v^2/(2g) + z" must not sound like v^2/(2g + z) (01030000000111, PER-14-S1 = 2 for this formula)."""
+    from pdfa11y.adapters.enrich.latex_speech import latex_to_speech
+    assert latex_to_speech(r"\frac{v^{2}}{2g}+z=C") == \
+        "the fraction with numerator v squared and denominator 2 g, end fraction, plus z equals C"
+    assert latex_to_speech(r"\sqrt{x+1}+2", "de") == "Wurzel aus x plus 1, Ende der Wurzel, plus 2"
+    assert latex_to_speech(r"\frac{a+b}{c}") == "the fraction with numerator a plus b and denominator c"  # at the end
+    assert latex_to_speech(r"v=\frac{k}{r}") == "v equals k over r"                                       # simple form
+
+
+def test_speech_reads_words_in_style_groups_as_words():
+    """D62: \\mathrm{softmax} is read as a word (arxiv_1706.03762), single letters stay letters."""
+    from pdfa11y.adapters.enrich.latex_speech import latex_to_speech
+    assert latex_to_speech(r"\mathrm{softmax}(x)") == "softmax open paren x close paren"
+    assert latex_to_speech(r"\mathbf{x}+\mathrm{d}") == "x plus d"
+    assert latex_to_speech(r"\operatorname{det}(A)") == "determinant of A"

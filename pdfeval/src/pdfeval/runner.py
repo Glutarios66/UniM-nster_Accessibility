@@ -254,6 +254,11 @@ def evaluate(pdf: Path, original: Optional[Path] = None, *, provider: Optional[s
     req_results: list[RequirementResult] = []
     rows = []
     manual: list[dict[str, Any]] = []
+    pre: dict[str, Any] = {}
+    if not skip_reason and engine.provider is not None:
+        # model calls of all S rules in parallel (inputs built in this thread, results used in catalogue order below)
+        s_rules = [r for q in cat.requirements for r in cat.rules_for(q.id) if r.test_type != "D"]
+        pre = engine.evaluate_many(s_rules, ctx, ai_concurrency())
     for req in cat.requirements:
         rr: list[RuleResult] = []
         for rule in cat.rules_for(req.id):
@@ -265,7 +270,9 @@ def evaluate(pdf: Path, original: Optional[Path] = None, *, provider: Optional[s
                 out = SemanticOutcome("inconclusive", None, [], 0, 0, reason=skip_reason)
             else:
                 try:
-                    out = engine.evaluate(rule, ctx)
+                    out = pre.get(rule.rule_id) if rule.rule_id in pre else engine.evaluate(rule, ctx)
+                    if isinstance(out, BaseException):
+                        raise out
                 except ProviderUnavailable as exc:
                     engine.provider = None
                     engine.unavailable_reason = f"Modell während des Laufs nicht verfügbar: {exc}"
@@ -340,6 +347,15 @@ def evaluate(pdf: Path, original: Optional[Path] = None, *, provider: Optional[s
         manual_review=manual, deterministic_digest=hashlib.sha256(det.encode()).hexdigest(),
         navigation=_navigation(facts, ctx))
     return rep
+
+
+def ai_concurrency() -> int:
+    """Parallele Modellaufrufe je Dokument (PDFEVAL_AI_CONCURRENCY, Standard 3; uniGPT erlaubt 4 je Schlüssel, eine
+    bleibt für pdfa11y frei). 1 = nacheinander wie bis Version 1.11 des Katalogs."""
+    try:
+        return max(1, int(os.environ.get("PDFEVAL_AI_CONCURRENCY", "3")))
+    except ValueError:
+        return 3
 
 
 def _q_fixed_without_s(cat, cfg: ScoringConfig, d_results: dict[str, RuleResult], integrity_failed: bool) -> Optional[str]:

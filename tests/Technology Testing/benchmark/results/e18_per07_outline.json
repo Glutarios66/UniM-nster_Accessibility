@@ -1,0 +1,288 @@
+{
+ "experiment": "E18 PER-07-S1 outline with content blocks (pdfeval catalogue 1.8.0, ADR-0018)",
+ "date": "2026-11-21",
+ "judge": "DeepSeek-V4-Flash via uniGPT, temperature 0, one run per item (quick)",
+ "rule": {
+  "old": "PER-07-S1 1.0.0, prompt 1.0 (outline: groups, headings, L/Table/Figure/TOC)",
+  "new": "PER-07-S1 1.1.0, prompt 1.1 (outline adds P/Note/Caption/... blocks, list entry count, figure Alt, visible truncation)"
+ },
+ "end_to_end_066": {
+  "input": "out/batch_2026-11-21_115242/01030000000066.pdf (sha256 6d68d773c3a3314c625fe6e229bd47b16f81aacd3958f2a7c14677e7017a714e), original opendataloader_pdfs/01030000000066.pdf",
+  "before": {
+   "report": "pdfeval/reports/01030000000066.report.json (author's run 2026-11-21 11:53, catalogue 1.7.0, no --original)",
+   "T": 0.9907,
+   "S": 0.8519,
+   "Q": 0.9213,
+   "status": "baseline_not_met",
+   "PER-07-S1": 0.0
+  },
+  "after": {
+   "catalogue": "1.8.0",
+   "T": 0.9907,
+   "S": 0.9019,
+   "Q": 0.9463,
+   "status": "baseline_met_with_findings",
+   "status_strict": "baseline_not_met",
+   "integrity": "passed",
+   "PER-07-S1": 0.75
+  },
+  "other_semantic_rules": "16 of 17 identical (cached responses, same items)"
+ },
+ "ab_per07_only": {
+  "documents": "newest pdfa11y output per document name in out/batch_* (18, excluding test1-6) + fixture good.pdf + mutation tree_reversed of good.pdf",
+  "rows": [
+   {
+    "doc": "01030000000066.pdf",
+    "applicable": true,
+    "old_lines": 5,
+    "new_lines": 12,
+    "old": 0.0,
+    "new": 3.0,
+    "old_rationale": "Die Gruppierung im Strukturbaum ist minimal und bildet die sichtbaren inhaltlichen Abschnitte der Seite nicht ab. Es fehlen Gruppierungen für die Textabschnitte, die Aufzählung und den Abschnitt b. Die vorhandene Struktur (Document > L > Div > Sect > Figure) entspricht nicht den tatsächlichen Blöcken.",
+    "new_rationale": "Die Gruppierung bildet die sichtbaren Abschnitte überwiegend sinnvoll ab: Textabsätze, Liste und die Abbildung mit Caption sind korrekt gruppiert. Kleine Abweichungen bestehen darin, dass die Fußnoten (Note 8, Note 9) nicht mit dem zugehörigen Textabschnitt gruppiert sind und die Seitenzahl '18' als normaler Absatz (P) statt als Seitenzahl/Artefakt markiert ist.",
+    "status": [
+     "scored",
+     "scored"
+    ]
+   },
+   {
+    "doc": "Beispiel-Dokument_Rev1.pdf",
+    "applicable": true,
+    "old_lines": 20,
+    "new_lines": 28,
+    "old": 4.0,
+    "new": 4.0,
+    "old_rationale": "Die Gruppierung im Strukturbaum bildet die sichtbaren inhaltlichen Abschnitte vollständig und sinnvoll ab: Hauptabschnitte als H1, Unterabschnitte als H2, Tabellen als Table, Listen als L, Bilder in Sect/Figure und das Inhaltsverzeichnis als TOC. Es sind keine groben Fehler oder vermischten Abschnitte erkennbar.",
+    "new_rationale": "Die Gruppierung im Strukturbaum bildet die sichtbaren Abschnitte vollständig ab: Hauptkapitel sind als H1, Unterkapitel als H2 strukturiert; zugehörige Inhalte wie Abbildungen (Sect mit Figure/Caption), Tabellen, Listen, Fußnoten und Textblöcke sind den jeweiligen Abschnitten korrekt zugeordnet.",
+    "status": [
+     "scored",
+     "scored"
+    ]
+   },
+   {
+    "doc": "01030000000052.pdf",
+    "applicable": false
+   },
+   {
+    "doc": "01030000000038.pdf",
+    "applicable": true,
+    "old_lines": 9,
+    "new_lines": 19,
+    "old": 4.0,
+    "new": 3.0,
+    "old_rationale": "Die Gruppierung im Strukturbaum bildet die sichtbaren Abschnitte des Dokuments korrekt ab: zwei separate Abbildungen und ein nachfolgender Textabschnitt mit Überschrift sind jeweils in eigenen Sect-Elementen organisiert. Es gibt keine Vermischung von Inhalten oder grobe Fehler.",
+    "new_rationale": "Die sichtbaren Hauptabschnitte (Abbildung 6.1.1, Abbildung 6.1.2, Abschnitt 6.2) sind jeweils in Gruppen (Div/Sect) zusammengefasst. Allerdings stehen die numerischen P-Elemente (100, 32, 59, 20) lose im Dokument und sind nicht in die zugehörigen Abbildungsgruppen integriert, was eine kleine Abweichung darstellt.",
+    "status": [
+     "scored",
+     "scored"
+    ]
+   },
+   {
+    "doc": "GPT.pdf",
+    "applicable": true,
+    "old_lines": 116,
+    "new_lines": 121,
+    "old": 4.0,
+    "new": 4.0,
+    "old_rationale": "Die Gruppierung bildet die sichtbaren Abschnitte vollständig und sinnvoll ab: Die Titelseite ist in Sect-Strukturen mit H1, H2, H3, H4 und TOC gegliedert, die Hauptkapitel erscheinen als eigene Sects mit H1-Überschriften und enthalten passende Unter-Sects. Es sind keine vermischten oder fehlenden Abschnitte erkennbar.",
+    "new_rationale": "Die Gruppierung bildet die sichtbaren Abschnitte und Blöcke vollständig und sinnvoll ab. Die Hauptabschnitte sind als Sects gruppiert, Unterabschnitte korrekt verschachtelt, und die TOC ist als eigener Block innerhalb des Inhaltsverzeichnis-Abschnitts strukturiert. Es sind keine vermischten oder fehlerhaften Gruppierungen erkennbar.",
+    "status": [
+     "scored",
+     "scored"
+    ]
+   },
+   {
+    "doc": "01030000000030.pdf",
+    "applicable": false
+   },
+   {
+    "doc": "wissen_leben_10_2026.pdf",
+    "applicable": true,
+    "old_lines": 120,
+    "new_lines": 121,
+    "old": 3.0,
+    "new": 3.0,
+    "old_rationale": "Die Gruppierung bildet die sichtbaren Artikelabschnitte überwiegend als Sect-Elemente ab. Kleine Abweichungen: Der Abschnitt 'Wechsel an der Spitze' enthält keine zugehörige Figure, und 'Radio Q beimAudiopreis 2026 ausgezeichnet' ist nur mit H1 ohne Inhalt vorhanden.",
+    "new_rationale": "Die Gruppierung bildet die sichtbaren Abschnitte überwiegend sinnvoll ab. Die meisten Artikel sind als eigene Sect-Elemente gruppiert. Es gibt jedoch Abweichungen: Im Bereich 'KURZNACHRICHTEN' sind zwei getrennte Artikel (FACHBEREICH 16 und NEUE EMMY-NOETHER-GRUPPEN) ineinander verschachtelt, und die Abbildung zum Artikel 'Wechsel an der Spitze' ist im Kopfbereich statt im Artikel-Sect platziert.",
+    "status": [
+     "scored",
+     "scored"
+    ]
+   },
+   {
+    "doc": "lehrreich_deutsch_web.pdf",
+    "applicable": true,
+    "old_lines": 120,
+    "new_lines": 121,
+    "old": 3.0,
+    "new": 3.0,
+    "old_rationale": "Die Gruppierung bildet die sichtbaren Hauptabschnitte (Vorwort, weitere Kapitel) überwiegend sinnvoll ab. Es gibt jedoch kleine Abweichungen: Die erste Sect enthält nur einen unvollständigen Titel (H1 'Geowissenschaften LEHR- Wirtschaftswissen- schaftliche Fakultät') und zwei Figuren, obwohl die Titelseite im Bild deutlich mehr Inhalte (LEHR-REICH, viele Fakultäten) zeigt. Die weiteren Abschnitte sind klar getrennt und hierarchisch gegliedert.",
+    "new_rationale": "Die Gruppierung bildet die Hauptabschnitte (Cover, Vorwort, Kapitel) und deren Unterabschnitte überwiegend sinnvoll ab. Allerdings sind die ersten P-Elemente (Titel/Untertitel) nicht in eine Gruppe eingebettet, und der H1 des Covers ist aus mehreren Textfragmenten zusammengesetzt. Dies sind kleine Abweichungen von einer vollständigen Abbildung der sichtbaren Blöcke.",
+    "status": [
+     "scored",
+     "scored"
+    ]
+   },
+   {
+    "doc": "isced_2013_fields_of_education_code_list.pdf",
+    "applicable": true,
+    "old_lines": 7,
+    "new_lines": 9,
+    "old": 4.0,
+    "new": 2.0,
+    "old_rationale": "Die Gruppierung bildet die sichtbaren Abschnitte vollständig ab: Die Überschrift H1 ist korrekt zugeordnet, und die Tabellen entsprechen den inhaltlichen Blöcken der Seite (z.B. erste Tabelle für die Abschnitte 00–05, weitere Tabellen für 052, 09, 072). Es gibt keine Vermischung oder grobe Fehler.",
+    "new_rationale": "Die Tabelle ist in mehrere Table-Elemente aufgeteilt, obwohl sie im Inhalt als zusammenhängende Tabelle erscheint. Die Gruppierung ist teilweise sinnvoll, da die Reihenfolge stimmt, aber die Tabelle nicht als ein Block abgebildet wird.",
+    "status": [
+     "scored",
+     "scored"
+    ]
+   },
+   {
+    "doc": "info_plagiate_prueflinge.pdf",
+    "applicable": true,
+    "old_lines": 28,
+    "new_lines": 50,
+    "old": 2.0,
+    "new": 3.0,
+    "old_rationale": "Die Gruppierung ist teilweise sinnvoll: Die Abschnitte 1, 2, 3 und 5 sind korrekt als eigene Gruppen abgebildet. Allerdings ist Abschnitt 4 fälschlich in zwei getrennte Sect-Elemente mit identischer H2-Überschrift aufgeteilt, sodass die Unterabschnitte 4.1 und 4.2 nicht unter einer gemeinsamen Gruppe zusammengeführt werden. Dies ist ein grober Strukturfehler, der die inhaltliche Gliederung nicht vollständig abbildet.",
+    "new_rationale": "Die Gruppierung bildet die sichtbaren Abschnitte überwiegend sinnvoll ab, weist jedoch kleine Abweichungen auf: Der Abschnitt 4 ist in zwei separate Sect-Blöcke mit identischer H2 aufgeteilt, und die Zwischenüberschrift 'Überprüfung' ist als P statt als Überschrift gruppiert.",
+    "status": [
+     "scored",
+     "scored"
+    ]
+   },
+   {
+    "doc": "gesamtmitdb2632.pdf",
+    "applicable": true,
+    "old_lines": 120,
+    "new_lines": 121,
+    "old": 0.0,
+    "new": 4.0,
+    "old_rationale": "Die Gruppierung der Inhaltsverzeichnis-Einträge als vollständige Abschnitte mit H2/H3-Unterstruktur widerspricht dem sichtbaren Inhalt, da es sich um Listeneinträge handelt.",
+    "new_rationale": "Die Gruppierung bildet die sichtbaren Abschnitte vollständig und sinnvoll ab: Die Titelseite mit Inhaltsverzeichnis ist als eigene Sect gruppiert, und jede einzelne Ordnung ist als separate Sect mit H2, einleitendem P und den Unterabschnitten (Artikel I, Inkrafttreten, Artikel II) strukturiert. Es gibt keine Vermischung von Abschnitten.",
+    "status": [
+     "scored",
+     "scored"
+    ]
+   },
+   {
+    "doc": "gesamtmitdb2518.pdf",
+    "applicable": true,
+    "old_lines": 28,
+    "new_lines": 35,
+    "old": 1.0,
+    "new": 3.0,
+    "old_rationale": "Die Gruppierung bildet die sichtbaren Abschnitte der ersten Seite nicht sinnvoll ab: Der Inhaltseintrag wird als H1 der Richtlinie behandelt und mit dem Richtlinientext vermischt, während Metadaten (Jahrgang, Ausgabe, Nr.) und der Herausgeber-Block in der Gruppierung fehlen.",
+    "new_rationale": "Die Gruppierung bildet die sichtbaren Abschnitte überwiegend sinnvoll ab: Der Kopfbereich der ersten Seite ist als Sect gruppiert, die Richtlinie als eigener Sect mit Unter-Sects für die Paragraphen. Kleine Abweichung: Der Block 'Herausgegeben vom Rektor...' ist nicht als eigene Gruppe abgebildet, sondern als P im Kopf-Sect, obwohl er einen eigenständigen sichtbaren Block darstellt.",
+    "status": [
+     "scored",
+     "scored"
+    ]
+   },
+   {
+    "doc": "gesamt_mit_db2522.pdf",
+    "applicable": true,
+    "old_lines": 120,
+    "new_lines": 121,
+    "old": 3.0,
+    "new": 4.0,
+    "old_rationale": "Die Gruppierung bildet die Hauptabschnitte (die verschiedenen Ordnungen) und deren Unterabschnitte überwiegend sinnvoll ab. Allerdings fehlt auf der Titelseite eine eigene Gruppe für die Fußzeile (Herausgegeben von...), und das Inhaltsverzeichnis ist nicht als Liste gruppiert, sondern nur durch H2 und eine Figure repräsentiert. Dies sind kleine Abweichungen von einer vollständigen Abbildung der sichtbaren Blöcke.",
+    "new_rationale": "Die Gruppierung durch Sect-Elemente bildet die sichtbaren inhaltlichen Abschnitte vollständig und sinnvoll ab: Titelblatt, Inhaltsverzeichnis, die einzelnen Ordnungen (Geschäftsordnung, Beitragsordnung) sowie deren Unterabschnitte (Präambel, Paragraphen) sind klar getrennt und hierarchisch korrekt verschachtelt.",
+    "status": [
+     "scored",
+     "scored"
+    ]
+   },
+   {
+    "doc": "gesamt_mit_db2516.pdf",
+    "applicable": true,
+    "old_lines": 83,
+    "new_lines": 121,
+    "old": 1.0,
+    "new": 4.0,
+    "old_rationale": "Die Gruppierung ist grob fehlerhaft, da zusammengehörige Titelzeilen in separate Sect-Elemente aufgeteilt sind.",
+    "new_rationale": "Die Gruppierung bildet die sichtbaren Abschnitte vollständig und sinnvoll ab: Titelseite mit Logo, Überschrift und Inhaltsangabe sind als eigener Sect gruppiert, die Prüfungsordnung mit ihren Paragraphen (H1-H4) und zugehörigen Inhalten (P, L, Table) ist hierarchisch korrekt strukturiert. Es gibt keine vermischten Abschnitte oder grobe Fehler.",
+    "status": [
+     "scored",
+     "scored"
+    ]
+   },
+   {
+    "doc": "Informationen für Erstsemester.pdf",
+    "applicable": true,
+    "old_lines": 120,
+    "new_lines": 121,
+    "old": 2.0,
+    "new": 3.0,
+    "old_rationale": "Die Gruppierung bildet die Hauptabschnitte des Dokuments (Inhalt, Grußworte, etc.) teilweise sinnvoll ab, aber die Titelseite ist fehlerhaft gruppiert: Der Titel 'Willkommen an der Universität Münster' erscheint doppelt als H1 in zwei verschiedenen Sect-Gruppen, und die sichtbaren Blöcke der Titelseite sind nicht konsistent zusammengefasst.",
+    "new_rationale": "Die Gruppierung bildet die inhaltlichen Abschnitte überwiegend sinnvoll ab: Es gibt Sects für Titelseite, Inhalt, Grußworte, Orientierung, Universität und Allgemeine Hinweise mit passenden Unter-Sects. Allerdings ist die Titelseite in zwei aufeinanderfolgende Sects mit identischem H1 'Willkommen an der Universität Münster' aufgeteilt, was eine kleine Abweichung von der sichtbaren Blockstruktur darstellt.",
+    "status": [
+     "scored",
+     "scored"
+    ]
+   },
+   {
+    "doc": "Beispiel_PDF-mit-Ueberschriften_ungetaggt_Rev1.0.0.pdf",
+    "applicable": true,
+    "old_lines": 9,
+    "new_lines": 11,
+    "old": 4.0,
+    "new": 4.0,
+    "old_rationale": "Die Gruppierung im Strukturbaum bildet die sichtbaren Abschnitte als korrekte hierarchische Verschachtelung ab: Jede Überschrift ist in einem eigenen Sect, der der vorherigen Ebene untergeordnet ist. Dies entspricht der im Bild sichtbaren Gliederung mit Einrückungen und Nummerierungen.",
+    "new_rationale": "Die Gruppierung bildet die sichtbaren Abschnitte vollständig ab: Die Überschriften sind hierarchisch in Sect-Elemente verschachtelt, die den Ebenen im Bild entsprechen. Die P innerhalb der Sect von H3 ist als Inhalt dieses Abschnitts korrekt zugeordnet.",
+    "status": [
+     "scored",
+     "scored"
+    ]
+   },
+   {
+    "doc": "Beispiel_PDF-mit-Titel_ungetaggt_Rev1.0.0.pdf",
+    "applicable": false
+   },
+   {
+    "doc": "00_Abschlussbericht_FuE-Vorhaben-PerEpi-Final (1).pdf",
+    "applicable": true,
+    "old_lines": 45,
+    "new_lines": 121,
+    "old": 2.0,
+    "new": 4.0,
+    "old_rationale": "Die Überschriftenhierarchie (H1-H3) ist vorhanden und bildet die Kapitelstruktur teilweise ab, jedoch fehlen gruppierende Container (z.B. Sect) um die inhaltlichen Abschnitte. Die Hauptkapitel stehen direkt unter Document, ohne dass ihr Inhalt als zusammengehörige Gruppe markiert ist. Nur zwei Sect-Elemente für Abbildungen sind vorhanden. Daher ist die Gruppierung nur teilweise sinnvoll.",
+    "new_rationale": "Die Struktur bildet die sichtbaren Abschnitte vollständig und sinnvoll ab. Hauptkapitel sind als H1, Unterkapitel als H2 und weitere Unterteilungen als H3 gegliedert. Abbildungen sind in Sect-Gruppen mit Figure und Caption zusammengefasst. Die Reihenfolge und Verschachtelung entsprechen den inhaltlichen Blöcken des Dokuments.",
+    "status": [
+     "scored",
+     "scored"
+    ]
+   },
+   {
+    "doc": "good_tree_reversed.pdf",
+    "applicable": true,
+    "old_lines": 7,
+    "new_lines": 12,
+    "old": 0.0,
+    "new": 0.0,
+    "old_rationale": "Die Strukturbaum-Reihenfolge ist vollständig umgekehrt zur sichtbaren Lesereihenfolge und es gibt keine erkennbare Gruppierung der Abschnitte. Die Überschriften und Inhaltsblöcke sind nicht den sichtbaren Abschnitten zugeordnet.",
+    "new_rationale": "Der Strukturbaum weist keine Gruppierungselemente auf; alle Inhalte sind flach unter Document angeordnet. Die sichtbaren Abschnitte (Titel, Results, Conclusion) werden nicht als Gruppen abgebildet.",
+    "status": [
+     "scored",
+     "scored"
+    ]
+   },
+   {
+    "doc": "good.pdf",
+    "applicable": true,
+    "old_lines": 7,
+    "new_lines": 12,
+    "old": 2.0,
+    "new": 0.0,
+    "old_rationale": "Die Überschriften sind vorhanden und in korrekter Reihenfolge, aber die zugehörigen Inhaltsblöcke (Abbildung, Liste, Tabelle) sind nicht unter den jeweiligen H2-Überschriften gruppiert. Die Struktur ist flach und bildet die sichtbaren Abschnitte nur teilweise ab.",
+    "new_rationale": "Der Strukturbaum weist keine Gruppierung der sichtbaren Abschnitte auf. Alle Elemente (Überschriften, Absätze, Abbildung, Liste, Tabelle, Formular) sind direkt unter dem Document-Element verschachtelt, ohne dass die Abschnitte 'Results of the programme' und 'Conclusion' als eigene Gruppen abgebildet werden. Damit fehlt eine sinnvolle Abbildung der inhaltlichen Abschnitte.",
+    "status": [
+     "scored",
+     "scored"
+    ]
+   }
+  ],
+  "uncached_calls": 19,
+  "credits": 0.012665
+ }
+}

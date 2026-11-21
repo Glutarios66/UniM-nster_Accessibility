@@ -48,8 +48,60 @@ def _gaps(intervals: list[tuple[float, float]]) -> list[tuple[float, float]]:
     return gaps
 
 
+def _side_by_side_rows(left: Sequence[Box[T]], right: Sequence[Box[T]], em: float) -> int:
+    """Rows (clustered by vertical centre, 0.5 em) of the left side that have text of the right side at the same
+    height: the mark of two text columns."""
+    lc = sorted((b.y0 + b.y1) / 2 for b in left)
+    rc = [(b.y0 + b.y1) / 2 for b in right]
+    rows: list[float] = []
+    for c in lc:
+        if not rows or c - rows[-1] > 0.5 * em:
+            rows.append(c)
+    return sum(1 for c in rows if any(abs(c - r) <= 0.5 * em for r in rc))
+
+
+def _rows(side: Sequence[Box[T]], em: float) -> list[list[Box[T]]]:
+    rows: list[list[Box[T]]] = []
+    for b in sorted(side, key=lambda b: (b.y0 + b.y1) / 2):
+        c = (b.y0 + b.y1) / 2
+        if rows and abs(c - (rows[-1][0].y0 + rows[-1][0].y1) / 2) <= 0.5 * em:
+            rows[-1].append(b)
+        else:
+            rows.append([b])
+    return rows
+
+
+def _running_text(side: Sequence[Box[T]], em: float) -> bool:
+    """Rows of running text: in the median they fill >= 80 % of the side's width and hold >= 4 words (labels and
+    values of a form or a title page hold 1-3)."""
+    rows = _rows(side, em)
+    words = sorted(len(r) for r in rows)
+    return _row_fill(side, em) >= 0.8 and bool(words) and words[len(words) // 2] >= 4
+
+
+def _row_fill(side: Sequence[Box[T]], em: float) -> float:
+    """Median share of the side's width that its text rows cover (running text: close to 1; labels, values and
+    other short items: much less)."""
+    x0, x1 = min(b.x0 for b in side), max(b.x1 for b in side)
+    width = max(x1 - x0, 1e-6)
+    rows: list[list[Box[T]]] = []
+    for b in sorted(side, key=lambda b: (b.y0 + b.y1) / 2):
+        c = (b.y0 + b.y1) / 2
+        if rows and abs(c - (rows[-1][0].y0 + rows[-1][0].y1) / 2) <= 0.5 * em:
+            rows[-1].append(b)
+        else:
+            rows.append([b])
+    fills = sorted((max(b.x1 for b in r) - min(b.x0 for b in r)) / width for r in rows)
+    return fills[len(fills) // 2] if fills else 0.0
+
+
 def xycut(boxes: Sequence[Box[T]], col_gap_em: float = 1.2, min_hgap_em: float = 0.15,
-          stats: Optional[CutStats] = None, depth: int = 0) -> list[list[Box[T]]]:
+          stats: Optional[CutStats] = None, depth: int = 0, narrow_gap_em: float = 0.0) -> list[list[Box[T]]]:
+    """``narrow_gap_em`` (> 0, D53): a vertical gap narrower than ``col_gap_em`` but at least this wide is a column
+    gutter only between two wide blocks of running text (each >= 8 em wide, >= half the region high, rows filling
+    >= 80 % of the block's width and holding >= 4 words in the median) with >= 4 rows of text side by side, and only where no text is larger
+    than 1.15 em (a title whose word gap happens to lie over the gutter must not be cut); 0 = only the
+    ``col_gap_em`` rule."""
     stats = stats if stats is not None else CutStats()
     if len(boxes) <= 1 or depth > 400:
         return [list(boxes)] if boxes else []
@@ -61,7 +113,20 @@ def xycut(boxes: Sequence[Box[T]], col_gap_em: float = 1.2, min_hgap_em: float =
     vgaps = _gaps([(b.x0, b.x1) for b in boxes])
     best_v = max(vgaps, key=lambda g: g[1] - g[0], default=None)
     v_ok = False
-    if best_v is not None and best_v[1] - best_v[0] >= col_gap_em * em:
+    if best_v is not None and narrow_gap_em > 0 and narrow_gap_em * em <= best_v[1] - best_v[0] < col_gap_em * em:
+        cut = (best_v[0] + best_v[1]) / 2
+        left = [b for b in boxes if b.x1 <= cut]
+        right = [b for b in boxes if b.x0 >= cut]
+        if left and right:
+            lh = max(b.y1 for b in left) - min(b.y0 for b in left)
+            rh = max(b.y1 for b in right) - min(b.y0 for b in right)
+            lw = max(b.x1 for b in left) - min(b.x0 for b in left)
+            rw = max(b.x1 for b in right) - min(b.x0 for b in right)
+            v_ok = (min(lw, rw) >= 8.0 * em and lh >= 0.5 * height and rh >= 0.5 * height
+                    and max(b.size for b in boxes) <= 1.15 * em
+                    and _side_by_side_rows(left, right, em) >= 4
+                    and _running_text(left, em) and _running_text(right, em))
+    elif best_v is not None and best_v[1] - best_v[0] >= col_gap_em * em:
         cut = (best_v[0] + best_v[1]) / 2
         left = [b for b in boxes if b.x1 <= cut]
         right = [b for b in boxes if b.x0 >= cut]
@@ -84,7 +149,8 @@ def xycut(boxes: Sequence[Box[T]], col_gap_em: float = 1.2, min_hgap_em: float =
         if height > 4 * em:
             # count columns at this level (left part may itself be split again)
             stats.column_bands.append((ymin, ymax, 2))
-        return xycut(left, col_gap_em, min_hgap_em, stats, depth + 1) + xycut(right, col_gap_em, min_hgap_em, stats, depth + 1)
+        return (xycut(left, col_gap_em, min_hgap_em, stats, depth + 1, narrow_gap_em)
+                + xycut(right, col_gap_em, min_hgap_em, stats, depth + 1, narrow_gap_em))
 
     hgaps = _gaps([(b.y0, b.y1) for b in boxes])
     best_h = max(hgaps, key=lambda g: g[1] - g[0], default=None)
@@ -93,7 +159,8 @@ def xycut(boxes: Sequence[Box[T]], col_gap_em: float = 1.2, min_hgap_em: float =
         cut = (best_h[0] + best_h[1]) / 2
         top = [b for b in boxes if b.y0 >= cut]
         bottom = [b for b in boxes if b.y1 <= cut]
-        return xycut(top, col_gap_em, min_hgap_em, stats, depth + 1) + xycut(bottom, col_gap_em, min_hgap_em, stats, depth + 1)
+        return (xycut(top, col_gap_em, min_hgap_em, stats, depth + 1, narrow_gap_em)
+                + xycut(bottom, col_gap_em, min_hgap_em, stats, depth + 1, narrow_gap_em))
     return [list(boxes)]
 
 

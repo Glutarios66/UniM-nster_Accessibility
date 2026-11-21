@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections import Counter, defaultdict
 
 from pdfeval.checks.base import CheckContext, Finding, check
@@ -322,10 +323,23 @@ def reflow_prerequisites(ctx: CheckContext, rule) -> list[Finding]:
     out.append(Finding("pass" if bad == 0 else "fail", f"{bad} Zeichen ohne Unicode-Abbildung", M))
     for e in ctx.elems_with_role("Figure"):
         t = f.elem_text(e.idx)
-        if len(t) > 200:
+        if len(t) > 200 and running_text(t):
             out.append(Finding("fail", "Abbildung enthält Fließtext (nicht umbrechbar)", M, page=e.page, element=ctx.elem_label(e.idx),
                                evidence=t[:80]))
     return out
+
+
+SENTENCE_END = re.compile(r"(?<=[.!?])[\"”’)]?\s+")
+ALPHA_WORD = re.compile(r"[^\W\d_]{2,}")
+
+
+def running_text(t: str, min_sentences: int = 2, min_words: int = 5) -> bool:
+    """PER-20-D1 1.1.0: Fließtext = mindestens zwei Sätze (je >= 5 Wörter aus Buchstaben, Satzzeichen am Ende).
+    Diagrammbeschriftungen (Achsenwerte, Legende, Kategorien) haben keine Sätze; für Diagramme, Karten und
+    Schaubilder gilt die Ausnahme von WCAG 1.4.10 (zweidimensionales Layout)."""
+    parts = SENTENCE_END.split(t.strip())
+    n = sum(1 for p in parts if p.rstrip()[-1:] in ".!?" and len(ALPHA_WORD.findall(p)) >= min_words)
+    return n >= min_sentences
 
 
 @check("structure_order_plausible")
@@ -366,4 +380,109 @@ def structure_order_plausible(ctx: CheckContext, rule) -> list[Finding]:
                            f"nach oben ({frac:.0%}, Schwelle 20 %)", "heuristic:layout", page=p.index))
     if not out:
         out.append(Finding("not_applicable", "Keine Seiten mit ausreichend vergleichbaren Elementen", "heuristic:layout"))
+    return out
+
+
+# --- ADR-0017: one block element must not interleave two text columns -----------------------------------------------
+BLOCK_ROLES = {"P", "H", "H1", "H2", "H3", "H4", "H5", "H6", "LBody", "Lbl", "Caption", "BlockQuote", "Note", "TOCI"}
+
+
+def _own_glyphs(ctx: CheckContext, idx: int) -> dict[int, list]:
+    """Visible glyphs of an element and its inline descendants, per page, in *structure* order: the order of the
+    marked-content references in the tree (what a screen reader reads), and content order inside one MCID."""
+    order: dict[int, dict[int, int]] = defaultdict(dict)  # page -> mcid -> position in the tree
+
+    def rec(i: int, depth: int) -> None:
+        if depth > 50:
+            return
+        for k in ctx.facts.elems[i].kids:
+            if k[0] == "mcid":
+                order[k[1]].setdefault(k[2], len(order[k[1]]))
+            elif k[0] == "elem" and ctx.role(ctx.facts.elems[k[1]]) not in BLOCK_ROLES:
+                rec(k[1], depth + 1)
+    rec(idx, 0)
+    out: dict[int, list] = {}
+    for pg, pos in order.items():
+        gl = [g for g in ctx.facts.pages[pg].glyphs if g.mcid in pos and g.text.strip() and not g.artifact
+              and g.upright and not g.rotated]
+        if gl:
+            out[pg] = sorted(gl, key=lambda g: (pos[g.mcid], g.seq))
+    return out
+
+
+def _rows_of(glyphs: list, em: float) -> list[list]:
+    rows: list[list] = []
+    for g in sorted(glyphs, key=lambda g: -(g.bbox[1] + g.bbox[3]) / 2):
+        c = (g.bbox[1] + g.bbox[3]) / 2
+        if rows and abs(c - (rows[-1][0].bbox[1] + rows[-1][0].bbox[3]) / 2) <= 0.5 * em:
+            rows[-1].append(g)
+        else:
+            rows.append([g])
+    return rows
+
+
+def _words(row: list, em: float) -> int:
+    xs = sorted(row, key=lambda g: g.bbox[0])
+    return 1 + sum(1 for a, b in zip(xs, xs[1:]) if b.bbox[0] - a.bbox[2] > 0.15 * em)
+
+
+def interleaved_columns(glyphs: list) -> tuple[int, int] | None:
+    """(switches, rows) when the glyphs of one block form two columns of running text side by side, separated by an
+    empty vertical stripe; switches = how often the content order changes side. None when there are no such columns.
+    Running text: >= 3 rows per side, >= 2 rows at the same height on both sides, median >= 4 words per row."""
+    if len(glyphs) < 20:
+        return None
+    em = sorted(g.size for g in glyphs)[len(glyphs) // 2] or 10.0
+    iv = sorted((g.bbox[0], g.bbox[2]) for g in glyphs)
+    gaps, end = [], iv[0][1]
+    for a, b in iv[1:]:
+        if a > end:
+            gaps.append((end, a))
+        end = max(end, b)
+    best = None
+    for a, b in gaps:
+        if b - a < 0.5 * em:
+            continue
+        cut = (a + b) / 2
+        left = [g for g in glyphs if g.bbox[2] <= cut]
+        right = [g for g in glyphs if g.bbox[0] >= cut]
+        lr, rr = _rows_of(left, em), _rows_of(right, em)
+        if len(lr) < 3 or len(rr) < 3:
+            continue
+        lc = [(r[0].bbox[1] + r[0].bbox[3]) / 2 for r in lr]
+        rc = [(r[0].bbox[1] + r[0].bbox[3]) / 2 for r in rr]
+        if sum(1 for c in lc if any(abs(c - d) <= 0.5 * em for d in rc)) < 2:
+            continue
+        med = lambda rows: sorted(_words(r, em) for r in rows)[len(rows) // 2]  # noqa: E731
+        if med(lr) < 4 or med(rr) < 4:
+            continue
+        side = ["L" if g.bbox[2] <= cut else "R" for g in glyphs if g.bbox[2] <= cut or g.bbox[0] >= cut]
+        switches = sum(1 for x, y in zip(side, side[1:]) if x != y)
+        if best is None or switches > best[0]:
+            best = (switches, len(lr) + len(rr))
+    return best
+
+
+@check("blocks_not_interleaved")
+def blocks_not_interleaved(ctx: CheckContext, rule) -> list[Finding]:
+    nt = _no_tree(ctx)
+    if nt:
+        return nt
+    out = []
+    for e in ctx.facts.elems:
+        if ctx.role(e) not in BLOCK_ROLES:
+            continue
+        for pg, gl in _own_glyphs(ctx, e.idx).items():
+            r = interleaved_columns(gl)
+            if r is None:
+                continue
+            switches, rows = r
+            text = "".join(g.text for g in gl)[:80]
+            ok = switches <= 2   # reading one column, then the other (or back once)
+            out.append(Finding("pass" if ok else "fail",
+                               f"{ctx.role(e)} über zwei Textspalten: {switches} Seitenwechsel in der Strukturreihenfolge "
+                               f"({rows} Zeilen){'' if ok else ' - die Spalten sind zeilenweise verschränkt'}",
+                               "heuristic:layout", page=pg, evidence=None if ok else f"„{text}…“"))
+    if not out:
+        return [Finding("not_applicable", "Kein Blockelement erstreckt sich über zwei Textspalten", "heuristic:layout")]
     return out

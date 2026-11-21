@@ -2,7 +2,8 @@
 
 A small recursive reader for the constructs of typical documents: fractions, roots, powers and indices, sums,
 products, integrals, limits, functions, Greek letters, relations. It reads unambiguously rather than elegantly
-("open paren ... close paren"); results are flagged for review by the caller. Languages: en, de.
+("open paren ... close paren"; since D60 "end fraction" / "end root" when a compound fraction or root is followed by
+more terms); results are flagged for review by the caller. Languages: en, de.
 """
 
 from __future__ import annotations
@@ -22,7 +23,8 @@ WORDS = {
            "of": "of", "squared": "squared", "cubed": "cubed", "power": "to the power of", "sub": "sub",
            "frac": "the fraction with numerator {a} and denominator {b}", "over": "{a} over {b}",
            "sqrt": "the square root of {a}", "root": "the {n} root of {a}", "sum": "the sum", "prod": "the product",
-           "int": "the integral", "from": "from {a}", "to_": "to {b}", "of_": "of", "lim": "the limit as {a} of"},
+           "int": "the integral", "from": "from {a}", "to_": "to {b}", "of_": "of", "lim": "the limit as {a} of",
+           "end_frac": "end fraction", "end_root": "end root"},
     "de": {"=": "gleich", "+": "plus", "-": "minus", "−": "minus", "\\cdot": "mal", "\\times": "mal", "*": "mal",
            "/": "geteilt durch", "\\pm": "plus minus", "<": "kleiner als", ">": "größer als",
            "\\le": "kleiner oder gleich", "\\leq": "kleiner oder gleich", "\\ge": "größer oder gleich",
@@ -34,7 +36,7 @@ WORDS = {
            "cubed": "hoch drei", "power": "hoch", "sub": "Index", "frac": "Bruch mit Zähler {a} und Nenner {b}",
            "over": "{a} durch {b}", "sqrt": "Wurzel aus {a}", "root": "{n}-te Wurzel aus {a}", "sum": "die Summe",
            "prod": "das Produkt", "int": "das Integral", "from": "von {a}", "to_": "bis {b}", "of_": "über",
-           "lim": "der Grenzwert für {a} von"},
+           "lim": "der Grenzwert für {a} von", "end_frac": "Ende des Bruchs", "end_root": "Ende der Wurzel"},
 }
 FUNCS = {"en": {"sin": "sine", "cos": "cosine", "tan": "tangent", "log": "log", "ln": "natural log", "exp": "exp",
                 "det": "determinant", "max": "maximum", "min": "minimum", "gcd": "gcd", "Pr": "probability"},
@@ -105,6 +107,10 @@ class _Reader:
             base += " " + inner
         return base
 
+    def _end(self, key: str) -> str:
+        """D60: ", end fraction" / ", end root" when more of the same expression follows (not at the end of a group)."""
+        return f", {self.w[key]}," if self.peek() not in (None, "}", "]", ")", ",") else ""  # ")" and "," close it anyway
+
     def limits(self) -> tuple[str, str]:
         lo = hi = ""
         while self.peek() in ("_", "^"):
@@ -124,7 +130,10 @@ class _Reader:
             self.take()
         elif x in ("\\frac", "\\dfrac", "\\tfrac"):
             a, b = self.group(), self.group()
-            base = (w["over"] if _simple(a) and _simple(b) else w["frac"]).format(a=a, b=b)
+            if _simple(a) and _simple(b):
+                base = w["over"].format(a=a, b=b)
+            else:  # D60: without an end marker "v squared over 2 g plus z" cannot be told from v^2/(2g+z)
+                base = w["frac"].format(a=a, b=b) + self._end("end_frac")
         elif x == "\\sqrt":
             n = ""
             if self.peek() == "[":
@@ -133,6 +142,8 @@ class _Reader:
                 self.take()
             a = self.group()
             base = w["root"].format(n=n, a=a) if n else w["sqrt"].format(a=a)
+            if not _simple(a):
+                base += self._end("end_root")
         elif x in ("\\sum", "\\prod", "\\int", "\\oint"):
             lo, hi = self.limits()
             base = w[{"\\sum": "sum", "\\prod": "prod"}.get(x, "int")]
@@ -146,6 +157,8 @@ class _Reader:
             return w["lim"].format(a=lo)
         elif x in STYLE and self.peek() == "{" and self._func_name() in self.f:
             base = self._func(self._func_name(skip=True))
+        elif x in STYLE and self.peek() == "{" and len(self._func_name()) > 1 and self._func_name().isalpha():
+            base = self._func_name(skip=True)  # D62: \mathrm{softmax} is the word "softmax", not "s o f t m a x"
         elif x in STYLE:
             base = self.group()
         elif x.startswith("\\") and x[1:] in self.f:
@@ -173,4 +186,4 @@ class _Reader:
 def latex_to_speech(latex: str, lang: str = "en") -> str:
     lang = (lang or "en").split("-")[0].lower()
     out = _Reader(latex, lang).seq()
-    return re.sub(r"\s+", " ", out.replace(" ,", ",")).strip()
+    return re.sub(r",(\s*,)+", ",", re.sub(r"\s+", " ", out.replace(" ,", ","))).strip()

@@ -166,7 +166,7 @@ Die vorhandenen Pipelines:
 |---|---|
 | `baseline` | deterministisch, ohne KI: regelbasierte Struktur, PaddleOCR bei Scans (Ersatz: Tesseract), lokale Formelerkennung |
 | `auto` | Standard. Wählt je Dokument baseline, hybrid oder preserve und schreibt die Begründung in `execution_report.json` |
-| `hybrid` | baseline + KI: Strukturverbesserung, Formeln mit Gegenprüfung, Alternativtexte |
+| `hybrid` | baseline + KI: Strukturverbesserung, Formeln mit KI, Alternativtexte |
 | `preserve` | vorhandene Tags behalten und nur ergänzen |
 | `image_first` | Strukturerkennung über das Seitenbild mit einem Bildmodell |
 | `opendataloader`, `docling`, `doclayout_yolo`, `paddle_layout` | Struktur von externen Layout-Werkzeugen |
@@ -272,7 +272,8 @@ Häufige Einstellungen (`params`):
 | `formula_recognition` | `detector` | `pp_doclayout`, `structure` |
 | | `recognizer` | `vlm`, `pp_formulanet` |
 | | `speech` | `auto`, `vlm`, `rules` |
-| | `cross_check`, `inline` | `true` / `false` |
+| | `cross_check`, `inline`, `skip_arrow_only` | `true` / `false` (`hybrid`: `cross_check: false` seit D50) |
+| | `photo_white_min` | Anteil weißer Fläche, ab dem eine Abbildung als mögliches Formelbild gilt (Standard `0.5`; `0` = jede Abbildung) |
 | `rule_semantics` | `lang_detector` | `lingua`, `stopwords` |
 | | `alt_text_fallback` | `caption` |
 | OCR-Adapter | `lang` | z. B. `deu+eng` |

@@ -42,8 +42,8 @@ by the pipeline benchmark, which measured whole pipelines on the full corpus.
       (Section~\ref{sec:ch5-a1-genai}) \\
     Alternative text & gemma-4-31B-it & Best scores on the alt-text rules, 74\,s instead of 123\,s (gemma-3) for
       24~images (T7) \\
-    Formulas & PP-DocLayout + VLM, PP-FormulaNet as cross-check & VLM with cross-check 5 of 5 formulas exactly
-      right, PP-FormulaNet alone 3 of 5 (T9, benchmark) \\
+    Formulas & PP-DocLayout + VLM; PP-FormulaNet only if the VLM fails (D50) & VLM 5 of 5 formulas exactly
+      right, PP-FormulaNet alone 3 of 5 (T9, benchmark, T9b) \\
     Validation & veraPDF + \texttt{pdfeval} & veraPDF is the only PDF/UA checker that runs locally on all platforms
       (1--1.7\,s); PAC runs only on Windows (T8) \\
     \bottomrule

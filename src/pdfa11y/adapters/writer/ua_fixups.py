@@ -8,6 +8,7 @@ decision in the IR and as a counter in ``write_mapping.json``:
 repair                      PDF/UA-1 rule          what is changed
 ==========================  =====================  ==========================================
 list items                  7.2-20                 LI children other than Lbl/LBody are moved into an LBody
+note IDs                    7.9-1                  Note without /ID gets a unique ID, registered in the IDTree (D55)
 table rows                  7.2-42/43              short rows: ColSpan or empty cells (geometry of the cells)
 table header scope          7.5-1                  TH without Scope: Column (header row) / Row (row header)
 heading levels              7.4.2-1                skipped levels are closed up (H2 > H4  ->  H2 > H3)
@@ -153,6 +154,7 @@ def apply(pdf: pikepdf.Pdf, ir: DocumentIR, report: dict, el_by_objgen: dict, pd
         _fix_captions(pdf, stroot, roles, el_by_objgen, changes)
         _fix_heading_in_p(pdf, stroot, roles, changes)
         _fix_root(pdf, stroot, roles, changes)
+        _fix_note_ids(pdf, stroot, roles, changes)
         _strip_orphan_form_mcids(pdf, stroot, changes)
     _fix_annotation_contents(pdf, ir, changes)
     _fix_oc_names(pdf, changes)
@@ -172,6 +174,32 @@ def apply(pdf: pikepdf.Pdf, ir: DocumentIR, report: dict, el_by_objgen: dict, pd
         ir.add_decision(stage="write", rule="writer.ua_fixups", outcome="applied",
                         reason="deterministic PDF/UA-1 repairs on the written file (see ua_fixups.py)",
                         features=done)
+
+
+# ---------------------------------------------------------------------------
+# 7.9-1: every Note has an ID (footnotes from the structure stage, D55)
+# ---------------------------------------------------------------------------
+
+
+def _fix_note_ids(pdf, stroot, roles: "_Roles", changes) -> None:
+    notes = [se for se in _walk(stroot) if roles.std(se) == "Note" and "/ID" not in se]
+    if not notes:
+        return
+    tree = pikepdf.NameTree(stroot.IDTree) if stroot.get("/IDTree") is not None else pikepdf.NameTree.new(pdf)
+    if stroot.get("/IDTree") is None:
+        stroot.IDTree = tree.obj
+    used = set(tree.keys())
+    n = 0
+    for se in notes:
+        while True:
+            n += 1
+            ident = f"note-{n}"
+            if ident not in used:
+                break
+        se.ID = pikepdf.String(ident)
+        tree[ident] = se
+        used.add(ident)
+        changes["note_ids_added"] += 1
 
 
 # ---------------------------------------------------------------------------
@@ -202,6 +230,9 @@ def _fix_lists(pdf, stroot, roles: _Roles, changes) -> None:
                 _set_kids(body, _kids_raw(body) + [k])
                 k.P = body
                 changes["list_children_moved_into_lbody"] += 1
+                if "/ActualText" in body:  # the LBody now holds structure (e.g. a nested list) the text would hide
+                    del body["/ActualText"]
+                    changes["actual_text_dropped_nested"] += 1
             else:
                 new.append(k)
         _set_kids(li, new)
@@ -1206,6 +1237,7 @@ def _embed_missing_fonts(pdf, ir: DocumentIR, changes) -> None:
                    and "/FontFile2" in f.FontDescriptor]
     from pdfa11y.adapters.writer import std_fonts
     dr_fonts = _dr_font_objgens(pdf)
+    _unshare_descriptors(pdf, fonts, used, changes)
     for og, codes in used.items():
         f = fonts.get(og)
         if f is None or _has_program(f.get("/FontDescriptor")):
@@ -1235,6 +1267,24 @@ def _embed_missing_fonts(pdf, ir: DocumentIR, changes) -> None:
                      "available (re-export the source with embedded fonts)", Severity.ERROR, stage="write",
                      requirement_ids=["ROB-04"])
         changes["fonts_not_embeddable"] += 1
+
+
+def _unshare_descriptors(pdf, fonts: dict, used: dict, changes) -> None:
+    """D61: two non-embedded fonts can share one FontDescriptor (01030000000038: /TT0 and /TT1 ArialMT with different
+    /Widths). The subset embedded for the first font would then also serve the second, which shows other glyphs:
+    missing glyphs and wrong widths (PDF/UA-1 7.21.4.1-2, 7.21.5-1). Each shown font gets its own descriptor copy
+    before embedding, so it gets its own subset."""
+    owner: dict = {}
+    for og in used:
+        f = fonts.get(og)
+        fd = f.get("/FontDescriptor") if f is not None else None
+        if not isinstance(fd, pikepdf.Dictionary) or not fd.is_indirect or _has_program(fd):
+            continue
+        if fd.objgen not in owner:
+            owner[fd.objgen] = og
+            continue
+        f.FontDescriptor = pdf.make_indirect(pikepdf.Dictionary({k: fd[k] for k in fd.keys()}))
+        changes["font_descriptors_unshared"] += 1
 
 
 def _dr_font_objgens(pdf) -> set:

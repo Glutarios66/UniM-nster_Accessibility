@@ -370,3 +370,23 @@ def test_brochure_toc_with_leading_page_numbers(tmp_path):
     assert '"TOC"' in tree and tree.count('"TOCI"') == 3
     nav = next(s for s in Service().get_run(rs.run_id)["stages"] if s["adapter"] == "navigation_links")
     assert "existing_toc_links_checked=3" in nav["summary"]
+
+
+def test_url_split_into_touching_runs_on_one_line():
+    """2026-11-20 (01030000000030.pdf): the source draws "http://dx.doi.org/10." and "5772/intechopen.90696" with two
+    text operators on one line, without a space; the link must cover both. A full stop or comma that touches the URL
+    stays outside, and a run after a real gap is not joined."""
+    from pdfa11y.adapters.enrich.navigation import _join_wrapped_url
+    from pdfa11y.ir.models import BBox, TextSpan
+
+    def sp(i, text, x0, x1, **kw):
+        return TextSpan(id=f"u{i}", page=0, op_index=i, char_start=0, char_end=len(text), text=text,
+                        bbox=BBox(x0=x0, y0=100, x1=x1, y1=109), font_size=9, **kw)
+    doi = [sp(0, "http://dx.doi.org/10.", 95.9, 168.6), sp(1, "5772/intechopen.90696", 167.7, 249.6)]
+    assert _join_wrapped_url(doi, 0)[1] == "http://dx.doi.org/10.5772/intechopen.90696"
+    assert _join_wrapped_url(doi, 0, same_line=False)[1] == "http://dx.doi.org/10"          # previous rule
+    dot = [sp(0, "(https://service.uni-muenster.de/go)", 0, 150), sp(1, ".", 150.2, 152)]
+    used, full, _, _ = _join_wrapped_url(dot, 0)
+    assert len(used) == 1 and full == "https://service.uni-muenster.de/go"                   # punctuation stays outside
+    gap = [sp(0, "https://www.uni.de/", 0, 80), sp(1, "info", 84, 100)]                      # 0.44 em: a word gap
+    assert len(_join_wrapped_url(gap, 0)[0]) == 1

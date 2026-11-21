@@ -495,7 +495,7 @@ def fig00():
           ("H", "word spans, lines, XY-cut regions and columns")],
          ["grounded spans, lines, graphics, regions; content digest per page"]),
         ("R", "Router (pipeline auto only)", "after layout",
-         [("H", "rules R0–R4 on document features choose **baseline**, **hybrid** or **preserve**; "
+         [("H", "rules R0–R4 on document features choose **baseline**, **hybrid**, **figures** or **preserve**; "
                 "the chosen pipeline continues after layout")],
          ["route decision + reason"]),
         ("3", "Document Structure Analysis", "structure",
@@ -895,8 +895,9 @@ def fig03a():
     top = y
     steps = [
         ("Detect artifacts", "H",
-         ["• lines in the top/bottom 7 % band repeating on ≥ 2 pages (digits normalised) or matching a page-number "
-          "pattern → `Pagination`",
+         ["• content completely outside the visible page area → `Layout` artifact (D51)",
+          "• lines in the top/bottom 7 % band repeating on ≥ 2 pages (digits normalised), matching a page-number "
+          "pattern, or a single “running title + page number” line (D58) → `Pagination`",
           "• author `/Artifact` text inside a Form XObject stays an artifact",
           "• margin graphics, repeated images, background shadings"]),
         ("Detect tables", "H",
@@ -904,7 +905,8 @@ def fig03a():
           "all cells bold, or a ruled background."]),
         ("Detect figures", "H",
          ["Raster images > 0.4 % of the page; vector clusters of ≥ 4 paths and ≥ 2500 pt²; a cluster absorbs at "
-          "most 150 characters of text. hybrid: single complex paths (logos) as candidates the VLM must confirm."]),
+          "most 150 characters of text. A line of glyph-sized paths in the text (outlined equation) is a Figure, then a "
+          "formula candidate (D59). hybrid: single complex paths (logos) as candidates the VLM must confirm."]),
         ("Segment lines into blocks", "H", []),
         ("Classify blocks", "H", ["Headings, list items, captions, TOC entries (rules on the right)."]),
         ("Merge continuations", "H", ["Paragraphs split across columns or pages."]),
@@ -1081,7 +1083,8 @@ def fig04():
          ["• document language: the catalog `/Lang`, replaced when lingua contradicts it with confidence ≥ 0.9 over "
           "≥ 50 words (D37); otherwise lingua (restricted to the expected languages), stop words as fallback",
           "• passage `Lang`: from 6 words at confidence ≥ 0.9",
-          "• title: metadata > cover display text (D35) > first H1 > largest line on page 1 > file name; "
+          "• title: metadata > cover display text (D35) > first H1 > largest line on page 1 > running header/footer "
+          "(D57, from 3 words since D58) > file name; "
           "placeholders (“Untitled”, “Microsoft Word - …”, file names) rejected",
           "• alt text derived from the caption (`alt_text_fallback: caption`), flagged `needs_review`",
           "• very small or repeated images → artifact",
@@ -1092,8 +1095,8 @@ def fig04():
           "• the writer sets it before the text operator and restores the original after it (D34)"]),
         ("formula_recognition", "LG", "when: maybe_formulas (figures > 0 or math-font characters > 0)", True,
          ["• PP-DocLayout finds formula boxes; boxes are matched to Figures or to the text inside the box",
-          "• LaTeX: PP-FormulaNet (baseline) or the VLM, cross-checked with PP-FormulaNet (hybrid; disagreement "
-          "flagged as `enrich.formula_disagreement`)",
+          "• only on candidate pages: Figures that render mostly white, math fonts, math characters except arrows (D50)",
+          "• LaTeX: PP-FormulaNet (baseline) or the VLM (hybrid); PP-FormulaNet in hybrid only if the VLM fails (D50)",
           "• `/Alt`: spoken text from the VLM or the rule reader `latex_speech`; MathML via latex2mathml",
           "• label “(1) …” → Caption of the formula; inline formulas (detector confidence ≥ 0.75) → Formula child "
           "of the P"]),
@@ -1539,10 +1542,14 @@ def fig08():
     arrow(f, [(DX, cy + DH / 2), (DX, y + 20 - 1)])
     tag(f, DX + 8, y + 4, "no", 13)
     y += 20
+    b = rule(y, ["**R2c** · captions or large images,", "no scan, VLM available?"], "figures", "G",
+             "baseline + VLM alt text and long descriptions (D56)")
+    y = vgap(f, DX, y + DH, 30)
+    tag(f, DX + 8, y - 10, "no", 13)
     b = rule(y, ["**R3** · scanned or", "OCR pages?"], "baseline", "H", "deterministic structure on the OCR text layer")
     y = vgap(f, DX, y + DH, 30)
     tag(f, DX + 8, y - 10, "no", 13)
-    h = route_box(f, DX - 170, y, 340, "R4 · baseline", "H", "default: born-digital, figures captioned or absent")
+    h = route_box(f, DX - 170, y, 340, "R4 · baseline", "H", "default: born-digital, no figures or no VLM")
     y += h + 26
     arrow(f, [(DX, y - 26), (DX, y - 1)])
     y += iobar(f, 40, y, 920, "RESULT", "Selected pipeline continues on the prelude IR",
@@ -1550,7 +1557,7 @@ def fig08():
                 "• Decision `route` (rule, reason, features, fallback flag) in the IR; `execution_report.json` records "
                 "requested and selected pipeline, rule and reason",
                 "• thresholds from `auto.yaml`: `uncaptioned_figures_min: 1`, `formula_chars_min: 20`, "
-                "`prefer_genai: true`"])
+                "`prefer_genai: true`, `captioned_figures_genai: true`"])
     legend(f, optional=True)
     return f
 
@@ -1791,7 +1798,7 @@ def fig11():
             ("Pipeline YAML", ["declarative steps per stage, validated with Pydantic and the registry"],
              "plan: one base configuration with derived variants"),
             ("Engine", ["conditions, capability check, fallbacks, cache, IR validation, snapshots, rollback"], None),
-            ("Router (auto)", ["rules R0–R4 on document features select baseline, hybrid or preserve"], None)]),
+            ("Router (auto)", ["rules R0–R4 on document features select baseline, hybrid, figures or preserve"], None)]),
         ("Ports", INK, [
             ("StageAdapter", ["one interface for all technologies; seven stages from parse to validate"], None),
             ("Intermediate Representation", ["DocumentIR 1.1.0: typed, versioned, validated between stages"],

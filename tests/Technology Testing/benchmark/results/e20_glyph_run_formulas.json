@@ -1,0 +1,235 @@
+{
+ "experiment": "E20: D59 glyph runs (outlined equations) as Figure -> local formula recognition; pdfeval PER-19-S1 1.2.0 lists Formula elements (catalogue 1.10.0, ADR-0020)",
+ "date": "2026-11-21",
+ "trigger": "author's run on 01030000000111.pdf (auto -> figures, run-54d8563bd8a1): three display equations drawn as 34 paths became 34 Layout artifacts; formula_recognition checked 0 pages; pdfeval PER-19-S1 = 0.5 (equations missing)",
+ "d59_dry_run": {
+  "method": "rule_based (tables off) on the newest layout snapshot per source in var/storage/runs, no AI",
+  "documents": 57,
+  "hits": [
+   {
+    "source": "01030000000111.pdf",
+    "run": "run-54d8563bd8a1",
+    "pages": 1,
+    "glyph_run_figures": [
+     [
+      1,
+      [
+       57,
+       221,
+       132,
+       238
+      ],
+      8
+     ],
+     [
+      1,
+      [
+       57,
+       163,
+       162,
+       184
+      ],
+      12
+     ],
+     [
+      1,
+      [
+       57,
+       106,
+       172,
+       126
+      ],
+      14
+     ]
+    ]
+   },
+   {
+    "source": "test5.pdf",
+    "run": "run-fbee9ce28a1c",
+    "pages": 25,
+    "glyph_run_figures": [
+     [
+      1,
+      [
+       108,
+       698,
+       179,
+       710
+      ],
+      7
+     ]
+    ]
+   }
+  ],
+  "note": "test5.pdf: the outlined 'ChatGPT' logo word becomes a Figure (was artifacts)"
+ },
+ "d59_end_to_end": {
+  "input": "opendataloader_pdfs/01030000000111.pdf",
+  "pipeline": "baseline (no generation AI; PP-DocLayout + PP-FormulaNet local)",
+  "runs": {
+   "on": "run-da0ecaa73119",
+   "off": "run-7cc3b562e98c"
+  },
+  "pdfa11y": {
+   "on": "3 Formula elements with MathML and spoken alt ('v equals k over r'; 'the fraction with numerator v squared and denominator 2 g plus z equals C'; 'the fraction with numerator k squared and denominator 2 g r squared plus z equals C'), veraPDF 0",
+   "off": "34 Layout artifacts, no Formula, veraPDF 0"
+  },
+  "pdfeval_1_9_0": {
+   "off": {
+    "T": 0.98,
+    "S": 0.8343,
+    "Q": 0.9072,
+    "status": "baseline_not_met",
+    "catalogue": "1.9.0",
+    "integrity": "passed",
+    "verapdf_ua1_failed_rules": 0,
+    "rules": {
+     "PER-14-D1": [
+      "not_applicable",
+      null
+     ],
+     "PER-14-S1": [
+      "not_applicable",
+      null
+     ],
+     "PER-19-S1": [
+      "fail",
+      0.5
+     ]
+    }
+   },
+   "on": {
+    "T": 0.9811,
+    "S": 0.8342,
+    "Q": 0.9077,
+    "status": "baseline_not_met",
+    "catalogue": "1.9.0",
+    "integrity": "passed",
+    "verapdf_ua1_failed_rules": 0,
+    "rules": {
+     "PER-14-D1": [
+      "pass",
+      1.0
+     ],
+     "PER-14-S1": [
+      "pass",
+      0.8333
+     ],
+     "PER-19-S1": [
+      "fail",
+      0.5
+     ]
+    }
+   }
+  },
+  "pdfeval_1_10_0": {
+   "off": {
+    "T": 0.98,
+    "S": 0.8343,
+    "Q": 0.9072,
+    "status": "baseline_not_met",
+    "catalogue": "1.10.0",
+    "integrity": "passed",
+    "verapdf_ua1_failed_rules": 0,
+    "rules": {
+     "PER-14-D1": [
+      "not_applicable",
+      null
+     ],
+     "PER-14-S1": [
+      "not_applicable",
+      null
+     ],
+     "PER-19-S1": [
+      "fail",
+      0.5
+     ]
+    }
+   },
+   "on": {
+    "T": 0.9811,
+    "S": 0.8661,
+    "Q": 0.9236,
+    "status": "baseline_not_met",
+    "catalogue": "1.10.0",
+    "integrity": "passed",
+    "verapdf_ua1_failed_rules": 0,
+    "rules": {
+     "PER-14-D1": [
+      "pass",
+      1.0
+     ],
+     "PER-14-S1": [
+      "pass",
+      0.8333
+     ],
+     "PER-19-S1": [
+      "pass",
+      1.0
+     ]
+    }
+   }
+  }
+ },
+ "per19_formula_ab": {
+  "method": "PER-19-S1 alone, prompt 1.2 (figures only) vs 1.3 (figures and formulas), pages with Formula elements (max 3 per document) of the newest output of GPT.pdf, arxiv_1706.03762.pdf, 01030000000030.pdf and the D59 output of 111; one run",
+  "rows": [
+   {
+    "doc": "01030000000111.pdf",
+    "item": "page 1",
+    "formulas": 3,
+    "old": 2.0,
+    "new": 4.0,
+    "old_rationale": "Der extrahierte Text gibt den Fließtext korrekt wieder, aber die sichtbaren mathematischen Gleichungen (1), (2) und (3) fehlen vollständig. Diese sind kein Teil einer Abbildung und müssen extrahiert werden. Dadurch ist die Extraktion nur teilweise korrekt.",
+    "new_rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Die Abbildung (Fig. 8.1) ist als getaggte Abbildung mit Alternativtext vorhanden, der den in der Grafik enthaltenen Text abdeckt. Die drei Formeln sind als getaggte Formeln mit Alternativtext vorhanden und daher abgedeckt. Es sind keine Fehler im extrahierten Text erkennbar."
+   },
+   {
+    "doc": "output.pdf",
+    "item": "page 6",
+    "formulas": 6,
+    "old": 2.0,
+    "new": 4.0,
+    "old_rationale": "Der extrahierte Text gibt den sichtbaren Text außerhalb der Formelbilder korrekt wieder (Überschriften, Beschreibungen, chemische Notation, Inline-Mathe). Die fünf als Bilder eingebetteten Formeln (E=mc^2, Integral, Summe, bedingte Wahrscheinlichkeit, Determinante) fehlen jedoch vollständig im extrahierten Text, da sie ohne Alternativtext oder MathML vorliegen. Somit ist der Text nur teilweise korrekt extrahierbar.",
+    "new_rationale": "Der sichtbare Text der Seite ist vollständig und korrekt im extrahierten Text enthalten. Die Formeln sind als getaggte Abbildungen mit Alternativtext vorhanden und daher abgedeckt. Es wurden keine Fehler wie zerstückelte Wörter oder falsche Zeichen festgestellt."
+   },
+   {
+    "doc": "output.pdf",
+    "item": "page 2",
+    "formulas": 3,
+    "old": 4.0,
+    "new": 4.0,
+    "old_rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Es sind keine fehlenden Textpassagen, Zeichenfehler oder zerstückelten Wörter erkennbar. Die Überschriften und Absätze sind korrekt übernommen.",
+    "new_rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Es sind keine Fehler wie zerstückelte Wörter, falsche Zeichen oder Dopplungen erkennbar. Die auf der Seite vorhandenen Formeln sind als getaggte Formeln mit Alternativtext ausgezeichnet und daher gemäß Regel abgedeckt."
+   },
+   {
+    "doc": "output.pdf",
+    "item": "page 3",
+    "formulas": 1,
+    "old": 4.0,
+    "new": 4.0,
+    "old_rationale": "Der sichtbare Text außerhalb der Abbildung ist vollständig und korrekt extrahiert. Die Diagrammbeschriftungen sind durch den Alternativtext der getaggten Abbildung abgedeckt. Keine Fehler im extrahierten Text.",
+    "new_rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Die Abbildung (Diagramm) und die Formel sind als getaggte Objekte mit Alternativtext vorhanden, sodass deren Inhalt abgedeckt ist. Es wurden keine Fehler wie zerstückelte Wörter, falsche Zeichen oder Dopplungen im extrahierten Text festgestellt."
+   },
+   {
+    "doc": "output.pdf",
+    "item": "page 4",
+    "formulas": 4,
+    "old": 3.0,
+    "new": 3.0,
+    "old_rationale": "Der extrahierte Text gibt den sichtbaren Text weitgehend korrekt wieder. Es fehlen jedoch die Beschriftungen der linken Abbildung ohne Alternativtext (MatMul, SoftMax, Mask (opt.), Scale, Q K V), und in der Fußnote wird das Summenzeichen als '(cid:80)' fehlerhaft dargestellt. Dies sind kleine, aber konkrete Abweichungen.",
+    "new_rationale": "Der Fließtext der Seite ist weitgehend korrekt und vollständig extrahiert. Es gibt jedoch zwei Mängel: Die linke Abbildung (Scaled Dot-Product Attention) hat keinen Alternativtext, daher fehlen ihre internen Beschriftungen (z. B. MatMul, SoftMax, Mask (opt.), Scale, Q, K, V) im extrahierten Text. Zudem enthält die Fußnote einen OCR-Fehler: '(cid:80)' statt des Summenzeichens. Diese Fehler sind klein im Verhältnis zur gesamten Seite, daher 'korrekt mit kleinen Fehlern'."
+   },
+   {
+    "doc": "output.pdf",
+    "item": "page 1",
+    "formulas": 3,
+    "old": 2.0,
+    "new": 2.0,
+    "old_rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite nur teilweise korrekt wieder. Er enthält erhebliche Fehler: Der Anfang des extrahierten Textes stammt von einer anderen Seite (Seite 316), die Überschrift 'Combinatorial Cosmology' und die DOI fehlen, und die Seitennummer ist falsch (316 statt 317). Der eigentliche Fließtext der Seite 317 ist jedoch weitgehend vorhanden.",
+    "new_rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite weitgehend wieder, enthält jedoch zahlreiche falsche Zeichen (z.B. '¼' statt '=', '�' statt Minus) und zusätzlich Text von einer anderen Seite ('Probability, Combinatorics and Control', '316'), der auf der abgebildeten Seite nicht vorkommt. Daher ist die Extraktion nur teilweise korrekt."
+   }
+  ],
+  "credits": 0.006686
+ },
+ "judge": "DeepSeek-V4-Flash via uniGPT, temperature 0, quick, one run; end-to-end with --original"
+}

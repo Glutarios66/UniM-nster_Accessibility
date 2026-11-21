@@ -25,10 +25,11 @@ steps:                         # executed in order; stages must be non-decreasin
     cache: true                # override the cache policy for this step
 cache: {enabled: true, stages: [parse, text_recovery, layout]}
 router:                        # only for kind: auto
-  routes: {baseline: baseline, hybrid: hybrid, preserve: preserve}
+  routes: {baseline: baseline, hybrid: hybrid, preserve: preserve, figures: figures}
   uncaptioned_figures_min: 1
   formula_chars_min: 20
   prefer_genai: true
+  captioned_figures_genai: true  # D56: captioned figures -> route "figures" when a VLM is available (R2c)
 ```
 
 A stage may hold several steps (a chain). For example, `enrich` can be
@@ -39,8 +40,9 @@ A stage may hold several steps (a chain). For example, `enrich` can be
 
 | Name | Strategy | Structure | Enrich | Writer mode | Needs |
 |---|---|---|---|---|---|
-| `baseline` | deterministic | `rule_based` | `rule_semantics` + `contrast_repair` + `formula_recognition` (optional, `maybe_formulas`) | rebuild | nothing (veraPDF, RapidOCR/PaddleOCR/Tesseract optional) |
-| `hybrid` | native + LLM/VLM | `llm_refine` (rules + LLM, ID-grounded) + `genai_tables` (optional; LLM table cells behind drawn cues, D31) | `rule_semantics` + `contrast_repair` + `formula_recognition` (VLM + PP-FormulaNet, `maybe_formulas`) + `genai_alt_text` + `genai_long_description` (both optional) | rebuild | `llm` role (else **unavailable**) |
+| `baseline` | deterministic | `rule_based` | `rule_semantics` + `contrast_repair` + `formula_recognition` (optional, `maybe_formulas`) + `navigation_links` + `word_spaces` (D52) | rebuild | nothing (veraPDF, RapidOCR/PaddleOCR/Tesseract optional) |
+| `hybrid` | native + LLM/VLM | `llm_refine` (rules + LLM, ID-grounded) + `genai_tables` (optional; LLM table cells behind drawn cues, D31) | `rule_semantics` + `contrast_repair` + `formula_recognition` (VLM; PP-FormulaNet only if the VLM fails, D50; `maybe_formulas`) + `genai_alt_text` + `genai_long_description` (both optional) + `navigation_links` + `word_spaces` (D52) | rebuild | `llm` role (else **unavailable**) |
+| `figures` | deterministic + VLM for figures (D56) | `rule_based` | as `baseline`, plus `genai_alt_text` + `genai_long_description` (both optional, `has_figures`) after `formula_recognition` | rebuild | `vlm` role for the figure steps; without it they are skipped and the result equals `baseline` |
 | `image_first` | multimodal, experimental | `vlm_page_structure` (VLM regions aligned to lines/graphics) | `rule_semantics` + `contrast_repair` | rebuild | `vlm` role (else **unavailable**) |
 | `preserve` | keep existing tags | `existing_tags` (+ verified improvements) | `rule_semantics` + `genai_alt_text` + `genai_long_description` (both optional) | preserve | a usable structure tree |
 | `auto` | routing (default) | chosen by the router | chosen | chosen | — |
@@ -65,7 +67,7 @@ each adapter's JSON schema for its parameters. The most relevant are:
 
 * `rule_based`: `heading_size_ratio`, `margin_ratio`, `sections`,
   `merge_continuations`, `detect_tables`, `min_figure_area_ratio`,
-  `vector_figure_min_paths`.
+  `vector_figure_min_paths`, `running_line_artifacts` (D58, true), `vector_glyph_runs` (D59, true).
 * `rule_semantics`: `alt_text_fallback: caption|none`, `default_lang`,
   `min_lang_confidence`, `correct_catalog_lang` (true), `catalog_lang_min_conf` (0.9),
   `catalog_lang_min_words` (50) (D37).

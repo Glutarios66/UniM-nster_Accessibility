@@ -38,6 +38,16 @@ def _migrate_1_0_to_1_1(d: dict[str, Any]) -> tuple[str, dict[str, Any]]:
 MIGRATIONS["1.0.0"] = _migrate_1_0_to_1_1
 
 
+def _migrate_1_1_to_1_2(d: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+    # 1.2 only adds the optional TextSpan fields space_char_after / space_char_before (D52); in a 1.1 document they
+    # are absent (None), and word_spaces then falls back to space_after.
+    d["schema_version"] = "1.2.0"
+    return "1.2.0", d
+
+
+MIGRATIONS["1.1.0"] = _migrate_1_1_to_1_2
+
+
 class IRVersionError(ValueError):
     pass
 

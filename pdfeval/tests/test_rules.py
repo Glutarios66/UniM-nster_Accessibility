@@ -60,6 +60,9 @@ CASES = {
     "UND-01-D3": ("good", "german_en", "untagged"),
     "UND-03-D1": ("good", "mut_unicode_destroyed", "scanned"),
     "UND-03-D2": ("good", "mut_spaces_as_kerning", "untagged"),
+    "UND-03-D3": (None, None, "good"),          # ADR-0017: no ActualText in the fixtures; fail/pass cases in test_coherence_checks
+    "PER-09-D3": (None, None, "good"),          # one-column fixtures; cases in test_coherence_checks
+    "PER-13-D3": ("good", None, "minimal"),
     "UND-04-D1": ("minimal", "good", None),
     "UND-07-D1": (None, "defects", "good"),
     "UND-08-D1": ("good", "defects", "minimal"),

@@ -1,7 +1,7 @@
 # 43 synthetisierte Anforderungen (Masterarbeit, Tabelle 3; Stufe/Typ laut Auftrag).
 # references.* sind wörtlich aus Tabelle 3 übernommen. Unstimmigkeiten werden NICHT still korrigiert,
 # sondern unter `discrepancies` dokumentiert (siehe docs/catalog-discrepancies.md).
-catalog_version: "1.5.0"  # 1.5.0: PER-11-D2 1.3.0 (nummerierte Überschriften keine Listen); 1.4.0: Fehlalarme reduziert in PER-11-D2 1.2.0, PER-04-D2, UND-09-D1, PER-03-S1 1.1.0 (ADR-0015); 1.2.0: PER-13-S2 (visible data tables tagged), ADR-0011; 1.3.0: PER-08-S1 1.2.0 (falsch getaggte Überschriften), PER-13-S1 1.1.0 (Headers/ID/Spans im Raster), ADR-0013
+catalog_version: "1.11.0"  # 1.11.0: PER-20-D1 1.1.0 (Fließtext in Figure = Sätze); 1.10.0: PER-19-S1 1.2.0 (Formula-Elemente mit Alt in der Eingabe, ADR-0020); 1.9.0: PER-19-S1 1.1.0 (Abbildungen mit Alt in der Eingabe, ADR-0019); 1.8.0: PER-07-S1 1.1.0 (Gliederung mit Inhaltsblöcken, ADR-0018); 1.7.0: PER-09-D3, PER-13-D3, UND-03-D3 (ADR-0017); 1.6.0: UND-03-D2 1.1.0 (ActualText mit Leerzeichen bzw. Alt einer Formel/Abbildung deckt Wortabstände, ADR-0016); 1.5.0: PER-11-D2 1.3.0 (nummerierte Überschriften keine Listen); 1.4.0: Fehlalarme reduziert in PER-11-D2 1.2.0, PER-04-D2, UND-09-D1, PER-03-S1 1.1.0 (ADR-0015); 1.2.0: PER-13-S2 (visible data tables tagged), ADR-0011; 1.3.0: PER-08-S1 1.2.0 (falsch getaggte Überschriften), PER-13-S1 1.1.0 (Headers/ID/Spans im Raster), ADR-0013
 source: "Design_And_Implementation_of_an_Open_Source_API_Framework_for_PDF_Accessibility_Using_GenAI-55.pdf, Table 3"
 requirements:
   - {id: PER-01, principle: perceivable, guideline: "1.1 Text Alternatives", title: "Informative figures and alternative text", title_de: "Alternativtext für informative Abbildungen", tier: core, type: H,

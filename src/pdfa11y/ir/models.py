@@ -24,7 +24,7 @@ from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
-IR_SCHEMA_VERSION = "1.1.0"  # 1.1: generated navigation annotations, Reference role
+IR_SCHEMA_VERSION = "1.2.0"  # 1.1: generated navigation annotations, Reference role; 1.2: TextSpan.space_char_*
 
 
 def utcnow() -> str:
@@ -203,7 +203,10 @@ class TextSpan(_Model):
     existing_mcid: Optional[int] = None
     invisible: bool = False  # text render mode 3 (e.g. OCR layer)
     unicode_ok: bool = True  # False if glyphs lacked a Unicode mapping
-    space_after: bool = False
+    space_after: bool = False  # a word break follows: a whitespace glyph, or a gap that split the operator's glyphs
+    # D52: a whitespace *character* follows / precedes inside the same text operator (None = not recorded, IR before D52)
+    space_char_after: Optional[bool] = None
+    space_char_before: Optional[bool] = None
     source_artifact: bool = False  # every glyph was inside an /Artifact marked-content sequence of the source
 
 

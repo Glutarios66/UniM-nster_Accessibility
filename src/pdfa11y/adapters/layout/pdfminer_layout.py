@@ -26,6 +26,9 @@ def nbox(b: BBox, w: float, h: float) -> BBox:
 class LayoutParams(AdapterParams):
     word_gap_em: float = 0.18  # glyph gap (in font-size units) that starts a new word span
     col_gap_em: float = 1.2  # minimum gutter width (em) for a vertical XY-cut
+    # D53: narrower gutters (from this width) count only between two wide text columns with >= 4 rows side by side;
+    # 0 = off (L-LAY-01)
+    narrow_col_gap_em: float = 0.6
     line_overlap: float = 0.5  # vertical overlap ratio for spans on the same line
     include_invisible_text: bool = True  # OCR text layers (render mode 3) are real content
 
@@ -105,8 +108,12 @@ def _build_spans(pi: int, glyphs: list[GlyphRec], page: PageIR, params: LayoutPa
         gs = by_op[op]
         cur: list[GlyphRec] = []
 
-        def flush(space_after: bool) -> None:
+        lead_space = [False]  # a whitespace glyph came before the next run of this operator
+
+        def flush(space_after: bool, char: bool = False) -> None:
             if not cur:
+                if char:
+                    lead_space[0] = True
                 return
             text = "".join(g.text for g in cur)
             x0 = min(g.bbox[0] for g in cur); y0 = min(g.bbox[1] for g in cur)
@@ -124,14 +131,16 @@ def _build_spans(pi: int, glyphs: list[GlyphRec], page: PageIR, params: LayoutPa
                 italic=bool(ITALIC_RE.search(f.fontname)), color=f.color, splittable=not in_form,
                 in_form_xobject=in_form, existing_mcid=f.existing_mcid, invisible=f.render_mode == 3,
                 unicode_ok=not any(g.text.startswith("(cid:") for g in cur), space_after=space_after,
+                space_char_after=char, space_char_before=lead_space[0],
                 source_artifact=all(g.in_artifact for g in cur),
             ))
             cur.clear()
+            lead_space[0] = False
 
         prev: Optional[GlyphRec] = None
         for g in gs:
             if not g.text or g.text.isspace():
-                flush(True)
+                flush(True, char=bool(g.text))
                 prev = None
                 continue
             if prev is not None and not g.in_form:
@@ -186,7 +195,7 @@ def _build_lines_regions(page: PageIR, params: LayoutParams) -> None:
         return
     boxes = [Box(s.bbox.x0, s.bbox.y0, s.bbox.x1, s.bbox.y1, max(s.font_size, 1.0), s) for s in spans]
     stats = CutStats()
-    leaves = xycut(boxes, col_gap_em=params.col_gap_em, stats=stats)
+    leaves = xycut(boxes, col_gap_em=params.col_gap_em, stats=stats, narrow_gap_em=params.narrow_col_gap_em)
     em = median(s.font_size for s in spans) or 10.0
     page.features.column_count = column_count(leaves, page.height, em)
     lines: list[Line] = []

@@ -28,11 +28,13 @@ uniGPT (decision D27). Processing is asynchronous. An upload is accepted at once
 query the status and download the result. A worker embedded in the API process takes queued runs from the
 database and executes each of them in a separate child process with a hard time limit of 1800\,s (decision D10).
 
-On the university VM, this worker is configured to execute one run at a time
-(\texttt{PDFA11Y\_WORKER\_CONCURRENCY=1}). It always takes the oldest waiting run, so the queue is processed strictly
-in the order of arrival. If three users submit a document at the same moment, all three uploads are accepted, but
-the second run starts only when the first has finished, and the third only when the second has finished. No request
-is rejected for this reason; the waiting time of a user is the sum of the run times of the runs submitted before.
+Until 20~November~2026, this worker was configured on the university VM to execute one run at a time
+(\texttt{PDFA11Y\_WORKER\_CONCURRENCY=1}); since then it executes two (Section~\ref{sec:ch6-memory}). It always takes
+the oldest waiting run, so the queue is processed strictly in the order of arrival. With one run at a time, three
+documents submitted at the same moment were all accepted, but the second run started only when the first had
+finished, and the third only when the second had finished. With two, the first two start at once and the third waits
+for the first free worker. No request is rejected for this reason; the waiting time of a user is the time until
+enough of the runs submitted before have finished.
 Measured run times on the VM range from 186\,s for the 13-page \texttt{GPT.pdf} with the \texttt{auto} pipeline
 (evaluation E10) to a 34-page scanned contract that reached the time limit of 1800\,s (limitation L-OPS-14). A single
 long run can therefore delay all following users by up to half an hour.
@@ -70,7 +72,10 @@ to 2.9\,GB. Two runs started at the same time took 105 and 108\,s, and the memor
 documents were therefore finished after 108\,s instead of about 162\,s one after the other; each run was slower
 because both shared the eight processors. Memory is thus no longer the limiting factor for parallel runs on the VM
 as long as the PaddleOCR fallback is not used; in the run database of the VM, no fallback from RapidOCR to PaddleOCR
-was recorded. The setting of one run at a time was nevertheless kept until a decision on it is taken.
+was recorded. On this basis the VM was switched to two parallel runs on 20~November~2026. A check with two runs
+queued at the same moment showed that both were taken by different worker threads within the same second and ran
+side by side (105.7\,s and 45.8\,s, without GenAI). Two simultaneous runs that both fall back to PaddleOCR could still
+exceed the memory limit of the service (14\,GB); this case has no safeguard.
 
 More users therefore do not necessarily require more memory. With the current configuration, the same memory serves
 any number of users, but the waiting time grows with the length of the queue. More memory, or less memory per run,
@@ -109,7 +114,7 @@ Table~\ref{tab:ch6-scaling} relates these approaches to the current state of \em
 \begin{table}[htbp]
   \centering
   \caption[Scaling approaches and their state]{Common scaling approaches and their state in \emph{MuensterPDF
-    Remediation} on the university VM (2026-11-20).}
+    Remediation} on the university VM (2026-11-20, after the switch to two parallel runs).}
   \label{tab:ch6-scaling}
   \small
   \begin{tabularx}{\textwidth}{@{}lXl@{}}
@@ -119,7 +124,7 @@ Table~\ref{tab:ch6-scaling} relates these approaches to the current state of \em
     Queue, asynchronous processing & database queue, one child process per run, status queries (D10) & implemented \\
     Quotas per user & runs per day, pages, requests per minute, expiry per API key & implemented \\
     Lower resource needs per job & RapidOCR instead of PaddleOCR as default (D47) & partial \\
-    Parallel runs on one machine & possible (\texttt{PDFA11Y\_WORKER\_CONCURRENCY}), set to 1 on the VM & configuration \\
+    Parallel runs on one machine & two runs on the VM since 2026-11-20 (\texttt{PDFA11Y\_WORKER\_CONCURRENCY=2}) & implemented \\
     Fair scheduling between users & queue strictly in order of arrival & not implemented \\
     GenAI budget per user & one shared uniGPT budget for all keys (L-OPS-17) & not implemented \\
     Horizontal scaling & several worker processes can share one database (D10); SQLite and local storage do not
@@ -137,8 +142,8 @@ For the scale of this work, with a small group of users at the university, the c
 it needs a single machine, and the queue ensures that no request is lost under load. For a service with many
 simultaneous users, the approaches above suggest an order of steps, from the least to the most effort:
 \begin{enumerate}
-  \item Execute two runs in parallel, which the memory measurement on the VM allows (Section~\ref{sec:ch6-memory}),
-    and keep the memory-intensive PaddleOCR fallback from running in two runs at once.
+  \item Keep the memory-intensive PaddleOCR fallback from running in two runs at once; two parallel runs as such are
+    configured since 20~November~2026 (Section~\ref{sec:ch6-memory}).
   \item Replace the strict order of arrival with a queue that alternates between API keys, and introduce a GenAI
     budget per key.
   \item Move the job state to a database server such as PostgreSQL and the files to shared object storage, so that

@@ -249,6 +249,18 @@ def _block_owner(ctx: CheckContext, page: int, mcid) -> Optional[int]:
     return idx
 
 
+def _replacement_owner(ctx: CheckContext, page: int, mcid) -> Optional[int]:
+    """Nearest structure element above the MCID whose text replaces the glyphs for readers: an /ActualText that
+    contains a space (ISO 32000-1 14.9.4), or the /Alt of a Formula or Figure (14.9.3)."""
+    for i in _ancestor_idx(ctx, page, mcid):
+        el = ctx.facts.elems[i]
+        if el.actual_text and any(c.isspace() for c in el.actual_text):
+            return i
+        if el.alt and el.alt.strip() and ctx.role(el) in ("Formula", "Figure"):
+            return i
+    return None
+
+
 @check("word_breaks_content_order")
 def word_breaks_content_order(ctx: CheckContext, rule) -> list[Finding]:
     """Word gaps inside a line that exist only geometrically (no space character in the content).
@@ -256,8 +268,12 @@ def word_breaks_content_order(ctx: CheckContext, rule) -> list[Finding]:
     Readers that follow the characters (instead of inferring spaces from glyph positions) glue such words together.
     A gap counts as a word gap when two consecutive glyphs of the same block element sit on the same baseline at least
     0.25 em apart (pdfeval's own text extraction inserts a space from 0.15 em). Letter-spaced runs (wide gaps before
-    and after) and line ends are not counted."""
-    total = missing = 0
+    and after) and line ends are not counted.
+
+    Since rule version 1.1.0 (ADR-0016) a gap is not counted as missing when both glyphs lie under the same structure
+    element whose /ActualText contains spaces, or under the same Formula/Figure with /Alt: readers get that text
+    instead of the glyphs."""
+    total = missing = covered = 0
     examples: list[str] = []
     for p in ctx.facts.pages:
         gl = [g for g in p.glyphs if not g.artifact and g.render_mode != 7 and not g.in_form]
@@ -287,6 +303,10 @@ def word_breaks_content_order(ctx: CheckContext, rule) -> list[Finding]:
                 continue  # letter-spaced text: every glyph is set apart
             if a.mcid != b.mcid and _block_owner(ctx, p.index, a.mcid) != _block_owner(ctx, p.index, b.mcid):
                 continue  # different blocks: a reader separates them anyway
+            owner = _replacement_owner(ctx, p.index, a.mcid)
+            if owner is not None and owner == _replacement_owner(ctx, p.index, b.mcid):
+                covered += 1
+                continue  # both glyphs under one ActualText with spaces, or one Formula/Figure with /Alt
             missing += 1
             if len(examples) < 8:
                 ia, ib = vis[k - 1][0], vis[k][0]
@@ -300,7 +320,9 @@ def word_breaks_content_order(ctx: CheckContext, rule) -> list[Finding]:
     ok = share <= max_share
     return [Finding("pass" if ok else "fail",
                     f"{missing} von {total} Wortabständen innerhalb von Zeilen sind nur geometrisch kodiert, ohne "
-                    f"Leerzeichen ({share:.1%}, Schwelle {max_share:.0%})", M_CR,
+                    f"Leerzeichen ({share:.1%}, Schwelle {max_share:.0%})"
+                    + (f"; {covered} weitere durch ActualText mit Leerzeichen oder Alt einer Formel/Abbildung abgedeckt"
+                       if covered else ""), M_CR,
                     evidence=", ".join(examples) or None,
                     hint=None if ok else "Wortabstände sind nur als Verschiebung kodiert; echte Leerzeichen einfügen "
                                          "oder ActualText mit Leerzeichen setzen (ISO 32000-1 14.8.2.5)")]
@@ -481,4 +503,40 @@ def orientation_not_forced(ctx: CheckContext, rule) -> list[Finding]:
                                "inhaltlich nötig ist, ist manuell zu prüfen", M, page=p.index))
     if not out:
         out.append(Finding("not_applicable", "Kein Text", M))
+    return out
+
+
+# --- ADR-0017: /ActualText of a text block must reproduce its glyphs ------------------------------------------------
+TEXT_BLOCK_ROLES = {"P", "H", "H1", "H2", "H3", "H4", "H5", "H6", "LBody", "Lbl", "Caption", "TD", "TH", "TOCI",
+                    "BlockQuote"}
+
+
+def _bare(s: str) -> str:
+    s = unicodedata.normalize("NFKC", s)
+    return "".join(ch for ch in s if not ch.isspace() and ch not in "-­‐‑")
+
+
+@check("actual_text_matches_content")
+def actual_text_matches_content(ctx: CheckContext, rule) -> list[Finding]:
+    """An /ActualText on a text block replaces its glyphs for readers. It may add spaces, join hyphenated words or
+    resolve ligatures, but it must not drop, add or reorder characters (e.g. letters of a neighbouring column or a
+    rotated margin label pulled into the block)."""
+    out = []
+    for e in ctx.facts.elems:
+        if not e.actual_text or ctx.role(e) not in TEXT_BLOCK_ROLES:
+            continue
+        glyphs = ctx.facts.elem_text(e.idx, 20000)
+        if len(_bare(glyphs)) < 10:
+            continue
+        a, g = _bare(e.actual_text), _bare(glyphs)
+        if a == g:
+            out.append(Finding("pass", "ActualText entspricht dem Glyphentext (bis auf Leerraum, Trennstriche)", M,
+                               element=ctx.path_of(e.idx)))
+            continue
+        i = next((k for k, (x, y) in enumerate(zip(a, g)) if x != y), min(len(a), len(g)))
+        out.append(Finding("fail", f"ActualText weicht vom Glyphentext ab ({len(a)} gegen {len(g)} Zeichen ohne "
+                                   f"Leerraum, erste Abweichung an Stelle {i})", M, element=ctx.path_of(e.idx),
+                           evidence=f"ActualText „…{e.actual_text[max(0, i - 20):i + 30]}…“ / Glyphen „…{g[max(0, i - 15):i + 25]}…“"))
+    if not out:
+        return [Finding("not_applicable", "Keine Textblöcke mit ActualText", M)]
     return out

@@ -1,0 +1,57 @@
+{
+ "experiment": "E22: D61 shared FontDescriptor of non-embedded fonts",
+ "date": "2026-11-21",
+ "trigger": "author's run on 01030000000038.pdf (auto -> figures, run-3b71cb4c83b9): veraPDF ua1 3 failed rules; all 30 failed checks of 7.21.4.1-2 and 7.21.5-1 on /TT1 ArialMT; PER-19 blocker caps Q at 0.40",
+ "cause": "/TT0 and /TT1 (ArialMT, not embedded, different /Widths) share FontDescriptor 30 0 R; _from_system embedded a subset for /TT0's codes into the shared descriptor; /TT1 used it for its own codes ('9', 'T', ...)",
+ "scan": "222 source PDFs: shared non-embedded descriptors in 01030000000038, gesamt_mit_db2516, gesamt_mit_db2522 (ArialMT) and 01030000000163 (no BaseFont)",
+ "end_to_end_038": {
+  "runs": {
+   "before": "run-06979376b130",
+   "after": "run-604ea6f35134"
+  },
+  "pipeline": "baseline, rerun from the structure snapshot (no AI)",
+  "verapdf_ua1_failed_rules": {
+   "before": 3,
+   "after": 0
+  },
+  "conformance_identification": {
+   "before": "withheld",
+   "after": "added"
+  },
+  "pdfeval_author_report": {
+   "T": 0.9494,
+   "S": 0.9306,
+   "Q": 0.4,
+   "status": "baseline_not_met",
+   "blockers": [
+    "PER-19"
+   ],
+   "verapdf_ua1_failed_rules": 3,
+   "integrity": "not_performed"
+  },
+  "pdfeval_after": {
+   "T": 0.953,
+   "S": 0.928,
+   "Q": 0.9405,
+   "status": "baseline_not_met",
+   "blockers": [],
+   "verapdf_ua1_failed_rules": 0,
+   "integrity": "passed",
+   "judge": "DeepSeek-V4-Flash (uniGPT), quick, one run, catalogue 1.10.0, with original"
+  },
+  "note": "the author's report is of the figures route; the check run uses baseline, so PER-01/02 differ (caption alt)"
+ },
+ "regression_check": {
+  "runs": [
+   [
+    "run-7fc329543d05",
+    "run-d56bc0cc893a"
+   ],
+   [
+    "run-95224027cf38",
+    "run-14f342acec2c"
+   ]
+  ],
+  "result": "2516 and 2522 rewritten with baseline: no font check fails; each ArialMT font has its own subset; the 2 failed rules are 7.3-1 (Figure without alt: baseline has no VLM, the stored runs were hybrid) and 5-1 (identification withheld)"
+ }
+}

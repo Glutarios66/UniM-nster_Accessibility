@@ -110,3 +110,12 @@ Section written on 2026-11-20 for a chapter 6 whose title and other sections are
   three `\citeTBD` placeholders for sources.
 - The memory of the permanent services ($M_{\text{base}}$) and parallel runs with RapidOCR were not measured; the text
   says so.
+
+## Changes after the chapters were written (check before submission)
+
+Chapters 4 and 5 describe the state of 2026-11-16/17. Since then (development log 2026-11-18 to 2026-11-21):
+pdfeval catalogue 1.6.0 (UND-03-D2 honours ActualText, ADR-0016) and 1.7.0 (three new deterministic rules PER-09-D3,
+PER-13-D3, UND-03-D3, 116 rules, ADR-0017); pdfa11y IR schema 1.2.0, 29 registered adapters (`word_spaces`), design
+decisions D47–D54. Results in chapter 5 were measured with catalogue 1.5.0 and stay valid as such; counts in chapter 4
+(113 rules, 27 adapters, IR 1.1.0, register D1–D46 in `ch4_environment.tex` now D1–D54) would need an update if the
+chapter is meant to show the final state.

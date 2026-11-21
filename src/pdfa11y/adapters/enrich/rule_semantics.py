@@ -1,7 +1,8 @@
 """Stage 4 - Deterministic semantic enrichment.
 
 * document and element language (stop-word identifier);
-* document title (existing metadata > first H1 > file name), with provenance;
+* document title (existing metadata > cover display text > first H1 > largest line on page 1 > running header or
+  footer (D57) > file name), with provenance;
 * figure alternative text policy (no invented descriptions: the deterministic
   baseline can only *derive* alt text from an associated caption, flagged as
   needing review; otherwise the gap is reported);
@@ -41,6 +42,8 @@ class RuleSemanticsParams(AdapterParams):
     line_lang_min_words: int = 4
     alt_text_fallback: Literal["caption", "none"] = "caption"
     title_from_heading: bool = True
+    # D57: text of a running header/footer as title before the file-name fallback
+    title_from_running_text: bool = True
     decorative_max_area_ratio: float = 0.0015
 
 
@@ -214,6 +217,11 @@ class RuleSemantics(StageAdapter):
                 md.title, md.title_source = big, "layout:largest-line-page1"
                 ir.add_decision(stage="enrich", rule="title.from_largest_line", outcome=big,
                                 reason="no metadata title and no structure; largest text on page 1 used")
+            elif params.title_from_running_text and (running := running_title(ir)) is not None:
+                md.title, md.title_source = running, "layout:running-header-footer"
+                ir.add_decision(stage="enrich", rule="title.from_running_text", outcome=running,
+                                reason="no metadata title, heading or display text; text of a running header or footer "
+                                       "(an Artifact on at least half of the pages) used")
             else:
                 stem = ir.source.filename.rsplit(".", 1)[0].replace("_", " ").strip()
                 md.title, md.title_source = stem, "filename"
@@ -314,6 +322,55 @@ def cover_title(ir: DocumentIR, factor: float = 1.8, max_words: int = 20) -> Opt
     if not text or len(text.split()) > max_words or not any(c.isalpha() for c in text):
         return None
     return text
+
+
+RUNNING_NOISE = re.compile(r"©|\(c\)|copyright|https?://|www\.|\S+@\S+|\bseite\b|\bpage\b|\bpp?\.\s*\d|"
+                           r"\bkapitel\b|\bchapter\b|\babschnitt\b|\bsection\b|\d{1,2}[./]\d{1,2}[./]\d{2,4}", re.I)
+AUTHOR_HEAD = re.compile(r"[A-ZÀ-Ý][\w'’.-]*(?:\s+(?:and|&|und)\s+[A-ZÀ-Ý][\w'’.-]*|\s+et\s+al\.?)")
+EDGE_NUMBER = re.compile(r"^[\s\d|–—\-·•/]+|[\s\d|–—\-·•/]+$")
+
+
+def running_title(ir: DocumentIR, min_words: int = 3, max_words: int = 20, min_share: float = 0.5) -> Optional[str]:
+    """D57: the text of a running header or footer as the document title.
+
+    Candidates are Pagination Artifacts (header/footer band, or text the author marked as artifact inside a form
+    near the page edge). Per artifact the glyph text is joined in content order with word spaces at gaps, leading and
+    trailing numbers (page numbers) are removed, and the result is kept if it has ``min_words``-``max_words`` words
+    and is not a copyright line, URL, e-mail address, date or page/chapter label. The most frequent candidate wins if
+    it appears on at least ``min_share`` of the pages (ties: the header). None otherwise. ``min_words`` 4 → 3 since D58
+    (a three-word book or report name such as "Behavioral Economics Practicum")."""
+    from pdfa11y.adapters.enrich.word_spaces import spaced_text
+
+    if not ir.pages:
+        return None
+    idx = ir.span_index()
+    pages: dict[str, set[int]] = {}
+    text_of: dict[str, str] = {}
+    header: dict[str, bool] = {}
+    for e in ir.elements.values():
+        if e.role != Role.ARTIFACT or e.artifact is None or e.artifact.type != "Pagination":
+            continue
+        spans = sorted((idx[r.ref_id] for r in e.content if r.kind == "span" and r.ref_id in idx
+                        and not idx[r.ref_id].invisible), key=lambda s: (s.page, s.op_index, s.char_start))
+        for page in sorted({s.page for s in spans}):
+            text = " ".join(spaced_text([s for s in spans if s.page == page]).split())
+            text = EDGE_NUMBER.sub("", text).strip()
+            words = text.split()
+            if AUTHOR_HEAD.fullmatch(text):
+                continue  # D64: "Al-Ogayyel and Oskay", "Smith et al.": the verso running head names the authors
+            if not (min_words <= len(words) <= max_words) or RUNNING_NOISE.search(text) \
+                    or sum(c.isalpha() for c in text) < 0.6 * len(text.replace(" ", "")):
+                continue
+            key = re.sub(r"\d+", "#", text.lower())
+            pages.setdefault(key, set()).add(page)
+            text_of.setdefault(key, text)
+            header[key] = header.get(key, False) or e.artifact.subtype == "Header"
+    if not pages:
+        return None
+    best = max(pages, key=lambda k: (len(pages[k]), header[k]))
+    if len(pages[best]) < min_share * len(ir.pages):
+        return None
+    return text_of[best][:300]
 
 
 def _coherent_heading(ir: DocumentIR, el) -> bool:
