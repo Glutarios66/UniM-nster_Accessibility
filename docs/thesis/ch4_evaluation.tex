@@ -12,7 +12,7 @@ The second artifact scores any PDF against the 43~requirements of Table~3. It im
 Section~2.2.4 (Figure~2): the requirements are divided into core and supplemental requirements, each requirement is
 translated into evaluation rules, the rules are executed as quantitative (deterministic) or qualitative (GenAI-based)
 tests, and their results are aggregated into scores and a report that keeps technical conformance and semantic
-quality apart. The artifact is the Python package \texttt{pdfeval} (framework version 1.0.0, rule catalogue 1.5.0,
+quality apart. The artifact is the Python package \texttt{pdfeval} (framework version 1.0.0, rule catalogue 2.0.0,
 scoring configuration 1.4.0). It can evaluate the output of the remediation artifact, the output of any other tool, or
 an original document before remediation.
 
@@ -60,10 +60,10 @@ in a fixed order (Figure~\ref{fig:eval-process}), and a report module writes the
     \toprule
     Component & Responsibility \\
     \midrule
-    \texttt{catalog/} & 43 requirements, 113 rules in three files, scoring configuration, mapping of veraPDF rules to
-      requirements \\
+    \texttt{catalog/} & 43 requirements, 116 rules (80 deterministic, 36 semantic) in three files, scoring
+      configuration, mapping of veraPDF rules to requirements \\
     \texttt{facts.py} & One extraction pass that collects all document facts used by the checks \\
-    \texttt{checks/} & 59 deterministic check implementations for structure, text, interactive elements and content \\
+    \texttt{checks/} & 62 deterministic check implementations for structure, text, interactive elements and content \\
     \texttt{verapdf.py} & Running veraPDF profiles and mapping each validator rule to a requirement \\
     \texttt{integrity.py} & Comparison of the evaluated PDF with an original \\
     \texttt{semantic/} & Sampling, input builders, prompt template, model providers, cache and cost ledger \\
@@ -236,12 +236,25 @@ the structure tree with resolved roles, the marked content of every page, glyphs
 mode, annotations, form fields, actions and metadata. The versions of the framework, the libraries and the external
 tools are recorded for the report.
 
+Two properties of the page decide what counts as content. Glyphs that are marked as artifacts and lie outside the
+visible page area (the crop box) are not shown and not read; they are left out of the facts. Excerpts of books
+contain the text of neighbouring pages in this form, and before this rule four correctly remediated excerpts were
+capped at a quality score of 0.40 for ``hidden running text'' and a failed comparison with OCR (pdfeval ADR-0021).
+Untagged text outside the page, which a screen reader would read, remains content. And a scanned page that renders
+as (nearly) empty, below 0.05\,\% dark pixels, needs no text layer; the blank back sides of a scanned contract had
+otherwise been reported as pages without OCR text (rule PER-19-D2, version 1.1.0).
+
 \subsubsection{Requirement Mapping}
 \label{sec:eval-mapping}
 
 Each of the 43~requirements of Table~3 carries its identifier, principle, guideline, references to WCAG~2.2, the
-WCAG~3 draft, PDF/UA-2 and Well-Tagged PDF, its tier and its type. 37~requirements are core and 6~supplemental, a
+WCAG~3 draft, PDF/UA-2 and Well-Tagged PDF, its tier and its type. 28~requirements are core and 15~supplemental, a
 distinction taken from the core and supplemental requirements of WCAG~3 \citeTBD{World Wide Web Consortium, 2023b}.
+Up to catalogue version 1.14.0, 37~requirements were core; catalogue 2.0.0 aligns the tiers with WCAG~3 and moves
+captions (PER-04), lists (PER-11), tables (PER-13), timing and motion (OPE-02), bookmarks and page labels (OPE-05),
+descriptive headings and labels (OPE-06), target size (OPE-10), predictable interaction (UND-07) and redundant entry
+and authentication (UND-10) to the supplemental tier. Because the tier sets the weight and the conformance status,
+scores computed with earlier catalogue versions are not comparable with those of version 2.0.0.
 29~requirements are of type~H (technical and semantic), 8 purely deterministic (D) and 6 purely semantic (S). Two
 requirements are marked as blockers: without a structure tree (PER-06) or without a usable text representation
 (PER-19), assistive technologies cannot access the document at all.
@@ -316,7 +329,11 @@ with low confidence and the top level~4, and takes the median; an item whose sco
 becomes inconclusive. \texttt{full} always uses three runs and serves the validation of the method.
 
 Answers are cached under a hash of provider, model, template, rule version, run index and input, so that a repeated
-evaluation of the same document costs nothing. A ledger records tokens, cost, latency and parameters of every call,
+evaluation of the same document costs nothing. The semantic rules of a document are prepared one after another, but
+their model calls run in parallel, by default three rules at a time; the items of one rule stay sequential, so that
+two rules never race for the same cache entry, and the ledger is sorted back into the order of the catalogue. On three
+documents with 41 calls this shortened the semantic evaluation from 192\,s to 73\,s with identical requests and, for
+the same cached answers, identical reports. A ledger records tokens, cost, latency and parameters of every call,
 but no document text. The evaluator warns if the model that generated the remediation is also used as the judge. In
 this project the judge is \texttt{DeepSeek-V4-Flash} via uniGPT with temperature~0, while the remediation uses
 \texttt{gemma-4-31B-it}. Without a configured model, all semantic rules are inconclusive and $S$ and $Q$ are not

@@ -18,7 +18,7 @@
 cd pdfeval
 uv sync                              # Python ≥ 3.12; Lockfile uv.lock
 brew install verapdf tesseract       # optional, empfohlen (Linux: veraPDF-Installer, apt install tesseract-ocr)
-uv run pdfeval catalog validate      # 43 Anforderungen, 116 Regeln (Katalog 1.11.0), alle Implementierungen vorhanden
+uv run pdfeval catalog validate      # 43 Anforderungen, 116 Regeln (Katalog 2.0.0; 28 Core, 15 Supplemental), alle Implementierungen vorhanden
 ```
 
 - Ohne **veraPDF** sind die Validator-Regeln `*-V1` `inconclusive`.
@@ -87,13 +87,13 @@ Q = α·T + (1 − α)·S, α = 0,5
 - **Q fehlt**, wenn T oder S fehlt. Bei einer Core-Coverage unter 0,8 ist Q `provisional`.
 - **Begrenzung:** Ein Blocker-Fail (PER-06, PER-19) oder `integrity_failed` begrenzt Q auf 0,40. Reine Farbänderungen von Schrift an derselben Stelle (z. B. Kontrastreparatur) zählen seit Konfiguration 1.3.0 nicht als Integritätsverletzung (ADR-0012).
 - **Konformitätsstatus:**
-  - je Kernanforderung ein Urteil (`assessment`, ADR-0014, Konfiguration 1.4.0): `met`, `minor` (Einzelmängel) oder
+  - je Core Requirement ein Urteil (`assessment`, ADR-0014, Konfiguration 1.4.0): `met`, `minor` (Einzelmängel) oder
     `not_met`; die schlechteste Regel entscheidet. Eine D-Regel mit Instanzwert ≥ 0,95 gilt als erfüllt (Einzelfehler
     toleriert), 0,80–0,95 als Einzelmangel; eine S-Regel unter 0,75 mit Wert ≥ 0,50 als Einzelmangel; darunter
     `not_met`. Blocker (PER-06, PER-19) bleiben streng;
-  - `baseline_not_met`: eine Kernanforderung `not_met`;
+  - `baseline_not_met`: ein Core Requirement `not_met`;
   - `baseline_incomplete`: eine anwendbare Core-Regel ist inconclusive;
-  - `baseline_met_with_findings`: „weitgehend erfüllt“, einzelne Kernanforderungen mit Einzelmängeln;
+  - `baseline_met_with_findings`: „weitgehend erfüllt“, einzelne Core Requirements mit Einzelmängeln;
   - `baseline_met`;
   - `baseline_met_plus`: zusätzlich alle Supplemental-Regeln bestanden.
   - Der bisherige strenge Status (ein Fail genügt) steht weiter in `scores.conformance_status_strict`.

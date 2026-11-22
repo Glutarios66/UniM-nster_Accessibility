@@ -41,8 +41,8 @@ from pdfa11y.ports.stage import AdapterParams, Stage, StageAdapter, StageResult,
 KIND_WORDS = {
     "heading": ["kapitel", "kap.", "abschnitt", "abschn.", "unterkapitel", "unterabschnitt", "section", "sect.",
                 "sec.", "chapter", "chap.", "ch."],
-    "figure": ["abbildung", "abb.", "figure", "fig.", "grafik"],
-    "table": ["tabelle", "tab.", "table", "tbl."],
+    "figure": ["abbildung", "abb.", "figure", "fig.", "grafik", "figs.", "figures", "abbildungen"],
+    "table": ["tabelle", "tab.", "table", "tbl.", "tables", "tabellen"],
 }
 WORD_TO_KIND = {w: k for k, ws in KIND_WORDS.items() for w in ws}
 NUM_RE = re.compile(r"^(\d{1,3}(?:\.\d{1,3})*)\.?([,;:)\]»“\"'!?]*)$")
@@ -50,6 +50,12 @@ HEAD_NUM_RE = re.compile(r"^\s*(\d{1,3}(?:\.\d{1,3})*)\.?\s+\S")
 CAPTION_RE = {
     "figure": re.compile(r"^\s*(?:abbildung|abb\.|figure|fig\.|grafik)\s*(\d{1,3}(?:\.\d{1,3})*)\s*[:.\-–—]", re.I),
     "table": re.compile(r"^\s*(?:tabelle|tab\.|table)\s*(\d{1,3}(?:\.\d{1,3})*)\s*[:.\-–—]", re.I),
+}
+# D67: an element the structure stage already tagged as Caption names its figure/table by the number alone
+# ("FIGURE 4.10 James Gillray, ..."); for paragraphs the punctuation after the number stays required
+CAPTION_ROLE_RE = {
+    "figure": re.compile(r"^\s*(?:abbildung|abb\.|figure|fig\.|grafik)\s*(\d{1,3}(?:\.\d{1,3})*)(?=[\s:.\-–—]|$)", re.I),
+    "table": re.compile(r"^\s*(?:tabelle|tab\.|table)\s*(\d{1,3}(?:\.\d{1,3})*)(?=[\s:.\-–—]|$)", re.I),
 }
 URL_RE = re.compile(r"^(?:https?://|www\.)[^\s<>\"]+\.[^\s<>\"]+$", re.I)
 EMAIL_RE = re.compile(r"^[\w.+-]+@[\w-]+(?:\.[\w-]+)+$")
@@ -72,6 +78,9 @@ class NavigationParams(AdapterParams):
     max_existing_overlap: float = 0.3  # skip when an existing link covers this share of the candidate
     url_slug_hyphen: bool = True  # join URLs broken at a hyphen inside slug paths (_slug_hyphen)
     url_same_line: bool = True  # join a URL split into touching runs on one line (2026-11-20)
+    # D67: an existing link whose internal destination is not in this document (excerpt of a book) is led to the
+    # figure/table/section it names if that exists here, otherwise removed (its text stays, without a Link tag)
+    dead_links: bool = True
 
 
 def auto_write_mode(ir: DocumentIR) -> str:
@@ -161,6 +170,32 @@ def _enumerated_numbers(toks: list[TextSpan], j: int) -> list[str]:
         out.append(m.group(1))
         j += 2
     return out
+
+
+def _dead_link_target(pre: list[TextSpan], ltoks: list[TextSpan], targets: dict[str, dict[str, Element]]):
+    """D67: (kind, number, target) for the text of a dead link, read together with up to four preceding words:
+    "fig. 4.3" in the link, or "4.10" after "figs. 4.9 and"."""
+    if not ltoks:
+        return None
+    window = pre + ltoks
+    lids = {s.id for s in ltoks}
+    lnum = NUM_RE.match(ltoks[-1].text.strip().lstrip(LEAD_PUNCT))
+    for i in range(len(window)):
+        ref = _parse_reference(window, i)
+        if ref is None:
+            continue
+        kind, num, used, j, _ = ref
+        nums = [num] + _enumerated_numbers(window, j)
+        if any(u.id in lids for u in used):
+            pick = num
+        elif lnum and lnum.group(1) in nums and j <= len(window):
+            pick = lnum.group(1)
+        else:
+            continue
+        t = targets.get(kind, {}).get(pick)
+        if t is not None:
+            return kind, pick, t
+    return None
 
 
 URL_CONT_RE = re.compile(r"^[a-z0-9][a-z0-9\-._~%?#=&+:/]*$")  # ASCII URL characters, lowercase start
@@ -260,7 +295,8 @@ class NavigationLinks(StageAdapter):
         c = {k: 0 for k in ("heading", "figure", "table", "toc", "url", "email", "refs_found", "no_target",
                             "ambiguous_target", "self_reference", "already_linked", "skipped_rotated", "annotations",
                             "external_reference", "range_reference", "url_wrapped", "url_ambiguous_wrap",
-                            "toc_existing_checked", "footnote", "footnote_existing_link", "footnote_mark_unlinked")}
+                            "toc_existing_checked", "footnote", "footnote_existing_link", "footnote_mark_unlinked",
+                            "dead_link_retargeted", "dead_link_removed")}
         lang_de = (ir.metadata.lang or "").lower().startswith("de")
 
         # ---- targets (unique only) -------------------------------------------------
@@ -279,7 +315,8 @@ class NavigationLinks(StageAdapter):
         for kind, rx in CAPTION_RE.items():
             pairs = []
             for e in ir.elements.values():
-                if e.role in (Role.CAPTION, Role.P) and e.text and e.pages and (m := rx.match(e.text)):
+                m = (CAPTION_ROLE_RE[kind] if e.role == Role.CAPTION else rx).match(e.text or "")
+                if e.role in (Role.CAPTION, Role.P) and e.text and e.pages and m:
                     target = ir.elements.get(e.caption_for) if e.caption_for else None
                     pairs.append((m.group(1), target if target is not None and target.pages else e))
                     caption_ids.add(e.id)
@@ -458,6 +495,50 @@ class NavigationLinks(StageAdapter):
                     if link is not None:  # the writer sets /Ref in both directions (PDF/UA-2 8.2.5.14)
                         link.attributes["ref_ids"] = [note.id]
                         note.attributes.setdefault("ref_ids", []).append(link.id)
+
+        # ---- D67: existing links whose internal destination is not in this document ------------------------
+        if mode == "rebuild" and params.dead_links:
+            annots_by_id = {a.id: a for pg in ir.pages for a in pg.annotations}
+            for link in [e for e in ir.elements.values() if e.role == Role.LINK and e.source_adapter != self.name]:
+                al = [annots_by_id[r.ref_id] for r in link.content if r.kind == "annotation" and r.ref_id in annots_by_id]
+                if not al or any(a.generated or a.uri or a.subtype != "Link" or a.dest_resolves is not False
+                                 or a.target_element_id for a in al):
+                    continue
+                parent = ir.elements.get(link.parent_id or "")
+                if parent is None or link.children:
+                    continue
+                ltoks = [spans[r.ref_id] for r in sorted(link.content, key=lambda r: r.seq)
+                         if r.kind == "span" and r.ref_id in spans]
+                first = min((r.seq for r in link.content if r.kind == "span"), default=None)
+                pre = [spans[r.ref_id] for r in sorted(parent.content, key=lambda r: r.seq)
+                       if r.kind == "span" and r.ref_id in spans and first is not None and r.seq < first][-4:]
+                hit = _dead_link_target(pre, ltoks, targets)
+                if hit is not None:
+                    kind, num, t = hit
+                    for a in al:
+                        a.target_page, a.target_xy = target_point(t)
+                        a.target_element_id, a.nav_kind = t.id, "ref_existing"
+                        if not (a.contents or "").strip():
+                            a.contents = label(kind, num, t)
+                    c["dead_link_retargeted"] += 1
+                    ir.add_decision(stage="enrich", rule="nav.dead_link.retarget", outcome=t.id,
+                                    reason=f"destination of the existing link is not in this document; its text names "
+                                           f"{kind} {num}, which is here",
+                                    features={"link": link.id, "text": link.text[:80], "annotations": [a.id for a in al]})
+                    continue
+                # no target here: a link that leads nowhere is removed, its text goes back to the paragraph
+                parent.content.extend(r for r in link.content if r.kind != "annotation")
+                parent.children = [x for x in parent.children if x != link.id]
+                del ir.elements[link.id]
+                for a in al:
+                    a.removed = True
+                c["dead_link_removed"] += 1
+                ir.add_decision(stage="enrich", rule="nav.dead_link.remove", outcome="removed",
+                                reason="the link's destination is not in this document (e.g. a named destination of the "
+                                       "full book) and its text names no target here; the link does nothing, its text "
+                                       "stays",
+                                features={"link": link.id, "text": link.text[:80], "annotations": [a.id for a in al],
+                                          "dest": al[0].dest})
 
         # ---- scan source elements ---------------------------------------------------
         for el in list(ir.elements.values()):

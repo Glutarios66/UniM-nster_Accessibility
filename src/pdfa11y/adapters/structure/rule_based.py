@@ -23,6 +23,12 @@ TOC_MIN_ENTRIES = 3  # a single dotted line is no table of contents
 # brochures (InDesign): "6 Grußworte", "11 Die Universität ..." - page number first, no leaders, each entry linked
 TOC_LEAD_RE = re.compile(r"^\s*[0-9ivxlcdm]{1,4}\s+\S", re.I)
 CAPTION_RE = re.compile(r"^\s*(figure|fig\.?|table|tab\.?|abbildung|abb\.|tabelle|chart|diagram|exhibit)\s*\d+[\.:]?", re.I)
+# D68: a line that is only an e-mail address or a web address ("info@wiwi.uni-muenster.de", "uni.ms/igjal")
+ADDRESS_ONLY_RE = re.compile(r"^\s*(?:[\w.+-]+@[\w-]+(?:\.[\w-]+)+|(?:https?://|www\.)\S+|[\w-]+(?:\.[\w-]+)+/\S*)\s*$", re.I)
+# D68: running text that begins with a reference ("Figure 8.16 indicates the complex nature ...", "Abbildung 3 zeigt
+# ...") is no caption: the number is followed directly, without punctuation, by a lower-case word
+CAPTION_SENTENCE_RE = re.compile(r"^\s*(?i:figure|fig\.?|table|tab\.?|abbildung|abb\.|tabelle|chart|diagram|exhibit)\s*"
+                                 r"\d+(?:\.\d+)*\s+[a-zäöüß]")
 BULLET_RE = re.compile(r"^\s*([•◦▪▫‣⁃●○■□∙·\-–—*]|\(cid:\d+\)|[\uf0b7\uf0a7\uf076\uf0d8])\s+")
 ENUM_RE = re.compile(r"^\s*(\(?(\d{1,3}|[a-zA-Z]|[ivxlcdm]{1,6}|[IVXLCDM]{1,6})[\.\)])\s+")
 NUMBERED_HEADING_RE = re.compile(r"^\s*((\d+)(\.\d+)*)\.?\s+\S")
@@ -132,6 +138,7 @@ class _Analyzer:
         self.elements: dict[str, Element] = {}
         self.consumed_spans: set[str] = set()
         self.consumed_graphics: set[str] = set()
+        self._list_meta: dict[str, tuple[str, float]] = {}  # D68: L id -> (marker shape, body x)
         self.chart_regions: list[tuple[int, BBox]] = []  # D54: ruled grids rejected as charts (page, bbox)
         self._line_of_span: Optional[dict[str, Line]] = None  # D63
         self.body_size = self._body_size()
@@ -208,9 +215,70 @@ class _Analyzer:
         self.attach_remaining()
         if self.p.footnotes:
             self.detect_footnotes()
+            if self.FOOTNOTES_LAST:
+                self._footnotes_after_page_text()
         ir.elements = self.elements
         ir.root_id = root.id
         self.assign_reading_order()
+        self.settle_list_numbering()
+
+    def settle_list_numbering(self) -> None:
+        """D74: the numbering of a list was taken from its first marker; with all labels known, single letters that
+        look Roman ("c.", "i.") become alphabetic unless the list really counts in Roman numerals."""
+        for el in list(self.elements.values()):
+            if el.role != Role.L or el.list_info is None:
+                continue
+            labels = []
+            for cid in el.children:
+                li = self.elements.get(cid)
+                for gid in (li.children if li else []):
+                    g = self.elements.get(gid)
+                    if g is not None and g.role == Role.LBL and g.list_info and g.list_info.label:
+                        labels.append(g.list_info.label)
+            new = list_numbering(labels, el.list_info.numbering)
+            if new != el.list_info.numbering:
+                self.ir.add_decision(stage="structure", rule="list.numbering.from_labels", outcome=new,
+                                     reason=f"labels {labels[:6]}: not Roman numerals (was {el.list_info.numbering} "
+                                            "from the first marker)", features={"element": el.id})
+                el.list_info.numbering = new
+                el.attributes["ListNumbering"] = new
+
+    def _footnotes_after_page_text(self) -> None:
+        """D68: footnotes at the foot of a column come after the running text of their page. On a two-column page the
+        text of the left column continues in the right one ("... in order to" / "defetishize them ...",
+        01030000000011.pdf); the column order put the left column's footnotes between the two halves of that
+        sentence. Within one parent, the footnotes of a page (Notes with a footnote number) are taken out and put
+        back as one group behind the last sibling on that page that is not a footnote, sorted by their number when
+        all numbers are numeric (otherwise in their previous order)."""
+        moved = 0
+        is_fn = lambda k: self.elements[k].role == Role.NOTE and "footnote_number" in self.elements[k].attributes  # noqa: E731
+        for par in list(self.elements.values()):
+            kids = par.children
+            fns = [k for k in kids if is_fn(k) and len(self.elements[k].pages) == 1]
+            for pg in sorted({self.elements[k].pages[0] for k in fns}):
+                group = [k for k in fns if self.elements[k].pages[0] == pg]
+                first = kids.index(group[0])
+                rest = [k for k in kids if k not in group]
+                anchor = None
+                for j, k in enumerate(rest):
+                    e = self.elements[k]
+                    if e.role == Role.ARTIFACT or is_fn(k) or not e.pages:
+                        continue
+                    if e.pages[0] == pg and (j >= first or anchor is not None):
+                        anchor = j
+                    elif e.pages[0] > pg and anchor is not None:
+                        break
+                nums = [self.elements[k].attributes.get("footnote_number") for k in group]
+                if all(str(n).isdigit() for n in nums):
+                    group = [k for _, k in sorted(zip([int(n) for n in nums], group), key=lambda t: t[0])]
+                at = (anchor + 1) if anchor is not None else min(first, len(rest))
+                new_kids = rest[:at] + group + rest[at:]
+                if new_kids != kids:
+                    moved += 1
+                    kids[:] = new_kids
+        if moved:
+            self.ir.add_decision(stage="structure", rule="footnote.order.after_page_text", outcome=f"{moved} groups",
+                                 reason="footnotes at a column foot follow the running text of their page (D68)")
 
     # -- footnotes (D55) ----------------------------------------------------
     def _superior_digits(self, page: PageIR, s: TextSpan) -> bool:
@@ -426,7 +494,7 @@ class _Analyzer:
             self.ir.add_issue("structure.content_outside_page", f"page {page.index + 1}: {reason} tagged as Artifact",
                               Severity.INFO, stage="structure", page=page.index)
 
-    def _running_line(self, page, ln: Line, text: Optional[str] = None) -> bool:
+    def _running_line(self, page, ln: Line, text: Optional[str] = None, size_factor: float = 1.05) -> bool:
         """D58: a single band line "running title + page number" ("BEHAVIORAL ECONOMICS PRACTICUM 213", "18 Study on …").
         Such a line is pagination even when it occurs on one page only (single-page excerpts). Required: a page number
         of 1-4 digits (no leading zero, not a year) at the start or end, 1-12 further words that are mostly letters and
@@ -450,7 +518,11 @@ class _Analyzer:
         words = rest.split()
         if not 1 <= len(words) <= 12 or sum(c.isalpha() for c in rest) < 0.6 * len(rest.replace(" ", "")):
             return False
-        if self.body_size and ln.font_size > self.body_size * 1.05:
+        if re.fullmatch(r"(?:chapter|kapitel|part|teil|section|abschnitt)\s+[\divxlc]+", rest, re.I):
+            # D69: "6 chapter 1" names only the chapter: a running head, never a heading with a page number in front;
+            # on a page of small captions the median text size is far below the body size (01030000000005.pdf)
+            size_factor = max(size_factor, 1.25)
+        if self.body_size and ln.font_size > self.body_size * size_factor:
             return False
         others = [o for o in page.lines if o is not ln and h * self.p.margin_ratio <= (o.bbox.y0 + o.bbox.y1) / 2
                   <= h * (1 - self.p.margin_ratio)]
@@ -503,7 +575,12 @@ class _Analyzer:
                     for o in band_lines[pi]:
                         if o is not ln and PAGE_NUM_RE.match(o.text) and \
                                 abs((o.bbox.y0 + o.bbox.y1) / 2 - cy) <= 0.5 * max(o.font_size, ln.font_size):
-                            running = self._running_line(ir.pages[pi], ln, text=f"{ln.text.strip()} {o.text.strip()}")
+                            # D69: title and number at opposite edges of the page ("74" ... "BAIRD") are a running
+                            # head even when its font is a little larger than the page's median text (a page full of
+                            # small footnotes, 01030000000009.pdf); a heading has its number right beside it
+                            far = abs((o.bbox.x0 + o.bbox.x1) - (ln.bbox.x0 + ln.bbox.x1)) / 2 > 0.3 * ir.pages[pi].width
+                            running = self._running_line(ir.pages[pi], ln, text=f"{ln.text.strip()} {o.text.strip()}",
+                                                         size_factor=1.25 if far else 1.05)
                             break
                 if not (is_pnum or repeated or running):
                     continue
@@ -763,6 +840,12 @@ class _Analyzer:
 
     # -- paragraph segmentation ------------------------------------------
     LIST_FIXES = True  # 2026-11-16: wrapped "200. Mal." lines continue the paragraph; isolated enumerations are text
+    CENTRED_LISTS = True  # D68: items of one list whose markers do not line up (centred text) stay one list
+    NUMBERED_RUNS = True  # D68: a short numbered line between items n-1 and n+1 of a list is an item, not a heading
+    PARA_INDENT = True  # D68: an indented first line starts a new paragraph (books without paragraph spacing)
+    SIDE_CAPTIONS = True  # D69: a caption beside its figure (within the figure's height) is associated too
+    FOOTNOTES_LAST = True  # D68: footnotes of a page follow its running text (two-column pages)
+    KEY_FIGURES = True  # D68: a run of large "2.260 Studierende" / "14 Studiengänge" lines are key figures, not headings
     SUBHEADING_FIX = True  # 2026-11-18: in a run of headings larger than the first one, a smaller such heading is H2
 
     def _wrapped_marker_line(self, cur: list[Line], ln: Line) -> bool:
@@ -801,6 +884,71 @@ class _Analyzer:
         if cls == "alpha" and len(m) == 1:
             return ord(m.lower())
         return None
+
+    def _numbered_runs(self, blocks_by_page: dict[int, list[Block]], heading_blocks: list[Block]) -> None:
+        """D68: "2. 1,40 € Beitrag für den Studierendensport," is set a little larger than the page's body and short,
+        so it looks like a heading; between the list items "1." and "3." of the same marker kind at the same indent
+        it is item 2 (gesamt_mit_db2522 p. 8). A numbered heading becomes a list item only if the previous or the
+        next number stands next to it on the page as a list item, at the same indent (+- 6 pt). A run of numbered
+        headings without a list item beside it stays."""
+        for pi, blocks in blocks_by_page.items():
+            cand = []
+            for i, b in enumerate(blocks):
+                m = _marker(b.lines[0].text) if b.kind in ("heading", "list_item") else None
+                cls = self._marker_class(m) if m else None
+                if cls not in ("num", "alpha"):
+                    continue
+                cand.append((i, b, m, cls, self._marker_value(m, cls), b.lines[0].bbox.x0))
+            for k, (i, b, m, cls, val, x) in enumerate(cand):
+                if b.kind != "heading" or val is None:
+                    continue
+                prev = cand[k - 1] if k > 0 else None
+                nxt = cand[k + 1] if k + 1 < len(cand) else None
+
+                def fits(o, want):
+                    return o is not None and o[3] == cls and o[4] == want and abs(o[5] - x) <= 6
+                # a run of numbered headings ("1. Einleitung", "2. Methode") has no list item beside it: it stays
+                if not ((fits(prev, val - 1) and prev[1].kind == "list_item") or
+                        (fits(nxt, val + 1) and nxt[1].kind == "list_item")):
+                    continue
+                b.kind = "list_item"
+                b.marker = m
+                b.marker_x = x
+                b.level = None
+                b.evidence.append(Evidence(kind="numbered_run_item", value=m,
+                                           detail="numbered like its neighbouring list items at the same indent"))
+                heading_blocks[:] = [h for h in heading_blocks if h is not b]
+
+    def _key_figures(self, blocks_by_page: dict[int, list[Block]], heading_blocks: list[Block]) -> None:
+        """D68: key figures of an info box ("2.260 Studierende", "14 Studiengänge", "10 Institute", "36 Professuren";
+        lehrreich p. 9, 17, 20, 26) are set large like headings but are no section titles. Three or more heading
+        candidates in a row on a page (no other block between them) that each start with a number, where no number
+        follows its predecessor by one (section numbers do: 1, 2, 3 or 2.1, 2.2), become paragraphs; the label
+        lines between them ("Besonderheiten:") stay as they are."""
+        for blocks in blocks_by_page.values():
+            run: list[tuple[Block, float]] = []
+
+            def flush():
+                nums = [v for _, v in run]
+                if len(run) >= 3 and not any(abs(b - a - 1) < 1e-9 or abs(b - a - 0.1) < 1e-9
+                                             for a, b in zip(nums, nums[1:])):
+                    for b, _ in run:
+                        b.kind = "p"
+                        b.level = None
+                        b.evidence.append(Evidence(kind="key_figure", value=b.text[:40],
+                                                   detail="run of headings starting with unrelated numbers"))
+                        heading_blocks[:] = [h for h in heading_blocks if h is not b]
+                run.clear()
+
+            for b in blocks:
+                m = re.match(r"^\s*(\d{1,3}(?:[.,]\d{3})*|\d+)(?:[.,]\d+)?\s+\D", b.text) if b.kind == "heading" else None
+                if m and len(b.text) <= 60:
+                    run.append((b, float(m.group(1).replace(".", "").replace(",", ""))))
+                elif b.kind == "heading" and b.text.rstrip().endswith(":") and run:
+                    continue  # "Besonderheiten:" inside the box does not end the run
+                else:
+                    flush()
+            flush()
 
     def _isolated_enumerations(self, blocks_by_page: dict[int, list[Block]]) -> None:
         """A list item marked with a number, letter, roman numeral, dash or asterisk needs a second item of the same
@@ -853,13 +1001,15 @@ class _Analyzer:
         typical_gap = median(gaps) if gaps else 3.0
         blocks: list[Block] = []
         cur: list[Line] = []
-        for ln in clean:
+        for li, ln in enumerate(clean):
             if cur:
                 prev = cur[-1]
                 gap = prev.bbox.y0 - ln.bbox.y1
                 new = False
                 if _x_overlap(prev.bbox, ln.bbox) <= 0 or gap < -0.5 * ln.font_size:
                     new = True  # column change or upward jump
+                elif self.PARA_INDENT and self._first_line_indent(cur, ln, clean[li + 1] if li + 1 < len(clean) else None):
+                    new = True  # D68: indented first line of the next paragraph (books, no space between paragraphs)
                 elif gap > max(typical_gap * 1.6 + 0.5, self._max_line_gap(prev, ln) * ln.font_size) and gap > typical_gap + 1.5:
                     new = True
                 elif abs(prev.font_size - ln.font_size) > 0.1 * max(prev.font_size, ln.font_size):
@@ -875,6 +1025,32 @@ class _Analyzer:
         if cur:
             blocks.append(Block(lines=cur, page=page.index))
         return blocks
+
+    @staticmethod
+    def _first_line_indent(cur: list[Line], ln: Line, nxt: Optional[Line]) -> bool:
+        """D68: ``ln`` starts a new paragraph by a first-line indent (01030000000011.pdf: "Thus, as Makdisi ...").
+
+        The block's left edge is set by at least two of its lines (same x0 within 1 pt); ``ln`` starts 0.8-4 em
+        right of it; the previous line ends a sentence (. ! ? : and closing quotes or brackets) or stops more than
+        10 % short of the block's right edge; and the next line returns to the left edge (or there is none on this
+        side). A hanging indent (footnote, bibliography: the following lines stay indented) and a block quote
+        (indented throughout) do not match."""
+        em = max(ln.font_size, 1.0)
+        xs = sorted(l.bbox.x0 for l in cur)
+        left = xs[0]
+        if sum(1 for x in xs if abs(x - left) <= 1.0) < 2:
+            return False
+        indent = ln.bbox.x0 - left
+        if not (0.8 * em <= indent <= 4.0 * em):
+            return False
+        prev = cur[-1]
+        right = max(l.bbox.x1 for l in cur)
+        ends = bool(re.search(r"[.!?:][\"'”’»)\]]*\s*$", prev.text.strip())) or prev.bbox.x1 < right - 0.1 * (right - left)
+        if not ends:
+            return False
+        if nxt is not None and _x_overlap(ln.bbox, nxt.bbox) > 0 and 0 <= ln.bbox.y0 - nxt.bbox.y1 < 2 * em:
+            return abs(nxt.bbox.x0 - left) <= 1.5
+        return True
 
     # -- classification ---------------------------------------------------
     def _linked_toc_lines(self, pi: int, blocks: list[Block]) -> set[int]:
@@ -909,7 +1085,7 @@ class _Analyzer:
                     b.evidence.append(Evidence(kind="toc_linked_entries", value=n_linked,
                                                detail="lines start with a page number and carry an internal link"))
                     continue
-                if CAPTION_RE.match(text) and len(text) < 400:
+                if CAPTION_RE.match(text) and len(text) < 400 and not CAPTION_SENTENCE_RE.match(text):
                     b.kind = "caption"
                     b.evidence.append(Evidence(kind="caption_regex", value=text[:30]))
                     continue
@@ -921,6 +1097,8 @@ class _Analyzer:
                                         (b.bold >= 0.9 and ratio >= 0.95 and not SENT_END_RE.search(text)))
                 if is_heading and m is not None and not NUMBERED_HEADING_RE.match(text):
                     is_heading = ratio >= self.p.heading_size_ratio
+                if is_heading and self.KEY_FIGURES and ADDRESS_ONLY_RE.match(text):
+                    is_heading = False  # D68: a line that is only an e-mail address or URL names no section
                 if is_heading:
                     b.kind = "heading"
                     b.evidence.append(Evidence(kind="font_size_ratio", value=round(ratio, 2)))
@@ -931,6 +1109,10 @@ class _Analyzer:
                     b.marker = m
                     b.marker_x = b.lines[0].bbox.x0
                     b.evidence.append(Evidence(kind="list_marker", value=m))
+        if self.NUMBERED_RUNS:
+            self._numbered_runs(blocks_by_page, heading_blocks)
+        if self.KEY_FIGURES:
+            self._key_figures(blocks_by_page, heading_blocks)
         if self.LIST_FIXES:
             self._isolated_enumerations(blocks_by_page)
         self._bare_number_lists(blocks_by_page)
@@ -1053,6 +1235,12 @@ class _Analyzer:
                         continue  # a candidate may become an artifact again: never give it a caption
                     ob = obj["bbox"]
                     if _x_overlap(ob, b.bbox) <= 0:
+                        # D69: a caption beside the figure, within its height (book layouts: bottom-aligned at the
+                        # right of the plate, 01030000000009.pdf); ranked behind captions above or below
+                        y_ov = min(ob.y1, b.bbox.y1) - max(ob.y0, b.bbox.y0)
+                        gap = max(b.bbox.x0 - ob.x1, ob.x0 - b.bbox.x1)
+                        if self.SIDE_CAPTIONS and y_ov >= 0.8 * (b.bbox.y1 - b.bbox.y0) and 0 <= gap <= 3 * self.body_size:
+                            pairs.append((gap + 4 * self.body_size, order, oi, b, obj))
                         continue
                     d = min(abs(ob.y0 - b.bbox.y1), abs(b.bbox.y0 - ob.y1))
                     if d <= 4 * self.body_size:
@@ -1195,17 +1383,31 @@ class _Analyzer:
 
     def _list_item(self, b: Block, container, current_list: list[tuple[float, Element]]) -> None:
         x = b.marker_x
+        spans = self._block_spans(b)
+        mk = _marker_key(b.marker or "")
+        body_x = min((sp.bbox.x0 for sp in spans[1:]), default=x)
+        meta = self._list_meta
         while current_list and x < current_list[-1][0] - 2:
+            if self.CENTRED_LISTS and len(current_list) == 1 and meta.get(current_list[-1][1].id, ("", 0.0))[0] == mk:
+                # D68: same marker at the top level further left: the next item of a centred or ragged list (info
+                # boxes, lehrreich p. 20), not the start of a new list
+                break
             current_list.pop()
-        if not current_list or x > current_list[-1][0] + 6:
+        deeper = bool(current_list) and x > current_list[-1][0] + 6
+        if deeper and self.CENTRED_LISTS:
+            pmk, pbody = meta.get(current_list[-1][1].id, ("", 0.0))
+            # D68: a nested list has another marker or a body indented beyond the parent's body text; the same marker
+            # with the body at the same place is the next item of a centred list
+            deeper = mk != pmk or body_x > pbody + 6
+        if not current_list or deeper:
             parent = container() if not current_list else self.elements[current_list[-1][1].children[-1]]
             numbering = _numbering(b.marker or "")
             lst = self.new_el(Role.L, parent, list_info=ListInfo(numbering=numbering, depth=len(current_list)),
                               provenance=[self.prov("rule:list-markers")], attributes={"ListNumbering": numbering})
             current_list.append((x, lst))
+            meta[lst.id] = (mk, body_x)
         lst = current_list[-1][1]
         li = self.new_el(Role.LI, lst, provenance=[self.prov("rule:list-item")])
-        spans = self._block_spans(b)
         label = [spans[0]] if spans and (_marker(spans[0].text + " x") is not None or
                                          (b.marker is not None and spans[0].text == b.marker)) else []
         if label:
@@ -1389,6 +1591,36 @@ def _marker(text: str) -> Optional[str]:
     if m and len(text) > len(m.group(0)):
         return m.group(1)
     return None
+
+
+def _marker_key(marker: str) -> str:
+    """Marker shape for comparing list levels: "1." and "12." -> "#.", "a)" -> "a)", "(iv)" -> "(a)", "•" -> "•"."""
+    m = re.sub(r"\d+", "#", marker.strip())
+    return re.sub(r"[a-zA-Z]+", "a", m)
+
+
+ROMAN_RE = re.compile(r"(?i)m{0,3}(cm|cd|d?c{0,3})(xc|xl|l?x{0,3})(ix|iv|v?i{0,3})")
+
+
+def list_numbering(labels: list[str], first: str) -> str:
+    """D74: numbering of a whole list from all its labels. Single letters that are also Roman numerals ("c.", "d.",
+    "i.") are Roman only if the list has a label of more than one Roman digit ("ii", "iv"); "h., i." or a list that
+    starts at "c." after a page break is alphabetic (Mietvertrag.pdf pp. 7, 18, 25)."""
+    if first not in ("LowerRoman", "UpperRoman"):
+        return first
+    cores = [lb.strip().strip("().").strip() for lb in labels if lb and lb.strip().strip("().").strip()]
+    if not cores:
+        return first
+    if not all(c.isalpha() for c in cores):
+        # a list that mixes one letter with numbers ("C.", "4.", "5.": two levels taken for one list) is read by the
+        # majority of its labels
+        digits = sum(1 for c in cores if c.isdigit())
+        return "Decimal" if digits > len(cores) - digits else first
+    if any(len(c) > 1 and ROMAN_RE.fullmatch(c) for c in cores) and all(ROMAN_RE.fullmatch(c) for c in cores):
+        return first
+    if all(len(c) == 1 for c in cores):
+        return "LowerAlpha" if cores[0].islower() else "UpperAlpha"
+    return first
 
 
 def _numbering(marker: str) -> str:

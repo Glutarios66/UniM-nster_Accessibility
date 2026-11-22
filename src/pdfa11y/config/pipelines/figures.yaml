@@ -8,9 +8,10 @@ description: >
   `auto` (rule R2c) for born-digital documents whose figures have captions. Requires a configured VLM.
 steps:
   - {stage: parse, adapter: pikepdf_parser}
-  - {stage: text_recovery, adapter: rapidocr, when: needs_ocr, fallback: [paddleocr, tesseract_ocr, none], params: {dpi: 300, lang: deu+eng, model_size: medium}}
+  - {stage: text_recovery, adapter: rapidocr, when: needs_ocr, fallback: [paddleocr, tesseract_ocr, none], params: {dpi: 300, lang: deu+eng, model_size: tiny}}  # 2026-11-21: tiny (author; 11x faster, 99 % same words as medium)
   - {stage: layout, adapter: pdfminer_grounded}
   - {stage: structure, adapter: rule_based, params: {sections: true}}
+  - {stage: structure, adapter: tableformer_tables, optional: true}  # D72: tables on OCR pages (TableFormer, local)
   - {stage: enrich, adapter: rule_semantics, params: {alt_text_fallback: caption}}
   - {stage: enrich, adapter: genai_title, optional: true}  # D65: only when the file name would be the title
   - {stage: enrich, adapter: contrast_repair, optional: true}
@@ -18,6 +19,7 @@ steps:
   - {stage: enrich, adapter: genai_alt_text, optional: true, when: has_figures}
   - {stage: enrich, adapter: genai_long_description, optional: true, when: has_figures}
   - {stage: enrich, adapter: navigation_links, optional: true}
+  - {stage: enrich, adapter: strikethrough, optional: true}  # D74: struck-out text marked
   - {stage: enrich, adapter: word_spaces, optional: true}
   - {stage: write, adapter: pikepdf_struct_writer, params: {mode: rebuild}}
   - {stage: write, adapter: conformance_gate, params: {claim: evidence_gated}}

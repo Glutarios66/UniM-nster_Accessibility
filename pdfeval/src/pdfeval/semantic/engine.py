@@ -26,7 +26,7 @@ from typing import Any, Optional
 
 from pdfeval.checks.base import CheckContext
 from pdfeval.semantic.inputs import BUILDERS, Item
-from pdfeval.semantic.providers import Provider, ProviderError, ProviderUnavailable, parse_reply
+from pdfeval.semantic.providers import Provider, ProviderError, ProviderUnavailable, TruncatedReply, parse_reply
 
 TEMPLATE_VERSION = "eval-template-1.1"  # 1.1: gekürzte Eingaben werden für das Modell markiert
 SYSTEM_PROMPT = (
@@ -264,9 +264,10 @@ class SemanticEngine:
             err = None
             if rec is None:
                 self._check_budget()
+                max_tokens = int(self.cfg.get("max_tokens", 1500))
                 for attempt in range(retries + 1):
                     try:
-                        rep = self.provider.complete(SYSTEM_PROMPT, prompt, it.images, int(self.cfg.get("max_tokens", 1500)))
+                        rep = self.provider.complete(SYSTEM_PROMPT, prompt, it.images, max_tokens)
                         parse_reply(rep.text)
                         rec = {"text": rep.text, "in": rep.input_tokens, "out": rep.output_tokens, "cost": rep.cost_usd,
                                "latency": rep.latency_s, "model": rep.model, "params": rep.params, "attempts": attempt + 1}
@@ -274,6 +275,14 @@ class SemanticEngine:
                         break
                     except ProviderUnavailable:
                         raise
+                    except TruncatedReply as exc:
+                        # Reasoning-Modelle verbrauchen Ausgabe-Tokens vor der Antwort (OPE-05-S1 mit 50 Lesezeichen,
+                        # Mietvertrag.pdf): der nächste Versuch bekommt das Doppelte, höchstens max_tokens_cap
+                        err = f"{type(exc).__name__}: {exc}"
+                        cap = int(self.cfg.get("max_tokens_cap", 16000))
+                        max_tokens = min(cap, max(max_tokens, getattr(self.provider, "min_output_tokens", lambda: 0)()) * 2)
+                        self.ledger.append({"rule": rule.rule_id, "item": it.item_id, "run": run, "attempt": attempt,
+                                            "status": "invalid", "error": err[:200], "model": self.provider.model})
                     except (ProviderError, ValueError, json.JSONDecodeError) as exc:
                         err = f"{type(exc).__name__}: {exc}"
                         self.ledger.append({"rule": rule.rule_id, "item": it.item_id, "run": run, "attempt": attempt,

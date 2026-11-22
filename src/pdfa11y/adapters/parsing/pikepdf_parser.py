@@ -59,6 +59,7 @@ class PikePDFParser(StageAdapter):
             page_index = {p.obj.objgen: i for i, p in enumerate(pdf.pages)}
             for i, page in enumerate(pdf.pages):
                 doc.pages.append(_read_page(page, i))
+            _check_destinations(pdf, doc, page_index)
             doc.tagging = TaggingState()
             if params.read_existing_structure:
                 _read_structure(pdf, doc, page_index)
@@ -222,6 +223,51 @@ def _read_page(page: pikepdf.Page, i: int) -> PageIR:
                 p.annotations.append(Annotation(id=f"p{i}-a{k}", page=i, subtype="?", rect=BBox(x0=0, y0=0, x1=0, y1=0),
                                                 annot_index=k, contents=f"unreadable annotation: {exc}"))
     return p
+
+
+def _check_destinations(pdf: pikepdf.Pdf, doc, page_index: dict) -> None:
+    """D67: does the internal destination of each link lead to a page of this document? Excerpts of books keep links
+    to named destinations of the full book ("Ch04.indd:Anchor 45:170") that the excerpt does not contain."""
+    dests = pdf.Root.get("/Dests")
+    names = pdf.Root.get("/Names")
+    tree = None
+    if isinstance(names, pikepdf.Dictionary) and names.get("/Dests") is not None:
+        try:
+            tree = pikepdf.NameTree(names.Dests)
+        except Exception:
+            tree = None
+
+    def resolve(d) -> Optional[bool]:
+        if isinstance(d, (pikepdf.String, pikepdf.Name)):
+            key = str(d).lstrip("/") if isinstance(d, pikepdf.Name) else str(d)
+            found = dests.get("/" + key) if isinstance(dests, pikepdf.Dictionary) else None
+            if found is None and tree is not None:
+                try:
+                    found = tree.get(key)
+                except Exception:
+                    found = None
+            d = found.get("/D") if isinstance(found, pikepdf.Dictionary) else found
+        if not isinstance(d, pikepdf.Array) or len(d) < 1:
+            return False
+        first = d[0]
+        if isinstance(first, pikepdf.Dictionary) and first.is_indirect:
+            return first.objgen in page_index
+        return isinstance(first, int) and 0 <= int(first) < len(pdf.pages)  # remote-style page number
+
+    for i, page in enumerate(pdf.pages):
+        annots = page.obj.get("/Annots") or []
+        for a_ir in doc.pages[i].annotations:
+            if a_ir.subtype != "Link" or a_ir.uri or a_ir.annot_index >= len(annots):
+                continue
+            try:
+                a = annots[a_ir.annot_index]
+                act = a.get("/A")
+                if isinstance(act, pikepdf.Dictionary) and act.get("/S") == pikepdf.Name.GoTo:
+                    a_ir.dest_resolves = resolve(act.get("/D"))
+                elif "/Dest" in a:
+                    a_ir.dest_resolves = resolve(a.Dest)
+            except Exception:
+                a_ir.dest_resolves = None
 
 
 def _to_page_space(b: BBox, p: PageIR) -> BBox:

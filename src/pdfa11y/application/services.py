@@ -130,6 +130,13 @@ class Service:
                 s.commit()
             return doc
 
+    def set_run_option(self, run_id: str, name: str, value: Any) -> None:
+        with self.db.session() as s:
+            run = s.get(Run, run_id)
+            if run is not None:
+                run.options = {**(run.options or {}), name: value}
+                s.commit()
+
     # ------------------------------------------------------------------ jobs/runs
     def create_job(self, kind: str, params: dict[str, Any], label: Optional[str] = None) -> Job:
         with self.db.session() as s:
@@ -179,7 +186,9 @@ class Service:
             opts = dict(run.options or {})
             pipeline, rerun_of, from_stage = run.pipeline, run.rerun_of, run.from_stage
             src = Path(doc.storage_path)
-            original_name = doc.filename
+            # D70: the REST API records the name of the submitting key's own upload; the stored name is the first
+            # uploader's (documents are shared by content)
+            original_name = opts.get("source_filename") or doc.filename
         run_dir = self.storage.run_dir(run_id)
         cfg = self.resolve_pipeline(pipeline, opts)
         (run_dir / "pipeline.yaml").write_text(json.dumps(cfg.model_dump(mode="json"), indent=1), encoding="utf-8")
@@ -259,7 +268,7 @@ class Service:
                         "pdfeval": pdfeval_summary})
         manifest = {
             "run_id": run_id, "pipeline": pipeline, "pipeline_hash": cfg.config_hash(), "status": outcome.status,
-            "error": outcome.error, "source": {"filename": doc.filename, "sha256": doc.sha256, "pages": doc.page_count},
+            "error": outcome.error, "source": {"filename": original_name, "sha256": doc.sha256, "pages": doc.page_count},
             "output_pdf_sha256": sha256_file(outcome.output_pdf) if outcome.output_pdf else None,
             "rerun_of": rerun_of, "from_stage": from_stage, "options": {k: v for k, v in opts.items() if k != "ir_override"},
             "route": outcome.route, "stages": outcome.stage_dicts(), "metrics": metrics,
@@ -438,7 +447,9 @@ class Service:
             m = r["metrics"] or {}
             with self.db.session() as s:
                 d = s.get(Document, r["document_id"])
-                fname = d.filename if d else None
+                run_row = s.get(Run, rid)
+                own = ((run_row.options or {}) if run_row else {}).get("source_filename")  # D70: the submitter's name
+                fname = own or (d.filename if d else None)
             rows.append({"run_id": rid, "document_id": r["document_id"], "filename": fname, "pipeline": r["pipeline"],
                          "status": r["status"], "route": (r["route"] or {}).get("pipeline"),
                          "structure_adapter": next((x["adapter"] for x in r["stages"] if x["stage"] == "structure"), None),

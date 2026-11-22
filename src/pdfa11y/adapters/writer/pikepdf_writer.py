@@ -70,6 +70,7 @@ class PikePDFStructWriter(StageAdapter):
         out_path = ctx.path("output.pdf")
         _revert_unconfirmed_candidates(ir)
         with pikepdf.open(ctx.working_pdf) as pdf:
+            dead_removed = _remove_dead_links(pdf, ir) if mode == "rebuild" else 0
             nav_created = _materialize_generated_annotations(pdf, ir) if mode != "metadata" else 0
             if mode == "rebuild":
                 report = _rebuild(pdf, ir, ctx, params)
@@ -78,6 +79,8 @@ class PikePDFStructWriter(StageAdapter):
             else:
                 report = _preserve(pdf, ir, params)
             se_lookup = report.pop("_se_obj", None)
+            if dead_removed:
+                report["dead_links_removed"] = dead_removed
             if mode != "metadata":
                 report["toc_links_retargeted"] = _retarget_toc_links(pdf, ir)
             if nav_created or report.get("toc_links_retargeted"):
@@ -424,6 +427,9 @@ def _attributes(d: pikepdf.Dictionary, el: Element, ir: DocumentIR, params: Writ
         bb = _to_user_space(el.bbox, ir.pages[el.pages[0]])
         attrs.append(pikepdf.Dictionary(O=pikepdf.Name.Layout, BBox=pikepdf.Array([round(v, 2) for v in bb]),
                                         Placement=pikepdf.Name.Block))
+    deco = el.attributes.get("TextDecorationType")
+    if deco in ("LineThrough", "Underline", "Overline"):  # D74: struck-out text (ISO 32000-1 14.8.5.4.3)
+        attrs.append(pikepdf.Dictionary(O=pikepdf.Name.Layout, TextDecorationType=pikepdf.Name("/" + deco)))
     if el.role in (Role.TH, Role.TD) and el.table_cell is not None:
         tc = el.table_cell
         a: dict[str, Any] = {"/O": pikepdf.Name.Table}
@@ -708,6 +714,35 @@ def _tag_untagged_annotations(pdf, ir: DocumentIR, root, changes) -> None:
     _ = spans
 
 
+def _remove_dead_links(pdf: pikepdf.Pdf, ir: DocumentIR) -> int:
+    """D67: drop the link annotations the navigation stage marked as removed (destination not in this document). The
+    page's /Annots keeps its other entries in order; annot_index of the remaining IR annotations is updated."""
+    n = 0
+    for ir_page in ir.pages:
+        gone = {a.annot_index for a in ir_page.annotations if a.removed and not a.generated and a.annot_index >= 0}
+        if not gone:
+            continue
+        page = pdf.pages[ir_page.index]
+        annots = page.obj.get("/Annots")
+        if not isinstance(annots, pikepdf.Array):
+            continue
+        keep = pikepdf.Array([x for k, x in enumerate(annots) if k not in gone])
+        page.obj.Annots = pdf.make_indirect(keep) if annots.is_indirect else keep
+        shift = {}
+        new_idx = 0
+        for k in range(len(annots)):
+            if k in gone:
+                continue
+            shift[k] = new_idx
+            new_idx += 1
+        for a in ir_page.annotations:
+            if a.annot_index in shift and not a.removed:
+                a.annot_index = shift[a.annot_index]
+        ir_page.annotations = [a for a in ir_page.annotations if not a.removed]
+        n += len(gone)
+    return n
+
+
 def _materialize_generated_annotations(pdf: pikepdf.Pdf, ir: DocumentIR) -> int:
     """Create the navigation Link annotations proposed in the IR (adapter ``navigation_links``).
 
@@ -826,7 +861,9 @@ def _revert_unconfirmed_candidates(ir: DocumentIR) -> None:
             revert_candidate(ir, el, "no VLM confirmation before writing")
 
 
-EXISTING_NAV = ("toc_existing", "footnote_existing")  # D63: existing footnote-mark links are checked as well
+# D63: existing footnote-mark links are checked as well; D67: existing figure/table/section links whose destination
+# is not in this document
+EXISTING_NAV = ("toc_existing", "footnote_existing", "ref_existing")
 
 
 def _retarget_toc_links(pdf: pikepdf.Pdf, ir: DocumentIR) -> int:
@@ -859,8 +896,9 @@ def _retarget_toc_links(pdf: pikepdf.Pdf, ir: DocumentIR) -> int:
             if "/Dest" in obj:
                 del obj["/Dest"]
             n += 1
-            ir.add_decision(stage="write", rule="writer.toc_link.retarget" if a.nav_kind == "toc_existing"
-                            else "writer.footnote_link.retarget", outcome="corrected",
+            ir.add_decision(stage="write", rule={"toc_existing": "writer.toc_link.retarget",
+                                                 "footnote_existing": "writer.footnote_link.retarget"}.get(
+                                a.nav_kind, "writer.reference_link.retarget"), outcome="corrected",
                             reason="TOC link did not lead to its heading (other page, whole page or outside "
                                    f"-{TOC_DEST_BELOW_PT:g}/+{TOC_DEST_ABOVE_PT:g} pt of the heading's top)",
                             features={"annotation": a.id, "heading": a.target_element_id, "old_page": None if pg is None else pg + 1,

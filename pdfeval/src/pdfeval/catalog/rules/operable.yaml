@@ -25,7 +25,7 @@ rules:
 
   - rule_id: OPE-02-D1
     requirement_id: OPE-02
-    tier: core
+    tier: supplemental
     test_type: D
     version: 1.0.0
     title: Keine unkontrollierten Zeitvorgaben oder Bewegungen
@@ -36,7 +36,7 @@ rules:
     references: {wcag22: ["2.2.1", "2.2.2"], wcag3: [], pdfua2: [], wtpdf: []}
   - rule_id: OPE-02-S1
     requirement_id: OPE-02
-    tier: core
+    tier: supplemental
     test_type: S
     version: 1.0.0
     title: Zeitbegrenzungen in Skripten sind steuerbar
@@ -84,12 +84,12 @@ rules:
     requirement_id: OPE-04
     tier: core
     test_type: D
-    version: 1.0.0
+    version: 1.1.0
     title: Titel ist kein Platzhalter
     applicability: Dokumente mit Titel.
-    test_input: [Titel, Dateiname]
-    expected_outcome: Titel ist kein Generator-Platzhalter (untitled, (anonymous), Microsoft Word - …, Dateiname, Hash).
-    assessment_logic: {implementation: title_not_placeholder, description: Eine Instanz.}
+    test_input: [Titel, Dateiname, Schriftgrößen der Zeilen von S. 1]
+    expected_outcome: Titel ist kein Generator-Platzhalter (untitled, (anonymous), Microsoft Word - …, Dateiname, Hash). Ein Titel gleich dem Dateinamen besteht, wenn er der sichtbaren Hauptüberschrift von S. 1 entspricht.
+    assessment_logic: {implementation: title_not_placeholder, description: "Eine Instanz. v1.1.0 (ADR-0024) – Titel gleich Dateiname besteht, wenn er dem Text der größten Schrift auf S. 1 entspricht (>= 1,5x Median der Schriftgrößen; Vergleich ohne Groß-/Kleinschreibung und Satzzeichen): die Datei ist dann nach dem Inhalt benannt, nicht umgekehrt."}
     references: {wcag22: ["2.4.2"], wcag3: ["User orientation"], pdfua2: ["8.11"], wtpdf: []}
   - rule_id: OPE-04-S1
     requirement_id: OPE-04
@@ -126,7 +126,7 @@ rules:
 
   - rule_id: OPE-05-D1
     requirement_id: OPE-05
-    tier: core
+    tier: supplemental
     test_type: D
     version: 1.0.0
     title: Lesezeichen oder Inhaltsverzeichnis ab konfigurierter Seitenzahl
@@ -137,7 +137,7 @@ rules:
     references: {wcag22: ["2.4.1", "2.4.5"], wcag3: ["User orientation"], pdfua2: ["8.2.5.8"], wtpdf: []}
   - rule_id: OPE-05-D2
     requirement_id: OPE-05
-    tier: core
+    tier: supplemental
     test_type: D
     version: 1.0.0
     title: Lesezeichenziele sind gültig
@@ -148,7 +148,7 @@ rules:
     references: {wcag22: ["2.4.5"], wcag3: ["User orientation"], pdfua2: ["8.8"], wtpdf: []}
   - rule_id: OPE-05-D3
     requirement_id: OPE-05
-    tier: core
+    tier: supplemental
     test_type: D
     version: 1.0.0
     title: Seitenlabels sind gültig
@@ -159,7 +159,7 @@ rules:
     references: {wcag22: ["2.4.5"], wcag3: [], pdfua2: [], wtpdf: []}
   - rule_id: OPE-05-S1
     requirement_id: OPE-05
-    tier: core
+    tier: supplemental
     test_type: S
     version: 1.0.0
     title: Lesezeichen passen zu den Inhalten
@@ -180,7 +180,7 @@ rules:
         4: Vollständig passend.
   - rule_id: OPE-05-V1
     requirement_id: OPE-05
-    tier: core
+    tier: supplemental
     test_type: D
     version: 1.0.0
     title: veraPDF-Regeln zu TOC und Zielen (Mapping)
@@ -192,7 +192,7 @@ rules:
 
   - rule_id: OPE-06-S1
     requirement_id: OPE-06
-    tier: core
+    tier: supplemental
     test_type: S
     version: 1.0.0
     title: Überschriften beschreiben den folgenden Inhalt
@@ -238,23 +238,23 @@ rules:
     requirement_id: OPE-07
     tier: core
     test_type: S
-    version: 1.0.0
+    version: 1.1.0
     title: Linkzweck ist aus Linktext und Kontext verständlich
     applicability: Links mit Text (Stichprobe).
-    test_input: [Linktext, /Contents, Satzkontext, Ziel]
-    expected_outcome: Zweck ist ohne visuellen Kontext verständlich (nicht nur "hier", "mehr").
-    assessment_logic: {implementation: semantic, description: Rubrik 0–4 je Link.}
+    test_input: [Linktext, /Contents, umgebender Absatz (programmatischer Kontext), Zeile, Ziel]
+    expected_outcome: "Zweck ist ohne visuellen Kontext verständlich: aus dem Linktext allein oder aus dem Linktext zusammen mit seinem programmatisch bestimmbaren Kontext (umgebender Satz oder Absatz, Listenpunkt, Tabellenzelle, /Contents), wie WCAG 2.2 SC 2.4.4 (A) es zulässt; nicht nur \"hier\", \"mehr\"."
+    assessment_logic: {implementation: semantic, description: "Rubrik 0–4 je Link. v1.1.0 (ADR-0022): Rubrik an SC 2.4.4 ausgerichtet (Zweck aus Linktext plus programmatischem Kontext eindeutig = 3; Linktext allein eindeutig, SC 2.4.9 = 4); die Eingabe enthält den umgebenden Absatz."}
     references: {wcag22: ["2.4.4"], wcag3: ["Interactive elements"], pdfua2: [], wtpdf: []}
     semantic:
       task: link_purpose
-      prompt_version: "1.0"
+      prompt_version: "1.1"
       max_items: 8
       rubric:
-        0: Zweck nicht erschließbar.
-        1: Nur mit viel Kontext erahnbar.
-        2: Aus Kontext erschließbar, Linktext unklar.
-        3: Verständlich, leicht unpräzise.
-        4: Eindeutig.
+        0: Zweck nicht erschließbar, auch nicht aus dem umgebenden Satz oder Absatz und der Beschreibung.
+        1: Zweck nur mit visuellem Kontext oder durch Raten erahnbar.
+        2: Linktext und programmatischer Kontext lassen den Zweck nur ungenau oder mehrdeutig erkennen.
+        3: Zweck aus Linktext zusammen mit dem programmatischen Kontext (Satz, Absatz, Listenpunkt, Tabellenzelle, /Contents) eindeutig erschließbar (SC 2.4.4), z. B. Fußnotenzeichen nach einem Satz oder Verweis in einer Zitation.
+        4: Zweck aus dem Linktext allein eindeutig (SC 2.4.9).
   - rule_id: OPE-07-V1
     requirement_id: OPE-07
     tier: core
@@ -347,7 +347,7 @@ rules:
 
   - rule_id: OPE-10-D1
     requirement_id: OPE-10
-    tier: core
+    tier: supplemental
     test_type: D
     version: 1.0.0
     title: Zielgröße interaktiver Elemente (WCAG 2.5.8)

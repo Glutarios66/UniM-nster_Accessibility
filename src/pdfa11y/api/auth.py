@@ -16,7 +16,7 @@ import time
 import uuid
 from collections import defaultdict, deque
 from datetime import datetime, timedelta
-from typing import Optional
+from typing import Any, Optional
 
 from sqlalchemy import func, select
 
@@ -88,13 +88,23 @@ class KeyStore:
             q.append(t)
             return True
 
-    def grant(self, key: ApiKey, kind: str, object_id: str) -> None:
+    def grant(self, key: ApiKey, kind: str, object_id: str, label: Optional[str] = None) -> None:
+        """``label``: the file name of this key's upload (D70); kept from the first upload of the same content."""
         with self.db.session() as s:
-            exists = s.scalar(select(KeyGrant.id).where(KeyGrant.key_id == key.id, KeyGrant.kind == kind,
-                                                        KeyGrant.object_id == object_id))
-            if exists is None:
-                s.add(KeyGrant(key_id=key.id, kind=kind, object_id=object_id))
+            g = s.scalar(select(KeyGrant).where(KeyGrant.key_id == key.id, KeyGrant.kind == kind,
+                                                KeyGrant.object_id == object_id))
+            if g is None:
+                s.add(KeyGrant(key_id=key.id, kind=kind, object_id=object_id, label=label))
                 s.commit()
+            elif label and not g.label:
+                g.label = label
+                s.commit()
+
+    def grants(self, key: ApiKey, kind: str) -> dict[str, tuple[Optional[str], Any]]:
+        """object id -> (this key's label, time of this key's grant)."""
+        with self.db.session() as s:
+            return {g.object_id: (g.label, g.created) for g in
+                    s.scalars(select(KeyGrant).where(KeyGrant.key_id == key.id, KeyGrant.kind == kind))}
 
     def has(self, key: ApiKey, kind: str, object_id: str) -> bool:
         if key.admin:

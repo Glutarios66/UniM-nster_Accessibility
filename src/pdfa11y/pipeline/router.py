@@ -115,11 +115,16 @@ def select_route(ir: DocumentIR, cfg: RouterConfig, allow_external_ai: bool) -> 
         # alt text (needs_review) and the document takes R4
         return RouteDecision("figures", routes["figures"], "R2c.captioned_figures",
                              "figures have captions; the VLM writes their alternative text (structure stays rule-based)", f)
+    # D66: with an LLM the deterministic path also gets the GenAI title step (it acts only when no usable title
+    # exists: file name, generic label, broken text); the structure stays rule-based either way
+    titled = genai_ok and cfg.title_genai and "baseline_title" in routes
+    route = "baseline_title" if titled else "baseline"
+    title_note = "; GenAI title only if no usable title exists" if titled else ""
     if f["ocr_pages"] or f["scanned_pages"]:
-        return RouteDecision("baseline", routes["baseline"], "R3.scanned_after_ocr",
-                             "scanned pages received an OCR text layer; deterministic structure inference", f)
-    return RouteDecision("baseline", routes["baseline"], "R4.default_deterministic",
-                         "born-digital document without figures (or no VLM for them); deterministic path", f)
+        return RouteDecision(route, routes[route], "R3.scanned_after_ocr",
+                             "scanned pages received an OCR text layer; deterministic structure inference" + title_note, f)
+    return RouteDecision(route, routes[route], "R4.default_deterministic",
+                         "born-digital document without figures (or no VLM for them); deterministic path" + title_note, f)
 
 
 _ = Role

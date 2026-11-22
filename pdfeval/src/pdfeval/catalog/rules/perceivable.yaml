@@ -89,12 +89,12 @@ rules:
     requirement_id: PER-03
     tier: core
     test_type: D
-    version: 1.0.0
+    version: 1.1.0
     title: Artefakte sind korrekt gekennzeichnet und nicht verschachtelt
     applicability: Dokumente mit Artefaktsequenzen.
     test_input: [Artifact-Properties (/Type, /Subtype), Verschachtelung mit MCIDs]
     expected_outcome: Artefakt-Typen sind gültig (Pagination, Layout, Page, Inline bzw. Background in PDF 1.7); kein Artefakt innerhalb getaggter Inhalte und umgekehrt; kein Fließtext als Artefakt.
-    assessment_logic: {implementation: artifact_properties_valid, description: "Instanz je Artefaktsequenz; fail bei ungültigem Typ/Subtyp oder Verschachtelung mit MCID-Sequenzen. Heuristik je Seite: ≥ 40 Buchstaben Artefakttext im mittleren Seitenbereich (10–90 % Höhe) ohne Subtyp Header/Footer/Watermark/PageNum → fail (vermutlich echter Inhalt verborgen)."}
+    assessment_logic: {implementation: artifact_properties_valid, description: "Instanz je Artefaktsequenz; fail bei ungültigem Typ/Subtyp oder Verschachtelung mit MCID-Sequenzen. Heuristik je Seite: ≥ 40 Buchstaben Artefakttext im mittleren Seitenbereich (10–90 % Höhe) ohne Subtyp Header/Footer/Watermark/PageNum → fail (vermutlich echter Inhalt verborgen). v1.1.0 (ADR-0021): Artefakt-Glyphen außerhalb des sichtbaren Seitenbereichs (CropBox) werden nicht gezählt."}
     references: {wcag22: ["1.1.1"], wcag3: ["Decorative images hidden"], pdfua2: ["8.2.2"], wtpdf: ["Annex B.5 (I)"]}
   - rule_id: PER-03-S1
     requirement_id: PER-03
@@ -133,7 +133,7 @@ rules:
 
   - rule_id: PER-04-D1
     requirement_id: PER-04
-    tier: core
+    tier: supplemental
     test_type: D
     version: 1.0.0
     title: Caption-Elemente sind korrekt platziert
@@ -144,7 +144,7 @@ rules:
     references: {wcag22: ["1.1.1", "1.3.1"], wcag3: ["Figure captions"], pdfua2: ["8.2.5.27"], wtpdf: ["8.2.5.27"]}
   - rule_id: PER-04-D2
     requirement_id: PER-04
-    tier: core
+    tier: supplemental
     test_type: D
     version: 1.1.0  # 1.1.0: weitere Titelzeile zu bereits beschrifteter Abbildung zählt nicht
     title: Sichtbare Bild- und Tabellenunterschriften sind als Caption getaggt
@@ -155,7 +155,7 @@ rules:
     references: {wcag22: ["1.3.1"], wcag3: ["Figure captions"], pdfua2: ["8.2.5.27"], wtpdf: []}
   - rule_id: PER-04-S1
     requirement_id: PER-04
-    tier: core
+    tier: supplemental
     test_type: S
     version: 1.0.0
     title: Bildunterschrift gehört zur richtigen Abbildung
@@ -176,7 +176,7 @@ rules:
         4: Zuordnung eindeutig richtig.
   - rule_id: PER-04-V1
     requirement_id: PER-04
-    tier: core
+    tier: supplemental
     test_type: D
     version: 1.0.0
     title: veraPDF-Regeln zu Captions (Mapping)
@@ -479,7 +479,7 @@ rules:
 
   - rule_id: PER-11-D1
     requirement_id: PER-11
-    tier: core
+    tier: supplemental
     test_type: D
     version: 1.0.0
     title: Listenstruktur ist gültig
@@ -490,7 +490,7 @@ rules:
     references: {wcag22: ["1.3.1"], wcag3: ["Order detectable"], pdfua2: ["8.2.5.25"], wtpdf: ["8.2.5.25"]}
   - rule_id: PER-11-D2
     requirement_id: PER-11
-    tier: core
+    tier: supplemental
     test_type: D
     version: 1.3.0  # 1.2.0: Gleichungsnummern (Formula/Caption) sind keine Listen; 1.3.0: nummerierte Überschriften ebenso
     title: Sichtbare Listen sind als Listen getaggt
@@ -501,7 +501,7 @@ rules:
     references: {wcag22: ["1.3.1"], wcag3: ["Order detectable"], pdfua2: ["8.2.5.25"], wtpdf: []}
   - rule_id: PER-11-S1
     requirement_id: PER-11
-    tier: core
+    tier: supplemental
     test_type: S
     version: 1.0.0
     title: Listen sind inhaltlich richtig erkannt und gegliedert
@@ -522,7 +522,7 @@ rules:
         4: Vollständig korrekt.
   - rule_id: PER-11-V1
     requirement_id: PER-11
-    tier: core
+    tier: supplemental
     test_type: D
     version: 1.0.0
     title: veraPDF-Regeln zu Listen (Mapping)
@@ -546,7 +546,7 @@ rules:
 
   - rule_id: PER-13-D1
     requirement_id: PER-13
-    tier: core
+    tier: supplemental
     test_type: D
     version: 1.0.0
     title: Tabellen sind strukturell gültig und regelmäßig
@@ -557,7 +557,7 @@ rules:
     references: {wcag22: ["1.3.1"], wcag3: ["Relationships detectable"], pdfua2: ["8.2.5.26"], wtpdf: ["8.2.5.26"]}
   - rule_id: PER-13-D2
     requirement_id: PER-13
-    tier: core
+    tier: supplemental
     test_type: D
     version: 1.0.0
     title: Kopfzellen sind vorhanden und zuordenbar
@@ -568,7 +568,7 @@ rules:
     references: {wcag22: ["1.3.1"], wcag3: ["Relationships detectable"], pdfua2: ["8.2.5.26"], wtpdf: ["8.2.5.26"]}
   - rule_id: PER-13-D3
     requirement_id: PER-13
-    tier: core
+    tier: supplemental
     test_type: D
     version: 1.0.0
     title: Table-Elemente enthalten Datentabellen, keine Diagramme oder Layoutraster
@@ -579,7 +579,7 @@ rules:
     references: {wcag22: ["1.3.1"], wcag3: ["Relationships detectable"], pdfua2: ["8.2.5.26"], wtpdf: ["8.2.5.26"]}
   - rule_id: PER-13-S1
     requirement_id: PER-13
-    tier: core
+    tier: supplemental
     test_type: S
     version: 1.1.0  # 1.1.0: Raster mit /ID, /Headers, RowSpan und ColSpan
     title: Kopfzellen sind inhaltlich richtig
@@ -603,7 +603,7 @@ rules:
         4: Vollständig richtig.
   - rule_id: PER-13-S2
     requirement_id: PER-13
-    tier: core
+    tier: supplemental
     test_type: S
     version: 1.0.0
     title: Sichtbare Datentabellen sind als Tabelle getaggt
@@ -624,7 +624,7 @@ rules:
         4: Jede sichtbare Datentabelle ist als Table getaggt, oder die Seite zeigt keine Datentabelle (Inhaltsverzeichnisse, Listen, Formulare und Mehrspaltensatz sind keine Datentabellen).
   - rule_id: PER-13-V1
     requirement_id: PER-13
-    tier: core
+    tier: supplemental
     test_type: D
     version: 1.0.0
     title: veraPDF-Regeln zu Tabellen (Mapping)
@@ -815,34 +815,34 @@ rules:
     requirement_id: PER-19
     tier: core
     test_type: D
-    version: 1.0.0
+    version: 1.1.0
     title: Alle verwendeten Zeichen haben eine Unicode-Abbildung
     applicability: Dokumente mit Text.
     test_input: [Fonts (/ToUnicode, /Encoding), dekodierte Glyphen]
     expected_outcome: Kein Glyph ohne Unicode (cid-Platzhalter, U+FFFD); PUA-Zeichen nur mit /ActualText.
-    assessment_logic: {implementation: unicode_mapping, description: Instanz je Font.}
+    assessment_logic: {implementation: unicode_mapping, description: "Instanz je Font. v1.1.0 (ADR-0021): Artefakt-Glyphen außerhalb des sichtbaren Seitenbereichs (CropBox) werden nicht gezählt."}
     references: {wcag22: ["1.3.1"], wcag3: ["Text detectable"], pdfua2: ["8.4.3", "8.4.5.8"], wtpdf: ["8.4.5.8"]}
   - rule_id: PER-19-D2
     requirement_id: PER-19
     tier: core
     test_type: D
-    version: 1.0.0
+    version: 1.1.0
     title: Seiten mit Bildinhalt haben eine Textschicht
     applicability: Seiten, die zu ≥ 50 % von Bildern bedeckt sind.
     test_input: [Bildflächen je Seite, Glyphen]
     expected_outcome: Solche Seiten enthalten echten (ggf. unsichtbaren OCR-)Text.
-    assessment_logic: {implementation: text_layer_present, description: Instanz je Bildseite.}
+    assessment_logic: {implementation: text_layer_present, description: "Instanz je Bildseite. v1.1.0: eine gerenderte leere Seite (unter 0,05 % dunkle Pixel, z. B. unbedruckte Scan-Rückseite) braucht keine Textschicht: not_applicable."}
     references: {wcag22: ["1.4.5"], wcag3: ["Text detectable"], pdfua2: ["8.4"], wtpdf: []}
   - rule_id: PER-19-D3
     requirement_id: PER-19
     tier: core
     test_type: D
-    version: 1.1.0
+    version: 1.3.0
     title: Extrahierbarer Text entspricht dem Seitenbild (OCR-Abgleich)
     applicability: Seiten mit Text (reproduzierbare Stichprobe). Ohne Tesseract → inconclusive.
     test_input: [Gerenderte Seite, Tesseract-OCR, extrahierter Text]
     expected_outcome: ≥ 70 % der extrahierten Wörter (≥ 3 Buchstaben) kommen im OCR-Text vor.
-    assessment_logic: {implementation: text_matches_image, description: "Instanz je Seite; misst falsche ToUnicode-Abbildungen und unpassende OCR-Schichten. Schwelle in scoring.yaml. v1.1.0 – Seiten mit mehr als ocr_max_rotated_share rotiertem Text werden bei Unterschreitung inconclusive statt fail."}
+    assessment_logic: {implementation: text_matches_image, description: "Instanz je Seite; misst falsche ToUnicode-Abbildungen und unpassende OCR-Schichten. Schwelle in scoring.yaml. v1.1.0 – Seiten mit mehr als ocr_max_rotated_share rotiertem Text werden bei Unterschreitung inconclusive statt fail. v1.2.0 (ADR-0021): Artefakt-Glyphen außerhalb des sichtbaren Seitenbereichs (CropBox) gehören nicht zum extrahierten Text. v1.3.0 (ADR-0023): durchgestrichene Zeilen (Strich im Seitenbild, eigene Erkennung) werden nicht verglichen, weil Tesseract sie auslässt; Seiten mit weniger als 20 verbleibenden Wörtern sind not_applicable."}
     references: {wcag22: ["1.4.5", "1.3.1"], wcag3: ["Text detectable"], pdfua2: ["8.4"], wtpdf: []}
   - rule_id: PER-19-S1
     requirement_id: PER-19

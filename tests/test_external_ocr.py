@@ -77,7 +77,7 @@ def test_ocr_engine_setting_reorders_only_default_chains():
     base = load_pipeline("baseline")
     st = next(s for s in base.steps if s.stage.value == "text_recovery")
     assert st.adapter == "rapidocr" and st.fallback == ["paddleocr", "tesseract_ocr", "none"]
-    assert st.params["model_size"] == "medium"
+    assert st.params["model_size"] == "tiny"  # 2026-11-21 author: tiny
     for name in ("baseline", "hybrid", "auto"):
         cfg = apply_ocr_engine(load_pipeline(name).model_copy(deep=True), "paddleocr")
         st = next(s for s in cfg.steps if s.stage.value == "text_recovery")

@@ -2,7 +2,7 @@
 
 * document and element language (stop-word identifier);
 * document title (existing metadata > cover display text > first H1 > largest line on page 1 > running header or
-  footer (D57) > file name), with provenance;
+  footer (D57) > a section label such as "Contents" (D66) > file name), with provenance;
 * figure alternative text policy (no invented descriptions: the deterministic
   baseline can only *derive* alt text from an associated caption, flagged as
   needing review; otherwise the gap is reported);
@@ -23,6 +23,39 @@ from pdfa11y.ports.stage import AdapterParams, Stage, StageAdapter, StageResult,
 
 PLACEHOLDER_TITLE = re.compile(r"^(\(?anonymous\)?|untitled|unbenannt|document\d*|title|\s*|microsoft (word|powerpoint) - .*|"
                                r".*\.(docx?|pptx?|tex|indd|pdf))$", re.I)
+# D71: an identifier written by a scanner or copier as the title ("S25C-0i25052715100", "SCAN_20250527_1015",
+# "IMG_4711", "DOC000123"): one token without spaces that holds a run of at least 6 digits or is a scan/image name
+DEVICE_TITLE = re.compile(r"^(?=\S*\d{6,})[\w.+#-]{8,}$|^(?:scan|img|image|dsc|doc|bild|kopie|copy)[\s_-]*\d[\w.-]*$", re.I)
+# D66: a section or page label names no topic ("Contents", "12 Conclusion", "Chapter 2"): such a candidate is used
+# only when nothing better exists, and the GenAI title step (D65) may replace it. Compared without spaces and
+# numbering, so that glued text ("Tableofcontents") and "4. Introduction" match as well.
+GENERIC_TITLE_WORDS = {
+    "contents", "tableofcontents", "content", "inhalt", "inhaltsverzeichnis", "index", "register", "sachregister",
+    "bibliography", "literatur", "literaturverzeichnis", "references", "reference", "notes", "endnotes", "anmerkungen",
+    "fussnoten", "fußnoten", "acknowledgments", "acknowledgements", "danksagung", "preface", "foreword", "vorwort",
+    "introduction", "einleitung", "einführung", "conclusion", "conclusions", "fazit", "schluss", "schlusswort",
+    "summary", "zusammenfassung", "abstract", "appendix", "anhang", "glossary", "glossar", "epilogue", "prologue",
+    "epilog", "prolog", "listoffigures", "listoftables", "abbildungsverzeichnis", "tabellenverzeichnis", "chapter",
+    "kapitel", "part", "teil", "section", "abschnitt", "page", "seite"}
+_TITLE_NUMBERING = re.compile(r"^(?:(?:chapter|kapitel|part|teil|section|abschnitt)\s+)?(?:[ivxlc]+|\d+(?:\.\d+)*)[.:)]?\s+",
+                              re.I)
+
+
+def generic_title(text: Optional[str]) -> bool:
+    """D66: True for a title that is only a section/page label, a number or a single letter (drop cap)."""
+    t = re.sub(r"\s+", " ", (text or "").replace("\ufffd", "")).strip()
+    if sum(c.isalpha() for c in t) <= 2:
+        return True
+    rest = _TITLE_NUMBERING.sub("", t).strip(" .:–—-")
+    key = re.sub(r"[^a-zäöüß]", "", rest.lower())
+    key = re.sub(r"(?:[ivxlc]+|\d+)$", "", key) if key not in GENERIC_TITLE_WORDS else key
+    return not key or key in GENERIC_TITLE_WORDS
+
+
+def clean_title(text: str) -> str:
+    """Title text without replacement characters (U+FFFD, "(cid:n)") and with single spaces (D66)."""
+    t = re.sub(r"\(cid:\d+\)", "", text.replace("\ufffd", ""))
+    return re.sub(r"\s+", " ", t).strip(" \t–—-:")
 
 
 class RuleSemanticsParams(AdapterParams):
@@ -191,29 +224,46 @@ class RuleSemantics(StageAdapter):
 
         # --- title -------------------------------------------------------
         stem = ir.source.filename.rsplit(".", 1)[0].strip().lower()
-        if md.title and (PLACEHOLDER_TITLE.match(md.title.strip()) or md.title.strip().lower() == stem
+        if md.title and (PLACEHOLDER_TITLE.match(md.title.strip()) or DEVICE_TITLE.match(md.title.strip())
+                         or md.title.strip().lower() == stem
                          or md.title.strip().lower() == ir.source.sha256[:len(md.title.strip())]):
             ir.add_decision(stage="enrich", rule="title.placeholder", outcome="discarded",
                             reason=f"metadata title {md.title!r} is a generator placeholder")
             md.title, md.title_source = None, None
+        generic_fallback: Optional[tuple[str, str, str, str]] = None  # D66: (title, source, rule, reason)
         if not md.title and params.title_from_heading:
             cover = cover_title(ir)  # D35: display type on page 1 (magazines, brochures)
-            if cover:
+            cover = clean_title(cover) if cover else cover
+            if cover and generic_title(cover):
+                generic_fallback = (cover[:300], "layout:cover-display-text", "title.from_cover",
+                                    "dominant display text on page 1 is only a section label (D66)")
+            elif cover:
                 md.title, md.title_source = cover[:300], "layout:cover-display-text"
                 ir.add_decision(stage="enrich", rule="title.from_cover", outcome=md.title,
                                 reason="no metadata title; dominant display text on page 1 (+ adjacent subtitle)")
         if not md.title:
-            h1 = next((e for e, _ in ir.walk() if e.role == Role.H1 and e.text.strip()), None)
+            h1s = [e for e, _ in ir.walk() if e.role == Role.H1 and clean_title(e.text)]
+            h1 = next(iter(h1s), None)
             if h1 is not None and not _coherent_heading(ir, h1):
                 ir.add_decision(stage="enrich", rule="title.h1_rejected", outcome=h1.text.strip()[:120],
                                 reason="first H1 mixes text of very different sizes (combined fragments); not used")
                 h1 = None
+            if h1 is not None and generic_title(h1.text):
+                # D66: "12 Conclusion", "Contents": a later H1 that names a topic is preferred
+                generic_fallback = generic_fallback or (clean_title(h1.text)[:300], f"heading:{h1.id}", "title.from_h1",
+                                                        "first H1 is only a section label (D66)")
+                h1 = next((e for e in h1s[1:] if not generic_title(e.text) and _coherent_heading(ir, e)), None)
             big = _largest_first_page_line(ir) if h1 is None else None
+            big = clean_title(big) if big else big
+            if big and generic_title(big):
+                generic_fallback = generic_fallback or (big[:300], "layout:largest-line-page1", "title.from_largest_line",
+                                                        "largest text on page 1 is only a section label (D66)")
+                big = None
             if h1 is not None and params.title_from_heading:
-                md.title, md.title_source = h1.text.strip()[:300], f"heading:{h1.id}"
+                md.title, md.title_source = clean_title(h1.text)[:300], f"heading:{h1.id}"
                 ir.add_decision(stage="enrich", rule="title.from_h1", outcome=md.title,
                                 reason="no document title in metadata; first H1 used")
-            elif big is not None and params.title_from_heading:
+            elif big and params.title_from_heading:
                 md.title, md.title_source = big, "layout:largest-line-page1"
                 ir.add_decision(stage="enrich", rule="title.from_largest_line", outcome=big,
                                 reason="no metadata title and no structure; largest text on page 1 used")
@@ -222,6 +272,10 @@ class RuleSemantics(StageAdapter):
                 ir.add_decision(stage="enrich", rule="title.from_running_text", outcome=running,
                                 reason="no metadata title, heading or display text; text of a running header or footer "
                                        "(an Artifact on at least half of the pages) used")
+            elif generic_fallback is not None:
+                md.title, md.title_source, rule, why = generic_fallback
+                ir.add_decision(stage="enrich", rule=rule, outcome=md.title, fallback=True,
+                                reason=f"{why}; used because nothing more specific exists (better than the file name)")
             else:
                 stem = ir.source.filename.rsplit(".", 1)[0].replace("_", " ").strip()
                 md.title, md.title_source = stem, "filename"
@@ -302,11 +356,19 @@ def cover_title(ir: DocumentIR, factor: float = 1.8, max_words: int = 20) -> Opt
     if not spans:
         return None
     body = _body_size(ir)
+    key = lambda s: (s.op_index, s.char_start)  # noqa: E731
     top = max(s.font_size for s in spans)
+    title = sorted((s for s in spans if s.font_size >= 0.85 * top), key=key)
+    if sum(c.isalpha() for s in title for c in s.text) <= 1:
+        # D66: a drop cap ("T" of "This collection ...", 01030000000007.pdf) is the largest text but no title: the
+        # next size class is taken
+        spans = [s for s in spans if s.font_size < 0.85 * top]
+        if not spans:
+            return None
+        top = max(s.font_size for s in spans)
+        title = sorted((s for s in spans if s.font_size >= 0.85 * top), key=key)
     if top < factor * body:
         return None
-    key = lambda s: (s.op_index, s.char_start)  # noqa: E731
-    title = sorted((s for s in spans if s.font_size >= 0.85 * top), key=key)
     rest = [s for s in spans if s.font_size < 0.85 * top and s.font_size >= 1.3 * body]
     text = _join_display(title)
     if rest:
@@ -354,7 +416,7 @@ def running_title(ir: DocumentIR, min_words: int = 3, max_words: int = 20, min_s
                         and not idx[r.ref_id].invisible), key=lambda s: (s.page, s.op_index, s.char_start))
         for page in sorted({s.page for s in spans}):
             text = " ".join(spaced_text([s for s in spans if s.page == page]).split())
-            text = EDGE_NUMBER.sub("", text).strip()
+            text = EDGE_NUMBER.sub("", clean_title(text)).strip()  # D66: "From Cradle to Grave \ufffd"
             words = text.split()
             if AUTHOR_HEAD.fullmatch(text):
                 continue  # D64: "Al-Ogayyel and Oskay", "Smith et al.": the verso running head names the authors

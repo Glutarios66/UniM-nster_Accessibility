@@ -75,12 +75,33 @@ def text_layer_present(ctx: CheckContext, rule) -> list[Finding]:
         if p.image_coverage < thr:
             continue
         n = sum(1 for g in p.glyphs if g.text.strip())
+        if n < 10 and _blank_page(ctx, p.index):
+            # v1.1.0: a scanned empty page (back side, a few specks) has no text to recognise; no text layer is right
+            out.append(Finding("not_applicable", f"Bildanteil {p.image_coverage:.0%}, leere Seite (kein sichtbarer "
+                               "Inhalt): keine Textschicht nötig", M_R, page=p.index))
+            continue
         out.append(Finding("pass" if n >= 10 else "fail", f"Bildanteil {p.image_coverage:.0%}, {n} Textzeichen "
                            f"({'davon unsichtbar ' + str(sum(1 for g in p.glyphs if g.render_mode in (3, 7))) if n else 'keine Textschicht'})",
                            M, page=p.index, hint=None if n >= 10 else "OCR-Textschicht ergänzen."))
     if not out:
         out.append(Finding("not_applicable", "Keine überwiegend bildbasierten Seiten", M))
     return out
+
+
+BLANK_DARK_SHARE = 0.0005  # share of dark pixels (grey < 160) below which a rendered page counts as empty
+
+
+def _blank_page(ctx: CheckContext, index: int) -> bool:
+    """The rendered page is (nearly) empty: under 0.05 % dark pixels at 36 dpi. Mietvertrag.pdf: empty back sides
+    0.000-0.003 %, the sparsest text page 2.8 %."""
+    if getattr(ctx, "renderer", None) is None:
+        return False
+    try:
+        a = ctx.renderer.page_array(index, 0.5)
+    except Exception:
+        return False
+    grey = a[..., :3].mean(axis=2) if a.ndim == 3 else a
+    return float((grey < 160).mean()) < BLANK_DARK_SHARE
 
 
 def _norm_words(text: str) -> list[str]:
@@ -102,7 +123,15 @@ def text_matches_image(ctx: CheckContext, rule) -> list[Finding]:
     thr = ctx.thresholds["ocr_word_match"]
     out = []
     for pi in sample:
-        extracted = set(_norm_words(" ".join(l.text for l in ctx.facts.pages[pi].lines)))
+        # ADR-0023: Tesseract lässt durchgestrichene Zeilen aus; sie stehen sichtbar auf der Seite und werden nicht
+        # verglichen (eigene Erkennung im Seitenbild, unabhängig von der Auszeichnung im PDF)
+        struck = _struck_lines(ctx, pi)
+        extracted = set(_norm_words(" ".join(l.text for i, l in enumerate(ctx.facts.pages[pi].lines)
+                                             if i not in struck)))
+        if struck and len(extracted) < 20:
+            out.append(Finding("not_applicable", f"Seite überwiegend durchgestrichen ({len(struck)} Zeilen)", M_OCR,
+                               page=pi))
+            continue
         try:
             ocr = set(_norm_words(_ocr_page(ctx, pi, lang)))
         except Exception as exc:
@@ -112,7 +141,8 @@ def text_matches_image(ctx: CheckContext, rule) -> list[Finding]:
         missing = sorted(extracted - ocr)[:8]
         visible = [g for g in ctx.facts.pages[pi].glyphs if g.render_mode not in (3, 7) and g.text.strip()]
         rotated = sum(1 for g in visible if g.rotated or not g.upright) / max(len(visible), 1)
-        msg = f"{share:.0%} der extrahierten Wörter im OCR-Ergebnis (Schwelle {thr:.0%}, Sprache {lang})"
+        msg = f"{share:.0%} der extrahierten Wörter im OCR-Ergebnis (Schwelle {thr:.0%}, Sprache {lang})" + (
+            f"; {len(struck)} durchgestrichene Zeilen nicht verglichen" if struck else "")
         if share >= thr:
             status = "pass"
         elif rotated > ctx.thresholds.get("ocr_max_rotated_share", 0.3):
@@ -121,6 +151,79 @@ def text_matches_image(ctx: CheckContext, rule) -> list[Finding]:
         else:
             status = "fail"
         out.append(Finding(status, msg, M_OCR, page=pi, evidence=f"nicht im Bild gefunden: {missing}" if missing else None))
+    return out
+
+
+STRIKE_SCALE = 150 / 72
+STRIKE_MIN_RUN = 8.0  # längster Strich in einer Pixelzeile, in Zeilenhöhen
+STRIKE_MIN_SHARE = 0.5  # ... und mindestens dieser Anteil der Zeilenbreite
+
+
+def _ink_runs(row: np.ndarray, gap: int) -> list[tuple[int, int]]:
+    """Dunkle Läufe (Start, Ende exklusiv) einer Pixelzeile; Lücken bis ``gap`` Pixel überbrückt."""
+    idx = np.flatnonzero(row)
+    if idx.size == 0:
+        return []
+    breaks = np.flatnonzero(np.diff(idx) > gap + 1)
+    starts = np.concatenate(([0], breaks + 1))
+    ends = np.concatenate((breaks, [idx.size - 1]))
+    return [(int(idx[a]), int(idx[b]) + 1) for a, b in zip(starts, ends)]
+
+
+def _struck_lines(ctx: CheckContext, pi: int) -> set[int]:
+    """ADR-0023: Indizes der durchgestrichenen Zeilen einer Seite. Eine Zeile gilt als durchgestrichen, wenn eine
+    Pixelzeile im mittleren Band (30-75 % der Zeilenhöhe von oben) einen dunklen Lauf von mindestens STRIKE_MIN_RUN
+    Zeilenhöhen hat (Lücken bis 1/10 der Zeilenhöhe) und die Läufe ab 3 Zeilenhöhen in den Pixelzeilen nahe diesem
+    Lauf (ein gescannter Strich ist leicht schräg) zusammen STRIKE_MIN_SHARE der Zeilenbreite abdecken. Buchstaben ohne
+    Strich sind durch helle Lücken getrennt (Mietvertrag.pdf, 150 dpi: höchstens 6 Zeilenhöhen). Zeilen mit dunklem
+    Rand oben/unten (weiße Schrift auf Balken) zählen nicht. Ein Lauf zählt nur, wenn er eine Wortlücke überbrückt
+    (Glyphenabstand >= 1 pt): die Buchstaben eines langen fetten Worts können zu einem langen Lauf verschmelzen."""
+    p = ctx.facts.pages[pi]
+    if p.rotation % 360:
+        return set()
+    try:
+        arr = ctx.renderer.page_array(pi, STRIKE_SCALE)
+    except Exception:
+        return set()
+    grey = arr[..., :3].mean(axis=2) if arr.ndim == 3 else arr
+    ink = grey < 140
+    H, W = ink.shape
+    out: set[int] = set()
+    for i, ln in enumerate(p.lines):
+        x0, y0, x1, y1 = ln.bbox
+        px0, px1 = max(0, int(x0 * STRIKE_SCALE)), min(W, int(x1 * STRIKE_SCALE) + 1)
+        py0, py1 = max(0, int((p.height - y1) * STRIKE_SCALE)), min(H, int((p.height - y0) * STRIKE_SCALE) + 1)
+        h = py1 - py0
+        if h < 5 or px1 - px0 < STRIKE_MIN_RUN * h or len(_norm_words(ln.text)) < 2:
+            continue
+        box = ink[py0:py1, px0:px1]
+        e = max(1, int(0.15 * h))
+        if np.concatenate((box[:e], box[-e:])).mean() > 0.2:
+            continue
+        gap = max(1, min(3, round(0.1 * h)))
+        lo = int(0.3 * h)
+        rows = [_ink_runs(row, gap) for row in box[lo: int(0.75 * h) + 1]]
+        gl = sorted((g for g in p.glyphs if g.text.strip() and x0 - 1 <= (g.bbox[0] + g.bbox[2]) / 2 <= x1 + 1
+                     and y0 - 1 <= (g.bbox[1] + g.bbox[3]) / 2 <= y1 + 1), key=lambda g: g.bbox[0])
+        gaps = [(a.bbox[2] * STRIKE_SCALE - px0, b.bbox[0] * STRIKE_SCALE - px0) for a, b in zip(gl, gl[1:])
+                if b.bbox[0] - a.bbox[2] >= 1.0]
+        rows = [[(a, b) for a, b in runs if any(a <= g0 and b >= g1 for g0, g1 in gaps)] for runs in rows]
+        best, best_r = 0, 0
+        for r, runs in enumerate(rows):
+            for a, b in runs:
+                if b - a > best:
+                    best, best_r = b - a, r
+        if best < STRIKE_MIN_RUN * h:
+            continue
+        cover = np.zeros(px1 - px0, dtype=bool)
+        near = max(2, round(0.1 * h))
+        for r, runs in enumerate(rows):
+            if abs(r - best_r) <= near:
+                for a, b in runs:
+                    if b - a >= 3 * h:
+                        cover[a:b] = True
+        if cover.mean() >= STRIKE_MIN_SHARE:
+            out.add(i)
     return out
 
 

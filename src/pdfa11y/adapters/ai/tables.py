@@ -258,16 +258,46 @@ class GenAITables(StageAdapter):
                            summary=", ".join(f"{k}={v}" for k, v in sorted(c.items())))
 
     # ------------------------------------------------------------------------------------------------------------
+    owner_roles = OWNER_ROLES  # roles whose text may become table cells
+    table_source = "genai"
+    check_geometry = True
+
+    @staticmethod
+    def _normalise(rows: list[list[CellOut]], by_id: dict) -> tuple[list[list[CellOut]], Optional[str], int]:
+        """D72: a segment repeated in the next cell of the same row is one cell spanning both columns (a header over
+        two columns, "Energieverbrauchskennwert" on Mietvertrag.pdf p. 33, rejected the whole table before); a segment
+        repeated elsewhere stays in its first cell. Unknown ids are dropped when they are at most 10 % of all ids."""
+        ids = [i for row in rows for c in row for i in c.ids]
+        unknown = [i for i in ids if i not in by_id]
+        if ids and len(unknown) > 0.1 * len(ids):
+            return rows, f"unknown or repeated segment ids {unknown[:3]}", 0
+        fixed = 0
+        used: set[str] = set()
+        out: list[list[CellOut]] = []
+        for row in rows:
+            new_row: list[CellOut] = []
+            for c in row:
+                keep = [i for i in c.ids if i in by_id]
+                if new_row and keep and set(keep) <= set(new_row[-1].ids):
+                    new_row[-1] = new_row[-1].model_copy(update={"colspan": new_row[-1].colspan + max(1, c.colspan)})
+                    fixed += 1
+                    continue
+                dup = [i for i in keep if i in used]
+                fixed += len(dup) + (len(c.ids) - len(keep))
+                keep = [i for i in keep if i not in used]
+                used.update(keep)
+                new_row.append(c.model_copy(update={"ids": keep}))
+            out.append(new_row)
+        return out, None, fixed
+
     def _apply(self, ir: DocumentIR, pi: int, segs: list[Segment], t: TableOut, params: GenAITablesParams, prov):
         by_id = {s.id: s for s in segs}
-        rows = [r.cells for r in t.rows if r.cells]
-        used: set[str] = set()
-        for row in rows:
-            for c in row:
-                for i in c.ids:
-                    if i not in by_id or i in used:
-                        return "rejected", f"unknown or repeated segment id {i!r}"
-                    used.add(i)
+        rows, why, _ = self._normalise([r.cells for r in t.rows if r.cells], by_id)
+        if why:
+            return "rejected", why
+        used: set[str] = {i for row in rows for c in row for i in c.ids}
+        if not used:
+            return "rejected", "no text in the proposed cells"
         placed = _place(rows)
         ncols = max((c + cell.colspan for _, c, cell in placed), default=0)
         if len(rows) < 2 or ncols < 2:
@@ -277,16 +307,17 @@ class GenAITables(StageAdapter):
         if not any(cell.ids and not cell.header for _, _, cell in placed):
             return "rejected", "no data cell (every cell marked as header)"
         bbox = BBox.union_all([by_id[i].bbox for i in used])
-        # geometry: rows top to bottom, cells left to right
-        centers = []
-        for r, row in enumerate(rows):
+        # geometry: rows top to bottom, cells left to right (a model that predicts the cell grid itself, TableFormer,
+        # skips this check: text running over several header cells would fail it)
+        centers = [] if self.check_geometry else None
+        for r, row in enumerate(rows if centers is not None else []):
             boxes = [BBox.union_all([by_id[i].bbox for i in c.ids]) for c in row if c.ids and c.rowspan <= 1]
             if boxes:
                 centers.append(sum(b.cy for b in boxes) / len(boxes))
             for a, b in zip([x for x in boxes], boxes[1:]):
                 if b.x0 < a.x1 - 2.0:
                     return "rejected", f"cells of row {r + 1} overlap or are not left to right"
-        if any(b > a + 1.0 for a, b in zip(centers, centers[1:])):
+        if centers and any(b > a + 1.0 for a, b in zip(centers, centers[1:])):
             return "rejected", "rows are not top to bottom"
         span_ids = {s.id for i in used for s in by_id[i].spans}
         owner: dict[str, Element] = {}
@@ -302,7 +333,7 @@ class GenAITables(StageAdapter):
             if not params.replace_existing:
                 return "rejected", "existing table (replace_existing off)"
             return self._replace(ir, ir.elements[tables.pop()], rows, placed, by_id, span_ids, prov)
-        bad = {el.role.value for el in owner.values() if el.role not in OWNER_ROLES}
+        bad = {el.role.value for el in owner.values() if el.role not in self.owner_roles}
         if bad or len(owner) < len(span_ids):
             return "rejected", f"text belongs to {sorted(bad) or 'no element'}"
         cue = self._cue(ir, pi, bbox, params)
@@ -396,15 +427,16 @@ class GenAITables(StageAdapter):
         index = parent.children.index(block.id)
         ncols = max(c + cell.colspan for _, c, cell in placed)
         tbl = self._new(ir, Role.TABLE, parent, index, table_shape=(len(rows), ncols), confidence=0.8, bbox=bbox,
-                        pages=[pi], provenance=[prov], attributes={"table_source": "genai"},
-                        evidence=[Evidence(kind="genai_table_structure", detail=f"cue: {cue}; confidence {conf}")])
+                        pages=[pi], provenance=[prov], attributes={"table_source": self.table_source},
+                        evidence=[Evidence(kind=f"{self.table_source}_table_structure",
+                                           detail=f"cue: {cue}; confidence {conf}")])
         taken = {s.id for i in {x for row in rows for c in row for x in c.ids} for s in by_id[i].spans}
         spans = ir.span_index()
         for el in affected:
             el.content = [r for r in el.content if not (r.kind == "span" and r.ref_id in taken)]
             el.text = _join([spans[r.ref_id] for r in el.content if r.kind == "span" and r.ref_id in spans])
         self._cells(ir, tbl, pi, rows, placed, by_id, prov)
-        self._drop_empty(ir, affected)
+        self._drop_empty(ir, affected, self.owner_roles)
         # a "Table N" paragraph right before the table becomes its caption
         sib = parent.children
         k = sib.index(tbl.id)
@@ -454,11 +486,11 @@ class GenAITables(StageAdapter):
         return "replaced", "same text and rows; header cells and merged cells revised"
 
     @staticmethod
-    def _drop_empty(ir: DocumentIR, affected: list[Element]) -> None:
+    def _drop_empty(ir: DocumentIR, affected: list[Element], roles: set = OWNER_ROLES) -> None:
         todo = list(affected)
         while todo:
             el = todo.pop()
-            if el.id not in ir.elements or el.content or el.children or el.role not in OWNER_ROLES | {Role.L}:
+            if el.id not in ir.elements or el.content or el.children or el.role not in set(roles) | {Role.L}:
                 continue
             ir.elements.pop(el.id)
             parent = ir.elements.get(el.parent_id) if el.parent_id else None

@@ -24,7 +24,7 @@ from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
-IR_SCHEMA_VERSION = "1.2.0"  # 1.1: generated navigation annotations, Reference role; 1.2: TextSpan.space_char_*
+IR_SCHEMA_VERSION = "1.3.0"  # 1.1: generated navigation annotations, Reference role; 1.2: TextSpan.space_char_*; 1.3: Annotation.dest_resolves/removed (D67)
 
 
 def utcnow() -> str:
@@ -266,6 +266,10 @@ class Annotation(_Model):
     target_element_id: Optional[str] = None
     target_page: Optional[int] = None
     target_xy: Optional[tuple[float, float]] = None  # default user space (left, top) on target_page
+    # D67: internal destination (/Dest or GoTo /D) found in this document? None = no internal destination
+    dest_resolves: Optional[bool] = None
+    # D67: dead link removed by the navigation stage; the writer drops it from /Annots (its text stays)
+    removed: bool = False
 
 
 class Region(_Model):

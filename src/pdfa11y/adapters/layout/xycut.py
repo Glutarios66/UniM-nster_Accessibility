@@ -95,6 +95,32 @@ def _row_fill(side: Sequence[Box[T]], em: float) -> float:
     return fills[len(fills) // 2] if fills else 0.0
 
 
+def _justified_cut(boxes: Sequence[Box[T]], gap: tuple[float, float], em: float, max_gap_em: float = 4.0,
+                   ratio: float = 1.3) -> bool:
+    """D68: the gap lies inside lines of justified text, not between columns. Every row that has text on both sides
+    of the gap stretches its word spaces evenly: at least three other word gaps (>= 0.25 em), none wider than
+    ``max_gap_em``, and the candidate gap at most ``ratio`` x their median (justification widens every space of a
+    line by the same amount). A column gutter is wider than the word gaps beside it (wissen_leben p. 7: gutter
+    15.6 pt, stretched word gaps 9.2-9.6 pt); "Title      Page 3" has one wide gap and narrow ones. (gesamt_mit_db2522 p. 13: "(3) Die
+    Gleichstellungsbeauftragte nimmt beratend an den Sitzungen der" with 1.5-3 em spaces was cut into columns.)"""
+    w = gap[1] - gap[0]
+    if w > max_gap_em * em:
+        return False
+    cut = (gap[0] + gap[1]) / 2
+    crossing = [r for r in _rows(boxes, em) if any(b.x1 <= cut for b in r) and any(b.x0 >= cut for b in r)]
+    if not crossing:
+        return False
+    for r in crossing:
+        r = sorted(r, key=lambda b: b.x0)
+        pairs = [(a.x1, b.x0) for a, b in zip(r, r[1:]) if b.x0 - a.x1 >= 0.25 * em]
+        if any(e - s > max_gap_em * em for s, e in pairs):
+            return False  # the row also spans a real gutter (several columns side by side)
+        others = [e - s for s, e in pairs if not (s <= cut <= e)]  # word gaps of the row besides the candidate
+        if len(others) < 3 or w > ratio * sorted(others)[len(others) // 2]:
+            return False
+    return True
+
+
 def xycut(boxes: Sequence[Box[T]], col_gap_em: float = 1.2, min_hgap_em: float = 0.15,
           stats: Optional[CutStats] = None, depth: int = 0, narrow_gap_em: float = 0.0) -> list[list[Box[T]]]:
     """``narrow_gap_em`` (> 0, D53): a vertical gap narrower than ``col_gap_em`` but at least this wide is a column
@@ -140,7 +166,8 @@ def xycut(boxes: Sequence[Box[T]], col_gap_em: float = 1.2, min_hgap_em: float =
             single_band = height <= 2.0 * em
             # a narrow side (list bullets, line numbers) is not a text column
             wide_enough = min(lw, rw) >= 3.0 * em
-            v_ok = wide_enough and (single_band or (lh >= 0.25 * height and rh >= 0.25 * height))
+            v_ok = wide_enough and (single_band or (lh >= 0.25 * height and rh >= 0.25 * height)) \
+                and not _justified_cut(boxes, best_v, em)
     if v_ok:
         stats.vertical_cuts += 1
         cut = (best_v[0] + best_v[1]) / 2

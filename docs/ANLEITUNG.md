@@ -130,7 +130,7 @@ cd ..
 ```
 
 - **Ergebnis:** `<name>.report.json` und `<name>.report.html`. Den HTML-Bericht öffnest du im Browser. Im Terminal stehen das
-  Ergebnis in Worten (z. B. „Basisanforderungen nicht erfüllt“ mit Erklärung), Q, T und S, die Integrität und die Befunde
+  Ergebnis in Worten (z. B. „Core Requirements nicht erfüllt“ mit Erklärung), Q, T und S, die Integrität und die Befunde
   nach Belegklasse: **Fehler** (feste Prüfregeln), **KI-Hinweise** (mögliche Mängel laut KI-Urteil), **Offen** (nicht
   entscheidbar). `--details` zeigt zusätzlich Coverage, Item-Statistik und Hinweise der Score-Berechnung.
 - **`--original`:** aktiviert die Integritätsprüfung. Sie prüft, ob Seitenbild und sichtbare Wörter unverändert sind.

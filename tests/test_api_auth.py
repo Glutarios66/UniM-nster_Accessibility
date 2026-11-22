@@ -95,3 +95,27 @@ def test_rate_limit(api):
     _, plain = ks.create("chatty", requests_per_minute=3)
     codes = [c.get("/pipelines", headers=_h(plain)).status_code for _ in range(4)]
     assert codes == [200, 200, 200, 429]
+
+
+def test_same_content_does_not_reveal_another_users_file_name(api, fixtures_dir, svc):
+    """D70: documents are shared by content. Bob uploading the file Alice uploaded must not see Alice's file name or
+    upload time, nor get her name into his run (title fallback, manifest), nor see her runs."""
+    c, ks = api
+    _, alice = ks.create("alice")
+    _, bob = ks.create("bob")
+    ra = _upload(c, fixtures_dir, alice, name="Mietvertrag_Alice_Mueller.pdf")
+    rb = _upload(c, fixtures_dir, bob, name="bob_copy.pdf")
+    assert ra.status_code == rb.status_code == 202
+    docs_bob = c.get("/documents", headers=_h(bob)).json()
+    assert [d["filename"] for d in docs_bob] == ["bob_copy.pdf"]
+    assert "Alice" not in str(docs_bob)
+    run_b = rb.json()["run_ids"][0]
+    svc.execute_run(run_b)
+    man = (svc.storage.run_dir(run_b) / "manifest.json").read_text()
+    assert "Mueller" not in man and "bob_copy.pdf" in man
+    rows = c.get(f"/jobs/{rb.json()['job_id']}/comparison", headers=_h(bob)).json()["rows"]
+    assert [r["filename"] for r in rows] == ["bob_copy.pdf"]
+    assert c.get(f"/runs/{ra.json()['run_ids'][0]}", headers=_h(bob)).status_code == 404
+    with open(fixtures_dir.joinpath("eval", "memo.pdf"), "rb") as fh:
+        up = c.post("/documents", headers=_h(bob), files={"file": ("again.pdf", fh, "application/pdf")})
+    assert up.json()["filename"] == "bob_copy.pdf"  # his own first name for this content, never Alice's

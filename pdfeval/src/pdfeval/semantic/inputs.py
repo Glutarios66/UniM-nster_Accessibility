@@ -637,6 +637,48 @@ def heading_descriptive(ctx, params) -> list[Item]:
     return items
 
 
+def _locate(t: str, link_text: str, line: str) -> int:
+    """Position of the link text in the paragraph: of several occurrences ("22" in "N = 22 ... predicted).22") the one
+    whose preceding letters match the text before the link on its line."""
+    key = link_text.strip()[:30]
+    if not key:
+        return -1
+    hits = [m.start() for m in re.finditer(re.escape(key), t)]
+    if len(hits) <= 1:
+        return hits[0] if hits else -1
+    norm = lambda x: re.sub(r"\W", "", x)  # noqa: E731
+    j = line.find(key)
+    before = norm(line[:j] if j >= 0 else line)[-40:]
+
+    def score(k: int) -> int:
+        a = norm(t[:k])[-40:]
+        n = 0
+        while n < min(len(a), len(before)) and a[-1 - n] == before[-1 - n]:
+            n += 1
+        return n
+    return max(hits, key=score)
+
+
+def _link_context(ctx, own, link_text: str, width: int = 250, line: str = "") -> str:
+    """ADR-0022: text of the nearest block element above the Link (P, LBody, TD, Note, ...), clipped to +-``width``
+    characters around the link text - the programmatically determined link context of WCAG 2.2 SC 2.4.4."""
+    if own is None:
+        return "(keiner)"
+    i = ctx.facts.elems[own].parent
+    while i is not None and ctx.role(ctx.facts.elems[i]) in ("Link", "Span", "Reference", "Em", "Strong", "Quote"):
+        i = ctx.facts.elems[i].parent
+    if i is None or ctx.role(ctx.facts.elems[i]) in ("Document", "Part", "Sect", "Div", "Art"):
+        return "(keiner)"
+    t = re.sub(r"\s+", " ", ctx.facts.elem_text(i, 3000)).strip()
+    k = _locate(t, link_text, line)
+    if len(t) <= 2 * width:
+        return t
+    if k < 0:
+        return t[:2 * width] + " […]"
+    a, b = max(0, k - width), min(len(t), k + len(link_text) + width)
+    return ("[…] " if a else "") + t[a:b] + (" […]" if b < len(t) else "")
+
+
 @builder("link_purpose")
 def link_purpose(ctx, params) -> list[Item]:
     from pdfeval.checks.base import overlap
@@ -650,8 +692,9 @@ def link_purpose(ctx, params) -> list[Item]:
             lt = _et(ctx, own, 120) if own is not None else ""
             sent = " ".join(l.text for l in p.lines if overlap(l.bbox, a.rect) > 0)[:300]
             items.append(Item(f"link p{p.index + 1}#{a.index}", p.index, ctx.elem_label(own) if own is not None else None,
-                              f"Linktext: {lt or '(kein getaggter Text)'}\n/Contents: {a.contents or '(keins)'}\nZeile: {sent}\nZiel: {a.target}",
-                              [], "Daten: Linktext, Beschreibung, umgebende Zeile, Ziel."))
+                              f"Linktext: {lt or '(kein getaggter Text)'}\n/Contents: {a.contents or '(keins)'}\nZeile: {sent}\n"
+                              f"Umgebender Absatz (programmatischer Kontext): {_link_context(ctx, own, lt, line=sent)}\nZiel: {a.target}",
+                              [], "Daten: Linktext, Beschreibung, umgebende Zeile, umgebender Absatz, Ziel."))
     return items
 
 

@@ -128,7 +128,7 @@ RAPIDOCR_CMD = UV_ISOLATED + ["--with", f"rapidocr=={RAPIDOCR_VERSION}", "--with
 
 class RapidOCRParams(ExternalOCRParams):
     # PP-OCRv6 size; medium = the models PaddleOCR 3.7.0 loads for German (D47)
-    model_size: Literal["tiny", "small", "medium"] = "medium"
+    model_size: Literal["tiny", "small", "medium"] = "tiny"  # 2026-11-21 author: tiny (medium = D47)
 
 
 class RapidOCRText(_ExternalOCR):

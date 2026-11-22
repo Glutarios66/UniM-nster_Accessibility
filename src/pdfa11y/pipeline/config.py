@@ -43,6 +43,9 @@ class RouterConfig(BaseModel):
     # D56: captioned figures get VLM alt text through the route "figures" (baseline + GenAI for figures only);
     # without the route or this switch they keep the caption as provisional alt text (R4)
     captioned_figures_genai: bool = True
+    # D66: documents routed by R3/R4 take the route "baseline_title" (baseline + GenAI title step) when an LLM is
+    # available; the step itself only acts when no usable title exists
+    title_genai: bool = True
 
 
 class CacheConfig(BaseModel):

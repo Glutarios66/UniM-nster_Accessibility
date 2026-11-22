@@ -299,7 +299,7 @@ def test_per13_s2_in_catalog():
     cat = default_catalog()
     r = next(r for r in cat.rules if r.rule_id == "PER-13-S2")
     assert r.test_type == "S" and r.semantic.task == "tables_tagged" and r.requirement_id == "PER-13"
-    assert cat.catalog_version == "1.11.0"
+    assert cat.catalog_version == "2.0.0"
 
 
 def test_evidence_classes_do_not_change_scores(docs, monkeypatch):

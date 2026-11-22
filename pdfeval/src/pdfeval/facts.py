@@ -212,6 +212,9 @@ class PageFacts:
     duration: Optional[float] = None
     has_transition: bool = False
     warnings: list[str] = field(default_factory=list)
+    # visible page area (CropBox within the MediaBox) in pdfminer coordinates; glyphs drawn outside it are not shown
+    visible: Optional[tuple[float, float, float, float]] = None
+    offpage_artifact_glyphs: int = 0  # artifact glyphs outside the visible area, left out of glyphs/paints/lines (ADR-0021)
 
     def mcid_text(self) -> dict[int, str]:
         out: dict[int, str] = {}
@@ -433,6 +436,13 @@ class _Device(PDFPageAggregator):
                 rm = int(getattr(self.interp.textstate, "render", 0) or 0)
             color = _rgb(getattr(ncs, "name", None), getattr(ncs, "ncomponents", 0), graphicstate.ncolor)
             bb = (round(item.x0, 2), round(item.y0, 2), round(item.x1, 2), round(item.y1, 2))
+            vis = self.pf.visible
+            if art and vis is not None and not (vis[0] - 1 <= (bb[0] + bb[2]) / 2 <= vis[2] + 1
+                                                and vis[1] - 1 <= (bb[1] + bb[3]) / 2 <= vis[3] + 1):
+                # ADR-0021: an artifact glyph outside the visible page area is neither shown nor read (ISO 32000-1
+                # 14.11.2: content outside the crop box is not displayed); it is left out like absent content
+                self.pf.offpage_artifact_glyphs += 1
+                return adv
             self.pf.glyphs.append(Glyph(self.pf.index, item.get_text(), bb, item.fontname or "", round(float(item.size), 2),
                                         color, rm, mcid, art, isinstance(self.cur_item, LTFigure), bool(item.upright),
                                         self.seq, _rotated(item.matrix)))
@@ -760,6 +770,7 @@ def extract(path: Path) -> DocumentFacts:
             dur = p.obj.get("/Dur")
             pf = PageFacts(i, w, h, rot, int(sp) if sp is not None else None, str(tabs).lstrip("/") if tabs is not None else None,
                            duration=float(dur) if dur is not None else None, has_transition="/Trans" in p.obj)
+            pf.visible = _visible_area(p, mb, rot, w, h)
             for ai, a in enumerate(p.obj.get("/Annots", []) or []):
                 if not isinstance(a, pikepdf.Dictionary):
                     continue
@@ -858,6 +869,26 @@ def extract(path: Path) -> DocumentFacts:
                     img += max(0.0, min(x1, pf.width) - max(x0, 0)) * max(0.0, min(y1, pf.height) - max(y0, 0))
             pf.image_coverage = round(min(1.0, img / area), 4)
     return facts
+
+
+def _visible_area(page: pikepdf.Page, mb: list[float], rot: int, w: float, h: float) -> tuple[float, float, float, float]:
+    """CropBox clipped to the MediaBox, in pdfminer's coordinates (origin at the MediaBox corner). For rotated pages
+    with a CropBox smaller than the MediaBox the whole page is taken (conservative: nothing is left out)."""
+    full = (0.0, 0.0, w, h)
+    try:
+        cb = [float(v) for v in page.obj.get("/CropBox", page.mediabox)]
+    except Exception:
+        return full
+    x0, x1 = sorted((cb[0], cb[2]))
+    y0, y1 = sorted((cb[1], cb[3]))
+    mx0, mx1 = sorted((mb[0], mb[2]))
+    my0, my1 = sorted((mb[1], mb[3]))
+    x0, y0, x1, y1 = max(x0, mx0), max(y0, my0), min(x1, mx1), min(y1, my1)
+    if x1 <= x0 or y1 <= y0:
+        return full
+    if rot != 0 and (x0, y0, x1, y1) != (mx0, my0, mx1, my1):
+        return full
+    return (x0 - mx0, y0 - my0, x1 - mx0, y1 - my0)
 
 
 def _fonts(pdf: pikepdf.Pdf) -> list[FontFact]:

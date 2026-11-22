@@ -43,7 +43,7 @@ def test_pdfeval_result_with_titles():
     rep = {"requirements": [{"id": "PER-02", "title_de": "Alternativtext", "status": "fail"}]}
     run = _run(metrics=_run()["metrics"] | {"pdfeval": pe})
     text = "\n".join(run_summary_lines(run, None, None, rep, None, "d.pdf"))
-    assert "Basisanforderungen nicht erfüllt – technischer Wert T = 0,93" in text and "Alternativtext (PER-02)" in text
+    assert "Core Requirements nicht erfüllt – technischer Wert T = 0,93" in text and "Alternativtext (PER-02)" in text
 
 
 def test_verapdf_texts_and_batch_table():

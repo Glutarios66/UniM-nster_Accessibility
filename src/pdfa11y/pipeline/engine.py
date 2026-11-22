@@ -345,6 +345,9 @@ class Engine:
         except Exception as exc:
             log.warning("cache entry %s unreadable: %s", key, exc)
             return None
+        # D70: the cache is keyed by content; the file name belongs to the run that filled it (possibly another user)
+        if ir.source is not None and ctx.shared.get("source_filename"):
+            ir.source.filename = ctx.shared["source_filename"]
         wp = ir.stage_state.get("cache.working_pdf")
         if wp:
             cached_pdf = self.cache_dir / wp

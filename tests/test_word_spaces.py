@@ -48,8 +48,11 @@ def test_real_spaces_children_and_existing_text_are_left_alone():
     glued = [_span(0, "With", 0, 20), _span(1, "this", 23, 40)]
     _, el = _ir(glued, alt=None)
     el.children = ["e2"]                                            # e.g. a Link or Formula inside the paragraph
-    res, _ = _run(glued, el)
-    assert el.actual_text is None and res.counts["skipped_children"] == 1
+    res, ir = _run(glued, el)
+    # D69: the paragraph keeps no ActualText of its own; its run of glyphs gets a Span with the ActualText
+    assert el.actual_text is None and res.counts["segment_spans"] == 1
+    span = ir.elements[[c for c in el.children if c != "e2"][0]]
+    assert span.role == Role.SPAN and span.actual_text == "With this" and not el.content
     _, el = _ir(glued, actual_text="author text")
     _run(glued, el)
     assert el.actual_text == "author text"                          # never overwritten
@@ -154,3 +157,17 @@ def test_unmapped_glyphs_and_reading_order_against_the_stream_get_no_actual_text
     assert el.actual_text is None and res.counts["skipped_unmapped"] == 1
     a, b = _span(5, "Praxis.", 0, 30), _span(2, "Die", 34, 50)          # read first, drawn later
     assert not _stream_order([a, b]) and _stream_order([b, a])
+
+
+def test_runs_between_children_get_their_own_span():
+    """D69: "With this [Link] and that": two runs around the child, each with its own Span and ActualText, and the
+    children ordered by their first glyph (the writer keeps the reading order)."""
+    spans = [_span(0, "With", 0, 20), _span(1, "this", 23, 40), _span(2, "link", 43, 60), _span(3, "and", 63, 80),
+             _span(4, "that", 83, 100)]
+    refs = [ContentRef(kind="span", ref_id=s.id, page=0, seq=i) for i, s in enumerate(spans)]
+    el = Element(id="e1", role=Role.P, pages=[0], content=[r for r in refs if r.ref_id != "s2"], children=["e2"])
+    link = Element(id="e2", role=Role.LINK, pages=[0], parent_id="e1", content=[refs[2]])
+    res, ir = _run(spans, el, extra={"e2": link})
+    assert res.counts["segment_spans"] == 2
+    texts = [ir.elements[c].actual_text for c in el.children]
+    assert texts == ["With this", None, "and that"]

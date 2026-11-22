@@ -203,8 +203,16 @@ def create_app(service: Optional[Service] = None, embedded_worker: Optional[bool
         if key is not None:
             if not key.admin and doc.page_count > key.max_pages:
                 raise HTTPException(413, f"document has {doc.page_count} pages; this key allows {key.max_pages}")
-            keys.grant(key, "document", doc.id)
+            keys.grant(key, "document", doc.id, label=safe_filename(upload.filename or "upload.pdf"))
         return doc
+
+    def _own_name(key: Optional[ApiKey], doc) -> str:
+        """D70: the file name this key uploaded the document under (documents are shared by content; the stored name
+        belongs to the first uploader). Without authentication (local use) the stored name."""
+        if key is None:
+            return doc.filename
+        label = keys.grants(key, "document").get(doc.id, (None, None))[0]
+        return label or ("document.pdf" if not key.admin else doc.filename)
 
     def _accepted(job, runs) -> JobAccepted:
         return JobAccepted(job_id=job.id, run_ids=[r.id for r in runs],
@@ -248,6 +256,11 @@ def create_app(service: Optional[Service] = None, embedded_worker: Optional[bool
             raise
         if key is not None:
             keys.grant(key, "job", job.id)
+            # D70: each run uses the file name of this key's upload (title fallback, report), not the first uploader's
+            names = {d: lab for d, (lab, _) in keys.grants(key, "document").items() if lab}
+            for r in runs:
+                if r.document_id in names:
+                    svc.set_run_option(r.id, "source_filename", names[r.document_id])
         return job, runs
 
     @app.get("/health", tags=["system"])
@@ -298,15 +311,17 @@ def create_app(service: Optional[Service] = None, embedded_worker: Optional[bool
     @app.post("/documents", tags=["documents"], status_code=201)
     async def upload_document(file: UploadFile = File(...), key: Optional[ApiKey] = Depends(current_key)):
         doc = await _ingest(file, key)
-        return {"id": doc.id, "sha256": doc.sha256, "filename": doc.filename, "pages": doc.page_count,
+        return {"id": doc.id, "sha256": doc.sha256, "filename": _own_name(key, doc), "pages": doc.page_count,
                 "pdf_version": doc.pdf_version}
 
     @app.get("/documents", tags=["documents"])
     def documents(key: Optional[ApiKey] = Depends(current_key)):
         docs = svc.list_documents()
         if key is not None and not key.admin:
-            mine = keys.object_ids(key, "document")
-            docs = [d for d in docs if d["id"] in mine]
+            mine = keys.grants(key, "document")
+            # D70: name and time of this key's own upload, not those of whoever uploaded the same content first
+            docs = [{**d, "filename": mine[d["id"]][0] or "document.pdf", "created": mine[d["id"]][1]}
+                    for d in docs if d["id"] in mine]
         return docs
 
     @app.post("/jobs/remediate", tags=["jobs"], status_code=202, response_model=JobAccepted)

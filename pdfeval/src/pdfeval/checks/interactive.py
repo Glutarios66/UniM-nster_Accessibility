@@ -102,8 +102,37 @@ def title_not_placeholder(ctx: CheckContext, rule) -> list[Finding]:
     if not t:
         return [Finding("not_applicable", "Kein Titel (siehe OPE-04-D1)", M)]
     stem = ctx.facts.path.stem.lower()
-    bad = bool(PLACEHOLDER_TITLE.match(t)) or t.lower() == stem
-    return [Finding("fail" if bad else "pass", f"Titel {t!r}" + (" ist ein Platzhalter/Dateiname" if bad else ""), M)]
+    if PLACEHOLDER_TITLE.match(t):
+        return [Finding("fail", f"Titel {t!r} ist ein Platzhalter", M)]
+    if t.lower() == stem:
+        # v1.1.0 (ADR-0024): ein Dateiname, der nach dem Inhalt benannt ist ("Mietvertrag.pdf"), macht den richtigen
+        # Titel nicht zum Platzhalter: gleicht der Titel der sichtbaren Hauptüberschrift von S. 1, besteht er
+        head = _main_heading(ctx)
+        if head and _plain(head) == _plain(t):
+            return [Finding("pass", f"Titel {t!r} entspricht dem Dateinamen und der sichtbaren Hauptüberschrift von "
+                                    "S. 1", M, page=0)]
+        return [Finding("fail", f"Titel {t!r} ist der Dateiname", M)]
+    return [Finding("pass", f"Titel {t!r}", M)]
+
+
+def _plain(s: str) -> str:
+    return " ".join(re.findall(r"\w+", s.casefold()))
+
+
+def _main_heading(ctx: CheckContext) -> str | None:
+    """Text der größten Schrift auf S. 1, wenn sie deutlich größer ist (>= 1,5x Median) als der übrige Text."""
+    if not ctx.facts.pages:
+        return None
+    lines = [l for l in ctx.facts.pages[0].lines if l.text.strip() and l.artifact_ratio <= 0.5 and l.size > 0]
+    if len(lines) < 2:
+        return None
+    sizes = sorted(l.size for l in lines)
+    median = sizes[len(sizes) // 2]
+    top = sizes[-1]
+    if top < 1.5 * median:
+        return None
+    big = sorted((l for l in lines if l.size >= 0.95 * top), key=lambda l: -l.bbox[3])
+    return " ".join(l.text.strip() for l in big)
 
 
 @check("outline_present")

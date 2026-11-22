@@ -1,10 +1,10 @@
 # Versionierte Bewertungs-Konfiguration. Jede Änderung -> neue config_version.
-config_version: "1.4.0"           # 1.2.0: adaptive Wiederholung, Vorfilter, S-Überspringen bei festem Q, kleinere quick-Stichprobe; 1.3.0: Integrität ohne reine Farbänderungen (ADR-0012); 1.4.0: dreistufiges Urteil je Kernanforderung, Status baseline_met_with_findings (ADR-0014)
+config_version: "1.5.0"           # 1.5.0: max_tokens_cap (abgeschnittene Antworten mit mehr Tokens wiederholen); 1.2.0: adaptive Wiederholung, Vorfilter, S-Überspringen bei festem Q, kleinere quick-Stichprobe; 1.3.0: Integrität ohne reine Farbänderungen (ADR-0012); 1.4.0: dreistufiges Urteil je Kernanforderung, Status baseline_met_with_findings (ADR-0014)
 weights: {core: 3, supplemental: 1}
 alpha: 0.5                       # Q = alpha*T + (1-alpha)*S
 semantic_pass_threshold: 0.75    # S-Regel pass, wenn Regelwert (Median/4 gemittelt) >= Schwelle
 core_semantic_threshold: 0.75    # strenger Status (conformance_status_strict): Core-Semantik unter Schwelle -> baseline_not_met
-conformance:                     # ADR-0014: Urteil je Kernanforderung; die schlechteste Regel entscheidet (gesetzte Werte, nicht kalibriert)
+conformance:                     # ADR-0014: Urteil je Core Requirement; die schlechteste Regel entscheidet (gesetzte Werte, nicht kalibriert)
   d_met: 0.95                    # D-Regel fail, Instanzwert >= 0,95: Einzelfehler toleriert (erfüllt)
   d_minor: 0.80                  # 0,80 <= Wert < 0,95: Einzelmängel; darunter nicht erfüllt
   s_minor: 0.50                  # S-Regel unter semantic_pass_threshold, aber >= 0,50: Einzelmängel; darunter nicht erfüllt
@@ -26,6 +26,7 @@ semantic:
   max_invalid_retries: 2         # ungültiges JSON -> bis zu 2 Wiederholungen, danach inconclusive
   min_confidence: 0.0            # optional: geringe Modellkonfidenz -> inconclusive (0 = aus)
   max_tokens: 1500
+  max_tokens_cap: 16000          # abgeschnittene Antwort (finish_reason=length): nächster Versuch mit doppelt so vielen Tokens, höchstens so viele
 sampling:
   seed: 20261104
   max_pages: 5                   # Seiten-Stichprobe für seitenbasierte Regeln (WCAG-EM-angelehnt)

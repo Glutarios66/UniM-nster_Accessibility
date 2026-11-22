@@ -38,6 +38,9 @@ def responder_factory(state):
         if "alternative text for figures" in sysmsg:
             return {"decorative": False, "alt_text": "Bar chart of documents per quarter; values rise, then fall.",
                     "figure_type": "chart", "confidence": 0.9, "rationale": "five bars"}
+        if "check the document title" in sysmsg:  # D66: a short display-type title is confirmed
+            cand = re.search(r"Title candidate: .*?\n(.*?)\n", user, re.S)
+            return {"keep": True, "title": cand.group(1) if cand else "", "confidence": 0.9}
         if "classify one figure" in sysmsg:  # D32: no long description in these tests
             return {"kind": "simple", "header_bottom": 0, "confidence": 0.9}
         if "rule-based analyser" in sysmsg:
@@ -87,7 +90,8 @@ def test_hybrid_pipeline_grounded_refinement_and_alt(fixtures_dir, monkeypatch, 
     assert "Bar chart of documents per quarter" in tree
     assert '"H4"' in tree  # LLM-proposed role (grounded to an existing block) written to the PDF
     calls = json.loads((rs.run_dir / "ai_calls.json").read_text())
-    assert {c["purpose"] for c in calls} == {"structure_refine", "alt_text", "longdesc_kind"}
+    # D66: the short display-type title of the fixture is checked (and kept) by the title step
+    assert {c["purpose"] for c in calls} - {"document_title"} == {"structure_refine", "alt_text", "longdesc_kind"}
     assert all(c["status"] == "ok" and c["prompt_hash"] and "usage" in c for c in calls)
     assert all("Accessible documents" not in json.dumps(c) for c in calls)  # no document text in the ledger
     assert rs.metrics["ai"]["estimated_cost_usd"] > 0

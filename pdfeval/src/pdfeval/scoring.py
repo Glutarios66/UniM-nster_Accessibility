@@ -126,7 +126,7 @@ def assessments(requirements: list[dict], cfg) -> dict[str, Optional[str]]:
 
 
 def conformance(requirements: list[dict], cfg) -> str:
-    """Konformitätsstatus seit Konfiguration 1.4.0 (ADR-0014): Einzelmängel machen eine Kernanforderung nicht mehr
+    """Konformitätsstatus seit Konfiguration 1.4.0 (ADR-0014): Einzelmängel machen ein Core Requirement nicht mehr
     'nicht erfüllt', sondern ergeben 'baseline_met_with_findings'."""
     core = [r for r in requirements if r["tier"] == "core" and not r.get("report_only")]
     supp = [r for r in requirements if r["tier"] == "supplemental" and not r.get("report_only")]

@@ -120,6 +120,9 @@ class KeyGrant(Base):
     kind: Mapped[str] = mapped_column(String(10))  # document | job
     object_id: Mapped[str] = mapped_column(String(40), index=True)
     created: Mapped[datetime] = mapped_column(default=now)
+    # D70: the file name under which *this* key uploaded the document. Documents are shared by content; the stored
+    # Document.filename is the first uploader's and must not be shown to, or used in the runs of, another key.
+    label: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
 
 
 class Database:
@@ -134,7 +137,18 @@ class Database:
                 cur.execute("PRAGMA foreign_keys=ON")
                 cur.close()
         Base.metadata.create_all(self.engine)
+        self._add_missing_columns()
         self.Session = sessionmaker(self.engine, expire_on_commit=False)
+
+    def _add_missing_columns(self) -> None:
+        """create_all() creates tables but never adds columns to existing ones: add the nullable columns introduced
+        later (D70 key_grants.label) to databases created before."""
+        from sqlalchemy import inspect, text
+        insp = inspect(self.engine)
+        if "key_grants" in insp.get_table_names() and \
+                "label" not in {c["name"] for c in insp.get_columns("key_grants")}:
+            with self.engine.begin() as conn:
+                conn.execute(text("ALTER TABLE key_grants ADD COLUMN label VARCHAR(255)"))
 
     def session(self) -> Session:
         return self.Session()

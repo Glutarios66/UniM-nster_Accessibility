@@ -9,6 +9,24 @@ command-line output and batch progress, image inputs of the semantic rules, revi
 probe (pdfeval ADR-0013), evidence classes, three-level judgement per requirement and the status
 `baseline_met_with_findings` (pdfeval ADR-0014), test counts (195 + 125). Figures 04, 07, 13 and 14 regenerated.
 
+Update of 2026-11-21 (state of the code: IR schema 1.3.0, 31 adapters, 18 pipelines; pdfeval catalogue 1.13.0):
+Section 4.2.2 now starts with the architecture in abstract terms (one data model; components that transform it,
+decide on the order and connect it with the outside world), the five layers with their packages, a table of all
+adapters per stage (`tab:adapters`) and the life of one measured run. Updated facts: routes `figures` and
+`baseline_title` (R2c, R3/R4), RapidOCR with PP-OCRv6 tiny (D47, D73), TableFormer for tables on scanned pages (D72),
+structure refinements from the 44-document analysis (D58, D59, D63, D68, D69), title chain and `genai_title`
+(D57, D64–D66, D71), dead links (D67), word spaces (D52, D69), per-key file names (D70), pdfeval visible page area
+(ADR-0021), blank scanned pages (PER-19-D2 1.1.0), parallel semantic calls, test counts.
+
+**Still open for this chapter:**
+- `docs/design-decisions.md` contains D1–D61 only; D62–D73 are cited here but their entries and register rows are
+  still to be written (the author asked to document after the fixes). The same holds for pdfeval ADR-0021/0022 and
+  the blank-page rule.
+- Figures `00_overview`, `03a`, `03b`, `04`, `08_routing` and `11_architecture_layers` predate the routes
+  `figures`/`baseline_title`, RapidOCR tiny, TableFormer and the new enrichment steps; regenerate them with
+  `Architektur Grafiken/_build/build_figures.py` after updating it. The routing figure caption says so for now.
+- Citation for Docling/TableFormer: `\citeNEW{Docling, TableFormer}` needs a bibliography entry.
+
 ## Files
 
 | File | Content |

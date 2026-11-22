@@ -35,6 +35,10 @@ class ProviderUnavailable(ProviderError):
     pass
 
 
+class TruncatedReply(ProviderError):
+    """Die Antwort wurde bei max_tokens abgeschnitten; ein neuer Versuch braucht mehr Ausgabe-Tokens."""
+
+
 @dataclass
 class ModelReply:
     text: str
@@ -280,7 +284,7 @@ class OpenAICompatibleProvider(Provider):
             choice = d["choices"][0]
             text = choice["message"].get("content") or ""
             if choice.get("finish_reason") == "length":
-                raise ProviderError(f"Antwort bei max_tokens={max_tokens} abgeschnitten (finish_reason=length)")
+                raise TruncatedReply(f"Antwort bei max_tokens={max_tokens} abgeschnitten (finish_reason=length)")
             t = text.strip()
             if t.startswith("```"):
                 t = t.split("\n", 1)[1] if "\n" in t else t[3:]

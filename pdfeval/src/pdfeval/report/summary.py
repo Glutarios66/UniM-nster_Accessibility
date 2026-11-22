@@ -9,19 +9,19 @@ from __future__ import annotations
 from typing import Any
 
 STATUS = {
-    "baseline_met_plus": ("Basis- und alle Zusatzanforderungen erfüllt",
-                          "keine Kernanforderung und keine Zusatzanforderung mit Fehler"),
-    "baseline_met": ("Basisanforderungen erfüllt", "alle Kernanforderungen bestanden; Zusatzanforderungen teilweise offen"),
-    "baseline_met_with_findings": ("Basisanforderungen weitgehend erfüllt",
-                                   "keine Kernanforderung mit schwerem Mangel; einzelne Mängel sind unten aufgeführt"),
+    "baseline_met_plus": ("Core und alle Supplemental Requirements erfüllt",
+                          "kein Core und kein Supplemental Requirement mit Fehler"),
+    "baseline_met": ("Core Requirements erfüllt", "alle Core Requirements bestanden; Supplemental Requirements teilweise offen"),
+    "baseline_met_with_findings": ("Core Requirements weitgehend erfüllt",
+                                   "kein Core Requirement mit schwerem Mangel; einzelne Mängel sind unten aufgeführt"),
     "baseline_incomplete": ("kein Fehler gefunden, aber nicht alles prüfbar",
-                            "mindestens eine Kernanforderung ist nicht entscheidbar"),
-    "baseline_not_met": ("Basisanforderungen nicht erfüllt",
-                         "mindestens eine Kernanforderung ist nicht erfüllt (schwerer Mangel, nicht nur Einzelfehler)"),
+                            "mindestens ein Core Requirement ist nicht entscheidbar"),
+    "baseline_not_met": ("Core Requirements nicht erfüllt",
+                         "mindestens ein Core Requirement ist nicht erfüllt (schwerer Mangel, nicht nur Einzelfehler)"),
     "integrity_failed": ("Inhalt oder Aussehen weicht vom Original ab",
                          "die Integritätsprüfung gegen das Original ist fehlgeschlagen; Q ist auf 0,40 begrenzt"),
 }
-Q_STATUS = {"computed": "", "provisional": " (vorläufig: weniger als 80 % der Kernanforderungen geprüft)",
+Q_STATUS = {"computed": "", "provisional": " (vorläufig: weniger als 80 % der Core Requirements geprüft)",
             "capped": " (durch einen Deckel festgelegt)", "not_computable": ""}
 CLASS = {"confirmed": ("Fehler:", "nachgewiesen durch feste Prüfregeln"),
          "plausible_risk": ("KI-Hinweise:", "mögliche Mängel laut KI-Urteil"),
@@ -72,7 +72,7 @@ def summary_lines(rep: dict, report_paths: dict | None = None, name: str | None 
     no_model = not sem.get("provider")
     for c, items in groups.items():
         if c == "unverified" and items and no_model:
-            lines.append(f"{CLASS[c][0]:<14}{len(items)} Kernanforderungen nicht entscheidbar, meist weil die "
+            lines.append(f"{CLASS[c][0]:<14}{len(items)} Core Requirements nicht entscheidbar, meist weil die "
                          "KI-Bewertung fehlt (Liste im Bericht)")
             continue
         if items:

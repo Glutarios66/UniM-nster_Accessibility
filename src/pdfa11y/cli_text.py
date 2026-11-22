@@ -44,11 +44,11 @@ PIPELINE_DE = {
 }
 
 PDFEVAL_STATUS = {
-    "baseline_met_plus": "Basis- und alle Zusatzanforderungen erfüllt",
-    "baseline_met": "Basisanforderungen erfüllt",
-    "baseline_met_with_findings": "Basisanforderungen weitgehend erfüllt (Einzelmängel)",
+    "baseline_met_plus": "Core und alle Supplemental Requirements erfüllt",
+    "baseline_met": "Core Requirements erfüllt",
+    "baseline_met_with_findings": "Core Requirements weitgehend erfüllt (Einzelmängel)",
     "baseline_incomplete": "kein Fehler gefunden, aber nicht alles prüfbar",
-    "baseline_not_met": "Basisanforderungen nicht erfüllt",
+    "baseline_not_met": "Core Requirements nicht erfüllt",
     "integrity_failed": "Inhalt oder Aussehen weicht vom Original ab",
 }
 

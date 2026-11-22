@@ -48,6 +48,15 @@ def _migrate_1_1_to_1_2(d: dict[str, Any]) -> tuple[str, dict[str, Any]]:
 MIGRATIONS["1.1.0"] = _migrate_1_1_to_1_2
 
 
+def _migrate_1_2_to_1_3(d: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+    # 1.3 only adds the optional Annotation fields dest_resolves (None = not checked) and removed (False), D67.
+    d["schema_version"] = "1.3.0"
+    return "1.3.0", d
+
+
+MIGRATIONS["1.2.0"] = _migrate_1_2_to_1_3
+
+
 class IRVersionError(ValueError):
     pass
 

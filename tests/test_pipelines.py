@@ -65,8 +65,11 @@ def test_two_strategies_distinguishable(fixtures_dir, svc):
     a = svc.process_file(fixtures_dir / "pilot" / "tagged_partial.pdf", "preserve")
     b = svc.process_file(fixtures_dir / "pilot" / "tagged_partial.pdf", "baseline")
     ra, rb = svc.get_run(a.run_id), svc.get_run(b.run_id)
-    sa = {s["stage"]: s["adapter"] for s in ra["stages"]}
-    sb = {s["stage"]: s["adapter"] for s in rb["stages"]}
+    sa, sb = {}, {}  # first adapter of each stage (D72: tableformer_tables follows rule_based in the structure stage)
+    for st in ra["stages"]:
+        sa.setdefault(st["stage"], st["adapter"])
+    for st in rb["stages"]:
+        sb.setdefault(st["stage"], st["adapter"])
     assert sa["structure"] == "existing_tags" and sb["structure"] == "rule_based"
     assert a.metrics["experimental_wcag3_inspired_score"] is not None and b.metrics["experimental_wcag3_inspired_score"] is not None
     assert ra["pipeline_hash"] != rb["pipeline_hash"]
