@@ -1,22 +1,22 @@
 {
  "report_schema_version": "1.4.0",
- "generated_at": "2026-11-21T14:59:48+00:00",
+ "generated_at": "2026-11-22T02:20:36+00:00",
  "input": {
   "file": "gesamtmitdb2518.pdf",
-  "sha256": "d4d9f713cafba0013ce614d4f8a6a1da6b90aa849cd984d50d09165476b1be12",
+  "sha256": "4dd398c39710d1ec5746c52cbd4c8b132c8e0f283117dee93b0fd8dc5aa39eb8",
   "pages": 4,
   "pdf_version": "1.7",
   "standard": "ua1",
   "tagged": true,
   "encrypted": false,
-  "title": "AMTLICHE BEKANNTMACHUNGEN",
+  "title": "Amtliche Bekanntmachungen: Richtlinie für die Vergabe von Notfallstipendien für internationale Studierende",
   "lang": "de",
   "extraction_errors": []
  },
  "scores": {
-  "T": 0.9846,
-  "S": 0.8835,
-  "Q": 0.9341,
+  "T": 0.9831,
+  "S": 0.9254,
+  "Q": 0.9543,
   "q_status": "computed",
   "alpha": 0.5,
   "weights": {
@@ -26,13 +26,13 @@
   "coverage": {
    "core": 1.0,
    "core_counts": {
-    "applicable": 23,
-    "tested": 23
+    "applicable": 19,
+    "tested": 19
    },
    "supplemental": 1.0,
    "supplemental_counts": {
-    "applicable": 4,
-    "tested": 4
+    "applicable": 8,
+    "tested": 8
    },
    "overall": 1.0,
    "technical": 1.0,
@@ -47,7 +47,7 @@
    "items_inconclusive": 0,
    "items_genai": 39,
    "items_deterministic": 0,
-   "items_borderline": 8,
+   "items_borderline": 6,
    "items_repeated": 0
   }
  },
@@ -114,7 +114,7 @@
        "page": 1,
        "object": null,
        "element": "Figure #1 49 0 R (Document/Figure)",
-       "evidence": "Logo der Universität Münster mit einem abstrakten grafischen Symbol aus horizontalen Linien links neben dem Schriftzug „",
+       "evidence": "Logo der Universität Münster.",
        "hint": null
       }
      ],
@@ -166,16 +166,17 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Der Alternativtext beschreibt das konkrete Bild inhaltlich: Er benennt das Logo, die Universität, das abstrakte grafische Symbol aus horizontalen Linien und dessen Position links neben dem Schriftzug. Es handelt sich um eine vollständige, bildbezogene Beschreibung ohne generische Platzhalter.",
-        "evidence": "Logo der Universität Münster mit einem abstrakten grafischen Symbol aus horizontalen Linien links neben dem Schriftzug „Universität Münster“.",
-        "confidence": 1.0,
+        "rationale": "Der Alternativtext beschreibt das konkrete Bild als Logo der Universität Münster und ist damit eine inhaltliche Beschreibung, kein generischer Platzhalter.",
+        "evidence": "Alternativtext: 'Logo der Universität Münster.'",
+        "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -302,16 +303,17 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Der Alternativtext beschreibt das Logo vollständig und präzise: Er benennt es als Logo der Universität Münster und beschreibt sowohl das grafische Symbol (abstrakte horizontale Linien) als auch den Schriftzug. Damit ist der Informationsgehalt und Zweck des Bildes im Kontext (Identifikation der Universität) vollständig abgedeckt.",
-        "evidence": "Alternativtext: \"Logo der Universität Münster mit einem abstrakten grafischen Symbol aus horizontalen Linien links neben dem Schriftzug „Universität Münster“.\"",
-        "confidence": 0.95,
+        "rationale": "Der Alternativtext beschreibt das Bild präzise als Logo der Universität Münster und vermittelt damit denselben Informationsgehalt und Zweck wie das Bild im Kontext. Es fehlen keine wesentlichen Details.",
+        "evidence": "Alternativtext: 'Logo der Universität Münster.'",
+        "confidence": 1.0,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -443,7 +445,7 @@
     },
     {
      "rule_id": "PER-03-D2",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Artefakte sind korrekt gekennzeichnet und nicht verschachtelt",
      "test_type": "D",
      "implementation": "artifact_properties_valid",
@@ -657,16 +659,17 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Das Bild zeigt das Logo der Universität Münster, das als informatives Element die Identität der Institution vermittelt. Die Einstufung als Figure mit passendem Alternativtext ist eindeutig richtig, da es sich nicht um ein rein dekoratives Bild handelt.",
-        "evidence": "Bild: als Figure getaggtes Bild; Alternativtext: Logo der Universität Münster mit einem abstrakten grafischen Symbol aus horizontalen Linien links neben dem Schriftzug „Universität Münster“.",
-        "confidence": 0.98,
+        "rationale": "Das Logo der Universität Münster ist eine informative Abbildung, da es die Identität der Institution vermittelt. Die Einstufung als Figure mit Alternativtext ist korrekt und nicht als Artefakt verborgen.",
+        "evidence": "Bild: als Figure getaggtes Bild. Aktuelle Einstufung: informative Abbildung (Figure), Alternativtext: Logo der Universität Münster.",
+        "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -757,7 +760,7 @@
    "title_de": "Bildunterschriften",
    "principle": "perceivable",
    "guideline": "1.1 Text Alternatives",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -891,7 +894,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -1055,7 +1059,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -1715,7 +1720,7 @@
    "tested": true,
    "status": "pass",
    "t_score": 1.0,
-   "s_score": 0.75,
+   "s_score": 1.0,
    "rules": [
     {
      "rule_id": "PER-07-D1",
@@ -1859,7 +1864,7 @@
      "test_type": "S",
      "implementation": "semantic:grouping",
      "status": "pass",
-     "score": 0.75,
+     "score": 1.0,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -1878,21 +1883,22 @@
         "page": 1,
         "element": null,
         "status": "scored",
-        "median": 3.0,
+        "median": 4.0,
         "scores": [
-         3
+         4
         ],
         "score_range": 0,
-        "rationale": "Die Gruppierung bildet die sichtbaren Abschnitte überwiegend sinnvoll ab: Der Kopfbereich der ersten Seite ist als Sect gruppiert, die Richtlinie als eigener Sect mit Unter-Sects für die Paragraphen. Kleine Abweichung: Der Block 'Herausgegeben vom Rektor...' ist nicht als eigene Gruppe abgebildet, sondern als P im Kopf-Sect, obwohl er einen eigenständigen sichtbaren Block darstellt.",
-        "evidence": "Der erste Sect enthält H1 'AMTLICHE BEKANNTMACHUNGEN', P 'Jahrgang...', einen Unter-Sect mit H2 'Inhalt Seite' und P-Einträgen sowie das P 'Herausgegeben vom Rektor...' – der Herausgeber-Block ist nicht als separate Gruppe strukturiert.",
-        "confidence": 0.9,
+        "rationale": "Die Gruppierung im Strukturbaum bildet die sichtbaren Abschnitte der Seite vollständig und sinnvoll ab: Logo, Titelkopf mit Hauptüberschrift und Metadaten, Inhaltsverzeichnis sowie die anschließende Richtlinie mit ihren Paragraphen sind klar voneinander getrennt und hierarchisch korrekt verschachtelt.",
+        "evidence": "Document > Figure (Logo), Sect (Titelseite mit H1 'AMTLICHE BEKANNTMACHUNGEN', P, Sect mit H2 'Inhalt Seite'), Sect (Richtlinie mit H1 und weiteren Sects für §1–§7).",
+        "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
-        "borderline": true
+        "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2249,7 +2255,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2705,7 +2712,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2888,7 +2896,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2915,7 +2924,7 @@
    "title_de": "Listen",
    "principle": "perceivable",
    "guideline": "1.3 Adaptable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -3257,7 +3266,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3407,7 +3417,7 @@
    "title_de": "Tabellen und Zellbeziehungen",
    "principle": "perceivable",
    "guideline": "1.3 Adaptable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -3588,7 +3598,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3626,7 +3637,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3830,7 +3842,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3938,7 +3951,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4104,7 +4118,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4240,16 +4255,17 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Das Bild zeigt ein Logo, das aus einem grafischen Symbol und Text besteht. Es gibt keine farbkodierte Bedeutung, die ohne Farbwahrnehmung verloren ginge. Die Information ist vollständig über Form und Text erschließbar.",
-        "evidence": "Alternativtext: 'Logo der Universität Münster mit einem abstrakten grafischen Symbol aus horizontalen Linien links neben dem Schriftzug „Universität Münster“.' Das Bild selbst zeigt nur dunkle Linien und Text, keine farbliche Kodierung.",
-        "confidence": 0.95,
+        "rationale": "Das Logo ist monochrom (schwarz/weiß) und enthält keine farbkodierte Bedeutung. Die Information ist vollständig über Form und Text erschließbar, daher ist die Regel erfüllt.",
+        "evidence": "Abbildung zeigt ein schwarz-weißes Logo mit Text 'Universität Münster' und grafischen Linien; keine farbliche Kodierung vorhanden.",
+        "confidence": 1.0,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4556,7 +4572,7 @@
    "rules": [
     {
      "rule_id": "PER-19-D1",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Alle verwendeten Zeichen haben eine Unicode-Abbildung",
      "test_type": "D",
      "implementation": "unicode_mapping",
@@ -4662,7 +4678,7 @@
     },
     {
      "rule_id": "PER-19-D2",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Seiten mit Bildinhalt haben eine Textschicht",
      "test_type": "D",
      "implementation": "text_layer_present",
@@ -4705,7 +4721,7 @@
     },
     {
      "rule_id": "PER-19-D3",
-     "version": "1.1.0",
+     "version": "1.3.0",
      "title": "Extrahierbarer Text entspricht dem Seitenbild (OCR-Abgleich)",
      "test_type": "D",
      "implementation": "text_matches_image",
@@ -4720,32 +4736,32 @@
      "findings": [
       {
        "status": "pass",
-       "message": "94% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng)",
+       "message": "100% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng+deu)",
        "method": "ocr:tesseract",
        "page": 1,
        "object": null,
        "element": null,
-       "evidence": "nicht im Bild gefunden: ['fur', 'munster']",
+       "evidence": null,
        "hint": null
       },
       {
        "status": "pass",
-       "message": "90% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng)",
+       "message": "100% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng+deu)",
        "method": "ocr:tesseract",
        "page": 3,
        "object": null,
        "element": null,
-       "evidence": "nicht im Bild gefunden: ['ausfuhrlich', 'bafog', 'bedurftigkeit', 'begrundeter', 'erfullung', 'erganzend', 'fordermittel', 'fur']",
+       "evidence": "nicht im Bild gefunden: ['ist']",
        "hint": null
       },
       {
        "status": "pass",
-       "message": "88% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng)",
+       "message": "99% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng+deu)",
        "method": "ocr:tesseract",
        "page": 4,
        "object": null,
        "element": null,
-       "evidence": "nicht im Bild gefunden: ['begrundet', 'forderentscheidung', 'fordermittel', 'fortfuhrung', 'fur', 'gefordert', 'geforderte', 'geforderten']",
+       "evidence": "nicht im Bild gefunden: ['johannes']",
        "hint": null
       }
      ],
@@ -4769,7 +4785,7 @@
     },
     {
      "rule_id": "PER-19-S1",
-     "version": "1.2.0",
+     "version": "1.3.0",
      "title": "Text der Seite ist korrekt und vollständig extrahierbar",
      "test_type": "S",
      "implementation": "semantic:text_image",
@@ -4798,9 +4814,9 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Das Logo ist als getaggte Abbildung mit Alternativtext abgedeckt, sodass der dort enthaltene Text nicht als fehlend gewertet wird. Es sind keine Fehler wie Zeichenmüll, zerstückelte Wörter oder Dopplungen im extrahierten Text erkennbar.",
-        "evidence": "Der extrahierte Text enthält alle sichtbaren Textelemente (Überschrift, Datum, Inhalt, Herausgeber, URL). Die Abbildung des Logos ist mit Alt-Text 'Logo der Universität Münster mit einem abstrakten grafischen Symbol aus horizontalen Linien links neben dem Schriftzug „Universität Münster“' versehen.",
-        "confidence": 0.98,
+        "rationale": "Keine Fehler: Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder. Das Logo ist als getaggte Abbildung mit Alternativtext abgedeckt.",
+        "evidence": "Der extrahierte Text enthält alle sichtbaren Zeilen (z. B. 'AMTLICHE BEKANNTMACHUNGEN', 'Jahrgang 2025', 'Ausgegeben zu Münster am 24. April 2025', 'Nr. 18', 'Richtlinie für die Vergabe von Notfallstipendien für internationale Studierende aus Mitteln des Santander-Hilfsfonds', '1790', 'Herausgegeben vom', 'Rektor der Universität Münster', 'Schlossplatz 2, 48149 Münster', 'AB Uni 2025/18', 'http://www.uni-muenster.de/Rektorat/abuni/index.html'). Die Abbildung 'Logo der Universität Münster' ist mit Alternativtext getaggt.",
+        "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
@@ -4816,8 +4832,8 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Es sind keine fehlenden Textpassagen, Zeichenfehler oder Dopplungen erkennbar. Auch die Seitenzahl ist enthalten.",
-        "evidence": "Der Text umfasst alle sichtbaren Abschnitte von der Überschrift bis zur Seitenzahl '1790' und weist keine offensichtlichen OCR-Fehler auf.",
+        "rationale": "Keine Fehler: Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder.",
+        "evidence": "Der Text entspricht dem Bild ohne erkennbare Abweichungen, einschließlich aller Paragrafen, Beträge und Formatierungen.",
         "confidence": 1.0,
         "reason": null,
         "method": "genai",
@@ -4834,16 +4850,17 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder. Es sind keine Fehler, Auslassungen oder Zeichenmüll erkennbar.",
-        "evidence": "Der Text enthält alle sichtbaren Elemente wie '§ 4 Dauer der Förderung', '§ 5 Pflichten der Geförderten', '§ 6 Rücknahme und Widerruf, Widerrufsvorbehalt', '§ 7 Inkrafttreten der Richtlinie', '§ 8 Es gilt deutsches Recht.' sowie die Seitenzahl '1791' und die Signatur 'Prof. Dr. Johannes W e s s e l s'.",
-        "confidence": 0.95,
+        "rationale": "Keine Fehler: Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Es sind keine fehlenden oder falschen Zeichen, Wörter oder Informationen erkennbar.",
+        "evidence": "Der Text enthält alle sichtbaren Elemente wie Überschriften, Paragrafen, Datum und Unterschrift korrekt, z.B. 'Münster, den 10.04.2025' und 'Prof. Dr. Johannes W e s s e l s'.",
+        "confidence": 1.0,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -5237,7 +5254,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -5382,7 +5400,7 @@
    "title_de": "Zeitlimits und Bewegung",
    "principle": "operable",
    "guideline": "2.2 Enough Time",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -5467,7 +5485,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -5580,9 +5599,9 @@
    "discrepancies": [],
    "applicable": true,
    "tested": true,
-   "status": "fail",
+   "status": "pass",
    "t_score": 1.0,
-   "s_score": 0.5,
+   "s_score": 1.0,
    "rules": [
     {
      "rule_id": "OPE-04-D1",
@@ -5601,7 +5620,7 @@
      "findings": [
       {
        "status": "pass",
-       "message": "XMP vorhanden, dc:title = 'AMTLICHE BEKANNTMACHUNGEN'",
+       "message": "XMP vorhanden, dc:title = 'Amtliche Bekanntmachungen: Richtlinie für die Vergabe von Notfallstipendien für internationale Studierende'",
        "method": "structural:pikepdf",
        "page": null,
        "object": "Catalog /Metadata",
@@ -5642,7 +5661,7 @@
     },
     {
      "rule_id": "OPE-04-D2",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Titel ist kein Platzhalter",
      "test_type": "D",
      "implementation": "title_not_placeholder",
@@ -5657,7 +5676,7 @@
      "findings": [
       {
        "status": "pass",
-       "message": "Titel 'AMTLICHE BEKANNTMACHUNGEN'",
+       "message": "Titel 'Amtliche Bekanntmachungen: Richtlinie für die Vergabe von Notfallstipendien für internationale Studierende'",
        "method": "structural:pikepdf",
        "page": null,
        "object": null,
@@ -5689,8 +5708,8 @@
      "title": "Titel beschreibt das Dokument",
      "test_type": "S",
      "implementation": "semantic:title",
-     "status": "fail",
-     "score": 0.5,
+     "status": "pass",
+     "score": 1.0,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -5709,21 +5728,22 @@
         "page": 1,
         "element": null,
         "status": "scored",
-        "median": 2.0,
+        "median": 4.0,
         "scores": [
-         2
+         4
         ],
         "score_range": 0,
-        "rationale": "Der Titel 'AMTLICHE BEKANNTMACHUNGEN' benennt lediglich die Dokumentart, nicht den konkreten Inhalt. Er ist teilweise beschreibend, aber unpräzise, da der eigentliche Gegenstand (Richtlinie für Notfallstipendien) nicht im Titel erscheint.",
-        "evidence": "Titel: 'AMTLICHE BEKANNTMACHUNGEN'; erste Überschrift: 'Richtlinie für die Vergabe von Notfallstipendien für internationale Studierende'",
-        "confidence": 0.9,
+        "rationale": "Der Titel benennt sowohl die Art des Dokuments (Amtliche Bekanntmachungen) als auch den konkreten Inhalt (Richtlinie für die Vergabe von Notfallstipendien für internationale Studierende) präzise und beschreibend.",
+        "evidence": "Titel: 'Amtliche Bekanntmachungen: Richtlinie für die Vergabe von Notfallstipendien für internationale Studierende'; auf der ersten Seite erscheint zudem 'AMTLICHE BEKANNTMACHUNGEN' und 'Richtlinie für die Vergabe von Notfallstipendien für internationale Studierende aus Mitteln des Santander-Hilfsfonds'.",
+        "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
-        "borderline": true
+        "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -5738,7 +5758,7 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": "plausible_risk"
+     "evidence_class": null
     },
     {
      "rule_id": "OPE-04-V1",
@@ -5793,7 +5813,7 @@
     }
    ],
    "action_hints": [],
-   "assessment": "minor"
+   "assessment": "met"
   },
   {
    "id": "OPE-05",
@@ -5801,7 +5821,7 @@
    "title_de": "Lesezeichen, TOC, Seitenlabels",
    "principle": "operable",
    "guideline": "2.4 Navigable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -6084,7 +6104,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6149,7 +6170,7 @@
    "title_de": "Aussagekräftige Überschriften und Labels",
    "principle": "operable",
    "guideline": "2.4 Navigable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "S",
    "blocker": false,
    "report_only": false,
@@ -6213,43 +6234,44 @@
         "borderline": false
        },
        {
-        "item_id": "heading#17",
+        "item_id": "heading#14",
         "page": 3,
-        "element": "H2 #17 65 0 R (Document/Sect/Sect/H2)",
+        "element": "H2 #14 62 0 R (Document/Sect/Sect/H2)",
         "status": "scored",
         "median": 4.0,
         "scores": [
          4
         ],
         "score_range": 0,
-        "rationale": "Die Überschrift benennt präzise das Thema und den Zweck des Abschnitts: Art und Umfang der Förderung. Der folgende Inhalt beschreibt genau diese Aspekte (Förderung des Lebensunterhalts, Ausbildungsbedarf, Stipendienhöhe).",
-        "evidence": "Überschrift: §2 Art und Umfang der Förderung",
-        "confidence": 1.0,
+        "rationale": "Die Überschrift benennt eindeutig den Zweck des Abschnitts (Zweck der Förderung) und passt zum folgenden Inhalt über Notfallstipendien.",
+        "evidence": "Überschrift: '§1 Zweck der Förderung'; Inhalt: 'Die Universität Münster gewährt ... als Notfallstipendien für internationale Studierende ...'",
+        "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        },
        {
-        "item_id": "heading#91",
+        "item_id": "heading#70",
         "page": 4,
-        "element": "H2 #91 156 0 R (Document/Sect/Sect/H2)",
+        "element": "H2 #70 135 0 R (Document/Sect/Sect/H2)",
         "status": "scored",
         "median": 4.0,
         "scores": [
          4
         ],
         "score_range": 0,
-        "rationale": "Die Überschrift benennt präzise das Thema des Abschnitts (Inkrafttreten der Richtlinie) und der folgende Inhalt greift dies unmittelbar auf.",
-        "evidence": "Überschrift: '§7 Inkrafttreten der Richtlinie'; Inhalt: 'Mit Verkündung der Richtlinie.'",
-        "confidence": 0.95,
+        "rationale": "Die Überschrift benennt präzise das Thema des Abschnitts (Pflichten der Geförderten) und der folgende Inhalt beschreibt genau diese Pflichten.",
+        "evidence": "Überschrift: '§5 Pflichten der Geförderten'; Inhalt: 'Mit der Annahme des Stipendiums verpflichtet sich...'",
+        "confidence": 1.0,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6390,7 +6412,7 @@
     },
     {
      "rule_id": "OPE-07-S1",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Linkzweck ist aus Linktext und Kontext verständlich",
      "test_type": "S",
      "implementation": "semantic:link_purpose",
@@ -6419,16 +6441,17 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Der Linktext ist die vollständige Ziel-URL, sodass der Linkzweck eindeutig als Navigation zu dieser Adresse erkennbar ist.",
+        "rationale": "Der Linktext ist die vollständige URL, die das Ziel des Links angibt. Damit ist der Zweck aus dem Linktext allein eindeutig erkennbar (SC 2.4.9).",
         "evidence": "Linktext: http://www.uni - muenster.de/Rektorat/abuni/index.html",
-        "confidence": 0.9,
+        "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6605,7 +6628,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6760,7 +6784,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6786,7 +6811,7 @@
    "title_de": "Zielgröße und Abstand",
    "principle": "operable",
    "guideline": "2.5 Input Modalities",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "D",
    "blocker": false,
    "report_only": false,
@@ -7152,18 +7177,18 @@
         "borderline": false
        },
        {
-        "item_id": "elem#36",
+        "item_id": "elem#30",
         "page": 3,
-        "element": "LBody #36 101 0 R (Document/Sect/Sect/L/LI/LBody)",
+        "element": "LBody #30 78 0 R (Document/Sect/Sect/L/LI/LBody)",
         "status": "scored",
         "median": 4.0,
         "scores": [
          4
         ],
         "score_range": 0,
-        "rationale": "Die wirksame Sprachangabe 'de' entspricht dem durchgehend deutschen Text. Es gibt keine Passagen in anderen Sprachen oder unausgezeichnete Mischtextanteile.",
-        "evidence": "Wirksame Sprachangabe: de; Text: 'Die Förderung steht immatrikulierten Degree Seeking Studierenden der Universität Münster offen...'",
-        "confidence": 0.95,
+        "rationale": "Die wirksame Sprachangabe ist 'de' und der gesamte Text ist durchgehend Deutsch. Es gibt keine Passagen in einer anderen Sprache oder unausgezeichnete Mischtexte.",
+        "evidence": "Wirksame Sprachangabe: de; Text: 'Die Zahlung der Förderung erfolgt jeweils n ach Einreichen des unterschriebenen Selbstauskunftsbogens auf das Konto der Stipendiat in bzw. des Stipendiaten . Bei verspäteter Zahlung eines Stipendienbeitrages werden Verzugszinsen nicht gezahlt.'",
+        "confidence": 1.0,
         "reason": null,
         "method": "genai",
         "runs": 1,
@@ -7188,7 +7213,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -7376,8 +7402,8 @@
         "borderline": false
        },
        {
-        "item_id": "p3:7",
-        "page": 3,
+        "item_id": "p4:43",
+        "page": 4,
         "element": null,
         "status": "scored",
         "median": 4.0,
@@ -7385,16 +7411,17 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Der Satz enthält eindeutige Zahlen, Einheiten und Bezugsgrößen: 750 € monatlich und maximal drei Monate sind klar definiert, keine Datumsformate oder Dezimaltrennzeichen vorhanden, keine Mehrdeutigkeit.",
-        "evidence": "750 € monatlich für maximal drei Monate",
-        "confidence": 1.0,
+        "rationale": "Das Datum '10.04.2025' ist im deutschen Format TT.MM.JJJJ eindeutig interpretierbar. Es sind keine Einheiten oder Dezimaltrennzeichen vorhanden, die Mehrdeutigkeit verursachen könnten.",
+        "evidence": "10.04.2025",
+        "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -7442,7 +7469,7 @@
    "rules": [
     {
      "rule_id": "UND-03-D1",
-     "version": "1.1.0",
+     "version": "1.2.0",
      "title": "Keine verlorenen oder zerlegten Zeichen",
      "test_type": "D",
      "implementation": "diacritics_integrity",
@@ -7802,7 +7829,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -7991,7 +8019,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -8080,7 +8109,8 @@
         "borderline": true
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -8145,7 +8175,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -8168,7 +8199,7 @@
    "title_de": "Vorhersehbare Interaktion",
    "principle": "understandable",
    "guideline": "3.2 Predictable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -8257,7 +8288,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -8373,7 +8405,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -8533,7 +8566,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -8559,7 +8593,7 @@
    "title_de": "Wiederholte Eingabe, Authentifizierung",
    "principle": "understandable",
    "guideline": "3.3 Input Assistance",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -8648,7 +8682,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -8874,7 +8909,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -9177,16 +9213,16 @@
    "calls": 3,
    "cached_responses": 36,
    "invalid_outputs": 0,
-   "input_tokens": 5222,
-   "output_tokens": 2263,
+   "input_tokens": 6219,
+   "output_tokens": 3584,
    "cost_usd": 0,
-   "credits": 0.00136472,
-   "unigpt_reported_cost": 0.0045284,
+   "credits": 0.00187418,
+   "unigpt_reported_cost": 0.0063479,
    "proxy_cost_by_unit": {},
    "items_genai": 39,
    "items_deterministic": 0,
    "items_repeated": 0,
-   "items_borderline": 8
+   "items_borderline": 6
   },
   "calls": [
    {
@@ -9201,15 +9237,16 @@
      "temperature": 0.0,
      "max_tokens": 4000,
      "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 93,
-     "credits": 0.0001575,
-     "unigpt_reported_cost": 0.0004572
+     "reasoning_tokens": 523,
+     "credits": 0.00026096,
+     "unigpt_reported_cost": 0.0008167999999999999
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 0.994,
+    "latency_s": 3.399,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
@@ -9224,15 +9261,16 @@
      "temperature": 0.0,
      "max_tokens": 4000,
      "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 189,
-     "credits": 0.00019684,
-     "unigpt_reported_cost": 0.0006192
+     "reasoning_tokens": 134,
+     "credits": 0.0001617,
+     "unigpt_reported_cost": 0.0004623
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 1.649,
+    "latency_s": 1.485,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
@@ -9249,14 +9287,14 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 127,
-     "credits": 0.00017038,
-     "unigpt_reported_cost": 0.0004933
+     "reasoning_tokens": 289,
+     "credits": 0.00020776,
+     "unigpt_reported_cost": 0.0006268
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 1.623,
+    "latency_s": 2.51,
     "prompt_version": "eval-template-1.1/1.1"
    },
    {
@@ -9273,14 +9311,14 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 1269,
-     "credits": 0.00062034,
-     "unigpt_reported_cost": 0.0021003
+     "reasoning_tokens": 246,
+     "credits": 0.00032004,
+     "unigpt_reported_cost": 0.0010278
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 8.437,
+    "latency_s": 3.101,
     "prompt_version": "eval-template-1.1/1.1"
    },
    {
@@ -9574,20 +9612,21 @@
      "temperature": 0.0,
      "max_tokens": 4000,
      "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 298,
-     "credits": 0.00021014,
-     "unigpt_reported_cost": 0.0008485999999999999
+     "reasoning_tokens": 187,
+     "credits": 0.00016912,
+     "unigpt_reported_cost": 0.0004888
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 2.262,
+    "latency_s": 2.096,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "PER-19-S1",
-    "rule_version": "1.2.0",
+    "rule_version": "1.3.0",
     "item": "page 1",
     "run": 0,
     "status": "ok",
@@ -9599,19 +9638,19 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 160,
-     "credits": 0.00028994,
-     "unigpt_reported_cost": 0.0009203
+     "reasoning_tokens": 390,
+     "credits": 0.00041328,
+     "unigpt_reported_cost": 0.0013608000000000001
     },
-    "input_tokens": 1383,
-    "output_tokens": 344,
+    "input_tokens": 1700,
+    "output_tokens": 626,
     "cost_usd": 0.0,
-    "latency_s": 2.506,
-    "prompt_version": "eval-template-1.1/1.3"
+    "latency_s": 3.044,
+    "prompt_version": "eval-template-1.1/1.4"
    },
    {
     "rule": "PER-19-S1",
-    "rule_version": "1.2.0",
+    "rule_version": "1.3.0",
     "item": "page 3",
     "run": 0,
     "status": "ok",
@@ -9623,19 +9662,19 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 686,
-     "credits": 0.00051646,
-     "unigpt_reported_cost": 0.0017293
+     "reasoning_tokens": 2203,
+     "credits": 0.0009807,
+     "unigpt_reported_cost": 0.0033873
     },
-    "input_tokens": 2103,
-    "output_tokens": 793,
+    "input_tokens": 2443,
+    "output_tokens": 2281,
     "cost_usd": 0.0,
-    "latency_s": 4.807,
-    "prompt_version": "eval-template-1.1/1.3"
+    "latency_s": 8.717,
+    "prompt_version": "eval-template-1.1/1.4"
    },
    {
     "rule": "PER-19-S1",
-    "rule_version": "1.2.0",
+    "rule_version": "1.3.0",
     "item": "page 4",
     "run": 0,
     "status": "ok",
@@ -9647,15 +9686,15 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 968,
-     "credits": 0.00055832,
-     "unigpt_reported_cost": 0.0018788
+     "reasoning_tokens": 550,
+     "credits": 0.0004802,
+     "unigpt_reported_cost": 0.0015997999999999997
     },
-    "input_tokens": 1736,
-    "output_tokens": 1126,
+    "input_tokens": 2076,
+    "output_tokens": 677,
     "cost_usd": 0.0,
-    "latency_s": 5.932,
-    "prompt_version": "eval-template-1.1/1.3"
+    "latency_s": 3.303,
+    "prompt_version": "eval-template-1.1/1.4"
    },
    {
     "rule": "OPE-04-S1",
@@ -9669,15 +9708,16 @@
      "temperature": 0.0,
      "max_tokens": 4000,
      "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 663,
-     "credits": 0.00035434,
-     "unigpt_reported_cost": 0.0012712
+     "reasoning_tokens": 642,
+     "credits": 0.00035812,
+     "unigpt_reported_cost": 0.0010486
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 3.539,
+    "latency_s": 3.288,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
@@ -9730,7 +9770,7 @@
    {
     "rule": "OPE-06-S1",
     "rule_version": "1.0.0",
-    "item": "heading#17",
+    "item": "heading#14",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -9740,20 +9780,20 @@
      "max_tokens": 4000,
      "response_format": "json_object",
      "finish_reason": "stop",
-     "reasoning_tokens": 102,
-     "credits": 0.00014588,
-     "unigpt_reported_cost": 0.0006126
+     "reasoning_tokens": 92,
+     "credits": 0.00013272,
+     "unigpt_reported_cost": 0.0005306
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 1.041,
+    "latency_s": 0.979,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "OPE-06-S1",
     "rule_version": "1.0.0",
-    "item": "heading#91",
+    "item": "heading#70",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -9763,19 +9803,19 @@
      "max_tokens": 4000,
      "response_format": "json_object",
      "finish_reason": "stop",
-     "reasoning_tokens": 182,
-     "credits": 0.00015596,
+     "reasoning_tokens": 103,
+     "credits": 0.00014546,
      "unigpt_reported_cost": 0.0006116
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 2.263,
+    "latency_s": 0.919,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "OPE-07-S1",
-    "rule_version": "1.0.0",
+    "rule_version": "1.1.0",
     "item": "link p1#0",
     "run": 0,
     "status": "ok",
@@ -9785,16 +9825,17 @@
      "temperature": 0.0,
      "max_tokens": 4000,
      "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 1068,
-     "credits": 0.00040404,
-     "unigpt_reported_cost": 0.0015145999999999998
+     "reasoning_tokens": 535,
+     "credits": 0.00029134,
+     "unigpt_reported_cost": 0.0008101
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 4.573,
-    "prompt_version": "eval-template-1.1/1.0"
+    "latency_s": 4.953,
+    "prompt_version": "eval-template-1.1/1.1"
    },
    {
     "rule": "UND-01-S1",
@@ -9822,7 +9863,7 @@
    {
     "rule": "UND-01-S1",
     "rule_version": "1.0.0",
-    "item": "elem#36",
+    "item": "elem#30",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -9832,14 +9873,14 @@
      "max_tokens": 4000,
      "response_format": "json_object",
      "finish_reason": "stop",
-     "reasoning_tokens": 115,
-     "credits": 0.00015134,
-     "unigpt_reported_cost": 0.0006416
+     "reasoning_tokens": 265,
+     "credits": 0.00019306,
+     "unigpt_reported_cost": 0.0007466
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 1.054,
+    "latency_s": 1.752,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
@@ -9914,7 +9955,7 @@
    {
     "rule": "UND-02-S1",
     "rule_version": "1.0.0",
-    "item": "p3:7",
+    "item": "p4:43",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -9924,14 +9965,14 @@
      "max_tokens": 4000,
      "response_format": "json_object",
      "finish_reason": "stop",
-     "reasoning_tokens": 263,
-     "credits": 0.00017682,
-     "unigpt_reported_cost": 0.0006845999999999999
+     "reasoning_tokens": 359,
+     "credits": 0.00019656,
+     "unigpt_reported_cost": 0.0007356
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 1.432,
+    "latency_s": 1.684,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
@@ -10099,13 +10140,13 @@
   "status": "real_model"
  },
  "methodology": {
-  "catalog_version": "1.11.0",
-  "catalog_digest": "1cb2e8dc3900c7e9",
+  "catalog_version": "2.1.0",
+  "catalog_digest": "8f2a82076f351771",
   "rules": 116,
-  "scoring_config_version": "1.4.0",
-  "scoring_config_digest": "8e52130c02394d87",
+  "scoring_config_version": "1.6.0",
+  "scoring_config_digest": "652a51acb5b5f472",
   "scoring_config": {
-   "config_version": "1.4.0",
+   "config_version": "1.6.0",
    "weights": {
     "core": 3.0,
     "supplemental": 1.0
@@ -10137,7 +10178,8 @@
     "max_score_range": 1,
     "max_invalid_retries": 2,
     "min_confidence": 0.0,
-    "max_tokens": 1500
+    "max_tokens": 1500,
+    "max_tokens_cap": 16000
    },
    "sampling": {
     "seed": 20261104,
@@ -10195,7 +10237,7 @@
     "d_met": 0.95,
     "d_minor": 0.8,
     "s_minor": 0.5,
-    "strict_blockers": true
+    "strict_blockers": "deterministic"
    }
   },
   "sampling": {
@@ -10244,7 +10286,7 @@
   "Schnelldurchlauf (--depth quick): 1 GenAI-Lauf je Item und eine kleinere Stichprobe je Regel; die Streuung der Modellurteile ist nicht geprüft. Für belastbare Werte --depth deep (adaptiv) oder full."
  ],
  "manual_review": [],
- "deterministic_digest": "b34c0103eb5fbd2866d60eeba90d29ac213703b35d03b670ccea519428aaee09",
+ "deterministic_digest": "8c82f70552041491f840c6dd9fd0262eccbcc888a2e573c8cc537c028f83d8a7",
  "navigation": {
   "informative": true,
   "note": "Nicht Teil von T/S/Q und keine Anforderung aus Tabelle 3; misst Navigationshilfen für alle Lesenden.",
@@ -10285,14 +10327,13 @@
   ],
   "plausible_risk": [
    "PER-10-S1",
-   "OPE-04-S1",
    "UND-02-S1",
    "UND-05-S1"
   ],
   "unverified": [],
   "counts": {
    "confirmed": 1,
-   "plausible_risk": 4,
+   "plausible_risk": 3,
    "unverified": 0
   },
   "note": "Belegklassen nicht bestandener Regeln: confirmed = deterministisch belegter Fehler (D-Regel oder veraPDF, bzw. S-Regel, deren bewertete Items alle deterministisch bewertet wurden); plausible_risk = Fehler nach Modellurteil (GenAI-Rubrik); unverified = nicht entscheidbar (inconclusive: Werkzeugfehler, Streuung, kein Modell, Injection-Verdacht, unvollständige Stichprobe). Die Klassen ändern keinen Score."

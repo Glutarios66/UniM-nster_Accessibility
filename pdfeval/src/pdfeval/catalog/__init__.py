@@ -52,6 +52,9 @@ class SemanticSpec(BaseModel):
     rubric: dict[int, str]
     max_items: int = 6
     params: dict[str, Any] = Field(default_factory=dict)
+    # ADR-0025: Items mit Median <= critical_max_score sind kritische Befunde: die Regel scheitert unabhängig vom
+    # Mittelwert, und die Anforderung gilt als nicht erfüllt
+    critical_max_score: Optional[int] = None
 
     @model_validator(mode="after")
     def _rubric(self) -> "SemanticSpec":

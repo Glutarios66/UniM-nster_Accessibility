@@ -1,22 +1,22 @@
 {
  "report_schema_version": "1.4.0",
- "generated_at": "2026-11-21T14:51:58+00:00",
+ "generated_at": "2026-11-22T02:15:08+00:00",
  "input": {
   "file": "01030000000026.pdf",
-  "sha256": "c6d24d97dcf1bfe69653e71d30ba50d78c451f9a2ef72000abca8930b0afe82a",
+  "sha256": "1242c13cb977d1b517c1cd7ee69db39077d4057946cd9569dea9142b0bc067cf",
   "pages": 1,
   "pdf_version": "1.7",
   "standard": "ua1",
   "tagged": true,
   "encrypted": false,
-  "title": "01030000000026",
+  "title": "At Home in Exile",
   "lang": "en",
   "extraction_errors": []
  },
  "scores": {
-  "T": 0.973,
-  "S": 0.7696,
-  "Q": 0.8713,
+  "T": 1.0,
+  "S": 0.9412,
+  "Q": 0.9706,
   "q_status": "computed",
   "alpha": 0.5,
   "weights": {
@@ -40,20 +40,20 @@
   },
   "blocker_failures": [],
   "notes": [],
-  "conformance_status_strict": "baseline_not_met",
+  "conformance_status_strict": "baseline_met_plus",
   "S_basis": {
    "rules_scored": 7,
    "items_scored": 13,
    "items_inconclusive": 0,
    "items_genai": 13,
    "items_deterministic": 0,
-   "items_borderline": 3,
+   "items_borderline": 4,
    "items_repeated": 0
   }
  },
- "conformance_status": "baseline_not_met",
+ "conformance_status": "baseline_met_plus",
  "conformance_disclaimer": "Der Konformitätsstatus ist eine Aussage dieses Evaluationsframeworks über die 43 synthetisierten Anforderungen. Er ist KEINE PDF/UA- oder WCAG-Zertifizierung. WCAG 3 ist ein Arbeitsentwurf; Bronze/Silver/Gold werden nicht als offizielle Stufen verwendet.",
- "headline_status": "baseline_not_met",
+ "headline_status": "baseline_met_plus",
  "integrity": {
   "performed": false,
   "status": "not_performed",
@@ -156,7 +156,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -273,7 +274,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -375,7 +377,7 @@
     },
     {
      "rule_id": "PER-03-D2",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Artefakte sind korrekt gekennzeichnet und nicht verschachtelt",
      "test_type": "D",
      "implementation": "artifact_properties_valid",
@@ -439,7 +441,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -530,7 +533,7 @@
    "title_de": "Bildunterschriften",
    "principle": "perceivable",
    "guideline": "1.1 Text Alternatives",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -664,7 +667,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -828,7 +832,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -1486,7 +1491,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -1688,7 +1694,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2088,7 +2095,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2235,7 +2243,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2262,7 +2271,7 @@
    "title_de": "Listen",
    "principle": "perceivable",
    "guideline": "1.3 Adaptable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -2397,7 +2406,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2547,7 +2557,7 @@
    "title_de": "Tabellen und Zellbeziehungen",
    "principle": "perceivable",
    "guideline": "1.3 Adaptable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -2728,7 +2738,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2766,7 +2777,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2970,7 +2982,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3078,7 +3091,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3224,7 +3238,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3332,7 +3347,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3635,11 +3651,11 @@
    "tested": true,
    "status": "pass",
    "t_score": 1.0,
-   "s_score": 0.75,
+   "s_score": 1.0,
    "rules": [
     {
      "rule_id": "PER-19-D1",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Alle verwendeten Zeichen haben eine Unicode-Abbildung",
      "test_type": "D",
      "implementation": "unicode_mapping",
@@ -3685,7 +3701,7 @@
     },
     {
      "rule_id": "PER-19-D2",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Seiten mit Bildinhalt haben eine Textschicht",
      "test_type": "D",
      "implementation": "text_layer_present",
@@ -3728,7 +3744,7 @@
     },
     {
      "rule_id": "PER-19-D3",
-     "version": "1.1.0",
+     "version": "1.3.0",
      "title": "Extrahierbarer Text entspricht dem Seitenbild (OCR-Abgleich)",
      "test_type": "D",
      "implementation": "text_matches_image",
@@ -3743,7 +3759,7 @@
      "findings": [
       {
        "status": "pass",
-       "message": "100% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng)",
+       "message": "100% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng+deu)",
        "method": "ocr:tesseract",
        "page": 1,
        "object": null,
@@ -3772,12 +3788,12 @@
     },
     {
      "rule_id": "PER-19-S1",
-     "version": "1.2.0",
+     "version": "1.3.0",
      "title": "Text der Seite ist korrekt und vollständig extrahierbar",
      "test_type": "S",
      "implementation": "semantic:text_image",
      "status": "pass",
-     "score": 0.75,
+     "score": 1.0,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -3796,21 +3812,22 @@
         "page": 1,
         "element": null,
         "status": "scored",
-        "median": 3.0,
+        "median": 4.0,
         "scores": [
-         3
+         4
         ],
         "score_range": 0,
-        "rationale": "Der extrahierte Text gibt den sichtbaren Text nahezu vollständig und korrekt wieder, enthält jedoch einen OCR-Fehler: 'phosphorenscence' statt 'phosphorescence'.",
-        "evidence": "Im extrahierten Text steht 'phosphorenscence', im Bild ist 'phosphorescence' zu lesen.",
+        "rationale": "Keine Fehler: Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder.",
+        "evidence": "Der extrahierte Text stimmt mit dem Seitenbild überein, einschließlich der Seitenzahl 12.",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
-        "borderline": true
+        "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4134,7 +4151,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4279,7 +4297,7 @@
    "title_de": "Zeitlimits und Bewegung",
    "principle": "operable",
    "guideline": "2.2 Enough Time",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -4364,7 +4382,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4477,9 +4496,9 @@
    "discrepancies": [],
    "applicable": true,
    "tested": true,
-   "status": "fail",
-   "t_score": 0.6667,
-   "s_score": 0.0,
+   "status": "pass",
+   "t_score": 1.0,
+   "s_score": 0.75,
    "rules": [
     {
      "rule_id": "OPE-04-D1",
@@ -4498,7 +4517,7 @@
      "findings": [
       {
        "status": "pass",
-       "message": "XMP vorhanden, dc:title = '01030000000026'",
+       "message": "XMP vorhanden, dc:title = 'At Home in Exile'",
        "method": "structural:pikepdf",
        "page": null,
        "object": "Catalog /Metadata",
@@ -4539,22 +4558,22 @@
     },
     {
      "rule_id": "OPE-04-D2",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Titel ist kein Platzhalter",
      "test_type": "D",
      "implementation": "title_not_placeholder",
-     "status": "fail",
-     "score": 0.0,
+     "status": "pass",
+     "score": 1.0,
      "instances": {
-      "pass": 0,
-      "fail": 1,
+      "pass": 1,
+      "fail": 0,
       "not_applicable": 0,
       "inconclusive": 0
      },
      "findings": [
       {
-       "status": "fail",
-       "message": "Titel '01030000000026' ist ein Platzhalter/Dateiname",
+       "status": "pass",
+       "message": "Titel 'At Home in Exile'",
        "method": "structural:pikepdf",
        "page": null,
        "object": null,
@@ -4578,7 +4597,7 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": "confirmed"
+     "evidence_class": null
     },
     {
      "rule_id": "OPE-04-S1",
@@ -4586,8 +4605,8 @@
      "title": "Titel beschreibt das Dokument",
      "test_type": "S",
      "implementation": "semantic:title",
-     "status": "fail",
-     "score": 0.0,
+     "status": "pass",
+     "score": 0.75,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -4606,21 +4625,22 @@
         "page": 1,
         "element": null,
         "status": "scored",
-        "median": 0.0,
+        "median": 3.0,
         "scores": [
-         0
+         3
         ],
         "score_range": 0,
-        "rationale": "Der Titel ist eine reine Zahlenfolge ohne erkennbaren Bezug zum Inhalt des Dokuments.",
-        "evidence": "Titel: 01030000000026",
-        "confidence": 1.0,
+        "rationale": "Der Titel 'At Home in Exile' beschreibt das Thema des Dokuments (Heimat und Exil) auf metaphorische Weise, ist aber nicht präzise genug, um den konkreten Inhalt (Erinnerungen an Breslau, Nachkriegszeit) zu benennen. Er ist beschreibend, aber leicht unpräzise.",
+        "evidence": "Titel: 'At Home in Exile'",
+        "confidence": 0.9,
         "reason": null,
         "method": "genai",
         "runs": 1,
-        "borderline": false
+        "borderline": true
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4635,7 +4655,7 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": "plausible_risk"
+     "evidence_class": null
     },
     {
      "rule_id": "OPE-04-V1",
@@ -4700,7 +4720,7 @@
     }
    ],
    "action_hints": [],
-   "assessment": "not_met"
+   "assessment": "met"
   },
   {
    "id": "OPE-05",
@@ -4708,7 +4728,7 @@
    "title_de": "Lesezeichen, TOC, Seitenlabels",
    "principle": "operable",
    "guideline": "2.4 Navigable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -4882,7 +4902,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4947,7 +4968,7 @@
    "title_de": "Aussagekräftige Überschriften und Labels",
    "principle": "operable",
    "guideline": "2.4 Navigable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "S",
    "blocker": false,
    "report_only": false,
@@ -4992,7 +5013,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -5133,7 +5155,7 @@
     },
     {
      "rule_id": "OPE-07-S1",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Linkzweck ist aus Linktext und Kontext verständlich",
      "test_type": "S",
      "implementation": "semantic:link_purpose",
@@ -5152,7 +5174,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -5309,7 +5332,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -5464,7 +5488,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -5490,7 +5515,7 @@
    "title_de": "Zielgröße und Abstand",
    "principle": "operable",
    "guideline": "2.5 Input Modalities",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "D",
    "blocker": false,
    "report_only": false,
@@ -5776,17 +5801,17 @@
         "borderline": false
        },
        {
-        "item_id": "elem#3",
+        "item_id": "elem#4",
         "page": 1,
-        "element": "P #3 16 0 R (Document/P)",
+        "element": "P #4 17 0 R (Document/P)",
         "status": "scored",
         "median": 4.0,
         "scores": [
          4
         ],
         "score_range": 0,
-        "rationale": "Die Passage ist vollständig in englischer Sprache verfasst und mit der Sprachangabe 'en' ausgezeichnet, was inhaltlich korrekt ist.",
-        "evidence": "Wirksame Sprachangabe: en; Text: 'Beneath the reconstructed Novi Targ square...'",
+        "rationale": "Die Passage ist vollständig in englischer Sprache verfasst und die wirksame Sprachangabe ist korrekt als 'en' gesetzt. Es gibt keine Abweichungen oder fehlende Auszeichnungen.",
+        "evidence": "Text: 'Novi Targ now looks much sadder...' – Wirksame Sprachangabe: en",
         "confidence": 1.0,
         "reason": null,
         "method": "genai",
@@ -5794,17 +5819,17 @@
         "borderline": false
        },
        {
-        "item_id": "elem#6",
+        "item_id": "elem#5",
         "page": 1,
-        "element": "P #6 19 0 R (Document/P)",
+        "element": "P #5 18 0 R (Document/P)",
         "status": "scored",
         "median": 4.0,
         "scores": [
          4
         ],
         "score_range": 0,
-        "rationale": "Die wirksame Sprachangabe ist 'en' und der Text ist vollständig auf Englisch, daher ist die Sprachauszeichnung inhaltlich korrekt.",
-        "evidence": "Wirksame Sprachangabe: en; Text: 'Had we stayed longer...'",
+        "rationale": "Die wirksame Sprachangabe ist 'en' und der gesamte Text ist durchgehend auf Englisch verfasst. Es gibt keine Passagen in einer anderen Sprache, daher ist die Sprachauszeichnung vollständig korrekt.",
+        "evidence": "Wirksame Sprachangabe: en; Text: 'I was nevertheless deeply moved. This ugly restoration was on ground where my grandmother and her children had walked so many times...'",
         "confidence": 1.0,
         "reason": null,
         "method": "genai",
@@ -5812,7 +5837,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6058,7 +6084,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6106,7 +6133,7 @@
    "rules": [
     {
      "rule_id": "UND-03-D1",
-     "version": "1.1.0",
+     "version": "1.2.0",
      "title": "Keine verlorenen oder zerlegten Zeichen",
      "test_type": "D",
      "implementation": "diacritics_integrity",
@@ -6251,7 +6278,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6365,7 +6393,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6412,7 +6441,7 @@
    "tested": true,
    "status": "pass",
    "t_score": null,
-   "s_score": 0.8333,
+   "s_score": 0.75,
    "rules": [
     {
      "rule_id": "UND-05-S1",
@@ -6421,7 +6450,7 @@
      "test_type": "S",
      "implementation": "semantic:clear_language",
      "status": "pass",
-     "score": 0.8333,
+     "score": 0.75,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -6472,25 +6501,26 @@
         "borderline": true
        },
        {
-        "item_id": "elem#5",
+        "item_id": "elem#6",
         "page": 1,
-        "element": "P #5 18 0 R (Document/P)",
+        "element": "P #6 19 0 R (Document/P)",
         "status": "scored",
-        "median": 4.0,
+        "median": 3.0,
         "scores": [
-         4
+         3
         ],
         "score_range": 0,
-        "rationale": "Der Text ist in einfacher, klarer Sprache verfasst, mit kurzen Sätzen und geläufigen Wörtern. Die Aussagen sind direkt und für die Zielgruppe leicht verständlich.",
-        "evidence": "Mittlere Satzlänge 11.5 Wörter, mittlere Wortlänge 5.0 Zeichen; Beispiel: 'I was nevertheless deeply moved.'",
-        "confidence": 0.95,
+        "rationale": "Der Text ist insgesamt gut verständlich, weist jedoch eine leicht literarische und verschachtelte Satzstruktur auf (z.B. 'Had we stayed longer, we would have enjoyed...'), die für manche Zielgruppen eine geringe Hürde darstellen könnte. Die mittlere Satzlänge von 12,6 Wörtern und die kurze Wortlänge sprechen für eine überwiegend klare Sprache.",
+        "evidence": "'Had we stayed longer, we would have enjoyed other moments of pleasure in a city that remains drab' – komplexe Konditionalkonstruktion, aber ansonsten einfache Wortwahl.",
+        "confidence": 0.8,
         "reason": null,
         "method": "genai",
         "runs": 1,
-        "borderline": false
+        "borderline": true
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6555,7 +6585,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6578,7 +6609,7 @@
    "title_de": "Vorhersehbare Interaktion",
    "principle": "understandable",
    "guideline": "3.2 Predictable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -6667,7 +6698,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6783,7 +6815,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6943,7 +6976,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6969,7 +7003,7 @@
    "title_de": "Wiederholte Eingabe, Authentifizierung",
    "principle": "understandable",
    "guideline": "3.3 Input Assistance",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -7058,7 +7092,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -7284,7 +7319,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -7584,19 +7620,19 @@
   "independence_warning": null,
   "warnings": [],
   "totals": {
-   "calls": 2,
-   "cached_responses": 11,
+   "calls": 1,
+   "cached_responses": 12,
    "invalid_outputs": 0,
-   "input_tokens": 1212,
-   "output_tokens": 978,
+   "input_tokens": 1925,
+   "output_tokens": 2320,
    "cost_usd": 0,
-   "credits": 0.00044352,
-   "unigpt_reported_cost": 0.0013536,
+   "credits": 0.0009191,
+   "unigpt_reported_cost": 0.0031673,
    "proxy_cost_by_unit": {},
    "items_genai": 13,
    "items_deterministic": 0,
    "items_repeated": 0,
-   "items_borderline": 3
+   "items_borderline": 4
   },
   "calls": [
    {
@@ -7649,11 +7685,11 @@
    },
    {
     "rule": "PER-19-S1",
-    "rule_version": "1.2.0",
+    "rule_version": "1.3.0",
     "item": "page 1",
     "run": 0,
     "status": "ok",
-    "cached": true,
+    "cached": false,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
@@ -7661,15 +7697,15 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 1578,
-     "credits": 0.00068754,
-     "unigpt_reported_cost": 0.0022251
+     "reasoning_tokens": 2253,
+     "credits": 0.0009191,
+     "unigpt_reported_cost": 0.0031673
     },
-    "input_tokens": 0,
-    "output_tokens": 0,
+    "input_tokens": 1925,
+    "output_tokens": 2320,
     "cost_usd": 0.0,
-    "latency_s": 6.622,
-    "prompt_version": "eval-template-1.1/1.3"
+    "latency_s": 8.464,
+    "prompt_version": "eval-template-1.1/1.4"
    },
    {
     "rule": "OPE-04-S1",
@@ -7685,14 +7721,14 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 356,
-     "credits": 0.00022358,
-     "unigpt_reported_cost": 0.0005681
+     "reasoning_tokens": 212,
+     "credits": 0.00019852,
+     "unigpt_reported_cost": 0.0005938
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 2.18,
+    "latency_s": 2.326,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
@@ -7722,7 +7758,7 @@
    {
     "rule": "UND-01-S1",
     "rule_version": "1.0.0",
-    "item": "elem#3",
+    "item": "elem#4",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -7733,23 +7769,23 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 372,
-     "credits": 0.00021378,
-     "unigpt_reported_cost": 0.0006483
+     "reasoning_tokens": 157,
+     "credits": 0.00015274,
+     "unigpt_reported_cost": 0.0004303
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 1.951,
+    "latency_s": 1.699,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "UND-01-S1",
     "rule_version": "1.0.0",
-    "item": "elem#6",
+    "item": "elem#5",
     "run": 0,
     "status": "ok",
-    "cached": false,
+    "cached": true,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
@@ -7757,14 +7793,14 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 281,
-     "credits": 0.00018144,
-     "unigpt_reported_cost": 0.0005327999999999999
+     "reasoning_tokens": 91,
+     "credits": 0.00013412,
+     "unigpt_reported_cost": 0.00036379999999999995
     },
-    "input_tokens": 588,
-    "output_tokens": 354,
+    "input_tokens": 0,
+    "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 1.871,
+    "latency_s": 0.912,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
@@ -7869,7 +7905,7 @@
     "item": "elem#3",
     "run": 0,
     "status": "ok",
-    "cached": false,
+    "cached": true,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
@@ -7881,8 +7917,8 @@
      "credits": 0.00026208,
      "unigpt_reported_cost": 0.0008208
     },
-    "input_tokens": 624,
-    "output_tokens": 624,
+    "input_tokens": 0,
+    "output_tokens": 0,
     "cost_usd": 0.0,
     "latency_s": 3.161,
     "prompt_version": "eval-template-1.1/1.0"
@@ -7890,7 +7926,7 @@
    {
     "rule": "UND-05-S1",
     "rule_version": "1.0.0",
-    "item": "elem#5",
+    "item": "elem#6",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -7901,27 +7937,27 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 151,
-     "credits": 0.00014966,
-     "unigpt_reported_cost": 0.0004193
+     "reasoning_tokens": 252,
+     "credits": 0.0001967,
+     "unigpt_reported_cost": 0.0005873
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 1.561,
+    "latency_s": 2.542,
     "prompt_version": "eval-template-1.1/1.0"
    }
   ],
   "status": "real_model"
  },
  "methodology": {
-  "catalog_version": "1.11.0",
-  "catalog_digest": "1cb2e8dc3900c7e9",
+  "catalog_version": "2.1.0",
+  "catalog_digest": "8f2a82076f351771",
   "rules": 116,
-  "scoring_config_version": "1.4.0",
-  "scoring_config_digest": "8e52130c02394d87",
+  "scoring_config_version": "1.6.0",
+  "scoring_config_digest": "652a51acb5b5f472",
   "scoring_config": {
-   "config_version": "1.4.0",
+   "config_version": "1.6.0",
    "weights": {
     "core": 3.0,
     "supplemental": 1.0
@@ -7953,7 +7989,8 @@
     "max_score_range": 1,
     "max_invalid_retries": 2,
     "min_confidence": 0.0,
-    "max_tokens": 1500
+    "max_tokens": 1500,
+    "max_tokens_cap": 16000
    },
    "sampling": {
     "seed": 20261104,
@@ -8011,7 +8048,7 @@
     "d_met": 0.95,
     "d_minor": 0.8,
     "s_minor": 0.5,
-    "strict_blockers": true
+    "strict_blockers": "deterministic"
    }
   },
   "sampling": {
@@ -8060,7 +8097,7 @@
   "Schnelldurchlauf (--depth quick): 1 GenAI-Lauf je Item und eine kleinere Stichprobe je Regel; die Streuung der Modellurteile ist nicht geprüft. Für belastbare Werte --depth deep (adaptiv) oder full."
  ],
  "manual_review": [],
- "deterministic_digest": "6fc61a01a7380054b0e5d280d57c85d156719b2033f82d66ca7d9a3f6b732bc3",
+ "deterministic_digest": "ecb41d9637da9b1958c92f45c3a0f6eb1559cf58f66c6ea19fd3d2546d4f6f85",
  "navigation": {
   "informative": true,
   "note": "Nicht Teil von T/S/Q und keine Anforderung aus Tabelle 3; misst Navigationshilfen für alle Lesenden.",
@@ -8096,16 +8133,12 @@
   "wrong_target_examples": []
  },
  "evidence_summary": {
-  "confirmed": [
-   "OPE-04-D2"
-  ],
-  "plausible_risk": [
-   "OPE-04-S1"
-  ],
+  "confirmed": [],
+  "plausible_risk": [],
   "unverified": [],
   "counts": {
-   "confirmed": 1,
-   "plausible_risk": 1,
+   "confirmed": 0,
+   "plausible_risk": 0,
    "unverified": 0
   },
   "note": "Belegklassen nicht bestandener Regeln: confirmed = deterministisch belegter Fehler (D-Regel oder veraPDF, bzw. S-Regel, deren bewertete Items alle deterministisch bewertet wurden); plausible_risk = Fehler nach Modellurteil (GenAI-Rubrik); unverified = nicht entscheidbar (inconclusive: Werkzeugfehler, Streuung, kein Modell, Injection-Verdacht, unvollständige Stichprobe). Die Klassen ändern keinen Score."

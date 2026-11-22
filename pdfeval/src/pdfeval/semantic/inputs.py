@@ -566,13 +566,53 @@ def _figures_on_page(ctx: CheckContext, page) -> list[str]:
     return out
 
 
+def _struck_marked(ctx, page: int, line) -> bool:
+    """ADR-0025: der überwiegende Teil der Zeichen der Zeile (gewichtet über die Textlänge ihrer MCIDs) gehört zu einem
+    Strukturelement, das selbst oder über einen Vorfahren das Layout-Attribut TextDecorationType LineThrough trägt."""
+    mcids = sorted({m for m in line.mcids if m is not None})
+    if not mcids:
+        return False
+    texts = ctx.cache.setdefault(("mcid_text", page), ctx.facts.pages[page].mcid_text())
+    hit = total = 0
+    for m in mcids:
+        n = max(1, len((texts.get(m) or "").strip()))
+        total += n
+        idx, guard = ctx.elem_of_mcid(page, m), 0
+        while idx is not None and guard < 50:
+            e = ctx.facts.elems[idx]
+            if e.attrs.get("TextDecorationType") == "LineThrough":
+                hit += n
+                break
+            idx, guard = e.parent, guard + 1
+    return hit > total / 2
+
+
+def _page_text_marked(ctx, p) -> str:
+    """Text der Seite; im Bild durchgestrichene Zeilen (eigene Erkennung, ADR-0023) mit Vermerk, ob das PDF sie als
+    gestrichen auszeichnet (ADR-0025)."""
+    try:
+        from pdfeval.checks.text import _struck_lines
+        struck = _struck_lines(ctx, p.index)
+    except Exception:  # noqa: BLE001 - ohne Erkennung bleibt der Text unmarkiert
+        struck = set()
+    out = []
+    for i, l in enumerate(p.lines):
+        if i in struck:
+            tag = ("im PDF als gestrichen gekennzeichnet" if _struck_marked(ctx, p.index, l)
+                   else "im PDF NICHT als gestrichen gekennzeichnet")
+            out.append(f"[im Bild durchgestrichen; {tag}] {l.text}")
+        else:
+            out.append(l.text)
+    return "\n".join(out)
+
+
 @builder("text_image")
 def text_image(ctx, params) -> list[Item]:
     items = []
     for p in ctx.facts.pages:
         if sum(len(l.text) for l in p.lines) < 100:
             continue
-        data = _clip("\n".join(l.text for l in p.lines), 4000)
+        data = _clip(_page_text_marked(ctx, p), 4000)
         figs = _figures_on_page(ctx, p)
         if figs:
             data += "\n\nGetaggte Abbildungen und Formeln dieser Seite:\n" + "\n".join(figs[:12])
@@ -587,7 +627,11 @@ def text_image(ctx, params) -> list[Item]:
                           "Text außerhalb solcher Abbildungen; (b) Text in Abbildungen OHNE Alternativtext; (c) Abbildungen, "
                           "die überwiegend aus Fließtext, Listen oder Tabellen bestehen (Bild von Text) – ihr Text zählt "
                           "als nicht extrahiert, auch mit Alternativtext; (d) Fehler im extrahierten Text selbst "
-                          "(zerstückelte Wörter, falsche Zeichen, Dopplungen)."))
+                          "(zerstückelte Wörter, falsche Zeichen, Dopplungen). Ordne jeden Fehler einer Stufe der Rubrik "
+                          "zu (Critical, Major, Minor); die Punktzahl folgt aus dem schwersten Fehler. Beginne die "
+                          "Begründung mit der Stufe des schwersten Fehlers ('Critical:', 'Major:', 'Minor:' oder "
+                          "'Keine Fehler:'). Zeilen mit dem Vermerk '[im Bild durchgestrichen; …]' sind im Seitenbild "
+                          "durchgestrichen, also nicht geltender Inhalt; der Vermerk sagt, ob das PDF das auszeichnet."))
     return items
 
 

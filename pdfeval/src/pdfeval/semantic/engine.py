@@ -71,6 +71,7 @@ class SemanticOutcome:
     sampled_items: int
     reason: Optional[str] = None
     calls: list[dict] = field(default_factory=list)
+    critical_items: int = 0  # ADR-0025: Items mit Median <= critical_max_score der Regel
 
 
 def _fence(text: str) -> str:
@@ -176,9 +177,13 @@ class SemanticEngine:
                                    reason="alle Items inconclusive (" + "; ".join(sorted({r.reason or "" for r in results}))[:200] + ")")
         score = round(statistics.mean(r.median for r in scored) / 4, 4)
         status = "pass" if score >= self.cfg["pass_threshold"] else "fail"
+        crit_max = getattr(rule.semantic, "critical_max_score", None)
+        critical = sum(1 for r in scored if crit_max is not None and r.median <= crit_max)
+        if critical:
+            status = "fail"  # ADR-0025: ein kritischer Befund lässt die Regel scheitern, auch bei gutem Mittelwert
         if len(scored) < len(results):
             status = "inconclusive" if status == "pass" else status  # unvollständige Stichprobe kann nicht bestanden sein
-        return SemanticOutcome(status, score, results, n_items, len(sampled))
+        return SemanticOutcome(status, score, results, n_items, len(sampled), critical_items=critical)
 
     def evaluate_many(self, rules: list, ctx: CheckContext, workers: int) -> dict[str, Any]:
         """Alle S-Regeln eines Dokuments: Items nacheinander vorbereiten (wie evaluate), dann die Regeln parallel

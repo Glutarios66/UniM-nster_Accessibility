@@ -49,6 +49,7 @@ class SemanticDetail(BaseModel):
     coverage: Optional[float]
     items: list[SemanticItemOut]
     reason: Optional[str] = None
+    critical_items: int = 0  # ADR-0025: Items an oder unter der kritischen Rubrikstufe der Regel
 
 
 class RuleResult(BaseModel):

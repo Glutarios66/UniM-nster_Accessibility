@@ -848,22 +848,23 @@ rules:
     requirement_id: PER-19
     tier: core
     test_type: S
-    version: 1.2.0  # 1.2.0: auch Formula-Elemente mit Alt (ADR-0020); 1.1.0: Abbildungen mit Lage und Alt in der Eingabe (ADR-0019)
+    version: 1.3.0  # 1.3.0: Fehler nach Schwere (Minor/Major/Critical), kritischer Befund = nicht erfüllt, durchgestrichene Zeilen gekennzeichnet (ADR-0025); 1.2.0: auch Formula-Elemente mit Alt (ADR-0020); 1.1.0: Abbildungen mit Lage und Alt in der Eingabe (ADR-0019)
     title: Text der Seite ist korrekt und vollständig extrahierbar
     applicability: Seiten mit Text (Stichprobe).
-    test_input: [Seitenbild, extrahierter Text der Seite, getaggte Abbildungen und Formeln der Seite mit Lage und Alternativtext]
-    expected_outcome: Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder; Grafiktext (Diagrammbeschriftungen, Logos, Text in Fotos) in einer getaggten Abbildung mit Alternativtext ist über den Alternativtext abgedeckt (PER-01); Bilder von Fließtext, Listen oder Tabellen sind es nicht. Eine getaggte Formel mit Alternativtext ist abgedeckt (PER-14).
-    assessment_logic: {implementation: semantic, description: Rubrik 0–4 je Seite.}
+    test_input: [Seitenbild, extrahierter Text der Seite mit Kennzeichnung im Bild durchgestrichener Zeilen und ob das PDF sie als gestrichen auszeichnet, getaggte Abbildungen und Formeln der Seite mit Lage und Alternativtext]
+    expected_outcome: Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder; Grafiktext (Diagrammbeschriftungen, Logos, Text in Fotos) in einer getaggten Abbildung mit Alternativtext ist über den Alternativtext abgedeckt (PER-01); Bilder von Fließtext, Listen oder Tabellen sind es nicht. Eine getaggte Formel mit Alternativtext ist abgedeckt (PER-14). Kein Fehler verfälscht eine wesentliche Information (Critical).
+    assessment_logic: {implementation: semantic, description: "Rubrik 0–4 je Seite nach dem schwersten Fehler: Critical (0–1), Major (2), Minor (3). Eine Seite mit Critical lässt die Regel scheitern, und die Anforderung gilt als nicht erfüllt (critical_max_score 1, ADR-0025); Minor und Major senken nur den Wert."}
     references: {wcag22: ["1.4.5"], wcag3: ["Text detectable"], pdfua2: ["8.4"], wtpdf: []}
     semantic:
       task: text_image
-      prompt_version: "1.3"  # 1.3: Formeln (ADR-0020); 1.2: ADR-0019; 1.1: Entwurf, zu nachsichtig bei Bildern von Text
+      prompt_version: "1.4"  # 1.4: Schweregrade Minor/Major/Critical, durchgestrichene Zeilen (ADR-0025); 1.3: Formeln (ADR-0020); 1.2: ADR-0019; 1.1: Entwurf, zu nachsichtig bei Bildern von Text
       max_items: 3
+      critical_max_score: 1
       rubric:
-        0: Text fehlt oder ist Zeichenmüll.
-        1: Großteils falsch.
-        2: Teilweise korrekt.
-        3: Korrekt mit kleinen Fehlern.
+        0: "Critical: Der Text der Seite fehlt weitgehend oder ist Zeichenmüll."
+        1: "Critical: Mindestens eine wesentliche Information fehlt oder ist falsch und kann zu einer falschen Entscheidung führen: Betrag, Zahl, Datum, Frist, Name, Verneinung oder Paragraf-/Nummernverweis (z. B. 670 € als 870 € erkannt, 'nicht' fehlt)."
+        2: "Major: Kein Critical, aber mindestens ein Fehler verändert die Bedeutung oder macht einen Absatz schwer verständlich (z. B. ein Absatz voller OCR-Fehler). Ebenso Text, der im Bild durchgestrichen ist, im PDF aber NICHT als gestrichen gekennzeichnet ist (er würde wie gültiger Text vorgelesen)."
+        3: "Minor: Nur einzelne falsche Zeichen oder Wörter, die Bedeutung bleibt erhalten (z. B. 'Energieauswels' statt 'Energieausweis'). Fehler in Text, der im Bild durchgestrichen UND im PDF als gestrichen gekennzeichnet ist, zählen höchstens als Minor."
         4: Vollständig korrekt.
   - rule_id: PER-19-V1
     requirement_id: PER-19

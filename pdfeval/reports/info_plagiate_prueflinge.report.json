@@ -1,9 +1,9 @@
 {
  "report_schema_version": "1.4.0",
- "generated_at": "2026-11-21T15:01:44+00:00",
+ "generated_at": "2026-11-22T02:21:50+00:00",
  "input": {
   "file": "info_plagiate_prueflinge.pdf",
-  "sha256": "32b522999dac18cb3c18f966d81296980a83e568fb208b8f9362abb0a2ba092d",
+  "sha256": "7d3a266fe37471e9ec7964f05597821d91ab4cc0deeadadf7a62f0ce015aa1e3",
   "pages": 4,
   "pdf_version": "1.5",
   "standard": "ua1",
@@ -14,9 +14,9 @@
   "extraction_errors": []
  },
  "scores": {
-  "T": 0.9698,
-  "S": 0.8775,
-  "Q": 0.9236,
+  "T": 0.9672,
+  "S": 0.9106,
+  "Q": 0.9389,
   "q_status": "computed",
   "alpha": 0.5,
   "weights": {
@@ -24,15 +24,15 @@
    "supplemental": 1.0
   },
   "coverage": {
-   "core": 0.95,
+   "core": 0.9375,
    "core_counts": {
-    "applicable": 20,
-    "tested": 19
+    "applicable": 16,
+    "tested": 15
    },
    "supplemental": 1.0,
    "supplemental_counts": {
-    "applicable": 4,
-    "tested": 4
+    "applicable": 8,
+    "tested": 8
    },
    "overall": 0.9583,
    "technical": 0.9583,
@@ -47,13 +47,13 @@
    "items_inconclusive": 0,
    "items_genai": 44,
    "items_deterministic": 0,
-   "items_borderline": 11,
+   "items_borderline": 9,
    "items_repeated": 0
   }
  },
- "conformance_status": "baseline_not_met",
+ "conformance_status": "baseline_incomplete",
  "conformance_disclaimer": "Der Konformitätsstatus ist eine Aussage dieses Evaluationsframeworks über die 43 synthetisierten Anforderungen. Er ist KEINE PDF/UA- oder WCAG-Zertifizierung. WCAG 3 ist ein Arbeitsentwurf; Bronze/Silver/Gold werden nicht als offizielle Stufen verwendet.",
- "headline_status": "baseline_not_met",
+ "headline_status": "baseline_incomplete",
  "integrity": {
   "performed": false,
   "status": "not_performed",
@@ -227,18 +227,18 @@
       "coverage": 0.375,
       "items": [
        {
-        "item_id": "fig#1",
-        "page": 1,
-        "element": "Figure #1 85 0 R (Document/Figure)",
+        "item_id": "fig#23",
+        "page": 2,
+        "element": "Figure #23 48 0 R (Document/Sect/Sect/Sect/Figure)",
         "status": "scored",
         "median": 4.0,
         "scores": [
          4
         ],
         "score_range": 0,
-        "rationale": "Der Alternativtext benennt das konkrete Bild als Logo und identifiziert die Institution eindeutig. Er ist damit vollständig inhaltlich und auf das konkrete Bild bezogen, kein generischer Platzhalter.",
-        "evidence": "Logo der Westfälischen Wilhelms-Universität Münster.",
-        "confidence": 1.0,
+        "rationale": "Der Alternativtext beschreibt das konkrete Bild inhaltlich: Er nennt den Bildtyp (Textfeld) und fasst den Prozess der Anhörung bei Plagiatsverdacht mit den wesentlichen Schritten zusammen. Es handelt sich um eine vollständige, nicht-generische Beschreibung.",
+        "evidence": "Ein Textfeld, das den Prozess der Anhörung bei Plagiatsverdacht beschreibt: Die verfassende Person erhält ein Anhörungsschreiben mit konkreten Vorwürfen und nimmt dazu Stellung. Bei einem Geständnis werden weitere Schritte eingeleitet.",
+        "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
@@ -263,25 +263,26 @@
         "borderline": false
        },
        {
-        "item_id": "fig#43",
+        "item_id": "fig#41",
         "page": 3,
-        "element": "Figure #43 97 0 R (Document/Sect/Sect/Sect/Figure)",
+        "element": "Figure #41 95 0 R (Document/Sect/Sect/Sect/Figure)",
         "status": "scored",
         "median": 4.0,
         "scores": [
          4
         ],
         "score_range": 0,
-        "rationale": "Der Alternativtext beschreibt das konkrete Bild inhaltlich: Er benennt den Bildtyp (Textfeld in einem Prozessdiagramm), den Kontext (letzter Schritt zur Rückmeldung an den Prüfling) und fasst den sichtbaren Text präzise zusammen. Es handelt sich um keine generische oder technische Platzhalterbeschreibung.",
-        "evidence": "Alternativtext: 'Ein Textfeld im letzten Schritt eines Prozessdiagramms zur Rückmeldung an den Prüfling. Es wird erläutert, dass der Prüfling nach Abschluss der Prüfung sowie über substanzlose Anzeigen informiert wird, um Transparenz zu schaffen.'",
-        "confidence": 1.0,
+        "rationale": "Der Alternativtext beschreibt die Textbox konkret mit ihrem Inhalt (Definition Plagiat, Prüfung durch das zuständige Organ, Entscheidung über Folgen) und ist kein generischer Platzhalter. Er erfasst alle drei Kernaussagen des Bildes inhaltlich vollständig.",
+        "evidence": "Textbox mit der Definition eines Plagiats sowie dem Prozess der Prüfung durch das zuständige Organ und der anschließenden Entscheidung über die Folgen basierend auf der Schwere der Täuschung.",
+        "confidence": 0.9,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -375,7 +376,7 @@
    "tested": true,
    "status": "pass",
    "t_score": null,
-   "s_score": 0.75,
+   "s_score": 0.8333,
    "rules": [
     {
      "rule_id": "PER-02-S1",
@@ -384,7 +385,7 @@
      "test_type": "S",
      "implementation": "semantic:alt_equivalence",
      "status": "pass",
-     "score": 0.75,
+     "score": 0.8333,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -417,22 +418,22 @@
         "borderline": true
        },
        {
-        "item_id": "fig#25",
+        "item_id": "fig#30",
         "page": 2,
-        "element": "Figure #25 50 0 R (Document/Sect/Sect/Sect/Figure)",
+        "element": "Figure #30 55 0 R (Document/Sect/Sect/Sect/Figure)",
         "status": "scored",
-        "median": 3.0,
+        "median": 4.0,
         "scores": [
-         3
+         4
         ],
         "score_range": 0,
-        "rationale": "Der Alternativtext fasst den Inhalt des Textfeldes korrekt zusammen, lässt aber einige Details aus, wie 'erneut ihren Verdacht', 'keine weiteren Schritte' und 'entsprechende Stellungnahme'. Der Zweck und die wesentliche Information sind jedoch erhalten.",
-        "evidence": "Bildtext: 'Ändern die Gutachter ihre Entscheidung, wird die Arbeit normal bewertet und es erfolgen keine weiteren Schritte.' Alternativtext: 'bei Entlastung erfolgt eine normale Bewertung' – die Aussage 'keine weiteren Schritte' fehlt.",
-        "confidence": 0.95,
+        "rationale": "Der Alternativtext gibt den vollständigen Informationsgehalt des Bildes wieder: Er beschreibt, dass die genannten Organe die Verfahrensunterlagen prüfen, und nennt die Unterlagen (Vorwurf, Stellungnahme, Arbeit). Der Zweck des Bildes, diesen Text darzustellen, wird erfüllt.",
+        "evidence": "Alternativtext: 'Ein Textfeld, das beschreibt, dass die Dekanin, der Dekan, das Dekanat oder der Prüfungs-, Promotions- oder Habilitationsausschuss die Verfahrensunterlagen (Vorwurf, Stellungnahme, Arbeit) prüft.'",
+        "confidence": 0.98,
         "reason": null,
         "method": "genai",
         "runs": 1,
-        "borderline": true
+        "borderline": false
        },
        {
         "item_id": "fig#39",
@@ -453,7 +454,8 @@
         "borderline": true
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -585,7 +587,7 @@
     },
     {
      "rule_id": "PER-03-D2",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Artefakte sind korrekt gekennzeichnet und nicht verschachtelt",
      "test_type": "D",
      "implementation": "artifact_properties_valid",
@@ -790,35 +792,35 @@
       "coverage": 0.375,
       "items": [
        {
-        "item_id": "fig#23",
-        "page": 2,
-        "element": "Figure #23 48 0 R (Document/Sect/Sect/Sect/Figure)",
+        "item_id": "fig#1",
+        "page": 1,
+        "element": "Figure #1 85 0 R (Document/Figure)",
         "status": "scored",
         "median": 4.0,
         "scores": [
          4
         ],
         "score_range": 0,
-        "rationale": "Die Abbildung enthält relevanten Text (Anhörungsschreiben, Stellungnahme, Konsequenzen) und ist daher informativ. Die Einstufung als Figure mit Alternativtext ist korrekt, da sie nicht dekorativ ist und nicht als Artefakt verborgen wurde.",
-        "evidence": "Bild ist als Figure getaggt; Alternativtext beschreibt den Inhalt des Textfeldes.",
-        "confidence": 0.95,
+        "rationale": "Das Bild zeigt das Logo der Universität, das als informativ gilt, da es die Identität der Institution vermittelt. Die Einstufung als Figure mit beschreibendem Alternativtext ist eindeutig korrekt.",
+        "evidence": "Bild ist als Figure getaggt, Alternativtext: 'Logo der Westfälischen Wilhelms-Universität Münster'.",
+        "confidence": 0.98,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        },
        {
-        "item_id": "fig#32",
+        "item_id": "fig#30",
         "page": 2,
-        "element": "Figure #32 86 0 R (Document/Sect/Sect/Sect/Figure)",
+        "element": "Figure #30 55 0 R (Document/Sect/Sect/Sect/Figure)",
         "status": "scored",
         "median": 4.0,
         "scores": [
          4
         ],
         "score_range": 0,
-        "rationale": "Das Bild ist als informative Abbildung (Figure) getaggt und nicht als Artefakt verborgen. Der Alternativtext beschreibt den Inhalt des Textkastens korrekt und macht die Information zugänglich. Es handelt sich um einen informativen Textkasten, nicht um ein rein dekoratives Element. Die Einstufung ist eindeutig richtig.",
-        "evidence": "Bild: als Figure getaggtes Bild. Alternativtext: 'Ein Textkasten fasst den Prozess der Plagiatsprüfung zusammen: Zunächst wird festgestellt, ob ein Plagiat vorliegt, dann wird auf vorsätzliche Täuschung geprüft und abschließend wird je nach Schwere des Falls über die Folgen entschieden.'",
+        "rationale": "Das Bild enthält einen informativen Text, der für das Verständnis des Dokuments relevant ist. Die Einstufung als Figure (informative Abbildung) ist korrekt, da es sich nicht um ein rein dekoratives Element handelt. Der Alternativtext beschreibt den Inhalt des Textfeldes angemessen und vollständig.",
+        "evidence": "Das Bild zeigt ein Textfeld mit dem Inhalt 'Die Dekanin/der Dekan/das Dekanat bzw. der Prüfungs-/Promotions- oder Habilitationsausschuss prüft die Unterlagen des Verfahrens (Vorwurf, Stellungnahme, Arbeit).' und ist als Figure mit passendem Alternativtext getaggt.",
         "confidence": 1.0,
         "reason": null,
         "method": "genai",
@@ -844,7 +846,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -935,7 +938,7 @@
    "title_de": "Bildunterschriften",
    "principle": "perceivable",
    "guideline": "1.1 Text Alternatives",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -1069,7 +1072,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -1233,7 +1237,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2080,7 +2085,8 @@
         "borderline": true
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2439,8 +2445,8 @@
         "borderline": false
        },
        {
-        "item_id": "page 3",
-        "page": 3,
+        "item_id": "page 4",
+        "page": 4,
         "element": null,
         "status": "scored",
         "median": 4.0,
@@ -2448,16 +2454,17 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Die getaggten Überschriftenebenen H2 und H3 entsprechen exakt der sichtbaren Gliederung der Seite. Die Hauptüberschrift '4. Was passiert bei einem Plagiatsverdacht?' ist als H2 getaggt, die Unterüberschrift '4.2 Verdacht durch Anzeige eines Dritten' als H3. Beide sind echte Überschriften, es fehlen keine sichtbaren Überschriften und es gibt keine fälschlich als Überschrift getaggten Texte.",
-        "evidence": "Getaggte Überschriften: H2: '4. Was passiert bei einem Plagiatsverdacht?'; H3: '4.2 Verdacht durch Anzeige eines Dritten'. Diese stimmen mit den sichtbaren Überschriften im Bild überein.",
-        "confidence": 1.0,
+        "rationale": "Die einzige sichtbare Überschrift der Seite („5. Welche Folgen hat ein Plagiat?“) ist korrekt als H2 getaggt. Sie entspricht der inhaltlichen Gliederung (Kapitel 5) und der Ebene der vorherigen Kapitelüberschrift (H2). Es gibt keine weiteren Überschriften oder falsch getaggten Texte.",
+        "evidence": "Getaggte Überschrift: H2: 5. Welche Folgen hat ein Plagiat? – sichtbar als blaue Überschrift am Seitenanfang.",
+        "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2943,7 +2950,8 @@
         "borderline": true
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3126,7 +3134,8 @@
         "borderline": true
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3153,7 +3162,7 @@
    "title_de": "Listen",
    "principle": "perceivable",
    "guideline": "1.3 Adaptable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -3317,7 +3326,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3507,7 +3517,7 @@
    "title_de": "Tabellen und Zellbeziehungen",
    "principle": "perceivable",
    "guideline": "1.3 Adaptable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -3688,7 +3698,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3745,7 +3756,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3949,7 +3961,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4057,7 +4070,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4233,7 +4247,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4582,7 +4597,7 @@
       "coverage": 0.0909,
       "items": [
        {
-        "item_id": "p2 run0",
+        "item_id": "p2 run14",
         "page": 2,
         "element": null,
         "status": "scored",
@@ -4591,8 +4606,8 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Die Farbe (blauer Hintergrund, weiße Schrift) dient lediglich der Hervorhebung des Textes und trägt keine eigenständige Bedeutung. Die Information ist vollständig im Textinhalt enthalten und ohne Farbwahrnehmung erschließbar.",
-        "evidence": "Farbig abgesetzter Text: '3. Wer ist bei einem Plagiatsverdacht zuständig?' – weiß auf blauem Hintergrund, Bedeutung ausschließlich durch den Text vermittelt.",
+        "rationale": "Die Bedeutung des farbigen Elements ist vollständig über den enthaltenen Text (\"Anhörung zu den Vorwürfen\") erschließbar. Die blaue Hintergrundfarbe dient lediglich der visuellen Hervorhebung, trägt aber nicht die alleinige Information. Somit ist die Bedeutung ohne Farbwahrnehmung vollständig erfassbar.",
+        "evidence": "Farbig abgesetzter Text: \"Anhörung zu den Vorwürfen\" – der Inhalt ist als Text vorhanden, nicht nur durch Farbe kodiert.",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
@@ -4618,25 +4633,26 @@
         "borderline": false
        },
        {
-        "item_id": "p3 run27",
-        "page": 3,
-        "element": null,
+        "item_id": "fig#1",
+        "page": 1,
+        "element": "Figure #1 85 0 R (Document/Figure)",
         "status": "scored",
         "median": 4.0,
         "scores": [
          4
         ],
         "score_range": 0,
-        "rationale": "Die Bedeutung ist direkt als Text vorhanden (\"Rückmeldung an Prüfling\"), nicht nur durch Farbe codiert. Die blaue Hintergrundfarbe ist rein dekorativ und trägt nicht die Information.",
-        "evidence": "Der Text \"Rückmeldung an Prüfling\" ist in weiß auf blauem Hintergrund gedruckt; die Bedeutung ist ohne Farbwahrnehmung vollständig lesbar.",
-        "confidence": 0.95,
+        "rationale": "Das Logo ist vollständig schwarz-weiß und enthält keine farbliche Kodierung, die eine Bedeutung vermittelt. Die Information ist daher ohne Farbwahrnehmung vollständig erschließbar.",
+        "evidence": "Abbildung zeigt ein schwarz-weißes Logo; Alternativtext: 'Logo der Westfälischen Wilhelms-Universität Münster.'",
+        "confidence": 1.0,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -5205,7 +5221,7 @@
    "rules": [
     {
      "rule_id": "PER-19-D1",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Alle verwendeten Zeichen haben eine Unicode-Abbildung",
      "test_type": "D",
      "implementation": "unicode_mapping",
@@ -5281,7 +5297,7 @@
     },
     {
      "rule_id": "PER-19-D2",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Seiten mit Bildinhalt haben eine Textschicht",
      "test_type": "D",
      "implementation": "text_layer_present",
@@ -5324,7 +5340,7 @@
     },
     {
      "rule_id": "PER-19-D3",
-     "version": "1.1.0",
+     "version": "1.3.0",
      "title": "Extrahierbarer Text entspricht dem Seitenbild (OCR-Abgleich)",
      "test_type": "D",
      "implementation": "text_matches_image",
@@ -5339,42 +5355,42 @@
      "findings": [
       {
        "status": "pass",
-       "message": "96% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng)",
+       "message": "100% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng+deu)",
        "method": "ocr:tesseract",
        "page": 1,
        "object": null,
        "element": null,
-       "evidence": "nicht im Bild gefunden: ['durchgefuhrt', 'fur', 'prufungskandidat', 'prufungskandidatin', 'prufungsleistung', 'prufungsordnung', 'ubernommen']",
+       "evidence": null,
        "hint": null
       },
       {
        "status": "pass",
-       "message": "85% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng)",
+       "message": "97% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng+deu)",
        "method": "ocr:tesseract",
        "page": 2,
        "object": null,
        "element": null,
-       "evidence": "nicht im Bild gefunden: ['andern', 'anhorung', 'anhorungsschreiben', 'durchfuhrung', 'eines', 'prufling', 'pruflings', 'pruft']",
+       "evidence": "nicht im Bild gefunden: ['eines', 'pruflings', 'uberprufung', 'zustandiges']",
        "hint": null
       },
       {
        "status": "pass",
-       "message": "88% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng)",
+       "message": "99% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng+deu)",
        "method": "ocr:tesseract",
        "page": 3,
        "object": null,
        "element": null,
-       "evidence": "nicht im Bild gefunden: ['ert', 'geau', 'moglich', 'pruf', 'prufling', 'pruft', 'prufung', 'prufungsverfahren']",
+       "evidence": "nicht im Bild gefunden: ['pruf']",
        "hint": null
       },
       {
        "status": "pass",
-       "message": "86% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng)",
+       "message": "99% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng+deu)",
        "method": "ocr:tesseract",
        "page": 4,
        "object": null,
        "element": null,
-       "evidence": "nicht im Bild gefunden: ['ausschlie', 'diesbezuglich', 'endgultig', 'geldbu', 'ggf', 'prufling', 'prufung', 'prufungsamt']",
+       "evidence": "nicht im Bild gefunden: ['prufungsverfahren']",
        "hint": null
       }
      ],
@@ -5398,7 +5414,7 @@
     },
     {
      "rule_id": "PER-19-S1",
-     "version": "1.2.0",
+     "version": "1.3.0",
      "title": "Text der Seite ist korrekt und vollständig extrahierbar",
      "test_type": "S",
      "implementation": "semantic:text_image",
@@ -5427,8 +5443,8 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Das Logo ist als getaggte Abbildung mit Alternativtext abgedeckt und daher nicht als fehlend zu werten. Es sind keine Fehler wie Zeichenmüll, zerstückelte Wörter oder Dopplungen erkennbar.",
-        "evidence": "Der Text enthält alle sichtbaren Abschnitte in korrekter Reihenfolge und Schreibweise; die Abbildung (Logo) ist mit Alternativtext 'Logo der Westfälischen Wilhelms-Universität Münster' getaggt.",
+        "rationale": "Keine Fehler: Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder. Die einzige Abbildung (Logo) ist getaggt und mit Alternativtext versehen, daher abgedeckt. Es wurden keine falschen Zeichen, fehlenden Informationen oder Textfehler festgestellt.",
+        "evidence": "Der extrahierte Text enthält alle sichtbaren Absätze, Überschriften und das Muster vollständig und fehlerfrei. Die Abbildung ist als 'Logo der Westfälischen Wilhelms-Universität Münster' mit Alternativtext gekennzeichnet.",
         "confidence": 0.98,
         "reason": null,
         "method": "genai",
@@ -5445,8 +5461,8 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder. Alle Überschriften, der Fließtextabsatz sowie sämtliche Texte aus den Abbildungen (Vorwurf eines Plagiats, Anhörung, Überprüfung, Zuständiges Organ, Entscheidung) sind im extrahierten Text enthalten. Es wurden keine Fehler wie Zeichenmüll, falsche Zeichen oder zerstückelte Wörter festgestellt. Die getaggten Abbildungen besitzen Alternativtexte, die den Grafiktext abdecken; der Text ist zusätzlich im normalen Textfluss vorhanden.",
-        "evidence": "Der extrahierte Text enthält alle sichtbaren Überschriften (3., 4., 4.1), den Fließtextabsatz sowie sämtliche Aufzählungspunkte aus den Abbildungen, z.B. '•Der Erst- oder Zweigutachter stellt im Rahmen der Bewertung der Arbeit einen Plagiatsverdacht fest.' und '•Je nach Ergebnis der Prüfung und Schwere der Täuschung oder des Täuschungsversuchs werden unterschiedliche Entscheidungen über die Folgen getroffen.'",
+        "rationale": "Keine Fehler: Der extrahierte Text gibt den sichtbaren Text außerhalb der getaggten Abbildungen vollständig und korrekt wieder. Die Abbildungen sind getaggt und mit Alternativtext versehen, sodass ihr Inhalt abgedeckt ist. Es wurden keine falschen Zeichen, fehlenden Informationen oder bedeutungsverändernden Fehler festgestellt.",
+        "evidence": "Der extrahierte Text enthält die Überschriften und den Fließtext fehlerfrei, z. B. 'Für einen Plagiatsverdacht in Prüfungsarbeiten ist das nach der jeweiligen Prüfungsordnung vorgesehene Organ zuständig.' Die Abbildungen sind als getaggte Abbildungen mit Alternativtext vorhanden.",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
@@ -5454,8 +5470,8 @@
         "borderline": false
        },
        {
-        "item_id": "page 4",
-        "page": 4,
+        "item_id": "page 3",
+        "page": 3,
         "element": null,
         "status": "scored",
         "median": 4.0,
@@ -5463,8 +5479,8 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Es sind keine fehlenden Textpassagen, Zeichenfehler oder zerstückelten Wörter erkennbar. Auch die Aufzählungszeichen und Absätze sind korrekt übernommen.",
-        "evidence": "Der Text beginnt mit '5. Welche Folgen hat ein Plagiat?' und endet mit 'eines Plagiats der Entzug des erworbenen Grades sein.' – alle sichtbaren Inhalte sind enthalten.",
+        "rationale": "Keine Fehler: Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder. Die Abbildungen sind getaggt und mit Alternativtext versehen, sodass deren Inhalt abgedeckt ist.",
+        "evidence": "Der extrahierte Text enthält alle sichtbaren Überschriften und Fließtextabschnitte ohne erkennbare OCR-Fehler; die drei Abbildungen sind mit Alt-Text gekennzeichnet.",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
@@ -5472,7 +5488,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -5866,7 +5883,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6011,7 +6029,7 @@
    "title_de": "Zeitlimits und Bewegung",
    "principle": "operable",
    "guideline": "2.2 Enough Time",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -6096,7 +6114,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6271,7 +6290,7 @@
     },
     {
      "rule_id": "OPE-04-D2",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Titel ist kein Platzhalter",
      "test_type": "D",
      "implementation": "title_not_placeholder",
@@ -6352,7 +6371,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6440,7 +6460,7 @@
    "title_de": "Lesezeichen, TOC, Seitenlabels",
    "principle": "operable",
    "guideline": "2.4 Navigable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -6713,7 +6733,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6778,7 +6799,7 @@
    "title_de": "Aussagekräftige Überschriften und Labels",
    "principle": "operable",
    "guideline": "2.4 Navigable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "S",
    "blocker": false,
    "report_only": false,
@@ -6824,36 +6845,36 @@
       "coverage": 0.3333,
       "items": [
        {
-        "item_id": "heading#8",
+        "item_id": "heading#3",
         "page": 1,
-        "element": "H2 #8 33 0 R (Document/Sect/Sect/H2)",
+        "element": "H1 #3 28 0 R (Document/Sect/H1)",
         "status": "scored",
         "median": 4.0,
         "scores": [
          4
         ],
         "score_range": 0,
-        "rationale": "Die Überschrift benennt präzise das Thema des Abschnitts (Regelungen der Prüfungsordnungen) und der folgende Inhalt beschreibt genau diese Regelungen, einschließlich Schutz vor Plagiaten und Versicherung.",
-        "evidence": "Überschrift: '2. Was regeln die Prüfungsordnungen?' – Inhalt: 'Jede Prüfungsordnung sieht einen Schutz vor Plagiaten vor und regelt...'",
-        "confidence": 0.95,
+        "rationale": "Die Überschrift benennt präzise das Thema (Plagiate) und die Zielgruppe (Studierende, Doktoranden, Habilitanden) und beschreibt damit den Zweck des Abschnitts.",
+        "evidence": "Überschrift: Informationen zum Thema „Plagiate“ für Studierende sowie Doktoranden und Habilitanden",
+        "confidence": 1.0,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        },
        {
-        "item_id": "heading#15",
+        "item_id": "heading#20",
         "page": 2,
-        "element": "H2 #15 40 0 R (Document/Sect/Sect/H2)",
+        "element": "H3 #20 45 0 R (Document/Sect/Sect/Sect/H3)",
         "status": "scored",
         "median": 4.0,
         "scores": [
          4
         ],
         "score_range": 0,
-        "rationale": "Die Überschrift benennt präzise das Thema des Abschnitts: die Zuständigkeit bei einem Plagiatsverdacht. Sie ist als Frage formuliert und trifft den Inhalt exakt.",
-        "evidence": "Überschrift: '3. Wer ist bei einem Plagiatsverdacht zuständig?'",
-        "confidence": 1.0,
+        "rationale": "Die Überschrift benennt präzise das Thema des Abschnitts: den Plagiatsverdacht durch Erst- oder Zweitgutachter. Sie ist eindeutig und beschreibt den folgenden Inhalt, der sich mit dem Ablauf bei einem solchen Verdacht befasst.",
+        "evidence": "Überschrift: '4.1 Verdacht durch Erst‐ oder Zweitgutachter'",
+        "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
@@ -6878,7 +6899,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -7019,7 +7041,7 @@
     },
     {
      "rule_id": "OPE-07-S1",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Linkzweck ist aus Linktext und Kontext verständlich",
      "test_type": "S",
      "implementation": "semantic:link_purpose",
@@ -7038,7 +7060,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -7195,7 +7218,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -7350,7 +7374,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -7376,7 +7401,7 @@
    "title_de": "Zielgröße und Abstand",
    "principle": "operable",
    "guideline": "2.5 Input Modalities",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "D",
    "blocker": false,
    "report_only": false,
@@ -7762,17 +7787,17 @@
         "borderline": false
        },
        {
-        "item_id": "elem#22",
+        "item_id": "elem#21",
         "page": 2,
-        "element": "P #22 47 0 R (Document/Sect/Sect/Sect/P)",
+        "element": "P #21 46 0 R (Document/Sect/Sect/Sect/P)",
         "status": "scored",
         "median": 4.0,
         "scores": [
          4
         ],
         "score_range": 0,
-        "rationale": "Die wirksame Sprachangabe ist 'de' und der gesamte Text ist durchgehend Deutsch. Es gibt keine Passagen in einer anderen Sprache oder unausgezeichnete Mischtext-Anteile.",
-        "evidence": "Wirksame Sprachangabe: de; Text: '•Die Verfasserin/der Verfasser erhält ein Anhörungsschreiben...'",
+        "rationale": "Der Text ist vollständig in Deutsch verfasst und die wirksame Sprachangabe ist 'de', was inhaltlich korrekt ist. Es gibt keine Passagen in einer anderen Sprache.",
+        "evidence": "Wirksame Sprachangabe: de; Text: '•Der Erst-oder Zweigutachter stellt im Rahmen der Bewertung der Arbeit einen Plagiatsverdacht fest. •Der Erst-oder Zweigutachter gibt zu den Vorwürfen eine schriftliche Stellungnahme ab. Vorwurf eines Plagiats'",
         "confidence": 1.0,
         "reason": null,
         "method": "genai",
@@ -7780,17 +7805,17 @@
         "borderline": false
        },
        {
-        "item_id": "elem#69",
+        "item_id": "elem#57",
         "page": 4,
-        "element": "P #69 123 0 R (Document/Sect/Sect/P)",
+        "element": "LBody #57 111 0 R (Document/Sect/Sect/L/LI/LBody)",
         "status": "scored",
         "median": 4.0,
         "scores": [
          4
         ],
         "score_range": 0,
-        "rationale": "Die wirksame Sprachangabe ist 'de' und der Text ist vollständig auf Deutsch verfasst. Die Sprachauszeichnung ist inhaltlich korrekt.",
-        "evidence": "Wirksame Sprachangabe: de; Text: 'War das Prüfungsverfahren abgeschlossen und der Hochschulgrad verliehen, kann Folge eines Plagiats der Entzug des erworbenen Grades sein.'",
+        "rationale": "Die wirksame Sprachangabe ist 'de' und der Text ist vollständig auf Deutsch verfasst. Es gibt keine Passagen in einer anderen Sprache, daher ist die Sprachauszeichnung inhaltlich korrekt.",
+        "evidence": "Wirksame Sprachangabe: de; Text: 'In schwerwiegenden Täuschungsfällen kann das zuständige Organ den Prüfling von der Prüfung insgesamt ausschließen...'",
         "confidence": 1.0,
         "reason": null,
         "method": "genai",
@@ -7798,7 +7823,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -8036,7 +8062,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -8084,7 +8111,7 @@
    "rules": [
     {
      "rule_id": "UND-03-D1",
-     "version": "1.1.0",
+     "version": "1.2.0",
      "title": "Keine verlorenen oder zerlegten Zeichen",
      "test_type": "D",
      "implementation": "diacritics_integrity",
@@ -8366,8 +8393,8 @@
         "borderline": false
        },
        {
-        "item_id": "page 3",
-        "page": 3,
+        "item_id": "page 4",
+        "page": 4,
         "element": null,
         "status": "scored",
         "median": 4.0,
@@ -8375,16 +8402,17 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Der extrahierte Text enthält alle diakritischen Zeichen korrekt und vollständig; es gibt keine Abweichungen vom Seitenbild.",
-        "evidence": "Alle diakritischen Zeichen wie ä, ö, ü und ß sind im extrahierten Text korrekt und vollständig vorhanden, z.B. 'geäußert', 'überprüft', 'substanzlos', 'Prüfungsverfahren', 'Täuschungsversuch'.",
-        "confidence": 0.95,
+        "rationale": "Alle diakritischen Zeichen (Umlaute und ß) sind im extrahierten Text korrekt und vollständig vorhanden und entsprechen dem Seitenbild. Es wurden keine Fehler oder Auslassungen festgestellt.",
+        "evidence": "Zum Beispiel: „Geldbuße nach § 63 Abs.5 Hochschulgesetz“, „ausschließen“, „Prüfungsordnung“, „Exmatrikulation“ – alle Umlaute und ß sind korrekt.",
+        "confidence": 1.0,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -8517,7 +8545,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -8564,7 +8593,7 @@
    "tested": true,
    "status": "pass",
    "t_score": null,
-   "s_score": 0.75,
+   "s_score": 0.8333,
    "rules": [
     {
      "rule_id": "UND-05-S1",
@@ -8573,7 +8602,7 @@
      "test_type": "S",
      "implementation": "semantic:clear_language",
      "status": "pass",
-     "score": 0.75,
+     "score": 0.8333,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -8588,17 +8617,35 @@
       "coverage": 0.25,
       "items": [
        {
-        "item_id": "elem#9",
+        "item_id": "elem#6",
         "page": 1,
-        "element": "P #9 34 0 R (Document/Sect/Sect/P)",
+        "element": "P #6 31 0 R (Document/Sect/Sect/P)",
+        "status": "scored",
+        "median": 4.0,
+        "scores": [
+         4
+        ],
+        "score_range": 0,
+        "rationale": "Der Text ist für die Zielgruppe (akademisches Umfeld) sehr klar formuliert. Die Definition des Plagiats ist präzise und verständlich, die Satzlänge und Wortlänge liegen im normalen Bereich, und es werden keine unnötigen Fachbegriffe verwendet.",
+        "evidence": "Mittlere Satzlänge 17.7 Wörter, mittlere Wortlänge 6.5 Zeichen; Text: 'Ein Plagiat liegt vor, wenn ...'",
+        "confidence": 0.9,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       },
+       {
+        "item_id": "elem#24",
+        "page": 2,
+        "element": "P #24 49 0 R (Document/Sect/Sect/Sect/P)",
         "status": "scored",
         "median": 3.0,
         "scores": [
          3
         ],
         "score_range": 0,
-        "rationale": "Der Text ist inhaltlich klar und für die Zielgruppe verständlich, jedoch durch die sehr lange Satzstruktur mit vielen Nebensätzen weniger eingängig. Die mittlere Satzlänge von 47 Wörtern ist hoch, was die Lesbarkeit erschwert, aber nicht unverständlich macht.",
-        "evidence": "Mittlere Satzlänge 47.0 Wörter; Satz: 'Jede Prüfungsordnung sieht einen Schutz vor Plagiaten vor und regelt, für welche schriftlichen Arbeiten eine schriftliche Versicherung der Kandidatin/des Kandidaten erforderlich ist, dass die Prüfungsleistung selbstständig verfasst, ohne fremde Hilfe erbracht wurde und keine anderen als die angegebenen Quellen und Hilfsmittel benutzt sowie Zitate kenntlich gemacht wurden.'",
+        "rationale": "Der Text ist fachlich präzise und für die Zielgruppe (Prüfende, Studierende) gut verständlich, weist jedoch lange Satzstrukturen und juristische Formulierungen auf, die die Lesbarkeit leicht erschweren.",
+        "evidence": "Mittlere Satzlänge 33 Wörter; Beispiel: 'Streitet die Verfasserin/der Verfasser das Plagiat ab, überprüfen die Gutachter erneut ihren Verdacht anhand der Stellungnahme des Prüflings.'",
         "confidence": 0.8,
         "reason": null,
         "method": "genai",
@@ -8606,9 +8653,9 @@
         "borderline": true
        },
        {
-        "item_id": "elem#31",
-        "page": 2,
-        "element": "P #31 56 0 R (Document/Sect/Sect/Sect/P)",
+        "item_id": "elem#40",
+        "page": 3,
+        "element": "P #40 94 0 R (Document/Sect/Sect/Sect/P)",
         "status": "scored",
         "median": 3.0,
         "scores": [
@@ -8622,27 +8669,10 @@
         "method": "genai",
         "runs": 1,
         "borderline": true
-       },
-       {
-        "item_id": "elem#38",
-        "page": 3,
-        "element": "P #38 92 0 R (Document/Sect/Sect/Sect/P)",
-        "status": "scored",
-        "median": 3.0,
-        "scores": [
-         3
-        ],
-        "score_range": 0,
-        "rationale": "Der Text ist für die Zielgruppe (Hochschulangehörige) gut verständlich, da die Sätze überwiegend kurz und klar strukturiert sind. Einige Fachbegriffe und die Abkürzung 'Prüf.verfahren' könnten für Laien unklar sein, sind aber im Kontext nachvollziehbar.",
-        "evidence": "Mittlere Satzlänge 9,7 Wörter, mittlere Wortlänge 6,8 Zeichen; Beispiel: 'Ist das Prüfungsverfahren noch nicht abgeschlossen, wird nach den unter Punkt 4.1 genannten Regelungen verfahren.'",
-        "confidence": 0.8,
-        "reason": null,
-        "method": "genai",
-        "runs": 1,
-        "borderline": true
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -8707,7 +8737,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -8730,7 +8761,7 @@
    "title_de": "Vorhersehbare Interaktion",
    "principle": "understandable",
    "guideline": "3.2 Predictable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -8819,7 +8850,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -8935,7 +8967,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -9095,7 +9128,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -9121,7 +9155,7 @@
    "title_de": "Wiederholte Eingabe, Authentifizierung",
    "principle": "understandable",
    "guideline": "3.3 Input Assistance",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -9210,7 +9244,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -9436,7 +9471,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -9742,25 +9778,25 @@
   "independence_warning": null,
   "warnings": [],
   "totals": {
-   "calls": 6,
-   "cached_responses": 38,
-   "invalid_outputs": 0,
-   "input_tokens": 9152,
-   "output_tokens": 5686,
+   "calls": 5,
+   "cached_responses": 39,
+   "invalid_outputs": 1,
+   "input_tokens": 8318,
+   "output_tokens": 2652,
    "cost_usd": 0,
-   "credits": 0.00287336,
-   "unigpt_reported_cost": 0.0095708,
+   "credits": 0.00190708,
+   "unigpt_reported_cost": 0.0054286,
    "proxy_cost_by_unit": {},
    "items_genai": 44,
    "items_deterministic": 0,
    "items_repeated": 0,
-   "items_borderline": 11
+   "items_borderline": 9
   },
   "calls": [
    {
     "rule": "PER-01-S1",
     "rule_version": "1.0.0",
-    "item": "fig#1",
+    "item": "fig#23",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -9769,15 +9805,16 @@
      "temperature": 0.0,
      "max_tokens": 4000,
      "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 149,
-     "credits": 0.0001631,
-     "unigpt_reported_cost": 0.0007006
+     "reasoning_tokens": 565,
+     "credits": 0.00030688,
+     "unigpt_reported_cost": 0.0009808
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 1.196,
+    "latency_s": 5.874,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
@@ -9807,10 +9844,10 @@
    {
     "rule": "PER-01-S1",
     "rule_version": "1.0.0",
-    "item": "fig#43",
+    "item": "fig#41",
     "run": 0,
     "status": "ok",
-    "cached": true,
+    "cached": false,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
@@ -9818,14 +9855,14 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 345,
-     "credits": 0.00025312,
-     "unigpt_reported_cost": 0.0007888
+     "reasoning_tokens": 1041,
+     "credits": 0.00043988,
+     "unigpt_reported_cost": 0.0014558000000000001
     },
-    "input_tokens": 0,
-    "output_tokens": 0,
+    "input_tokens": 794,
+    "output_tokens": 1174,
     "cost_usd": 0.0,
-    "latency_s": 4.596,
+    "latency_s": 6.23,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
@@ -9855,7 +9892,7 @@
    {
     "rule": "PER-02-S1",
     "rule_version": "1.0.0",
-    "item": "fig#25",
+    "item": "fig#30",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -9865,14 +9902,14 @@
      "max_tokens": 4000,
      "response_format": "json_object",
      "finish_reason": "stop",
-     "reasoning_tokens": 1087,
-     "credits": 0.00046914,
-     "unigpt_reported_cost": 0.0018885999999999998
+     "reasoning_tokens": 269,
+     "credits": 0.00024892,
+     "unigpt_reported_cost": 0.0011236
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 4.707,
+    "latency_s": 1.941,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
@@ -9881,7 +9918,7 @@
     "item": "fig#39",
     "run": 0,
     "status": "ok",
-    "cached": false,
+    "cached": true,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
@@ -9893,8 +9930,8 @@
      "credits": 0.00057148,
      "unigpt_reported_cost": 0.0019257999999999999
     },
-    "input_tokens": 1042,
-    "output_tokens": 1520,
+    "input_tokens": 0,
+    "output_tokens": 0,
     "cost_usd": 0.0,
     "latency_s": 7.875,
     "prompt_version": "eval-template-1.1/1.0"
@@ -9902,7 +9939,7 @@
    {
     "rule": "PER-03-S1",
     "rule_version": "1.1.0",
-    "item": "fig#23",
+    "item": "fig#1",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -9913,20 +9950,20 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 291,
-     "credits": 0.00022064,
-     "unigpt_reported_cost": 0.0006728
+     "reasoning_tokens": 155,
+     "credits": 0.00016982,
+     "unigpt_reported_cost": 0.0004913000000000001
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 1.955,
+    "latency_s": 1.313,
     "prompt_version": "eval-template-1.1/1.1"
    },
    {
     "rule": "PER-03-S1",
     "rule_version": "1.1.0",
-    "item": "fig#32",
+    "item": "fig#30",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -9937,14 +9974,14 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 345,
-     "credits": 0.00026264,
-     "unigpt_reported_cost": 0.0008227999999999999
+     "reasoning_tokens": 333,
+     "credits": 0.00024934,
+     "unigpt_reported_cost": 0.0007752999999999999
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 4.824,
+    "latency_s": 4.24,
     "prompt_version": "eval-template-1.1/1.1"
    },
    {
@@ -9977,7 +10014,7 @@
     "item": "document",
     "run": 0,
     "status": "ok",
-    "cached": false,
+    "cached": true,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
@@ -9989,8 +10026,8 @@
      "credits": 0.00058114,
      "unigpt_reported_cost": 0.0019603
     },
-    "input_tokens": 1967,
-    "output_tokens": 1092,
+    "input_tokens": 0,
+    "output_tokens": 0,
     "cost_usd": 0.0,
     "latency_s": 5.227,
     "prompt_version": "eval-template-1.1/1.1"
@@ -10046,7 +10083,7 @@
    {
     "rule": "PER-08-S1",
     "rule_version": "1.2.0",
-    "item": "page 3",
+    "item": "page 4",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -10057,14 +10094,14 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 236,
-     "credits": 0.00028238,
-     "unigpt_reported_cost": 0.0008933
+     "reasoning_tokens": 507,
+     "credits": 0.00034118,
+     "unigpt_reported_cost": 0.0011032999999999998
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 4.269,
+    "latency_s": 3.539,
     "prompt_version": "eval-template-1.1/1.2"
    },
    {
@@ -10255,7 +10292,7 @@
    {
     "rule": "PER-17-S1",
     "rule_version": "1.0.0",
-    "item": "p2 run0",
+    "item": "p2 run14",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -10265,14 +10302,14 @@
      "max_tokens": 4000,
      "response_format": "json_object",
      "finish_reason": "stop",
-     "reasoning_tokens": 414,
-     "credits": 0.00023898,
-     "unigpt_reported_cost": 0.0009366
+     "reasoning_tokens": 221,
+     "credits": 0.0001883,
+     "unigpt_reported_cost": 0.0007516
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 2.762,
+    "latency_s": 3.192,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
@@ -10301,29 +10338,30 @@
    {
     "rule": "PER-17-S1",
     "rule_version": "1.0.0",
-    "item": "p3 run27",
+    "item": "fig#1",
     "run": 0,
     "status": "ok",
-    "cached": true,
+    "cached": false,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
      "max_tokens": 4000,
      "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 282,
-     "credits": 0.0001981,
-     "unigpt_reported_cost": 0.0007906
+     "reasoning_tokens": 171,
+     "credits": 0.00016534,
+     "unigpt_reported_cost": 0.00047529999999999995
     },
-    "input_tokens": 0,
-    "output_tokens": 0,
+    "input_tokens": 643,
+    "output_tokens": 269,
     "cost_usd": 0.0,
-    "latency_s": 2.043,
+    "latency_s": 2.145,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "PER-19-S1",
-    "rule_version": "1.2.0",
+    "rule_version": "1.3.0",
     "item": "page 1",
     "run": 0,
     "status": "ok",
@@ -10335,19 +10373,28 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 164,
-     "credits": 0.0003423,
-     "unigpt_reported_cost": 0.0011072999999999999
+     "reasoning_tokens": 92,
+     "credits": 0.00036946,
+     "unigpt_reported_cost": 0.0012043
     },
-    "input_tokens": 1815,
-    "output_tokens": 315,
+    "input_tokens": 2155,
+    "output_tokens": 242,
     "cost_usd": 0.0,
-    "latency_s": 2.211,
-    "prompt_version": "eval-template-1.1/1.3"
+    "latency_s": 2.146,
+    "prompt_version": "eval-template-1.1/1.4"
    },
    {
     "rule": "PER-19-S1",
-    "rule_version": "1.2.0",
+    "item": "page 2",
+    "run": 0,
+    "attempt": 0,
+    "status": "invalid",
+    "error": "TruncatedReply: Antwort bei max_tokens=4000 abgeschnitten (finish_reason=length)",
+    "model": "DeepSeek-V4-Flash"
+   },
+   {
+    "rule": "PER-19-S1",
+    "rule_version": "1.3.0",
     "item": "page 2",
     "run": 0,
     "status": "ok",
@@ -10355,24 +10402,24 @@
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
-     "max_tokens": 4000,
+     "max_tokens": 8000,
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 1962,
-     "credits": 0.00092526,
-     "unigpt_reported_cost": 0.0031893
+     "reasoning_tokens": 306,
+     "credits": 0.00048426,
+     "unigpt_reported_cost": 0.0008079000000000001
     },
-    "input_tokens": 2135,
-    "output_tokens": 2237,
+    "input_tokens": 2475,
+    "output_tokens": 492,
     "cost_usd": 0.0,
-    "latency_s": 11.723,
-    "prompt_version": "eval-template-1.1/1.3"
+    "latency_s": 2.521,
+    "prompt_version": "eval-template-1.1/1.4"
    },
    {
     "rule": "PER-19-S1",
-    "rule_version": "1.2.0",
-    "item": "page 4",
+    "rule_version": "1.3.0",
+    "item": "page 3",
     "run": 0,
     "status": "ok",
     "cached": false,
@@ -10383,15 +10430,15 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 247,
-     "credits": 0.00033656,
-     "unigpt_reported_cost": 0.0010868
+     "reasoning_tokens": 359,
+     "credits": 0.00044814,
+     "unigpt_reported_cost": 0.0014853
     },
-    "input_tokens": 1644,
-    "output_tokens": 380,
+    "input_tokens": 2251,
+    "output_tokens": 475,
     "cost_usd": 0.0,
-    "latency_s": 2.787,
-    "prompt_version": "eval-template-1.1/1.3"
+    "latency_s": 2.376,
+    "prompt_version": "eval-template-1.1/1.4"
    },
    {
     "rule": "OPE-04-S1",
@@ -10442,7 +10489,7 @@
    {
     "rule": "OPE-06-S1",
     "rule_version": "1.0.0",
-    "item": "heading#8",
+    "item": "heading#3",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -10452,20 +10499,20 @@
      "max_tokens": 4000,
      "response_format": "json_object",
      "finish_reason": "stop",
-     "reasoning_tokens": 215,
-     "credits": 0.0001855,
-     "unigpt_reported_cost": 0.0007585999999999999
+     "reasoning_tokens": 99,
+     "credits": 0.00012656,
+     "unigpt_reported_cost": 0.0004886000000000001
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 1.365,
+    "latency_s": 1.168,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "OPE-06-S1",
     "rule_version": "1.0.0",
-    "item": "heading#15",
+    "item": "heading#20",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -10475,14 +10522,14 @@
      "max_tokens": 4000,
      "response_format": "json_object",
      "finish_reason": "stop",
-     "reasoning_tokens": 104,
-     "credits": 0.00013748,
-     "unigpt_reported_cost": 0.0005616
+     "reasoning_tokens": 168,
+     "credits": 0.00016954,
+     "unigpt_reported_cost": 0.0007116
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 1.038,
+    "latency_s": 1.329,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
@@ -10534,7 +10581,31 @@
    {
     "rule": "UND-01-S1",
     "rule_version": "1.0.0",
-    "item": "elem#22",
+    "item": "elem#21",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 71,
+     "credits": 0.0001372,
+     "unigpt_reported_cost": 0.0003748
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 1.18,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "UND-01-S1",
+    "rule_version": "1.0.0",
+    "item": "elem#57",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -10544,38 +10615,14 @@
      "max_tokens": 4000,
      "response_format": "json_object",
      "finish_reason": "stop",
-     "reasoning_tokens": 138,
-     "credits": 0.00015022,
-     "unigpt_reported_cost": 0.0006075999999999999
+     "reasoning_tokens": 193,
+     "credits": 0.00017304,
+     "unigpt_reported_cost": 0.0006996000000000001
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 1.78,
-    "prompt_version": "eval-template-1.1/1.0"
-   },
-   {
-    "rule": "UND-01-S1",
-    "rule_version": "1.0.0",
-    "item": "elem#69",
-    "run": 0,
-    "status": "ok",
-    "cached": false,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "reasoning_effort": "not sent (model default)",
-     "finish_reason": "stop",
-     "reasoning_tokens": 37,
-     "credits": 0.00011662,
-     "unigpt_reported_cost": 0.00030129999999999995
-    },
-    "input_tokens": 549,
-    "output_tokens": 142,
-    "cost_usd": 0.0,
-    "latency_s": 0.944,
+    "latency_s": 1.406,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
@@ -10673,7 +10720,7 @@
    {
     "rule": "UND-03-S1",
     "rule_version": "1.0.0",
-    "item": "page 3",
+    "item": "page 4",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -10683,14 +10730,14 @@
      "max_tokens": 4000,
      "response_format": "json_object",
      "finish_reason": "stop",
-     "reasoning_tokens": 592,
-     "credits": 0.00038472,
-     "unigpt_reported_cost": 0.0015761999999999998
+     "reasoning_tokens": 515,
+     "credits": 0.00036176,
+     "unigpt_reported_cost": 0.0017155999999999999
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 2.989,
+    "latency_s": 4.311,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
@@ -10719,7 +10766,7 @@
    {
     "rule": "UND-05-S1",
     "rule_version": "1.0.0",
-    "item": "elem#9",
+    "item": "elem#6",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -10729,20 +10776,43 @@
      "max_tokens": 4000,
      "response_format": "json_object",
      "finish_reason": "stop",
-     "reasoning_tokens": 236,
-     "credits": 0.0002079,
-     "unigpt_reported_cost": 0.0008176
+     "reasoning_tokens": 926,
+     "credits": 0.0003808,
+     "unigpt_reported_cost": 0.0014406
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 2.985,
+    "latency_s": 4.351,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "UND-05-S1",
     "rule_version": "1.0.0",
-    "item": "elem#31",
+    "item": "elem#24",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "finish_reason": "stop",
+     "reasoning_tokens": 199,
+     "credits": 0.000175,
+     "unigpt_reported_cost": 0.0006876
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 1.454,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "UND-05-S1",
+    "rule_version": "1.0.0",
+    "item": "elem#40",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -10761,41 +10831,18 @@
     "cost_usd": 0.0,
     "latency_s": 3.55,
     "prompt_version": "eval-template-1.1/1.0"
-   },
-   {
-    "rule": "UND-05-S1",
-    "rule_version": "1.0.0",
-    "item": "elem#38",
-    "run": 0,
-    "status": "ok",
-    "cached": true,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "finish_reason": "stop",
-     "reasoning_tokens": 1213,
-     "credits": 0.00047376,
-     "unigpt_reported_cost": 0.0017855999999999998
-    },
-    "input_tokens": 0,
-    "output_tokens": 0,
-    "cost_usd": 0.0,
-    "latency_s": 5.714,
-    "prompt_version": "eval-template-1.1/1.0"
    }
   ],
   "status": "real_model"
  },
  "methodology": {
-  "catalog_version": "1.11.0",
-  "catalog_digest": "1cb2e8dc3900c7e9",
+  "catalog_version": "2.1.0",
+  "catalog_digest": "8f2a82076f351771",
   "rules": 116,
-  "scoring_config_version": "1.4.0",
-  "scoring_config_digest": "8e52130c02394d87",
+  "scoring_config_version": "1.6.0",
+  "scoring_config_digest": "652a51acb5b5f472",
   "scoring_config": {
-   "config_version": "1.4.0",
+   "config_version": "1.6.0",
    "weights": {
     "core": 3.0,
     "supplemental": 1.0
@@ -10827,7 +10874,8 @@
     "max_score_range": 1,
     "max_invalid_retries": 2,
     "min_confidence": 0.0,
-    "max_tokens": 1500
+    "max_tokens": 1500,
+    "max_tokens_cap": 16000
    },
    "sampling": {
     "seed": 20261104,
@@ -10885,7 +10933,7 @@
     "d_met": 0.95,
     "d_minor": 0.8,
     "s_minor": 0.5,
-    "strict_blockers": true
+    "strict_blockers": "deterministic"
    }
   },
   "sampling": {
@@ -10940,7 +10988,7 @@
    "reason": "nur durch Farbe vom Fließtext abgesetzt: Bedeutung manuell/semantisch prüfen"
   }
  ],
- "deterministic_digest": "cf9d1f9ac0097f9ff853e38276f39f84bff4288e3a5b407aab3f1379623b4384",
+ "deterministic_digest": "4be315029ab8acb8109c0536ed303069903be13cc83339b90ca1f165dffe6f65",
  "navigation": {
   "informative": true,
   "note": "Nicht Teil von T/S/Q und keine Anforderung aus Tabelle 3; misst Navigationshilfen für alle Lesenden.",

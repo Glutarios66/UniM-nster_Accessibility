@@ -1,9 +1,9 @@
 {
  "report_schema_version": "1.4.0",
- "generated_at": "2026-11-21T14:52:11+00:00",
+ "generated_at": "2026-11-22T02:15:27+00:00",
  "input": {
   "file": "01030000000029.pdf",
-  "sha256": "befcee313f3cffaedf58ccf8c60448c2538bb0373d3cc17d29ef9f3e755cccac",
+  "sha256": "98e38d9b5ddbd49fcf3e3e2d1d928feba75583e82b37e1129d19e94f6c4eab03",
   "pages": 1,
   "pdf_version": "1.5",
   "standard": "ua1",
@@ -14,7 +14,7 @@
   "extraction_errors": []
  },
  "scores": {
-  "T": 0.9266,
+  "T": 0.9483,
   "S": null,
   "Q": 0.4,
   "q_status": "capped",
@@ -24,14 +24,14 @@
    "supplemental": 1.0
   },
   "coverage": {
-   "core": 0.1176,
+   "core": 0.1538,
    "core_counts": {
-    "applicable": 34,
+    "applicable": 26,
     "tested": 4
    },
    "supplemental": 0.0,
    "supplemental_counts": {
-    "applicable": 5,
+    "applicable": 13,
     "tested": 0
    },
    "overall": 0.1026,
@@ -160,7 +160,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -277,7 +278,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -327,8 +329,8 @@
    ],
    "applicable": true,
    "tested": false,
-   "status": "fail",
-   "t_score": 0.8889,
+   "status": "inconclusive",
+   "t_score": 1.0,
    "s_score": null,
    "rules": [
     {
@@ -348,7 +350,7 @@
      "findings": [
       {
        "status": "pass",
-       "message": "5161 Malvorgänge, alle getaggt oder Artefakt",
+       "message": "2672 Malvorgänge, alle getaggt oder Artefakt",
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": null,
@@ -379,29 +381,19 @@
     },
     {
      "rule_id": "PER-03-D2",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Artefakte sind korrekt gekennzeichnet und nicht verschachtelt",
      "test_type": "D",
      "implementation": "artifact_properties_valid",
-     "status": "fail",
-     "score": 0.6667,
+     "status": "pass",
+     "score": 1.0,
      "instances": {
       "pass": 2,
-      "fail": 1,
+      "fail": 0,
       "not_applicable": 0,
       "inconclusive": 0
      },
      "findings": [
-      {
-       "status": "fail",
-       "message": "2154 Buchstaben Fließtext im mittleren Seitenbereich als Artefakt markiert (vermutlich echter Inhalt verborgen)",
-       "method": "heuristic:layout",
-       "page": 1,
-       "object": null,
-       "element": null,
-       "evidence": "SummarizingDefinitionAuniverseUisachainofstatesonestateUtfor",
-       "hint": null
-      },
       {
        "status": "pass",
        "message": "Artefakt (Layout/-)",
@@ -440,7 +432,7 @@
        "Annex B.5 (I)"
       ]
      },
-     "evidence_class": "confirmed"
+     "evidence_class": null
     },
     {
      "rule_id": "PER-03-S1",
@@ -463,7 +455,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -497,7 +490,7 @@
      "findings": [
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.1|1: 18 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.1|1: 23 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.1|1",
@@ -507,7 +500,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.1|2: 18 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.1|2: 23 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.1|2",
@@ -546,7 +539,7 @@
     }
    ],
    "action_hints": [],
-   "assessment": "not_met"
+   "assessment": "met"
   },
   {
    "id": "PER-04",
@@ -554,7 +547,7 @@
    "title_de": "Bildunterschriften",
    "principle": "perceivable",
    "guideline": "1.1 Text Alternatives",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -688,7 +681,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -852,7 +846,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -961,7 +956,7 @@
      "findings": [
       {
        "status": "pass",
-       "message": "/StructTreeRoot vorhanden; 15 Strukturelemente",
+       "message": "/StructTreeRoot vorhanden; 22 Strukturelemente",
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": "Catalog /StructTreeRoot",
@@ -1019,7 +1014,7 @@
      "status": "pass",
      "score": 1.0,
      "instances": {
-      "pass": 6,
+      "pass": 7,
       "fail": 0,
       "not_applicable": 0,
       "inconclusive": 0
@@ -1067,7 +1062,7 @@
       },
       {
        "status": "pass",
-       "message": "'P' (6×, Namespace http://iso.org/pdf/ssn)",
+       "message": "'P' (10×, Namespace http://iso.org/pdf/ssn)",
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
@@ -1078,6 +1073,16 @@
       {
        "status": "pass",
        "message": "'Sect' (2×, Namespace http://iso.org/pdf/ssn)",
+       "method": "structural:pikepdf+pdfminer",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "'Span' (3×, Namespace http://iso.org/pdf/ssn)",
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
@@ -1114,7 +1119,7 @@
      "status": "pass",
      "score": 1.0,
      "instances": {
-      "pass": 15,
+      "pass": 20,
       "fail": 0,
       "not_applicable": 0,
       "inconclusive": 0
@@ -1126,7 +1131,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 0",
-       "element": "H1 #4 45 0 R (Document/Sect/H1)",
+       "element": "H1 #5 46 0 R (Document/Sect/H1)",
        "evidence": null,
        "hint": null
       },
@@ -1136,26 +1141,6 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 1",
-       "element": "P #5 46 0 R (Document/Sect/P)",
-       "evidence": null,
-       "hint": null
-      },
-      {
-       "status": "pass",
-       "message": "konsistent",
-       "method": "structural:pikepdf+pdfminer",
-       "page": 1,
-       "object": "MCID 2",
-       "element": "Formula #7 48 0 R (Document/Sect/P/Formula)",
-       "evidence": null,
-       "hint": null
-      },
-      {
-       "status": "pass",
-       "message": "konsistent",
-       "method": "structural:pikepdf+pdfminer",
-       "page": 1,
-       "object": "MCID 3",
        "element": "P #6 47 0 R (Document/Sect/P)",
        "evidence": null,
        "hint": null
@@ -1165,7 +1150,17 @@
        "message": "konsistent",
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
-       "object": "MCID 4",
+       "object": "MCID 2",
+       "element": "P #7 48 0 R (Document/Sect/P)",
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "konsistent",
+       "method": "structural:pikepdf+pdfminer",
+       "page": 1,
+       "object": "MCID 3",
        "element": "P #8 49 0 R (Document/Sect/P)",
        "evidence": null,
        "hint": null
@@ -1175,8 +1170,18 @@
        "message": "konsistent",
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
+       "object": "MCID 4",
+       "element": "P #9 50 0 R (Document/Sect/P)",
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "konsistent",
+       "method": "structural:pikepdf+pdfminer",
+       "page": 1,
        "object": "MCID 5",
-       "element": "H1 #10 51 0 R (Document/Sect/H1)",
+       "element": "Formula #11 52 0 R (Document/Sect/P/Formula)",
        "evidence": null,
        "hint": null
       },
@@ -1186,7 +1191,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 6",
-       "element": "P #11 52 0 R (Document/Sect/P)",
+       "element": "P #10 51 0 R (Document/Sect/P)",
        "evidence": null,
        "hint": null
       },
@@ -1196,7 +1201,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 7",
-       "element": "Formula #12 53 0 R (Document/Sect/P/Formula)",
+       "element": "P #12 53 0 R (Document/Sect/P)",
        "evidence": null,
        "hint": null
       },
@@ -1206,7 +1211,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 8",
-       "element": "P #11 52 0 R (Document/Sect/P)",
+       "element": "H1 #14 55 0 R (Document/Sect/H1)",
        "evidence": null,
        "hint": null
       },
@@ -1216,7 +1221,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 9",
-       "element": "Formula #13 54 0 R (Document/Sect/P/Formula)",
+       "element": "Span #16 57 0 R (Document/Sect/P/Span)",
        "evidence": null,
        "hint": null
       },
@@ -1226,7 +1231,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 10",
-       "element": "P #11 52 0 R (Document/Sect/P)",
+       "element": "Formula #17 58 0 R (Document/Sect/P/Formula)",
        "evidence": null,
        "hint": null
       },
@@ -1236,7 +1241,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 11",
-       "element": "P #14 55 0 R (Document/Sect/P)",
+       "element": "P #19 60 0 R (Document/Sect/P)",
        "evidence": null,
        "hint": null
       },
@@ -1246,7 +1251,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 12",
-       "element": "P #1 42 0 R (Document/P)",
+       "element": "Formula #17 58 0 R (Document/Sect/P/Formula)",
        "evidence": null,
        "hint": null
       },
@@ -1256,22 +1261,22 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 13",
-       "element": "Link #2 43 0 R (Document/P/Link)",
+       "element": "Span #18 59 0 R (Document/Sect/P/Span)",
        "evidence": null,
        "hint": null
       },
       {
        "status": "pass",
-       "message": "OBJR/StructParent konsistent",
+       "message": "konsistent",
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
-       "object": "Annot p1#0 (Link)",
-       "element": "Link #2 43 0 R (Document/P/Link)",
+       "object": "MCID 14",
+       "element": "Formula #20 61 0 R (Document/Sect/P/Formula)",
        "evidence": null,
        "hint": null
       }
      ],
-     "findings_truncated": false,
+     "findings_truncated": true,
      "semantic": null,
      "error": null,
      "references": {
@@ -1326,7 +1331,7 @@
       },
       {
        "status": "pass",
-       "message": "keine leeren Elemente unter 15",
+       "message": "keine leeren Elemente unter 22",
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
@@ -1392,7 +1397,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.1|6: 15 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.1|6: 22 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.1|6",
@@ -1402,7 +1407,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.1|7: 15 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.1|7: 22 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.1|7",
@@ -1422,7 +1427,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.1|12: 15 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.1|12: 22 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.1|12",
@@ -1515,7 +1520,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
-       "element": "Sect #3 44 0 R (Document/Sect)",
+       "element": "Sect #4 45 0 R (Document/Sect)",
        "evidence": null,
        "hint": null
       },
@@ -1525,7 +1530,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
-       "element": "Sect #9 50 0 R (Document/Sect)",
+       "element": "Sect #13 54 0 R (Document/Sect)",
        "evidence": null,
        "hint": null
       }
@@ -1570,7 +1575,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -1685,7 +1691,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": null,
-       "element": "H1 #10 51 0 R (Document/Sect/H1)",
+       "element": "H1 #14 55 0 R (Document/Sect/H1)",
        "evidence": null,
        "hint": null
       }
@@ -1772,7 +1778,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -1816,7 +1823,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.4.4|1: 15 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.4.4|1: 22 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.4.4|1",
@@ -1892,7 +1899,7 @@
      "status": "pass",
      "score": 1.0,
      "instances": {
-      "pass": 14,
+      "pass": 19,
       "fail": 0,
       "not_applicable": 0,
       "inconclusive": 0
@@ -1925,7 +1932,7 @@
        "page": 1,
        "object": "MCID 2",
        "element": null,
-       "evidence": "�T0,�T1½�∪�T1,T1½�∪T1,T0½�:",
+       "evidence": "Therehavebeenmanyattemptstoavoidthisproblembylookingfordefectsinthesymmetries.Bu",
        "hint": null
       },
       {
@@ -1935,7 +1942,7 @@
        "page": 1,
        "object": "MCID 3",
        "element": null,
-       "evidence": "(4)",
+       "evidence": "Principle1.AteverymomentoftimetandforeverystatewithentropyS,thereareverymany“acc",
        "hint": null
       },
       {
@@ -1945,7 +1952,7 @@
        "page": 1,
        "object": "MCID 4",
        "element": null,
-       "evidence": "Herethefirstandlastpartsmaybecalled“theextremephases,”whicharecharacterizedbythe",
+       "evidence": "Asstillonemoresimplification,letusassumethattheentropycanonlychangeby�1duringeac",
        "hint": null
       },
       {
@@ -1955,7 +1962,7 @@
        "page": 1,
        "object": "MCID 5",
        "element": null,
-       "evidence": "6.Modelingthedynamics",
+       "evidence": "�T0,�T1½�∪�T1,T1½�∪T1,T0½�:",
        "hint": null
       },
       {
@@ -1965,7 +1972,7 @@
        "page": 1,
        "object": "MCID 6",
        "element": null,
-       "evidence": "Toconstructaminiaturemultiverseforcomputationalpurposes,onecanpro-ceedasfollows:",
+       "evidence": "(4)",
        "hint": null
       },
       {
@@ -1975,7 +1982,7 @@
        "page": 1,
        "object": "MCID 7",
        "element": null,
-       "evidence": "T1¼m",
+       "evidence": "Herethefirstandlastpartsmaybecalled“theextremephases,”whicharecharacterizedbythe",
        "hint": null
       },
       {
@@ -1985,7 +1992,7 @@
        "page": 1,
        "object": "MCID 8",
        "element": null,
-       "evidence": ",sothatthemomentsoftimecaninthiscontextbedenotedas",
+       "evidence": "6.Modelingthedynamics",
        "hint": null
       },
       {
@@ -1995,7 +2002,7 @@
        "page": 1,
        "object": "MCID 9",
        "element": null,
-       "evidence": "�m�1,�m,�mþ1,…,m�1,m,mþ1:",
+       "evidence": "Toconstructaminiaturemultiverseforcomputationalpurposes,onecanpro-ceedasfollows:",
        "hint": null
       },
       {
@@ -2005,7 +2012,7 @@
        "page": 1,
        "object": "MCID 10",
        "element": null,
-       "evidence": "(5)",
+       "evidence": "T1",
        "hint": null
       },
       {
@@ -2015,7 +2022,7 @@
        "page": 1,
        "object": "MCID 11",
        "element": null,
-       "evidence": "ThedynamicsisspecifiedbyrandomlychoosingforeachstateattimetwithentropyS,Kedgesto",
+       "evidence": "¼",
        "hint": null
       },
       {
@@ -2025,7 +2032,7 @@
        "page": 1,
        "object": "MCID 12",
        "element": null,
-       "evidence": "CombinatorialCosmologyDOI:",
+       "evidence": "m",
        "hint": null
       },
       {
@@ -2035,11 +2042,21 @@
        "page": 1,
        "object": "MCID 13",
        "element": null,
-       "evidence": "http://dx.doi.org/10.5772/intechopen.90696",
+       "evidence": ",sothatthemomentsoftimecaninthiscontextbedenotedas",
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "genau einmal erreichbar",
+       "method": "structural:pikepdf+pdfminer",
+       "page": 1,
+       "object": "MCID 14",
+       "element": null,
+       "evidence": "�m�1,�m,�mþ1,…,m�1,m,mþ1:",
        "hint": null
       }
      ],
-     "findings_truncated": false,
+     "findings_truncated": true,
      "semantic": null,
      "error": null,
      "references": {
@@ -2073,7 +2090,7 @@
      "findings": [
       {
        "status": "pass",
-       "message": "0 von 9 Übergängen innerhalb einer Spalte springen nach oben (0%, Schwelle 20 %)",
+       "message": "0 von 14 Übergängen innerhalb einer Spalte springen nach oben (0%, Schwelle 20 %)",
        "method": "heuristic:layout",
        "page": 1,
        "object": null,
@@ -2163,7 +2180,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2232,7 +2250,7 @@
      "findings": [
       {
        "status": "pass",
-       "message": "6 P-Elemente bei 2669 Textzeichen",
+       "message": "10 P-Elemente bei 2669 Textzeichen",
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
@@ -2291,7 +2309,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2318,7 +2337,7 @@
    "title_de": "Listen",
    "principle": "perceivable",
    "guideline": "1.3 Adaptable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -2453,7 +2472,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2603,7 +2623,7 @@
    "title_de": "Tabellen und Zellbeziehungen",
    "principle": "perceivable",
    "guideline": "1.3 Adaptable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -2784,7 +2804,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2822,7 +2843,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2937,7 +2959,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": null,
-       "element": "Formula #7 48 0 R (Document/Sect/P/Formula)",
+       "element": "Formula #11 52 0 R (Document/Sect/P/Formula)",
        "evidence": "open bracket minus T sub 0, minus T sub 1 close bracket cup open bracket minus T",
        "hint": null
       },
@@ -2947,7 +2969,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": null,
-       "element": "Formula #12 53 0 R (Document/Sect/P/Formula)",
+       "element": "Formula #17 58 0 R (Document/Sect/P/Formula)",
        "evidence": "hat P to the power of 220000, T sub 1 equals m,",
        "hint": null
       },
@@ -2957,7 +2979,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": null,
-       "element": "Formula #13 54 0 R (Document/Sect/P/Formula)",
+       "element": "Formula #20 61 0 R (Document/Sect/P/Formula)",
        "evidence": "minus m minus 1, minus m, minus m plus 1, dot dot dot, m minus 1, m, m plus 1",
        "hint": null
       }
@@ -3046,7 +3068,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3154,7 +3177,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3300,7 +3324,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3408,7 +3433,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3466,7 +3492,7 @@
      "status": "pass",
      "score": 1.0,
      "instances": {
-      "pass": 252,
+      "pass": 158,
       "fail": 0,
       "not_applicable": 0,
       "inconclusive": 0
@@ -3474,152 +3500,152 @@
      "findings": [
       {
        "status": "pass",
-       "message": "21.00:1 ≥ 4.5:1",
+       "message": "20.96:1 ≥ 4.5:1",
        "method": "render:pypdfium2",
        "page": 1,
        "object": null,
        "element": null,
-       "evidence": "betweenthisandthefactthatthedevelopmento",
+       "evidence": "5.Thedynamics",
        "hint": null
       },
       {
        "status": "pass",
-       "message": "21.00:1 ≥ 4.5:1",
+       "message": "20.96:1 ≥ 4.5:1",
        "method": "render:pypdfium2",
        "page": 1,
        "object": null,
        "element": null,
-       "evidence": "thewholeuniverseisunique.",
+       "evidence": "Thenextstepistoconstructamodelforthedyna",
        "hint": null
       },
       {
        "status": "pass",
-       "message": "21.00:1 ≥ 4.5:1",
+       "message": "20.96:1 ≥ 4.5:1",
        "method": "render:pypdfium2",
        "page": 1,
        "object": null,
        "element": null,
-       "evidence": "Summarizing:",
+       "evidence": "tiallygoesbacktoBoltzmann(see[12]),istha",
        "hint": null
       },
       {
        "status": "pass",
-       "message": "21.00:1 ≥ 4.5:1",
+       "message": "20.96:1 ≥ 4.5:1",
        "method": "render:pypdfium2",
        "page": 1,
        "object": null,
        "element": null,
-       "evidence": "Definition1.",
+       "evidence": "timeisextremelylikelytodevelopintoastate",
        "hint": null
       },
       {
        "status": "pass",
-       "message": "21.00:1 ≥ 4.5:1",
+       "message": "20.95:1 ≥ 4.5:1",
        "method": "render:pypdfium2",
        "page": 1,
        "object": null,
        "element": null,
-       "evidence": "A",
+       "evidence": "momentoftime,simplybecausetherearesomany",
        "hint": null
       },
       {
        "status": "pass",
-       "message": "21.00:1 ≥ 4.5:1",
+       "message": "20.96:1 ≥ 4.5:1",
        "method": "render:pypdfium2",
        "page": 1,
        "object": null,
        "element": null,
-       "evidence": "universeU",
+       "evidence": "thanwithlowerentropy(comparewith(3)).The",
        "hint": null
       },
       {
        "status": "pass",
-       "message": "21.00:1 ≥ 4.5:1",
+       "message": "20.96:1 ≥ 4.5:1",
        "method": "render:pypdfium2",
        "page": 1,
        "object": null,
        "element": null,
-       "evidence": "isachainofstates(onestate",
+       "evidence": "situation,however,isthatthiswayofthinkin",
        "hint": null
       },
       {
        "status": "pass",
-       "message": "21.00:1 ≥ 4.5:1",
+       "message": "20.95:1 ≥ 4.5:1",
        "method": "render:pypdfium2",
        "page": 1,
        "object": null,
        "element": null,
-       "evidence": "U",
+       "evidence": "directionoftime.Otherwise,giventhatthedy",
        "hint": null
       },
       {
        "status": "pass",
-       "message": "21.00:1 ≥ 4.5:1",
+       "message": "20.96:1 ≥ 4.5:1",
        "method": "render:pypdfium2",
        "page": 1,
        "object": null,
        "element": null,
-       "evidence": "t",
+       "evidence": "whycanwenotsimilarlyarguethattheentropys",
        "hint": null
       },
       {
        "status": "pass",
-       "message": "21.00:1 ≥ 4.5:1",
+       "message": "20.96:1 ≥ 4.5:1",
        "method": "render:pypdfium2",
        "page": 1,
        "object": null,
        "element": null,
-       "evidence": "foreachmomentof",
+       "evidence": "backwardintime?(compare[9]).",
        "hint": null
       },
       {
        "status": "pass",
-       "message": "21.00:1 ≥ 4.5:1",
+       "message": "20.96:1 ≥ 4.5:1",
        "method": "render:pypdfium2",
        "page": 1,
        "object": null,
        "element": null,
-       "evidence": "time",
+       "evidence": "Therehavebeenmanyattemptstoavoidthisprob",
        "hint": null
       },
       {
        "status": "pass",
-       "message": "21.00:1 ≥ 4.5:1",
+       "message": "20.96:1 ≥ 4.5:1",
        "method": "render:pypdfium2",
        "page": 1,
        "object": null,
        "element": null,
-       "evidence": "t",
+       "evidence": "thesymmetries.Butmyconclusionhereisthatw",
        "hint": null
       },
       {
        "status": "pass",
-       "message": "21.00:1 ≥ 4.5:1",
+       "message": "20.95:1 ≥ 4.5:1",
        "method": "render:pypdfium2",
        "page": 1,
        "object": null,
        "element": null,
-       "evidence": "),withthepropertythatthetransitionbetwee",
+       "evidence": "’",
        "hint": null
       },
       {
        "status": "pass",
-       "message": "21.00:1 ≥ 4.5:1",
+       "message": "20.93:1 ≥ 4.5:1",
        "method": "render:pypdfium2",
        "page": 1,
        "object": null,
        "element": null,
-       "evidence": "possible.",
+       "evidence": "s",
        "hint": null
       },
       {
        "status": "pass",
-       "message": "21.00:1 ≥ 4.5:1",
+       "message": "20.96:1 ≥ 4.5:1",
        "method": "render:pypdfium2",
        "page": 1,
        "object": null,
        "element": null,
-       "evidence": "Definition2.",
+       "evidence": "argumentinbothdirectionsoftimeandhencewe",
        "hint": null
       }
      ],
@@ -3710,19 +3736,19 @@
    "applicable": true,
    "tested": false,
    "status": "fail",
-   "t_score": 0.6296,
+   "t_score": 0.9583,
    "s_score": null,
    "rules": [
     {
      "rule_id": "PER-19-D1",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Alle verwendeten Zeichen haben eine Unicode-Abbildung",
      "test_type": "D",
      "implementation": "unicode_mapping",
      "status": "fail",
-     "score": 0.8889,
+     "score": 0.875,
      "instances": {
-      "pass": 8,
+      "pass": 7,
       "fail": 1,
       "not_applicable": 0,
       "inconclusive": 0
@@ -3730,7 +3756,7 @@
      "findings": [
       {
        "status": "fail",
-       "message": "29 Glyphen, 15 ohne Unicode, 0 PUA ohne ActualText",
+       "message": "26 Glyphen, 15 ohne Unicode, 0 PUA ohne ActualText",
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "Font EEKVNO+TeXCMMathsSymbols",
@@ -3740,7 +3766,7 @@
       },
       {
        "status": "pass",
-       "message": "83 Glyphen, 0 ohne Unicode, 0 PUA ohne ActualText",
+       "message": "47 Glyphen, 0 ohne Unicode, 0 PUA ohne ActualText",
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "Font EEKVNO+FSBrabo-Bold",
@@ -3750,7 +3776,7 @@
       },
       {
        "status": "pass",
-       "message": "102 Glyphen, 0 ohne Unicode, 0 PUA ohne ActualText",
+       "message": "29 Glyphen, 0 ohne Unicode, 0 PUA ohne ActualText",
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "Font EEKVNO+FSBrabo-Italic",
@@ -3760,7 +3786,7 @@
       },
       {
        "status": "pass",
-       "message": "4861 Glyphen, 0 ohne Unicode, 0 PUA ohne ActualText",
+       "message": "2489 Glyphen, 0 ohne Unicode, 0 PUA ohne ActualText",
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "Font EEKVNO+FSBrabo-Regular",
@@ -3770,7 +3796,7 @@
       },
       {
        "status": "pass",
-       "message": "10 Glyphen, 0 ohne Unicode, 0 PUA ohne ActualText",
+       "message": "9 Glyphen, 0 ohne Unicode, 0 PUA ohne ActualText",
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "Font EEKVNO+FSBrabo-Regular+20",
@@ -3790,16 +3816,6 @@
       },
       {
        "status": "pass",
-       "message": "3 Glyphen, 0 ohne Unicode, 0 PUA ohne ActualText",
-       "method": "structural:pikepdf+pdfminer",
-       "page": 1,
-       "object": "Font EEKVNO+STIXGeneral-Regular+03",
-       "element": null,
-       "evidence": null,
-       "hint": null
-      },
-      {
-       "status": "pass",
        "message": "2 Glyphen, 0 ohne Unicode, 0 PUA ohne ActualText",
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
@@ -3810,7 +3826,7 @@
       },
       {
        "status": "pass",
-       "message": "3 Glyphen, 0 ohne Unicode, 0 PUA ohne ActualText",
+       "message": "2 Glyphen, 0 ohne Unicode, 0 PUA ohne ActualText",
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "Font EEKVNO+TeXCMMathsItalic",
@@ -3841,7 +3857,7 @@
     },
     {
      "rule_id": "PER-19-D2",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Seiten mit Bildinhalt haben eine Textschicht",
      "test_type": "D",
      "implementation": "text_layer_present",
@@ -3884,27 +3900,27 @@
     },
     {
      "rule_id": "PER-19-D3",
-     "version": "1.1.0",
+     "version": "1.3.0",
      "title": "Extrahierbarer Text entspricht dem Seitenbild (OCR-Abgleich)",
      "test_type": "D",
      "implementation": "text_matches_image",
-     "status": "fail",
-     "score": 0.0,
+     "status": "pass",
+     "score": 1.0,
      "instances": {
-      "pass": 0,
-      "fail": 1,
+      "pass": 1,
+      "fail": 0,
       "not_applicable": 0,
       "inconclusive": 0
      },
      "findings": [
       {
-       "status": "fail",
-       "message": "63% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng)",
+       "status": "pass",
+       "message": "100% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng+deu)",
        "method": "ocr:tesseract",
        "page": 1,
        "object": null,
        "element": null,
-       "evidence": "nicht im Bild gefunden: ['according', 'adjacent', 'allow', 'almost', 'although', 'always', 'bang', 'beginning']",
+       "evidence": null,
        "hint": null
       }
      ],
@@ -3924,11 +3940,11 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": "confirmed"
+     "evidence_class": null
     },
     {
      "rule_id": "PER-19-S1",
-     "version": "1.2.0",
+     "version": "1.3.0",
      "title": "Text der Seite ist korrekt und vollständig extrahierbar",
      "test_type": "S",
      "implementation": "semantic:text_image",
@@ -3947,7 +3963,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3991,7 +4008,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.21.4.1|2: 362 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.21.4.1|2: 448 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.21.4.1|2",
@@ -4011,7 +4028,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.21.5|1: 362 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.21.5|1: 448 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.21.5|1",
@@ -4021,7 +4038,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.21.7|1: 362 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.21.7|1: 448 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.21.7|1",
@@ -4031,7 +4048,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.21.7|2: 362 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.21.7|2: 448 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.21.7|2",
@@ -4041,7 +4058,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.21.8|1: 362 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.21.8|1: 448 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.21.8|1",
@@ -4271,7 +4288,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4342,7 +4360,7 @@
        "method": "structural:pikepdf",
        "page": 1,
        "object": "Annot p1#0",
-       "element": "Link #2 43 0 R (Document/P/Link)",
+       "element": "Link #3 44 0 R (Document/P/Link)",
        "evidence": null,
        "hint": null
       }
@@ -4416,7 +4434,7 @@
    "title_de": "Zeitlimits und Bewegung",
    "principle": "operable",
    "guideline": "2.2 Enough Time",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -4501,7 +4519,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4676,7 +4695,7 @@
     },
     {
      "rule_id": "OPE-04-D2",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Titel ist kein Platzhalter",
      "test_type": "D",
      "implementation": "title_not_placeholder",
@@ -4738,7 +4757,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4826,7 +4846,7 @@
    "title_de": "Lesezeichen, TOC, Seitenlabels",
    "principle": "operable",
    "guideline": "2.4 Navigable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -5010,7 +5030,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -5075,7 +5096,7 @@
    "title_de": "Aussagekräftige Überschriften und Labels",
    "principle": "operable",
    "guideline": "2.4 Navigable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "S",
    "blocker": false,
    "report_only": false,
@@ -5120,7 +5141,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -5192,7 +5214,7 @@
        "method": "structural:pikepdf",
        "page": 1,
        "object": "Annot p1#0",
-       "element": "Link #2 43 0 R (Document/P/Link)",
+       "element": "Link #3 44 0 R (Document/P/Link)",
        "evidence": null,
        "hint": null
       }
@@ -5261,7 +5283,7 @@
     },
     {
      "rule_id": "OPE-07-S1",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Linkzweck ist aus Linktext und Kontext verständlich",
      "test_type": "S",
      "implementation": "semantic:link_purpose",
@@ -5280,7 +5302,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -5457,7 +5480,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -5612,7 +5636,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -5638,7 +5663,7 @@
    "title_de": "Zielgröße und Abstand",
    "principle": "operable",
    "guideline": "2.5 Input Modalities",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "D",
    "blocker": false,
    "report_only": false,
@@ -5885,7 +5910,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -5930,7 +5956,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.2|21: 15 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.2|21: 22 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.2|21",
@@ -5940,7 +5966,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.2|22: 15 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.2|22: 22 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.2|22",
@@ -5950,7 +5976,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.2|23: 15 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.2|23: 22 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.2|23",
@@ -5980,7 +6006,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.2|30: 18 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.2|30: 23 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.2|30",
@@ -5990,7 +6016,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.2|31: 18 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.2|31: 23 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.2|31",
@@ -6000,7 +6026,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.2|32: 18 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.2|32: 23 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.2|32",
@@ -6096,7 +6122,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6144,7 +6171,7 @@
    "rules": [
     {
      "rule_id": "UND-03-D1",
-     "version": "1.1.0",
+     "version": "1.2.0",
      "title": "Keine verlorenen oder zerlegten Zeichen",
      "test_type": "D",
      "implementation": "diacritics_integrity",
@@ -6200,12 +6227,12 @@
      "findings": [
       {
        "status": "fail",
-       "message": "401 von 455 Wortabständen innerhalb von Zeilen sind nur geometrisch kodiert, ohne Leerzeichen (88.1%, Schwelle 1%); 54 weitere durch ActualText mit Leerzeichen oder Alt einer Formel/Abbildung abgedeckt",
+       "message": "217 von 455 Wortabständen innerhalb von Zeilen sind nur geometrisch kodiert, ohne Leerzeichen (47.7%, Schwelle 1%); 238 weitere durch ActualText mit Leerzeichen oder Alt einer Formel/Abbildung abgedeckt",
        "method": "structural:content-order",
        "page": null,
        "object": null,
        "element": null,
-       "evidence": "„5.ThedynamicsThe|nextstepistocon“ (S. 1), „edynamicsThenext|stepistoconstru“ (S. 1), „amicsThenextstep|istoconstructam“ (S. 1), „icsThenextstepis|toconstructamod“ (S. 1), „sThenextstepisto|constructamodel“ (S. 1), „tepistoconstruct|amodelforthedyn“ (S. 1), „epistoconstructa|modelforthedyna“ (S. 1), „oconstructamodel|forthedynamics.“ (S. 1)",
+       "evidence": "„lowing:Principle|1.Ateverymoment“ (S. 1), „wing:Principle1.|Ateverymomentof“ (S. 1), „ng:Principle1.At|everymomentofti“ (S. 1), „inciple1.Atevery|momentoftimetan“ (S. 1), „e1.Ateverymoment|oftimetandforev“ (S. 1), „.Ateverymomentof|timetandforever“ (S. 1), „verymomentoftime|tandforeverysta“ (S. 1), „momentoftimetand|foreverystatewi“ (S. 1)",
        "hint": "Wortabstände sind nur als Verschiebung kodiert; echte Leerzeichen einfügen oder ActualText mit Leerzeichen setzen (ISO 32000-1 14.8.2.5)"
       }
      ],
@@ -6233,7 +6260,7 @@
      "status": "pass",
      "score": 1.0,
      "instances": {
-      "pass": 3,
+      "pass": 5,
       "fail": 0,
       "not_applicable": 0,
       "inconclusive": 0
@@ -6246,6 +6273,26 @@
        "page": null,
        "object": null,
        "element": "Document/Sect/H1",
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "ActualText entspricht dem Glyphentext (bis auf Leerraum, Trennstriche)",
+       "method": "structural:pikepdf+pdfminer",
+       "page": null,
+       "object": null,
+       "element": "Document/Sect/P",
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "ActualText entspricht dem Glyphentext (bis auf Leerraum, Trennstriche)",
+       "method": "structural:pikepdf+pdfminer",
+       "page": null,
+       "object": null,
+       "element": "Document/Sect/P",
        "evidence": null,
        "hint": null
       },
@@ -6309,7 +6356,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6445,7 +6493,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6515,7 +6564,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6580,7 +6630,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6603,7 +6654,7 @@
    "title_de": "Vorhersehbare Interaktion",
    "principle": "understandable",
    "guideline": "3.2 Predictable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -6692,7 +6743,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6808,7 +6860,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6968,7 +7021,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6994,7 +7048,7 @@
    "title_de": "Wiederholte Eingabe, Authentifizierung",
    "principle": "understandable",
    "guideline": "3.3 Input Assistance",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -7083,7 +7137,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -7309,7 +7364,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -7491,7 +7547,7 @@
     "failed": 1,
     "description": "The value of \"pdfuaid:part\" shall be the part number of the International Standard to which the file conforms",
     "contexts": [
-     "root/document[0]/metadata[0](61 0 obj PDMetadata)/XMPPackage[0]/PDFUAIdentification[0]"
+     "root/document[0]/metadata[0](68 0 obj PDMetadata)/XMPPackage[0]/PDFUAIdentification[0]"
     ],
     "reason": "Konformitätskennzeichnung (pdfuaid) – keine der 43 Anforderungen; Status separat berichtet"
    },
@@ -7523,7 +7579,7 @@
     "failed": 1,
     "description": "The value of \"pdfuaid:rev\" shall be \"2024\"",
     "contexts": [
-     "root/document[0]/metadata[0](61 0 obj PDMetadata)/XMPPackage[0]/PDFUAIdentification[0]"
+     "root/document[0]/metadata[0](68 0 obj PDMetadata)/XMPPackage[0]/PDFUAIdentification[0]"
     ],
     "reason": "Konformitätskennzeichnung (pdfuaid) – keine der 43 Anforderungen; Status separat berichtet"
    },
@@ -7604,7 +7660,7 @@
   "repeat_policy": "single",
   "max_items_cap": 3,
   "prefilter": true,
-  "skipped": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)",
+  "skipped": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)",
   "generator_model": null,
   "independence_warning": null,
   "warnings": [],
@@ -7627,13 +7683,13 @@
   "status": "real_model"
  },
  "methodology": {
-  "catalog_version": "1.11.0",
-  "catalog_digest": "1cb2e8dc3900c7e9",
+  "catalog_version": "2.1.0",
+  "catalog_digest": "8f2a82076f351771",
   "rules": 116,
-  "scoring_config_version": "1.4.0",
-  "scoring_config_digest": "8e52130c02394d87",
+  "scoring_config_version": "1.6.0",
+  "scoring_config_digest": "652a51acb5b5f472",
   "scoring_config": {
-   "config_version": "1.4.0",
+   "config_version": "1.6.0",
    "weights": {
     "core": 3.0,
     "supplemental": 1.0
@@ -7665,7 +7721,8 @@
     "max_score_range": 1,
     "max_invalid_retries": 2,
     "min_confidence": 0.0,
-    "max_tokens": 1500
+    "max_tokens": 1500,
+    "max_tokens_cap": 16000
    },
    "sampling": {
     "seed": 20261104,
@@ -7723,7 +7780,7 @@
     "d_met": 0.95,
     "d_minor": 0.8,
     "s_minor": 0.5,
-    "strict_blockers": true
+    "strict_blockers": "deterministic"
    }
   },
   "sampling": {
@@ -7770,191 +7827,191 @@
   "Q = α·T + (1−α)·S ist kompensatorisch: ein hohes S kann ein schwächeres T ausgleichen (außer bei Blocker- und Integritätsdeckel). Hauptergebnisse sind T, S (mit seiner Grundlage scores.S_basis) und der Konformitätsstatus; Q fasst sie nur zusammen.",
   "T zählt Prüfinstanzen gleich: eine einzelne fehlende Bildbeschreibung unter vielen guten senkt T kaum, ist für Betroffene aber eine Barriere; der Konformitätsstatus (jeder Core-Fail) bildet das ab.",
   "Schnelldurchlauf (--depth quick): 1 GenAI-Lauf je Item und eine kleinere Stichprobe je Regel; die Streuung der Modellurteile ist nicht geprüft. Für belastbare Werte --depth deep (adaptiv) oder full.",
-  "GenAI-Bewertung übersprungen: Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+  "GenAI-Bewertung übersprungen: Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
  ],
  "manual_review": [
   {
    "requirement_id": "PER-01",
    "rule_id": "PER-01-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
   },
   {
    "requirement_id": "PER-02",
    "rule_id": "PER-02-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
   },
   {
    "requirement_id": "PER-03",
    "rule_id": "PER-03-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
   },
   {
    "requirement_id": "PER-04",
    "rule_id": "PER-04-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
   },
   {
    "requirement_id": "PER-05",
    "rule_id": "PER-05-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
   },
   {
    "requirement_id": "PER-07",
    "rule_id": "PER-07-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
   },
   {
    "requirement_id": "PER-08",
    "rule_id": "PER-08-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
   },
   {
    "requirement_id": "PER-09",
    "rule_id": "PER-09-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
   },
   {
    "requirement_id": "PER-10",
    "rule_id": "PER-10-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
   },
   {
    "requirement_id": "PER-11",
    "rule_id": "PER-11-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
   },
   {
    "requirement_id": "PER-13",
    "rule_id": "PER-13-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
   },
   {
    "requirement_id": "PER-13",
    "rule_id": "PER-13-S2",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
   },
   {
    "requirement_id": "PER-14",
    "rule_id": "PER-14-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
   },
   {
    "requirement_id": "PER-15",
    "rule_id": "PER-15-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
   },
   {
    "requirement_id": "PER-16",
    "rule_id": "PER-16-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
   },
   {
    "requirement_id": "PER-17",
    "rule_id": "PER-17-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
   },
   {
    "requirement_id": "PER-19",
    "rule_id": "PER-19-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
   },
   {
    "requirement_id": "PER-21",
    "rule_id": "PER-21-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
   },
   {
    "requirement_id": "OPE-02",
    "rule_id": "OPE-02-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
   },
   {
    "requirement_id": "OPE-04",
    "rule_id": "OPE-04-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
   },
   {
    "requirement_id": "OPE-05",
    "rule_id": "OPE-05-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
   },
   {
    "requirement_id": "OPE-06",
    "rule_id": "OPE-06-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
   },
   {
    "requirement_id": "OPE-07",
    "rule_id": "OPE-07-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
   },
   {
    "requirement_id": "OPE-08",
    "rule_id": "OPE-08-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
   },
   {
    "requirement_id": "OPE-09",
    "rule_id": "OPE-09-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
   },
   {
    "requirement_id": "UND-01",
    "rule_id": "UND-01-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
   },
   {
    "requirement_id": "UND-02",
    "rule_id": "UND-02-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
   },
   {
    "requirement_id": "UND-03",
    "rule_id": "UND-03-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
   },
   {
    "requirement_id": "UND-04",
    "rule_id": "UND-04-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
   },
   {
    "requirement_id": "UND-05",
    "rule_id": "UND-05-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
   },
   {
    "requirement_id": "UND-06",
    "rule_id": "UND-06-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
   },
   {
    "requirement_id": "UND-07",
    "rule_id": "UND-07-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
   },
   {
    "requirement_id": "UND-08",
    "rule_id": "UND-08-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
   },
   {
    "requirement_id": "UND-09",
    "rule_id": "UND-09-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
   },
   {
    "requirement_id": "UND-10",
    "rule_id": "UND-10-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
   },
   {
    "requirement_id": "ROB-02",
    "rule_id": "ROB-02-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.463 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.474 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
   }
  ],
- "deterministic_digest": "773cad5ca86d79412ec4c35c37ede03db74c5b28a304bd41c65ca7dbe9be7868",
+ "deterministic_digest": "b6a305758f2b484b6ecfc4ffcd47a73d2d0a8d2a2db64fffd750728bc51a6769",
  "navigation": {
   "informative": true,
   "note": "Nicht Teil von T/S/Q und keine Anforderung aus Tabelle 3; misst Navigationshilfen für alle Lesenden.",
@@ -7991,9 +8048,7 @@
  },
  "evidence_summary": {
   "confirmed": [
-   "PER-03-D2",
    "PER-19-D1",
-   "PER-19-D3",
    "PER-20-D1",
    "UND-03-D1",
    "UND-03-D2",
@@ -8039,7 +8094,7 @@
    "ROB-02-S1"
   ],
   "counts": {
-   "confirmed": 7,
+   "confirmed": 5,
    "plausible_risk": 0,
    "unverified": 36
   },

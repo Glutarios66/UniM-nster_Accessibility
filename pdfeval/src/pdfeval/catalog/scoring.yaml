@@ -1,5 +1,5 @@
 # Versionierte Bewertungs-Konfiguration. Jede Änderung -> neue config_version.
-config_version: "1.5.0"           # 1.5.0: max_tokens_cap (abgeschnittene Antworten mit mehr Tokens wiederholen); 1.2.0: adaptive Wiederholung, Vorfilter, S-Überspringen bei festem Q, kleinere quick-Stichprobe; 1.3.0: Integrität ohne reine Farbänderungen (ADR-0012); 1.4.0: dreistufiges Urteil je Kernanforderung, Status baseline_met_with_findings (ADR-0014)
+config_version: "1.6.0"           # 1.6.0: strict_blockers deterministic, kritische S-Befunde (ADR-0025); 1.5.0: max_tokens_cap (abgeschnittene Antworten mit mehr Tokens wiederholen); 1.2.0: adaptive Wiederholung, Vorfilter, S-Überspringen bei festem Q, kleinere quick-Stichprobe; 1.3.0: Integrität ohne reine Farbänderungen (ADR-0012); 1.4.0: dreistufiges Urteil je Kernanforderung, Status baseline_met_with_findings (ADR-0014)
 weights: {core: 3, supplemental: 1}
 alpha: 0.5                       # Q = alpha*T + (1-alpha)*S
 semantic_pass_threshold: 0.75    # S-Regel pass, wenn Regelwert (Median/4 gemittelt) >= Schwelle
@@ -8,7 +8,7 @@ conformance:                     # ADR-0014: Urteil je Core Requirement; die sch
   d_met: 0.95                    # D-Regel fail, Instanzwert >= 0,95: Einzelfehler toleriert (erfüllt)
   d_minor: 0.80                  # 0,80 <= Wert < 0,95: Einzelmängel; darunter nicht erfüllt
   s_minor: 0.50                  # S-Regel unter semantic_pass_threshold, aber >= 0,50: Einzelmängel; darunter nicht erfüllt
-  strict_blockers: true          # Blocker-Anforderungen (PER-06, PER-19): jeder Fehler = nicht erfüllt
+  strict_blockers: deterministic # 1.6.0 (ADR-0025): bei Blockern (PER-06, PER-19) macht jeder Fehler einer D-Regel die Anforderung nicht erfüllt; S-Regeln werden abgestuft (Minor/Major), kritische S-Befunde sind immer nicht erfüllt. true = bis 1.5.0 jeder Fehler
 coverage_min_core: 0.8           # darunter ist Q "provisional"
 blocker_requirements: [PER-06, PER-19]
 blocker_cap: 0.40                # Blocker-Fail begrenzt Q

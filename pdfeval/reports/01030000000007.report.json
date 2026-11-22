@@ -1,22 +1,22 @@
 {
  "report_schema_version": "1.4.0",
- "generated_at": "2026-11-21T14:43:29+00:00",
+ "generated_at": "2026-11-22T02:11:51+00:00",
  "input": {
   "file": "01030000000007.pdf",
-  "sha256": "fa8605f7fed2b6333624a72526501242260c232c910a447a72b1a7e500978bc3",
+  "sha256": "00d32b2bd1ee7afa12c2e215698c0ddcf881eac9f08fb3248df40bcc1921f042",
   "pages": 1,
   "pdf_version": "1.6",
   "standard": "ua1",
   "tagged": true,
   "encrypted": false,
-  "title": "T",
+  "title": "Narratives in Chuj",
   "lang": "en",
   "extraction_errors": []
  },
  "scores": {
-  "T": 0.9811,
-  "S": 0.7523,
-  "Q": 0.8667,
+  "T": 0.9804,
+  "S": 0.8724,
+  "Q": 0.9264,
   "q_status": "computed",
   "alpha": 0.5,
   "weights": {
@@ -26,13 +26,13 @@
   "coverage": {
    "core": 1.0,
    "core_counts": {
-    "applicable": 19,
-    "tested": 19
+    "applicable": 17,
+    "tested": 17
    },
    "supplemental": 1.0,
    "supplemental_counts": {
-    "applicable": 4,
-    "tested": 4
+    "applicable": 6,
+    "tested": 6
    },
    "overall": 1.0,
    "technical": 1.0,
@@ -43,17 +43,17 @@
   "conformance_status_strict": "baseline_not_met",
   "S_basis": {
    "rules_scored": 14,
-   "items_scored": 21,
+   "items_scored": 23,
    "items_inconclusive": 0,
-   "items_genai": 21,
+   "items_genai": 23,
    "items_deterministic": 0,
-   "items_borderline": 6,
+   "items_borderline": 7,
    "items_repeated": 0
   }
  },
- "conformance_status": "baseline_not_met",
+ "conformance_status": "baseline_met_with_findings",
  "conformance_disclaimer": "Der Konformitätsstatus ist eine Aussage dieses Evaluationsframeworks über die 43 synthetisierten Anforderungen. Er ist KEINE PDF/UA- oder WCAG-Zertifizierung. WCAG 3 ist ein Arbeitsentwurf; Bronze/Silver/Gold werden nicht als offizielle Stufen verwendet.",
- "headline_status": "baseline_not_met",
+ "headline_status": "baseline_met_with_findings",
  "integrity": {
   "performed": false,
   "status": "not_performed",
@@ -156,7 +156,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -273,7 +274,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -375,7 +377,7 @@
     },
     {
      "rule_id": "PER-03-D2",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Artefakte sind korrekt gekennzeichnet und nicht verschachtelt",
      "test_type": "D",
      "implementation": "artifact_properties_valid",
@@ -449,7 +451,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -483,7 +486,7 @@
      "findings": [
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.1|1: 11 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.1|1: 13 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.1|1",
@@ -493,7 +496,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.1|2: 11 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.1|2: 13 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.1|2",
@@ -540,7 +543,7 @@
    "title_de": "Bildunterschriften",
    "principle": "perceivable",
    "guideline": "1.1 Text Alternatives",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -674,7 +677,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -838,7 +842,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -947,7 +952,7 @@
      "findings": [
       {
        "status": "pass",
-       "message": "/StructTreeRoot vorhanden; 11 Strukturelemente",
+       "message": "/StructTreeRoot vorhanden; 13 Strukturelemente",
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": "Catalog /StructTreeRoot",
@@ -1043,7 +1048,7 @@
       },
       {
        "status": "pass",
-       "message": "'P' (3×, Namespace http://iso.org/pdf/ssn)",
+       "message": "'P' (5×, Namespace http://iso.org/pdf/ssn)",
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
@@ -1090,7 +1095,7 @@
      "status": "pass",
      "score": 1.0,
      "instances": {
-      "pass": 10,
+      "pass": 12,
       "fail": 0,
       "not_applicable": 0,
       "inconclusive": 0
@@ -1188,6 +1193,26 @@
       },
       {
        "status": "pass",
+       "message": "konsistent",
+       "method": "structural:pikepdf+pdfminer",
+       "page": 1,
+       "object": "MCID 9",
+       "element": "P #11 26 0 R (Document/Sect/P)",
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "konsistent",
+       "method": "structural:pikepdf+pdfminer",
+       "page": 1,
+       "object": "MCID 10",
+       "element": "P #12 27 0 R (Document/Sect/P)",
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
        "message": "OBJR/StructParent konsistent",
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
@@ -1252,7 +1277,7 @@
       },
       {
        "status": "pass",
-       "message": "keine leeren Elemente unter 11",
+       "message": "keine leeren Elemente unter 13",
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
@@ -1318,7 +1343,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.1|6: 11 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.1|6: 13 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.1|6",
@@ -1328,7 +1353,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.1|7: 11 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.1|7: 13 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.1|7",
@@ -1348,7 +1373,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.1|12: 11 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.1|12: 13 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.1|12",
@@ -1516,8 +1541,8 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Die Gruppierung in Sects entspricht den sichtbaren inhaltlichen Abschnitten: Chapter 2, Narratives in Chuj und Introduction to the Texts sind jeweils als eigene Sektionen mit zugehörigen Überschriften und Absätzen strukturiert.",
-        "evidence": "Strukturbaum: Document > Sect (H1 Chapter 2), Sect (H1 Narratives in Chuj + P), Sect (H1 Introduction to the Texts + P).",
+        "rationale": "Die Gruppierung im Strukturbaum bildet die sichtbaren Abschnitte der Seite vollständig und sinnvoll ab: Die Überschrift 'Chapter 2' ist als eigene Sektion strukturiert, ebenso 'Narratives in Chuj' mit den zugehörigen Absätzen und 'Introduction to the Texts' mit den drei folgenden Absätzen. Es gibt keine Vermischung oder grobe Fehler.",
+        "evidence": "Drei Sects mit H1 'Chapter 2', 'Narratives in Chuj' und 'Introduction to the Texts'; die zugehörigen P-Blöcke sind jeweils korrekt untergeordnet.",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
@@ -1525,7 +1550,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -1756,7 +1782,8 @@
         "borderline": true
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -1800,7 +1827,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.4.4|1: 11 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.4.4|1: 13 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.4.4|1",
@@ -1863,9 +1890,9 @@
    "discrepancies": [],
    "applicable": true,
    "tested": true,
-   "status": "fail",
+   "status": "pass",
    "t_score": 1.0,
-   "s_score": 0.5,
+   "s_score": 1.0,
    "rules": [
     {
      "rule_id": "PER-09-D1",
@@ -1876,7 +1903,7 @@
      "status": "pass",
      "score": 1.0,
      "instances": {
-      "pass": 9,
+      "pass": 11,
       "fail": 0,
       "not_applicable": 0,
       "inconclusive": 0
@@ -1971,6 +1998,26 @@
        "element": null,
        "evidence": "Two of the stories are ultimately of foreign origin, but their origins are not t",
        "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "genau einmal erreichbar",
+       "method": "structural:pikepdf+pdfminer",
+       "page": 1,
+       "object": "MCID 9",
+       "element": null,
+       "evidence": "The other tale, Coyote and Rabbit [CAC 002 R027], is probably ultimately of Afri",
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "genau einmal erreichbar",
+       "method": "structural:pikepdf+pdfminer",
+       "page": 1,
+       "object": "MCID 10",
+       "element": null,
+       "evidence": "A third story, Friend of the Animals [CAC 002 R020], expresses such a universal ",
+       "hint": null
       }
      ],
      "findings_truncated": false,
@@ -2007,7 +2054,7 @@
      "findings": [
       {
        "status": "pass",
-       "message": "0 von 6 Übergängen innerhalb einer Spalte springen nach oben (0%, Schwelle 20 %)",
+       "message": "0 von 8 Übergängen innerhalb einer Spalte springen nach oben (0%, Schwelle 20 %)",
        "method": "heuristic:layout",
        "page": 1,
        "object": null,
@@ -2082,8 +2129,8 @@
      "title": "Linearisierte Abfolge entspricht der Lesereihenfolge des Seitenbilds",
      "test_type": "S",
      "implementation": "semantic:reading_order",
-     "status": "fail",
-     "score": 0.5,
+     "status": "pass",
+     "score": 1.0,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -2102,21 +2149,22 @@
         "page": 1,
         "element": null,
         "status": "scored",
-        "median": 2.0,
+        "median": 4.0,
         "scores": [
-         2
+         4
         ],
         "score_range": 0,
-        "rationale": "Die linearisierte Abfolge weist einen groben Fehler auf: Der Absatz mit Drop Cap ist in zwei Teile zerlegt, wobei der Teil 'his collection...' vor dem Drop-Cap-Buchstaben 'T' steht. Die korrekte Lesereihenfolge wäre 'T' + 'his collection...' + 'broad variety...'. Alle anderen Elemente (Überschriften, Absätze) folgen der natürlichen Lesereihenfolge.",
-        "evidence": "Strukturbaum: 3. [P] 'his collection...' vor 4. [P] 'T broad variety...' – das Drop-Cap 'T' müsste vor 'his' stehen.",
+        "rationale": "Die linearisierte Abfolge der Textblöcke entspricht der natürlichen Lesereihenfolge des Seitenbilds: Kapitelüberschrift, Titel, erster Absatz, Zwischenüberschrift und weitere Absätze. Es gibt keine Spalten oder Seitenleisten. Die Aufteilung des ersten Absatzes in zwei [P]-Elemente (wegen des Drop-Cap) ist eine Segmentierungsbesonderheit, beeinflusst aber nicht die Reihenfolge der Blöcke.",
+        "evidence": "Reihenfolge im Strukturbaum: [H1] Chapter 2, [H1] Narratives in Chuj, [P] his collection..., [P] T broad variety..., [H1] Introduction to the Texts, [P] Two of the stories..., [P] The other tale..., [P] A third story... – entspricht der visuellen Anordnung.",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
-        "borderline": true
+        "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2131,11 +2179,11 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": "plausible_risk"
+     "evidence_class": null
     }
    ],
    "action_hints": [],
-   "assessment": "minor"
+   "assessment": "met"
   },
   {
    "id": "PER-10",
@@ -2185,7 +2233,7 @@
      "findings": [
       {
        "status": "pass",
-       "message": "3 P-Elemente bei 1695 Textzeichen",
+       "message": "5 P-Elemente bei 1695 Textzeichen",
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
@@ -2254,8 +2302,8 @@
          3
         ],
         "score_range": 0,
-        "rationale": "Der erste Absatz ist fälschlich in zwei P-Elemente getrennt (P1 und P2), obwohl er im Bild zusammenhängend ist. Dies ist eine einzelne falsche Absatzgrenze, daher eine kleine Abweichung.",
-        "evidence": "P1: 'his collection of six narratives told in Chuj demonstrates the' und P2: 'T broad variety of stories people tell one another...' – im Bild beginnt der Absatz mit einem Dropcap 'T' und läuft durchgehend weiter.",
+        "rationale": "Die Absatzstruktur ist bis auf eine Abweichung korrekt. Der Drop-Cap-Buchstabe 'T' wurde fälschlich als eigener Absatz (P1) vom restlichen Absatz (P2) getrennt, obwohl er zum ersten Wort 'This' gehört. Alle übrigen Absätze sind korrekt abgegrenzt.",
+        "evidence": "P1: 'his collection of six narratives told in Chuj demonstrates the' und P2: 'T broad variety...' – im Bild ist der Absatz als 'THIS COLLECTION...' mit einem großen Initialbuchstaben 'T' dargestellt, der nicht als separater Absatz behandelt werden darf.",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
@@ -2263,7 +2311,8 @@
         "borderline": true
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2290,7 +2339,7 @@
    "title_de": "Listen",
    "principle": "perceivable",
    "guideline": "1.3 Adaptable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -2425,7 +2474,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2575,7 +2625,7 @@
    "title_de": "Tabellen und Zellbeziehungen",
    "principle": "perceivable",
    "guideline": "1.3 Adaptable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -2756,7 +2806,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2794,7 +2845,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2998,7 +3050,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3125,7 +3178,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3271,7 +3325,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3379,7 +3434,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3686,7 +3742,7 @@
    "rules": [
     {
      "rule_id": "PER-19-D1",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Alle verwendeten Zeichen haben eine Unicode-Abbildung",
      "test_type": "D",
      "implementation": "unicode_mapping",
@@ -3742,7 +3798,7 @@
     },
     {
      "rule_id": "PER-19-D2",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Seiten mit Bildinhalt haben eine Textschicht",
      "test_type": "D",
      "implementation": "text_layer_present",
@@ -3785,7 +3841,7 @@
     },
     {
      "rule_id": "PER-19-D3",
-     "version": "1.1.0",
+     "version": "1.3.0",
      "title": "Extrahierbarer Text entspricht dem Seitenbild (OCR-Abgleich)",
      "test_type": "D",
      "implementation": "text_matches_image",
@@ -3800,7 +3856,7 @@
      "findings": [
       {
        "status": "pass",
-       "message": "100% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng)",
+       "message": "100% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng+deu)",
        "method": "ocr:tesseract",
        "page": 1,
        "object": null,
@@ -3829,7 +3885,7 @@
     },
     {
      "rule_id": "PER-19-S1",
-     "version": "1.2.0",
+     "version": "1.3.0",
      "title": "Text der Seite ist korrekt und vollständig extrahierbar",
      "test_type": "S",
      "implementation": "semantic:text_image",
@@ -3858,16 +3914,17 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder.",
-        "evidence": "Der Text im Bild stimmt mit dem extrahierten Text überein, keine offensichtlichen Fehler.",
-        "confidence": 1.0,
+        "rationale": "Keine Fehler: Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Es sind keine falschen Zeichen, fehlenden Wörter oder bedeutungsverändernden Abweichungen feststellbar. Zeilenumbrüche und Silbentrennungen entsprechen dem Original.",
+        "evidence": "Der extrahierte Text stimmt mit dem Bild überein, z. B. 'T\\nhis collection of six narratives told in Chuj demonstrates the' und 'tra-\\ndition' sowie 'ep-\\nisodes' sind korrekt als Silbentrennung übernommen.",
+        "confidence": 0.98,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3911,7 +3968,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.21.4.1|2: 212 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.21.4.1|2: 282 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.21.4.1|2",
@@ -3931,7 +3988,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.21.5|1: 212 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.21.5|1: 282 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.21.5|1",
@@ -3941,7 +3998,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.21.7|1: 212 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.21.7|1: 282 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.21.7|1",
@@ -3951,7 +4008,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.21.7|2: 212 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.21.7|2: 282 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.21.7|2",
@@ -3961,7 +4018,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.21.8|1: 212 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.21.8|1: 282 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.21.8|1",
@@ -4191,7 +4248,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4336,7 +4394,7 @@
    "title_de": "Zeitlimits und Bewegung",
    "principle": "operable",
    "guideline": "2.2 Enough Time",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -4421,7 +4479,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4534,9 +4593,9 @@
    "discrepancies": [],
    "applicable": true,
    "tested": true,
-   "status": "fail",
+   "status": "pass",
    "t_score": 1.0,
-   "s_score": 0.0,
+   "s_score": 1.0,
    "rules": [
     {
      "rule_id": "OPE-04-D1",
@@ -4555,7 +4614,7 @@
      "findings": [
       {
        "status": "pass",
-       "message": "XMP vorhanden, dc:title = 'T'",
+       "message": "XMP vorhanden, dc:title = 'Narratives in Chuj'",
        "method": "structural:pikepdf",
        "page": null,
        "object": "Catalog /Metadata",
@@ -4596,7 +4655,7 @@
     },
     {
      "rule_id": "OPE-04-D2",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Titel ist kein Platzhalter",
      "test_type": "D",
      "implementation": "title_not_placeholder",
@@ -4611,7 +4670,7 @@
      "findings": [
       {
        "status": "pass",
-       "message": "Titel 'T'",
+       "message": "Titel 'Narratives in Chuj'",
        "method": "structural:pikepdf",
        "page": null,
        "object": null,
@@ -4643,8 +4702,8 @@
      "title": "Titel beschreibt das Dokument",
      "test_type": "S",
      "implementation": "semantic:title",
-     "status": "fail",
-     "score": 0.0,
+     "status": "pass",
+     "score": 1.0,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -4663,21 +4722,22 @@
         "page": 1,
         "element": null,
         "status": "scored",
-        "median": 0.0,
+        "median": 4.0,
         "scores": [
-         0
+         4
         ],
         "score_range": 0,
-        "rationale": "Der Titel 'T' ist ein einzelner Buchstabe ohne Bezug zum Dokumentinhalt. Er beschreibt weder Thema noch Zweck des Dokuments.",
-        "evidence": "Titel: T; Erste Überschriften: ['Chapter 2', 'Narratives in Chuj', 'Introduction to the Texts']",
-        "confidence": 0.95,
+        "rationale": "Der Titel 'Narratives in Chuj' benennt präzise das Thema (Erzählungen) und die Sprache (Chuj) des Dokuments. Er ist eindeutig und beschreibend, ohne unspezifisch zu sein.",
+        "evidence": "Titel: 'Narratives in Chuj'; Überschriften: 'Chapter 2', 'Narratives in Chuj', 'Introduction to the Texts'",
+        "confidence": 1.0,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4692,7 +4752,7 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": "plausible_risk"
+     "evidence_class": null
     },
     {
      "rule_id": "OPE-04-V1",
@@ -4757,7 +4817,7 @@
     }
    ],
    "action_hints": [],
-   "assessment": "not_met"
+   "assessment": "met"
   },
   {
    "id": "OPE-05",
@@ -4765,7 +4825,7 @@
    "title_de": "Lesezeichen, TOC, Seitenlabels",
    "principle": "operable",
    "guideline": "2.4 Navigable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -4978,7 +5038,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -5043,7 +5104,7 @@
    "title_de": "Aussagekräftige Überschriften und Labels",
    "principle": "operable",
    "guideline": "2.4 Navigable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "S",
    "blocker": false,
    "report_only": false,
@@ -5065,7 +5126,7 @@
    "tested": true,
    "status": "fail",
    "t_score": null,
-   "s_score": 0.5833,
+   "s_score": 0.6667,
    "rules": [
     {
      "rule_id": "OPE-06-S1",
@@ -5074,7 +5135,7 @@
      "test_type": "S",
      "implementation": "semantic:heading_descriptive",
      "status": "fail",
-     "score": 0.5833,
+     "score": 0.6667,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -5129,21 +5190,22 @@
         "page": 1,
         "element": "H1 #9 24 0 R (Document/Sect/H1)",
         "status": "scored",
-        "median": 3.0,
+        "median": 4.0,
         "scores": [
-         3
+         4
         ],
         "score_range": 0,
-        "rationale": "Die Überschrift benennt den Zweck des Abschnitts (Einführung) und das Thema (Texte), ist aber nicht präzise genug, um den konkreten Inhalt der Einführung zu beschreiben. Sie ist beschreibend, aber leicht unpräzise.",
-        "evidence": "Überschrift: 'Introduction to the Texts'",
-        "confidence": 0.9,
+        "rationale": "Die Überschrift 'Introduction to the Texts' benennt präzise den Zweck des Abschnitts, der die Texte und ihre Ursprünge einführt.",
+        "evidence": "Überschrift: 'Introduction to the Texts'; folgender Inhalt behandelt die Herkunft zweier Geschichten.",
+        "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
-        "borderline": true
+        "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -5192,7 +5254,7 @@
    "tested": true,
    "status": "pass",
    "t_score": 1.0,
-   "s_score": 1.0,
+   "s_score": 0.75,
    "rules": [
     {
      "rule_id": "OPE-07-D1",
@@ -5284,12 +5346,12 @@
     },
     {
      "rule_id": "OPE-07-S1",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Linkzweck ist aus Linktext und Kontext verständlich",
      "test_type": "S",
      "implementation": "semantic:link_purpose",
      "status": "pass",
-     "score": 1.0,
+     "score": 0.75,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -5308,21 +5370,22 @@
         "page": 1,
         "element": "Link #7 22 0 R (Document/Sect/P/Link)",
         "status": "scored",
-        "median": 4.0,
+        "median": 3.0,
         "scores": [
-         4
+         3
         ],
         "score_range": 0,
-        "rationale": "Der Linktext ist die vollständige URL, die den Zweck eindeutig angibt.",
-        "evidence": "Linktext: www.ailla.utexas.org",
-        "confidence": 1.0,
+        "rationale": "Der Linktext ist eine URL, die allein keinen eindeutigen Zweck erkennen lässt. Der programmatische Kontext (der umgebende Satz) benennt jedoch explizit das 'Archive of the Indigenous Languages of Latin America' und erklärt, dass der Link für weitere Sprachproben dient. Damit ist der Zweck aus Linktext und Kontext eindeutig erschließbar (SC 2.4.4).",
+        "evidence": "Linktext: 'www.ailla.utexas.org' im Satz: 'See the Archive of the Indigenous Languages of Latin America, www.ailla.utexas.org, for these and other samples of Chuj speech recorded during field work'",
+        "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
-        "borderline": false
+        "borderline": true
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -5499,7 +5562,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -5654,7 +5718,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -5680,7 +5745,7 @@
    "title_de": "Zielgröße und Abstand",
    "principle": "operable",
    "guideline": "2.5 Input Modalities",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "D",
    "blocker": false,
    "report_only": false,
@@ -5872,7 +5937,7 @@
      "status": "pass",
      "score": 1.0,
      "instances": {
-      "pass": 2,
+      "pass": 4,
       "fail": 0,
       "not_applicable": 0,
       "inconclusive": 0
@@ -5890,12 +5955,32 @@
       },
       {
        "status": "pass",
-       "message": "wirksame Sprache en, erkannt en (Konfidenz 0.901)",
+       "message": "wirksame Sprache en, erkannt en (Konfidenz 0.9)",
        "method": "langid:stopwords",
        "page": 1,
        "object": null,
        "element": "P #10 25 0 R (Document/Sect/P)",
        "evidence": "Two of the stories are ultimately of foreign origin, but their origins are not t",
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "wirksame Sprache en, erkannt en (Konfidenz 0.878)",
+       "method": "langid:stopwords",
+       "page": 1,
+       "object": null,
+       "element": "P #11 26 0 R (Document/Sect/P)",
+       "evidence": "The other tale, Coyote and Rabbit [CAC 002 R027], is probably ultimately of Afri",
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "wirksame Sprache en, erkannt en (Konfidenz 0.63)",
+       "method": "langid:stopwords",
+       "page": 1,
+       "object": null,
+       "element": "P #12 27 0 R (Document/Sect/P)",
+       "evidence": "A third story, Friend of the Animals [CAC 002 R020], expresses such a universal ",
        "hint": null
       }
      ],
@@ -5933,9 +6018,9 @@
      "findings": [],
      "findings_truncated": false,
      "semantic": {
-      "applicable_items": 2,
-      "sampled_items": 2,
-      "coverage": 1.0,
+      "applicable_items": 4,
+      "sampled_items": 3,
+      "coverage": 0.75,
       "items": [
        {
         "item_id": "elem#6",
@@ -5965,16 +6050,35 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Die Passage ist vollständig in Englisch verfasst und die wirksame Sprachangabe ist 'en', was der tatsächlichen Sprache entspricht. Es gibt keine Anzeichen für falsche oder fehlende Sprachauszeichnung.",
-        "evidence": "Wirksame Sprachangabe: en; Text: 'Two of the stories are ultimately of foreign origin...' (durchgehend Englisch)",
-        "confidence": 0.95,
+        "rationale": "Die Passage ist vollständig auf Englisch verfasst und die wirksame Sprachangabe 'en' ist korrekt. Es gibt keine Anzeichen für falsche oder fehlende Sprachauszeichnungen.",
+        "evidence": "Text: 'Two of the stories are ultimately of foreign origin...' – Wirksame Sprachangabe: en",
+        "confidence": 1.0,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       },
+       {
+        "item_id": "elem#12",
+        "page": 1,
+        "element": "P #12 27 0 R (Document/Sect/P)",
+        "status": "scored",
+        "median": 4.0,
+        "scores": [
+         4
+        ],
+        "score_range": 0,
+        "rationale": "Die Passage ist vollständig in englischer Sprache verfasst und die wirksame Sprachangabe ist 'en', was der tatsächlichen Sprache entspricht. Es gibt keine Abweichungen oder Lücken.",
+        "evidence": "Wirksame Sprachangabe: en; Text: 'A third story, Friend of the Animals [CAC 002 R020], expresses such a universal theme that it could possibly be of foreign origin as well, but it has'",
+        "confidence": 1.0,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6019,7 +6123,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.2|21: 11 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.2|21: 13 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.2|21",
@@ -6029,7 +6133,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.2|22: 11 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.2|22: 13 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.2|22",
@@ -6039,7 +6143,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.2|23: 11 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.2|23: 13 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.2|23",
@@ -6069,7 +6173,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.2|30: 11 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.2|30: 13 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.2|30",
@@ -6079,7 +6183,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.2|31: 11 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.2|31: 13 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.2|31",
@@ -6089,7 +6193,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.2|32: 11 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.2|32: 13 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.2|32",
@@ -6222,7 +6326,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6270,7 +6375,7 @@
    "rules": [
     {
      "rule_id": "UND-03-D1",
-     "version": "1.1.0",
+     "version": "1.2.0",
      "title": "Keine verlorenen oder zerlegten Zeichen",
      "test_type": "D",
      "implementation": "diacritics_integrity",
@@ -6415,7 +6520,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6463,7 +6569,7 @@
    "tested": true,
    "status": "fail",
    "t_score": 0.0,
-   "s_score": 0.3333,
+   "s_score": 0.5,
    "rules": [
     {
      "rule_id": "UND-04-D1",
@@ -6555,7 +6661,7 @@
      "test_type": "S",
      "implementation": "semantic:abbreviations",
      "status": "fail",
-     "score": 0.3333,
+     "score": 0.5,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -6588,7 +6694,7 @@
         "borderline": false
        },
        {
-        "item_id": "abbr R022",
+        "item_id": "abbr CAC",
         "page": null,
         "element": null,
         "status": "scored",
@@ -6597,8 +6703,8 @@
          0
         ],
         "score_range": 0,
-        "rationale": "Die Abkürzung R022 wird im Kontext nicht erklärt und ihre Bedeutung ist aus dem umgebenden Text nicht erschließbar. Sie erscheint lediglich als Teil einer Referenz in eckigen Klammern, ohne dass klar wird, wofür sie steht.",
-        "evidence": "[CAC 002 R022] – keine Erläuterung der Abkürzung im Text",
+        "rationale": "Die Abkürzung CAC wird im Text ohne Erklärung verwendet. Der Kontext deutet lediglich auf eine Referenz hin, aber die Bedeutung der Abkürzung selbst ist nicht erschließbar.",
+        "evidence": "[CAC 002 R022]",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
@@ -6606,25 +6712,26 @@
         "borderline": false
        },
        {
-        "item_id": "abbr R020",
+        "item_id": "abbr R027",
         "page": null,
         "element": null,
         "status": "scored",
-        "median": 0.0,
+        "median": 2.0,
         "scores": [
-         0
+         2
         ],
         "score_range": 0,
-        "rationale": "Die Abkürzung R020 ist ein reiner Code ohne Erklärung. Die Bedeutung ist aus dem Kontext nicht erschließbar, da es sich um eine interne Referenznummer handelt, deren Bedeutung nicht erläutert wird.",
-        "evidence": "Abkürzung: R020, Kontext: 'Friend of the Animals [CAC 002 R020]' – keine Erklärung der Bedeutung.",
-        "confidence": 0.95,
+        "rationale": "Die Abkürzung R027 wird nicht erklärt. Aus dem Kontext ist ersichtlich, dass es sich um eine Referenznummer für das Märchen handelt, aber die genaue Bedeutung von 'R' und der Nummer bleibt unklar. Daher ist die Bedeutung nur teilweise erschließbar.",
+        "evidence": "[CAC 002 R027] im Kontext 'The other tale, Coyote and Rabbit [CAC 002 R027]'",
+        "confidence": 0.9,
         "reason": null,
         "method": "genai",
         "runs": 1,
-        "borderline": false
+        "borderline": true
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6690,8 +6797,8 @@
      "findings": [],
      "findings_truncated": false,
      "semantic": {
-      "applicable_items": 2,
-      "sampled_items": 2,
+      "applicable_items": 3,
+      "sampled_items": 3,
       "coverage": 1.0,
       "items": [
        {
@@ -6722,8 +6829,26 @@
          3
         ],
         "score_range": 0,
-        "rationale": "Der Text ist für eine gebildete Zielgruppe gut verständlich, weist jedoch lange Sätze und einige Fachbegriffe auf, die die Lesbarkeit leicht erschweren.",
-        "evidence": "Mittlere Satzlänge 35.4 Wörter; Beispiel: 'It is the classic Greek tale of a couple whose child is destined to kill his father and how that came about, including the solution to a famous riddle...'",
+        "rationale": "Der Text ist inhaltlich klar strukturiert und für eine akademische Zielgruppe gut verständlich, weist jedoch lange Satzgefüge und fachspezifische Verweise auf, die die Lesbarkeit für ein breiteres Publikum leicht erschweren.",
+        "evidence": "Mittlere Satzlänge 34.3 Wörter; Beispiel: 'It is the classic Greek tale of a couple whose child is destined to kill his father and how that came about, including the solution to a famous riddle: What animal walks on four legs at dawn, on two legs at noon, and on three legs in the evening?'",
+        "confidence": 0.8,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": true
+       },
+       {
+        "item_id": "elem#11",
+        "page": 1,
+        "element": "P #11 26 0 R (Document/Sect/P)",
+        "status": "scored",
+        "median": 3.0,
+        "scores": [
+         3
+        ],
+        "score_range": 0,
+        "rationale": "Der Text ist fachlich präzise und für die Zielgruppe (vermutlich akademisch) gut verständlich, weist jedoch komplexe Satzstrukturen und eingeschobene Referenzen auf, die die Lesbarkeit leicht erschweren.",
+        "evidence": "Mittlere Satzlänge 23.8 Wörter; Beispiel: 'The other tale, Coyote and Rabbit [CAC 002 R027], is probably ultimately of African origin, although some of its episodes are traditional in the American South...'",
         "confidence": 0.8,
         "reason": null,
         "method": "genai",
@@ -6731,7 +6856,8 @@
         "borderline": true
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6796,7 +6922,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6819,7 +6946,7 @@
    "title_de": "Vorhersehbare Interaktion",
    "principle": "understandable",
    "guideline": "3.2 Predictable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -6908,7 +7035,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -7024,7 +7152,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -7184,7 +7313,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -7210,7 +7340,7 @@
    "title_de": "Wiederholte Eingabe, Authentifizierung",
    "principle": "understandable",
    "guideline": "3.3 Input Assistance",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -7299,7 +7429,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -7525,7 +7656,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -7707,7 +7839,7 @@
     "failed": 1,
     "description": "The value of \"pdfuaid:part\" shall be the part number of the International Standard to which the file conforms",
     "contexts": [
-     "root/document[0]/metadata[0](32 0 obj PDMetadata)/XMPPackage[0]/PDFUAIdentification[0]"
+     "root/document[0]/metadata[0](34 0 obj PDMetadata)/XMPPackage[0]/PDFUAIdentification[0]"
     ],
     "reason": "Konformitätskennzeichnung (pdfuaid) – keine der 43 Anforderungen; Status separat berichtet"
    },
@@ -7739,7 +7871,7 @@
     "failed": 1,
     "description": "The value of \"pdfuaid:rev\" shall be \"2024\"",
     "contexts": [
-     "root/document[0]/metadata[0](32 0 obj PDMetadata)/XMPPackage[0]/PDFUAIdentification[0]"
+     "root/document[0]/metadata[0](34 0 obj PDMetadata)/XMPPackage[0]/PDFUAIdentification[0]"
     ],
     "reason": "Konformitätskennzeichnung (pdfuaid) – keine der 43 Anforderungen; Status separat berichtet"
    },
@@ -7825,19 +7957,19 @@
   "independence_warning": null,
   "warnings": [],
   "totals": {
-   "calls": 5,
-   "cached_responses": 16,
+   "calls": 1,
+   "cached_responses": 22,
    "invalid_outputs": 0,
-   "input_tokens": 4050,
-   "output_tokens": 3549,
+   "input_tokens": 1935,
+   "output_tokens": 1642,
    "cost_usd": 0,
-   "credits": 0.00156072,
-   "unigpt_reported_cost": 0.0045372,
+   "credits": 0.00073066,
+   "unigpt_reported_cost": 0.0024943,
    "proxy_cost_by_unit": {},
-   "items_genai": 21,
+   "items_genai": 23,
    "items_deterministic": 0,
    "items_repeated": 0,
-   "items_borderline": 6
+   "items_borderline": 7
   },
   "calls": [
    {
@@ -7846,7 +7978,7 @@
     "item": "document",
     "run": 0,
     "status": "ok",
-    "cached": false,
+    "cached": true,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
@@ -7854,14 +7986,14 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 243,
-     "credits": 0.00023772,
-     "unigpt_reported_cost": 0.0006186
+     "reasoning_tokens": 307,
+     "credits": 0.00027524,
+     "unigpt_reported_cost": 0.0008678
     },
-    "input_tokens": 982,
-    "output_tokens": 358,
+    "input_tokens": 0,
+    "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 2.453,
+    "latency_s": 3.061,
     "prompt_version": "eval-template-1.1/1.1"
    },
    {
@@ -7894,7 +8026,7 @@
     "item": "page 1",
     "run": 0,
     "status": "ok",
-    "cached": false,
+    "cached": true,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
@@ -7902,14 +8034,14 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 977,
-     "credits": 0.00045682,
-     "unigpt_reported_cost": 0.0012859
+     "reasoning_tokens": 1782,
+     "credits": 0.00070616,
+     "unigpt_reported_cost": 0.0024067999999999997
     },
-    "input_tokens": 973,
-    "output_tokens": 1145,
+    "input_tokens": 0,
+    "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 5.352,
+    "latency_s": 11.982,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
@@ -7918,7 +8050,7 @@
     "item": "page 1",
     "run": 0,
     "status": "ok",
-    "cached": false,
+    "cached": true,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
@@ -7926,14 +8058,14 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 1155,
-     "credits": 0.00049168,
-     "unigpt_reported_cost": 0.0015256
+     "reasoning_tokens": 535,
+     "credits": 0.0003402,
+     "unigpt_reported_cost": 0.0009846
     },
-    "input_tokens": 940,
-    "output_tokens": 1286,
+    "input_tokens": 0,
+    "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 5.305,
+    "latency_s": 4.671,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
@@ -7962,11 +8094,11 @@
    },
    {
     "rule": "PER-19-S1",
-    "rule_version": "1.2.0",
+    "rule_version": "1.3.0",
     "item": "page 1",
     "run": 0,
     "status": "ok",
-    "cached": true,
+    "cached": false,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
@@ -7974,15 +8106,15 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 434,
-     "credits": 0.00036218,
-     "unigpt_reported_cost": 0.0010631
+     "reasoning_tokens": 1489,
+     "credits": 0.00073066,
+     "unigpt_reported_cost": 0.0024942999999999996
     },
-    "input_tokens": 0,
-    "output_tokens": 0,
+    "input_tokens": 1935,
+    "output_tokens": 1642,
     "cost_usd": 0.0,
-    "latency_s": 2.913,
-    "prompt_version": "eval-template-1.1/1.3"
+    "latency_s": 6.323,
+    "prompt_version": "eval-template-1.1/1.4"
    },
    {
     "rule": "OPE-04-S1",
@@ -7998,14 +8130,14 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 472,
-     "credits": 0.00026684,
-     "unigpt_reported_cost": 0.0007225999999999999
+     "reasoning_tokens": 317,
+     "credits": 0.000231,
+     "unigpt_reported_cost": 0.0007098
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 3.126,
+    "latency_s": 1.943,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
@@ -8086,7 +8218,7 @@
     "item": "heading#9",
     "run": 0,
     "status": "ok",
-    "cached": false,
+    "cached": true,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
@@ -8094,19 +8226,19 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 302,
-     "credits": 0.00019208,
-     "unigpt_reported_cost": 0.0005708
+     "reasoning_tokens": 86,
+     "credits": 0.00013594,
+     "unigpt_reported_cost": 0.00037029999999999995
     },
-    "input_tokens": 580,
-    "output_tokens": 396,
+    "input_tokens": 0,
+    "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 1.779,
+    "latency_s": 1.257,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "OPE-07-S1",
-    "rule_version": "1.0.0",
+    "rule_version": "1.1.0",
     "item": "link p1#0",
     "run": 0,
     "status": "ok",
@@ -8118,15 +8250,15 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 387,
-     "credits": 0.00020356,
-     "unigpt_reported_cost": 0.0006118
+     "reasoning_tokens": 309,
+     "credits": 0.00025228,
+     "unigpt_reported_cost": 0.0006705999999999999
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 2.108,
-    "prompt_version": "eval-template-1.1/1.0"
+    "latency_s": 2.992,
+    "prompt_version": "eval-template-1.1/1.1"
    },
    {
     "rule": "UND-01-S1",
@@ -8166,14 +8298,38 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 495,
-     "credits": 0.00026068,
-     "unigpt_reported_cost": 0.0008158
+     "reasoning_tokens": 117,
+     "credits": 0.00014616,
+     "unigpt_reported_cost": 0.0004068
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 3.074,
+    "latency_s": 1.367,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "UND-01-S1",
+    "rule_version": "1.0.0",
+    "item": "elem#12",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 282,
+     "credits": 0.00018746,
+     "unigpt_reported_cost": 0.0005543
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 2.186,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
@@ -8251,31 +8407,7 @@
    {
     "rule": "UND-04-S1",
     "rule_version": "1.0.0",
-    "item": "abbr R022",
-    "run": 0,
-    "status": "ok",
-    "cached": false,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "reasoning_effort": "not sent (model default)",
-     "finish_reason": "stop",
-     "reasoning_tokens": 264,
-     "credits": 0.00018242,
-     "unigpt_reported_cost": 0.0005363
-    },
-    "input_tokens": 575,
-    "output_tokens": 364,
-    "cost_usd": 0.0,
-    "latency_s": 1.714,
-    "prompt_version": "eval-template-1.1/1.0"
-   },
-   {
-    "rule": "UND-04-S1",
-    "rule_version": "1.0.0",
-    "item": "abbr R020",
+    "item": "abbr CAC",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -8286,14 +8418,38 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 215,
-     "credits": 0.00016688,
-     "unigpt_reported_cost": 0.0004808
+     "reasoning_tokens": 346,
+     "credits": 0.00019684,
+     "unigpt_reported_cost": 0.0005878
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 1.719,
+    "latency_s": 2.269,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "UND-04-S1",
+    "rule_version": "1.0.0",
+    "item": "abbr R027",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 604,
+     "credits": 0.00028084,
+     "unigpt_reported_cost": 0.0008877999999999999
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 4.028,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
@@ -8334,27 +8490,51 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 1188,
-     "credits": 0.00047964,
-     "unigpt_reported_cost": 0.0015978
+     "reasoning_tokens": 271,
+     "credits": 0.00020734,
+     "unigpt_reported_cost": 0.0006253
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 6.602,
+    "latency_s": 2.488,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "UND-05-S1",
+    "rule_version": "1.0.0",
+    "item": "elem#11",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 130,
+     "credits": 0.0001666,
+     "unigpt_reported_cost": 0.0004798
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 1.431,
     "prompt_version": "eval-template-1.1/1.0"
    }
   ],
   "status": "real_model"
  },
  "methodology": {
-  "catalog_version": "1.11.0",
-  "catalog_digest": "1cb2e8dc3900c7e9",
+  "catalog_version": "2.1.0",
+  "catalog_digest": "8f2a82076f351771",
   "rules": 116,
-  "scoring_config_version": "1.4.0",
-  "scoring_config_digest": "8e52130c02394d87",
+  "scoring_config_version": "1.6.0",
+  "scoring_config_digest": "652a51acb5b5f472",
   "scoring_config": {
-   "config_version": "1.4.0",
+   "config_version": "1.6.0",
    "weights": {
     "core": 3.0,
     "supplemental": 1.0
@@ -8386,7 +8566,8 @@
     "max_score_range": 1,
     "max_invalid_retries": 2,
     "min_confidence": 0.0,
-    "max_tokens": 1500
+    "max_tokens": 1500,
+    "max_tokens_cap": 16000
    },
    "sampling": {
     "seed": 20261104,
@@ -8444,7 +8625,7 @@
     "d_met": 0.95,
     "d_minor": 0.8,
     "s_minor": 0.5,
-    "strict_blockers": true
+    "strict_blockers": "deterministic"
    }
   },
   "sampling": {
@@ -8493,7 +8674,7 @@
   "Schnelldurchlauf (--depth quick): 1 GenAI-Lauf je Item und eine kleinere Stichprobe je Regel; die Streuung der Modellurteile ist nicht geprüft. Für belastbare Werte --depth deep (adaptiv) oder full."
  ],
  "manual_review": [],
- "deterministic_digest": "53d45c4e6c9819d9c3d1eee809ffe28141de0e85762ffa59ca2e092b744c7b7e",
+ "deterministic_digest": "c216e6f450e9509d3570fb4a299be056eb81168e661fdd286378d7ca9d9ad2f8",
  "navigation": {
   "informative": true,
   "note": "Nicht Teil von T/S/Q und keine Anforderung aus Tabelle 3; misst Navigationshilfen für alle Lesenden.",
@@ -8534,15 +8715,13 @@
   ],
   "plausible_risk": [
    "PER-08-S1",
-   "PER-09-S1",
-   "OPE-04-S1",
    "OPE-06-S1",
    "UND-04-S1"
   ],
   "unverified": [],
   "counts": {
    "confirmed": 1,
-   "plausible_risk": 5,
+   "plausible_risk": 3,
    "unverified": 0
   },
   "note": "Belegklassen nicht bestandener Regeln: confirmed = deterministisch belegter Fehler (D-Regel oder veraPDF, bzw. S-Regel, deren bewertete Items alle deterministisch bewertet wurden); plausible_risk = Fehler nach Modellurteil (GenAI-Rubrik); unverified = nicht entscheidbar (inconclusive: Werkzeugfehler, Streuung, kein Modell, Injection-Verdacht, unvollständige Stichprobe). Die Klassen ändern keinen Score."

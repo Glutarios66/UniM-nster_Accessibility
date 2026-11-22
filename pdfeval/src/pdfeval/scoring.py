@@ -96,7 +96,10 @@ def assess(req: dict, cfg) -> Optional[str]:
     None ohne konklusive Regel. Die schlechteste Regel entscheidet:
     * D-Regel ``fail`` mit Instanzwert >= d_met: toleriert (met); >= d_minor: minor; darunter not_met;
     * S-Regel ``fail`` (Wert < semantic_pass_threshold) mit Wert >= s_minor: minor; darunter not_met;
-    * Blocker-Anforderungen (PER-06, PER-19): jeder Fehler ist not_met (strict_blockers)."""
+    * Blocker-Anforderungen (PER-06, PER-19): jeder Fehler ist not_met (strict_blockers true/"all"); mit
+      strict_blockers "deterministic" (Konfiguration 1.6.0, ADR-0025) nur ein Fehler einer D-Regel, S-Regeln werden wie
+      bei anderen Anforderungen abgestuft;
+    * eine S-Regel mit kritischem Befund (Item an oder unter ihrer critical_max_score) ist immer not_met (ADR-0025)."""
     c = {**ASSESSMENT_DEFAULTS, **(getattr(cfg, "conformance", None) or {})}
     rules = req.get("rules") or []
     if not any(x["status"] in CONCLUSIVE for x in rules):
@@ -106,7 +109,11 @@ def assess(req: dict, cfg) -> Optional[str]:
                                                             and x.get("score") is not None and x["score"] < s_min)]
     if not fails:
         return "met"
-    if c["strict_blockers"] and req.get("blocker"):
+    if any(x.get("critical") for x in fails):
+        return "not_met"
+    sb = c["strict_blockers"]
+    if req.get("blocker") and (sb is True or sb == "all"
+                               or (sb == "deterministic" and any(x["test_type"] == "D" for x in fails))):
         return "not_met"
     rank = {"met": 0, "minor": 1, "not_met": 2}
     worst = "met"

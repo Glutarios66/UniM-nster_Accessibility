@@ -1,9 +1,9 @@
 {
  "report_schema_version": "1.4.0",
- "generated_at": "2026-11-21T14:44:43+00:00",
+ "generated_at": "2026-11-22T02:12:10+00:00",
  "input": {
   "file": "01030000000009.pdf",
-  "sha256": "a73bf28d58e3c6f3d3bc2b44d320bd8eaa733c027f54f4f551f2286a32f6297f",
+  "sha256": "f805ae652a54801c8d3b3621209597d76a99f0c8be4ef74dd84f0d9ce92c1d95",
   "pages": 1,
   "pdf_version": "1.6",
   "standard": "ua1",
@@ -14,9 +14,9 @@
   "extraction_errors": []
  },
  "scores": {
-  "T": 0.9184,
-  "S": 0.9065,
-  "Q": 0.9124,
+  "T": 1.0,
+  "S": 0.8896,
+  "Q": 0.9448,
   "q_status": "computed",
   "alpha": 0.5,
   "weights": {
@@ -26,13 +26,13 @@
   "coverage": {
    "core": 1.0,
    "core_counts": {
-    "applicable": 20,
-    "tested": 20
+    "applicable": 17,
+    "tested": 17
    },
    "supplemental": 1.0,
    "supplemental_counts": {
-    "applicable": 3,
-    "tested": 3
+    "applicable": 5,
+    "tested": 5
    },
    "overall": 1.0,
    "technical": 1.0,
@@ -43,17 +43,17 @@
   "conformance_status_strict": "baseline_not_met",
   "S_basis": {
    "rules_scored": 15,
-   "items_scored": 23,
+   "items_scored": 21,
    "items_inconclusive": 0,
-   "items_genai": 23,
+   "items_genai": 21,
    "items_deterministic": 0,
    "items_borderline": 6,
    "items_repeated": 0
   }
  },
- "conformance_status": "baseline_not_met",
+ "conformance_status": "baseline_met_with_findings",
  "conformance_disclaimer": "Der Konformitätsstatus ist eine Aussage dieses Evaluationsframeworks über die 43 synthetisierten Anforderungen. Er ist KEINE PDF/UA- oder WCAG-Zertifizierung. WCAG 3 ist ein Arbeitsentwurf; Bronze/Silver/Gold werden nicht als offizielle Stufen verwendet.",
- "headline_status": "baseline_not_met",
+ "headline_status": "baseline_met_with_findings",
  "integrity": {
   "performed": false,
   "status": "not_performed",
@@ -113,8 +113,8 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": null,
-       "element": "Figure #1 24 0 R (Document/Figure)",
-       "evidence": "An 18th-century hand-colored mezzotint titled 'The Honey-Moon' depicting a couple in period dress sitting on a red sofa.",
+       "element": "Figure #3 21 0 R (Document/Div/Sect/Figure)",
+       "evidence": "A hand-colored mezzotint titled 'The Honey-Moon' depicting a couple in 18th-century attire. A woman in a blue dress and ",
        "hint": null
       }
      ],
@@ -157,25 +157,26 @@
       "coverage": 1.0,
       "items": [
        {
-        "item_id": "fig#1",
+        "item_id": "fig#3",
         "page": 1,
-        "element": "Figure #1 24 0 R (Document/Figure)",
+        "element": "Figure #3 21 0 R (Document/Div/Sect/Figure)",
         "status": "scored",
         "median": 4.0,
         "scores": [
          4
         ],
         "score_range": 0,
-        "rationale": "Der Alternativtext beschreibt das konkrete Bild detailliert mit Medium, Titel, Personen, Kleidung und Handlung. Er ist kein generischer Platzhalter, sondern eine vollständige inhaltliche Beschreibung.",
-        "evidence": "An 18th-century hand-colored mezzotint titled 'The Honey-Moon' depicting a couple in period dress sitting on a red sofa. The woman wears a blue gown and lace cap, while the man wears a green coat and breeches; both hold small teacups.",
-        "confidence": 1.0,
+        "rationale": "Der Alternativtext beschreibt das konkrete Bild detailliert und inhaltlich: Er nennt den Titel, die Technik, die Kleidung, die Farben, die Sitzposition und die Gegenstände. Es handelt sich um eine vollständige, spezifische Beschreibung ohne generische Platzhalter.",
+        "evidence": "A hand-colored mezzotint titled 'The Honey-Moon' depicting a couple in 18th-century attire. A woman in a blue dress and white lace veil sits on a red sofa, while a man in a green coat leans toward her; both hold small teacups. A small side table with a tea set is positioned to the left.",
+        "confidence": 0.98,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -293,17 +294,17 @@
       "coverage": 1.0,
       "items": [
        {
-        "item_id": "fig#1",
+        "item_id": "fig#3",
         "page": 1,
-        "element": "Figure #1 24 0 R (Document/Figure)",
+        "element": "Figure #3 21 0 R (Document/Div/Sect/Figure)",
         "status": "scored",
         "median": 4.0,
         "scores": [
          4
         ],
         "score_range": 0,
-        "rationale": "Der Alternativtext beschreibt das Bild präzise und vollständig: Er nennt den Titel, das Medium, die dargestellten Personen, deren Kleidung, die Sitzgelegenheit und die gehaltenen Gegenstände. Damit ist er in Information und Zweck äquivalent zum Bild und angemessen knapp.",
-        "evidence": "Alternativtext: 'An 18th-century hand-colored mezzotint titled 'The Honey-Moon' depicting a couple in period dress sitting on a red sofa. The woman wears a blue gown and lace cap, while the man wears a green coat and breeches; both hold small teacups.'",
+        "rationale": "Der Alternativtext beschreibt das Bild vollständig und präzise: Er nennt den Titel, die Technik (hand-colored mezzotint), die dargestellten Personen, deren Kleidung, Haltung und Tätigkeit sowie die relevanten Objekte (Teetassen, Tisch). Damit ist er in Information und Zweck dem Bild äquivalent und angemessen knapp.",
+        "evidence": "Alternativtext: 'A hand-colored mezzotint titled 'The Honey-Moon' depicting a couple in 18th-century attire. A woman in a blue dress and white lace veil sits on a red sofa, while a man in a green coat leans toward her; both hold small teacups. A small side table with a tea set is positioned to the left.'",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
@@ -311,7 +312,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -413,19 +415,29 @@
     },
     {
      "rule_id": "PER-03-D2",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Artefakte sind korrekt gekennzeichnet und nicht verschachtelt",
      "test_type": "D",
      "implementation": "artifact_properties_valid",
      "status": "pass",
      "score": 1.0,
      "instances": {
-      "pass": 7,
+      "pass": 8,
       "fail": 0,
       "not_applicable": 0,
       "inconclusive": 0
      },
      "findings": [
+      {
+       "status": "pass",
+       "message": "Artefakt (Pagination/Header)",
+       "method": "structural:pikepdf+pdfminer",
+       "page": 1,
+       "object": "Artifact-Sequenz",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
       {
        "status": "pass",
        "message": "Artefakt (Pagination/Header)",
@@ -538,25 +550,26 @@
       "coverage": 1.0,
       "items": [
        {
-        "item_id": "fig#1",
+        "item_id": "fig#3",
         "page": 1,
-        "element": "Figure #1 24 0 R (Document/Figure)",
+        "element": "Figure #3 21 0 R (Document/Div/Sect/Figure)",
         "status": "scored",
         "median": 4.0,
         "scores": [
          4
         ],
         "score_range": 0,
-        "rationale": "Das Bild ist als informative Abbildung (Figure) getaggt und mit einem beschreibenden Alternativtext versehen. Es handelt sich um eine inhaltlich relevante historische Illustration, die nicht als Artefakt verborgen ist. Die Einstufung als informativ ist eindeutig richtig.",
-        "evidence": "Bild ist als Figure getaggt; Alternativtext: 'An 18th-century hand-colored mezzotint titled 'The Honey-Moon' depicting a couple in period dress sitting on a red sofa...'",
-        "confidence": 1.0,
+        "rationale": "Das Bild ist eine informative Abbildung mit ausführlichem Alternativtext und korrekt als Figure getaggt. Es handelt sich nicht um ein rein dekoratives Element, daher ist die Einstufung eindeutig richtig.",
+        "evidence": "Aktuelle Einstufung: informative Abbildung (Figure), Alternativtext: 'A hand-colored mezzotint titled The Honey-Moon depicting a couple in 18th-century attire...'",
+        "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -667,7 +680,7 @@
    "title_de": "Bildunterschriften",
    "principle": "perceivable",
    "guideline": "1.1 Text Alternatives",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -687,9 +700,9 @@
    "discrepancies": [],
    "applicable": true,
    "tested": true,
-   "status": "fail",
-   "t_score": 0.0,
-   "s_score": null,
+   "status": "pass",
+   "t_score": 1.0,
+   "s_score": 1.0,
    "rules": [
     {
      "rule_id": "PER-04-D1",
@@ -697,22 +710,22 @@
      "title": "Caption-Elemente sind korrekt platziert",
      "test_type": "D",
      "implementation": "caption_placement",
-     "status": "not_applicable",
-     "score": null,
+     "status": "pass",
+     "score": 1.0,
      "instances": {
-      "pass": 0,
+      "pass": 1,
       "fail": 0,
-      "not_applicable": 1,
+      "not_applicable": 0,
       "inconclusive": 0
      },
      "findings": [
       {
-       "status": "not_applicable",
-       "message": "Keine Caption-Elemente",
+       "status": "pass",
+       "message": "erstes/letztes Kind von Sect",
        "method": "structural:pikepdf+pdfminer",
-       "page": null,
+       "page": 1,
        "object": null,
-       "element": null,
+       "element": "Caption #4 22 0 R (Document/Div/Sect/Caption)",
        "evidence": null,
        "hint": null
       }
@@ -743,18 +756,18 @@
      "title": "Sichtbare Bild- und Tabellenunterschriften sind als Caption getaggt",
      "test_type": "D",
      "implementation": "caption_text_tagged",
-     "status": "fail",
-     "score": 0.0,
+     "status": "pass",
+     "score": 1.0,
      "instances": {
-      "pass": 0,
-      "fail": 1,
+      "pass": 1,
+      "fail": 0,
       "not_applicable": 0,
       "inconclusive": 0
      },
      "findings": [
       {
-       "status": "fail",
-       "message": "Unterschrift nicht als Caption getaggt (Rollen: ['P', 'Document'])",
+       "status": "pass",
+       "message": "als Caption getaggt",
        "method": "heuristic:layout",
        "page": 1,
        "object": null,
@@ -778,7 +791,7 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": "confirmed"
+     "evidence_class": null
     },
     {
      "rule_id": "PER-04-S1",
@@ -786,8 +799,8 @@
      "title": "Bildunterschrift gehört zur richtigen Abbildung",
      "test_type": "S",
      "implementation": "semantic:caption_association",
-     "status": "not_applicable",
-     "score": null,
+     "status": "pass",
+     "score": 1.0,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -797,11 +810,31 @@
      "findings": [],
      "findings_truncated": false,
      "semantic": {
-      "applicable_items": 0,
-      "sampled_items": 0,
-      "coverage": null,
-      "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "applicable_items": 1,
+      "sampled_items": 1,
+      "coverage": 1.0,
+      "items": [
+       {
+        "item_id": "caption#4",
+        "page": 1,
+        "element": "Caption #4 22 0 R (Document/Div/Sect/Caption)",
+        "status": "scored",
+        "median": 4.0,
+        "scores": [
+         4
+        ],
+        "score_range": 0,
+        "rationale": "Die Bildunterschrift beschreibt eindeutig die daneben abgebildete Grafik: Sie nennt den Titel 'The Honey-Moon', die Technik 'Mezzotint, hand-colored' sowie Verleger und Datum. Die Zuordnung ist offensichtlich korrekt.",
+        "evidence": "Die Unterschrift 'Figure 4.3 The Honey-Moon [graphic]. Mezzotint, hand-colored. Printed for carington bowles , London, June 1777' steht unmittelbar neben der Abbildung und bezieht sich auf deren Inhalt.",
+        "confidence": 1.0,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       }
+      ],
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -861,7 +894,7 @@
     }
    ],
    "action_hints": [],
-   "assessment": "not_met"
+   "assessment": "met"
   },
   {
    "id": "PER-05",
@@ -965,7 +998,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -1074,7 +1108,7 @@
      "findings": [
       {
        "status": "pass",
-       "message": "/StructTreeRoot vorhanden; 12 Strukturelemente",
+       "message": "/StructTreeRoot vorhanden; 9 Strukturelemente",
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": "Catalog /StructTreeRoot",
@@ -1132,12 +1166,32 @@
      "status": "pass",
      "score": 1.0,
      "instances": {
-      "pass": 4,
+      "pass": 6,
       "fail": 0,
       "not_applicable": 0,
       "inconclusive": 0
      },
      "findings": [
+      {
+       "status": "pass",
+       "message": "'Caption' (1×, Namespace http://iso.org/pdf/ssn)",
+       "method": "structural:pikepdf+pdfminer",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "'Div' (1×, Namespace http://iso.org/pdf/ssn)",
+       "method": "structural:pikepdf+pdfminer",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
       {
        "status": "pass",
        "message": "'Document' (1×, Namespace http://iso.org/pdf/ssn)",
@@ -1160,7 +1214,7 @@
       },
       {
        "status": "pass",
-       "message": "'Link' (4×, Namespace http://iso.org/pdf/ssn)",
+       "message": "'P' (4×, Namespace http://iso.org/pdf/ssn)",
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
@@ -1170,7 +1224,7 @@
       },
       {
        "status": "pass",
-       "message": "'P' (6×, Namespace http://iso.org/pdf/ssn)",
+       "message": "'Sect' (1×, Namespace http://iso.org/pdf/ssn)",
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
@@ -1207,7 +1261,7 @@
      "status": "pass",
      "score": 1.0,
      "instances": {
-      "pass": 69,
+      "pass": 64,
       "fail": 0,
       "not_applicable": 0,
       "inconclusive": 0
@@ -1219,7 +1273,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 0",
-       "element": "P #5 28 0 R (Document/P)",
+       "element": "P #5 23 0 R (Document/P)",
        "evidence": null,
        "hint": null
       },
@@ -1229,7 +1283,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 1",
-       "element": "P #2 25 0 R (Document/P)",
+       "element": "P #5 23 0 R (Document/P)",
        "evidence": null,
        "hint": null
       },
@@ -1239,7 +1293,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 2",
-       "element": "P #2 25 0 R (Document/P)",
+       "element": "P #5 23 0 R (Document/P)",
        "evidence": null,
        "hint": null
       },
@@ -1249,7 +1303,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 3",
-       "element": "P #2 25 0 R (Document/P)",
+       "element": "P #5 23 0 R (Document/P)",
        "evidence": null,
        "hint": null
       },
@@ -1259,7 +1313,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 4",
-       "element": "P #2 25 0 R (Document/P)",
+       "element": "P #5 23 0 R (Document/P)",
        "evidence": null,
        "hint": null
       },
@@ -1269,7 +1323,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 5",
-       "element": "Link #3 26 0 R (Document/P/Link)",
+       "element": "P #5 23 0 R (Document/P)",
        "evidence": null,
        "hint": null
       },
@@ -1279,7 +1333,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 6",
-       "element": "P #2 25 0 R (Document/P)",
+       "element": "P #5 23 0 R (Document/P)",
        "evidence": null,
        "hint": null
       },
@@ -1289,7 +1343,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 7",
-       "element": "P #2 25 0 R (Document/P)",
+       "element": "P #5 23 0 R (Document/P)",
        "evidence": null,
        "hint": null
       },
@@ -1299,7 +1353,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 8",
-       "element": "P #2 25 0 R (Document/P)",
+       "element": "P #5 23 0 R (Document/P)",
        "evidence": null,
        "hint": null
       },
@@ -1309,7 +1363,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 9",
-       "element": "P #2 25 0 R (Document/P)",
+       "element": "P #5 23 0 R (Document/P)",
        "evidence": null,
        "hint": null
       },
@@ -1319,7 +1373,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 10",
-       "element": "P #2 25 0 R (Document/P)",
+       "element": "P #6 24 0 R (Document/P)",
        "evidence": null,
        "hint": null
       },
@@ -1329,7 +1383,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 11",
-       "element": "P #4 27 0 R (Document/P)",
+       "element": "P #6 24 0 R (Document/P)",
        "evidence": null,
        "hint": null
       },
@@ -1339,7 +1393,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 12",
-       "element": "P #4 27 0 R (Document/P)",
+       "element": "P #6 24 0 R (Document/P)",
        "evidence": null,
        "hint": null
       },
@@ -1349,7 +1403,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 13",
-       "element": "P #4 27 0 R (Document/P)",
+       "element": "P #6 24 0 R (Document/P)",
        "evidence": null,
        "hint": null
       },
@@ -1359,7 +1413,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 14",
-       "element": "P #4 27 0 R (Document/P)",
+       "element": "P #6 24 0 R (Document/P)",
        "evidence": null,
        "hint": null
       }
@@ -1419,7 +1473,7 @@
       },
       {
        "status": "pass",
-       "message": "keine leeren Elemente unter 12",
+       "message": "keine leeren Elemente unter 9",
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
@@ -1457,7 +1511,7 @@
      "status": "pass",
      "score": 1.0,
      "instances": {
-      "pass": 7,
+      "pass": 6,
       "fail": 0,
       "not_applicable": 0,
       "inconclusive": 0
@@ -1485,7 +1539,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.1|6: 12 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.1|6: 9 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.1|6",
@@ -1495,7 +1549,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.1|7: 12 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.1|7: 9 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.1|7",
@@ -1515,20 +1569,10 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.1|12: 12 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.1|12: 9 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.1|12",
-       "element": null,
-       "evidence": null,
-       "hint": null
-      },
-      {
-       "status": "pass",
-       "message": "ISO_14289_1|7.18.1|1: 4 Prüfungen bestanden",
-       "method": "validator:verapdf 1.30.0 ua1",
-       "page": null,
-       "object": "ISO_14289_1|7.18.1|1",
        "element": null,
        "evidence": null,
        "hint": null
@@ -1581,11 +1625,11 @@
     ]
    },
    "discrepancies": [],
-   "applicable": false,
-   "tested": false,
-   "status": "not_applicable",
-   "t_score": null,
-   "s_score": null,
+   "applicable": true,
+   "tested": true,
+   "status": "fail",
+   "t_score": 1.0,
+   "s_score": 0.5,
    "rules": [
     {
      "rule_id": "PER-07-D1",
@@ -1593,22 +1637,32 @@
      "title": "Gruppierungselemente sind gültig verwendet",
      "test_type": "D",
      "implementation": "grouping_valid",
-     "status": "not_applicable",
-     "score": null,
+     "status": "pass",
+     "score": 1.0,
      "instances": {
-      "pass": 0,
+      "pass": 2,
       "fail": 0,
-      "not_applicable": 1,
+      "not_applicable": 0,
       "inconclusive": 0
      },
      "findings": [
       {
-       "status": "not_applicable",
-       "message": "Keine Gruppierungselemente",
+       "status": "pass",
+       "message": "gültig",
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
-       "element": null,
+       "element": "Div #1 20 0 R (Document/Div)",
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "gültig",
+       "method": "structural:pikepdf+pdfminer",
+       "page": 1,
+       "object": null,
+       "element": "Sect #2 29 0 R (Document/Div/Sect)",
        "evidence": null,
        "hint": null
       }
@@ -1638,8 +1692,8 @@
      "title": "Gruppierung entspricht den inhaltlichen Abschnitten",
      "test_type": "S",
      "implementation": "semantic:grouping",
-     "status": "not_applicable",
-     "score": null,
+     "status": "fail",
+     "score": 0.5,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -1649,11 +1703,31 @@
      "findings": [],
      "findings_truncated": false,
      "semantic": {
-      "applicable_items": 0,
-      "sampled_items": 0,
-      "coverage": null,
-      "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "applicable_items": 1,
+      "sampled_items": 1,
+      "coverage": 1.0,
+      "items": [
+       {
+        "item_id": "document",
+        "page": 1,
+        "element": null,
+        "status": "scored",
+        "median": 2.0,
+        "scores": [
+         2
+        ],
+        "score_range": 0,
+        "rationale": "Die Gruppierung erfasst die Abbildung mit Bildunterschrift korrekt in einem Sect, trennt jedoch die Fußnoten nicht vom Fließtext. Haupttext und Fußnoten liegen als P auf derselben Ebene, obwohl sie im Layout klar getrennte Abschnitte bilden. Dies ist eine teilweise sinnvolle Gruppierung mit einer wesentlichen Abweichung.",
+        "evidence": "Die Struktur zeigt: Document > Div > Sect (Figure + Caption), gefolgt von mehreren P auf oberster Ebene, darunter 'P this list, Richard Walker...' (Haupttext) und 'P Book. Interspersed...' (Fußnote 34) ohne weitere Gruppierung.",
+        "confidence": 0.9,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": true
+       }
+      ],
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -1668,7 +1742,7 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": "plausible_risk"
     },
     {
      "rule_id": "PER-07-V1",
@@ -1711,7 +1785,7 @@
     }
    ],
    "action_hints": [],
-   "assessment": null
+   "assessment": "minor"
   },
   {
    "id": "PER-08",
@@ -1855,7 +1929,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -1889,7 +1964,7 @@
      "findings": [
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.4.4|1: 12 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.4.4|1: 9 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.4.4|1",
@@ -1944,7 +2019,7 @@
    "tested": true,
    "status": "fail",
    "t_score": 1.0,
-   "s_score": 0.25,
+   "s_score": 0.5,
    "rules": [
     {
      "rule_id": "PER-09-D1",
@@ -1955,7 +2030,7 @@
      "status": "pass",
      "score": 1.0,
      "instances": {
-      "pass": 64,
+      "pass": 63,
       "fail": 0,
       "not_applicable": 0,
       "inconclusive": 0
@@ -1968,7 +2043,7 @@
        "page": 1,
        "object": "MCID 0",
        "element": null,
-       "evidence": "Baird",
+       "evidence": "this list, Richard Walker, apothecary to the Prince ",
        "hint": null
       },
       {
@@ -1978,7 +2053,7 @@
        "page": 1,
        "object": "MCID 1",
        "element": null,
-       "evidence": "this list, Richard Walker, apothecary to the Prince ",
+       "evidence": "of Wales, adds Arabic henna, manna, and rhu",
        "hint": null
       },
       {
@@ -1988,7 +2063,7 @@
        "page": 1,
        "object": "MCID 2",
        "element": null,
-       "evidence": "of Wales, adds Arabic henna, manna, and rhu",
+       "evidence": "-",
        "hint": null
       },
       {
@@ -1998,7 +2073,7 @@
        "page": 1,
        "object": "MCID 3",
        "element": null,
-       "evidence": "-",
+       "evidence": "barb.",
        "hint": null
       },
       {
@@ -2008,7 +2083,7 @@
        "page": 1,
        "object": "MCID 4",
        "element": null,
-       "evidence": "barb.",
+       "evidence": "34",
        "hint": null
       },
       {
@@ -2018,7 +2093,7 @@
        "page": 1,
        "object": "MCID 5",
        "element": null,
-       "evidence": "34",
+       "evidence": " The influence of the Arabian medicine first ",
        "hint": null
       },
       {
@@ -2028,7 +2103,7 @@
        "page": 1,
        "object": "MCID 6",
        "element": null,
-       "evidence": " The influence of the Arabian medicine first ",
+       "evidence": "on the Greek, then on the French and English phy",
        "hint": null
       },
       {
@@ -2038,7 +2113,7 @@
        "page": 1,
        "object": "MCID 7",
        "element": null,
-       "evidence": "on the Greek, then on the French and English phy",
+       "evidence": "-",
        "hint": null
       },
       {
@@ -2048,7 +2123,7 @@
        "page": 1,
        "object": "MCID 8",
        "element": null,
-       "evidence": "-",
+       "evidence": "sicians, although often decried, brought an influx ",
        "hint": null
       },
       {
@@ -2058,7 +2133,7 @@
        "page": 1,
        "object": "MCID 9",
        "element": null,
-       "evidence": "sicians, although often decried, brought an influx ",
+       "evidence": "of medicinal plants from or through the Arabian ",
        "hint": null
       },
       {
@@ -2068,7 +2143,7 @@
        "page": 1,
        "object": "MCID 10",
        "element": null,
-       "evidence": "of medicinal plants from or through the Arabian ",
+       "evidence": "Book. Interspersed with Some Occasional Observations ",
        "hint": null
       },
       {
@@ -2078,7 +2153,7 @@
        "page": 1,
        "object": "MCID 11",
        "element": null,
-       "evidence": "Book. Interspersed with Some Occasional Observations ",
+       "evidence": "on Some of the Most Celebrated Modern Dispensatories, ",
        "hint": null
       },
       {
@@ -2088,7 +2163,7 @@
        "page": 1,
        "object": "MCID 12",
        "element": null,
-       "evidence": "on Some of the Most Celebrated Modern Dispensatories, ",
+       "evidence": "and the Present State of Pharmacy",
        "hint": null
       },
       {
@@ -2098,7 +2173,7 @@
        "page": 1,
        "object": "MCID 13",
        "element": null,
-       "evidence": "and the Present State of Pharmacy",
+       "evidence": " (London: Printed ",
        "hint": null
       },
       {
@@ -2108,7 +2183,7 @@
        "page": 1,
        "object": "MCID 14",
        "element": null,
-       "evidence": " (London: Printed ",
+       "evidence": "and Sold by R. Willock, 1744). This volume contains a ",
        "hint": null
       }
      ],
@@ -2135,20 +2210,20 @@
      "title": "Strukturreihenfolge ist mit der geometrischen Anordnung plausibel",
      "test_type": "D",
      "implementation": "structure_order_plausible",
-     "status": "pass",
-     "score": 1.0,
+     "status": "not_applicable",
+     "score": null,
      "instances": {
-      "pass": 1,
+      "pass": 0,
       "fail": 0,
-      "not_applicable": 0,
+      "not_applicable": 1,
       "inconclusive": 0
      },
      "findings": [
       {
-       "status": "pass",
-       "message": "0 von 6 Übergängen innerhalb einer Spalte springen nach oben (0%, Schwelle 20 %)",
+       "status": "not_applicable",
+       "message": "Keine Seiten mit ausreichend vergleichbaren Elementen",
        "method": "heuristic:layout",
-       "page": 1,
+       "page": null,
        "object": null,
        "element": null,
        "evidence": null,
@@ -2222,7 +2297,7 @@
      "test_type": "S",
      "implementation": "semantic:reading_order",
      "status": "fail",
-     "score": 0.25,
+     "score": 0.5,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -2241,21 +2316,22 @@
         "page": 1,
         "element": null,
         "status": "scored",
-        "median": 1.0,
+        "median": 2.0,
         "scores": [
-         1
+         2
         ],
         "score_range": 0,
-        "rationale": "Die linearisierte Abfolge entspricht nicht der natürlichen Lesereihenfolge. Die linke Fußnote erscheint vor der Kopfzeile, der Bildunterschrift und dem rechten Spaltentext. Die Kopfzeile und die Bildunterschrift sind zu spät positioniert. Es liegen mehrere grobe Reihenfolgefehler vor.",
-        "evidence": "Strukturbaum-Reihenfolge: 1. linker Spaltentext, 2. linke Fußnote, 3. Kopfzeile 'Baird', 4. Bildunterschrift 'Figure 4.3', 5. rechter Spaltentext, 6. rechte Fußnote. Natürliche Reihenfolge wäre: Kopfzeile, Bildunterschrift, linker Spaltentext, rechter Spaltentext, Fußnoten.",
-        "confidence": 0.95,
+        "rationale": "Die Abfolge ist teilweise richtig, aber die Fußnote 34 (Block 3) erscheint vor dem rechten Spaltentext (Block 4), obwohl die Fußnoten am unteren Rand der Seite stehen und nach beiden Spalten gelesen werden sollten. Dies unterbricht die Spaltenreihenfolge und ist ein grober Fehler. Die Caption an erster Stelle ist eine kleine Abweichung, die laut Rubrik toleriert wird.",
+        "evidence": "Block 3 (Fußnote 34) steht im Strukturbaum vor Block 4 (rechter Spaltentext), während die visuelle Anordnung die Fußnoten am unteren Rand zeigt.",
+        "confidence": 0.9,
         "reason": null,
         "method": "genai",
         "runs": 1,
-        "borderline": false
+        "borderline": true
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2274,7 +2350,7 @@
     }
    ],
    "action_hints": [],
-   "assessment": "not_met"
+   "assessment": "minor"
   },
   {
    "id": "PER-10",
@@ -2305,7 +2381,7 @@
    "tested": true,
    "status": "pass",
    "t_score": 1.0,
-   "s_score": 1.0,
+   "s_score": 0.75,
    "rules": [
     {
      "rule_id": "PER-10-D1",
@@ -2324,7 +2400,7 @@
      "findings": [
       {
        "status": "pass",
-       "message": "6 P-Elemente bei 1486 Textzeichen",
+       "message": "4 P-Elemente bei 1481 Textzeichen",
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
@@ -2369,7 +2445,7 @@
      "test_type": "S",
      "implementation": "semantic:paragraphs",
      "status": "pass",
-     "score": 1.0,
+     "score": 0.75,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -2388,21 +2464,22 @@
         "page": 1,
         "element": null,
         "status": "scored",
-        "median": 4.0,
+        "median": 3.0,
         "scores": [
-         4
+         3
         ],
         "score_range": 0,
-        "rationale": "Die P-Elemente entsprechen den sichtbaren Absätzen der Seite. Es gibt keine fälschlich getrennten oder zusammengelegten Absätze. Kopfzeile und Bildunterschrift sind als separate P-Elemente ausgezeichnet, was keine falsche Absatzgrenze darstellt.",
-        "evidence": "P1 beginnt mit 'this list' und bildet einen eigenständigen Absatz im linken Textblock; P5 beginnt mit 'Peninsula to Europe' als Absatz im rechten Textblock; Fußnoten (P2, P6) sind korrekt als separate Absätze markiert.",
-        "confidence": 0.95,
+        "rationale": "Ein zusammenhängender Absatz wurde fälschlich in zwei P-Elemente geteilt (P1 und P3), da der Text über die Spaltengrenze hinweg weiterläuft. Alle anderen Absätze (Fußnoten) sind korrekt abgegrenzt.",
+        "evidence": "P1 endet mit 'on the Gr' und P3 beginnt mit 'Peninsula to Europe' – im Bild ist dies ein fortlaufender Absatz.",
+        "confidence": 0.9,
         "reason": null,
         "method": "genai",
         "runs": 1,
-        "borderline": false
+        "borderline": true
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2429,7 +2506,7 @@
    "title_de": "Listen",
    "principle": "perceivable",
    "guideline": "1.3 Adaptable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -2564,7 +2641,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2714,7 +2792,7 @@
    "title_de": "Tabellen und Zellbeziehungen",
    "principle": "perceivable",
    "guideline": "1.3 Adaptable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -2895,7 +2973,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2952,7 +3031,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3156,7 +3236,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3283,7 +3364,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3429,7 +3511,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3538,25 +3621,26 @@
       "coverage": 1.0,
       "items": [
        {
-        "item_id": "fig#1",
+        "item_id": "fig#3",
         "page": 1,
-        "element": "Figure #1 24 0 R (Document/Figure)",
+        "element": "Figure #3 21 0 R (Document/Div/Sect/Figure)",
         "status": "scored",
         "median": 4.0,
         "scores": [
          4
         ],
         "score_range": 0,
-        "rationale": "Das Bild ist eine künstlerische Darstellung ohne farbkodierte Bedeutung. Die Farben (rot, blau, grün) sind rein dekorativ und nicht semantisch notwendig; die Bedeutung des Bildes (Paar, Teetrinken, Hochzeitsreise) ist durch den Alternativtext und die Bildunterschrift vollständig ohne Farbwahrnehmung erschließbar.",
-        "evidence": "Alternativtext: 'An 18th-century hand-colored mezzotint titled 'The Honey-Moon' depicting a couple in period dress sitting on a red sofa. The woman wears a blue gown and lace cap, while the man wears a green coat and breeches; both hold small teacups.'",
-        "confidence": 0.95,
+        "rationale": "Das Bild ist eine künstlerische Darstellung ohne farbkodierte Bedeutung. Die Farben dienen ausschließlich der Illustration und vermitteln keine Informationen, die für das Verständnis notwendig wären. Daher ist die Bedeutung vollständig farbunabhängig erschließbar.",
+        "evidence": "Der Alternativtext beschreibt die Szene ('A hand-colored mezzotint titled 'The Honey-Moon' depicting a couple in 18th-century attire...') ohne Bezug auf farbliche Kodierung; es gibt keine Legende oder farbabhängige Information.",
+        "confidence": 1.0,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3863,7 +3947,7 @@
    "rules": [
     {
      "rule_id": "PER-19-D1",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Alle verwendeten Zeichen haben eine Unicode-Abbildung",
      "test_type": "D",
      "implementation": "unicode_mapping",
@@ -3919,7 +4003,7 @@
     },
     {
      "rule_id": "PER-19-D2",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Seiten mit Bildinhalt haben eine Textschicht",
      "test_type": "D",
      "implementation": "text_layer_present",
@@ -3962,7 +4046,7 @@
     },
     {
      "rule_id": "PER-19-D3",
-     "version": "1.1.0",
+     "version": "1.3.0",
      "title": "Extrahierbarer Text entspricht dem Seitenbild (OCR-Abgleich)",
      "test_type": "D",
      "implementation": "text_matches_image",
@@ -3977,7 +4061,7 @@
      "findings": [
       {
        "status": "pass",
-       "message": "100% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng)",
+       "message": "100% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng+deu)",
        "method": "ocr:tesseract",
        "page": 1,
        "object": null,
@@ -4006,7 +4090,7 @@
     },
     {
      "rule_id": "PER-19-S1",
-     "version": "1.2.0",
+     "version": "1.3.0",
      "title": "Text der Seite ist korrekt und vollständig extrahierbar",
      "test_type": "S",
      "implementation": "semantic:text_image",
@@ -4035,8 +4119,8 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Die Abbildung ist als getaggte Abbildung mit Alternativtext vorhanden, sodass der in der Abbildung enthaltene Text (Titel und Verlagsangabe) abgedeckt ist. Es sind keine Fehler wie Zeichenmüll, zerstückelte Wörter oder fehlende Textblöcke erkennbar.",
-        "evidence": "Der extrahierte Text enthält Seitenzahl (74), Kopfzeile (Baird), den vollständigen Fließtext inklusive Fußnoten (34, 35, 36) sowie die Bildunterschrift. Die Abbildung ist mit Alt-Text getaggt: 'An 18th-century hand-colored mezzotint titled The Honey-Moon...'.",
+        "rationale": "Keine Fehler: Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder. Die Abbildung ist getaggt und besitzt Alternativtext, sodass der in der Abbildung enthaltene Text (Titel, Verlagsangabe) abgedeckt ist. Es wurden keine OCR-Fehler oder fehlenden wesentlichen Informationen festgestellt.",
+        "evidence": "Der Fließtext inklusive Fußnoten ist vollständig und fehlerfrei extrahiert; die Abbildung 'Figure 4.3' ist mit Alternativtext versehen.",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
@@ -4044,7 +4128,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4368,7 +4453,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4412,10 +4498,10 @@
     "wtpdf": []
    },
    "discrepancies": [],
-   "applicable": true,
-   "tested": true,
-   "status": "pass",
-   "t_score": 1.0,
+   "applicable": false,
+   "tested": false,
+   "status": "not_applicable",
+   "t_score": null,
    "s_score": null,
    "rules": [
     {
@@ -4424,52 +4510,22 @@
      "title": "Interaktive Elemente sind im Strukturbaum erreichbar",
      "test_type": "D",
      "implementation": "interactive_in_structure",
-     "status": "pass",
-     "score": 1.0,
+     "status": "not_applicable",
+     "score": null,
      "instances": {
-      "pass": 4,
+      "pass": 0,
       "fail": 0,
-      "not_applicable": 0,
+      "not_applicable": 1,
       "inconclusive": 0
      },
      "findings": [
       {
-       "status": "pass",
-       "message": "Link in Link",
+       "status": "not_applicable",
+       "message": "Keine Widget- oder Link-Annotationen",
        "method": "structural:pikepdf",
-       "page": 1,
-       "object": "Annot p1#0",
-       "element": "Link #3 26 0 R (Document/P/Link)",
-       "evidence": null,
-       "hint": null
-      },
-      {
-       "status": "pass",
-       "message": "Link in Link",
-       "method": "structural:pikepdf",
-       "page": 1,
-       "object": "Annot p1#1",
-       "element": "Link #8 31 0 R (Document/P/Link)",
-       "evidence": null,
-       "hint": null
-      },
-      {
-       "status": "pass",
-       "message": "Link in Link",
-       "method": "structural:pikepdf",
-       "page": 1,
-       "object": "Annot p1#2",
-       "element": "Link #9 32 0 R (Document/P/Link)",
-       "evidence": null,
-       "hint": null
-      },
-      {
-       "status": "pass",
-       "message": "Link in Link",
-       "method": "structural:pikepdf",
-       "page": 1,
-       "object": "Annot p1#3",
-       "element": "Link #10 33 0 R (Document/P/Link)",
+       "page": null,
+       "object": null,
+       "element": null,
        "evidence": null,
        "hint": null
       }
@@ -4535,7 +4591,7 @@
     }
    ],
    "action_hints": [],
-   "assessment": "met"
+   "assessment": null
   },
   {
    "id": "OPE-02",
@@ -4543,7 +4599,7 @@
    "title_de": "Zeitlimits und Bewegung",
    "principle": "operable",
    "guideline": "2.2 Enough Time",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -4628,7 +4684,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4803,7 +4860,7 @@
     },
     {
      "rule_id": "OPE-04-D2",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Titel ist kein Platzhalter",
      "test_type": "D",
      "implementation": "title_not_placeholder",
@@ -4884,7 +4941,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4972,7 +5030,7 @@
    "title_de": "Lesezeichen, TOC, Seitenlabels",
    "principle": "operable",
    "guideline": "2.4 Navigable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -5146,7 +5204,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -5211,7 +5270,7 @@
    "title_de": "Aussagekräftige Überschriften und Labels",
    "principle": "operable",
    "guideline": "2.4 Navigable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "S",
    "blocker": false,
    "report_only": false,
@@ -5256,7 +5315,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -5301,11 +5361,11 @@
     "wtpdf": []
    },
    "discrepancies": [],
-   "applicable": true,
-   "tested": true,
-   "status": "fail",
-   "t_score": 0.6667,
-   "s_score": 0.5833,
+   "applicable": false,
+   "tested": false,
+   "status": "not_applicable",
+   "t_score": null,
+   "s_score": null,
    "rules": [
     {
      "rule_id": "OPE-07-D1",
@@ -5313,52 +5373,22 @@
      "title": "Links sind als Link-Element mit Annotation im Baum",
      "test_type": "D",
      "implementation": "links_tagged",
-     "status": "pass",
-     "score": 1.0,
+     "status": "not_applicable",
+     "score": null,
      "instances": {
-      "pass": 4,
+      "pass": 0,
       "fail": 0,
-      "not_applicable": 0,
+      "not_applicable": 1,
       "inconclusive": 0
      },
      "findings": [
       {
-       "status": "pass",
-       "message": "in Link, Text '34'",
+       "status": "not_applicable",
+       "message": "Keine Links",
        "method": "structural:pikepdf",
-       "page": 1,
-       "object": "Annot p1#0",
-       "element": "Link #3 26 0 R (Document/P/Link)",
-       "evidence": null,
-       "hint": null
-      },
-      {
-       "status": "pass",
-       "message": "in Link, Text '35'",
-       "method": "structural:pikepdf",
-       "page": 1,
-       "object": "Annot p1#1",
-       "element": "Link #8 31 0 R (Document/P/Link)",
-       "evidence": null,
-       "hint": null
-      },
-      {
-       "status": "pass",
-       "message": "in Link, Text 'fig. 4.5'",
-       "method": "structural:pikepdf",
-       "page": 1,
-       "object": "Annot p1#2",
-       "element": "Link #9 32 0 R (Document/P/Link)",
-       "evidence": null,
-       "hint": null
-      },
-      {
-       "status": "pass",
-       "message": "in Link, Text '36'",
-       "method": "structural:pikepdf",
-       "page": 1,
-       "object": "Annot p1#3",
-       "element": "Link #10 33 0 R (Document/P/Link)",
+       "page": null,
+       "object": null,
+       "element": null,
        "evidence": null,
        "hint": null
       }
@@ -5388,51 +5418,21 @@
      "title": "Linkziele sind gültig",
      "test_type": "D",
      "implementation": "link_targets_valid",
-     "status": "fail",
-     "score": 0.0,
+     "status": "not_applicable",
+     "score": null,
      "instances": {
       "pass": 0,
-      "fail": 4,
-      "not_applicable": 0,
+      "fail": 0,
+      "not_applicable": 1,
       "inconclusive": 0
      },
      "findings": [
       {
-       "status": "fail",
-       "message": "Ziel: named destination 'Ch04_OversetError.indd:Anchor 45:170' not found",
+       "status": "not_applicable",
+       "message": "Keine Links",
        "method": "structural:pikepdf",
-       "page": 1,
-       "object": "Annot p1#0",
-       "element": null,
-       "evidence": null,
-       "hint": null
-      },
-      {
-       "status": "fail",
-       "message": "Ziel: named destination 'Ch04_OversetError.indd:Anchor 46:171' not found",
-       "method": "structural:pikepdf",
-       "page": 1,
-       "object": "Annot p1#1",
-       "element": null,
-       "evidence": null,
-       "hint": null
-      },
-      {
-       "status": "fail",
-       "message": "Ziel: named destination 'Ch04_OversetError.indd:Anchor 5:130' not found",
-       "method": "structural:pikepdf",
-       "page": 1,
-       "object": "Annot p1#2",
-       "element": null,
-       "evidence": null,
-       "hint": null
-      },
-      {
-       "status": "fail",
-       "message": "Ziel: named destination 'Ch04_OversetError.indd:Anchor 47:172' not found",
-       "method": "structural:pikepdf",
-       "page": 1,
-       "object": "Annot p1#3",
+       "page": null,
+       "object": null,
        "element": null,
        "evidence": null,
        "hint": null
@@ -5453,16 +5453,16 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": "confirmed"
+     "evidence_class": null
     },
     {
      "rule_id": "OPE-07-S1",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Linkzweck ist aus Linktext und Kontext verständlich",
      "test_type": "S",
      "implementation": "semantic:link_purpose",
-     "status": "fail",
-     "score": 0.5833,
+     "status": "not_applicable",
+     "score": null,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -5472,66 +5472,12 @@
      "findings": [],
      "findings_truncated": false,
      "semantic": {
-      "applicable_items": 4,
-      "sampled_items": 3,
-      "coverage": 0.75,
-      "items": [
-       {
-        "item_id": "link p1#0",
-        "page": 1,
-        "element": "Link #3 26 0 R (Document/P/Link)",
-        "status": "scored",
-        "median": 2.0,
-        "scores": [
-         2
-        ],
-        "score_range": 0,
-        "rationale": "Der Linktext ist nur die Zahl '34', die ohne Kontext keinen Zweck erkennen lässt. Aus der umgebenden Zeile 'rhu- barb.34' lässt sich vermuten, dass es sich um eine Fußnote handelt, aber der Linktext selbst ist unklar und das Ziel ist nicht gefunden. Daher ist der Zweck nur aus dem Kontext erschließbar.",
-        "evidence": "Linktext: '34'; Zeile: 'of Wales, adds Arabic henna, manna, and rhu- barb.34 The influence of the Arabian medicine first'; Ziel: 'named destination Ch04_OversetError.indd:Anchor 45:170 not found'",
-        "confidence": 0.8,
-        "reason": null,
-        "method": "genai",
-        "runs": 1,
-        "borderline": true
-       },
-       {
-        "item_id": "link p1#1",
-        "page": 1,
-        "element": "Link #8 31 0 R (Document/P/Link)",
-        "status": "scored",
-        "median": 2.0,
-        "scores": [
-         2
-        ],
-        "score_range": 0,
-        "rationale": "Der Linktext '35' ist ohne visuellen Kontext nicht aussagekräftig. Aus dem umgebenden Text lässt sich erahnen, dass es sich um eine Fußnote handelt, aber der genaue Zweck (z.B. 'siehe Fußnote 35') ist nicht klar. Daher ist der Zweck nur aus dem Kontext erschließbar, der Linktext selbst bleibt unklar.",
-        "evidence": "Linktext: '35'; umgebende Zeile: 'used in tinctures, purges, and other more or less effective elixirs.35 Alternately, incense was used for'",
-        "confidence": 0.8,
-        "reason": null,
-        "method": "genai",
-        "runs": 1,
-        "borderline": true
-       },
-       {
-        "item_id": "link p1#2",
-        "page": 1,
-        "element": "Link #9 32 0 R (Document/P/Link)",
-        "status": "scored",
-        "median": 3.0,
-        "scores": [
-         3
-        ],
-        "score_range": 0,
-        "rationale": "Der Linktext 'fig. 4.5' ist eine Standardreferenz auf eine Abbildung. Der umgebende Text beschreibt den Inhalt der Abbildung, sodass der Zweck des Links (Anzeige der Abbildung) aus Linktext und Kontext verständlich ist. Allerdings ist der Linktext selbst nicht beschreibend, sondern nur eine Nummer, was leicht unpräzise ist.",
-        "evidence": "Linktext: 'fig. 4.5'; Kontext: 'attending an altar of Love (fig. 4.5).36'",
-        "confidence": 0.9,
-        "reason": null,
-        "method": "genai",
-        "runs": 1,
-        "borderline": true
-       }
-      ],
-      "reason": null
+      "applicable_items": 0,
+      "sampled_items": 0,
+      "coverage": null,
+      "items": [],
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -5544,7 +5490,7 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": "plausible_risk"
+     "evidence_class": null
     },
     {
      "rule_id": "OPE-07-V1",
@@ -5552,41 +5498,21 @@
      "title": "veraPDF-Regeln zu Links (Mapping)",
      "test_type": "D",
      "implementation": "verapdf_mapped",
-     "status": "pass",
-     "score": 1.0,
+     "status": "not_applicable",
+     "score": null,
      "instances": {
-      "pass": 3,
+      "pass": 0,
       "fail": 0,
-      "not_applicable": 0,
+      "not_applicable": 1,
       "inconclusive": 0
      },
      "findings": [
       {
-       "status": "pass",
-       "message": "ISO_14289_1|7.18.1|2: 4 Prüfungen bestanden",
-       "method": "validator:verapdf 1.30.0 ua1",
+       "status": "not_applicable",
+       "message": "Keine zugeordneten Validator-Regeln mit geprüften Objekten",
+       "method": "validator:verapdf",
        "page": null,
-       "object": "ISO_14289_1|7.18.1|2",
-       "element": null,
-       "evidence": null,
-       "hint": null
-      },
-      {
-       "status": "pass",
-       "message": "ISO_14289_1|7.18.5|1: 4 Prüfungen bestanden",
-       "method": "validator:verapdf 1.30.0 ua1",
-       "page": null,
-       "object": "ISO_14289_1|7.18.5|1",
-       "element": null,
-       "evidence": null,
-       "hint": null
-      },
-      {
-       "status": "pass",
-       "message": "ISO_14289_1|7.18.5|2: 4 Prüfungen bestanden",
-       "method": "validator:verapdf 1.30.0 ua1",
-       "page": null,
-       "object": "ISO_14289_1|7.18.5|2",
+       "object": null,
        "element": null,
        "evidence": null,
        "hint": null
@@ -5608,7 +5534,7 @@
     }
    ],
    "action_hints": [],
-   "assessment": "not_met"
+   "assessment": null
   },
   {
    "id": "OPE-08",
@@ -5640,7 +5566,7 @@
    "tested": true,
    "status": "pass",
    "t_score": 1.0,
-   "s_score": 1.0,
+   "s_score": null,
    "rules": [
     {
      "rule_id": "OPE-08-D1",
@@ -5648,20 +5574,20 @@
      "title": "Tab-Reihenfolge folgt der Struktur",
      "test_type": "D",
      "implementation": "tabs_order",
-     "status": "pass",
-     "score": 1.0,
+     "status": "not_applicable",
+     "score": null,
      "instances": {
-      "pass": 1,
+      "pass": 0,
       "fail": 0,
-      "not_applicable": 0,
+      "not_applicable": 1,
       "inconclusive": 0
      },
      "findings": [
       {
-       "status": "pass",
-       "message": "/Tabs = S",
+       "status": "not_applicable",
+       "message": "Keine Seiten mit Annotationen",
        "method": "structural:pikepdf",
-       "page": 1,
+       "page": null,
        "object": null,
        "element": null,
        "evidence": null,
@@ -5693,8 +5619,8 @@
      "title": "Fokusreihenfolge ist logisch",
      "test_type": "S",
      "implementation": "semantic:focus_order",
-     "status": "pass",
-     "score": 1.0,
+     "status": "not_applicable",
+     "score": null,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -5704,30 +5630,12 @@
      "findings": [],
      "findings_truncated": false,
      "semantic": {
-      "applicable_items": 1,
-      "sampled_items": 1,
-      "coverage": 1.0,
-      "items": [
-       {
-        "item_id": "page 1",
-        "page": 1,
-        "element": null,
-        "status": "scored",
-        "median": 4.0,
-        "scores": [
-         4
-        ],
-        "score_range": 0,
-        "rationale": "Die Fokusreihenfolge der interaktiven Elemente folgt der natürlichen Lesereihenfolge des zweispaltigen Textes: erst der Verweis in der linken Spalte (34), dann der in der rechten Spalte (35), gefolgt von den weiter unten in der rechten Spalte platzierten Verweisen (fig. 4.5, 36). Es gibt keine willkürlichen Sprünge oder Abweichungen.",
-        "evidence": "Strukturreihenfolge der Links: 34 @(78,476), 35 @(346,476), fig. 4.5 @(386,530), 36 @(418,530) – entspricht der Lesereihenfolge von links nach rechts und oben nach unten.",
-        "confidence": 0.95,
-        "reason": null,
-        "method": "genai",
-        "runs": 1,
-        "borderline": false
-       }
-      ],
-      "reason": null
+      "applicable_items": 0,
+      "sampled_items": 0,
+      "coverage": null,
+      "items": [],
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -5882,7 +5790,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -5908,7 +5817,7 @@
    "title_de": "Zielgröße und Abstand",
    "principle": "operable",
    "guideline": "2.5 Input Modalities",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "D",
    "blocker": false,
    "report_only": false,
@@ -5940,46 +5849,16 @@
      "instances": {
       "pass": 0,
       "fail": 0,
-      "not_applicable": 4,
+      "not_applicable": 1,
       "inconclusive": 0
      },
      "findings": [
       {
        "status": "not_applicable",
-       "message": "Inline-Link im Fließtext (Ausnahme WCAG 2.5.8)",
+       "message": "Keine Links oder Widgets",
        "method": "structural:pikepdf",
-       "page": 1,
-       "object": "Annot p1#0",
-       "element": null,
-       "evidence": null,
-       "hint": null
-      },
-      {
-       "status": "not_applicable",
-       "message": "Inline-Link im Fließtext (Ausnahme WCAG 2.5.8)",
-       "method": "structural:pikepdf",
-       "page": 1,
-       "object": "Annot p1#1",
-       "element": null,
-       "evidence": null,
-       "hint": null
-      },
-      {
-       "status": "not_applicable",
-       "message": "Inline-Link im Fließtext (Ausnahme WCAG 2.5.8)",
-       "method": "structural:pikepdf",
-       "page": 1,
-       "object": "Annot p1#2",
-       "element": null,
-       "evidence": null,
-       "hint": null
-      },
-      {
-       "status": "not_applicable",
-       "message": "Inline-Link im Fließtext (Ausnahme WCAG 2.5.8)",
-       "method": "structural:pikepdf",
-       "page": 1,
-       "object": "Annot p1#3",
+       "page": null,
+       "object": null,
        "element": null,
        "evidence": null,
        "hint": null
@@ -6095,7 +5974,7 @@
      "findings": [
       {
        "status": "pass",
-       "message": "/Lang en vs. erkannt 'en' (Konfidenz 0.857, 273 Wörter)",
+       "message": "/Lang en vs. erkannt 'en' (Konfidenz 0.86, 272 Wörter)",
        "method": "langid:stopwords",
        "page": null,
        "object": "Catalog /Lang",
@@ -6142,7 +6021,7 @@
        "method": "langid:stopwords",
        "page": 1,
        "object": null,
-       "element": "P #2 25 0 R (Document/P)",
+       "element": "P #5 23 0 R (Document/P)",
        "evidence": "this list, Richard Walker, apothecary to the Prince of Wales, adds Arabic henna,",
        "hint": null
       },
@@ -6152,7 +6031,7 @@
        "method": "langid:stopwords",
        "page": 1,
        "object": null,
-       "element": "P #4 27 0 R (Document/P)",
+       "element": "P #6 24 0 R (Document/P)",
        "evidence": "Book. Interspersed with Some Occasional Observations on Some of the Most Celebra",
        "hint": null
       },
@@ -6162,7 +6041,7 @@
        "method": "langid:stopwords",
        "page": 1,
        "object": null,
-       "element": "P #7 30 0 R (Document/P)",
+       "element": "P #7 25 0 R (Document/P)",
        "evidence": "Peninsula to Europe, where they were customarily used in tinctures, purges, and ",
        "hint": null
       },
@@ -6172,7 +6051,7 @@
        "method": "langid:stopwords",
        "page": 1,
        "object": null,
-       "element": "P #11 34 0 R (Document/P)",
+       "element": "P #8 26 0 R (Document/P)",
        "evidence": "35 For the influence of the Arabian medicine on Western Europe, see volume 3 of ",
        "hint": null
       }
@@ -6216,9 +6095,27 @@
       "coverage": 0.6,
       "items": [
        {
-        "item_id": "elem#2",
+        "item_id": "elem#4",
         "page": 1,
-        "element": "P #2 25 0 R (Document/P)",
+        "element": "Caption #4 22 0 R (Document/Div/Sect/Caption)",
+        "status": "scored",
+        "median": 4.0,
+        "scores": [
+         4
+        ],
+        "score_range": 0,
+        "rationale": "Die wirksame Sprachangabe 'en' entspricht der tatsächlichen Sprache des Textes, der vollständig auf Englisch verfasst ist. Es gibt keine Passagen in einer anderen Sprache oder unausgezeichnete Mischtextanteile.",
+        "evidence": "Text: 'Figure 4.3 The Honey-Moon [graphic]. Mezzotint, hand-colored. Printed for carington bowles , London, June 1777' – wirksame Sprachangabe: en",
+        "confidence": 1.0,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       },
+       {
+        "item_id": "elem#5",
+        "page": 1,
+        "element": "P #5 23 0 R (Document/P)",
         "status": "scored",
         "median": 4.0,
         "scores": [
@@ -6234,35 +6131,17 @@
         "borderline": false
        },
        {
-        "item_id": "elem#4",
+        "item_id": "elem#7",
         "page": 1,
-        "element": "P #4 27 0 R (Document/P)",
+        "element": "P #7 25 0 R (Document/P)",
         "status": "scored",
         "median": 4.0,
         "scores": [
          4
         ],
         "score_range": 0,
-        "rationale": "Die wirksame Sprachangabe ist 'en' und der Text ist vollständig auf Englisch verfasst. Es gibt keine Passagen in einer anderen Sprache, daher ist die Sprachauszeichnung inhaltlich korrekt.",
-        "evidence": "Wirksame Sprachangabe: en; Text: 'Book. Interspersed with Some Occasional Observations...'",
-        "confidence": 1.0,
-        "reason": null,
-        "method": "genai",
-        "runs": 1,
-        "borderline": false
-       },
-       {
-        "item_id": "elem#11",
-        "page": 1,
-        "element": "P #11 34 0 R (Document/P)",
-        "status": "scored",
-        "median": 4.0,
-        "scores": [
-         4
-        ],
-        "score_range": 0,
-        "rationale": "Die wirksame Sprachangabe 'en' entspricht der tatsächlichen Sprache des Textes, der vollständig auf Englisch verfasst ist. Es gibt keine Passagen in einer anderen Sprache oder unausgezeichnete Mischtext-Anteile.",
-        "evidence": "Wirksame Sprachangabe: en; Text: '35 For the influence of the Arabian medicine on Western Europe...' (durchgehend Englisch)",
+        "rationale": "Die wirksame Sprachangabe ist 'en' und der Text ist vollständig in Englisch verfasst. Die Sprachauszeichnung ist inhaltlich korrekt.",
+        "evidence": "Wirksame Sprachangabe: en; Text: 'Peninsula to Europe, where they were customarily used in tinctures, purges, and other more or less effective elixirs. 35 Alternately, incense was used for its love-inducing and rejuvenating properties, as seen in an 1787 etching by James Gillray represent - ing a group of five elderly women of fashion at - tending an altar of Love ( fig. 4.5 ). 36'",
         "confidence": 1.0,
         "reason": null,
         "method": "genai",
@@ -6270,7 +6149,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6297,7 +6177,7 @@
      "status": "pass",
      "score": 1.0,
      "instances": {
-      "pass": 10,
+      "pass": 9,
       "fail": 0,
       "not_applicable": 0,
       "inconclusive": 0
@@ -6305,7 +6185,7 @@
      "findings": [
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.2|21: 12 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.2|21: 9 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.2|21",
@@ -6315,7 +6195,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.2|22: 12 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.2|22: 9 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.2|22",
@@ -6325,20 +6205,10 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.2|23: 12 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.2|23: 9 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.2|23",
-       "element": null,
-       "evidence": null,
-       "hint": null
-      },
-      {
-       "status": "pass",
-       "message": "ISO_14289_1|7.2|24: 4 Prüfungen bestanden",
-       "method": "validator:verapdf 1.30.0 ua1",
-       "page": null,
-       "object": "ISO_14289_1|7.2|24",
        "element": null,
        "evidence": null,
        "hint": null
@@ -6508,7 +6378,7 @@
         "borderline": false
        },
        {
-        "item_id": "p1:12",
+        "item_id": "p1:6",
         "page": 1,
         "element": null,
         "status": "scored",
@@ -6517,16 +6387,17 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Das Datum 'June 1777' ist eindeutig als Monat Juni und Jahr 1777 interpretierbar. Es gibt keine Einheiten, Dezimaltrennzeichen oder Bezugsgrößen, die Mehrdeutigkeit erzeugen könnten.",
-        "evidence": "Satz: 'Printed for carington bowles, London, June 1777' – Datum 'June 1777' ist eindeutig.",
-        "confidence": 1.0,
+        "rationale": "Alle vorkommenden Zahlen und Daten sind eindeutig: '1787' ist klar als Jahreszahl erkennbar, 'five' als Anzahl, '35' als Fußnotenreferenz. Es gibt keine Einheiten oder Dezimaltrennzeichen, die Mehrdeutigkeit verursachen könnten.",
+        "evidence": "'an 1787 etching', 'five elderly women', 'elixirs.35'",
+        "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6574,7 +6445,7 @@
    "rules": [
     {
      "rule_id": "UND-03-D1",
-     "version": "1.1.0",
+     "version": "1.2.0",
      "title": "Keine verlorenen oder zerlegten Zeichen",
      "test_type": "D",
      "implementation": "diacritics_integrity",
@@ -6729,7 +6600,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6843,7 +6715,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6914,9 +6787,9 @@
       "coverage": 0.75,
       "items": [
        {
-        "item_id": "elem#2",
+        "item_id": "elem#5",
         "page": 1,
-        "element": "P #2 25 0 R (Document/P)",
+        "element": "P #5 23 0 R (Document/P)",
         "status": "scored",
         "median": 2.0,
         "scores": [
@@ -6932,9 +6805,9 @@
         "borderline": true
        },
        {
-        "item_id": "elem#4",
+        "item_id": "elem#6",
         "page": 1,
-        "element": "P #4 27 0 R (Document/P)",
+        "element": "P #6 24 0 R (Document/P)",
         "status": "scored",
         "median": 3.0,
         "scores": [
@@ -6952,7 +6825,7 @@
        {
         "item_id": "elem#7",
         "page": 1,
-        "element": "P #7 30 0 R (Document/P)",
+        "element": "P #7 25 0 R (Document/P)",
         "status": "scored",
         "median": 3.0,
         "scores": [
@@ -6968,7 +6841,8 @@
         "borderline": true
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -7033,7 +6907,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -7056,7 +6931,7 @@
    "title_de": "Vorhersehbare Interaktion",
    "principle": "understandable",
    "guideline": "3.2 Predictable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -7145,7 +7020,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -7261,7 +7137,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -7421,7 +7298,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -7447,7 +7325,7 @@
    "title_de": "Wiederholte Eingabe, Authentifizierung",
    "principle": "understandable",
    "guideline": "3.3 Input Assistance",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -7536,7 +7414,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -7762,7 +7641,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -7803,9 +7683,9 @@
     "profile_name": "PDF/UA-2 + Tagged PDF validation profile",
     "compliant": false,
     "version": "1.30.0",
-    "passed_rules": 1723,
-    "failed_rules": 4,
-    "failed_checks": 7,
+    "passed_rules": 1724,
+    "failed_rules": 3,
+    "failed_checks": 3,
     "rules_total": 1727
    }
   },
@@ -7944,7 +7824,7 @@
     "failed": 1,
     "description": "The value of \"pdfuaid:part\" shall be the part number of the International Standard to which the file conforms",
     "contexts": [
-     "root/document[0]/metadata[0](37 0 obj PDMetadata)/XMPPackage[0]/PDFUAIdentification[0]"
+     "root/document[0]/metadata[0](30 0 obj PDMetadata)/XMPPackage[0]/PDFUAIdentification[0]"
     ],
     "reason": "Konformitätskennzeichnung (pdfuaid) – keine der 43 Anforderungen; Status separat berichtet"
    },
@@ -7976,7 +7856,7 @@
     "failed": 1,
     "description": "The value of \"pdfuaid:rev\" shall be \"2024\"",
     "contexts": [
-     "root/document[0]/metadata[0](37 0 obj PDMetadata)/XMPPackage[0]/PDFUAIdentification[0]"
+     "root/document[0]/metadata[0](30 0 obj PDMetadata)/XMPPackage[0]/PDFUAIdentification[0]"
     ],
     "reason": "Konformitätskennzeichnung (pdfuaid) – keine der 43 Anforderungen; Status separat berichtet"
    },
@@ -8038,12 +7918,6 @@
     "ISO_14289_2|8.2.5.2|2",
     "The structure tree root shall contain a single Document structure element as its only child. The namespace for that element shall be specifi",
     "PER-06"
-   ],
-   [
-    "ua2",
-    "ISO_14289_2|8.8|1",
-    "All destinations whose target lies within the current document shall be structure destinations",
-    "OPE-05"
    ]
   ],
   "note": "Jede ausgeführte Validator-Regel ist über catalog/verapdf_mapping.yaml einer Anforderung zugeordnet oder unter 'unmapped' (mit Begründung) bzw. 'not_in_mapping' aufgeführt."
@@ -8068,16 +7942,16 @@
   "independence_warning": null,
   "warnings": [],
   "totals": {
-   "calls": 8,
-   "cached_responses": 15,
+   "calls": 2,
+   "cached_responses": 19,
    "invalid_outputs": 0,
-   "input_tokens": 7358,
-   "output_tokens": 4319,
+   "input_tokens": 2687,
+   "output_tokens": 595,
    "cost_usd": 0,
-   "credits": 0.00223944,
-   "unigpt_reported_cost": 0.0059244,
+   "credits": 0.00054278,
+   "unigpt_reported_cost": 0.0017081,
    "proxy_cost_by_unit": {},
-   "items_genai": 23,
+   "items_genai": 21,
    "items_deterministic": 0,
    "items_repeated": 0,
    "items_borderline": 6
@@ -8086,10 +7960,10 @@
    {
     "rule": "PER-01-S1",
     "rule_version": "1.0.0",
-    "item": "fig#1",
+    "item": "fig#3",
     "run": 0,
     "status": "ok",
-    "cached": false,
+    "cached": true,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
@@ -8097,23 +7971,23 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 367,
-     "credits": 0.00027146,
-     "unigpt_reported_cost": 0.0007391
+     "reasoning_tokens": 436,
+     "credits": 0.00030282,
+     "unigpt_reported_cost": 0.0008511
     },
-    "input_tokens": 955,
-    "output_tokens": 492,
+    "input_tokens": 0,
+    "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 2.181,
+    "latency_s": 3.702,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "PER-02-S1",
     "rule_version": "1.0.0",
-    "item": "fig#1",
+    "item": "fig#3",
     "run": 0,
     "status": "ok",
-    "cached": false,
+    "cached": true,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
@@ -8121,23 +7995,23 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 316,
-     "credits": 0.00027846,
-     "unigpt_reported_cost": 0.0007641
+     "reasoning_tokens": 304,
+     "credits": 0.00029106,
+     "unigpt_reported_cost": 0.0009242999999999999
     },
-    "input_tokens": 1049,
-    "output_tokens": 470,
+    "input_tokens": 0,
+    "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 2.516,
+    "latency_s": 3.112,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "PER-03-S1",
     "rule_version": "1.1.0",
-    "item": "fig#1",
+    "item": "fig#3",
     "run": 0,
     "status": "ok",
-    "cached": false,
+    "cached": true,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
@@ -8145,14 +8019,62 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 285,
-     "credits": 0.00025186,
-     "unigpt_reported_cost": 0.0005539
+     "reasoning_tokens": 327,
+     "credits": 0.00026054,
+     "unigpt_reported_cost": 0.0008152999999999999
     },
-    "input_tokens": 969,
-    "output_tokens": 415,
+    "input_tokens": 0,
+    "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 2.204,
+    "latency_s": 3.147,
+    "prompt_version": "eval-template-1.1/1.1"
+   },
+   {
+    "rule": "PER-04-S1",
+    "rule_version": "1.0.0",
+    "item": "caption#4",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 204,
+     "credits": 0.00022372,
+     "unigpt_reported_cost": 0.0006838
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 2.453,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "PER-07-S1",
+    "rule_version": "1.1.0",
+    "item": "document",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 1234,
+     "credits": 0.00054922,
+     "unigpt_reported_cost": 0.0018463
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 9.49,
     "prompt_version": "eval-template-1.1/1.1"
    },
    {
@@ -8169,14 +8091,14 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 1932,
-     "credits": 0.00076076,
-     "unigpt_reported_cost": 0.0023714
+     "reasoning_tokens": 2820,
+     "credits": 0.00099792,
+     "unigpt_reported_cost": 0.0032183999999999997
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 13.167,
+    "latency_s": 15.484,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
@@ -8193,14 +8115,14 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 1733,
-     "credits": 0.00069244,
-     "unigpt_reported_cost": 0.0020122
+     "reasoning_tokens": 1664,
+     "credits": 0.000658,
+     "unigpt_reported_cost": 0.0018892
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 12.047,
+    "latency_s": 7.379,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
@@ -8254,10 +8176,10 @@
    {
     "rule": "PER-17-S1",
     "rule_version": "1.0.0",
-    "item": "fig#1",
+    "item": "fig#3",
     "run": 0,
     "status": "ok",
-    "cached": false,
+    "cached": true,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
@@ -8265,19 +8187,19 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 361,
-     "credits": 0.00027426,
-     "unigpt_reported_cost": 0.0007490999999999999
+     "reasoning_tokens": 202,
+     "credits": 0.0002233,
+     "unigpt_reported_cost": 0.0005671000000000001
     },
-    "input_tokens": 901,
-    "output_tokens": 529,
+    "input_tokens": 0,
+    "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 2.553,
+    "latency_s": 2.768,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "PER-19-S1",
-    "rule_version": "1.2.0",
+    "rule_version": "1.3.0",
     "item": "page 1",
     "run": 0,
     "status": "ok",
@@ -8289,15 +8211,15 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 440,
-     "credits": 0.0004228,
-     "unigpt_reported_cost": 0.0008188
+     "reasoning_tokens": 260,
+     "credits": 0.0004067,
+     "unigpt_reported_cost": 0.0013373
     },
-    "input_tokens": 1746,
-    "output_tokens": 637,
+    "input_tokens": 2089,
+    "output_tokens": 408,
     "cost_usd": 0.0,
-    "latency_s": 3.193,
-    "prompt_version": "eval-template-1.1/1.3"
+    "latency_s": 2.602,
+    "prompt_version": "eval-template-1.1/1.4"
    },
    {
     "rule": "OPE-04-S1",
@@ -8324,9 +8246,9 @@
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
-    "rule": "OPE-07-S1",
+    "rule": "UND-01-S1",
     "rule_version": "1.0.0",
-    "item": "link p1#0",
+    "item": "elem#4",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -8337,92 +8259,20 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 1413,
-     "credits": 0.00052164,
-     "unigpt_reported_cost": 0.0017477999999999999
+     "reasoning_tokens": 126,
+     "credits": 0.00014588,
+     "unigpt_reported_cost": 0.0004058
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 6.56,
-    "prompt_version": "eval-template-1.1/1.0"
-   },
-   {
-    "rule": "OPE-07-S1",
-    "rule_version": "1.0.0",
-    "item": "link p1#1",
-    "run": 0,
-    "status": "ok",
-    "cached": true,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "reasoning_effort": "not sent (model default)",
-     "finish_reason": "stop",
-     "reasoning_tokens": 1340,
-     "credits": 0.00049868,
-     "unigpt_reported_cost": 0.0016657999999999998
-    },
-    "input_tokens": 0,
-    "output_tokens": 0,
-    "cost_usd": 0.0,
-    "latency_s": 7.69,
-    "prompt_version": "eval-template-1.1/1.0"
-   },
-   {
-    "rule": "OPE-07-S1",
-    "rule_version": "1.0.0",
-    "item": "link p1#2",
-    "run": 0,
-    "status": "ok",
-    "cached": false,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "reasoning_effort": "not sent (model default)",
-     "finish_reason": "stop",
-     "reasoning_tokens": 1198,
-     "credits": 0.00045808,
-     "unigpt_reported_cost": 0.0015207999999999999
-    },
-    "input_tokens": 592,
-    "output_tokens": 1340,
-    "cost_usd": 0.0,
-    "latency_s": 6.481,
-    "prompt_version": "eval-template-1.1/1.0"
-   },
-   {
-    "rule": "OPE-08-S1",
-    "rule_version": "1.0.0",
-    "item": "page 1",
-    "run": 0,
-    "status": "ok",
-    "cached": true,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "reasoning_effort": "not sent (model default)",
-     "finish_reason": "stop",
-     "reasoning_tokens": 666,
-     "credits": 0.00037254,
-     "unigpt_reported_cost": 0.0011001
-    },
-    "input_tokens": 0,
-    "output_tokens": 0,
-    "cost_usd": 0.0,
-    "latency_s": 4.26,
+    "latency_s": 1.247,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "UND-01-S1",
     "rule_version": "1.0.0",
-    "item": "elem#2",
+    "item": "elem#5",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -8446,7 +8296,7 @@
    {
     "rule": "UND-01-S1",
     "rule_version": "1.0.0",
-    "item": "elem#4",
+    "item": "elem#7",
     "run": 0,
     "status": "ok",
     "cached": false,
@@ -8457,38 +8307,14 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 54,
-     "credits": 0.00012712,
-     "unigpt_reported_cost": 0.00033879999999999994
+     "reasoning_tokens": 33,
+     "credits": 0.00013608,
+     "unigpt_reported_cost": 0.00037079999999999996
     },
-    "input_tokens": 620,
-    "output_tokens": 144,
+    "input_tokens": 598,
+    "output_tokens": 187,
     "cost_usd": 0.0,
-    "latency_s": 0.899,
-    "prompt_version": "eval-template-1.1/1.0"
-   },
-   {
-    "rule": "UND-01-S1",
-    "rule_version": "1.0.0",
-    "item": "elem#11",
-    "run": 0,
-    "status": "ok",
-    "cached": true,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "reasoning_effort": "not sent (model default)",
-     "finish_reason": "stop",
-     "reasoning_tokens": 94,
-     "credits": 0.0001442,
-     "unigpt_reported_cost": 0.0003998
-    },
-    "input_tokens": 0,
-    "output_tokens": 0,
-    "cost_usd": 0.0,
-    "latency_s": 1.065,
+    "latency_s": 1.076,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
@@ -8542,10 +8368,10 @@
    {
     "rule": "UND-02-S1",
     "rule_version": "1.0.0",
-    "item": "p1:12",
+    "item": "p1:6",
     "run": 0,
     "status": "ok",
-    "cached": false,
+    "cached": true,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
@@ -8553,20 +8379,20 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 185,
-     "credits": 0.0001554,
-     "unigpt_reported_cost": 0.0004398
+     "reasoning_tokens": 957,
+     "credits": 0.00037968,
+     "unigpt_reported_cost": 0.0012407999999999998
     },
-    "input_tokens": 526,
-    "output_tokens": 292,
+    "input_tokens": 0,
+    "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 1.382,
+    "latency_s": 5.388,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "UND-05-S1",
     "rule_version": "1.0.0",
-    "item": "elem#2",
+    "item": "elem#5",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -8590,7 +8416,7 @@
    {
     "rule": "UND-05-S1",
     "rule_version": "1.0.0",
-    "item": "elem#4",
+    "item": "elem#6",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -8639,13 +8465,13 @@
   "status": "real_model"
  },
  "methodology": {
-  "catalog_version": "1.11.0",
-  "catalog_digest": "1cb2e8dc3900c7e9",
+  "catalog_version": "2.1.0",
+  "catalog_digest": "8f2a82076f351771",
   "rules": 116,
-  "scoring_config_version": "1.4.0",
-  "scoring_config_digest": "8e52130c02394d87",
+  "scoring_config_version": "1.6.0",
+  "scoring_config_digest": "652a51acb5b5f472",
   "scoring_config": {
-   "config_version": "1.4.0",
+   "config_version": "1.6.0",
    "weights": {
     "core": 3.0,
     "supplemental": 1.0
@@ -8677,7 +8503,8 @@
     "max_score_range": 1,
     "max_invalid_retries": 2,
     "min_confidence": 0.0,
-    "max_tokens": 1500
+    "max_tokens": 1500,
+    "max_tokens_cap": 16000
    },
    "sampling": {
     "seed": 20261104,
@@ -8735,7 +8562,7 @@
     "d_met": 0.95,
     "d_minor": 0.8,
     "s_minor": 0.5,
-    "strict_blockers": true
+    "strict_blockers": "deterministic"
    }
   },
   "sampling": {
@@ -8784,7 +8611,7 @@
   "Schnelldurchlauf (--depth quick): 1 GenAI-Lauf je Item und eine kleinere Stichprobe je Regel; die Streuung der Modellurteile ist nicht geprüft. Für belastbare Werte --depth deep (adaptiv) oder full."
  ],
  "manual_review": [],
- "deterministic_digest": "0de7a68c2da1a6f6b35673d8f6d2da3b72c5c56166577bd4b955d25ce2e207ee",
+ "deterministic_digest": "4dfe0a2deafbf5c5b78b8dac7b871a0f204ab51ce2832a2a135986a3ba5509fe",
  "navigation": {
   "informative": true,
   "note": "Nicht Teil von T/S/Q und keine Anforderung aus Tabelle 3; misst Navigationshilfen für alle Lesenden.",
@@ -8820,18 +8647,15 @@
   "wrong_target_examples": []
  },
  "evidence_summary": {
-  "confirmed": [
-   "PER-04-D2",
-   "OPE-07-D2"
-  ],
+  "confirmed": [],
   "plausible_risk": [
+   "PER-07-S1",
    "PER-09-S1",
-   "OPE-07-S1",
    "UND-05-S1"
   ],
   "unverified": [],
   "counts": {
-   "confirmed": 2,
+   "confirmed": 0,
    "plausible_risk": 3,
    "unverified": 0
   },

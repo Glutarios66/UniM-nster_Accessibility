@@ -1,9 +1,9 @@
 {
  "report_schema_version": "1.4.0",
- "generated_at": "2026-11-21T14:52:02+00:00",
+ "generated_at": "2026-11-22T02:15:15+00:00",
  "input": {
   "file": "01030000000027.pdf",
-  "sha256": "2ab79d9f79625a16f11d8842cfcd1bf99b29d65978a4dda6edfc05ee9f522f9d",
+  "sha256": "18dcc83438cfd1ca63f089a628b2d2ca478696a83af8fef631bdf8e0ded880f9",
   "pages": 1,
   "pdf_version": "1.5",
   "standard": "ua1",
@@ -14,50 +14,46 @@
   "extraction_errors": []
  },
  "scores": {
-  "T": 0.971,
-  "S": null,
-  "Q": 0.4,
-  "q_status": "capped",
+  "T": 1.0,
+  "S": 0.875,
+  "Q": 0.9375,
+  "q_status": "computed",
   "alpha": 0.5,
   "weights": {
    "core": 3.0,
    "supplemental": 1.0
   },
   "coverage": {
-   "core": 0.0909,
+   "core": 1.0,
    "core_counts": {
-    "applicable": 33,
-    "tested": 3
+    "applicable": 16,
+    "tested": 16
    },
-   "supplemental": 0.0,
+   "supplemental": 1.0,
    "supplemental_counts": {
-    "applicable": 5,
-    "tested": 0
+    "applicable": 2,
+    "tested": 2
    },
-   "overall": 0.0789,
+   "overall": 1.0,
    "technical": 1.0,
-   "semantic": 0.0789
+   "semantic": 1.0
   },
-  "blocker_failures": [
-   "PER-19"
-  ],
-  "notes": [
-   "Q = 0.4 unabhängig von S (Deckel greift, α·T ≥ Deckel); GenAI-Bewertung übersprungen"
-  ],
+  "blocker_failures": [],
+  "notes": [],
   "conformance_status_strict": "baseline_not_met",
   "S_basis": {
-   "rules_scored": 0,
-   "items_scored": 0,
+   "rules_scored": 10,
+   "items_scored": 20,
    "items_inconclusive": 0,
-   "items_genai": 0,
+   "items_genai": 20,
    "items_deterministic": 0,
-   "items_borderline": 0,
+   "items_borderline": 4,
    "items_repeated": 0
   }
  },
- "conformance_status": "baseline_not_met",
+ "conformance_status": "baseline_met_with_findings",
  "conformance_disclaimer": "Der Konformitätsstatus ist eine Aussage dieses Evaluationsframeworks über die 43 synthetisierten Anforderungen. Er ist KEINE PDF/UA- oder WCAG-Zertifizierung. WCAG 3 ist ein Arbeitsentwurf; Bronze/Silver/Gold werden nicht als offizielle Stufen verwendet.",
- "headline_status": "baseline_not_met",
+ "headline_status": "baseline_met_with_findings",
  "integrity": {
   "performed": false,
   "status": "not_performed",
@@ -91,10 +87,10 @@
     "PDF/UA-2 8.5: im veraPDF-Profil PDFUA-2-ISO32005 existiert keine Regel unter 8.5; die Figure-Regel liegt unter 8.2.5.28.2. Klauseltitel von 8.5 gegen ISO 14289-2 prüfen."
    ],
    "applicable": true,
-   "tested": false,
-   "status": "inconclusive",
+   "tested": true,
+   "status": "pass",
    "t_score": 1.0,
-   "s_score": null,
+   "s_score": 0.9167,
    "rules": [
     {
      "rule_id": "PER-01-D1",
@@ -165,8 +161,8 @@
      "title": "Alternativtext ist eine inhaltliche Beschreibung und kein generischer Text",
      "test_type": "S",
      "implementation": "semantic:alt_meaningful",
-     "status": "inconclusive",
-     "score": null,
+     "status": "pass",
+     "score": 0.9167,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -176,11 +172,67 @@
      "findings": [],
      "findings_truncated": false,
      "semantic": {
-      "applicable_items": 0,
-      "sampled_items": 0,
-      "coverage": null,
-      "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "applicable_items": 3,
+      "sampled_items": 3,
+      "coverage": 1.0,
+      "items": [
+       {
+        "item_id": "fig#4",
+        "page": 1,
+        "element": "Figure #4 33 0 R (Document/Sect/Figure)",
+        "status": "scored",
+        "median": 4.0,
+        "scores": [
+         4
+        ],
+        "score_range": 0,
+        "rationale": "Der Alternativtext beschreibt das konkrete Bild umfassend: Er nennt den Diagrammtyp, die Achsen, die beiden Datenreihen, den Trend und sogar spezifische Werte. Er ist kein generischer Platzhalter, sondern eine vollständige inhaltliche Beschreibung.",
+        "evidence": "Grouped bar chart comparing the level of damage for single-frequency and multi-frequency scenarios across 1 to 6 impeller blades. Multi-frequency damage is consistently higher than single-frequency damage, peaking at 3 impellers before converging at 6 impellers.",
+        "confidence": 1.0,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       },
+       {
+        "item_id": "fig#8",
+        "page": 1,
+        "element": "Figure #8 36 0 R (Document/Sect/Figure)",
+        "status": "scored",
+        "median": 3.0,
+        "scores": [
+         3
+        ],
+        "score_range": 0,
+        "rationale": "Der Alternativtext beschreibt das konkrete Bild mit Bildtyp, Thema und vielen spezifischen Werten. Es fehlen jedoch einige Datenpunkte und es gibt Tippfehler, sodass die Beschreibung nicht vollständig ist.",
+        "evidence": "Zitat: 'Grouped bar chart showing resource life in years for 1 to 6 impellers. Single-frequency loading consistently results in a higher resource life than multi-frequency loading, with the peak for single-frequency occurring at 3 and 4 impellers.' sowie 'sirgle-frequency' Tippfehler und fehlende Werte für multi-frequency 4/5.",
+        "confidence": 0.9,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": true
+       },
+       {
+        "item_id": "fig#12",
+        "page": 1,
+        "element": "Figure #12 39 0 R (Document/Sect/Figure)",
+        "status": "scored",
+        "median": 4.0,
+        "scores": [
+         4
+        ],
+        "score_range": 0,
+        "rationale": "Der Alternativtext beschreibt das konkrete Bild inhaltlich vollständig: Er nennt den Diagrammtyp, die Achsenbedeutung, den Wertebereich und die zentrale Aussage des Diagramms. Es handelt sich um eine präzise, nicht-generische Beschreibung.",
+        "evidence": "\"Grouped bar chart showing estimated residual life in years for 1 to 6 impeller blades. For all quantities, single-frequency operation results in a longer resource life than multi-frequency operation, with both peaking at 4 impellers.\"",
+        "confidence": 1.0,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       }
+      ],
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -195,7 +247,7 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": "unverified"
+     "evidence_class": null
     },
     {
      "rule_id": "PER-01-V1",
@@ -271,10 +323,10 @@
     "wie PER-01 (8.5)"
    ],
    "applicable": true,
-   "tested": false,
-   "status": "inconclusive",
+   "tested": true,
+   "status": "pass",
    "t_score": null,
-   "s_score": null,
+   "s_score": 0.75,
    "rules": [
     {
      "rule_id": "PER-02-S1",
@@ -282,8 +334,8 @@
      "title": "Alternativtext ist äquivalent zum Informationsgehalt und Zweck",
      "test_type": "S",
      "implementation": "semantic:alt_equivalence",
-     "status": "inconclusive",
-     "score": null,
+     "status": "pass",
+     "score": 0.75,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -293,11 +345,67 @@
      "findings": [],
      "findings_truncated": false,
      "semantic": {
-      "applicable_items": 0,
-      "sampled_items": 0,
-      "coverage": null,
-      "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "applicable_items": 3,
+      "sampled_items": 3,
+      "coverage": 1.0,
+      "items": [
+       {
+        "item_id": "fig#4",
+        "page": 1,
+        "element": "Figure #4 33 0 R (Document/Sect/Figure)",
+        "status": "scored",
+        "median": 3.0,
+        "scores": [
+         3
+        ],
+        "score_range": 0,
+        "rationale": "Der Alternativtext erfasst den Hauptzweck und den Trend des Diagramms korrekt, lässt aber einige Datenpunkte aus (z.B. multi-frequency bei 1, single-frequency bei 3 und 5), was als kleinere Auslassungen zu werten ist.",
+        "evidence": "\"Multi-frequency damage is consistently higher than single-frequency damage, peaking at 3 impellers before converging at 6 impellers.\" und \"Further details could not be read reliably.\"",
+        "confidence": 0.9,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": true
+       },
+       {
+        "item_id": "fig#8",
+        "page": 1,
+        "element": "Figure #8 36 0 R (Document/Sect/Figure)",
+        "status": "scored",
+        "median": 2.0,
+        "scores": [
+         2
+        ],
+        "score_range": 0,
+        "rationale": "Der Alternativtext beschreibt den allgemeinen Trend und einige Datenpunkte, lässt aber mehrere Werte aus (z.B. multi-frequency bei 4 und 5, single-frequency bei 1, 2 und 5) und weist selbst darauf hin, dass Details nicht zuverlässig gelesen werden konnten. Dadurch fehlen wichtige Informationen für eine vollständige Äquivalenz mit dem Bild.",
+        "evidence": "\"Further details could not be read reliably.\" sowie unvollständige Aufzählung der Datenpunkte.",
+        "confidence": 0.9,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": true
+       },
+       {
+        "item_id": "fig#12",
+        "page": 1,
+        "element": "Figure #12 39 0 R (Document/Sect/Figure)",
+        "status": "scored",
+        "median": 4.0,
+        "scores": [
+         4
+        ],
+        "score_range": 0,
+        "rationale": "Der Alternativtext beschreibt das Diagramm korrekt und vollständig: Er nennt den Diagrammtyp, die Achsenbedeutung (geschätzte Restlebensdauer in Jahren, Anzahl der Laufräder), die beiden verglichenen Betriebsarten und die wesentliche Aussage (Einzelfrequenz führt zu längerer Lebensdauer, Maximum bei 4 Laufrädern). Damit ist der Informationsgehalt und Zweck des Bildes im Kontext vollständig und angemessen knapp wiedergegeben.",
+        "evidence": "Alternativtext: 'Grouped bar chart showing estimated residual life in years for 1 to 6 impeller blades. For all quantities, single-frequency operation results in a longer resource life than multi-frequency operation, with both peaking at 4 impellers.'",
+        "confidence": 0.95,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       }
+      ],
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -312,11 +420,11 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": "unverified"
+     "evidence_class": null
     }
    ],
    "action_hints": [],
-   "assessment": null
+   "assessment": "met"
   },
   {
    "id": "PER-03",
@@ -346,10 +454,10 @@
     "PDF/UA-2 8.3: veraPDF führt die Artefaktregel ('Content that is not considered real shall be an artifact') unter 8.2.2."
    ],
    "applicable": true,
-   "tested": false,
-   "status": "fail",
-   "t_score": 0.8889,
-   "s_score": null,
+   "tested": true,
+   "status": "pass",
+   "t_score": 1.0,
+   "s_score": 1.0,
    "rules": [
     {
      "rule_id": "PER-03-D1",
@@ -368,7 +476,7 @@
      "findings": [
       {
        "status": "pass",
-       "message": "2710 Malvorgänge, alle getaggt oder Artefakt",
+       "message": "235 Malvorgänge, alle getaggt oder Artefakt",
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": null,
@@ -399,29 +507,19 @@
     },
     {
      "rule_id": "PER-03-D2",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Artefakte sind korrekt gekennzeichnet und nicht verschachtelt",
      "test_type": "D",
      "implementation": "artifact_properties_valid",
-     "status": "fail",
-     "score": 0.6667,
+     "status": "pass",
+     "score": 1.0,
      "instances": {
       "pass": 2,
-      "fail": 1,
+      "fail": 0,
       "not_applicable": 0,
       "inconclusive": 0
      },
      "findings": [
-      {
-       "status": "fail",
-       "message": "2174 Buchstaben Fließtext im mittleren Seitenbereich als Artefakt markiert (vermutlich echter Inhalt verborgen)",
-       "method": "heuristic:layout",
-       "page": 1,
-       "object": null,
-       "element": null,
-       "evidence": "KrasnoyarskayaHPPThecalculationswerecarriedoutonthebasisofth",
-       "hint": null
-      },
       {
        "status": "pass",
        "message": "Artefakt (Pagination/Footer)",
@@ -460,7 +558,7 @@
        "Annex B.5 (I)"
       ]
      },
-     "evidence_class": "confirmed"
+     "evidence_class": null
     },
     {
      "rule_id": "PER-03-S1",
@@ -468,8 +566,8 @@
      "title": "Einstufung dekorativ/informativ ist inhaltlich richtig",
      "test_type": "S",
      "implementation": "semantic:decorative_classification",
-     "status": "inconclusive",
-     "score": null,
+     "status": "pass",
+     "score": 1.0,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -479,11 +577,67 @@
      "findings": [],
      "findings_truncated": false,
      "semantic": {
-      "applicable_items": 0,
-      "sampled_items": 0,
-      "coverage": null,
-      "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "applicable_items": 3,
+      "sampled_items": 3,
+      "coverage": 1.0,
+      "items": [
+       {
+        "item_id": "fig#4",
+        "page": 1,
+        "element": "Figure #4 33 0 R (Document/Sect/Figure)",
+        "status": "scored",
+        "median": 4.0,
+        "scores": [
+         4
+        ],
+        "score_range": 0,
+        "rationale": "Das Diagramm ist eindeutig informativ, da es Daten visualisiert. Es wurde korrekt als Figure getaggt und mit einem ausführlichen Alternativtext versehen, der die dargestellten Werte beschreibt. Eine Einstufung als Artefakt wäre falsch.",
+        "evidence": "Bild: als Figure getaggtes Bild; Alternativtext: 'Grouped bar chart comparing the level of damage for single-frequency and multi-frequency scenarios across 1 to 6 impeller blades...'",
+        "confidence": 1.0,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       },
+       {
+        "item_id": "fig#8",
+        "page": 1,
+        "element": "Figure #8 36 0 R (Document/Sect/Figure)",
+        "status": "scored",
+        "median": 4.0,
+        "scores": [
+         4
+        ],
+        "score_range": 0,
+        "rationale": "Das Diagramm ist eindeutig informativ, da es Daten visualisiert. Die Einstufung als Figure ist korrekt, da informative Bilder nicht als Artefakt verborgen werden dürfen. Der Alternativtext ist vorhanden und beschreibt den Inhalt.",
+        "evidence": "Bild ist als Figure getaggt und enthält einen Alternativtext, der das gruppierte Balkendiagramm beschreibt.",
+        "confidence": 1.0,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       },
+       {
+        "item_id": "fig#12",
+        "page": 1,
+        "element": "Figure #12 39 0 R (Document/Sect/Figure)",
+        "status": "scored",
+        "median": 4.0,
+        "scores": [
+         4
+        ],
+        "score_range": 0,
+        "rationale": "Das Bild ist ein informatives Balkendiagramm, das Daten visualisiert. Es ist korrekt als Figure getaggt und nicht als Artefakt verborgen. Der Alternativtext beschreibt den Inhalt angemessen.",
+        "evidence": "Bild: als Figure getaggtes Bild; Alternativtext: 'Grouped bar chart showing estimated residual life in years for 1 to 6 impeller blades...'",
+        "confidence": 1.0,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       }
+      ],
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -498,7 +652,7 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": "unverified"
+     "evidence_class": null
     },
     {
      "rule_id": "PER-03-V1",
@@ -566,7 +720,7 @@
     }
    ],
    "action_hints": [],
-   "assessment": "not_met"
+   "assessment": "met"
   },
   {
    "id": "PER-04",
@@ -574,7 +728,7 @@
    "title_de": "Bildunterschriften",
    "principle": "perceivable",
    "guideline": "1.1 Text Alternatives",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -593,10 +747,10 @@
    },
    "discrepancies": [],
    "applicable": true,
-   "tested": false,
-   "status": "inconclusive",
+   "tested": true,
+   "status": "pass",
    "t_score": 1.0,
-   "s_score": null,
+   "s_score": 1.0,
    "rules": [
     {
      "rule_id": "PER-04-D1",
@@ -733,8 +887,8 @@
      "title": "Bildunterschrift gehört zur richtigen Abbildung",
      "test_type": "S",
      "implementation": "semantic:caption_association",
-     "status": "inconclusive",
-     "score": null,
+     "status": "pass",
+     "score": 1.0,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -744,11 +898,67 @@
      "findings": [],
      "findings_truncated": false,
      "semantic": {
-      "applicable_items": 0,
-      "sampled_items": 0,
-      "coverage": null,
-      "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "applicable_items": 3,
+      "sampled_items": 3,
+      "coverage": 1.0,
+      "items": [
+       {
+        "item_id": "caption#3",
+        "page": 1,
+        "element": "Caption #3 32 0 R (Document/Sect/Caption)",
+        "status": "scored",
+        "median": 4.0,
+        "scores": [
+         4
+        ],
+        "score_range": 0,
+        "rationale": "Die Bildunterschrift steht unmittelbar unter dem Diagramm und beschreibt dessen Inhalt eindeutig, sodass die Zuordnung zur Abbildung klar erkennbar ist.",
+        "evidence": "Unterschrift: 'Figure 7. Estimated cumulative damage for impeller blades.' direkt unter dem Balkendiagramm.",
+        "confidence": 1.0,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       },
+       {
+        "item_id": "caption#7",
+        "page": 1,
+        "element": "Caption #7 35 0 R (Document/Sect/Caption)",
+        "status": "scored",
+        "median": 4.0,
+        "scores": [
+         4
+        ],
+        "score_range": 0,
+        "rationale": "Die Bildunterschrift 'Figure 8.' steht direkt unter dem zugeordneten Diagramm und beschreibt dessen Inhalt, wodurch die Zuordnung eindeutig richtig ist.",
+        "evidence": "Die Unterschrift 'Figure 8.' befindet sich unmittelbar unter dem Balkendiagramm und wird durch den beschreibenden Text 'Estimated residual life of impeller blades by the criterion of cracking.' ergänzt.",
+        "confidence": 1.0,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       },
+       {
+        "item_id": "caption#11",
+        "page": 1,
+        "element": "Caption #11 38 0 R (Document/Sect/Caption)",
+        "status": "scored",
+        "median": 4.0,
+        "scores": [
+         4
+        ],
+        "score_range": 0,
+        "rationale": "Die Bildunterschrift 'Figure 9.' steht unmittelbar unter dem zugeordneten Diagramm und beschreibt dessen Inhalt ('Estimated residual life of impeller blades at the stage of crack development.'). Die Zuordnung ist eindeutig richtig.",
+        "evidence": "Unterschrift 'Figure 9.' direkt unter dem Diagramm mit der Beschreibung 'Estimated residual life of impeller blades at the stage of crack development.'",
+        "confidence": 1.0,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       }
+      ],
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -763,7 +973,7 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": "unverified"
+     "evidence_class": null
     },
     {
      "rule_id": "PER-04-V1",
@@ -837,9 +1047,9 @@
     "wtpdf": []
    },
    "discrepancies": [],
-   "applicable": true,
+   "applicable": false,
    "tested": false,
-   "status": "inconclusive",
+   "status": "not_applicable",
    "t_score": null,
    "s_score": null,
    "rules": [
@@ -897,7 +1107,7 @@
      "title": "Medienbeschreibung ist eine brauchbare Alternative",
      "test_type": "S",
      "implementation": "semantic:media_description",
-     "status": "inconclusive",
+     "status": "not_applicable",
      "score": null,
      "instances": {
       "pass": 0,
@@ -912,7 +1122,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -925,7 +1136,7 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": "unverified"
+     "evidence_class": null
     },
     {
      "rule_id": "PER-05-V1",
@@ -1479,10 +1690,10 @@
    },
    "discrepancies": [],
    "applicable": true,
-   "tested": false,
-   "status": "inconclusive",
+   "tested": true,
+   "status": "fail",
    "t_score": 1.0,
-   "s_score": null,
+   "s_score": 0.5,
    "rules": [
     {
      "rule_id": "PER-07-D1",
@@ -1555,8 +1766,8 @@
      "title": "Gruppierung entspricht den inhaltlichen Abschnitten",
      "test_type": "S",
      "implementation": "semantic:grouping",
-     "status": "inconclusive",
-     "score": null,
+     "status": "fail",
+     "score": 0.5,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -1566,11 +1777,31 @@
      "findings": [],
      "findings_truncated": false,
      "semantic": {
-      "applicable_items": 0,
-      "sampled_items": 0,
-      "coverage": null,
-      "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "applicable_items": 1,
+      "sampled_items": 1,
+      "coverage": 1.0,
+      "items": [
+       {
+        "item_id": "document",
+        "page": 1,
+        "element": null,
+        "status": "scored",
+        "median": 2.0,
+        "scores": [
+         2
+        ],
+        "score_range": 0,
+        "rationale": "Die Gruppierung bildet die sichtbaren Abschnitte nur teilweise ab: Die Sect-Gruppen enthalten jeweils nur Caption und Figure, während die zugehörigen Beschreibungstexte (P) außerhalb der Gruppen auf oberster Ebene stehen. Dadurch sind die inhaltlichen Blöcke (Abbildung + Beschriftung + Beschreibung) nicht vollständig zusammengefasst.",
+        "evidence": "Sect enthält nur Caption und Figure, das zugehörige P (z.B. 'Estimated cumulative damage for impeller blades.') ist außerhalb der Sect auf oberster Ebene.",
+        "confidence": 0.9,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": true
+       }
+      ],
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -1585,7 +1816,7 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": "unverified"
+     "evidence_class": "plausible_risk"
     },
     {
      "rule_id": "PER-07-V1",
@@ -1628,7 +1859,7 @@
     }
    ],
    "action_hints": [],
-   "assessment": "met"
+   "assessment": "minor"
   },
   {
    "id": "PER-08",
@@ -1659,8 +1890,8 @@
     "PDF/UA-2 8.2.5.5: keine veraPDF-Regel unter dieser Klausel; Inhalt gegen ISO 14289-2 prüfen (8.2.5.12 'H shall not be used' ist bestätigt)."
    ],
    "applicable": true,
-   "tested": false,
-   "status": "inconclusive",
+   "tested": true,
+   "status": "pass",
    "t_score": 1.0,
    "s_score": null,
    "rules": [
@@ -1757,7 +1988,7 @@
      "title": "Überschriftenebenen passen zur sichtbaren Gliederung",
      "test_type": "S",
      "implementation": "semantic:heading_levels",
-     "status": "inconclusive",
+     "status": "not_applicable",
      "score": null,
      "instances": {
       "pass": 0,
@@ -1772,7 +2003,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -1787,7 +2019,7 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": "unverified"
+     "evidence_class": null
     },
     {
      "rule_id": "PER-08-V1",
@@ -1858,10 +2090,10 @@
    },
    "discrepancies": [],
    "applicable": true,
-   "tested": false,
-   "status": "inconclusive",
+   "tested": true,
+   "status": "pass",
    "t_score": 1.0,
-   "s_score": null,
+   "s_score": 1.0,
    "rules": [
     {
      "rule_id": "PER-09-D1",
@@ -2058,8 +2290,8 @@
      "title": "Linearisierte Abfolge entspricht der Lesereihenfolge des Seitenbilds",
      "test_type": "S",
      "implementation": "semantic:reading_order",
-     "status": "inconclusive",
-     "score": null,
+     "status": "pass",
+     "score": 1.0,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -2069,11 +2301,31 @@
      "findings": [],
      "findings_truncated": false,
      "semantic": {
-      "applicable_items": 0,
-      "sampled_items": 0,
-      "coverage": null,
-      "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "applicable_items": 1,
+      "sampled_items": 1,
+      "coverage": 1.0,
+      "items": [
+       {
+        "item_id": "page 1",
+        "page": 1,
+        "element": null,
+        "status": "scored",
+        "median": 4.0,
+        "scores": [
+         4
+        ],
+        "score_range": 0,
+        "rationale": "Die linearisierte Abfolge entspricht der natürlichen Lesereihenfolge des Seitenbilds: Titel, dann für jedes der drei Diagramme die Bildunterschrift (Caption) und der zugehörige Beschreibungstext. Es gibt keine Spalten oder Seitenleisten, die vermischt werden könnten.",
+        "evidence": "Datenreihenfolge: Probability,CombinatoricsandControl; Figure7.; Estimatedcumulativedamage...; Figure8.; Estimatedresiduallife...; Figure9.; Estimatedresiduallife...",
+        "confidence": 1.0,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       }
+      ],
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2088,7 +2340,7 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": "unverified"
+     "evidence_class": null
     }
    ],
    "action_hints": [],
@@ -2120,10 +2372,10 @@
    },
    "discrepancies": [],
    "applicable": true,
-   "tested": false,
-   "status": "inconclusive",
+   "tested": true,
+   "status": "pass",
    "t_score": 1.0,
-   "s_score": null,
+   "s_score": 1.0,
    "rules": [
     {
      "rule_id": "PER-10-D1",
@@ -2186,8 +2438,8 @@
      "title": "Absatzgrenzen sind richtig gesetzt",
      "test_type": "S",
      "implementation": "semantic:paragraphs",
-     "status": "inconclusive",
-     "score": null,
+     "status": "pass",
+     "score": 1.0,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -2197,11 +2449,31 @@
      "findings": [],
      "findings_truncated": false,
      "semantic": {
-      "applicable_items": 0,
-      "sampled_items": 0,
-      "coverage": null,
-      "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "applicable_items": 1,
+      "sampled_items": 1,
+      "coverage": 1.0,
+      "items": [
+       {
+        "item_id": "page 1",
+        "page": 1,
+        "element": null,
+        "status": "scored",
+        "median": 4.0,
+        "scores": [
+         4
+        ],
+        "score_range": 0,
+        "rationale": "Die vier P-Elemente entsprechen exakt den vier sichtbaren Textblöcken (Seitentitel und drei Bildunterschriften). Es gibt keine fälschlich zusammengelegten oder getrennten Absätze.",
+        "evidence": "P1: Probability,CombinatoricsandControl; P2: Estimatedcumulativedamageforimpellerblades.; P3: Estimatedresiduallifeofimpellerbladesbythecriterionofcracking.; P4: Estimatedresiduallifeofimpellerbladesatthestageofcrackdevelopment.",
+        "confidence": 0.95,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       }
+      ],
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2216,7 +2488,7 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": "unverified"
+     "evidence_class": null
     }
    ],
    "action_hints": [],
@@ -2228,7 +2500,7 @@
    "title_de": "Listen",
    "principle": "perceivable",
    "guideline": "1.3 Adaptable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -2248,9 +2520,9 @@
     ]
    },
    "discrepancies": [],
-   "applicable": true,
+   "applicable": false,
    "tested": false,
-   "status": "inconclusive",
+   "status": "not_applicable",
    "t_score": null,
    "s_score": null,
    "rules": [
@@ -2348,7 +2620,7 @@
      "title": "Listen sind inhaltlich richtig erkannt und gegliedert",
      "test_type": "S",
      "implementation": "semantic:lists",
-     "status": "inconclusive",
+     "status": "not_applicable",
      "score": null,
      "instances": {
       "pass": 0,
@@ -2363,7 +2635,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2378,7 +2651,7 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": "unverified"
+     "evidence_class": null
     },
     {
      "rule_id": "PER-11-V1",
@@ -2513,7 +2786,7 @@
    "title_de": "Tabellen und Zellbeziehungen",
    "principle": "perceivable",
    "guideline": "1.3 Adaptable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -2532,9 +2805,9 @@
     ]
    },
    "discrepancies": [],
-   "applicable": true,
+   "applicable": false,
    "tested": false,
-   "status": "inconclusive",
+   "status": "not_applicable",
    "t_score": null,
    "s_score": null,
    "rules": [
@@ -2679,7 +2952,7 @@
      "title": "Kopfzellen sind inhaltlich richtig",
      "test_type": "S",
      "implementation": "semantic:table_headers",
-     "status": "inconclusive",
+     "status": "not_applicable",
      "score": null,
      "instances": {
       "pass": 0,
@@ -2694,7 +2967,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2709,7 +2983,7 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": "unverified"
+     "evidence_class": null
     },
     {
      "rule_id": "PER-13-S2",
@@ -2717,7 +2991,7 @@
      "title": "Sichtbare Datentabellen sind als Tabelle getaggt",
      "test_type": "S",
      "implementation": "semantic:tables_tagged",
-     "status": "inconclusive",
+     "status": "not_applicable",
      "score": null,
      "instances": {
       "pass": 0,
@@ -2732,7 +3006,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2749,7 +3024,7 @@
        "8.2.5.26"
       ]
      },
-     "evidence_class": "unverified"
+     "evidence_class": null
     },
     {
      "rule_id": "PER-13-V1",
@@ -2820,9 +3095,9 @@
     "wtpdf": []
    },
    "discrepancies": [],
-   "applicable": true,
+   "applicable": false,
    "tested": false,
-   "status": "inconclusive",
+   "status": "not_applicable",
    "t_score": null,
    "s_score": null,
    "rules": [
@@ -2921,7 +3196,7 @@
      "title": "Formel-Alternative stimmt mit der Darstellung überein",
      "test_type": "S",
      "implementation": "semantic:formula",
-     "status": "inconclusive",
+     "status": "not_applicable",
      "score": null,
      "instances": {
       "pass": 0,
@@ -2936,7 +3211,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2951,7 +3227,7 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": "unverified"
+     "evidence_class": null
     },
     {
      "rule_id": "PER-14-V1",
@@ -3017,9 +3293,9 @@
     "wtpdf": []
    },
    "discrepancies": [],
-   "applicable": true,
+   "applicable": false,
    "tested": false,
-   "status": "inconclusive",
+   "status": "not_applicable",
    "t_score": null,
    "s_score": null,
    "rules": [
@@ -3029,7 +3305,7 @@
      "title": "Anweisungen beruhen nicht nur auf Farbe, Form oder Position",
      "test_type": "S",
      "implementation": "semantic:sensory",
-     "status": "inconclusive",
+     "status": "not_applicable",
      "score": null,
      "instances": {
       "pass": 0,
@@ -3044,7 +3320,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3055,7 +3332,7 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": "unverified"
+     "evidence_class": null
     }
    ],
    "action_hints": [],
@@ -3084,8 +3361,8 @@
    },
    "discrepancies": [],
    "applicable": true,
-   "tested": false,
-   "status": "inconclusive",
+   "tested": true,
+   "status": "pass",
    "t_score": 1.0,
    "s_score": null,
    "rules": [
@@ -3175,7 +3452,7 @@
      "title": "Beschreibung nennt den tatsächlichen Eingabezweck",
      "test_type": "S",
      "implementation": "semantic:input_purpose",
-     "status": "inconclusive",
+     "status": "not_applicable",
      "score": null,
      "instances": {
       "pass": 0,
@@ -3190,7 +3467,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3203,7 +3481,7 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": "unverified"
+     "evidence_class": null
     }
    ],
    "action_hints": [],
@@ -3231,10 +3509,10 @@
    },
    "discrepancies": [],
    "applicable": true,
-   "tested": false,
-   "status": "inconclusive",
+   "tested": true,
+   "status": "fail",
    "t_score": null,
-   "s_score": null,
+   "s_score": 0.6667,
    "rules": [
     {
      "rule_id": "PER-17-D1",
@@ -3283,8 +3561,8 @@
      "title": "Farbkodierte Bedeutung hat eine Text- oder Symbolalternative",
      "test_type": "S",
      "implementation": "semantic:color_meaning",
-     "status": "inconclusive",
-     "score": null,
+     "status": "fail",
+     "score": 0.6667,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -3294,11 +3572,67 @@
      "findings": [],
      "findings_truncated": false,
      "semantic": {
-      "applicable_items": 0,
-      "sampled_items": 0,
-      "coverage": null,
-      "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "applicable_items": 3,
+      "sampled_items": 3,
+      "coverage": 1.0,
+      "items": [
+       {
+        "item_id": "fig#4",
+        "page": 1,
+        "element": "Figure #4 33 0 R (Document/Sect/Figure)",
+        "status": "scored",
+        "median": 0.0,
+        "scores": [
+         0
+        ],
+        "score_range": 0,
+        "rationale": "Die Bedeutung der Balken ist im Bild ausschließlich über die Farben Blau und Rot kodiert. Die Legende enthält zwar Textlabels, aber die Zuordnung der Balken zu den Kategorien erfolgt nur über die Farbe, ohne zusätzliche Muster oder Beschriftungen. Ein farbenblinder Nutzer kann die Balken nicht den Kategorien zuordnen. Der Alternativtext beschreibt die Daten, ist aber kein visuelles Mittel und behebt die fehlende Farbunabhängigkeit im Bild selbst nicht.",
+        "evidence": "Gruppiertes Balkendiagramm mit blauen und roten Balken; Legende mit 'single-frequency' und 'multi-frequency', aber keine Muster oder Symbole auf den Balken.",
+        "confidence": 0.95,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       },
+       {
+        "item_id": "fig#8",
+        "page": 1,
+        "element": "Figure #8 36 0 R (Document/Sect/Figure)",
+        "status": "scored",
+        "median": 4.0,
+        "scores": [
+         4
+        ],
+        "score_range": 0,
+        "rationale": "Die Farben sind über eine Legende mit Textlabels (single-frequency, multi-frequency) eindeutig zugeordnet, sodass die Bedeutung ohne Farbwahrnehmung erschließbar ist.",
+        "evidence": "Legende: 'single-frequency' (blau) und 'multi-frequency' (rot); Alternativtext beschreibt die Daten.",
+        "confidence": 0.95,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       },
+       {
+        "item_id": "fig#12",
+        "page": 1,
+        "element": "Figure #12 39 0 R (Document/Sect/Figure)",
+        "status": "scored",
+        "median": 4.0,
+        "scores": [
+         4
+        ],
+        "score_range": 0,
+        "rationale": "Die Bedeutung der Farben ist durch die Textbeschriftung in der Legende und den Alternativtext vollständig erschließbar, ohne dass Farbwahrnehmung erforderlich ist.",
+        "evidence": "Legende mit Text 'single-frequency' und 'multi-frequency'; Alternativtext: 'Grouped bar chart showing estimated residual life in years for 1 to 6 impeller blades. For all quantities, single-frequency operation results in a longer resource life than multi-frequency operation...'",
+        "confidence": 0.95,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       }
+      ],
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3311,11 +3645,11 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": "unverified"
+     "evidence_class": "plausible_risk"
     }
    ],
    "action_hints": [],
-   "assessment": null
+   "assessment": "minor"
   },
   {
    "id": "PER-18",
@@ -3528,21 +3862,21 @@
    },
    "discrepancies": [],
    "applicable": true,
-   "tested": false,
-   "status": "fail",
-   "t_score": 0.6667,
-   "s_score": null,
+   "tested": true,
+   "status": "pass",
+   "t_score": 1.0,
+   "s_score": 1.0,
    "rules": [
     {
      "rule_id": "PER-19-D1",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Alle verwendeten Zeichen haben eine Unicode-Abbildung",
      "test_type": "D",
      "implementation": "unicode_mapping",
      "status": "pass",
      "score": 1.0,
      "instances": {
-      "pass": 7,
+      "pass": 4,
       "fail": 0,
       "not_applicable": 0,
       "inconclusive": 0
@@ -3550,17 +3884,7 @@
      "findings": [
       {
        "status": "pass",
-       "message": "1 Glyphen, 0 ohne Unicode, 0 PUA ohne ActualText",
-       "method": "structural:pikepdf+pdfminer",
-       "page": 1,
-       "object": "Font DWAPZQ+FSBraboSC-Italic+20",
-       "element": null,
-       "evidence": null,
-       "hint": null
-      },
-      {
-       "status": "pass",
-       "message": "25 Glyphen, 0 ohne Unicode, 0 PUA ohne ActualText",
+       "message": "2 Glyphen, 0 ohne Unicode, 0 PUA ohne ActualText",
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "Font EEKVNO+FSBrabo-Bold",
@@ -3580,26 +3904,6 @@
       },
       {
        "status": "pass",
-       "message": "2322 Glyphen, 0 ohne Unicode, 0 PUA ohne ActualText",
-       "method": "structural:pikepdf+pdfminer",
-       "page": 1,
-       "object": "Font EEKVNO+FSBrabo-Regular",
-       "element": null,
-       "evidence": null,
-       "hint": null
-      },
-      {
-       "status": "pass",
-       "message": "11 Glyphen, 0 ohne Unicode, 0 PUA ohne ActualText",
-       "method": "structural:pikepdf+pdfminer",
-       "page": 1,
-       "object": "Font EEKVNO+FSBrabo-Regular+20",
-       "element": null,
-       "evidence": null,
-       "hint": null
-      },
-      {
-       "status": "pass",
        "message": "24 Glyphen, 0 ohne Unicode, 0 PUA ohne ActualText",
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
@@ -3610,7 +3914,7 @@
       },
       {
        "status": "pass",
-       "message": "289 Glyphen, 0 ohne Unicode, 0 PUA ohne ActualText",
+       "message": "171 Glyphen, 0 ohne Unicode, 0 PUA ohne ActualText",
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "Font EEKVNO+FSBraboSC-Italic",
@@ -3641,7 +3945,7 @@
     },
     {
      "rule_id": "PER-19-D2",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Seiten mit Bildinhalt haben eine Textschicht",
      "test_type": "D",
      "implementation": "text_layer_present",
@@ -3684,27 +3988,27 @@
     },
     {
      "rule_id": "PER-19-D3",
-     "version": "1.1.0",
+     "version": "1.3.0",
      "title": "Extrahierbarer Text entspricht dem Seitenbild (OCR-Abgleich)",
      "test_type": "D",
      "implementation": "text_matches_image",
-     "status": "fail",
-     "score": 0.0,
+     "status": "pass",
+     "score": 1.0,
      "instances": {
-      "pass": 0,
-      "fail": 1,
+      "pass": 1,
+      "fail": 0,
       "not_applicable": 0,
       "inconclusive": 0
      },
      "findings": [
       {
-       "status": "fail",
-       "message": "10% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng)",
+       "status": "pass",
+       "message": "100% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng+deu)",
        "method": "ocr:tesseract",
        "page": 1,
        "object": null,
        "element": null,
-       "evidence": "nicht im Bild gefunden: ['above', 'accidents', 'according', 'account', 'accuracy', 'advanced', 'also', 'analysis']",
+       "evidence": null,
        "hint": null
       }
      ],
@@ -3724,16 +4028,16 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": "confirmed"
+     "evidence_class": null
     },
     {
      "rule_id": "PER-19-S1",
-     "version": "1.2.0",
+     "version": "1.3.0",
      "title": "Text der Seite ist korrekt und vollständig extrahierbar",
      "test_type": "S",
      "implementation": "semantic:text_image",
-     "status": "inconclusive",
-     "score": null,
+     "status": "pass",
+     "score": 1.0,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -3743,11 +4047,31 @@
      "findings": [],
      "findings_truncated": false,
      "semantic": {
-      "applicable_items": 0,
-      "sampled_items": 0,
-      "coverage": null,
-      "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "applicable_items": 1,
+      "sampled_items": 1,
+      "coverage": 1.0,
+      "items": [
+       {
+        "item_id": "page 1",
+        "page": 1,
+        "element": null,
+        "status": "scored",
+        "median": 4.0,
+        "scores": [
+         4
+        ],
+        "score_range": 0,
+        "rationale": "Keine Fehler: Der extrahierte Text gibt alle sichtbaren Textelemente außerhalb der Abbildungen korrekt und vollständig wieder. Die Diagrammbeschriftungen sind in getaggten Abbildungen mit Alternativtext enthalten und daher abgedeckt.",
+        "evidence": "Extrahierter Text: 'Figure 7.', 'Estimated cumulative damage for impeller blades.', 'Figure 8.', 'Estimated residual life of impeller blades by the criterion of cracking.', 'Figure 9.', 'Estimated residual life of impeller blades at the stage of crack development.', '48', 'Probability, Combinatorics and Control'.",
+        "confidence": 0.95,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       }
+      ],
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3762,7 +4086,7 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": "unverified"
+     "evidence_class": null
     },
     {
      "rule_id": "PER-19-V1",
@@ -3867,7 +4191,7 @@
     }
    ],
    "action_hints": [],
-   "assessment": "not_met"
+   "assessment": "met"
   },
   {
    "id": "PER-20",
@@ -4002,9 +4326,9 @@
    "discrepancies": [
     "PDF/UA-2 8.13: keine veraPDF-Regel unter dieser Klausel; Klauseltitel gegen ISO 14289-2 prüfen."
    ],
-   "applicable": true,
+   "applicable": false,
    "tested": false,
-   "status": "inconclusive",
+   "status": "not_applicable",
    "t_score": null,
    "s_score": null,
    "rules": [
@@ -4056,7 +4380,7 @@
      "title": "Hover-/Fokus-Inhalte sind steuerbar (Skriptprüfung)",
      "test_type": "S",
      "implementation": "semantic:script_review",
-     "status": "inconclusive",
+     "status": "not_applicable",
      "score": null,
      "instances": {
       "pass": 0,
@@ -4071,7 +4395,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4083,7 +4408,7 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": "unverified"
+     "evidence_class": null
     }
    ],
    "action_hints": [],
@@ -4216,7 +4541,7 @@
    "title_de": "Zeitlimits und Bewegung",
    "principle": "operable",
    "guideline": "2.2 Enough Time",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -4234,9 +4559,9 @@
    "discrepancies": [
     "PDF/UA-2 8.13: siehe PER-21."
    ],
-   "applicable": true,
+   "applicable": false,
    "tested": false,
-   "status": "inconclusive",
+   "status": "not_applicable",
    "t_score": null,
    "s_score": null,
    "rules": [
@@ -4286,7 +4611,7 @@
      "title": "Zeitbegrenzungen in Skripten sind steuerbar",
      "test_type": "S",
      "implementation": "semantic:script_review",
-     "status": "inconclusive",
+     "status": "not_applicable",
      "score": null,
      "instances": {
       "pass": 0,
@@ -4301,7 +4626,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4313,7 +4639,7 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": "unverified"
+     "evidence_class": null
     }
    ],
    "action_hints": [],
@@ -4413,10 +4739,10 @@
    },
    "discrepancies": [],
    "applicable": true,
-   "tested": false,
-   "status": "inconclusive",
+   "tested": true,
+   "status": "pass",
    "t_score": 1.0,
-   "s_score": null,
+   "s_score": 1.0,
    "rules": [
     {
      "rule_id": "OPE-04-D1",
@@ -4476,7 +4802,7 @@
     },
     {
      "rule_id": "OPE-04-D2",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Titel ist kein Platzhalter",
      "test_type": "D",
      "implementation": "title_not_placeholder",
@@ -4523,8 +4849,8 @@
      "title": "Titel beschreibt das Dokument",
      "test_type": "S",
      "implementation": "semantic:title",
-     "status": "inconclusive",
-     "score": null,
+     "status": "pass",
+     "score": 1.0,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -4534,11 +4860,31 @@
      "findings": [],
      "findings_truncated": false,
      "semantic": {
-      "applicable_items": 0,
-      "sampled_items": 0,
-      "coverage": null,
-      "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "applicable_items": 1,
+      "sampled_items": 1,
+      "coverage": 1.0,
+      "items": [
+       {
+        "item_id": "title",
+        "page": 1,
+        "element": null,
+        "status": "scored",
+        "median": 4.0,
+        "scores": [
+         4
+        ],
+        "score_range": 0,
+        "rationale": "Der Titel benennt präzise das Thema des Dokuments (Festigkeit, Zuverlässigkeit und Sicherheit von Laufradschaufeln von Wasserturbinen) und passt zu den dargestellten Diagrammen über Schäden und Restlebensdauer.",
+        "evidence": "Titel: 'Strength Reliability and Safety of Hydro Turbine Impeller Blades'",
+        "confidence": 0.95,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       }
+      ],
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4553,7 +4899,7 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": "unverified"
+     "evidence_class": null
     },
     {
      "rule_id": "OPE-04-V1",
@@ -4626,7 +4972,7 @@
    "title_de": "Lesezeichen, TOC, Seitenlabels",
    "principle": "operable",
    "guideline": "2.4 Navigable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -4647,9 +4993,9 @@
    "discrepancies": [
     "PDF/UA-2 8.12: keine veraPDF-Regel unter dieser Klausel; Klauseltitel gegen ISO 14289-2 prüfen."
    ],
-   "applicable": true,
+   "applicable": false,
    "tested": false,
-   "status": "inconclusive",
+   "status": "not_applicable",
    "t_score": null,
    "s_score": null,
    "rules": [
@@ -4785,7 +5131,7 @@
      "title": "Lesezeichen passen zu den Inhalten",
      "test_type": "S",
      "implementation": "semantic:bookmarks",
-     "status": "inconclusive",
+     "status": "not_applicable",
      "score": null,
      "instances": {
       "pass": 0,
@@ -4800,7 +5146,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4813,7 +5160,7 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": "unverified"
+     "evidence_class": null
     },
     {
      "rule_id": "OPE-05-V1",
@@ -4865,7 +5212,7 @@
    "title_de": "Aussagekräftige Überschriften und Labels",
    "principle": "operable",
    "guideline": "2.4 Navigable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "S",
    "blocker": false,
    "report_only": false,
@@ -4883,9 +5230,9 @@
     "wtpdf": []
    },
    "discrepancies": [],
-   "applicable": true,
+   "applicable": false,
    "tested": false,
-   "status": "inconclusive",
+   "status": "not_applicable",
    "t_score": null,
    "s_score": null,
    "rules": [
@@ -4895,7 +5242,7 @@
      "title": "Überschriften beschreiben den folgenden Inhalt",
      "test_type": "S",
      "implementation": "semantic:heading_descriptive",
-     "status": "inconclusive",
+     "status": "not_applicable",
      "score": null,
      "instances": {
       "pass": 0,
@@ -4910,7 +5257,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4925,7 +5273,7 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": "unverified"
+     "evidence_class": null
     }
    ],
    "action_hints": [],
@@ -4955,9 +5303,9 @@
     "wtpdf": []
    },
    "discrepancies": [],
-   "applicable": true,
+   "applicable": false,
    "tested": false,
-   "status": "inconclusive",
+   "status": "not_applicable",
    "t_score": null,
    "s_score": null,
    "rules": [
@@ -5051,11 +5399,11 @@
     },
     {
      "rule_id": "OPE-07-S1",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Linkzweck ist aus Linktext und Kontext verständlich",
      "test_type": "S",
      "implementation": "semantic:link_purpose",
-     "status": "inconclusive",
+     "status": "not_applicable",
      "score": null,
      "instances": {
       "pass": 0,
@@ -5070,7 +5418,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -5083,7 +5432,7 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": "unverified"
+     "evidence_class": null
     },
     {
      "rule_id": "OPE-07-V1",
@@ -5156,8 +5505,8 @@
    },
    "discrepancies": [],
    "applicable": true,
-   "tested": false,
-   "status": "inconclusive",
+   "tested": true,
+   "status": "pass",
    "t_score": 1.0,
    "s_score": null,
    "rules": [
@@ -5212,7 +5561,7 @@
      "title": "Fokusreihenfolge ist logisch",
      "test_type": "S",
      "implementation": "semantic:focus_order",
-     "status": "inconclusive",
+     "status": "not_applicable",
      "score": null,
      "instances": {
       "pass": 0,
@@ -5227,7 +5576,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -5240,7 +5590,7 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": "unverified"
+     "evidence_class": null
     },
     {
      "rule_id": "OPE-08-V1",
@@ -5310,9 +5660,9 @@
     "wtpdf": []
    },
    "discrepancies": [],
-   "applicable": true,
+   "applicable": false,
    "tested": false,
-   "status": "inconclusive",
+   "status": "not_applicable",
    "t_score": null,
    "s_score": null,
    "rules": [
@@ -5367,7 +5717,7 @@
      "title": "Zeigerinteraktionen haben Alternativen (Skriptprüfung)",
      "test_type": "S",
      "implementation": "semantic:script_review",
-     "status": "inconclusive",
+     "status": "not_applicable",
      "score": null,
      "instances": {
       "pass": 0,
@@ -5382,7 +5732,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -5396,7 +5747,7 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": "unverified"
+     "evidence_class": null
     }
    ],
    "action_hints": [],
@@ -5408,7 +5759,7 @@
    "title_de": "Zielgröße und Abstand",
    "principle": "operable",
    "guideline": "2.5 Input Modalities",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "D",
    "blocker": false,
    "report_only": false,
@@ -5498,8 +5849,8 @@
    },
    "discrepancies": [],
    "applicable": true,
-   "tested": false,
-   "status": "inconclusive",
+   "tested": true,
+   "status": "pass",
    "t_score": 1.0,
    "s_score": null,
    "rules": [
@@ -5640,7 +5991,7 @@
      "title": "Sprachauszeichnung ist inhaltlich korrekt",
      "test_type": "S",
      "implementation": "semantic:language",
-     "status": "inconclusive",
+     "status": "not_applicable",
      "score": null,
      "instances": {
       "pass": 0,
@@ -5655,7 +6006,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -5671,7 +6023,7 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": "unverified"
+     "evidence_class": null
     },
     {
      "rule_id": "UND-01-V1",
@@ -5819,9 +6171,9 @@
     "wtpdf": []
    },
    "discrepancies": [],
-   "applicable": true,
+   "applicable": false,
    "tested": false,
-   "status": "inconclusive",
+   "status": "not_applicable",
    "t_score": null,
    "s_score": null,
    "rules": [
@@ -5831,7 +6183,7 @@
      "title": "Zahlen, Daten und Einheiten sind eindeutig",
      "test_type": "S",
      "implementation": "semantic:numeric",
-     "status": "inconclusive",
+     "status": "not_applicable",
      "score": null,
      "instances": {
       "pass": 0,
@@ -5846,7 +6198,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -5857,7 +6210,7 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": "unverified"
+     "evidence_class": null
     }
    ],
    "action_hints": [],
@@ -5887,14 +6240,14 @@
     "Stufenregel: normativer PDF/UA-2-Bezug (8.4) ergäbe 'Core'; laut Auftrag 'Supplemental'. Beibehalten wie vorgegeben."
    ],
    "applicable": true,
-   "tested": false,
-   "status": "inconclusive",
+   "tested": true,
+   "status": "pass",
    "t_score": 1.0,
    "s_score": null,
    "rules": [
     {
      "rule_id": "UND-03-D1",
-     "version": "1.1.0",
+     "version": "1.2.0",
      "title": "Keine verlorenen oder zerlegten Zeichen",
      "test_type": "D",
      "implementation": "diacritics_integrity",
@@ -6054,7 +6407,7 @@
      "title": "Diakritika im Text entsprechen dem Seitenbild",
      "test_type": "S",
      "implementation": "semantic:diacritics",
-     "status": "inconclusive",
+     "status": "not_applicable",
      "score": null,
      "instances": {
       "pass": 0,
@@ -6069,7 +6422,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6082,7 +6436,7 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": "unverified"
+     "evidence_class": null
     }
    ],
    "action_hints": [],
@@ -6113,9 +6467,9 @@
    "discrepancies": [
     "Stufenregel: WCAG-Bezug ist AAA (-> Supplemental), aber zugleich normativer PDF/UA-2-Bezug (8.2) (-> Core). Beibehalten: Supplemental."
    ],
-   "applicable": true,
+   "applicable": false,
    "tested": false,
-   "status": "inconclusive",
+   "status": "not_applicable",
    "t_score": null,
    "s_score": null,
    "rules": [
@@ -6168,7 +6522,7 @@
      "title": "Abkürzungen sind verständlich erklärt",
      "test_type": "S",
      "implementation": "semantic:abbreviations",
-     "status": "inconclusive",
+     "status": "not_applicable",
      "score": null,
      "instances": {
       "pass": 0,
@@ -6183,7 +6537,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6196,7 +6551,7 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": "unverified"
+     "evidence_class": null
     }
    ],
    "action_hints": [],
@@ -6226,9 +6581,9 @@
     "wtpdf": []
    },
    "discrepancies": [],
-   "applicable": true,
+   "applicable": false,
    "tested": false,
-   "status": "inconclusive",
+   "status": "not_applicable",
    "t_score": null,
    "s_score": null,
    "rules": [
@@ -6238,7 +6593,7 @@
      "title": "Verständlichkeit der Sprache (nur berichtet)",
      "test_type": "S",
      "implementation": "semantic:clear_language",
-     "status": "inconclusive",
+     "status": "not_applicable",
      "score": null,
      "instances": {
       "pass": 0,
@@ -6253,7 +6608,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6264,7 +6620,7 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": "unverified"
+     "evidence_class": null
     }
    ],
    "action_hints": [],
@@ -6291,9 +6647,9 @@
     "wtpdf": []
    },
    "discrepancies": [],
-   "applicable": true,
+   "applicable": false,
    "tested": false,
-   "status": "inconclusive",
+   "status": "not_applicable",
    "t_score": null,
    "s_score": null,
    "rules": [
@@ -6303,7 +6659,7 @@
      "title": "Lange Inhalte haben eine getaggte Zusammenfassung",
      "test_type": "S",
      "implementation": "semantic:summary",
-     "status": "inconclusive",
+     "status": "not_applicable",
      "score": null,
      "instances": {
       "pass": 0,
@@ -6318,7 +6674,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6329,7 +6686,7 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": "unverified"
+     "evidence_class": null
     }
    ],
    "action_hints": [],
@@ -6341,7 +6698,7 @@
    "title_de": "Vorhersehbare Interaktion",
    "principle": "understandable",
    "guideline": "3.2 Predictable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -6361,9 +6718,9 @@
     "wtpdf": []
    },
    "discrepancies": [],
-   "applicable": true,
+   "applicable": false,
    "tested": false,
-   "status": "inconclusive",
+   "status": "not_applicable",
    "t_score": null,
    "s_score": null,
    "rules": [
@@ -6415,7 +6772,7 @@
      "title": "Skripte erzeugen keine unerwarteten Aktionen",
      "test_type": "S",
      "implementation": "semantic:script_review",
-     "status": "inconclusive",
+     "status": "not_applicable",
      "score": null,
      "instances": {
       "pass": 0,
@@ -6430,7 +6787,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6442,7 +6800,7 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": "unverified"
+     "evidence_class": null
     }
    ],
    "action_hints": [],
@@ -6473,9 +6831,9 @@
     ]
    },
    "discrepancies": [],
-   "applicable": true,
+   "applicable": false,
    "tested": false,
-   "status": "inconclusive",
+   "status": "not_applicable",
    "t_score": null,
    "s_score": null,
    "rules": [
@@ -6531,7 +6889,7 @@
      "title": "Label beschreibt das Feld und seine Vorgaben",
      "test_type": "S",
      "implementation": "semantic:form_labels",
-     "status": "inconclusive",
+     "status": "not_applicable",
      "score": null,
      "instances": {
       "pass": 0,
@@ -6546,7 +6904,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6561,7 +6920,7 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": "unverified"
+     "evidence_class": null
     },
     {
      "rule_id": "UND-08-V1",
@@ -6634,9 +6993,9 @@
     "wtpdf": []
    },
    "discrepancies": [],
-   "applicable": true,
+   "applicable": false,
    "tested": false,
-   "status": "inconclusive",
+   "status": "not_applicable",
    "t_score": null,
    "s_score": null,
    "rules": [
@@ -6691,7 +7050,7 @@
      "title": "Fehlermeldungen benennen Fehler und Korrektur",
      "test_type": "S",
      "implementation": "semantic:script_review",
-     "status": "inconclusive",
+     "status": "not_applicable",
      "score": null,
      "instances": {
       "pass": 0,
@@ -6706,7 +7065,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6720,7 +7080,7 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": "unverified"
+     "evidence_class": null
     }
    ],
    "action_hints": [],
@@ -6732,7 +7092,7 @@
    "title_de": "Wiederholte Eingabe, Authentifizierung",
    "principle": "understandable",
    "guideline": "3.3 Input Assistance",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -6751,9 +7111,9 @@
     "wtpdf": []
    },
    "discrepancies": [],
-   "applicable": true,
+   "applicable": false,
    "tested": false,
-   "status": "inconclusive",
+   "status": "not_applicable",
    "t_score": null,
    "s_score": null,
    "rules": [
@@ -6806,7 +7166,7 @@
      "title": "Authentifizierungs- und Wiederholungslogik ist zugänglich (Skriptprüfung)",
      "test_type": "S",
      "implementation": "semantic:script_review",
-     "status": "inconclusive",
+     "status": "not_applicable",
      "score": null,
      "instances": {
       "pass": 0,
@@ -6821,7 +7181,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6833,7 +7194,7 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": "unverified"
+     "evidence_class": null
     }
    ],
    "action_hints": [],
@@ -6979,9 +7340,9 @@
     "wtpdf": []
    },
    "discrepancies": [],
-   "applicable": true,
+   "applicable": false,
    "tested": false,
-   "status": "inconclusive",
+   "status": "not_applicable",
    "t_score": null,
    "s_score": null,
    "rules": [
@@ -7032,7 +7393,7 @@
      "title": "Statusmeldungen sind zugänglich (Skriptprüfung)",
      "test_type": "S",
      "implementation": "semantic:script_review",
-     "status": "inconclusive",
+     "status": "not_applicable",
      "score": null,
      "instances": {
       "pass": 0,
@@ -7047,7 +7408,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -7060,7 +7422,7 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": "unverified"
+     "evidence_class": null
     }
    ],
    "action_hints": [],
@@ -7342,36 +7704,517 @@
   "repeat_policy": "single",
   "max_items_cap": 3,
   "prefilter": true,
-  "skipped": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)",
+  "skipped": null,
   "generator_model": null,
   "independence_warning": null,
   "warnings": [],
   "totals": {
-   "calls": 0,
-   "cached_responses": 0,
+   "calls": 1,
+   "cached_responses": 19,
    "invalid_outputs": 0,
-   "input_tokens": 0,
-   "output_tokens": 0,
+   "input_tokens": 1799,
+   "output_tokens": 727,
    "cost_usd": 0,
-   "credits": 0,
-   "unigpt_reported_cost": 0,
+   "credits": 0.00045542,
+   "unigpt_reported_cost": 0.0015113,
    "proxy_cost_by_unit": {},
-   "items_genai": 0,
+   "items_genai": 20,
    "items_deterministic": 0,
    "items_repeated": 0,
-   "items_borderline": 0
+   "items_borderline": 4
   },
-  "calls": [],
+  "calls": [
+   {
+    "rule": "PER-01-S1",
+    "rule_version": "1.0.0",
+    "item": "fig#4",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 119,
+     "credits": 0.0001988,
+     "unigpt_reported_cost": 0.0005947999999999999
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 2.428,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "PER-01-S1",
+    "rule_version": "1.0.0",
+    "item": "fig#8",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 673,
+     "credits": 0.00035252,
+     "unigpt_reported_cost": 0.0011438
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 4.803,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "PER-01-S1",
+    "rule_version": "1.0.0",
+    "item": "fig#12",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 177,
+     "credits": 0.00019656,
+     "unigpt_reported_cost": 0.0005868
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 1.828,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "PER-02-S1",
+    "rule_version": "1.0.0",
+    "item": "fig#4",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 1098,
+     "credits": 0.00047166,
+     "unigpt_reported_cost": 0.0015693
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 7.809,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "PER-02-S1",
+    "rule_version": "1.0.0",
+    "item": "fig#8",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 653,
+     "credits": 0.0003465,
+     "unigpt_reported_cost": 0.0011223
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 4.464,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "PER-02-S1",
+    "rule_version": "1.0.0",
+    "item": "fig#12",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 508,
+     "credits": 0.0003108,
+     "unigpt_reported_cost": 0.0009948
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 4.035,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "PER-03-S1",
+    "rule_version": "1.1.0",
+    "item": "fig#4",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 270,
+     "credits": 0.00023996,
+     "unigpt_reported_cost": 0.0007417999999999999
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 2.631,
+    "prompt_version": "eval-template-1.1/1.1"
+   },
+   {
+    "rule": "PER-03-S1",
+    "rule_version": "1.1.0",
+    "item": "fig#8",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 420,
+     "credits": 0.00027076,
+     "unigpt_reported_cost": 0.0008517999999999999
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 2.982,
+    "prompt_version": "eval-template-1.1/1.1"
+   },
+   {
+    "rule": "PER-03-S1",
+    "rule_version": "1.1.0",
+    "item": "fig#12",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 299,
+     "credits": 0.00022484,
+     "unigpt_reported_cost": 0.0006877999999999999
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 2.26,
+    "prompt_version": "eval-template-1.1/1.1"
+   },
+   {
+    "rule": "PER-04-S1",
+    "rule_version": "1.0.0",
+    "item": "caption#3",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 158,
+     "credits": 0.00016492,
+     "unigpt_reported_cost": 0.00047379999999999997
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 1.365,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "PER-04-S1",
+    "rule_version": "1.0.0",
+    "item": "caption#7",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 177,
+     "credits": 0.00017668,
+     "unigpt_reported_cost": 0.0005158
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 1.736,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "PER-04-S1",
+    "rule_version": "1.0.0",
+    "item": "caption#11",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 152,
+     "credits": 0.00016968,
+     "unigpt_reported_cost": 0.0004908
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 1.69,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "PER-07-S1",
+    "rule_version": "1.1.0",
+    "item": "document",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 1036,
+     "credits": 0.00049168,
+     "unigpt_reported_cost": 0.0016408
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 7.441,
+    "prompt_version": "eval-template-1.1/1.1"
+   },
+   {
+    "rule": "PER-09-S1",
+    "rule_version": "1.0.0",
+    "item": "page 1",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 787,
+     "credits": 0.00040026,
+     "unigpt_reported_cost": 0.0013143
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 5.042,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "PER-10-S1",
+    "rule_version": "1.0.0",
+    "item": "page 1",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 519,
+     "credits": 0.00031962,
+     "unigpt_reported_cost": 0.0009111
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 4.309,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "PER-17-S1",
+    "rule_version": "1.0.0",
+    "item": "fig#4",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 1581,
+     "credits": 0.00061208,
+     "unigpt_reported_cost": 0.0019556
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 7.87,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "PER-17-S1",
+    "rule_version": "1.0.0",
+    "item": "fig#8",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 651,
+     "credits": 0.00032144,
+     "unigpt_reported_cost": 0.0010328
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 4.065,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "PER-17-S1",
+    "rule_version": "1.0.0",
+    "item": "fig#12",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 1512,
+     "credits": 0.00055888,
+     "unigpt_reported_cost": 0.0018808
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 10.841,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "PER-19-S1",
+    "rule_version": "1.3.0",
+    "item": "page 1",
+    "run": 0,
+    "status": "ok",
+    "cached": false,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 576,
+     "credits": 0.00045542,
+     "unigpt_reported_cost": 0.0015113
+    },
+    "input_tokens": 1799,
+    "output_tokens": 727,
+    "cost_usd": 0.0,
+    "latency_s": 3.033,
+    "prompt_version": "eval-template-1.1/1.4"
+   },
+   {
+    "rule": "OPE-04-S1",
+    "rule_version": "1.0.0",
+    "item": "title",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 187,
+     "credits": 0.00020006,
+     "unigpt_reported_cost": 0.00048409999999999995
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 2.165,
+    "prompt_version": "eval-template-1.1/1.0"
+   }
+  ],
   "status": "real_model"
  },
  "methodology": {
-  "catalog_version": "1.11.0",
-  "catalog_digest": "1cb2e8dc3900c7e9",
+  "catalog_version": "2.1.0",
+  "catalog_digest": "8f2a82076f351771",
   "rules": 116,
-  "scoring_config_version": "1.4.0",
-  "scoring_config_digest": "8e52130c02394d87",
+  "scoring_config_version": "1.6.0",
+  "scoring_config_digest": "652a51acb5b5f472",
   "scoring_config": {
-   "config_version": "1.4.0",
+   "config_version": "1.6.0",
    "weights": {
     "core": 3.0,
     "supplemental": 1.0
@@ -7403,7 +8246,8 @@
     "max_score_range": 1,
     "max_invalid_retries": 2,
     "min_confidence": 0.0,
-    "max_tokens": 1500
+    "max_tokens": 1500,
+    "max_tokens_cap": 16000
    },
    "sampling": {
     "seed": 20261104,
@@ -7461,7 +8305,7 @@
     "d_met": 0.95,
     "d_minor": 0.8,
     "s_minor": 0.5,
-    "strict_blockers": true
+    "strict_blockers": "deterministic"
    }
   },
   "sampling": {
@@ -7507,192 +8351,10 @@
   "GenAI-Bewertungen sind Modellurteile, keine Ground Truth; Übereinstimmung mit menschlichen Annotationen ist gesondert zu belegen (reference/).",
   "Q = α·T + (1−α)·S ist kompensatorisch: ein hohes S kann ein schwächeres T ausgleichen (außer bei Blocker- und Integritätsdeckel). Hauptergebnisse sind T, S (mit seiner Grundlage scores.S_basis) und der Konformitätsstatus; Q fasst sie nur zusammen.",
   "T zählt Prüfinstanzen gleich: eine einzelne fehlende Bildbeschreibung unter vielen guten senkt T kaum, ist für Betroffene aber eine Barriere; der Konformitätsstatus (jeder Core-Fail) bildet das ab.",
-  "Schnelldurchlauf (--depth quick): 1 GenAI-Lauf je Item und eine kleinere Stichprobe je Regel; die Streuung der Modellurteile ist nicht geprüft. Für belastbare Werte --depth deep (adaptiv) oder full.",
-  "GenAI-Bewertung übersprungen: Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
+  "Schnelldurchlauf (--depth quick): 1 GenAI-Lauf je Item und eine kleinere Stichprobe je Regel; die Streuung der Modellurteile ist nicht geprüft. Für belastbare Werte --depth deep (adaptiv) oder full."
  ],
- "manual_review": [
-  {
-   "requirement_id": "PER-01",
-   "rule_id": "PER-01-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
-  },
-  {
-   "requirement_id": "PER-02",
-   "rule_id": "PER-02-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
-  },
-  {
-   "requirement_id": "PER-03",
-   "rule_id": "PER-03-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
-  },
-  {
-   "requirement_id": "PER-04",
-   "rule_id": "PER-04-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
-  },
-  {
-   "requirement_id": "PER-05",
-   "rule_id": "PER-05-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
-  },
-  {
-   "requirement_id": "PER-07",
-   "rule_id": "PER-07-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
-  },
-  {
-   "requirement_id": "PER-08",
-   "rule_id": "PER-08-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
-  },
-  {
-   "requirement_id": "PER-09",
-   "rule_id": "PER-09-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
-  },
-  {
-   "requirement_id": "PER-10",
-   "rule_id": "PER-10-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
-  },
-  {
-   "requirement_id": "PER-11",
-   "rule_id": "PER-11-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
-  },
-  {
-   "requirement_id": "PER-13",
-   "rule_id": "PER-13-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
-  },
-  {
-   "requirement_id": "PER-13",
-   "rule_id": "PER-13-S2",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
-  },
-  {
-   "requirement_id": "PER-14",
-   "rule_id": "PER-14-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
-  },
-  {
-   "requirement_id": "PER-15",
-   "rule_id": "PER-15-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
-  },
-  {
-   "requirement_id": "PER-16",
-   "rule_id": "PER-16-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
-  },
-  {
-   "requirement_id": "PER-17",
-   "rule_id": "PER-17-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
-  },
-  {
-   "requirement_id": "PER-19",
-   "rule_id": "PER-19-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
-  },
-  {
-   "requirement_id": "PER-21",
-   "rule_id": "PER-21-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
-  },
-  {
-   "requirement_id": "OPE-02",
-   "rule_id": "OPE-02-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
-  },
-  {
-   "requirement_id": "OPE-04",
-   "rule_id": "OPE-04-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
-  },
-  {
-   "requirement_id": "OPE-05",
-   "rule_id": "OPE-05-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
-  },
-  {
-   "requirement_id": "OPE-06",
-   "rule_id": "OPE-06-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
-  },
-  {
-   "requirement_id": "OPE-07",
-   "rule_id": "OPE-07-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
-  },
-  {
-   "requirement_id": "OPE-08",
-   "rule_id": "OPE-08-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
-  },
-  {
-   "requirement_id": "OPE-09",
-   "rule_id": "OPE-09-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
-  },
-  {
-   "requirement_id": "UND-01",
-   "rule_id": "UND-01-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
-  },
-  {
-   "requirement_id": "UND-02",
-   "rule_id": "UND-02-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
-  },
-  {
-   "requirement_id": "UND-03",
-   "rule_id": "UND-03-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
-  },
-  {
-   "requirement_id": "UND-04",
-   "rule_id": "UND-04-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
-  },
-  {
-   "requirement_id": "UND-05",
-   "rule_id": "UND-05-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
-  },
-  {
-   "requirement_id": "UND-06",
-   "rule_id": "UND-06-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
-  },
-  {
-   "requirement_id": "UND-07",
-   "rule_id": "UND-07-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
-  },
-  {
-   "requirement_id": "UND-08",
-   "rule_id": "UND-08-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
-  },
-  {
-   "requirement_id": "UND-09",
-   "rule_id": "UND-09-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
-  },
-  {
-   "requirement_id": "UND-10",
-   "rule_id": "UND-10-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
-  },
-  {
-   "requirement_id": "ROB-02",
-   "rule_id": "ROB-02-S1",
-   "reason": "Blocker-Fail ['PER-19']: Q ist auf 0.40 begrenzt und α·T = 0.485 ≥ 0.40, also Q = 0.40 für jedes S; GenAI-Bewertung übersprungen (erzwingen mit --semantic-when-capped)"
-  }
- ],
- "deterministic_digest": "b19299158174a936b70ee63b866559db0d99985966089851215ee7fac79c6e80",
+ "manual_review": [],
+ "deterministic_digest": "614cd2810c7655ee605a50027655cc5cbcd53aff309e3d35cfc6dc0b6421c829",
  "navigation": {
   "informative": true,
   "note": "Nicht Teil von T/S/Q und keine Anforderung aus Tabelle 3; misst Navigationshilfen für alle Lesenden.",
@@ -7728,53 +8390,16 @@
   "wrong_target_examples": []
  },
  "evidence_summary": {
-  "confirmed": [
-   "PER-03-D2",
-   "PER-19-D3"
-  ],
-  "plausible_risk": [],
-  "unverified": [
-   "PER-01-S1",
-   "PER-02-S1",
-   "PER-03-S1",
-   "PER-04-S1",
-   "PER-05-S1",
+  "confirmed": [],
+  "plausible_risk": [
    "PER-07-S1",
-   "PER-08-S1",
-   "PER-09-S1",
-   "PER-10-S1",
-   "PER-11-S1",
-   "PER-13-S1",
-   "PER-13-S2",
-   "PER-14-S1",
-   "PER-15-S1",
-   "PER-16-S1",
-   "PER-17-S1",
-   "PER-19-S1",
-   "PER-21-S1",
-   "OPE-02-S1",
-   "OPE-04-S1",
-   "OPE-05-S1",
-   "OPE-06-S1",
-   "OPE-07-S1",
-   "OPE-08-S1",
-   "OPE-09-S1",
-   "UND-01-S1",
-   "UND-02-S1",
-   "UND-03-S1",
-   "UND-04-S1",
-   "UND-05-S1",
-   "UND-06-S1",
-   "UND-07-S1",
-   "UND-08-S1",
-   "UND-09-S1",
-   "UND-10-S1",
-   "ROB-02-S1"
+   "PER-17-S1"
   ],
+  "unverified": [],
   "counts": {
-   "confirmed": 2,
-   "plausible_risk": 0,
-   "unverified": 36
+   "confirmed": 0,
+   "plausible_risk": 2,
+   "unverified": 0
   },
   "note": "Belegklassen nicht bestandener Regeln: confirmed = deterministisch belegter Fehler (D-Regel oder veraPDF, bzw. S-Regel, deren bewertete Items alle deterministisch bewertet wurden); plausible_risk = Fehler nach Modellurteil (GenAI-Rubrik); unverified = nicht entscheidbar (inconclusive: Werkzeugfehler, Streuung, kein Modell, Injection-Verdacht, unvollständige Stichprobe). Die Klassen ändern keinen Score."
  }

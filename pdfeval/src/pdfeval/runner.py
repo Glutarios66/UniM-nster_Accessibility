@@ -169,7 +169,7 @@ def _semantic_result(rule, out) -> RuleResult:
         status=out.status, score=out.score, instances=counts, findings=[],
         semantic=SemanticDetail(applicable_items=out.applicable_items, sampled_items=out.sampled_items,
                                 coverage=round(out.sampled_items / out.applicable_items, 4) if out.applicable_items else None,
-                                items=items, reason=out.reason),
+                                items=items, reason=out.reason, critical_items=out.critical_items),
         references=rule.references.model_dump())
 
 
@@ -283,7 +283,9 @@ def evaluate(pdf: Path, original: Optional[Path] = None, *, provider: Optional[s
             rr.append(_semantic_result(rule, out))
         for r in rr:
             r.evidence_class = evidence_class(r)
-        agg = requirement_aggregate(req, [{"test_type": r.test_type, "status": r.status, "score": r.score} for r in rr])
+        rule_rows = [{"test_type": r.test_type, "status": r.status, "score": r.score,
+                      "critical": bool(r.semantic and r.semantic.critical_items)} for r in rr]
+        agg = requirement_aggregate(req, rule_rows)
         hints = sorted({f.hint for r in rr for f in r.findings if f.hint and f.status == "fail"})
         for r in rr:
             if r.status == "inconclusive":
@@ -295,7 +297,7 @@ def evaluate(pdf: Path, original: Optional[Path] = None, *, provider: Optional[s
             discrepancies=req.discrepancies, applicable=agg["applicable"], tested=agg["tested"], status=agg["status"],
             t_score=agg["t_score"], s_score=agg["s_score"], rules=rr, action_hints=hints))
         rows.append({"id": req.id, "tier": req.tier, "blocker": req.blocker, "report_only": req.report_only, **agg,
-                     "rules": [{"test_type": r.test_type, "status": r.status, "score": r.score} for r in rr]})
+                     "rules": rule_rows})
     scores = compute(rows, cfg, integrity_failed=integ["status"] == "integrity_failed", s_skipped=bool(skip_reason))
     for q in req_results:  # ADR-0014: Urteil je Anforderung (met / minor / not_met)
         q.assessment = scores["assessments"].get(q.id)
@@ -411,5 +413,6 @@ def report_rows(rep_json: dict) -> list[dict]:
                      "t_score": r["t_score"], "s_score": r["s_score"], "applicable": r["applicable"], "tested": r["tested"],
                      "technical_tested": all(x["status"] in ("pass", "fail") for x in r["rules"] if x["test_type"] == "D" and x["status"] != "not_applicable"),
                      "semantic_tested": all(x["status"] in ("pass", "fail") for x in r["rules"] if x["test_type"] == "S" and x["status"] != "not_applicable"),
-                     "rules": [{"test_type": x["test_type"], "status": x["status"], "score": x["score"]} for x in r["rules"]]})
+                     "rules": [{"test_type": x["test_type"], "status": x["status"], "score": x["score"],
+                                "critical": bool((x.get("semantic") or {}).get("critical_items"))} for x in r["rules"]]})
     return rows

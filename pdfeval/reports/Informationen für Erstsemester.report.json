@@ -1,9 +1,9 @@
 {
  "report_schema_version": "1.4.0",
- "generated_at": "2026-11-21T14:57:44+00:00",
+ "generated_at": "2026-11-22T02:18:39+00:00",
  "input": {
   "file": "Informationen für Erstsemester.pdf",
-  "sha256": "e0696a83dac2c2e45be20e1a211b0189ff3564a609d4e4ae7301b93771dda796",
+  "sha256": "42325571f47bf042d3045103fedc50049ffda0ff48f57f5c80ada63c214faedb",
   "pages": 32,
   "pdf_version": "1.7",
   "standard": "ua1",
@@ -14,9 +14,9 @@
   "extraction_errors": []
  },
  "scores": {
-  "T": 0.9595,
-  "S": 0.8289,
-  "Q": 0.8942,
+  "T": 0.9726,
+  "S": 0.8617,
+  "Q": 0.9172,
   "q_status": "computed",
   "alpha": 0.5,
   "weights": {
@@ -24,15 +24,15 @@
    "supplemental": 1.0
   },
   "coverage": {
-   "core": 0.9167,
+   "core": 0.9,
    "core_counts": {
-    "applicable": 24,
-    "tested": 22
+    "applicable": 20,
+    "tested": 18
    },
    "supplemental": 1.0,
    "supplemental_counts": {
-    "applicable": 5,
-    "tested": 5
+    "applicable": 9,
+    "tested": 9
    },
    "overall": 0.931,
    "technical": 0.931,
@@ -47,13 +47,13 @@
    "items_inconclusive": 0,
    "items_genai": 56,
    "items_deterministic": 0,
-   "items_borderline": 10,
+   "items_borderline": 14,
    "items_repeated": 0
   }
  },
- "conformance_status": "baseline_not_met",
+ "conformance_status": "baseline_incomplete",
  "conformance_disclaimer": "Der Konformitätsstatus ist eine Aussage dieses Evaluationsframeworks über die 43 synthetisierten Anforderungen. Er ist KEINE PDF/UA- oder WCAG-Zertifizierung. WCAG 3 ist ein Arbeitsentwurf; Bronze/Silver/Gold werden nicht als offizielle Stufen verwendet.",
- "headline_status": "baseline_not_met",
+ "headline_status": "baseline_incomplete",
  "integrity": {
   "performed": false,
   "status": "not_performed",
@@ -143,7 +143,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 4,
        "object": null,
-       "element": "Figure #90 727 0 R (Document/Sect/Figure)",
+       "element": "Figure #90 739 0 R (Document/Sect/Figure)",
        "evidence": "Porträtfoto von Prof. Dr. Johannes Wessels, dem Rektor der Universität Münster, in einem dunklen Anzug mit blauer Krawat",
        "hint": null
       },
@@ -153,7 +153,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 4,
        "object": null,
-       "element": "Figure #100 737 0 R (Document/Sect/Figure)",
+       "element": "Figure #100 749 0 R (Document/Sect/Figure)",
        "evidence": "Handschriftliche Unterschrift von Prof. Dr. Johannes Wessels.",
        "hint": null
       },
@@ -163,7 +163,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 5,
        "object": null,
-       "element": "Figure #108 907 0 R (Document/Sect/Figure)",
+       "element": "Figure #108 839 0 R (Document/Sect/Figure)",
        "evidence": "Porträtfoto von Tilman Fuchs, dem Oberbürgermeister der Stadt Münster, vor einem unscharfen grünen Hintergrund.",
        "hint": null
       },
@@ -173,7 +173,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 5,
        "object": null,
-       "element": "Figure #113 912 0 R (Document/Sect/Figure)",
+       "element": "Figure #113 844 0 R (Document/Sect/Figure)",
        "evidence": "Handschriftliche Unterschrift von Tilman Fuchs.",
        "hint": null
       },
@@ -194,7 +194,7 @@
        "page": 7,
        "object": null,
        "element": "Figure #151 411 0 R (Document/Sect/Figure)",
-       "evidence": "Ein Foto des Botanicum-Gebäudes der Universität Münster mit einer Backsteinfassade, die teilweise von Efeu bewachsen ist",
+       "evidence": "Ein Foto des Botanicum-Gebäudes der Universität Münster mit einer roten Backsteinfassade, teilweise von Efeu bewachsen, ",
        "hint": null
       },
       {
@@ -203,7 +203,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 8,
        "object": null,
-       "element": "Figure #156 1107 0 R (Document/Sect/Figure)",
+       "element": "Figure #156 416 0 R (Document/Sect/Figure)",
        "evidence": "Ein Foto des Hauptgebäudes der Universität Münster, gesehen von einer von Bäumen gesäumten Allee aus. Das Gebäude ist ei",
        "hint": null
       },
@@ -213,7 +213,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 9,
        "object": null,
-       "element": "Figure #191 1142 0 R (Document/Sect/Sect/Sect/Sect/Sect/Sect/Figure)",
+       "element": "Figure #194 1160 0 R (Document/Sect/Sect/Sect/Sect/Sect/Sect/Figure)",
        "evidence": "QR-Code, der zu weiteren Informationen über die Fachstudienberatung führt.",
        "hint": null
       },
@@ -223,7 +223,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 9,
        "object": null,
-       "element": "Figure #198 1149 0 R (Document/Sect/Sect/Sect/Sect/Sect/Sect/Figure)",
+       "element": "Figure #202 1168 0 R (Document/Sect/Sect/Sect/Sect/Sect/Sect/Figure)",
        "evidence": "QR-Code, der zur Webseite mit der Übersicht der Fachstudienberater unter www.uni-muenster.de/ZSB/faber führt.",
        "hint": null
       },
@@ -233,7 +233,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 12,
        "object": null,
-       "element": "Figure #249 453 0 R (Document/Sect/Sect/Sect/Sect/Sect/Sect/Figure)",
+       "element": "Figure #259 461 0 R (Document/Sect/Sect/Sect/Sect/Sect/Sect/Figure)",
        "evidence": "Zwei Studentinnen stehen vor der Glasfassade der Universitäts- und Landesbibliothek Münster und lesen gemeinsam in einem",
        "hint": null
       },
@@ -243,7 +243,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 17,
        "object": null,
-       "element": "Figure #353 580 0 R (Document/Sect/Sect/Sect/Sect/Sect/Sect/Figure)",
+       "element": "Figure #367 592 0 R (Document/Sect/Sect/Sect/Sect/Sect/Sect/Figure)",
        "evidence": "Außenansicht des linken Kavaliershauses, dem Sitz des AStA der Universität Münster. Es handelt sich um ein einstöckiges ",
        "hint": null
       },
@@ -253,7 +253,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 23,
        "object": null,
-       "element": "Figure #501 1244 0 R (Document/Sect/Sect/Sect/Sect/Sect/Sect/Figure)",
+       "element": "Figure #523 1275 0 R (Document/Sect/Sect/Sect/Sect/Sect/Sect/Figure)",
        "evidence": "Ein Kind spielt mit einem hölzernen Spielzeughaus. Das Bild illustriert den Abschnitt über Unterstützung für Studierende",
        "hint": null
       }
@@ -297,61 +297,62 @@
       "coverage": 0.125,
       "items": [
        {
-        "item_id": "fig#1",
-        "page": 1,
-        "element": "Figure #1 350 0 R (Document/Figure)",
+        "item_id": "fig#90",
+        "page": 4,
+        "element": "Figure #90 739 0 R (Document/Sect/Figure)",
         "status": "scored",
         "median": 4.0,
         "scores": [
          4
         ],
         "score_range": 0,
-        "rationale": "Der Alternativtext beschreibt das konkrete Bild vollständig: Er benennt den Bildtyp (Logo), die enthaltenen Elemente (stilisiertes Gebäude-Symbol, Schriftzug) und den Hintergrund (blau). Es handelt sich um eine inhaltliche Beschreibung ohne generische Platzhalter oder Lücken.",
-        "evidence": "Logo der Universität Münster mit einem stilisierten Gebäude-Symbol und dem Schriftzug „Universität Münster“ auf blauem Hintergrund.",
-        "confidence": 0.95,
-        "reason": null,
-        "method": "genai",
-        "runs": 1,
-        "borderline": false
-       },
-       {
-        "item_id": "fig#353",
-        "page": 17,
-        "element": "Figure #353 580 0 R (Document/Sect/Sect/Sect/Sect/Sect/Sect/Figure)",
-        "status": "scored",
-        "median": 4.0,
-        "scores": [
-         4
-        ],
-        "score_range": 0,
-        "rationale": "Der Alternativtext beschreibt das konkrete Bild inhaltlich und detailliert: Er nennt das Gebäude (linkes Kavaliershaus, Sitz des AStA), die Bauweise (einstöckig, Backstein, Mansarddach), die Fenster und die Vordergrundelemente (Fahrräder, Mülltonnen). Es handelt sich um eine vollständige, nicht-generische Beschreibung.",
-        "evidence": "Außenansicht des linken Kavaliershauses, dem Sitz des AStA der Universität Münster. Es handelt sich um ein einstöckiges Backsteingebäude mit einem grauen Mansarddach und mehreren weißen Sprossenfenstern. Vor dem Gebäude stehen zahlreiche Fahrräder und Mülltonnen.",
-        "confidence": 0.95,
-        "reason": null,
-        "method": "genai",
-        "runs": 1,
-        "borderline": false
-       },
-       {
-        "item_id": "fig#582",
-        "page": 27,
-        "element": "Figure #582 775 0 R (Document/Sect/Sect/Sect/Sect/Sect/Sect/Figure)",
-        "status": "scored",
-        "median": 4.0,
-        "scores": [
-         4
-        ],
-        "score_range": 0,
-        "rationale": "Der Alternativtext beschreibt das konkrete Bild inhaltlich: Er nennt die Außenansicht der Musikhochschule, den markanten gläsernen Pyramideneingang und das Backsteingebäude. Dies ist keine generische oder technische Beschreibung, sondern eine präzise inhaltliche Erfassung des Bildes.",
-        "evidence": "Außenansicht der Musikhochschule der Universität Münster mit einem markanten, gläsernen Pyramideneingang vor einem Backsteingebäude.",
+        "rationale": "Der Alternativtext beschreibt das konkrete Bild inhaltlich vollständig: Er nennt die abgebildete Person mit Namen und Funktion, den Bildtyp (Porträtfoto) sowie charakteristische Details wie Kleidung und Brille. Kein generischer Platzhalter.",
+        "evidence": "Porträtfoto von Prof. Dr. Johannes Wessels, dem Rektor der Universität Münster, in einem dunklen Anzug mit blauer Krawatte und Brille.",
         "confidence": 1.0,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       },
+       {
+        "item_id": "fig#589",
+        "page": 26,
+        "element": "Figure #589 771 0 R (Document/Sect/Sect/Sect/Sect/Sect/Sect/Figure)",
+        "status": "scored",
+        "median": 4.0,
+        "scores": [
+         4
+        ],
+        "score_range": 0,
+        "rationale": "Der Alternativtext beschreibt das konkrete Bild detailliert und inhaltlich: Er nennt den Ort (Münsterscher Hafen), die Tageszeit (Abend), die Uferpromenade, beleuchtete Betonstufen, moderne Gebäude und einen historischen Hafenkran. Damit ist er vollständig auf das Bild bezogen und kein generischer Platzhalter.",
+        "evidence": "Abendliche Ansicht des Münsterschen Hafens mit einer gepflasterten Uferpromenade, beleuchteten Betonstufen am Wasser und modernen Gebäuden sowie einem historischen Hafenkran im Hintergrund.",
+        "confidence": 1.0,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       },
+       {
+        "item_id": "fig#591",
+        "page": 26,
+        "element": "Figure #591 773 0 R (Document/Sect/Sect/Sect/Sect/Sect/Sect/Figure)",
+        "status": "scored",
+        "median": 4.0,
+        "scores": [
+         4
+        ],
+        "score_range": 0,
+        "rationale": "Der Alternativtext beschreibt das konkrete Bild detailliert und inhaltlich, inklusive Ort, Wetter, Bäumen, Menschen und Skulpturen. Er ist kein generischer Platzhalter.",
+        "evidence": "Eine sonnige Parklandschaft am Aasee in Münster mit großen grünen Bäumen, Menschen, die auf der Wiese entspannen, und drei großen weißen Kugelskulpturen im Vordergrund.",
+        "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -469,17 +470,17 @@
       "coverage": 0.125,
       "items": [
        {
-        "item_id": "fig#90",
-        "page": 4,
-        "element": "Figure #90 727 0 R (Document/Sect/Figure)",
+        "item_id": "fig#6",
+        "page": 1,
+        "element": "Figure #6 355 0 R (Document/Sect/Sect/Figure)",
         "status": "scored",
         "median": 4.0,
         "scores": [
          4
         ],
         "score_range": 0,
-        "rationale": "Der Alternativtext identifiziert die abgebildete Person eindeutig, nennt ihre Funktion im Kontext (Rektor der Universität Münster) und beschreibt das Porträtfoto zutreffend. Er vermittelt damit dieselbe Information und denselben Zweck wie das Bild im umgebenden Text (Grußwort des Rektors).",
-        "evidence": "Alternativtext: 'Porträtfoto von Prof. Dr. Johannes Wessels, dem Rektor der Universität Münster, in einem dunklen Anzug mit blauer Krawatte und Brille.' Kontext: 'Grußwort des Rektors der Universität Münster'",
+        "rationale": "Der Alternativtext beschreibt die sichtbaren Elemente des Bildes (vier Studierende, historisches Gebäude) und das Textbanner mit der Begrüßung. Er vermittelt dieselbe Information und denselben Zweck wie das Bild im Kontext, ohne wesentliche Auslassungen oder Irreführung.",
+        "evidence": "Alternativtext: 'Vier junge Studierende unterhalten sich entspannt vor einem historischen Gebäude der Universität Münster. Über dem Bild liegt ein Textbanner mit der Begrüßung für Erstsemester und Hochschulwechsler für das Wintersemester 2026/2027.'",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
@@ -487,17 +488,17 @@
         "borderline": false
        },
        {
-        "item_id": "fig#249",
-        "page": 12,
-        "element": "Figure #249 453 0 R (Document/Sect/Sect/Sect/Sect/Sect/Sect/Figure)",
+        "item_id": "fig#202",
+        "page": 9,
+        "element": "Figure #202 1168 0 R (Document/Sect/Sect/Sect/Sect/Sect/Sect/Figure)",
         "status": "scored",
         "median": 4.0,
         "scores": [
          4
         ],
         "score_range": 0,
-        "rationale": "Der Alternativtext beschreibt die wesentlichen Bildelemente präzise: zwei Studentinnen, die vor der Glasfassade der ULB Münster in einem Buch lesen, sowie den markanten roten Schriftzug an der Fassade. Er vermittelt damit denselben Informationsgehalt und Zweck wie das Bild im Kontext, ohne unnötige Details.",
-        "evidence": "Alternativtext: \"Zwei Studentinnen stehen vor der Glasfassade der Universitäts- und Landesbibliothek Münster und lesen gemeinsam in einem Buch. An der Fassade ist in großen roten Buchstaben der Schriftzug „GEHORCHE KEINEM“ angebracht.\"",
+        "rationale": "Der Alternativtext beschreibt den QR-Code präzise als Verweis auf eine Webseite und nennt die konkrete URL. Damit ist der Informationsgehalt und Zweck des Bildes vollständig und angemessen knapp wiedergegeben.",
+        "evidence": "Alternativtext: \"QR-Code, der zur Webseite mit der Übersicht der Fachstudienberater unter www.uni-muenster.de/ZSB/faber führt.\"",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
@@ -505,25 +506,26 @@
         "borderline": false
        },
        {
-        "item_id": "fig#596",
+        "item_id": "fig#621",
         "page": 28,
-        "element": "Figure #596 789 0 R (Document/Sect/Sect/Sect/Sect/Sect/Sect/Figure)",
+        "element": "Figure #621 803 0 R (Document/Sect/Sect/Sect/Sect/Sect/Sect/Figure)",
         "status": "scored",
         "median": 4.0,
         "scores": [
          4
         ],
         "score_range": 0,
-        "rationale": "Der Alternativtext beschreibt das Bild vollständig: das schwarze Fahrrad am Pfosten und den Inhalt der Textblase. Er vermittelt exakt dieselbe Information und denselben Zweck wie das Bild im Kontext, nämlich die Erklärung des Begriffs „Leeze“. Keine wesentlichen Details fehlen.",
-        "evidence": "Alternativtext: „Ein schwarzes Fahrrad, das an einem Pfosten lehnt, ergänzt durch eine Textblase, die erklärt, dass „Die Leeze“ im regionalen Soziolekt „Masematte“ für Fahrrad steht und in Münster das meistgenutzte Verkehrsmittel ist.“",
-        "confidence": 0.98,
+        "rationale": "Der Alternativtext beschreibt das Bild vollständig und gibt den Inhalt der Textblase korrekt wieder. Er vermittelt dieselbe Information und denselben Zweck wie das Bild im Kontext: die Erklärung des Begriffs „Leeze“ als Fahrrad im regionalen Soziolekt und als meistgenutztes Verkehrsmittel in Münster. Die Beschreibung ist angemessen knapp und enthält keine wesentlichen Auslassungen.",
+        "evidence": "Alternativtext: „Ein schwarzes Fahrrad, das an einem Pfosten lehnt, ergänzt durch eine Textblase, die erklärt, dass „Die Leeze“ im regionalen Soziolekt Masematte für Fahrrad steht und das meistgenutzte Verkehrsmittel in Münster ist.“",
+        "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -765,7 +767,7 @@
     },
     {
      "rule_id": "PER-03-D2",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Artefakte sind korrekt gekennzeichnet und nicht verschachtelt",
      "test_type": "D",
      "implementation": "artifact_properties_valid",
@@ -988,17 +990,17 @@
         "borderline": false
        },
        {
-        "item_id": "fig#156",
-        "page": 8,
-        "element": "Figure #156 1107 0 R (Document/Sect/Figure)",
+        "item_id": "fig#523",
+        "page": 23,
+        "element": "Figure #523 1275 0 R (Document/Sect/Sect/Sect/Sect/Sect/Sect/Figure)",
         "status": "scored",
         "median": 4.0,
         "scores": [
          4
         ],
         "score_range": 0,
-        "rationale": "Das Bild zeigt das Hauptgebäude der Universität Münster und ist damit eindeutig informativ. Die Einstufung als Figure mit beschreibendem Alternativtext ist korrekt; es ist nicht als Artefakt verborgen.",
-        "evidence": "Bild ist als Figure getaggt; Alternativtext: 'Ein Foto des Hauptgebäudes der Universität Münster, gesehen von einer von Bäumen gesäumten Allee aus. Das Gebäude ist ein prächtiges, mehrstöckiges Schloss mit einer zentralen Kuppel.'",
+        "rationale": "Das Bild ist eine informative Abbildung, die den Textabschnitt illustriert. Es ist korrekt als Figure getaggt und nicht als Artefakt verborgen. Der Alternativtext beschreibt das Bild angemessen und unterstützt das Verständnis des Inhalts.",
+        "evidence": "Als Figure getaggtes Bild; Alternativtext: 'Ein Kind spielt mit einem hölzernen Spielzeughaus. Das Bild illustriert den Abschnitt über Unterstützung für Studierende mit Kind.'",
         "confidence": 1.0,
         "reason": null,
         "method": "genai",
@@ -1006,25 +1008,26 @@
         "borderline": false
        },
        {
-        "item_id": "fig#582",
-        "page": 27,
-        "element": "Figure #582 775 0 R (Document/Sect/Sect/Sect/Sect/Sect/Sect/Figure)",
+        "item_id": "fig#591",
+        "page": 26,
+        "element": "Figure #591 773 0 R (Document/Sect/Sect/Sect/Sect/Sect/Sect/Figure)",
         "status": "scored",
         "median": 4.0,
         "scores": [
          4
         ],
         "score_range": 0,
-        "rationale": "Das Bild zeigt eine konkrete Außenansicht eines Gebäudes und ist damit informativ. Die Einstufung als Figure mit beschreibendem Alternativtext ist eindeutig richtig.",
-        "evidence": "Bild ist als Figure getaggt; Alternativtext: 'Außenansicht der Musikhochschule der Universität Münster mit einem markanten, gläsernen Pyramideneingang vor einem Backsteingebäude.'",
-        "confidence": 0.95,
+        "rationale": "Das Bild ist eine informative Abbildung, die den Inhalt des Dokuments illustriert. Die Einstufung als Figure ist korrekt, da es nicht rein dekorativ ist und der Alternativtext den Inhalt angemessen beschreibt.",
+        "evidence": "Als Figure getaggtes Bild mit Alternativtext: 'Eine sonnige Parklandschaft am Aasee in Münster mit großen grünen Bäumen, Menschen, die auf der Wiese entspannen, und drei großen weißen Kugelskulpturen im Vordergrund.'",
+        "confidence": 1.0,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -1135,7 +1138,7 @@
    "title_de": "Bildunterschriften",
    "principle": "perceivable",
    "guideline": "1.1 Text Alternatives",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -1269,7 +1272,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -1433,7 +1437,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -1542,7 +1547,7 @@
      "findings": [
       {
        "status": "pass",
-       "message": "/StructTreeRoot vorhanden; 672 Strukturelemente",
+       "message": "/StructTreeRoot vorhanden; 699 Strukturelemente",
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": "Catalog /StructTreeRoot",
@@ -1600,7 +1605,7 @@
      "status": "pass",
      "score": 1.0,
      "instances": {
-      "pass": 13,
+      "pass": 14,
       "fail": 0,
       "not_applicable": 0,
       "inconclusive": 0
@@ -1698,7 +1703,7 @@
       },
       {
        "status": "pass",
-       "message": "'P' (271×, Namespace http://iso.org/pdf/ssn)",
+       "message": "'P' (274×, Namespace http://iso.org/pdf/ssn)",
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
@@ -1709,6 +1714,16 @@
       {
        "status": "pass",
        "message": "'Sect' (102×, Namespace http://iso.org/pdf/ssn)",
+       "method": "structural:pikepdf+pdfminer",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "'Span' (24×, Namespace http://iso.org/pdf/ssn)",
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
@@ -1977,7 +1992,7 @@
       },
       {
        "status": "pass",
-       "message": "keine leeren Elemente unter 672",
+       "message": "keine leeren Elemente unter 699",
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
@@ -2196,7 +2211,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
-       "element": "Sect #91 728 0 R (Document/Sect)",
+       "element": "Sect #91 740 0 R (Document/Sect)",
        "evidence": null,
        "hint": null
       },
@@ -2206,7 +2221,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
-       "element": "Sect #102 739 0 R (Document/Sect)",
+       "element": "Sect #102 833 0 R (Document/Sect)",
        "evidence": null,
        "hint": null
       },
@@ -2216,7 +2231,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
-       "element": "Sect #115 914 0 R (Document/Sect)",
+       "element": "Sect #115 846 0 R (Document/Sect)",
        "evidence": null,
        "hint": null
       },
@@ -2331,16 +2346,17 @@
          3
         ],
         "score_range": 0,
-        "rationale": "Die Gruppierung bildet die sichtbaren Abschnitte überwiegend sinnvoll ab. Es gibt jedoch eine kleine Abweichung: Auf der Titelseite werden die Überschriften 'Willkommen an der Universität Münster' und 'Informationen für Erstsemester...' doppelt als separate Sect/H1/H2-Strukturen geführt, was die inhaltliche Gliederung leicht redundant macht.",
-        "evidence": "Zweimaliges Vorkommen von 'Sect H1 > Willkommen an der Universität Münster' und 'Sect H2 Informationen für Erstsemester und Hochschulwechsler*innen' im Strukturbaum.",
-        "confidence": 0.9,
+        "rationale": "Die Gruppierung bildet die inhaltlichen Abschnitte überwiegend sinnvoll ab, weist aber kleine Abweichungen auf: Der Titelbereich wird durch zwei aufeinanderfolgende Sect-Elemente mit identischen H1/H2-Überschriften doppelt ausgezeichnet.",
+        "evidence": "Zwei aufeinanderfolgende Sect-Elemente enthalten jeweils H1 'Willkommen an der Universität Münster' und H2 'Informationen für Erstsemester...'",
+        "confidence": 0.8,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": true
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2432,7 +2448,7 @@
    "tested": true,
    "status": "fail",
    "t_score": 0.9528,
-   "s_score": 0.5,
+   "s_score": 0.5833,
    "rules": [
     {
      "rule_id": "PER-08-D1",
@@ -2505,7 +2521,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 4,
        "object": null,
-       "element": "H1 #92 729 0 R (Document/Sect/H1)",
+       "element": "H1 #92 741 0 R (Document/Sect/H1)",
        "evidence": null,
        "hint": null
       },
@@ -2515,7 +2531,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 5,
        "object": null,
-       "element": "H1 #103 740 0 R (Document/Sect/H1)",
+       "element": "H1 #103 834 0 R (Document/Sect/H1)",
        "evidence": null,
        "hint": null
       },
@@ -2525,7 +2541,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 6,
        "object": null,
-       "element": "H1 #116 915 0 R (Document/Sect/H1)",
+       "element": "H1 #116 847 0 R (Document/Sect/H1)",
        "evidence": null,
        "hint": null
       },
@@ -2858,7 +2874,7 @@
      "test_type": "S",
      "implementation": "semantic:heading_levels",
      "status": "fail",
-     "score": 0.5,
+     "score": 0.5833,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -2873,8 +2889,8 @@
       "coverage": 0.1034,
       "items": [
        {
-        "item_id": "page 2",
-        "page": 2,
+        "item_id": "page 8",
+        "page": 8,
         "element": null,
         "status": "scored",
         "median": 4.0,
@@ -2882,17 +2898,35 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Die getaggten Überschriftenebenen entsprechen der sichtbaren Gliederung: H1 für den Haupttitel, H2 für die beiden Untertitel. Alle als Überschrift getaggten Texte sind tatsächlich Überschriften und keine Fließtext-, Zitat- oder Bildunterschriftselemente.",
-        "evidence": "H1: 'Willkommen an der Universität Münster'; H2: 'Informationen für Erstsemester und Hochschulwechsler*innen'; H2: 'Wintersemester 2026/2027'",
-        "confidence": 0.9,
+        "rationale": "Die sichtbaren Überschriften sind korrekt als H2 und H3 getaggt; die Ebenenfolge ist stimmig. Das große Zitat ist nicht als Überschrift getaggt, und es gibt keine fehlenden oder fälschlich getaggten Überschriften.",
+        "evidence": "Getaggte Überschriften: H2 \"> Erste Schritte zum Studien- beginn\" und H3 \"Begrüßungs- und Einfüh - rungsveranstaltungen\" entsprechen den sichtbaren Überschriften; das Kafka-Zitat ist nicht als Überschrift getaggt.",
+        "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        },
        {
-        "item_id": "page 13",
-        "page": 13,
+        "item_id": "page 12",
+        "page": 12,
+        "element": null,
+        "status": "scored",
+        "median": 2.0,
+        "scores": [
+         2
+        ],
+        "score_range": 0,
+        "rationale": "Die getaggten Überschriften sind echte Überschriften, aber die Ebene H6 entspricht nicht der sichtbaren Gliederung. Visuell handelt es sich um Zwischenüberschriften auf einer Ebene unter dem Seitentitel, der nicht als Überschrift getaggt ist. Die Verwendung von H6 ist eine grobe Abweichung von der sichtbaren Hierarchie.",
+        "evidence": "Getaggte Überschriften: H6: 'Weitere Tipps zum Studienstart' und H6: 'Sprachen lernen und interkultureller Austausch'. Der Seitentitel 'Zur ersten Orientierung an der Universität Münster' ist nicht als Überschrift getaggt.",
+        "confidence": 0.8,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": true
+       },
+       {
+        "item_id": "page 23",
+        "page": 23,
         "element": null,
         "status": "scored",
         "median": 1.0,
@@ -2900,34 +2934,17 @@
          1
         ],
         "score_range": 0,
-        "rationale": "Die getaggten Überschriften sind echte Überschriften, aber ihre Ebenen sind falsch: Sie sind als H6 getaggt, obwohl sie Unterpunkte des übergeordneten Abschnitts 'Sprachen lernen und interkultureller Austausch' (H6 auf S. 12) sind und daher H7 sein müssten. Mehrere Überschriften weisen dieselbe falsche Ebene auf.",
-        "evidence": "H6: Sprachenzentrum der Universität Münster; H6: Informationen zu Latinums- und Graecumskursen; H6: International Office; Kontext: H6: Sprachen lernen und interkultureller Austausch (S. 12)",
-        "confidence": 0.9,
-        "reason": null,
-        "method": "genai",
-        "runs": 1,
-        "borderline": false
-       },
-       {
-        "item_id": "page 24",
-        "page": 24,
-        "element": null,
-        "status": "scored",
-        "median": 1.0,
-        "scores": [
-         1
-        ],
-        "score_range": 0,
-        "rationale": "Die getaggten Überschriften sind inhaltlich echte Überschriften, aber die Ebenen sind nicht korrekt: Alle sieben Überschriften sind als H6 getaggt, obwohl sie auf der Seite als gleichrangige Hauptabschnitte erscheinen und keine übergeordneten H1-H5 auf dieser Seite vorhanden sind. Dies führt zu mehreren falschen Ebenen.",
-        "evidence": "Alle getaggten Überschriften dieser Seite sind H6, z.B. 'Büro für Gleichstellung' und 'Zentrale Studienberatung – ZSB', obwohl sie visuell eigenständige Abschnittsüberschriften sind.",
-        "confidence": 0.9,
+        "rationale": "Die getaggten Überschriften sind alle auf Ebene H6 gesetzt, obwohl die sichtbare Gliederung unterschiedliche Hierarchieebenen aufweist: 'Hochschulgruppen' und 'Unterstützungsangebote' sind übergeordnete Abschnitte, 'Hochschulgemeinden' ist ein Unterabschnitt, und die beiden Gemeinden (ESG, KSHG) sind noch tiefer eingestuft. Damit spiegeln die Ebenen die visuelle und inhaltliche Gliederung nicht wider; es liegen mehrere falsche Ebenen vor.",
+        "evidence": "Getaggte Überschriften: H6: Hochschulgruppen, H6: Hochschulgemeinden, H6: Evangelische Studierendengemeinde (ESG), H6: Katholische Studierenden- und Hochschulgemeinde (KSHG), H6: Unterstützungsangebote. Visuell sind diese als blau/fett hervorgehoben, aber inhaltlich unterschiedlich hierarchisch.",
+        "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3298,7 +3315,7 @@
       },
       {
        "status": "pass",
-       "message": "1 von 16 Übergängen innerhalb einer Spalte springen nach oben (6%, Schwelle 20 %)",
+       "message": "1 von 17 Übergängen innerhalb einer Spalte springen nach oben (6%, Schwelle 20 %)",
        "method": "heuristic:layout",
        "page": 10,
        "object": null,
@@ -3338,7 +3355,7 @@
       },
       {
        "status": "pass",
-       "message": "0 von 8 Übergängen innerhalb einer Spalte springen nach oben (0%, Schwelle 20 %)",
+       "message": "0 von 9 Übergängen innerhalb einer Spalte springen nach oben (0%, Schwelle 20 %)",
        "method": "heuristic:layout",
        "page": 14,
        "object": null,
@@ -3449,8 +3466,8 @@
       "coverage": 0.0938,
       "items": [
        {
-        "item_id": "page 2",
-        "page": 2,
+        "item_id": "page 10",
+        "page": 10,
         "element": null,
         "status": "scored",
         "median": 4.0,
@@ -3458,17 +3475,17 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Die Textblöcke folgen exakt der visuellen Lesereihenfolge von oben nach unten: Überschrift, Untertitel, weitere Überschrift, Redaktionsschluss, Datum und Fußzeile. Es gibt keine Spalten oder Seitenleisten, die die Reihenfolge stören könnten.",
-        "evidence": "Strukturbaum-Reihenfolge: [H1] Willkommen an der Universität Münster, [H2] Informationen für Erstsemester und Hochschulwechsler*innen, [H2] Wintersemester 2026/2027, [P] Redaktionsschluss:, [P] 23. Juni 2026, [P] Universität Münster ZSB – Zentrale Studienberatung.",
-        "confidence": 1.0,
+        "rationale": "Die Textblöcke folgen der natürlichen Lesereihenfolge: Zuerst die linke Spalte von oben nach unten (Blöcke 1–5), dann die rechte Spalte von oben nach unten (Blöcke 6–10). Es gibt keine Vermischung von Spalten oder grobe Reihenfolgefehler.",
+        "evidence": "Die Reihenfolge der Blöcke 1–5 entspricht der linken Spalte, die Blöcke 6–10 der rechten Spalte.",
+        "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        },
        {
-        "item_id": "page 16",
-        "page": 16,
+        "item_id": "page 14",
+        "page": 14,
         "element": null,
         "status": "scored",
         "median": 4.0,
@@ -3476,17 +3493,17 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Die linearisierte Abfolge entspricht exakt der visuellen Lesereihenfolge: Zuerst werden die Inhalte der linken Spalte (Career Service, Zentrum für Lehrkräftebildung) vollständig ausgegeben, danach die der rechten Spalte (Prüfungsämter, CIT, ULB). Innerhalb der Spalten folgen die Blöcke in der richtigen Reihenfolge, inklusive der jeweiligen Adressangaben.",
-        "evidence": "Strukturbaum-Reihenfolge: Career Service (H6/P), Career Service Adresse, ZLB (H6/P), ZLB Adresse, Prüfungsämter (H6/P), CIT (H6/P), CIT Adresse, ULB (H6/P), ULB Adresse – entspricht der visuellen Anordnung im Seitenbild.",
-        "confidence": 1.0,
+        "rationale": "Die linearisierte Abfolge entspricht der natürlichen Lesereihenfolge des Seitenbilds: Zuerst der linke Seitentitel (H1), dann der rechte Inhalt mit Überschriften und Absätzen in korrekter Reihenfolge. Es gibt keine Vermischung von Spalten oder grobe Reihenfolgefehler.",
+        "evidence": "Die Datenreihenfolge beginnt mit [H1] 'Universitäre Einrichtungen im Überblick' (links) und geht dann zu [H2] 'Zentrale Studienberatung (ZSB)' (rechts) über, gefolgt von den Absätzen und Unterüberschriften in der visuell korrekten Abfolge.",
+        "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        },
        {
-        "item_id": "page 30",
-        "page": 30,
+        "item_id": "page 28",
+        "page": 28,
         "element": null,
         "status": "scored",
         "median": 4.0,
@@ -3494,8 +3511,8 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Die linearisierte Abfolge enthält nur einen einzigen Textblock (die Überschrift 'Notizen'), der an der erwarteten Position oben links im Seitenbild steht. Da keine weiteren Textblöcke vorhanden sind, gibt es keine Reihenfolgekonflikte oder Vermischungen. Die Abfolge entspricht vollständig der natürlichen Lesereihenfolge.",
-        "evidence": "1. [H1] > Notizen",
+        "rationale": "Die Textblöcke folgen exakt der natürlichen Lesereihenfolge des Seitenbilds: zuerst die linke Spalte (Absätze 1–2), dann die rechte Spalte (Absätze 3–4, Zwischenüberschriften, Adresse, Text und abschließend die Sprechblase als Bildunterschrift). Es gibt keine Vermischung von Spalten oder grobe Reihenfolgefehler.",
+        "evidence": "Die Datenblöcke 1–2 (linke Spalte) stehen vor den Blöcken 3–9 (rechte Spalte); die Sprechblase (Block 9) folgt am Ende, was der visuellen Position entspricht.",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
@@ -3503,7 +3520,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3553,7 +3571,7 @@
    "tested": true,
    "status": "pass",
    "t_score": 1.0,
-   "s_score": 0.9167,
+   "s_score": 0.8333,
    "rules": [
     {
      "rule_id": "PER-10-D1",
@@ -3572,7 +3590,7 @@
      "findings": [
       {
        "status": "pass",
-       "message": "271 P-Elemente bei 48752 Textzeichen",
+       "message": "274 P-Elemente bei 48752 Textzeichen",
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
@@ -3617,7 +3635,7 @@
      "test_type": "S",
      "implementation": "semantic:paragraphs",
      "status": "pass",
-     "score": 0.9167,
+     "score": 0.8333,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -3632,26 +3650,8 @@
       "coverage": 0.1034,
       "items": [
        {
-        "item_id": "page 2",
-        "page": 2,
-        "element": null,
-        "status": "scored",
-        "median": 3.0,
-        "scores": [
-         3
-        ],
-        "score_range": 0,
-        "rationale": "Die Absatzgrenzen sind überwiegend korrekt, aber 'Redaktionsschluss:' und '23. Juni 2026' sind fälschlich als zwei getrennte Absätze ausgezeichnet, obwohl sie im Bild einen zusammenhängenden Textblock bilden. Dies stellt eine kleine Abweichung dar.",
-        "evidence": "P1: Redaktionsschluss: und P2: 23. Juni 2026 sind als separate P-Elemente vorhanden, gehören aber zusammen.",
-        "confidence": 0.9,
-        "reason": null,
-        "method": "genai",
-        "runs": 1,
-        "borderline": true
-       },
-       {
-        "item_id": "page 13",
-        "page": 13,
+        "item_id": "page 10",
+        "page": 10,
         "element": null,
         "status": "scored",
         "median": 4.0,
@@ -3659,8 +3659,8 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Alle Absatzgrenzen sind korrekt gesetzt: P1 und P2 sind eigenständige Absätze, P3, P4 und P5 bilden jeweils separate Adress-/URL-Blöcke ohne fälschliche Trennung oder Zusammenlegung.",
-        "evidence": "P1: 'Fehlende Fremdsprachenkenntnisse...' und P2: '(Alt-)Griechischkurse...' sind getrennte Absätze; P3: 'Bispinghof 2B...' und P4: 'uni.ms/w4py2' sowie P5: 'Botanicum...' erscheinen im Bild als eigenständige Blöcke.",
+        "rationale": "Alle Absatzgrenzen sind korrekt gesetzt. Die P-Elemente entsprechen den sichtbaren Absätzen im Dokument; es gibt keine fälschlich getrennten oder zusammengelegten Absätze. Auch die Aufzählung ist als eigenes Element (P3) vom vorherigen Absatz (P2) getrennt, was der visuellen Struktur entspricht.",
+        "evidence": "P2 endet mit 'wesentliche Funktionen:' und P3 enthält die Liste '> Studierendenausweis > Bibliotheksausweis > Kopierkarte > Mensakarte', danach beginnt P4 mit 'Mit der Studierendenkarte können Sie' – dies entspricht den sichtbaren Absätzen im Bild.",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
@@ -3668,8 +3668,26 @@
         "borderline": false
        },
        {
-        "item_id": "page 31",
-        "page": 31,
+        "item_id": "page 21",
+        "page": 21,
+        "element": null,
+        "status": "scored",
+        "median": 2.0,
+        "scores": [
+         2
+        ],
+        "score_range": 0,
+        "rationale": "Zwei Absätze enthalten fälschlich eine Überschrift zusammen mit dem Fließtext, sodass die Absatzgrenzen nicht korrekt gesetzt sind.",
+        "evidence": "P8 beginnt mit 'Stipendien der Begabtenförderungswerke Eine attraktive Möglichkeit...' und P9 mit 'Das Stipendienprogramm der Universität Münster Das Stipendienprogramm ProTalent...' – die Überschriften sind mit dem nachfolgenden Text in einem P-Element zusammengelegt.",
+        "confidence": 0.95,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": true
+       },
+       {
+        "item_id": "page 25",
+        "page": 25,
         "element": null,
         "status": "scored",
         "median": 4.0,
@@ -3677,8 +3695,8 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Die 16 P-Elemente entsprechen exakt den 16 Listeneinträgen der Bildnachweise. Jeder Eintrag ist als ein Absatz strukturiert, ohne fälschliche Trennung oder Zusammenlegung.",
-        "evidence": "P1 bis P16 bilden jeweils einen vollständigen Eintrag (z. B. P1: 'Bild 1 – Cover Uni MS/Johannes Wulf'), keine Zeile wurde als eigener Absatz ausgezeichnet.",
+        "rationale": "Die Absatzgrenzen sind korrekt gesetzt: Jede inhaltliche Einheit (Überschrift plus Adress-/Kontaktdaten bzw. Fließtext) ist als eigenes P-Element ausgezeichnet. Es gibt keine fälschlich zusammengelegten oder getrennten Absätze.",
+        "evidence": "P1, P2, P3, P4, P5, P6, P7, P8, P9 entsprechen den sichtbaren Blöcken: z.B. P2 'Botanicum – Haus des Studiums / Schlossgarten 3, 48149 Münster / uni.ms/psychologischeberatung' als eigene Einheit, P3 als zugehöriger Fließtext.",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
@@ -3686,7 +3704,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3713,7 +3732,7 @@
    "title_de": "Listen",
    "principle": "perceivable",
    "guideline": "1.3 Adaptable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -3848,7 +3867,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3998,7 +4018,7 @@
    "title_de": "Tabellen und Zellbeziehungen",
    "principle": "perceivable",
    "guideline": "1.3 Adaptable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -4179,7 +4199,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4254,8 +4275,8 @@
         "borderline": false
        },
        {
-        "item_id": "pages 18,20,29",
-        "page": 18,
+        "item_id": "pages 7,11,12,16",
+        "page": 7,
         "element": null,
         "status": "scored",
         "median": 4.0,
@@ -4263,8 +4284,8 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Auf den gezeigten Seiten sind keine sichtbaren Datentabellen vorhanden. Die nebeneinanderstehenden Textzeilen sind entweder Mehrspaltensatz (Seiten 18 und 20) oder eine Checkliste als Liste (Seite 29), was laut Hinweis keine Datentabellen sind. Daher ist die Anforderung erfüllt.",
-        "evidence": "Alle drei Seiten weisen 'als Table getaggt: 0' auf; die Kandidatenzeilen sind Spaltenlayout bzw. Checkbox-Liste, keine Datentabellen.",
+        "rationale": "Es sind keine sichtbaren Datentabellen auf den geprüften Seiten vorhanden; die nebeneinanderstehenden Textzeilen sind mehrspaltiger Satz oder Listen, keine Datentabellen. Daher ist die Regel erfüllt.",
+        "evidence": "Seite 7, 11, 12, 16: als Table getaggt: 0; keine Beschriftungen 'Table/Tabelle N'; die Kandidatenzeilen sind mehrspaltiger Text (z.B. 'unterstützen. | Bedarf auf den jeweiligen Webseiten.').",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
@@ -4272,7 +4293,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4476,7 +4498,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4603,7 +4626,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4889,7 +4913,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -5918,8 +5943,8 @@
       "coverage": 0.0129,
       "items": [
        {
-        "item_id": "p8 run10",
-        "page": 8,
+        "item_id": "p7 run47",
+        "page": 7,
         "element": null,
         "status": "scored",
         "median": 4.0,
@@ -5927,8 +5952,8 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Die Farbe dient nur der Hervorhebung, die Bedeutung ist vollständig im Textinhalt enthalten und ohne Farbwahrnehmung erschließbar.",
-        "evidence": "Farbig abgesetzter Text: Begrüßungs-undEinfüh-",
+        "rationale": "Die Farbe dient nur der visuellen Gestaltung; die Bedeutung des Texts ist durch den Wortlaut vollständig erschließbar. Es gibt keine farbkodierte Information, die eine Textalternative erfordert.",
+        "evidence": "Bild zeigt blauen Text 'Allgemeine Hinweise' mit orangefarbenem Pfeil; pdf_data enthält 'Farbig abgesetzter Text: Allgemeine'.",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
@@ -5936,7 +5961,7 @@
         "borderline": false
        },
        {
-        "item_id": "p17 run14",
+        "item_id": "p17 run23",
         "page": 17,
         "element": null,
         "status": "scored",
@@ -5945,8 +5970,8 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Die blaue Farbe dient lediglich der Hervorhebung der Überschrift. Die Bedeutung (Allgemeiner Studierendenausschuss) ist vollständig durch den Text selbst erschließbar, unabhängig von der Farbwahrnehmung.",
-        "evidence": "Farbig abgesetzter Text: 'AllgemeinerStudierendenausschuss(AStA)' – die Information steht im Text, die Farbe trägt keine zusätzliche Bedeutung.",
+        "rationale": "Die blaue Farbe dient lediglich der Hervorhebung des Textes; die Bedeutung ist vollständig durch den Textinhalt selbst erschließbar. Es gibt keine farbkodierte Information, die ohne Farbwahrnehmung verloren ginge.",
+        "evidence": "Der Text 'AStA der Universität Münster' ist blau eingefärbt, aber der Inhalt ist als Text vorhanden.",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
@@ -5954,8 +5979,8 @@
         "borderline": false
        },
        {
-        "item_id": "p26 run32",
-        "page": 26,
+        "item_id": "p28 run45",
+        "page": 28,
         "element": null,
         "status": "scored",
         "median": 4.0,
@@ -5963,8 +5988,8 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Die Farbe Blau dient hier nur der Hervorhebung des Textes. Die Bedeutung (der Marktname) ist vollständig aus dem Text selbst ersichtlich und nicht von der Farbwahrnehmung abhängig. Es gibt keine farbcodierte Zusatzinformation, die eine Alternative erfordert.",
-        "evidence": "Der Text 'Der Markt auf dem Domplatz' ist in Blau dargestellt, die Information ist jedoch im Text selbst enthalten.",
+        "rationale": "Die Farbe dient nur der visuellen Hervorhebung und trägt keine eigenständige Information. Der Text selbst ist vollständig lesbar, sodass die Bedeutung ohne Farbwahrnehmung erschließbar ist.",
+        "evidence": "Farbig abgesetzter Text: istinMünster",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
@@ -5972,7 +5997,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -8527,11 +8553,11 @@
    "tested": true,
    "status": "pass",
    "t_score": 1.0,
-   "s_score": 0.8333,
+   "s_score": 0.9167,
    "rules": [
     {
      "rule_id": "PER-19-D1",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Alle verwendeten Zeichen haben eine Unicode-Abbildung",
      "test_type": "D",
      "implementation": "unicode_mapping",
@@ -8667,7 +8693,7 @@
     },
     {
      "rule_id": "PER-19-D2",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Seiten mit Bildinhalt haben eine Textschicht",
      "test_type": "D",
      "implementation": "text_layer_present",
@@ -8710,7 +8736,7 @@
     },
     {
      "rule_id": "PER-19-D3",
-     "version": "1.1.0",
+     "version": "1.3.0",
      "title": "Extrahierbarer Text entspricht dem Seitenbild (OCR-Abgleich)",
      "test_type": "D",
      "implementation": "text_matches_image",
@@ -8725,52 +8751,52 @@
      "findings": [
       {
        "status": "pass",
-       "message": "89% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng)",
+       "message": "98% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng+deu)",
        "method": "ocr:tesseract",
        "page": 3,
        "object": null,
        "element": null,
-       "evidence": "nicht im Bild gefunden: ['begru', 'einfuhrungsveranstaltungen', 'fur', 'gru', 'munster', 'prufungsordnungen', 'ungs', 'unterstutzungsangebote']",
+       "evidence": "nicht im Bild gefunden: ['nach', 'von']",
        "hint": null
       },
       {
        "status": "pass",
-       "message": "91% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng)",
+       "message": "99% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng+deu)",
        "method": "ocr:tesseract",
-       "page": 7,
+       "page": 9,
        "object": null,
        "element": null,
-       "evidence": "nicht im Bild gefunden: ['begru', 'broschure', 'durfen', 'ermoglicht', 'fur', 'knupfen', 'mochten', 'moglich']",
+       "evidence": "nicht im Bild gefunden: ['unterstutzung', 'verfugung']",
        "hint": null
       },
       {
        "status": "pass",
-       "message": "91% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng)",
+       "message": "98% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng+deu)",
        "method": "ocr:tesseract",
-       "page": 18,
+       "page": 12,
        "object": null,
        "element": null,
-       "evidence": "nicht im Bild gefunden: ['bahnhofstra', 'bischoflichen', 'bundelt', 'buro', 'fur', 'konnen', 'kunftige', 'munster']",
+       "evidence": "nicht im Bild gefunden: ['jedes', 'keiten', 'konversation', 'verfugung']",
        "hint": null
       },
       {
        "status": "pass",
-       "message": "95% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng)",
+       "message": "99% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng+deu)",
        "method": "ocr:tesseract",
-       "page": 24,
+       "page": 15,
        "object": null,
        "element": null,
-       "evidence": "nicht im Bild gefunden: ['buro', 'ermoglichen', 'fur', 'kavalierhauschen', 'korperliche', 'munster']",
+       "evidence": "nicht im Bild gefunden: ['fur']",
        "hint": null
       },
       {
        "status": "pass",
-       "message": "93% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng)",
+       "message": "99% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng+deu)",
        "method": "ocr:tesseract",
-       "page": 27,
+       "page": 28,
        "object": null,
        "element": null,
-       "evidence": "nicht im Bild gefunden: ['ausfuhrliche', 'erma', 'fur', 'genie', 'igungen', 'kunstler', 'moglichkeiten', 'munster']",
+       "evidence": "nicht im Bild gefunden: ['nach', 'von']",
        "hint": null
       }
      ],
@@ -8794,12 +8820,12 @@
     },
     {
      "rule_id": "PER-19-S1",
-     "version": "1.2.0",
+     "version": "1.3.0",
      "title": "Text der Seite ist korrekt und vollständig extrahierbar",
      "test_type": "S",
      "implementation": "semantic:text_image",
      "status": "pass",
-     "score": 0.8333,
+     "score": 0.9167,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -8814,8 +8840,26 @@
       "coverage": 0.0968,
       "items": [
        {
-        "item_id": "page 2",
-        "page": 2,
+        "item_id": "page 10",
+        "page": 10,
+        "element": null,
+        "status": "scored",
+        "median": 3.0,
+        "scores": [
+         3
+        ],
+        "score_range": 0,
+        "rationale": "Minor: Einzelne falsche Zeichen (z. B. 'gib' statt 'gibt') und eine Dopplung ('Münster Münster') beeinträchtigen die Bedeutung nicht.",
+        "evidence": "'Meist gib es einen Fachschaftsraum' und 'der Universität Münster Münster'",
+        "confidence": 0.9,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": true
+       },
+       {
+        "item_id": "page 13",
+        "page": 13,
         "element": null,
         "status": "scored",
         "median": 4.0,
@@ -8823,52 +8867,35 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Es sind keine Fehler wie zerstückelte Wörter, falsche Zeichen oder Dopplungen erkennbar. Alle sichtbaren Textelemente sind im extrahierten Text enthalten.",
-        "evidence": "Extrahierter Text: '> Willkommen an der Universität Münster', 'Informationen für Erstsemester und Hochschulwechsler*innen', 'Wintersemester 2026/2027', 'Redaktionsschluss: 23. Juni 2026', 'Universität Münster', 'ZSB – Zentrale Studienberatung'",
-        "confidence": 1.0,
+        "rationale": "Keine Fehler: Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Es sind keine falschen Zeichen, fehlenden Informationen oder bedeutungsverändernden Fehler vorhanden.",
+        "evidence": "Der extrahierte Text entspricht exakt dem Bildinhalt, z.B. 'Fehlende Fremdsprachenkenntnisse in Latein können im Laufe des Studiums nachgeholt werden.' und 'www.uni-muenster.de/InternationalOffice/'.",
+        "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        },
        {
-        "item_id": "page 19",
-        "page": 19,
+        "item_id": "page 25",
+        "page": 25,
         "element": null,
         "status": "scored",
-        "median": 3.0,
+        "median": 4.0,
         "scores": [
-         3
+         4
         ],
         "score_range": 0,
-        "rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite weitgehend korrekt und vollständig wieder. Es liegt jedoch eine Dopplung der Texte aus den beiden Sprechblasen am Ende des extrahierten Textes vor, was als kleiner Fehler zu werten ist.",
-        "evidence": "Dopplung der Phrasen 'Wie kann ich mein Studium finanzieren?' und 'Was kostet ein Studium?' am Ende des extrahierten Textes.",
-        "confidence": 0.95,
+        "rationale": "Keine Fehler: Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder.",
+        "evidence": "Alle sichtbaren Textpassagen sind korrekt extrahiert, z.B. '0251/83 - 4 54 00' und 'www.uni-muenster.de/Psychologie.pta/'.",
+        "confidence": 1.0,
         "reason": null,
         "method": "genai",
         "runs": 1,
-        "borderline": true
-       },
-       {
-        "item_id": "page 29",
-        "page": 29,
-        "element": null,
-        "status": "scored",
-        "median": 3.0,
-        "scores": [
-         3
-        ],
-        "score_range": 0,
-        "rationale": "Der extrahierte Text gibt den sichtbaren Inhalt der Seite weitgehend korrekt und vollständig wieder. Es gibt jedoch einen zusätzlichen, nicht zur Seite gehörenden Text ('56 / Leben und Studieren in Münster') und die Kopfzeile ist in einer nicht der visuellen Reihenfolge entsprechenden Abfolge extrahiert. Dies sind kleine Fehler, die eine vollständige Korrektheit verhindern.",
-        "evidence": "Im extrahierten Text steht '56 / Leben und Studieren in Münster', obwohl die Seite im Bild die Nummer 57 trägt. Zudem erscheint '57' vor 'Checkliste zum Studienstart an der Universität Münster /', während im Bild die Reihenfolge umgekehrt ist.",
-        "confidence": 0.9,
-        "reason": null,
-        "method": "genai",
-        "runs": 1,
-        "borderline": true
+        "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -9272,7 +9299,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -9383,7 +9411,7 @@
        "method": "structural:pikepdf",
        "page": 3,
        "object": "Annot p3#4",
-       "element": "Link #29 428 0 R (Document/Sect/TOC/TOCI/Link)",
+       "element": "Link #29 436 0 R (Document/Sect/TOC/TOCI/Link)",
        "evidence": null,
        "hint": null
       },
@@ -9393,7 +9421,7 @@
        "method": "structural:pikepdf",
        "page": 3,
        "object": "Annot p3#5",
-       "element": "Link #31 430 0 R (Document/Sect/TOC/TOCI/Link)",
+       "element": "Link #31 438 0 R (Document/Sect/TOC/TOCI/Link)",
        "evidence": null,
        "hint": null
       },
@@ -9403,7 +9431,7 @@
        "method": "structural:pikepdf",
        "page": 3,
        "object": "Annot p3#6",
-       "element": "Link #33 432 0 R (Document/Sect/TOC/TOCI/Link)",
+       "element": "Link #33 440 0 R (Document/Sect/TOC/TOCI/Link)",
        "evidence": null,
        "hint": null
       },
@@ -9413,7 +9441,7 @@
        "method": "structural:pikepdf",
        "page": 3,
        "object": "Annot p3#7",
-       "element": "Link #35 434 0 R (Document/Sect/TOC/TOCI/Link)",
+       "element": "Link #35 442 0 R (Document/Sect/TOC/TOCI/Link)",
        "evidence": null,
        "hint": null
       },
@@ -9423,7 +9451,7 @@
        "method": "structural:pikepdf",
        "page": 3,
        "object": "Annot p3#8",
-       "element": "Link #37 436 0 R (Document/Sect/TOC/TOCI/Link)",
+       "element": "Link #37 444 0 R (Document/Sect/TOC/TOCI/Link)",
        "evidence": null,
        "hint": null
       },
@@ -9433,7 +9461,7 @@
        "method": "structural:pikepdf",
        "page": 3,
        "object": "Annot p3#9",
-       "element": "Link #39 438 0 R (Document/Sect/TOC/TOCI/Link)",
+       "element": "Link #39 446 0 R (Document/Sect/TOC/TOCI/Link)",
        "evidence": null,
        "hint": null
       },
@@ -9443,7 +9471,7 @@
        "method": "structural:pikepdf",
        "page": 3,
        "object": "Annot p3#10",
-       "element": "Link #41 440 0 R (Document/Sect/TOC/TOCI/Link)",
+       "element": "Link #41 448 0 R (Document/Sect/TOC/TOCI/Link)",
        "evidence": null,
        "hint": null
       },
@@ -9453,7 +9481,7 @@
        "method": "structural:pikepdf",
        "page": 3,
        "object": "Annot p3#11",
-       "element": "Link #43 442 0 R (Document/Sect/TOC/TOCI/Link)",
+       "element": "Link #43 450 0 R (Document/Sect/TOC/TOCI/Link)",
        "evidence": null,
        "hint": null
       },
@@ -9463,7 +9491,7 @@
        "method": "structural:pikepdf",
        "page": 3,
        "object": "Annot p3#12",
-       "element": "Link #45 444 0 R (Document/Sect/TOC/TOCI/Link)",
+       "element": "Link #45 452 0 R (Document/Sect/TOC/TOCI/Link)",
        "evidence": null,
        "hint": null
       },
@@ -9473,7 +9501,7 @@
        "method": "structural:pikepdf",
        "page": 3,
        "object": "Annot p3#13",
-       "element": "Link #47 446 0 R (Document/Sect/TOC/TOCI/Link)",
+       "element": "Link #47 454 0 R (Document/Sect/TOC/TOCI/Link)",
        "evidence": null,
        "hint": null
       },
@@ -9483,7 +9511,7 @@
        "method": "structural:pikepdf",
        "page": 3,
        "object": "Annot p3#14",
-       "element": "Link #49 448 0 R (Document/Sect/TOC/TOCI/Link)",
+       "element": "Link #49 456 0 R (Document/Sect/TOC/TOCI/Link)",
        "evidence": null,
        "hint": null
       }
@@ -9557,7 +9585,7 @@
    "title_de": "Zeitlimits und Bewegung",
    "principle": "operable",
    "guideline": "2.2 Enough Time",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -9642,7 +9670,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -9817,7 +9846,7 @@
     },
     {
      "rule_id": "OPE-04-D2",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Titel ist kein Platzhalter",
      "test_type": "D",
      "implementation": "title_not_placeholder",
@@ -9898,7 +9927,8 @@
         "borderline": true
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -9976,7 +10006,7 @@
    "title_de": "Lesezeichen, TOC, Seitenlabels",
    "principle": "operable",
    "guideline": "2.4 Navigable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -10309,7 +10339,8 @@
         "borderline": true
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -10374,7 +10405,7 @@
    "title_de": "Aussagekräftige Überschriften und Labels",
    "principle": "operable",
    "guideline": "2.4 Navigable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "S",
    "blocker": false,
    "report_only": false,
@@ -10394,9 +10425,9 @@
    "discrepancies": [],
    "applicable": true,
    "tested": true,
-   "status": "fail",
+   "status": "pass",
    "t_score": null,
-   "s_score": 0.5833,
+   "s_score": 0.75,
    "rules": [
     {
      "rule_id": "OPE-06-S1",
@@ -10404,8 +10435,8 @@
      "title": "Überschriften beschreiben den folgenden Inhalt",
      "test_type": "S",
      "implementation": "semantic:heading_descriptive",
-     "status": "fail",
-     "score": 0.5833,
+     "status": "pass",
+     "score": 0.75,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -10420,36 +10451,36 @@
       "coverage": 0.0294,
       "items": [
        {
-        "item_id": "heading#120",
-        "page": 6,
-        "element": "H2 #120 380 0 R (Document/Sect/Sect/H2)",
-        "status": "scored",
-        "median": 0.0,
-        "scores": [
-         0
-        ],
-        "score_range": 0,
-        "rationale": "Die Überschrift ist eine allgemeine Aussage über die Universität und benennt kein Thema oder den Zweck des folgenden Abschnitts. Da der zugehörige Inhalt fehlt, kann sie nicht als beschreibend für den Inhalt gelten.",
-        "evidence": "Überschrift: 'Die Universität Münster ist eine der größten und traditionsreichsten Universitäten Deutschlands.'",
-        "confidence": 0.9,
-        "reason": null,
-        "method": "genai",
-        "runs": 1,
-        "borderline": false
-       },
-       {
-        "item_id": "heading#296",
-        "page": 15,
-        "element": "H6 #296 500 0 R (Document/Sect/Sect/Sect/Sect/Sect/Sect/H6)",
+        "item_id": "heading#186",
+        "page": 9,
+        "element": "H6 #186 1152 0 R (Document/Sect/Sect/Sect/Sect/Sect/Sect/H6)",
         "status": "scored",
         "median": 3.0,
         "scores": [
          3
         ],
         "score_range": 0,
-        "rationale": "Die Überschrift benennt das Studierendensekretariat, der Inhalt beginnt mit dessen Adresse, geht dann aber auf das International Office ein, das nicht in der Überschrift erwähnt wird. Daher ist die Überschrift beschreibend, aber leicht unpräzise.",
-        "evidence": "Überschrift: 'Studierendensekretariat der Universität Münster'; Inhalt: 'Botanicum - Haus des Studiums ...' und 'Darüber hinaus unterstützt das International Office ...'",
-        "confidence": 0.7,
+        "rationale": "Die Überschrift benennt das Thema des Abschnitts (Prüfungsordnungen und Modulbeschreibungen), ist aber leicht unpräzise, da der angegebene Inhalt primär die Prüfungsordnung erwähnt und Modulbeschreibungen nicht direkt im Anfangsteil vorkommen.",
+        "evidence": "Überschrift: 'Prüfungsordnungen und Modulbeschreibungen'; Inhalt: 'benötigen ... die Studien- bzw. Prüfungsordnung'",
+        "confidence": 0.9,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": true
+       },
+       {
+        "item_id": "heading#416",
+        "page": 19,
+        "element": "H3 #416 658 0 R (Document/Sect/Sect/Sect/H3)",
+        "status": "scored",
+        "median": 2.0,
+        "scores": [
+         2
+        ],
+        "score_range": 0,
+        "rationale": "Die Überschrift benennt zwar ein konkretes Thema (Jugendgästehaus Aasee), der folgende Inhalt enthält jedoch auch Informationen über eine andere Unterkunft (Studierendenwerk, Wilhelmskamp). Sie beschreibt daher nur einen Teil des Abschnitts und ist nicht präzise für den gesamten Inhalt.",
+        "evidence": "Überschrift: 'Jugendgästehaus Aasee'; Inhalt: 'Für Studierende in Not bietet das Studierendenwerk Münster eine Schlafmöglichkeit in der Wohnanlage Wilhelmskamp...'",
+        "confidence": 0.8,
         "reason": null,
         "method": "genai",
         "runs": 1,
@@ -10457,16 +10488,16 @@
        },
        {
         "item_id": "heading#556",
-        "page": 25,
-        "element": "H6 #556 749 0 R (Document/Sect/Sect/Sect/Sect/Sect/Sect/H6)",
+        "page": 24,
+        "element": "H6 #556 1308 0 R (Document/Sect/Sect/Sect/Sect/Sect/Sect/H6)",
         "status": "scored",
         "median": 4.0,
         "scores": [
          4
         ],
         "score_range": 0,
-        "rationale": "Die Überschrift benennt präzise die Organisation, über die der folgende Abschnitt informiert. Sie beschreibt das Thema des Abschnitts eindeutig und ist nicht vage oder irreführend.",
-        "evidence": "Überschrift: 'Nightline Münster e.V.' – der folgende Inhalt beschreibt genau diese Einrichtung (Zuhörtelefon, Kontaktdaten, Angebot).",
+        "rationale": "Die Überschrift benennt präzise das Thema des Abschnitts: ein autonomes Referat für behinderte und chronisch kranke Studierende. Der folgende Inhalt passt dazu (Kontakt, Beratung).",
+        "evidence": "Überschrift: 'Autonomes Referat für behinderte und chronisch kranke Studierende'",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
@@ -10474,7 +10505,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -10489,11 +10521,11 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": "plausible_risk"
+     "evidence_class": null
     }
    ],
    "action_hints": [],
-   "assessment": "minor"
+   "assessment": "met"
   },
   {
    "id": "OPE-07",
@@ -10521,9 +10553,9 @@
    "discrepancies": [],
    "applicable": true,
    "tested": true,
-   "status": "fail",
+   "status": "pass",
    "t_score": 1.0,
-   "s_score": 0.6667,
+   "s_score": 0.9167,
    "rules": [
     {
      "rule_id": "OPE-07-D1",
@@ -10586,7 +10618,7 @@
        "method": "structural:pikepdf",
        "page": 3,
        "object": "Annot p3#4",
-       "element": "Link #29 428 0 R (Document/Sect/TOC/TOCI/Link)",
+       "element": "Link #29 436 0 R (Document/Sect/TOC/TOCI/Link)",
        "evidence": null,
        "hint": null
       },
@@ -10596,7 +10628,7 @@
        "method": "structural:pikepdf",
        "page": 3,
        "object": "Annot p3#5",
-       "element": "Link #31 430 0 R (Document/Sect/TOC/TOCI/Link)",
+       "element": "Link #31 438 0 R (Document/Sect/TOC/TOCI/Link)",
        "evidence": null,
        "hint": null
       },
@@ -10606,7 +10638,7 @@
        "method": "structural:pikepdf",
        "page": 3,
        "object": "Annot p3#6",
-       "element": "Link #33 432 0 R (Document/Sect/TOC/TOCI/Link)",
+       "element": "Link #33 440 0 R (Document/Sect/TOC/TOCI/Link)",
        "evidence": null,
        "hint": null
       },
@@ -10616,7 +10648,7 @@
        "method": "structural:pikepdf",
        "page": 3,
        "object": "Annot p3#7",
-       "element": "Link #35 434 0 R (Document/Sect/TOC/TOCI/Link)",
+       "element": "Link #35 442 0 R (Document/Sect/TOC/TOCI/Link)",
        "evidence": null,
        "hint": null
       },
@@ -10626,7 +10658,7 @@
        "method": "structural:pikepdf",
        "page": 3,
        "object": "Annot p3#8",
-       "element": "Link #37 436 0 R (Document/Sect/TOC/TOCI/Link)",
+       "element": "Link #37 444 0 R (Document/Sect/TOC/TOCI/Link)",
        "evidence": null,
        "hint": null
       },
@@ -10636,7 +10668,7 @@
        "method": "structural:pikepdf",
        "page": 3,
        "object": "Annot p3#9",
-       "element": "Link #39 438 0 R (Document/Sect/TOC/TOCI/Link)",
+       "element": "Link #39 446 0 R (Document/Sect/TOC/TOCI/Link)",
        "evidence": null,
        "hint": null
       },
@@ -10646,7 +10678,7 @@
        "method": "structural:pikepdf",
        "page": 3,
        "object": "Annot p3#10",
-       "element": "Link #41 440 0 R (Document/Sect/TOC/TOCI/Link)",
+       "element": "Link #41 448 0 R (Document/Sect/TOC/TOCI/Link)",
        "evidence": null,
        "hint": null
       },
@@ -10656,7 +10688,7 @@
        "method": "structural:pikepdf",
        "page": 3,
        "object": "Annot p3#11",
-       "element": "Link #43 442 0 R (Document/Sect/TOC/TOCI/Link)",
+       "element": "Link #43 450 0 R (Document/Sect/TOC/TOCI/Link)",
        "evidence": null,
        "hint": null
       },
@@ -10666,7 +10698,7 @@
        "method": "structural:pikepdf",
        "page": 3,
        "object": "Annot p3#12",
-       "element": "Link #45 444 0 R (Document/Sect/TOC/TOCI/Link)",
+       "element": "Link #45 452 0 R (Document/Sect/TOC/TOCI/Link)",
        "evidence": null,
        "hint": null
       },
@@ -10676,7 +10708,7 @@
        "method": "structural:pikepdf",
        "page": 3,
        "object": "Annot p3#13",
-       "element": "Link #47 446 0 R (Document/Sect/TOC/TOCI/Link)",
+       "element": "Link #47 454 0 R (Document/Sect/TOC/TOCI/Link)",
        "evidence": null,
        "hint": null
       },
@@ -10686,7 +10718,7 @@
        "method": "structural:pikepdf",
        "page": 3,
        "object": "Annot p3#14",
-       "element": "Link #49 448 0 R (Document/Sect/TOC/TOCI/Link)",
+       "element": "Link #49 456 0 R (Document/Sect/TOC/TOCI/Link)",
        "evidence": null,
        "hint": null
       }
@@ -10895,12 +10927,12 @@
     },
     {
      "rule_id": "OPE-07-S1",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Linkzweck ist aus Linktext und Kontext verständlich",
      "test_type": "S",
      "implementation": "semantic:link_purpose",
-     "status": "fail",
-     "score": 0.6667,
+     "status": "pass",
+     "score": 0.9167,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -10915,17 +10947,17 @@
       "coverage": 0.0219,
       "items": [
        {
-        "item_id": "link p3#34",
+        "item_id": "link p3#14",
         "page": 3,
-        "element": "Link #89 726 0 R (Document/Sect/TOC/TOCI/Link)",
+        "element": "Link #49 456 0 R (Document/Sect/TOC/TOCI/Link)",
         "status": "scored",
         "median": 4.0,
         "scores": [
          4
         ],
         "score_range": 0,
-        "rationale": "Der Linktext '56 Checkliste zum Studienstart an der Universität Münster' ist eindeutig und beschreibt den Inhalt des Ziels. Der Zweck ist ohne visuellen Kontext verständlich.",
-        "evidence": "Linktext: '56 Checkliste zum Studienstart an der Universität Münster'",
+        "rationale": "Der Linktext ist eindeutig und beschreibt den Zweck vollständig, ohne dass zusätzlicher Kontext benötigt wird.",
+        "evidence": "Linktext: '23 Sprachen lernen und interkultureller Austausch'",
         "confidence": 1.0,
         "reason": null,
         "method": "genai",
@@ -10933,17 +10965,17 @@
         "borderline": false
        },
        {
-        "item_id": "link p13#1",
-        "page": 13,
-        "element": "Link #268 472 0 R (Document/Sect/Sect/Sect/Sect/Sect/Sect/P/Link)",
+        "item_id": "link p19#8",
+        "page": 19,
+        "element": "Link #418 660 0 R (Document/Sect/Sect/Sect/P/Link)",
         "status": "scored",
-        "median": 0.0,
+        "median": 4.0,
         "scores": [
-         0
+         4
         ],
         "score_range": 0,
-        "rationale": "Der Linktext ist eine reine URL ohne beschreibenden Text. Ohne visuellen Kontext ist der Zweck des Links nicht erschließbar.",
-        "evidence": "Linktext: uni.ms/w4py2",
+        "rationale": "Der Linktext ist die vollständige URL der Jugendherberge Münster und damit ist der Zweck des Links aus dem Linktext allein eindeutig erkennbar.",
+        "evidence": "Linktext: ww.jugendherberge.de/jugendherbergen/muenster",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
@@ -10951,25 +10983,26 @@
         "borderline": false
        },
        {
-        "item_id": "link p25#0",
-        "page": 25,
-        "element": "Link #543 1286 0 R (Document/Sect/Sect/Sect/Sect/Sect/Sect/P/Link)",
+        "item_id": "link p27#0",
+        "page": 27,
+        "element": "Link #602 784 0 R (Document/Sect/Sect/Sect/Sect/Sect/Sect/P/Link)",
         "status": "scored",
-        "median": 4.0,
+        "median": 3.0,
         "scores": [
-         4
+         3
         ],
         "score_range": 0,
-        "rationale": "Der Linktext enthält den Begriff 'psychologischeberatung', was auf Deutsch 'psychologische Beratung' bedeutet. Der Zweck ist damit eindeutig erkennbar, auch ohne visuellen Kontext.",
-        "evidence": "Linktext: uni.ms/psychologischeberatung; Beschreibung: Link psychologische Beratung",
+        "rationale": "Der Linktext ist die URL allein, aus der der Zweck nicht direkt hervorgeht. Der umgebende Absatz stellt jedoch einen klaren programmatischen Kontext her: 'können Sie sich hier informieren' in Verbindung mit den genannten Vorteilen und Rabatten. Damit ist der Zweck eindeutig erschließbar, aber nicht allein aus dem Linktext.",
+        "evidence": "Umgebender Absatz: 'Über die genauen Vorteile und Rabatte für Theater, Kino, Museen, Konzerte, Ausstellungen usw. können Sie sich hier informieren: https://www.asta.ms/kuseti'",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
-        "borderline": false
+        "borderline": true
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -10982,7 +11015,7 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": "plausible_risk"
+     "evidence_class": null
     },
     {
      "rule_id": "OPE-07-V1",
@@ -11046,7 +11079,7 @@
     }
    ],
    "action_hints": [],
-   "assessment": "minor"
+   "assessment": "met"
   },
   {
    "id": "OPE-08",
@@ -11078,7 +11111,7 @@
    "tested": true,
    "status": "pass",
    "t_score": 1.0,
-   "s_score": 0.8333,
+   "s_score": 0.75,
    "rules": [
     {
      "rule_id": "OPE-08-D1",
@@ -11272,7 +11305,7 @@
      "test_type": "S",
      "implementation": "semantic:focus_order",
      "status": "pass",
-     "score": 0.8333,
+     "score": 0.75,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -11287,26 +11320,8 @@
       "coverage": 0.1667,
       "items": [
        {
-        "item_id": "page 11",
-        "page": 11,
-        "element": null,
-        "status": "scored",
-        "median": 4.0,
-        "scores": [
-         4
-        ],
-        "score_range": 0,
-        "rationale": "Die Fokusreihenfolge folgt der visuellen Lesereihenfolge: zuerst die Links der linken Spalte von oben nach unten, dann die der rechten Spalte von oben nach unten. Es gibt keine willkürlichen Sprünge oder Rücksprünge innerhalb der Spalten.",
-        "evidence": "Strukturreihenfolge: 1. www.uni-muenster.de/IT/services/ @(149,284), 2. arbeitsplatz/drucken @(45,299), 3. www.uni-muenster.de/IT/services/kommunikation/wlan @(45,401), dann 4. www.uni-muenster.de/IT @(360,235), 5. www.uni-muenster.de/IT/erstis/ @(366,299), 6. www.uni-muenster.de/IT/services/ @(365,339), 7. www.uni-muenster.de/IT/ansprechpartner/ @(365,378).",
-        "confidence": 0.95,
-        "reason": null,
-        "method": "genai",
-        "runs": 1,
-        "borderline": false
-       },
-       {
-        "item_id": "page 17",
-        "page": 17,
+        "item_id": "page 10",
+        "page": 10,
         "element": null,
         "status": "scored",
         "median": 2.0,
@@ -11314,8 +11329,8 @@
          2
         ],
         "score_range": 0,
-        "rationale": "Die Fokusreihenfolge folgt der Spaltenstruktur (linke Spalte vor rechter Spalte), aber der erste Link der rechten Spalte (y=79) liegt höher als der letzte Link der linken Spalte (y=154), was einen Rücksprung in der vertikalen Lesereihenfolge verursacht. Die Reihenfolge ist daher nur teilweise logisch.",
-        "evidence": "Link 1: www.uni-muenster.de/Sprachenzentrum @(45,154); Link 2: www.asta.ms @(360,79) – y-Koordinate von Link 2 ist kleiner als die von Link 1, obwohl Link 2 in der rechten Spalte folgt.",
+        "rationale": "Die Fokusreihenfolge ist teilweise logisch: Der erste Link (www.uni-muenster.de/ZSB/fachschaften) liegt bei y=206 auf der linken Seite, wird aber vor den Links auf der rechten Seite (y=50) fokussiert, was einen groben Rücksprung darstellt. Danach folgt die Reihenfolge der vertikalen Position.",
+        "evidence": "Link 1 @(45,206) vor Link 2 @(575,50)",
         "confidence": 0.9,
         "reason": null,
         "method": "genai",
@@ -11323,8 +11338,8 @@
         "borderline": true
        },
        {
-        "item_id": "page 21",
-        "page": 21,
+        "item_id": "page 18",
+        "page": 18,
         "element": null,
         "status": "scored",
         "median": 4.0,
@@ -11332,16 +11347,35 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Die Fokusreihenfolge folgt der logischen Lesereihenfolge des zweispaltigen Layouts: zuerst alle Links der linken Spalte von oben nach unten, dann alle Links der rechten Spalte von oben nach unten. Es gibt keine Sprünge oder willkürliche Anordnung.",
-        "evidence": "Die Strukturreihenfolge zeigt: Link 1 (x=45, y=89), Link 2 (x=45, y=455), Link 3 (x=45, y=466) – linke Spalte; danach Link 4 (x=360, y=89), Link 5 (x=414, y=297), Link 6 (x=360, y=310), Link 7 (x=360, y=323), Link 8 (x=448, y=505) – rechte Spalte.",
+        "rationale": "Die Fokusreihenfolge der Links entspricht der vertikalen Lesereihenfolge von oben nach unten und folgt damit dem Inhalt und der Bedienlogik.",
+        "evidence": "Link 1 bei y=170, Link 2 bei y=326, Link 3 bei y=352 – aufsteigende y-Werte in Strukturreihenfolge.",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
+       },
+       {
+        "item_id": "page 24",
+        "page": 24,
+        "element": null,
+        "status": "scored",
+        "median": 3.0,
+        "scores": [
+         3
+        ],
+        "score_range": 0,
+        "rationale": "Die Fokusreihenfolge folgt der visuellen Spaltenanordnung (linke Spalte von oben nach unten, dann rechte Spalte von oben nach unten), was grundsätzlich logisch ist. Allerdings werden umgebrochene Links als separate Fokusziele behandelt (Elemente 7/8 und 9/10), was eine kleine Abweichung von der idealen Bedienlogik darstellt.",
+        "evidence": "Strukturreihenfolge: 1-4 in linker Spalte (x=45), 5-11 in rechter Spalte (x=360-387). Elemente 7 und 8 sowie 9 und 10 sind zusammengehörige, umgebrochene Links, die als separate Einträge erscheinen.",
+        "confidence": 0.8,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": true
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -11636,7 +11670,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -11662,7 +11697,7 @@
    "title_de": "Zielgröße und Abstand",
    "principle": "operable",
    "guideline": "2.5 Input Modalities",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "D",
    "blocker": false,
    "report_only": false,
@@ -12794,7 +12829,7 @@
      "status": "pass",
      "score": 1.0,
      "instances": {
-      "pass": 86,
+      "pass": 87,
       "fail": 0,
       "not_applicable": 0,
       "inconclusive": 0
@@ -12806,7 +12841,7 @@
        "method": "langid:stopwords",
        "page": 4,
        "object": null,
-       "element": "P #95 732 0 R (Document/Sect/P)",
+       "element": "P #95 744 0 R (Document/Sect/P)",
        "evidence": "Mit dem Beginn Ihres Studiums schlagen Sie ein neues Kapitel auf – eine Zeit vol",
        "hint": null
       },
@@ -12816,7 +12851,7 @@
        "method": "langid:stopwords",
        "page": 5,
        "object": null,
-       "element": "P #105 742 0 R (Document/Sect/P)",
+       "element": "P #105 836 0 R (Document/Sect/P)",
        "evidence": "ich begrüße Sie herzlich zum Beginn des Wintersemesters 2026/2027 an der Univers",
        "hint": null
       },
@@ -12826,7 +12861,7 @@
        "method": "langid:stopwords",
        "page": 5,
        "object": null,
-       "element": "P #106 743 0 R (Document/Sect/P)",
+       "element": "P #106 837 0 R (Document/Sect/P)",
        "evidence": "Mit rund 61.000 Studierenden, die etwa ein Fünftel unserer Bevölkerung ausmachen",
        "hint": null
       },
@@ -12836,7 +12871,7 @@
        "method": "langid:stopwords",
        "page": 5,
        "object": null,
-       "element": "P #107 906 0 R (Document/Sect/P)",
+       "element": "P #107 838 0 R (Document/Sect/P)",
        "evidence": "Wissenschaft und Forschung sind das Fundament unserer Zukunft. Hier arbeiten Hoc",
        "hint": null
       },
@@ -12846,7 +12881,7 @@
        "method": "langid:stopwords",
        "page": 5,
        "object": null,
-       "element": "P #110 909 0 R (Document/Sect/P)",
+       "element": "P #110 841 0 R (Document/Sect/P)",
        "evidence": "Von Herzen wünsche ich Ihnen für Ihren Start ins Studium viel Erfolg, bereichern",
        "hint": null
       },
@@ -12876,7 +12911,7 @@
        "method": "langid:stopwords",
        "page": 7,
        "object": null,
-       "element": "P #152 1103 0 R (Document/Sect/P)",
+       "element": "P #152 412 0 R (Document/Sect/P)",
        "evidence": "> Hinweise zur Nutzung der Bibliotheken, Lernzentren und anderer Einrichtungen, ",
        "hint": null
       },
@@ -12886,7 +12921,7 @@
        "method": "langid:stopwords",
        "page": 7,
        "object": null,
-       "element": "P #153 1104 0 R (Document/Sect/P)",
+       "element": "P #153 413 0 R (Document/Sect/P)",
        "evidence": "Bitte beachten Sie, dass die hier in der Broschüre genannten Angebote sowie Komm",
        "hint": null
       },
@@ -12896,7 +12931,7 @@
        "method": "langid:stopwords",
        "page": 7,
        "object": null,
-       "element": "P #154 1105 0 R (Document/Sect/P)",
+       "element": "P #154 414 0 R (Document/Sect/P)",
        "evidence": "Wir hoffen, dass diese Broschüre Ihnen einen guten Start ins Studium ermöglicht.",
        "hint": null
       },
@@ -12906,7 +12941,7 @@
        "method": "langid:stopwords",
        "page": 8,
        "object": null,
-       "element": "P #161 1112 0 R (Document/Sect/Sect/Sect/P)",
+       "element": "P #161 1127 0 R (Document/Sect/Sect/Sect/P)",
        "evidence": "Das Studium startet in der Regel mit einer Orientierungs - phase, in der noch ke",
        "hint": null
       },
@@ -12916,7 +12951,7 @@
        "method": "langid:stopwords",
        "page": 8,
        "object": null,
-       "element": "P #162 1113 0 R (Document/Sect/Sect/Sect/P)",
+       "element": "P #162 1128 0 R (Document/Sect/Sect/Sect/P)",
        "evidence": "Sollte Ihr Fach nicht zu finden sein, können Sie sich bei der Fachstudienberatun",
        "hint": null
       },
@@ -12926,7 +12961,7 @@
        "method": "langid:stopwords",
        "page": 9,
        "object": null,
-       "element": "P #182 1133 0 R (Document/Sect/Sect/Sect/Sect/Sect/P)",
+       "element": "P #184 1150 0 R (Document/Sect/Sect/Sect/Sect/Sect/P)",
        "evidence": "Die Anmeldung zu den Lehrveranstaltungen funktioniert nicht einheitlich in den F",
        "hint": null
       },
@@ -12936,7 +12971,7 @@
        "method": "langid:stopwords",
        "page": 9,
        "object": null,
-       "element": "P #192 1143 0 R (Document/Sect/Sect/Sect/Sect/Sect/Sect/P)",
+       "element": "P #195 1161 0 R (Document/Sect/Sect/Sect/Sect/Sect/Sect/P)",
        "evidence": "In jedem Fach gibt es eine oder mehrere Personen, die Ihnen für fachspezifische ",
        "hint": null
       },
@@ -12946,7 +12981,7 @@
        "method": "langid:stopwords",
        "page": 9,
        "object": null,
-       "element": "P #199 1150 0 R (Document/Sect/Sect/Sect/Sect/Sect/Sect/P)",
+       "element": "P #203 1169 0 R (Document/Sect/Sect/Sect/Sect/Sect/Sect/P)",
        "evidence": "Mit dem Begriff »Fachschaft« bezeichnet man eigentlich alle Studierende eines Fa",
        "hint": null
       }
@@ -12985,22 +13020,22 @@
      "findings": [],
      "findings_truncated": false,
      "semantic": {
-      "applicable_items": 127,
+      "applicable_items": 128,
       "sampled_items": 3,
-      "coverage": 0.0236,
+      "coverage": 0.0234,
       "items": [
        {
-        "item_id": "elem#204",
-        "page": 10,
-        "element": "P #204 1155 0 R (Document/Sect/Sect/Sect/Sect/Sect/Sect/P)",
+        "item_id": "elem#105",
+        "page": 5,
+        "element": "P #105 836 0 R (Document/Sect/P)",
         "status": "scored",
         "median": 4.0,
         "scores": [
          4
         ],
         "score_range": 0,
-        "rationale": "Die Sprachauszeichnung ist korrekt, da der gesamte Text auf Deutsch verfasst ist und die wirksame Sprachangabe de-DE lautet.",
-        "evidence": "Wirksame Sprachangabe: de-DE; Text: 'Nach der Immatrikulation...'",
+        "rationale": "Die Passage ist vollständig auf Deutsch verfasst und die wirksame Sprachangabe ist de-DE, was inhaltlich korrekt ist. Es gibt keine Abweichungen oder nicht ausgezeichnete fremdsprachige Passagen.",
+        "evidence": "Wirksame Sprachangabe: de-DE; Text: 'ich begrüße Sie herzlich zum Beginn des Wintersemesters 2026/2027 an der Universität Münster!'",
         "confidence": 1.0,
         "reason": null,
         "method": "genai",
@@ -13008,17 +13043,17 @@
         "borderline": false
        },
        {
-        "item_id": "elem#331",
-        "page": 16,
-        "element": "P #331 558 0 R (Document/Sect/Sect/Sect/Sect/Sect/Sect/P)",
+        "item_id": "elem#313",
+        "page": 15,
+        "element": "P #313 515 0 R (Document/Sect/Sect/Sect/Sect/Sect/Sect/P)",
         "status": "scored",
         "median": 4.0,
         "scores": [
          4
         ],
         "score_range": 0,
-        "rationale": "Die wirksame Sprachangabe de-DE entspricht der tatsächlichen Sprache des Textes (Deutsch).",
-        "evidence": "Wirksame Sprachangabe: de-DE; Text: 'Das CIT ist das IT-Center...'",
+        "rationale": "Die Passage ist vollständig auf Deutsch verfasst, die wirksame Sprachangabe de-DE ist korrekt. Es gibt keine fremdsprachigen Passagen, die eine abweichende Auszeichnung erfordern.",
+        "evidence": "Wirksame Sprachangabe: de-DE; Text: 'Das International Office bietet ...'",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
@@ -13026,9 +13061,9 @@
         "borderline": false
        },
        {
-        "item_id": "elem#514",
+        "item_id": "elem#536",
         "page": 24,
-        "element": "P #514 1257 0 R (Document/Sect/Sect/Sect/Sect/Sect/Sect/P)",
+        "element": "P #536 1288 0 R (Document/Sect/Sect/Sect/Sect/Sect/Sect/P)",
         "status": "scored",
         "median": 4.0,
         "scores": [
@@ -13044,7 +13079,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -13170,9 +13206,9 @@
    "discrepancies": [],
    "applicable": true,
    "tested": true,
-   "status": "fail",
+   "status": "pass",
    "t_score": null,
-   "s_score": 0.6667,
+   "s_score": 0.9167,
    "rules": [
     {
      "rule_id": "UND-02-S1",
@@ -13180,8 +13216,8 @@
      "title": "Zahlen, Daten und Einheiten sind eindeutig",
      "test_type": "S",
      "implementation": "semantic:numeric",
-     "status": "fail",
-     "score": 0.6667,
+     "status": "pass",
+     "score": 0.9167,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -13196,26 +13232,26 @@
       "coverage": 0.075,
       "items": [
        {
-        "item_id": "p9:58",
-        "page": 9,
+        "item_id": "p6:35",
+        "page": 6,
         "element": null,
         "status": "scored",
-        "median": 0.0,
+        "median": 3.0,
         "scores": [
-         0
+         3
         ],
         "score_range": 0,
-        "rationale": "Der Satz 'Dezember 2026 bis 6.' ist mehrdeutig, da die Zahl '6' ohne Kontext nicht als Datum, Einheit oder Bezugsgröße interpretierbar ist. Die Bedeutung ist nicht bestimmbar.",
-        "evidence": "Satz: Dezember 2026 bis 6.",
-        "confidence": 1.0,
+        "rationale": "Die meisten Zahlen sind eindeutig, aber die Verwendung von Punkten in '7.800' und '41.200' ist als Tausendertrennzeichen interpretierbar, könnte aber auch als Dezimaltrennzeichen gelesen werden. Das erzeugt eine kleine Unschärfe.",
+        "evidence": "'7.800 Beschäftigte' und '41.200 Studierende'",
+        "confidence": 0.8,
         "reason": null,
         "method": "genai",
         "runs": 1,
-        "borderline": false
+        "borderline": true
        },
        {
-        "item_id": "p13:144",
-        "page": 13,
+        "item_id": "p16:167",
+        "page": 16,
         "element": null,
         "status": "scored",
         "median": 4.0,
@@ -13223,17 +13259,17 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Es sind keine Datumsformate, Einheiten oder Dezimaltrennzeichen vorhanden. Die vorkommenden Zahlen (Hausnummern und Postleitzahlen) sind eindeutig als solche erkennbar und nicht mehrdeutig.",
-        "evidence": "Bispinghof 2B, 48143 Münster; Schlossgarten 3, 48149 Münster",
-        "confidence": 1.0,
+        "rationale": "Die im Text vorkommenden Zahlen (Hausnummer 3 und Postleitzahl 48149) sind eindeutig als solche erkennbar; es gibt keine Datumsformate, Einheiten oder Dezimaltrennzeichen, die mehrdeutig sein könnten.",
+        "evidence": "Schlossgarten 3, 48149 Münster",
+        "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        },
        {
-        "item_id": "p22:277",
-        "page": 22,
+        "item_id": "p28:360",
+        "page": 28,
         "element": null,
         "status": "scored",
         "median": 4.0,
@@ -13241,8 +13277,8 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Der Satz enthält keine Datumsformate, Einheiten oder Dezimaltrennzeichen. Die einzige Ziffernfolge 'm9g2i' ist Teil einer URL und stellt keine Zahl oder Einheit dar. Somit ist die Anforderung vollständig erfüllt.",
-        "evidence": "uni.ms/m9g2i – enthält Ziffern, aber keine Datums-/Einheitenangabe; keine weiteren Zahlen im Text.",
+        "rationale": "Die Angabe '500 m²' ist eindeutig als Flächenmaß erkennbar. Es gibt keine Datumsformate, Dezimaltrennzeichen oder unklaren Bezugsgrößen, die zu Mehrdeutigkeiten führen könnten.",
+        "evidence": "500 m²",
         "confidence": 1.0,
         "reason": null,
         "method": "genai",
@@ -13250,7 +13286,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -13261,11 +13298,11 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": "plausible_risk"
+     "evidence_class": null
     }
    ],
    "action_hints": [],
-   "assessment": "minor"
+   "assessment": "met"
   },
   {
    "id": "UND-03",
@@ -13298,7 +13335,7 @@
    "rules": [
     {
      "rule_id": "UND-03-D1",
-     "version": "1.1.0",
+     "version": "1.2.0",
      "title": "Keine verlorenen oder zerlegten Zeichen",
      "test_type": "D",
      "implementation": "diacritics_integrity",
@@ -13724,8 +13761,8 @@
       "coverage": 0.0968,
       "items": [
        {
-        "item_id": "page 2",
-        "page": 2,
+        "item_id": "page 3",
+        "page": 3,
         "element": null,
         "status": "scored",
         "median": 4.0,
@@ -13733,8 +13770,8 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Alle im Text vorkommenden diakritischen Zeichen (Umlaute) sind korrekt und vollständig vorhanden. Die Wörter 'für', 'Universität' und 'Münster' weisen die erwarteten Umlaute auf, die mit dem Seitenbild übereinstimmen.",
-        "evidence": "Im extrahierten Text und im Bild sind 'für', 'Universität' und 'Münster' mit korrekten Umlauten (ü) dargestellt.",
+        "rationale": "Alle im Text vorkommenden diakritischen Zeichen (Umlaute) sind korrekt und vollständig vorhanden. Es wurden keine fehlenden oder falsch dargestellten Diakritika festgestellt.",
+        "evidence": "Beispiele: 'Universität', 'Begrüßungs-', 'Einführungsveranstaltungen', 'Prüfungsordnungen', 'Fachstudienberatung', 'Studierendensekretariat', 'Lehrkräftebildung', 'Universitäts- und Landesbibliothek', 'Studierendenausschuss', 'Münster'.",
         "confidence": 1.0,
         "reason": null,
         "method": "genai",
@@ -13742,8 +13779,8 @@
         "borderline": false
        },
        {
-        "item_id": "page 14",
-        "page": 14,
+        "item_id": "page 15",
+        "page": 15,
         "element": null,
         "status": "scored",
         "median": 4.0,
@@ -13751,17 +13788,17 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Alle diakritischen Zeichen im extrahierten Text entsprechen dem Seitenbild. Umlaute (ä, ö, ü) und andere Sonderzeichen sind vollständig und korrekt vorhanden, ohne erkennbare Fehler oder Auslassungen.",
-        "evidence": "Korrekte Schreibweisen wie 'Universitäre', 'Münster', 'Prüfungsangst', 'Beratungsgespräche' und 'Semesterferien' sind im Text vorhanden und stimmen mit dem Bild überein.",
-        "confidence": 0.98,
+        "rationale": "Alle diakritischen Zeichen (Umlaute, ß) sind im extrahierten Text korrekt und vollständig vorhanden und entsprechen dem Seitenbild. Es wurden keine Fehler oder Auslassungen festgestellt.",
+        "evidence": "Korrekte Schreibweisen wie 'Universitäre', 'Überblick', 'Münster', 'Rückmeldung', 'Beurlaubungen', 'Umschreibung', 'Exmatrikulation', 'Mitarbeiter*innen', 'ausländische', 'Studieninteressierte', 'Einreisevoraussetzungen', 'Während', 'fachübergreifenden', 'aufenthaltsrechtlichen', 'Darüber', 'berät', 'Stipendien', 'vielfältige', 'Aktivitäten', 'interkulturellen', 'ergänzen', 'Fachbereiche', 'Beratungseinheiten'.",
+        "confidence": 0.99,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        },
        {
-        "item_id": "page 21",
-        "page": 21,
+        "item_id": "page 25",
+        "page": 25,
         "element": null,
         "status": "scored",
         "median": 4.0,
@@ -13769,16 +13806,17 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Alle diakritischen Zeichen (Umlaute, ß) sind im extrahierten Text korrekt und vollständig vorhanden.",
-        "evidence": "Zum Beispiel 'können', 'Befreiung', 'BAföG', 'Rückzahlungsbetrag', 'Universität' – alle Umlaute und ß sind fehlerfrei.",
-        "confidence": 0.99,
+        "rationale": "Alle diakritischen Zeichen (Umlaute und ß) sind im extrahierten Text korrekt und vollständig vorhanden und entsprechen dem Seitenbild. Es wurden keine Fehler oder Auslassungen festgestellt.",
+        "evidence": "Beispiele korrekt dargestellter Diakritika: 'verändert', 'Herausforderungen', 'können', 'möchten', 'für', 'Münster', 'Ängsten', 'außeruniversitäre'.",
+        "confidence": 0.98,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -13826,7 +13864,7 @@
    "tested": true,
    "status": "fail",
    "t_score": 0.3103,
-   "s_score": 0.8333,
+   "s_score": 0.5,
    "rules": [
     {
      "rule_id": "UND-04-D1",
@@ -14157,8 +14195,8 @@
      "title": "Abkürzungen sind verständlich erklärt",
      "test_type": "S",
      "implementation": "semantic:abbreviations",
-     "status": "pass",
-     "score": 0.8333,
+     "status": "fail",
+     "score": 0.5,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -14173,7 +14211,7 @@
       "coverage": 0.1034,
       "items": [
        {
-        "item_id": "abbr ULB",
+        "item_id": "abbr NRW",
         "page": null,
         "element": null,
         "status": "scored",
@@ -14182,26 +14220,8 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Die Abkürzung ULB wird im Kontext direkt neben der ausgeschriebenen Bezeichnung 'Universitäts- und Landesbibliothek' genannt, wodurch die Bedeutung eindeutig erschließbar ist.",
-        "evidence": "Universitäts- und Landesbibliothek (ULB)",
-        "confidence": 1.0,
-        "reason": null,
-        "method": "genai",
-        "runs": 1,
-        "borderline": false
-       },
-       {
-        "item_id": "abbr IT",
-        "page": null,
-        "element": null,
-        "status": "scored",
-        "median": 4.0,
-        "scores": [
-         4
-        ],
-        "score_range": 0,
-        "rationale": "Die Abkürzung IT ist allgemein bekannt und steht für Informationstechnologie. Im Kontext des IT-Portals ist die Bedeutung eindeutig erschließbar.",
-        "evidence": "»IT-Portal« (www.uni-muenster.de/IT-Portal)",
+        "rationale": "Die Abkürzung NRW ist im deutschen Sprachraum allgemein bekannt und steht für Nordrhein-Westfalen. Im Kontext des Semestertickets ist die Bedeutung eindeutig erschließbar.",
+        "evidence": "NRW-Semesterticket",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
@@ -14209,7 +14229,7 @@
         "borderline": false
        },
        {
-        "item_id": "abbr RB",
+        "item_id": "abbr QISPOS",
         "page": null,
         "element": null,
         "status": "scored",
@@ -14218,16 +14238,35 @@
          2
         ],
         "score_range": 0,
-        "rationale": "Die Abkürzung RB wird nicht explizit erklärt, ist aber aus dem Kontext 'Regionalzüge (RE, RB, WFB, ME, etc.)' teilweise erschließbar, da sie als eine Art von Regionalzug aufgeführt wird. Eine eindeutige Erklärung fehlt, und die allgemeine Bekanntheit ist nicht für alle Nutzer vorauszusetzen.",
-        "evidence": "Regionalzüge (RE, RB, WFB, ME, etc.)",
-        "confidence": 0.9,
+        "rationale": "Die Abkürzung QISPOS wird nicht explizit aufgelöst, aber aus dem Kontext geht hervor, dass es sich um einen Online-Dienst der Universität handelt. Die genaue Bedeutung der Abkürzung bleibt jedoch unklar, daher ist sie nur teilweise erschließbar.",
+        "evidence": "Anmeldung bei QISPOS oder dem Learnweb",
+        "confidence": 0.8,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": true
+       },
+       {
+        "item_id": "abbr ME",
+        "page": null,
+        "element": null,
+        "status": "scored",
+        "median": 0.0,
+        "scores": [
+         0
+        ],
+        "score_range": 0,
+        "rationale": "Die Abkürzung ME wird im Kontext nicht erklärt und ist nicht allgemein bekannt. Aus der Aufzählung geht nur hervor, dass es sich um eine Art Regionalzug handelt, die konkrete Bedeutung bleibt jedoch unklar.",
+        "evidence": "Regionalzüge (RE, RB, WFB, ME, etc.)",
+        "confidence": 0.95,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -14240,7 +14279,7 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": "plausible_risk"
     }
    ],
    "action_hints": [],
@@ -14298,9 +14337,9 @@
       "coverage": 0.25,
       "items": [
        {
-        "item_id": "elem#319",
+        "item_id": "elem#331",
         "page": 16,
-        "element": "P #319 546 0 R (Document/Sect/Sect/Sect/Sect/Sect/Sect/P)",
+        "element": "P #331 556 0 R (Document/Sect/Sect/Sect/Sect/Sect/Sect/P)",
         "status": "scored",
         "median": 3.0,
         "scores": [
@@ -14316,9 +14355,9 @@
         "borderline": true
        },
        {
-        "item_id": "elem#426",
+        "item_id": "elem#442",
         "page": 20,
-        "element": "P #426 670 0 R (Document/Sect/Sect/Sect/Sect/Sect/Sect/P)",
+        "element": "P #442 684 0 R (Document/Sect/Sect/Sect/Sect/Sect/Sect/P)",
         "status": "scored",
         "median": 4.0,
         "scores": [
@@ -14334,9 +14373,9 @@
         "borderline": false
        },
        {
-        "item_id": "elem#444",
+        "item_id": "elem#461",
         "page": 21,
-        "element": "P #444 688 0 R (Document/Sect/Sect/Sect/Sect/Sect/Sect/P)",
+        "element": "P #461 703 0 R (Document/Sect/Sect/Sect/Sect/Sect/Sect/P)",
         "status": "scored",
         "median": 4.0,
         "scores": [
@@ -14352,7 +14391,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -14436,7 +14476,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -14459,7 +14500,7 @@
    "title_de": "Vorhersehbare Interaktion",
    "principle": "understandable",
    "guideline": "3.2 Predictable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -14548,7 +14589,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -14664,7 +14706,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -14824,7 +14867,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -14850,7 +14894,7 @@
    "title_de": "Wiederholte Eingabe, Authentifizierung",
    "principle": "understandable",
    "guideline": "3.3 Input Assistance",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -14939,7 +14983,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -15165,7 +15210,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -15347,7 +15393,7 @@
     "failed": 1,
     "description": "The value of \"pdfuaid:part\" shall be the part number of the International Standard to which the file conforms",
     "contexts": [
-     "root/document[0]/metadata[0](813 0 obj PDMetadata)/XMPPackage[0]/PDFUAIdentification[0]"
+     "root/document[0]/metadata[0](927 0 obj PDMetadata)/XMPPackage[0]/PDFUAIdentification[0]"
     ],
     "reason": "Konformitätskennzeichnung (pdfuaid) – keine der 43 Anforderungen; Status separat berichtet"
    },
@@ -15379,7 +15425,7 @@
     "failed": 1,
     "description": "The value of \"pdfuaid:rev\" shall be \"2024\"",
     "contexts": [
-     "root/document[0]/metadata[0](813 0 obj PDMetadata)/XMPPackage[0]/PDFUAIdentification[0]"
+     "root/document[0]/metadata[0](927 0 obj PDMetadata)/XMPPackage[0]/PDFUAIdentification[0]"
     ],
     "reason": "Konformitätskennzeichnung (pdfuaid) – keine der 43 Anforderungen; Status separat berichtet"
    },
@@ -15489,121 +15535,25 @@
   "independence_warning": null,
   "warnings": [],
   "totals": {
-   "calls": 22,
-   "cached_responses": 34,
+   "calls": 20,
+   "cached_responses": 36,
    "invalid_outputs": 3,
-   "input_tokens": 21983,
-   "output_tokens": 20471,
+   "input_tokens": 23031,
+   "output_tokens": 22975,
    "cost_usd": 0,
-   "credits": 0.0088095,
-   "unigpt_reported_cost": 0.0278913,
+   "credits": 0.00965734,
+   "unigpt_reported_cost": 0.0306889,
    "proxy_cost_by_unit": {},
    "items_genai": 56,
    "items_deterministic": 0,
    "items_repeated": 0,
-   "items_borderline": 10
+   "items_borderline": 14
   },
   "calls": [
    {
     "rule": "PER-01-S1",
     "rule_version": "1.0.0",
-    "item": "fig#1",
-    "run": 0,
-    "status": "ok",
-    "cached": false,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "reasoning_effort": "not sent (model default)",
-     "finish_reason": "stop",
-     "reasoning_tokens": 310,
-     "credits": 0.00022246,
-     "unigpt_reported_cost": 0.0006793
-    },
-    "input_tokens": 725,
-    "output_tokens": 432,
-    "cost_usd": 0.0,
-    "latency_s": 1.94,
-    "prompt_version": "eval-template-1.1/1.0"
-   },
-   {
-    "rule": "PER-01-S1",
-    "rule_version": "1.0.0",
-    "item": "fig#353",
-    "run": 0,
-    "status": "ok",
-    "cached": false,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "reasoning_effort": "not sent (model default)",
-     "finish_reason": "stop",
-     "reasoning_tokens": 573,
-     "credits": 0.00032886,
-     "unigpt_reported_cost": 0.0010592999999999998
-    },
-    "input_tokens": 815,
-    "output_tokens": 767,
-    "cost_usd": 0.0,
-    "latency_s": 3.582,
-    "prompt_version": "eval-template-1.1/1.0"
-   },
-   {
-    "rule": "PER-01-S1",
-    "rule_version": "1.0.0",
-    "item": "fig#582",
-    "run": 0,
-    "status": "ok",
-    "cached": false,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "reasoning_effort": "not sent (model default)",
-     "finish_reason": "stop",
-     "reasoning_tokens": 263,
-     "credits": 0.00021224,
-     "unigpt_reported_cost": 0.0006428
-    },
-    "input_tokens": 732,
-    "output_tokens": 392,
-    "cost_usd": 0.0,
-    "latency_s": 2.33,
-    "prompt_version": "eval-template-1.1/1.0"
-   },
-   {
-    "rule": "PER-02-S1",
-    "rule_version": "1.0.0",
     "item": "fig#90",
-    "run": 0,
-    "status": "ok",
-    "cached": false,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "reasoning_effort": "not sent (model default)",
-     "finish_reason": "stop",
-     "reasoning_tokens": 384,
-     "credits": 0.0002597,
-     "unigpt_reported_cost": 0.0008123
-    },
-    "input_tokens": 773,
-    "output_tokens": 541,
-    "cost_usd": 0.0,
-    "latency_s": 2.642,
-    "prompt_version": "eval-template-1.1/1.0"
-   },
-   {
-    "rule": "PER-02-S1",
-    "rule_version": "1.0.0",
-    "item": "fig#249",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -15612,22 +15562,44 @@
      "temperature": 0.0,
      "max_tokens": 4000,
      "response_format": "json_object",
-     "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 278,
-     "credits": 0.00025494,
-     "unigpt_reported_cost": 0.0007952999999999999
+     "reasoning_tokens": 46,
+     "credits": 0.000147,
+     "unigpt_reported_cost": 0.0006546
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 2.557,
+    "latency_s": 0.972,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
-    "rule": "PER-02-S1",
+    "rule": "PER-01-S1",
     "rule_version": "1.0.0",
-    "item": "fig#596",
+    "item": "fig#589",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "finish_reason": "stop",
+     "reasoning_tokens": 123,
+     "credits": 0.00018088,
+     "unigpt_reported_cost": 0.0007846
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 1.389,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "PER-01-S1",
+    "rule_version": "1.0.0",
+    "item": "fig#591",
     "run": 0,
     "status": "ok",
     "cached": false,
@@ -15638,14 +15610,85 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 250,
-     "credits": 0.00024346,
-     "unigpt_reported_cost": 0.0007543
+     "reasoning_tokens": 918,
+     "credits": 0.00039382,
+     "unigpt_reported_cost": 0.0012913
     },
-    "input_tokens": 915,
-    "output_tokens": 412,
+    "input_tokens": 741,
+    "output_tokens": 1036,
     "cost_usd": 0.0,
-    "latency_s": 2.21,
+    "latency_s": 6.212,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "PER-02-S1",
+    "rule_version": "1.0.0",
+    "item": "fig#6",
+    "run": 0,
+    "status": "ok",
+    "cached": false,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 1189,
+     "credits": 0.00051912,
+     "unigpt_reported_cost": 0.0017388
+    },
+    "input_tokens": 1020,
+    "output_tokens": 1344,
+    "cost_usd": 0.0,
+    "latency_s": 8.394,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "PER-02-S1",
+    "rule_version": "1.0.0",
+    "item": "fig#202",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "finish_reason": "stop",
+     "reasoning_tokens": 312,
+     "credits": 0.00023744,
+     "unigpt_reported_cost": 0.0010376
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 1.937,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "PER-02-S1",
+    "rule_version": "1.0.0",
+    "item": "fig#621",
+    "run": 0,
+    "status": "ok",
+    "cached": false,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 405,
+     "credits": 0.00029246,
+     "unigpt_reported_cost": 0.0009292999999999999
+    },
+    "input_tokens": 913,
+    "output_tokens": 588,
+    "cost_usd": 0.0,
+    "latency_s": 3.596,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
@@ -15675,10 +15718,10 @@
    {
     "rule": "PER-03-S1",
     "rule_version": "1.1.0",
-    "item": "fig#156",
+    "item": "fig#523",
     "run": 0,
     "status": "ok",
-    "cached": true,
+    "cached": false,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
@@ -15686,20 +15729,20 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 325,
-     "credits": 0.0002408,
-     "unigpt_reported_cost": 0.0007447999999999999
+     "reasoning_tokens": 333,
+     "credits": 0.00023072,
+     "unigpt_reported_cost": 0.0007087999999999999
     },
-    "input_tokens": 0,
-    "output_tokens": 0,
+    "input_tokens": 736,
+    "output_tokens": 456,
     "cost_usd": 0.0,
-    "latency_s": 2.581,
+    "latency_s": 3.171,
     "prompt_version": "eval-template-1.1/1.1"
    },
    {
     "rule": "PER-03-S1",
     "rule_version": "1.1.0",
-    "item": "fig#582",
+    "item": "fig#591",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -15710,14 +15753,14 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 261,
-     "credits": 0.00020804,
-     "unigpt_reported_cost": 0.0006278
+     "reasoning_tokens": 327,
+     "credits": 0.00023534,
+     "unigpt_reported_cost": 0.0007252999999999999
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 2.414,
+    "latency_s": 4.031,
     "prompt_version": "eval-template-1.1/1.1"
    },
    {
@@ -15734,20 +15777,20 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 293,
-     "credits": 0.00048398,
-     "unigpt_reported_cost": 0.0016133
+     "reasoning_tokens": 1279,
+     "credits": 0.00074998,
+     "unigpt_reported_cost": 0.0025633
     },
     "input_tokens": 2559,
-    "output_tokens": 449,
+    "output_tokens": 1399,
     "cost_usd": 0.0,
-    "latency_s": 6.075,
+    "latency_s": 10.233,
     "prompt_version": "eval-template-1.1/1.1"
    },
    {
     "rule": "PER-08-S1",
     "rule_version": "1.2.0",
-    "item": "page 2",
+    "item": "page 8",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -15758,20 +15801,125 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 2616,
-     "credits": 0.0009268,
-     "unigpt_reported_cost": 0.0031948
+     "reasoning_tokens": 350,
+     "credits": 0.00030114,
+     "unigpt_reported_cost": 0.0009602999999999999
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 11.303,
+    "latency_s": 5.074,
     "prompt_version": "eval-template-1.1/1.2"
    },
    {
     "rule": "PER-08-S1",
     "rule_version": "1.2.0",
-    "item": "page 13",
+    "item": "page 12",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 3781,
+     "credits": 0.00126644,
+     "unigpt_reported_cost": 0.0042926
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 17.144,
+    "prompt_version": "eval-template-1.1/1.2"
+   },
+   {
+    "rule": "PER-08-S1",
+    "rule_version": "1.2.0",
+    "item": "page 23",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 1782,
+     "credits": 0.00073192,
+     "unigpt_reported_cost": 0.0024988
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 10.519,
+    "prompt_version": "eval-template-1.1/1.2"
+   },
+   {
+    "rule": "PER-09-S1",
+    "item": "page 10",
+    "run": 0,
+    "attempt": 0,
+    "status": "invalid",
+    "error": "TruncatedReply: Antwort bei max_tokens=4000 abgeschnitten (finish_reason=length)",
+    "model": "DeepSeek-V4-Flash"
+   },
+   {
+    "rule": "PER-09-S1",
+    "rule_version": "1.0.0",
+    "item": "page 10",
+    "run": 0,
+    "status": "ok",
+    "cached": false,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 8000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 3585,
+     "credits": 0.00121324,
+     "unigpt_reported_cost": 0.0039873999999999995
+    },
+    "input_tokens": 1234,
+    "output_tokens": 3716,
+    "cost_usd": 0.0,
+    "latency_s": 20.011,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "PER-09-S1",
+    "rule_version": "1.0.0",
+    "item": "page 14",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 507,
+     "credits": 0.0003563,
+     "unigpt_reported_cost": 0.0011573
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 4.219,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "PER-09-S1",
+    "rule_version": "1.0.0",
+    "item": "page 28",
     "run": 0,
     "status": "ok",
     "cached": false,
@@ -15782,20 +15930,20 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 2770,
-     "credits": 0.00098434,
-     "unigpt_reported_cost": 0.0034002999999999998
+     "reasoning_tokens": 1106,
+     "credits": 0.0005278,
+     "unigpt_reported_cost": 0.0017698
     },
-    "input_tokens": 1151,
-    "output_tokens": 2940,
+    "input_tokens": 1212,
+    "output_tokens": 1279,
     "cost_usd": 0.0,
-    "latency_s": 12.42,
-    "prompt_version": "eval-template-1.1/1.2"
+    "latency_s": 6.935,
+    "prompt_version": "eval-template-1.1/1.0"
    },
    {
-    "rule": "PER-08-S1",
-    "rule_version": "1.2.0",
-    "item": "page 24",
+    "rule": "PER-10-S1",
+    "rule_version": "1.0.0",
+    "item": "page 10",
     "run": 0,
     "status": "ok",
     "cached": false,
@@ -15806,90 +15954,20 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 950,
-     "credits": 0.00048566,
-     "unigpt_reported_cost": 0.0016192999999999997
+     "reasoning_tokens": 2111,
+     "credits": 0.00081746,
+     "unigpt_reported_cost": 0.0028043
     },
-    "input_tokens": 1245,
-    "output_tokens": 1112,
+    "input_tokens": 1259,
+    "output_tokens": 2290,
     "cost_usd": 0.0,
-    "latency_s": 5.186,
-    "prompt_version": "eval-template-1.1/1.2"
-   },
-   {
-    "rule": "PER-09-S1",
-    "rule_version": "1.0.0",
-    "item": "page 2",
-    "run": 0,
-    "status": "ok",
-    "cached": true,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "reasoning_effort": "not sent (model default)",
-     "finish_reason": "stop",
-     "reasoning_tokens": 369,
-     "credits": 0.0002898,
-     "unigpt_reported_cost": 0.0009197999999999999
-    },
-    "input_tokens": 0,
-    "output_tokens": 0,
-    "cost_usd": 0.0,
-    "latency_s": 2.314,
-    "prompt_version": "eval-template-1.1/1.0"
-   },
-   {
-    "rule": "PER-09-S1",
-    "rule_version": "1.0.0",
-    "item": "page 16",
-    "run": 0,
-    "status": "ok",
-    "cached": true,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "finish_reason": "stop",
-     "reasoning_tokens": 409,
-     "credits": 0.000364,
-     "unigpt_reported_cost": 0.0017556
-    },
-    "input_tokens": 0,
-    "output_tokens": 0,
-    "cost_usd": 0.0,
-    "latency_s": 3.847,
-    "prompt_version": "eval-template-1.1/1.0"
-   },
-   {
-    "rule": "PER-09-S1",
-    "rule_version": "1.0.0",
-    "item": "page 30",
-    "run": 0,
-    "status": "ok",
-    "cached": true,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "finish_reason": "stop",
-     "reasoning_tokens": 250,
-     "credits": 0.00022596,
-     "unigpt_reported_cost": 0.0007922
-    },
-    "input_tokens": 0,
-    "output_tokens": 0,
-    "cost_usd": 0.0,
-    "latency_s": 2.238,
+    "latency_s": 13.087,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "PER-10-S1",
     "rule_version": "1.0.0",
-    "item": "page 2",
+    "item": "page 21",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -15898,22 +15976,21 @@
      "temperature": 0.0,
      "max_tokens": 4000,
      "response_format": "json_object",
-     "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 1219,
-     "credits": 0.0005026,
-     "unigpt_reported_cost": 0.0016798
+     "reasoning_tokens": 1504,
+     "credits": 0.00065436,
+     "unigpt_reported_cost": 0.0028136
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 10.411,
+    "latency_s": 7.39,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "PER-10-S1",
     "rule_version": "1.0.0",
-    "item": "page 13",
+    "item": "page 25",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -15923,37 +16000,14 @@
      "max_tokens": 4000,
      "response_format": "json_object",
      "finish_reason": "stop",
-     "reasoning_tokens": 1657,
-     "credits": 0.00065618,
-     "unigpt_reported_cost": 0.0026406
+     "reasoning_tokens": 184,
+     "credits": 0.0002814,
+     "unigpt_reported_cost": 0.0007294000000000001
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 7.679,
-    "prompt_version": "eval-template-1.1/1.0"
-   },
-   {
-    "rule": "PER-10-S1",
-    "rule_version": "1.0.0",
-    "item": "page 31",
-    "run": 0,
-    "status": "ok",
-    "cached": true,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "finish_reason": "stop",
-     "reasoning_tokens": 469,
-     "credits": 0.00032158,
-     "unigpt_reported_cost": 0.0014786
-    },
-    "input_tokens": 0,
-    "output_tokens": 0,
-    "cost_usd": 0.0,
-    "latency_s": 3.619,
+    "latency_s": 1.859,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
@@ -16007,7 +16061,7 @@
    {
     "rule": "PER-13-S2",
     "rule_version": "1.0.0",
-    "item": "pages 18,20,29",
+    "item": "pages 7,11,12,16",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -16018,14 +16072,14 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 443,
-     "credits": 0.00044198,
-     "unigpt_reported_cost": 0.0014632999999999998
+     "reasoning_tokens": 931,
+     "credits": 0.00065688,
+     "unigpt_reported_cost": 0.0022308
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 4.374,
+    "latency_s": 7.621,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
@@ -16054,7 +16108,7 @@
    {
     "rule": "PER-17-S1",
     "rule_version": "1.0.0",
-    "item": "p8 run10",
+    "item": "p7 run47",
     "run": 0,
     "status": "ok",
     "cached": false,
@@ -16065,20 +16119,20 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 270,
-     "credits": 0.00018494,
-     "unigpt_reported_cost": 0.0005453
+     "reasoning_tokens": 222,
+     "credits": 0.00017934,
+     "unigpt_reported_cost": 0.0005253
     },
-    "input_tokens": 635,
-    "output_tokens": 343,
+    "input_tokens": 625,
+    "output_tokens": 328,
     "cost_usd": 0.0,
-    "latency_s": 1.856,
+    "latency_s": 2.591,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "PER-17-S1",
     "rule_version": "1.0.0",
-    "item": "p17 run14",
+    "item": "p17 run23",
     "run": 0,
     "status": "ok",
     "cached": false,
@@ -16089,118 +16143,86 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 283,
-     "credits": 0.00020342,
-     "unigpt_reported_cost": 0.0006113
+     "reasoning_tokens": 328,
+     "credits": 0.00021168,
+     "unigpt_reported_cost": 0.0006408
     },
-    "input_tokens": 657,
-    "output_tokens": 398,
+    "input_tokens": 644,
+    "output_tokens": 434,
     "cost_usd": 0.0,
-    "latency_s": 2.276,
+    "latency_s": 3.403,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "PER-17-S1",
     "rule_version": "1.0.0",
-    "item": "p26 run32",
+    "item": "p28 run45",
     "run": 0,
     "status": "ok",
-    "cached": true,
+    "cached": false,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
      "max_tokens": 4000,
      "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 520,
-     "credits": 0.00026852,
-     "unigpt_reported_cost": 0.0010496
+     "reasoning_tokens": 398,
+     "credits": 0.00022176,
+     "unigpt_reported_cost": 0.0006768
     },
-    "input_tokens": 0,
-    "output_tokens": 0,
+    "input_tokens": 620,
+    "output_tokens": 482,
     "cost_usd": 0.0,
-    "latency_s": 3.479,
+    "latency_s": 3.718,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "PER-19-S1",
-    "rule_version": "1.2.0",
-    "item": "page 2",
-    "run": 0,
-    "status": "ok",
-    "cached": false,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "reasoning_effort": "not sent (model default)",
-     "finish_reason": "stop",
-     "reasoning_tokens": 416,
-     "credits": 0.00033236,
-     "unigpt_reported_cost": 0.0010718
-    },
-    "input_tokens": 1224,
-    "output_tokens": 575,
-    "cost_usd": 0.0,
-    "latency_s": 2.563,
-    "prompt_version": "eval-template-1.1/1.3"
-   },
-   {
-    "rule": "PER-19-S1",
-    "item": "page 19",
+    "item": "page 10",
     "run": 0,
     "attempt": 0,
     "status": "invalid",
-    "error": "ProviderError: Antwort bei max_tokens=4000 abgeschnitten (finish_reason=length)",
+    "error": "TruncatedReply: Antwort bei max_tokens=4000 abgeschnitten (finish_reason=length)",
     "model": "DeepSeek-V4-Flash"
    },
    {
     "rule": "PER-19-S1",
-    "rule_version": "1.2.0",
-    "item": "page 19",
-    "run": 0,
-    "status": "ok",
-    "cached": false,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "reasoning_effort": "not sent (model default)",
-     "finish_reason": "stop",
-     "reasoning_tokens": 1576,
-     "credits": 0.00073486,
-     "unigpt_reported_cost": 0.0019332999999999998
-    },
-    "input_tokens": 1863,
-    "output_tokens": 1693,
-    "cost_usd": 0.0,
-    "latency_s": 8.748,
-    "prompt_version": "eval-template-1.1/1.3"
-   },
-   {
-    "rule": "PER-19-S1",
-    "item": "page 29",
-    "run": 0,
-    "attempt": 0,
-    "status": "invalid",
-    "error": "ProviderError: Antwort bei max_tokens=4000 abgeschnitten (finish_reason=length)",
-    "model": "DeepSeek-V4-Flash"
-   },
-   {
-    "rule": "PER-19-S1",
-    "item": "page 29",
+    "item": "page 10",
     "run": 0,
     "attempt": 1,
     "status": "invalid",
-    "error": "ProviderError: Antwort bei max_tokens=4000 abgeschnitten (finish_reason=length)",
+    "error": "TruncatedReply: Antwort bei max_tokens=8000 abgeschnitten (finish_reason=length)",
     "model": "DeepSeek-V4-Flash"
    },
    {
     "rule": "PER-19-S1",
-    "rule_version": "1.2.0",
-    "item": "page 29",
+    "rule_version": "1.3.0",
+    "item": "page 10",
+    "run": 0,
+    "status": "ok",
+    "cached": false,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 16000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 3344,
+     "credits": 0.00130102,
+     "unigpt_reported_cost": 0.0036096999999999995
+    },
+    "input_tokens": 2437,
+    "output_tokens": 3428,
+    "cost_usd": 0.0,
+    "latency_s": 13.251,
+    "prompt_version": "eval-template-1.1/1.4"
+   },
+   {
+    "rule": "PER-19-S1",
+    "rule_version": "1.3.0",
+    "item": "page 13",
     "run": 0,
     "status": "ok",
     "cached": false,
@@ -16211,15 +16233,39 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 1849,
-     "credits": 0.00077966,
-     "unigpt_reported_cost": 0.0022085
+     "reasoning_tokens": 1529,
+     "credits": 0.00070924,
+     "unigpt_reported_cost": 0.0024178
     },
-    "input_tokens": 1505,
-    "output_tokens": 2032,
+    "input_tokens": 1754,
+    "output_tokens": 1656,
     "cost_usd": 0.0,
-    "latency_s": 10.641,
-    "prompt_version": "eval-template-1.1/1.3"
+    "latency_s": 6.426,
+    "prompt_version": "eval-template-1.1/1.4"
+   },
+   {
+    "rule": "PER-19-S1",
+    "rule_version": "1.3.0",
+    "item": "page 25",
+    "run": 0,
+    "status": "ok",
+    "cached": false,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 1007,
+     "credits": 0.00062888,
+     "unigpt_reported_cost": 0.0021308
+    },
+    "input_tokens": 2298,
+    "output_tokens": 1097,
+    "cost_usd": 0.0,
+    "latency_s": 4.788,
+    "prompt_version": "eval-template-1.1/1.4"
    },
    {
     "rule": "OPE-04-S1",
@@ -16251,7 +16297,7 @@
     "item": "outline",
     "run": 0,
     "status": "ok",
-    "cached": false,
+    "cached": true,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
@@ -16263,8 +16309,8 @@
      "credits": 0.00107156,
      "unigpt_reported_cost": 0.0037117999999999995
     },
-    "input_tokens": 1660,
-    "output_tokens": 2997,
+    "input_tokens": 0,
+    "output_tokens": 0,
     "cost_usd": 0.0,
     "latency_s": 9.034,
     "prompt_version": "eval-template-1.1/1.0"
@@ -16272,7 +16318,7 @@
    {
     "rule": "OPE-06-S1",
     "rule_version": "1.0.0",
-    "item": "heading#120",
+    "item": "heading#186",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -16281,21 +16327,22 @@
      "temperature": 0.0,
      "max_tokens": 4000,
      "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 451,
-     "credits": 0.00022792,
-     "unigpt_reported_cost": 0.0008495999999999999
+     "reasoning_tokens": 213,
+     "credits": 0.00018004,
+     "unigpt_reported_cost": 0.0005277999999999999
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 2.563,
+    "latency_s": 2.352,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "OPE-06-S1",
     "rule_version": "1.0.0",
-    "item": "heading#296",
+    "item": "heading#416",
     "run": 0,
     "status": "ok",
     "cached": false,
@@ -16306,14 +16353,14 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 1483,
-     "credits": 0.0005474,
-     "unigpt_reported_cost": 0.0018398
+     "reasoning_tokens": 631,
+     "credits": 0.00030352,
+     "unigpt_reported_cost": 0.0009687999999999999
     },
-    "input_tokens": 692,
-    "output_tokens": 1609,
+    "input_tokens": 618,
+    "output_tokens": 775,
     "cost_usd": 0.0,
-    "latency_s": 6.97,
+    "latency_s": 4.804,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
@@ -16328,22 +16375,21 @@
      "temperature": 0.0,
      "max_tokens": 4000,
      "response_format": "json_object",
-     "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 207,
-     "credits": 0.00017416,
-     "unigpt_reported_cost": 0.0005068
+     "reasoning_tokens": 108,
+     "credits": 0.00014882,
+     "unigpt_reported_cost": 0.0006316
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 2.044,
+    "latency_s": 2.245,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "OPE-07-S1",
-    "rule_version": "1.0.0",
-    "item": "link p3#34",
+    "rule_version": "1.1.0",
+    "item": "link p3#14",
     "run": 0,
     "status": "ok",
     "cached": false,
@@ -16354,20 +16400,68 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 328,
-     "credits": 0.0001946,
-     "unigpt_reported_cost": 0.0005798
+     "reasoning_tokens": 138,
+     "credits": 0.00016492,
+     "unigpt_reported_cost": 0.0003586
     },
-    "input_tokens": 574,
-    "output_tokens": 408,
+    "input_tokens": 778,
+    "output_tokens": 200,
     "cost_usd": 0.0,
-    "latency_s": 1.55,
-    "prompt_version": "eval-template-1.1/1.0"
+    "latency_s": 1.428,
+    "prompt_version": "eval-template-1.1/1.1"
    },
    {
     "rule": "OPE-07-S1",
+    "rule_version": "1.1.0",
+    "item": "link p19#8",
+    "run": 0,
+    "status": "ok",
+    "cached": false,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 524,
+     "credits": 0.00028308,
+     "unigpt_reported_cost": 0.0007806
+    },
+    "input_tokens": 820,
+    "output_tokens": 601,
+    "cost_usd": 0.0,
+    "latency_s": 3.684,
+    "prompt_version": "eval-template-1.1/1.1"
+   },
+   {
+    "rule": "OPE-07-S1",
+    "rule_version": "1.1.0",
+    "item": "link p27#0",
+    "run": 0,
+    "status": "ok",
+    "cached": false,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 281,
+     "credits": 0.00023548,
+     "unigpt_reported_cost": 0.0006106
+    },
+    "input_tokens": 806,
+    "output_tokens": 438,
+    "cost_usd": 0.0,
+    "latency_s": 2.56,
+    "prompt_version": "eval-template-1.1/1.1"
+   },
+   {
+    "rule": "OPE-08-S1",
     "rule_version": "1.0.0",
-    "item": "link p13#1",
+    "item": "page 10",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -16377,46 +16471,23 @@
      "max_tokens": 4000,
      "response_format": "json_object",
      "finish_reason": "stop",
-     "reasoning_tokens": 326,
-     "credits": 0.0001869,
-     "unigpt_reported_cost": 0.0007176000000000001
+     "reasoning_tokens": 1470,
+     "credits": 0.00058926,
+     "unigpt_reported_cost": 0.0021522
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 1.737,
-    "prompt_version": "eval-template-1.1/1.0"
-   },
-   {
-    "rule": "OPE-07-S1",
-    "rule_version": "1.0.0",
-    "item": "link p25#0",
-    "run": 0,
-    "status": "ok",
-    "cached": true,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "finish_reason": "stop",
-     "reasoning_tokens": 224,
-     "credits": 0.000168,
-     "unigpt_reported_cost": 0.0006586
-    },
-    "input_tokens": 0,
-    "output_tokens": 0,
-    "cost_usd": 0.0,
-    "latency_s": 1.442,
+    "latency_s": 6.202,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "OPE-08-S1",
     "rule_version": "1.0.0",
-    "item": "page 11",
+    "item": "page 18",
     "run": 0,
     "status": "ok",
-    "cached": false,
+    "cached": true,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
@@ -16424,20 +16495,44 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 1206,
-     "credits": 0.00054614,
-     "unigpt_reported_cost": 0.0018353
+     "reasoning_tokens": 228,
+     "credits": 0.00021742,
+     "unigpt_reported_cost": 0.0006613
     },
-    "input_tokens": 1011,
-    "output_tokens": 1445,
+    "input_tokens": 0,
+    "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 6.037,
+    "latency_s": 2.836,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "OPE-08-S1",
     "rule_version": "1.0.0",
-    "item": "page 17",
+    "item": "page 24",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 1778,
+     "credits": 0.00071414,
+     "unigpt_reported_cost": 0.0024352999999999996
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 19.132,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "UND-01-S1",
+    "rule_version": "1.0.0",
+    "item": "elem#105",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -16447,94 +16542,47 @@
      "max_tokens": 4000,
      "response_format": "json_object",
      "finish_reason": "stop",
-     "reasoning_tokens": 1395,
-     "credits": 0.00057988,
-     "unigpt_reported_cost": 0.0021092000000000003
+     "reasoning_tokens": 105,
+     "credits": 0.00014812,
+     "unigpt_reported_cost": 0.0006115999999999999
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 6.388,
+    "latency_s": 1.247,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
-    "rule": "OPE-08-S1",
+    "rule": "UND-01-S1",
     "rule_version": "1.0.0",
-    "item": "page 21",
+    "item": "elem#313",
+    "run": 0,
+    "status": "ok",
+    "cached": false,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 447,
+     "credits": 0.0002324,
+     "unigpt_reported_cost": 0.0007148
+    },
+    "input_tokens": 588,
+    "output_tokens": 536,
+    "cost_usd": 0.0,
+    "latency_s": 3.19,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "UND-01-S1",
+    "rule_version": "1.0.0",
+    "item": "elem#536",
     "run": 0,
     "status": "ok",
     "cached": true,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "finish_reason": "stop",
-     "reasoning_tokens": 508,
-     "credits": 0.000343,
-     "unigpt_reported_cost": 0.0012762
-    },
-    "input_tokens": 0,
-    "output_tokens": 0,
-    "cost_usd": 0.0,
-    "latency_s": 2.848,
-    "prompt_version": "eval-template-1.1/1.0"
-   },
-   {
-    "rule": "UND-01-S1",
-    "rule_version": "1.0.0",
-    "item": "elem#204",
-    "run": 0,
-    "status": "ok",
-    "cached": false,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "reasoning_effort": "not sent (model default)",
-     "finish_reason": "stop",
-     "reasoning_tokens": 512,
-     "credits": 0.00024766,
-     "unigpt_reported_cost": 0.0007692999999999999
-    },
-    "input_tokens": 595,
-    "output_tokens": 587,
-    "cost_usd": 0.0,
-    "latency_s": 2.243,
-    "prompt_version": "eval-template-1.1/1.0"
-   },
-   {
-    "rule": "UND-01-S1",
-    "rule_version": "1.0.0",
-    "item": "elem#331",
-    "run": 0,
-    "status": "ok",
-    "cached": false,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "reasoning_effort": "not sent (model default)",
-     "finish_reason": "stop",
-     "reasoning_tokens": 444,
-     "credits": 0.00022498,
-     "unigpt_reported_cost": 0.0006883
-    },
-    "input_tokens": 581,
-    "output_tokens": 513,
-    "cost_usd": 0.0,
-    "latency_s": 2.136,
-    "prompt_version": "eval-template-1.1/1.0"
-   },
-   {
-    "rule": "UND-01-S1",
-    "rule_version": "1.0.0",
-    "item": "elem#514",
-    "run": 0,
-    "status": "ok",
-    "cached": false,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
@@ -16546,8 +16594,8 @@
      "credits": 0.00010948,
      "unigpt_reported_cost": 0.0002758
     },
-    "input_tokens": 572,
-    "output_tokens": 105,
+    "input_tokens": 0,
+    "output_tokens": 0,
     "cost_usd": 0.0,
     "latency_s": 0.667,
     "prompt_version": "eval-template-1.1/1.0"
@@ -16555,7 +16603,7 @@
    {
     "rule": "UND-02-S1",
     "rule_version": "1.0.0",
-    "item": "p9:58",
+    "item": "p6:35",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -16564,21 +16612,22 @@
      "temperature": 0.0,
      "max_tokens": 4000,
      "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 195,
-     "credits": 0.0001512,
-     "unigpt_reported_cost": 0.0005696
+     "reasoning_tokens": 1245,
+     "credits": 0.00045416,
+     "unigpt_reported_cost": 0.0015068
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 1.535,
+    "latency_s": 5.347,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "UND-02-S1",
     "rule_version": "1.0.0",
-    "item": "p13:144",
+    "item": "p16:167",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -16588,20 +16637,20 @@
      "max_tokens": 4000,
      "response_format": "json_object",
      "finish_reason": "stop",
-     "reasoning_tokens": 489,
-     "credits": 0.00024738,
-     "unigpt_reported_cost": 0.0009505999999999999
+     "reasoning_tokens": 384,
+     "credits": 0.00021434,
+     "unigpt_reported_cost": 0.0008255999999999999
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 2.976,
+    "latency_s": 1.998,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "UND-02-S1",
     "rule_version": "1.0.0",
-    "item": "p22:277",
+    "item": "p28:360",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -16610,21 +16659,22 @@
      "temperature": 0.0,
      "max_tokens": 4000,
      "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 496,
-     "credits": 0.00025214,
-     "unigpt_reported_cost": 0.0009616000000000001
+     "reasoning_tokens": 223,
+     "credits": 0.000161,
+     "unigpt_reported_cost": 0.0004598
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 3.258,
+    "latency_s": 1.275,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "UND-03-S1",
     "rule_version": "1.0.0",
-    "item": "page 2",
+    "item": "page 3",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -16633,90 +16683,22 @@
      "temperature": 0.0,
      "max_tokens": 4000,
      "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 502,
-     "credits": 0.00029988,
-     "unigpt_reported_cost": 0.0010542
+     "reasoning_tokens": 159,
+     "credits": 0.00024822,
+     "unigpt_reported_cost": 0.0006561
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 2.72,
+    "latency_s": 1.434,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "UND-03-S1",
     "rule_version": "1.0.0",
-    "item": "page 14",
-    "run": 0,
-    "status": "ok",
-    "cached": true,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "finish_reason": "stop",
-     "reasoning_tokens": 728,
-     "credits": 0.00041818,
-     "unigpt_reported_cost": 0.0018995999999999998
-    },
-    "input_tokens": 0,
-    "output_tokens": 0,
-    "cost_usd": 0.0,
-    "latency_s": 4.423,
-    "prompt_version": "eval-template-1.1/1.0"
-   },
-   {
-    "rule": "UND-03-S1",
-    "rule_version": "1.0.0",
-    "item": "page 21",
-    "run": 0,
-    "status": "ok",
-    "cached": true,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "finish_reason": "stop",
-     "reasoning_tokens": 1442,
-     "credits": 0.00067914,
-     "unigpt_reported_cost": 0.0030816
-    },
-    "input_tokens": 0,
-    "output_tokens": 0,
-    "cost_usd": 0.0,
-    "latency_s": 5.773,
-    "prompt_version": "eval-template-1.1/1.0"
-   },
-   {
-    "rule": "UND-04-S1",
-    "rule_version": "1.0.0",
-    "item": "abbr ULB",
-    "run": 0,
-    "status": "ok",
-    "cached": true,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "finish_reason": "stop",
-     "reasoning_tokens": 71,
-     "credits": 0.00012376,
-     "unigpt_reported_cost": 0.0005076
-    },
-    "input_tokens": 0,
-    "output_tokens": 0,
-    "cost_usd": 0.0,
-    "latency_s": 0.751,
-    "prompt_version": "eval-template-1.1/1.0"
-   },
-   {
-    "rule": "UND-04-S1",
-    "rule_version": "1.0.0",
-    "item": "abbr IT",
+    "item": "page 15",
     "run": 0,
     "status": "ok",
     "cached": false,
@@ -16727,20 +16709,44 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 88,
-     "credits": 0.00012768,
-     "unigpt_reported_cost": 0.0003408
+     "reasoning_tokens": 680,
+     "credits": 0.00044142,
+     "unigpt_reported_cost": 0.0014613
     },
-    "input_tokens": 588,
-    "output_tokens": 162,
+    "input_tokens": 1369,
+    "output_tokens": 892,
     "cost_usd": 0.0,
-    "latency_s": 0.805,
+    "latency_s": 4.923,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "UND-03-S1",
+    "rule_version": "1.0.0",
+    "item": "page 25",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 857,
+     "credits": 0.0005012,
+     "unigpt_reported_cost": 0.0016748000000000002
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 3.738,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "UND-04-S1",
     "rule_version": "1.0.0",
-    "item": "abbr RB",
+    "item": "abbr NRW",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -16750,20 +16756,66 @@
      "max_tokens": 4000,
      "response_format": "json_object",
      "finish_reason": "stop",
-     "reasoning_tokens": 338,
-     "credits": 0.00021,
-     "unigpt_reported_cost": 0.0008125999999999999
+     "reasoning_tokens": 166,
+     "credits": 0.00014728,
+     "unigpt_reported_cost": 0.0005866
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 2.762,
+    "latency_s": 1.276,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "UND-04-S1",
+    "rule_version": "1.0.0",
+    "item": "abbr QISPOS",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "finish_reason": "stop",
+     "reasoning_tokens": 1027,
+     "credits": 0.0003955,
+     "unigpt_reported_cost": 0.0014735999999999998
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 5.069,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "UND-04-S1",
+    "rule_version": "1.0.0",
+    "item": "abbr ME",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "finish_reason": "stop",
+     "reasoning_tokens": 255,
+     "credits": 0.00017724,
+     "unigpt_reported_cost": 0.0006956
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 1.74,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "UND-05-S1",
     "rule_version": "1.0.0",
-    "item": "elem#319",
+    "item": "elem#331",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -16786,7 +16838,7 @@
    {
     "rule": "UND-05-S1",
     "rule_version": "1.0.0",
-    "item": "elem#426",
+    "item": "elem#442",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -16809,7 +16861,7 @@
    {
     "rule": "UND-05-S1",
     "rule_version": "1.0.0",
-    "item": "elem#444",
+    "item": "elem#461",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -16835,7 +16887,7 @@
     "item": "document",
     "run": 0,
     "status": "ok",
-    "cached": false,
+    "cached": true,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
@@ -16847,8 +16899,8 @@
      "credits": 0.00028406,
      "unigpt_reported_cost": 0.0008993
     },
-    "input_tokens": 911,
-    "output_tokens": 559,
+    "input_tokens": 0,
+    "output_tokens": 0,
     "cost_usd": 0.0,
     "latency_s": 2.681,
     "prompt_version": "eval-template-1.1/1.0"
@@ -16857,13 +16909,13 @@
   "status": "real_model"
  },
  "methodology": {
-  "catalog_version": "1.11.0",
-  "catalog_digest": "1cb2e8dc3900c7e9",
+  "catalog_version": "2.1.0",
+  "catalog_digest": "8f2a82076f351771",
   "rules": 116,
-  "scoring_config_version": "1.4.0",
-  "scoring_config_digest": "8e52130c02394d87",
+  "scoring_config_version": "1.6.0",
+  "scoring_config_digest": "652a51acb5b5f472",
   "scoring_config": {
-   "config_version": "1.4.0",
+   "config_version": "1.6.0",
    "weights": {
     "core": 3.0,
     "supplemental": 1.0
@@ -16895,7 +16947,8 @@
     "max_score_range": 1,
     "max_invalid_retries": 2,
     "min_confidence": 0.0,
-    "max_tokens": 1500
+    "max_tokens": 1500,
+    "max_tokens_cap": 16000
    },
    "sampling": {
     "seed": 20261104,
@@ -16953,7 +17006,7 @@
     "d_met": 0.95,
     "d_minor": 0.8,
     "s_minor": 0.5,
-    "strict_blockers": true
+    "strict_blockers": "deterministic"
    }
   },
   "sampling": {
@@ -17013,7 +17066,7 @@
    "reason": "Grafikkontrast 1.00:1 (Schwelle 3.0:1); ob dieser Grafikteil zum Verständnis nötig ist, ist manuell zu prüfen; Grafikkontrast 1.01:1 (Schwelle 3.0:1); ob dieser Grafikteil zum Verständnis nötig ist, ist manuell zu prüfen; Grafikkontrast 1.02:1 (Schwelle 3.0:1); ob dieser Grafikteil zum Verständnis n"
   }
  ],
- "deterministic_digest": "3d5c513acda63b78fe46d643a7949982c4bdff2545e9237808dfe745b9a534ac",
+ "deterministic_digest": "4737277b978bc14a1309d03b6ec5be1b1933410bf73bcf12e6750d0b6967d0a1",
  "navigation": {
   "informative": true,
   "note": "Nicht Teil von T/S/Q und keine Anforderung aus Tabelle 3; misst Navigationshilfen für alle Lesenden.",
@@ -17062,9 +17115,7 @@
   "plausible_risk": [
    "PER-08-S1",
    "OPE-05-S1",
-   "OPE-06-S1",
-   "OPE-07-S1",
-   "UND-02-S1",
+   "UND-04-S1",
    "UND-06-S1"
   ],
   "unverified": [
@@ -17073,7 +17124,7 @@
   ],
   "counts": {
    "confirmed": 4,
-   "plausible_risk": 6,
+   "plausible_risk": 4,
    "unverified": 2
   },
   "note": "Belegklassen nicht bestandener Regeln: confirmed = deterministisch belegter Fehler (D-Regel oder veraPDF, bzw. S-Regel, deren bewertete Items alle deterministisch bewertet wurden); plausible_risk = Fehler nach Modellurteil (GenAI-Rubrik); unverified = nicht entscheidbar (inconclusive: Werkzeugfehler, Streuung, kein Modell, Injection-Verdacht, unvollständige Stichprobe). Die Klassen ändern keinen Score."

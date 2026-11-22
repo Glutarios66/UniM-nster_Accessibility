@@ -1,9 +1,9 @@
 {
  "report_schema_version": "1.4.0",
- "generated_at": "2026-11-21T14:52:39+00:00",
+ "generated_at": "2026-11-22T02:15:51+00:00",
  "input": {
   "file": "Beispiel-Dokument_Rev1.pdf",
-  "sha256": "00649cfd7d35dca9ea6d870fc0facd75d29de0c084edf26a6b088cbae35281e1",
+  "sha256": "79f487163806d243f3431ad6eb00e54b67b266ad312c2fc9f972b2d55112fab9",
   "pages": 3,
   "pdf_version": "1.7",
   "standard": "ua1",
@@ -14,9 +14,9 @@
   "extraction_errors": []
  },
  "scores": {
-  "T": 0.9845,
-  "S": 0.886,
-  "Q": 0.9353,
+  "T": 0.982,
+  "S": 0.8989,
+  "Q": 0.9405,
   "q_status": "computed",
   "alpha": 0.5,
   "weights": {
@@ -26,13 +26,13 @@
   "coverage": {
    "core": 1.0,
    "core_counts": {
-    "applicable": 25,
-    "tested": 25
+    "applicable": 19,
+    "tested": 19
    },
    "supplemental": 1.0,
    "supplemental_counts": {
-    "applicable": 3,
-    "tested": 3
+    "applicable": 9,
+    "tested": 9
    },
    "overall": 1.0,
    "technical": 1.0,
@@ -47,7 +47,7 @@
    "items_inconclusive": 0,
    "items_genai": 40,
    "items_deterministic": 0,
-   "items_borderline": 4,
+   "items_borderline": 3,
    "items_repeated": 0
   }
  },
@@ -175,7 +175,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -311,7 +312,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -433,7 +435,7 @@
     },
     {
      "rule_id": "PER-03-D2",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Artefakte sind korrekt gekennzeichnet und nicht verschachtelt",
      "test_type": "D",
      "implementation": "artifact_properties_valid",
@@ -656,7 +658,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -747,7 +750,7 @@
    "title_de": "Bildunterschriften",
    "principle": "perceivable",
    "guideline": "1.1 Text Alternatives",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -900,7 +903,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -1064,7 +1068,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -1901,7 +1906,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2348,7 +2354,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2814,7 +2821,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2997,7 +3005,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3024,7 +3033,7 @@
    "title_de": "Listen",
    "principle": "perceivable",
    "guideline": "1.3 Adaptable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -3198,7 +3207,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3388,7 +3398,7 @@
    "title_de": "Tabellen und Zellbeziehungen",
    "principle": "perceivable",
    "guideline": "1.3 Adaptable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -3684,7 +3694,8 @@
         "borderline": true
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3722,7 +3733,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4066,7 +4078,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4174,7 +4187,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4340,7 +4354,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4597,7 +4612,7 @@
         "borderline": false
        },
        {
-        "item_id": "p2 run25",
+        "item_id": "p2 run12",
         "page": 2,
         "element": null,
         "status": "scored",
@@ -4606,8 +4621,8 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Die Überschrift '3 Listen' ist in Blau dargestellt, aber die Bedeutung ist vollständig im Text enthalten. Die Farbe dient nur der Hervorhebung und trägt nicht zur Bedeutung bei, sodass die Information auch ohne Farbwahrnehmung vollständig erschließbar ist.",
-        "evidence": "Farbig abgesetzter Text: '3Listen' im Bild, der als Überschrift dient.",
+        "rationale": "Die farbliche Hervorhebung der Überschrift trägt keine eigenständige Bedeutung; der Text selbst enthält die vollständige Information. Die Bedeutung ist daher ohne Farbwahrnehmung vollständig erschließbar.",
+        "evidence": "Farbig abgesetzter Text: '2.2 Tabelle mit irregulärer Struktur (verbundene Zellen)' – die Information ist vollständig im Text enthalten.",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
@@ -4615,25 +4630,26 @@
         "borderline": false
        },
        {
-        "item_id": "fig#40",
+        "item_id": "p2 run38",
         "page": 2,
-        "element": "Figure #40 67 0 R (Document/Sect/Figure)",
+        "element": null,
         "status": "scored",
         "median": 4.0,
         "scores": [
          4
         ],
         "score_range": 0,
-        "rationale": "Das Bild ist ein einfarbiges Logo ohne farbkodierte Bedeutung. Die Bedeutung ist vollständig farbunabhängig erschließbar, da keine Information ausschließlich über Farbe vermittelt wird.",
-        "evidence": "Abbildung, Alternativtext: Abbildung 1: Barrierefreies PDF - Logo; Bild zeigt ein dunkles Logo auf weißem Hintergrund ohne farbliche Differenzierung.",
-        "confidence": 1.0,
+        "rationale": "Die blaue Farbe der Überschrift trägt keine eigenständige Bedeutung; die Funktion als Überschrift ist durch die Nummerierung (6) und den Textinhalt eindeutig erkennbar. Die Bedeutung ist vollständig farbunabhängig erschließbar.",
+        "evidence": "Farbig abgesetzter Text: '6 Kopfzeilen und Fußzeilen' – die Überschrift ist durch die Nummer '6' und den Textinhalt klar als solche identifizierbar.",
+        "confidence": 0.9,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4940,7 +4956,7 @@
    "rules": [
     {
      "rule_id": "PER-19-D1",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Alle verwendeten Zeichen haben eine Unicode-Abbildung",
      "test_type": "D",
      "implementation": "unicode_mapping",
@@ -5036,7 +5052,7 @@
     },
     {
      "rule_id": "PER-19-D2",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Seiten mit Bildinhalt haben eine Textschicht",
      "test_type": "D",
      "implementation": "text_layer_present",
@@ -5079,7 +5095,7 @@
     },
     {
      "rule_id": "PER-19-D3",
-     "version": "1.1.0",
+     "version": "1.3.0",
      "title": "Extrahierbarer Text entspricht dem Seitenbild (OCR-Abgleich)",
      "test_type": "D",
      "implementation": "text_matches_image",
@@ -5094,22 +5110,22 @@
      "findings": [
       {
        "status": "pass",
-       "message": "74% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng)",
+       "message": "100% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng+deu)",
        "method": "ocr:tesseract",
        "page": 1,
        "object": null,
        "element": null,
-       "evidence": "nicht im Bild gefunden: ['endnoten', 'irregularer', 'listen', 'noten', 'regularer', 'zeile', 'zeilen']",
+       "evidence": null,
        "hint": null
       },
       {
        "status": "pass",
-       "message": "95% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng)",
+       "message": "100% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng+deu)",
        "method": "ocr:tesseract",
        "page": 2,
        "object": null,
        "element": null,
-       "evidence": "nicht im Bild gefunden: ['note', 'noten', 'uber', 'verfugt']",
+       "evidence": null,
        "hint": null
       }
      ],
@@ -5133,7 +5149,7 @@
     },
     {
      "rule_id": "PER-19-S1",
-     "version": "1.2.0",
+     "version": "1.3.0",
      "title": "Text der Seite ist korrekt und vollständig extrahierbar",
      "test_type": "S",
      "implementation": "semantic:text_image",
@@ -5162,8 +5178,8 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Alle sichtbaren Elemente (Kopfzeile, Titel, Inhaltsverzeichnis, Fußzeile mit Kontaktdaten und Seitenzahl) sind im extrahierten Text enthalten, ohne erkennbare Fehler wie zerstückelte Wörter, falsche Zeichen oder Dopplungen. Es gibt keine Abbildungen oder Formeln, die den Text verdecken könnten.",
-        "evidence": "Extrahierter Text enthält 'Dokument-Titel', 'Inhaltsverzeichnis', '1 Bilder und Design-Elemente ... 2', 'Fußzeile mit Kontaktdaten: me@leonrenner.com' und '1/3', was dem sichtbaren Bild entspricht.",
+        "rationale": "Keine Fehler: Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder.",
+        "evidence": "Der extrahierte Text enthält alle sichtbaren Elemente (Kopfzeile, Titel, Inhaltsverzeichnis, Fußzeile) ohne Abweichungen.",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
@@ -5180,9 +5196,9 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder. Alle Überschriften, Tabelleninhalte, Listeneinträge, der Link, die Fußnote sowie Kopf- und Fußzeile sind vorhanden. Die Abbildung (Logo) ist eine getaggte Abbildung mit Alternativtext und daher abgedeckt. Es wurden keine Fehler wie Zeichenmüll, zerstückelte Wörter oder Dopplungen festgestellt.",
-        "evidence": "Der extrahierte Text enthält alle sichtbaren Textelemente, einschließlich der Tabelleninhalte (z.B. 'Erste Spalten-Kopfzelle', 'Zweite Zeilen-Kopfzelle'), der Listeneinträge, des Links 'https://barrierefreies-pdf.com/' und der Fußnote 'Das ist der Inhalt der Fußnote'. Die Abbildung ist mit Alt-Text 'Abbildung 1: Barrierefreies PDF - Logo' abgedeckt.",
-        "confidence": 0.98,
+        "rationale": "Keine Fehler: Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder. Die Abbildung ist mit Alternativtext getaggt und damit abgedeckt. Es wurden keine falschen Zeichen, fehlenden Informationen oder Textverluste festgestellt.",
+        "evidence": "Der extrahierte Text enthält alle sichtbaren Elemente wie Überschriften, Tabelleninhalte, Listen, Link, Fußnote sowie Kopf- und Fußzeilen in korrekter Schreibweise.",
+        "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
@@ -5198,8 +5214,8 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Alle sichtbaren Elemente (Kopfzeile, Überschriften, Fließtext, Fußzeile mit Kontaktdaten und Seitenzahl) sind im extrahierten Text enthalten, ohne erkennbare Fehler wie zerstückelte Wörter, falsche Zeichen oder Dopplungen. Es gibt keine Abbildungen oder Formeln, die zusätzlich zu bewerten wären.",
-        "evidence": "Extrahierter Text enthält: 'Kopfzeile ohne relevanten Inhalt', '7 Inhaltsverzeichnisse', 'Siehe erste Seite', '8 Formularfelder', 'Das ist ein ausfüllbares Textfeld:', 'Fußzeile mit Kontaktdaten: me@leonrenner.com', '3/3'.",
+        "rationale": "Keine Fehler: Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder.",
+        "evidence": "Der extrahierte Text enthält alle sichtbaren Elemente: 'Kopfzeile ohne relevanten Inhalt', '7 Inhaltsverzeichnisse', 'Siehe erste Seite', '8 Formularfelder', 'Das ist ein ausfüllbares Textfeld:', 'Fußzeile mit Kontaktdaten: me@leonrenner.com' und '3/3'.",
         "confidence": 1.0,
         "reason": null,
         "method": "genai",
@@ -5207,7 +5223,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -5601,7 +5618,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -5856,7 +5874,7 @@
    "title_de": "Zeitlimits und Bewegung",
    "principle": "operable",
    "guideline": "2.2 Enough Time",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -5941,7 +5959,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6116,7 +6135,7 @@
     },
     {
      "rule_id": "OPE-04-D2",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Titel ist kein Platzhalter",
      "test_type": "D",
      "implementation": "title_not_placeholder",
@@ -6197,7 +6216,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6285,7 +6305,7 @@
    "title_de": "Lesezeichen, TOC, Seitenlabels",
    "principle": "operable",
    "guideline": "2.4 Navigable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -6578,7 +6598,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6663,7 +6684,7 @@
    "title_de": "Aussagekräftige Überschriften und Labels",
    "principle": "operable",
    "guideline": "2.4 Navigable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "S",
    "blocker": false,
    "report_only": false,
@@ -6685,7 +6706,7 @@
    "tested": true,
    "status": "pass",
    "t_score": null,
-   "s_score": 0.75,
+   "s_score": 1.0,
    "rules": [
     {
      "rule_id": "OPE-06-S1",
@@ -6694,7 +6715,7 @@
      "test_type": "S",
      "implementation": "semantic:heading_descriptive",
      "status": "pass",
-     "score": 0.75,
+     "score": 1.0,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -6727,18 +6748,18 @@
         "borderline": false
        },
        {
-        "item_id": "heading#106",
+        "item_id": "heading#63",
         "page": 2,
-        "element": "H1 #106 71 0 R (Document/H1)",
+        "element": "H2 #63 167 0 R (Document/H2)",
         "status": "scored",
-        "median": 1.0,
+        "median": 4.0,
         "scores": [
-         1
+         4
         ],
         "score_range": 0,
-        "rationale": "Die Überschrift '3 Listen' ist mehrdeutig und beschreibt den folgenden Inhalt nur sehr vage. Sie könnte als 'drei Listen' oder als nummerierte Überschrift 'Liste 3' verstanden werden, während der gezeigte Inhalt eine einzelne Liste mit drei Einträgen ist.",
-        "evidence": "Überschrift: '3 Listen' – Inhalt: '▪ Erster Listen-Eintrag ▪ Zweiter Listen-Eintrag ▪ Dritter Listen-Eintrag'",
-        "confidence": 0.8,
+        "rationale": "Die Überschrift benennt präzise das Thema des Abschnitts: eine Tabelle mit irregulärer Struktur und verbundenen Zellen. Sie ist beschreibend und passt zum folgenden Inhalt, der Kopfzellen einer solchen Tabelle zeigt.",
+        "evidence": "Überschrift: '2.2 Tabelle mit irregulärer Struktur (verbundene Zellen)'",
+        "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
@@ -6763,7 +6784,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6812,7 +6834,7 @@
    "tested": true,
    "status": "pass",
    "t_score": 1.0,
-   "s_score": 0.8333,
+   "s_score": 1.0,
    "rules": [
     {
      "rule_id": "OPE-07-D1",
@@ -7124,12 +7146,12 @@
     },
     {
      "rule_id": "OPE-07-S1",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Linkzweck ist aus Linktext und Kontext verständlich",
      "test_type": "S",
      "implementation": "semantic:link_purpose",
      "status": "pass",
-     "score": 0.8333,
+     "score": 1.0,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -7153,8 +7175,8 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Der Linktext enthält den vollständigen Titel des Abschnitts (2.1 Tabelle mit regulärer Struktur) und die Zielseite, sodass der Zweck ohne visuellen Kontext eindeutig verständlich ist.",
-        "evidence": "Linktext: '2.1 Tabelle mit regulärer Struktur ... 2', Ziel: page 2",
+        "rationale": "Der Linktext '2.1 Tabelle mit regulärer Struktur' benennt das Ziel eindeutig; die Punkte und die Seitenzahl sind typische Elemente eines Inhaltsverzeichnisses. Der Zweck ist allein aus dem Linktext klar erkennbar (SC 2.4.9).",
+        "evidence": "Linktext: '2.1 Tabelle mit regulärer Struktur' mit Ziel 'page 2'",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
@@ -7162,22 +7184,22 @@
         "borderline": false
        },
        {
-        "item_id": "link p1#5",
+        "item_id": "link p1#4",
         "page": 1,
-        "element": "Link #23 47 0 R (Document/TOC/TOCI/Link)",
+        "element": "Link #19 42 0 R (Document/TOC/TOCI/Link)",
         "status": "scored",
-        "median": 2.0,
+        "median": 4.0,
         "scores": [
-         2
+         4
         ],
         "score_range": 0,
-        "rationale": "Der Linktext '3 Listen' ist ohne visuellen Kontext mehrdeutig; erst mit dem Ziel (Seite 2) und der umgebenden Zeile wird der Zweck als Verweis auf eine Seite mit drei Listen erschließbar.",
-        "evidence": "Linktext: '3 Listen', Ziel: 'page 2', Zeile: '3 Listen ... 2'",
-        "confidence": 0.9,
+        "rationale": "Der Linktext enthält die Überschrift '2.2 Tabelle mit irregulärer Struktur' und die Seitenzahl '2', sodass der Zweck des Links (Navigation zu dieser Tabelle) allein aus dem Linktext eindeutig erkennbar ist.",
+        "evidence": "Linktext: '2.2 Tabelle mit irregulärer Struktur ... 2'; Ziel: page 2",
+        "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
-        "borderline": true
+        "borderline": false
        },
        {
         "item_id": "link p2#0",
@@ -7189,16 +7211,17 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Der Linktext ist die vollständige E-Mail-Adresse, die als solche erkennbar ist und direkt auf ein mailto-Ziel verweist. Der Kontext 'Fußzeile mit Kontaktdaten' bestätigt den Zweck. Daher ist der Linkzweck eindeutig verständlich.",
-        "evidence": "Linktext: me@leonrenner.com; Ziel: mailto:me@leonrenner.com; Zeile: Fußzeile mit Kontaktdaten",
-        "confidence": 1.0,
+        "rationale": "Der Linktext ist die E-Mail-Adresse me@leonrenner.com, die als mailto-Link dient. Der Zweck (Kontakt per E-Mail) ist aus dem Linktext allein eindeutig erkennbar, ohne visuellen Kontext.",
+        "evidence": "Linktext: me@leonrenner.com (aus /Contents), Ziel: mailto:me@leonrenner.com",
+        "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -7432,7 +7455,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -7627,7 +7651,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -7653,7 +7678,7 @@
    "title_de": "Zielgröße und Abstand",
    "principle": "operable",
    "guideline": "2.5 Input Modalities",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "D",
    "blocker": false,
    "report_only": false,
@@ -8029,7 +8054,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -8240,7 +8266,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -8288,7 +8315,7 @@
    "rules": [
     {
      "rule_id": "UND-03-D1",
-     "version": "1.1.0",
+     "version": "1.2.0",
      "title": "Keine verlorenen oder zerlegten Zeichen",
      "test_type": "D",
      "implementation": "diacritics_integrity",
@@ -8508,7 +8535,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -8641,7 +8669,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -8730,7 +8759,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -8795,7 +8825,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -8818,7 +8849,7 @@
    "title_de": "Vorhersehbare Interaktion",
    "principle": "understandable",
    "guideline": "3.2 Predictable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -8907,7 +8938,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -9023,7 +9055,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -9183,7 +9216,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -9209,7 +9243,7 @@
    "title_de": "Wiederholte Eingabe, Authentifizierung",
    "principle": "understandable",
    "guideline": "3.3 Input Assistance",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -9298,7 +9332,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -9524,7 +9559,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -9863,16 +9899,16 @@
    "calls": 5,
    "cached_responses": 35,
    "invalid_outputs": 0,
-   "input_tokens": 5344,
-   "output_tokens": 3436,
+   "input_tokens": 6616,
+   "output_tokens": 3787,
    "cost_usd": 0,
-   "credits": 0.00171024,
-   "unigpt_reported_cost": 0.005532,
+   "credits": 0.0019866,
+   "unigpt_reported_cost": 0.0064038,
    "proxy_cost_by_unit": {},
    "items_genai": 40,
    "items_deterministic": 0,
    "items_repeated": 0,
-   "items_borderline": 4
+   "items_borderline": 3
   },
   "calls": [
    {
@@ -10328,7 +10364,7 @@
    {
     "rule": "PER-17-S1",
     "rule_version": "1.0.0",
-    "item": "p2 run25",
+    "item": "p2 run12",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -10338,20 +10374,20 @@
      "max_tokens": 4000,
      "response_format": "json_object",
      "finish_reason": "stop",
-     "reasoning_tokens": 866,
-     "credits": 0.00035952,
-     "unigpt_reported_cost": 0.0013625999999999998
+     "reasoning_tokens": 274,
+     "credits": 0.000196,
+     "unigpt_reported_cost": 0.0007856
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 6.038,
+    "latency_s": 1.926,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "PER-17-S1",
     "rule_version": "1.0.0",
-    "item": "fig#40",
+    "item": "p2 run38",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -10360,21 +10396,20 @@
      "temperature": 0.0,
      "max_tokens": 4000,
      "response_format": "json_object",
-     "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 244,
-     "credits": 0.00018872,
-     "unigpt_reported_cost": 0.0005587999999999999
+     "reasoning_tokens": 340,
+     "credits": 0.00022036,
+     "unigpt_reported_cost": 0.0008816
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 2.924,
+    "latency_s": 2.83,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "PER-19-S1",
-    "rule_version": "1.2.0",
+    "rule_version": "1.3.0",
     "item": "page 1",
     "run": 0,
     "status": "ok",
@@ -10386,19 +10421,19 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 927,
-     "credits": 0.00049924,
-     "unigpt_reported_cost": 0.0016677999999999999
+     "reasoning_tokens": 1855,
+     "credits": 0.00077616,
+     "unigpt_reported_cost": 0.0026568
     },
-    "input_tokens": 1332,
-    "output_tokens": 1117,
+    "input_tokens": 1672,
+    "output_tokens": 1936,
     "cost_usd": 0.0,
-    "latency_s": 4.817,
-    "prompt_version": "eval-template-1.1/1.3"
+    "latency_s": 8.084,
+    "prompt_version": "eval-template-1.1/1.4"
    },
    {
     "rule": "PER-19-S1",
-    "rule_version": "1.2.0",
+    "rule_version": "1.3.0",
     "item": "page 2",
     "run": 0,
     "status": "ok",
@@ -10410,19 +10445,19 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 292,
-     "credits": 0.0003773,
-     "unigpt_reported_cost": 0.0012323
+     "reasoning_tokens": 290,
+     "credits": 0.00039466,
+     "unigpt_reported_cost": 0.0012943
     },
-    "input_tokens": 1643,
-    "output_tokens": 526,
+    "input_tokens": 1983,
+    "output_tokens": 418,
     "cost_usd": 0.0,
-    "latency_s": 2.816,
-    "prompt_version": "eval-template-1.1/1.3"
+    "latency_s": 2.377,
+    "prompt_version": "eval-template-1.1/1.4"
    },
    {
     "rule": "PER-19-S1",
-    "rule_version": "1.2.0",
+    "rule_version": "1.3.0",
     "item": "page 3",
     "run": 0,
     "status": "ok",
@@ -10434,15 +10469,15 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 586,
-     "credits": 0.00039452,
-     "unigpt_reported_cost": 0.0012938
+     "reasoning_tokens": 531,
+     "credits": 0.00040628,
+     "unigpt_reported_cost": 0.0013357999999999998
     },
-    "input_tokens": 1248,
-    "output_tokens": 785,
+    "input_tokens": 1588,
+    "output_tokens": 657,
     "cost_usd": 0.0,
-    "latency_s": 2.977,
-    "prompt_version": "eval-template-1.1/1.3"
+    "latency_s": 2.27,
+    "prompt_version": "eval-template-1.1/1.4"
    },
    {
     "rule": "OPE-04-S1",
@@ -10517,24 +10552,25 @@
    {
     "rule": "OPE-06-S1",
     "rule_version": "1.0.0",
-    "item": "heading#106",
+    "item": "heading#63",
     "run": 0,
     "status": "ok",
-    "cached": true,
+    "cached": false,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
      "max_tokens": 4000,
      "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 1716,
-     "credits": 0.00059052,
-     "unigpt_reported_cost": 0.0021485999999999996
+     "reasoning_tokens": 164,
+     "credits": 0.00015344,
+     "unigpt_reported_cost": 0.0004328
     },
-    "input_tokens": 0,
-    "output_tokens": 0,
+    "input_tokens": 560,
+    "output_tokens": 268,
     "cost_usd": 0.0,
-    "latency_s": 8.146,
+    "latency_s": 1.717,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
@@ -10543,7 +10579,7 @@
     "item": "heading#120",
     "run": 0,
     "status": "ok",
-    "cached": false,
+    "cached": true,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
@@ -10555,15 +10591,15 @@
      "credits": 0.00012544,
      "unigpt_reported_cost": 0.00033279999999999996
     },
-    "input_tokens": 542,
-    "output_tokens": 177,
+    "input_tokens": 0,
+    "output_tokens": 0,
     "cost_usd": 0.0,
     "latency_s": 0.866,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "OPE-07-S1",
-    "rule_version": "1.0.0",
+    "rule_version": "1.1.0",
     "item": "link p1#3",
     "run": 0,
     "status": "ok",
@@ -10573,21 +10609,22 @@
      "temperature": 0.0,
      "max_tokens": 4000,
      "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 572,
-     "credits": 0.00027104,
-     "unigpt_reported_cost": 0.0010376
+     "reasoning_tokens": 668,
+     "credits": 0.00033068,
+     "unigpt_reported_cost": 0.0009506
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 3.236,
-    "prompt_version": "eval-template-1.1/1.0"
+    "latency_s": 4.626,
+    "prompt_version": "eval-template-1.1/1.1"
    },
    {
     "rule": "OPE-07-S1",
-    "rule_version": "1.0.0",
-    "item": "link p1#5",
+    "rule_version": "1.1.0",
+    "item": "link p1#4",
     "run": 0,
     "status": "ok",
     "cached": false,
@@ -10598,19 +10635,19 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 734,
-     "credits": 0.00031374,
-     "unigpt_reported_cost": 0.0010053
+     "reasoning_tokens": 404,
+     "credits": 0.00025606,
+     "unigpt_reported_cost": 0.0006841
     },
-    "input_tokens": 579,
-    "output_tokens": 831,
+    "input_tokens": 813,
+    "output_tokens": 508,
     "cost_usd": 0.0,
-    "latency_s": 3.212,
-    "prompt_version": "eval-template-1.1/1.0"
+    "latency_s": 2.659,
+    "prompt_version": "eval-template-1.1/1.1"
    },
    {
     "rule": "OPE-07-S1",
-    "rule_version": "1.0.0",
+    "rule_version": "1.1.0",
     "item": "link p2#0",
     "run": 0,
     "status": "ok",
@@ -10620,16 +10657,17 @@
      "temperature": 0.0,
      "max_tokens": 4000,
      "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 331,
-     "credits": 0.00020636,
-     "unigpt_reported_cost": 0.0007925999999999999
+     "reasoning_tokens": 504,
+     "credits": 0.0002765,
+     "unigpt_reported_cost": 0.0007570999999999999
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 1.917,
-    "prompt_version": "eval-template-1.1/1.0"
+    "latency_s": 2.562,
+    "prompt_version": "eval-template-1.1/1.1"
    },
    {
     "rule": "OPE-08-S1",
@@ -10819,13 +10857,13 @@
   "status": "real_model"
  },
  "methodology": {
-  "catalog_version": "1.11.0",
-  "catalog_digest": "1cb2e8dc3900c7e9",
+  "catalog_version": "2.1.0",
+  "catalog_digest": "8f2a82076f351771",
   "rules": 116,
-  "scoring_config_version": "1.4.0",
-  "scoring_config_digest": "8e52130c02394d87",
+  "scoring_config_version": "1.6.0",
+  "scoring_config_digest": "652a51acb5b5f472",
   "scoring_config": {
-   "config_version": "1.4.0",
+   "config_version": "1.6.0",
    "weights": {
     "core": 3.0,
     "supplemental": 1.0
@@ -10857,7 +10895,8 @@
     "max_score_range": 1,
     "max_invalid_retries": 2,
     "min_confidence": 0.0,
-    "max_tokens": 1500
+    "max_tokens": 1500,
+    "max_tokens_cap": 16000
    },
    "sampling": {
     "seed": 20261104,
@@ -10915,7 +10954,7 @@
     "d_met": 0.95,
     "d_minor": 0.8,
     "s_minor": 0.5,
-    "strict_blockers": true
+    "strict_blockers": "deterministic"
    }
   },
   "sampling": {
@@ -10964,7 +11003,7 @@
   "Schnelldurchlauf (--depth quick): 1 GenAI-Lauf je Item und eine kleinere Stichprobe je Regel; die Streuung der Modellurteile ist nicht geprüft. Für belastbare Werte --depth deep (adaptiv) oder full."
  ],
  "manual_review": [],
- "deterministic_digest": "495cef7a34e294481531fbd529f74ca54fd0c4d03a4126fd0dfdb595d0a82f19",
+ "deterministic_digest": "5bd7ab883310d427059a5f2a97a0b1955ca44dbc0ce7571a2a324b99714c599e",
  "navigation": {
   "informative": true,
   "note": "Nicht Teil von T/S/Q und keine Anforderung aus Tabelle 3; misst Navigationshilfen für alle Lesenden.",

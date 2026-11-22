@@ -1,9 +1,9 @@
 {
  "report_schema_version": "1.4.0",
- "generated_at": "2026-11-21T14:47:56+00:00",
+ "generated_at": "2026-11-22T02:12:49+00:00",
  "input": {
   "file": "01030000000013.pdf",
-  "sha256": "59b5446bcd6c91986d2f80b9c544a57d18f15ca988529bfc65dc522d23d30540",
+  "sha256": "63320bf1dc75e492faca6fa1b9823b23a37aa3b6d8977c28d13a9ff686990f5d",
   "pages": 1,
   "pdf_version": "1.6",
   "standard": "ua1",
@@ -14,9 +14,9 @@
   "extraction_errors": []
  },
  "scores": {
-  "T": 0.9943,
-  "S": 0.92,
-  "Q": 0.9571,
+  "T": 1.0,
+  "S": 0.9053,
+  "Q": 0.9526,
   "q_status": "computed",
   "alpha": 0.5,
   "weights": {
@@ -26,13 +26,13 @@
   "coverage": {
    "core": 1.0,
    "core_counts": {
-    "applicable": 22,
-    "tested": 22
+    "applicable": 19,
+    "tested": 19
    },
    "supplemental": 1.0,
    "supplemental_counts": {
-    "applicable": 3,
-    "tested": 3
+    "applicable": 6,
+    "tested": 6
    },
    "overall": 1.0,
    "technical": 1.0,
@@ -43,17 +43,17 @@
   "conformance_status_strict": "baseline_not_met",
   "S_basis": {
    "rules_scored": 18,
-   "items_scored": 32,
+   "items_scored": 34,
    "items_inconclusive": 0,
-   "items_genai": 32,
+   "items_genai": 34,
    "items_deterministic": 0,
-   "items_borderline": 7,
+   "items_borderline": 8,
    "items_repeated": 0
   }
  },
- "conformance_status": "baseline_not_met",
+ "conformance_status": "baseline_met_with_findings",
  "conformance_disclaimer": "Der Konformitätsstatus ist eine Aussage dieses Evaluationsframeworks über die 43 synthetisierten Anforderungen. Er ist KEINE PDF/UA- oder WCAG-Zertifizierung. WCAG 3 ist ein Arbeitsentwurf; Bronze/Silver/Gold werden nicht als offizielle Stufen verwendet.",
- "headline_status": "baseline_not_met",
+ "headline_status": "baseline_met_with_findings",
  "integrity": {
   "performed": false,
   "status": "not_performed",
@@ -124,7 +124,7 @@
        "page": 1,
        "object": null,
        "element": "Figure #4 30 0 R (Document/Div/Sect/Figure)",
-       "evidence": "A close-up photo showing a hand using a gazelle horn tool to manipulate black and white threads in an al-Sadu weaving pr",
+       "evidence": "A close-up photo showing a hand using a gazelle horn tool to manipulate black and white threads on a traditional al-Sadu",
        "hint": null
       },
       {
@@ -214,8 +214,8 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Der Alternativtext beschreibt das konkrete Bild sehr detailliert: Er nennt den Bildtyp (close-up photo), das Motiv (hand), das Werkzeug (gazelle horn tool), die Aktion (manipulate threads), die Farben (black and white) und den Kontext (al-Sadu weaving process). Es handelt sich um eine vollständige inhaltliche Beschreibung ohne generische Platzhalter.",
-        "evidence": "A close-up photo showing a hand using a gazelle horn tool to manipulate black and white threads in an al-Sadu weaving process.",
+        "rationale": "Der Alternativtext beschreibt das konkrete Bild sehr detailliert: Er nennt den Bildtyp (close-up photo), das Motiv (Hand mit Werkzeug), das Werkzeug (gazelle horn tool), die Aktion (manipulate threads), die Farben (black and white) und den Kontext (traditional al-Sadu loom). Es handelt sich um eine vollständige, inhaltliche Beschreibung ohne generische Platzhalter.",
+        "evidence": "A close-up photo showing a hand using a gazelle horn tool to manipulate black and white threads on a traditional al-Sadu loom.",
         "confidence": 1.0,
         "reason": null,
         "method": "genai",
@@ -223,25 +223,26 @@
         "borderline": false
        },
        {
-        "item_id": "fig#12",
+        "item_id": "fig#6",
         "page": 1,
-        "element": "Figure #12 37 0 R (Document/Sect/Div/Sect/Figure)",
+        "element": "Figure #6 32 0 R (Document/Figure)",
         "status": "scored",
         "median": 4.0,
         "scores": [
          4
         ],
         "score_range": 0,
-        "rationale": "Der Alternativtext beschreibt das Bild detailliert und konkret: Er nennt den Bildtyp (Nahaufnahme), das Motiv (al-Sadu-Gewebe), die Farben (rot, schwarz, creme), die Struktur (vertikale Streifen) und das hervorgehobene Element (rotes Rechteck, geometrisches Sternsymbol). Damit ist er vollständig inhaltlich und auf das konkrete Bild bezogen.",
-        "evidence": "A close-up of a contemporary al-Sadu weaving featuring vertical stripes of red, black, and cream. A red bounding box highlights a geometric star symbol composed of intersecting diagonal lines within a cream-colored band.",
-        "confidence": 0.95,
+        "rationale": "Der Alternativtext beschreibt das konkrete Bild detailliert und inhaltlich, ohne generische Platzhalter.",
+        "evidence": "A close-up photo showing a hand using a gazelle horn tool to pack the weft threads of a black and white striped al-Sadu textile.",
+        "confidence": 1.0,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -386,34 +387,35 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Der Alternativtext beschreibt das Bild präzise und vollständig: Er nennt die Nahaufnahme, die Hand, das Gazellenhorn-Werkzeug, die Manipulation von schwarzen und weißen Fäden sowie den al-Sadu-Webprozess. Damit wird der Informationsgehalt und der Zweck des Bildes (Veranschaulichung des Webvorgangs mit dem Horn) äquivalent und angemessen knapp wiedergegeben.",
-        "evidence": "Alternativtext: \"A close-up photo showing a hand using a gazelle horn tool to manipulate black and white threads in an al-Sadu weaving process.\"",
-        "confidence": 0.98,
+        "rationale": "Der Alternativtext beschreibt präzise und vollständig, was im Bild zu sehen ist: eine Hand, die ein Gazellenhorn-Werkzeug benutzt, um schwarze und weiße Fäden auf einem traditionellen al-Sadu-Webstuhl zu manipulieren. Dies entspricht dem Informationsgehalt und Zweck des Bildes im Kontext der Bildunterschrift. Keine wesentlichen Informationen fehlen.",
+        "evidence": "Alternativtext: \"A close-up photo showing a hand using a gazelle horn tool to manipulate black and white threads on a traditional al-Sadu loom.\"",
+        "confidence": 1.0,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        },
        {
-        "item_id": "fig#6",
+        "item_id": "fig#12",
         "page": 1,
-        "element": "Figure #6 32 0 R (Document/Figure)",
+        "element": "Figure #12 37 0 R (Document/Sect/Div/Sect/Figure)",
         "status": "scored",
         "median": 4.0,
         "scores": [
          4
         ],
         "score_range": 0,
-        "rationale": "Der Alternativtext beschreibt das Bild präzise und vollständig: Er nennt die Nahaufnahme, die Hand, das Gazellenhorn-Werkzeug, die Tätigkeit des Packens der Schussfäden sowie das schwarz-weiß gestreifte al-Sadu-Textil. Dies entspricht exakt dem Informationsgehalt und Zweck des Bildes im Kontext der Abbildung 8.7a–c.",
-        "evidence": "Alternativtext: 'A close-up photo showing a hand using a gazelle horn tool to pack the weft threads of a black and white striped al-Sadu textile.' Kontext davor: 'Figure 8.7a–c A gazelle horn used in al-Sadu weaving.'",
-        "confidence": 0.98,
+        "rationale": "Der Alternativtext beschreibt das Bild präzise und vermittelt denselben Informationsgehalt und Zweck wie die Bildunterschrift: Er benennt die Nahaufnahme eines zeitgenössischen al-Sadu-Gewebes, die Farbstreifen und hebt das hervorgehobene Sternsymbol hervor. Damit ist er vollständig äquivalent und angemessen knapp.",
+        "evidence": "Alternativtext: 'A close-up of a contemporary al-Sadu weaving featuring vertical stripes of red, black, and cream. A red bounding box highlights a geometric star symbol composed of intersecting diagonal lines within a cream-colored band.' Bildunterschrift: 'Figure 8.8 Symbol of stars in contemporary al-Sadu weaving by Leila Yaser.'",
+        "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -515,7 +517,7 @@
     },
     {
      "rule_id": "PER-03-D2",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Artefakte sind korrekt gekennzeichnet und nicht verschachtelt",
      "test_type": "D",
      "implementation": "artifact_properties_valid",
@@ -747,8 +749,8 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Das Bild ist eindeutig informativ, da es einen spezifischen Webprozess (al-Sadu) zeigt. Es ist korrekt als Figure getaggt und nicht als Artefakt verborgen. Der Alternativtext beschreibt den Inhalt präzise und angemessen.",
-        "evidence": "Aktuelle Einstufung: informative Abbildung (Figure), Alternativtext: A close-up photo showing a hand using a gazelle horn tool to manipulate black and white threads in an al-Sadu weaving process.",
+        "rationale": "Das Bild zeigt einen informativen handwerklichen Vorgang (Weben mit einem Werkzeug) und ist daher korrekt als Figure eingestuft; der Alternativtext beschreibt den Inhalt angemessen.",
+        "evidence": "Aktuelle Einstufung: informative Abbildung (Figure), Alternativtext: 'A close-up photo showing a hand using a gazelle horn tool to manipulate black and white threads on a traditional al-Sadu loom.'",
         "confidence": 1.0,
         "reason": null,
         "method": "genai",
@@ -756,25 +758,26 @@
         "borderline": false
        },
        {
-        "item_id": "fig#6",
+        "item_id": "fig#12",
         "page": 1,
-        "element": "Figure #6 32 0 R (Document/Figure)",
+        "element": "Figure #12 37 0 R (Document/Sect/Div/Sect/Figure)",
         "status": "scored",
         "median": 4.0,
         "scores": [
          4
         ],
         "score_range": 0,
-        "rationale": "Das Bild zeigt einen informativen Ausschnitt eines handwerklichen Vorgangs und ist daher korrekt als Figure getaggt. Der Alternativtext beschreibt den Inhalt präzise. Eine Einstufung als dekoratives Artefakt wäre falsch.",
-        "evidence": "Aktuelle Einstufung: informative Abbildung (Figure), Alternativtext: A close-up photo showing a hand using a gazelle horn tool to pack the weft threads of a black and white striped al-Sadu textile.",
-        "confidence": 0.95,
+        "rationale": "Das Bild ist als informative Abbildung (Figure) getaggt und besitzt einen detaillierten Alternativtext, der das hervorgehobene geometrische Symbol beschreibt. Da das Bild spezifische Informationen vermittelt (Hervorhebung eines Symbols in einem Webstuhl), ist die Einstufung als Figure eindeutig richtig und nicht als dekoratives Artefakt verborgen.",
+        "evidence": "Alternativtext: 'A close-up of a contemporary al-Sadu weaving featuring vertical stripes of red, black, and cream. A red bounding box highlights a geometric star symbol composed of intersecting diagonal lines within a cream-colored band.'",
+        "confidence": 0.98,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -885,7 +888,7 @@
    "title_de": "Bildunterschriften",
    "principle": "perceivable",
    "guideline": "1.1 Text Alternatives",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -1076,7 +1079,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -1240,7 +1244,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -1349,7 +1354,7 @@
      "findings": [
       {
        "status": "pass",
-       "message": "/StructTreeRoot vorhanden; 22 Strukturelemente",
+       "message": "/StructTreeRoot vorhanden; 24 Strukturelemente",
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": "Catalog /StructTreeRoot",
@@ -1407,7 +1412,7 @@
      "status": "pass",
      "score": 1.0,
      "instances": {
-      "pass": 10,
+      "pass": 11,
       "fail": 0,
       "not_applicable": 0,
       "inconclusive": 0
@@ -1495,7 +1500,7 @@
       },
       {
        "status": "pass",
-       "message": "'P' (2×, Namespace http://iso.org/pdf/ssn)",
+       "message": "'P' (3×, Namespace http://iso.org/pdf/ssn)",
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
@@ -1506,6 +1511,16 @@
       {
        "status": "pass",
        "message": "'Sect' (3×, Namespace http://iso.org/pdf/ssn)",
+       "method": "structural:pikepdf+pdfminer",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "'Span' (1×, Namespace http://iso.org/pdf/ssn)",
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
@@ -1754,7 +1769,7 @@
       },
       {
        "status": "pass",
-       "message": "keine leeren Elemente unter 22",
+       "message": "keine leeren Elemente unter 24",
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
@@ -1820,7 +1835,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.1|6: 22 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.1|6: 24 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.1|6",
@@ -1830,7 +1845,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.1|7: 22 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.1|7: 24 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.1|7",
@@ -1850,7 +1865,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.1|12: 22 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.1|12: 24 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.1|12",
@@ -1938,9 +1953,9 @@
    "discrepancies": [],
    "applicable": true,
    "tested": true,
-   "status": "pass",
+   "status": "fail",
    "t_score": 1.0,
-   "s_score": 0.75,
+   "s_score": 0.5,
    "rules": [
     {
      "rule_id": "PER-07-D1",
@@ -1973,7 +1988,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": null,
-       "element": "Sect #3 49 0 R (Document/Div/Sect)",
+       "element": "Sect #3 51 0 R (Document/Div/Sect)",
        "evidence": null,
        "hint": null
       },
@@ -2003,7 +2018,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": null,
-       "element": "Sect #11 50 0 R (Document/Sect/Div/Sect)",
+       "element": "Sect #11 52 0 R (Document/Sect/Div/Sect)",
        "evidence": null,
        "hint": null
       }
@@ -2033,8 +2048,8 @@
      "title": "Gruppierung entspricht den inhaltlichen Abschnitten",
      "test_type": "S",
      "implementation": "semantic:grouping",
-     "status": "pass",
-     "score": 0.75,
+     "status": "fail",
+     "score": 0.5,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -2053,13 +2068,13 @@
         "page": 1,
         "element": null,
         "status": "scored",
-        "median": 3.0,
+        "median": 2.0,
         "scores": [
-         3
+         2
         ],
         "score_range": 0,
-        "rationale": "Die Gruppierung bildet die sichtbaren Abschnitte überwiegend sinnvoll ab: Die Überschrift, der Textabschnitt und die Abbildung 8.8 mit Caption sind korrekt gruppiert. Allerdings steht eine Abbildung (vermutlich Teil von Abbildung 8.7a–c) direkt unter dem Dokument ohne zugehörige Caption, während die Caption in einem separaten Div/Sect mit einer anderen Abbildung gruppiert ist. Dies ist eine kleine Abweichung von der vollständigen Abbildung der inhaltlichen Blöcke.",
-        "evidence": "Die erste Figure (Alt: 'A person's hand holding a curved, dark-colored gaz...') steht direkt unter Document, ohne zugehörige Caption, während die Caption 'Figure 8.7a–c A gazelle horn used in al-Sadu weaving.' in einem separaten Div/Sect mit einer anderen Figure steht.",
+        "rationale": "Die Gruppierung bildet die sichtbaren Abschnitte nur teilweise sinnvoll ab. Die Abbildungsgruppe 8.7a–c mit Caption ist korrekt in einem Div/Sect gruppiert, aber die erste Abbildung (links oben) und die dritte Abbildung (rechts oben) stehen direkt unter Document ohne Gruppierung. Zudem ist die Caption 'Figure 8.8' in einem Div/Sect innerhalb des Hauptabschnitts, während die zugehörige Abbildung außerhalb dieser Gruppe liegt. Dadurch sind die sichtbaren Blöcke nicht vollständig und konsistent abgebildet.",
+        "evidence": "Die Struktur zeigt: Document -> Figure (erste Abbildung) -> Div/Sect/Figure/Caption (8.7a–c) -> Figure (dritte Abbildung) -> Sect/H1/P/Div/Sect/Figure/Caption (8.8) -> P/P/Note/Note. Die Figure 8.8 ist nicht mit ihrer Caption in derselben Gruppe.",
         "confidence": 0.8,
         "reason": null,
         "method": "genai",
@@ -2067,7 +2082,8 @@
         "borderline": true
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2082,7 +2098,7 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": "plausible_risk"
     },
     {
      "rule_id": "PER-07-V1",
@@ -2125,7 +2141,7 @@
     }
    ],
    "action_hints": [],
-   "assessment": "met"
+   "assessment": "minor"
   },
   {
    "id": "PER-08",
@@ -2288,7 +2304,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2332,7 +2349,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.4.4|1: 22 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.4.4|1: 24 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.4.4|1",
@@ -2395,9 +2412,9 @@
    "discrepancies": [],
    "applicable": true,
    "tested": true,
-   "status": "pass",
+   "status": "fail",
    "t_score": 1.0,
-   "s_score": 1.0,
+   "s_score": 0.5,
    "rules": [
     {
      "rule_id": "PER-09-D1",
@@ -2599,7 +2616,7 @@
      "findings": [
       {
        "status": "pass",
-       "message": "0 von 5 Übergängen innerhalb einer Spalte springen nach oben (0%, Schwelle 20 %)",
+       "message": "0 von 6 Übergängen innerhalb einer Spalte springen nach oben (0%, Schwelle 20 %)",
        "method": "heuristic:layout",
        "page": 1,
        "object": null,
@@ -2674,8 +2691,8 @@
      "title": "Linearisierte Abfolge entspricht der Lesereihenfolge des Seitenbilds",
      "test_type": "S",
      "implementation": "semantic:reading_order",
-     "status": "pass",
-     "score": 1.0,
+     "status": "fail",
+     "score": 0.5,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -2694,21 +2711,22 @@
         "page": 1,
         "element": null,
         "status": "scored",
-        "median": 4.0,
+        "median": 2.0,
         "scores": [
-         4
+         2
         ],
         "score_range": 0,
-        "rationale": "Die linearisierte Abfolge entspricht der natürlichen Lesereihenfolge des zweispaltigen Seitenlayouts: Zuerst die linke Spalte (Bildunterschrift Fig. 8.7a–c, Überschrift, Absatz), dann die rechte Spalte (Bildunterschrift Fig. 8.8, Absatz). Es gibt keine Reihenfolgefehler oder Vermischungen.",
-        "evidence": "Die Datenreihenfolge ist: Caption Fig. 8.7a–c, H1, P, Caption Fig. 8.8, P – dies entspricht der visuellen Anordnung von links oben nach rechts unten.",
+        "rationale": "Die linearisierte Abfolge weist einen groben Reihenfolgefehler auf: Die Bildunterschrift zu Abbildung 8.8 ist nach dem ersten Textabsatz platziert, obwohl sie im Seitenlayout oben rechts steht und vor dem Text gelesen werden sollte. Die übrigen Elemente (Bildunterschrift 8.7, Überschrift, Text) sind in der richtigen Reihenfolge.",
+        "evidence": "Figure 8.8 Symbol of stars in contemporary al-Sadu weaving by Leila Yaser. erscheint in den Daten nach dem ersten P-Element, obwohl sie im Bild oben rechts positioniert ist.",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
-        "borderline": false
+        "borderline": true
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2723,11 +2741,11 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": "plausible_risk"
     }
    ],
    "action_hints": [],
-   "assessment": "met"
+   "assessment": "minor"
   },
   {
    "id": "PER-10",
@@ -2758,7 +2776,7 @@
    "tested": true,
    "status": "pass",
    "t_score": 1.0,
-   "s_score": 0.75,
+   "s_score": 1.0,
    "rules": [
     {
      "rule_id": "PER-10-D1",
@@ -2777,7 +2795,7 @@
      "findings": [
       {
        "status": "pass",
-       "message": "2 P-Elemente bei 1861 Textzeichen",
+       "message": "3 P-Elemente bei 1861 Textzeichen",
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
@@ -2822,7 +2840,7 @@
      "test_type": "S",
      "implementation": "semantic:paragraphs",
      "status": "pass",
-     "score": 0.75,
+     "score": 1.0,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -2841,21 +2859,22 @@
         "page": 1,
         "element": null,
         "status": "scored",
-        "median": 3.0,
+        "median": 4.0,
         "scores": [
-         3
+         4
         ],
         "score_range": 0,
-        "rationale": "Der zusammenhängende Absatz wurde fälschlich in zwei P-Elemente geteilt, wobei die Trennung mitten im Satz erfolgt. Da nur eine Absatzgrenze betroffen ist, liegt eine kleine Abweichung vor.",
-        "evidence": "P1 endet mit '...could not be commercialized in the same way that other' und P2 beginnt mit 'objects—such as kilims...' – der Absatz wurde mitten im Satz getrennt.",
+        "rationale": "Die drei P-Elemente entsprechen den im Bild sichtbaren Absätzen. Es gibt keine fälschlich getrennten oder zusammengelegten Absätze.",
+        "evidence": "P1 endet mit 'other', P2 beginnt mit 'objects—such as', P2 endet mit 'thing.', P3 beginnt mit 'The natural environment' – jeweils korrekte Absatzgrenzen.",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
-        "borderline": true
+        "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2882,7 +2901,7 @@
    "title_de": "Listen",
    "principle": "perceivable",
    "guideline": "1.3 Adaptable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -3017,7 +3036,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3167,7 +3187,7 @@
    "title_de": "Tabellen und Zellbeziehungen",
    "principle": "perceivable",
    "guideline": "1.3 Adaptable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -3348,7 +3368,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3386,7 +3407,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3590,7 +3612,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3698,7 +3721,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3844,7 +3868,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3886,9 +3911,9 @@
    "discrepancies": [],
    "applicable": true,
    "tested": true,
-   "status": "fail",
+   "status": "pass",
    "t_score": null,
-   "s_score": 0.6667,
+   "s_score": 1.0,
    "rules": [
     {
      "rule_id": "PER-17-D1",
@@ -3937,8 +3962,8 @@
      "title": "Farbkodierte Bedeutung hat eine Text- oder Symbolalternative",
      "test_type": "S",
      "implementation": "semantic:color_meaning",
-     "status": "fail",
-     "score": 0.6667,
+     "status": "pass",
+     "score": 1.0,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -3980,8 +4005,8 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Das Bild enthält keine farbkodierte Bedeutung, die eine Text- oder Symbolalternative erfordert. Die schwarzen und weißen Fäden sind Teil des dargestellten Webprozesses, nicht Träger einer separaten Information. Der Alternativtext beschreibt das Bild vollständig, ohne auf eine farbabhängige Bedeutung zu verweisen.",
-        "evidence": "Alternativtext: 'A close-up photo showing a hand using a gazelle horn tool to manipulate black and white threads in an al-Sadu weaving process.'",
+        "rationale": "Die Bedeutung des Bildes ist nicht farbkodiert; es handelt sich um eine Fotografie eines Webvorgangs. Der Alternativtext beschreibt das Bild vollständig, sodass die Bedeutung ohne Farbwahrnehmung erschließbar ist.",
+        "evidence": "Alternativtext: 'A close-up photo showing a hand using a gazelle horn tool to manipulate black and white threads on a traditional al-Sadu loom.'",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
@@ -3989,17 +4014,17 @@
         "borderline": false
        },
        {
-        "item_id": "fig#12",
+        "item_id": "fig#6",
         "page": 1,
-        "element": "Figure #12 37 0 R (Document/Sect/Div/Sect/Figure)",
+        "element": "Figure #6 32 0 R (Document/Figure)",
         "status": "scored",
-        "median": 0.0,
+        "median": 4.0,
         "scores": [
-         0
+         4
         ],
         "score_range": 0,
-        "rationale": "Die Bedeutung des roten Begrenzungsrahmens (Hervorhebung eines Symbols) ist ausschließlich über die Farbe Rot kodiert. Es gibt keine Text- oder Symbolalternative, die diese Bedeutung ohne Farbwahrnehmung erschließbar macht.",
-        "evidence": "A red bounding box highlights a geometric star symbol",
+        "rationale": "Das Bild enthält keine farbkodierte Bedeutung; die Farben Schwarz und Weiß sind Teil des Musters, aber nicht informationstragend. Der Alternativtext beschreibt das Bild ausreichend, sodass die Bedeutung ohne Farbwahrnehmung erschließbar ist.",
+        "evidence": "Alternativtext: 'A close-up photo showing a hand using a gazelle horn tool to pack the weft threads of a black and white striped al-Sadu textile.'",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
@@ -4007,7 +4032,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4020,11 +4046,11 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": "plausible_risk"
+     "evidence_class": null
     }
    ],
    "action_hints": [],
-   "assessment": "minor"
+   "assessment": "met"
   },
   {
    "id": "PER-18",
@@ -4314,7 +4340,7 @@
    "rules": [
     {
      "rule_id": "PER-19-D1",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Alle verwendeten Zeichen haben eine Unicode-Abbildung",
      "test_type": "D",
      "implementation": "unicode_mapping",
@@ -4390,7 +4416,7 @@
     },
     {
      "rule_id": "PER-19-D2",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Seiten mit Bildinhalt haben eine Textschicht",
      "test_type": "D",
      "implementation": "text_layer_present",
@@ -4433,7 +4459,7 @@
     },
     {
      "rule_id": "PER-19-D3",
-     "version": "1.1.0",
+     "version": "1.3.0",
      "title": "Extrahierbarer Text entspricht dem Seitenbild (OCR-Abgleich)",
      "test_type": "D",
      "implementation": "text_matches_image",
@@ -4448,7 +4474,7 @@
      "findings": [
       {
        "status": "pass",
-       "message": "99% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng)",
+       "message": "99% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng+deu)",
        "method": "ocr:tesseract",
        "page": 1,
        "object": null,
@@ -4477,7 +4503,7 @@
     },
     {
      "rule_id": "PER-19-S1",
-     "version": "1.2.0",
+     "version": "1.3.0",
      "title": "Text der Seite ist korrekt und vollständig extrahierbar",
      "test_type": "S",
      "implementation": "semantic:text_image",
@@ -4506,16 +4532,17 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder. Alle Abbildungen sind getaggt und mit Alternativtext versehen, sodass Text in Abbildungen abgedeckt ist. Es sind keine Fehler wie Zeichenmüll, zerstückelte Wörter oder fehlende Textpassagen erkennbar.",
-        "evidence": "Der extrahierte Text enthält alle sichtbaren Textpassagen inklusive Überschriften, Fußnoten und Bildunterschriften ohne erkennbare Fehler.",
-        "confidence": 1.0,
+        "rationale": "Keine Fehler: Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Die Bildunterschriften und Fußnoten sind enthalten, und der Text in den getaggten Abbildungen ist durch Alternativtext abgedeckt. Es wurden keine OCR-Fehler oder fehlenden wesentlichen Informationen festgestellt.",
+        "evidence": "Der extrahierte Text enthält den vollständigen Fließtext (z.B. 'Perhaps the main reason for the uniqueness of al-Sadu weaving...'), die Fußnoten 24 und 25 sowie die Bildunterschriften 'Figure 8.7a–c A gazelle horn used in al-Sadu weaving.' und 'Figure 8.8 Symbol of stars in contemporary al-Sadu weaving by Leila Yaser.'",
+        "confidence": 0.98,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4839,7 +4866,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4910,7 +4938,7 @@
        "method": "structural:pikepdf",
        "page": 1,
        "object": "Annot p1#0",
-       "element": "Link #15 40 0 R (Document/Sect/P/Link)",
+       "element": "Link #17 42 0 R (Document/Sect/P/Link)",
        "evidence": null,
        "hint": null
       },
@@ -4920,7 +4948,7 @@
        "method": "structural:pikepdf",
        "page": 1,
        "object": "Annot p1#1",
-       "element": "Link #16 41 0 R (Document/Sect/P/Link)",
+       "element": "Link #18 43 0 R (Document/Sect/P/Link)",
        "evidence": null,
        "hint": null
       },
@@ -4930,7 +4958,7 @@
        "method": "structural:pikepdf",
        "page": 1,
        "object": "Annot p1#2",
-       "element": "Link #17 42 0 R (Document/Sect/P/Link)",
+       "element": "Link #19 44 0 R (Document/Sect/P/Link)",
        "evidence": null,
        "hint": null
       }
@@ -5004,7 +5032,7 @@
    "title_de": "Zeitlimits und Bewegung",
    "principle": "operable",
    "guideline": "2.2 Enough Time",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -5089,7 +5117,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -5264,7 +5293,7 @@
     },
     {
      "rule_id": "OPE-04-D2",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Titel ist kein Platzhalter",
      "test_type": "D",
      "implementation": "title_not_placeholder",
@@ -5345,7 +5374,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -5433,7 +5463,7 @@
    "title_de": "Lesezeichen, TOC, Seitenlabels",
    "principle": "operable",
    "guideline": "2.4 Navigable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -5626,7 +5656,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -5691,7 +5722,7 @@
    "title_de": "Aussagekräftige Überschriften und Labels",
    "principle": "operable",
    "guideline": "2.4 Navigable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "S",
    "blocker": false,
    "report_only": false,
@@ -5755,7 +5786,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -5802,9 +5834,9 @@
    "discrepancies": [],
    "applicable": true,
    "tested": true,
-   "status": "fail",
-   "t_score": 0.8889,
-   "s_score": 0.6667,
+   "status": "pass",
+   "t_score": 1.0,
+   "s_score": 0.75,
    "rules": [
     {
      "rule_id": "OPE-07-D1",
@@ -5827,7 +5859,7 @@
        "method": "structural:pikepdf",
        "page": 1,
        "object": "Annot p1#0",
-       "element": "Link #15 40 0 R (Document/Sect/P/Link)",
+       "element": "Link #17 42 0 R (Document/Sect/P/Link)",
        "evidence": null,
        "hint": null
       },
@@ -5837,7 +5869,7 @@
        "method": "structural:pikepdf",
        "page": 1,
        "object": "Annot p1#1",
-       "element": "Link #16 41 0 R (Document/Sect/P/Link)",
+       "element": "Link #18 43 0 R (Document/Sect/P/Link)",
        "evidence": null,
        "hint": null
       },
@@ -5847,7 +5879,7 @@
        "method": "structural:pikepdf",
        "page": 1,
        "object": "Annot p1#2",
-       "element": "Link #17 42 0 R (Document/Sect/P/Link)",
+       "element": "Link #19 44 0 R (Document/Sect/P/Link)",
        "evidence": null,
        "hint": null
       }
@@ -5877,21 +5909,21 @@
      "title": "Linkziele sind gültig",
      "test_type": "D",
      "implementation": "link_targets_valid",
-     "status": "fail",
-     "score": 0.6667,
+     "status": "pass",
+     "score": 1.0,
      "instances": {
-      "pass": 2,
-      "fail": 1,
+      "pass": 3,
+      "fail": 0,
       "not_applicable": 0,
       "inconclusive": 0
      },
      "findings": [
       {
-       "status": "fail",
-       "message": "Ziel: named destination 'Ch08.indd:Anchor 8:21' not found",
+       "status": "pass",
+       "message": "Ziel: page 1",
        "method": "structural:pikepdf",
        "page": 1,
-       "object": "Annot p1#1",
+       "object": "Annot p1#0",
        "element": null,
        "evidence": null,
        "hint": null
@@ -5901,7 +5933,7 @@
        "message": "Ziel: page 1",
        "method": "structural:pikepdf",
        "page": 1,
-       "object": "Annot p1#0",
+       "object": "Annot p1#1",
        "element": null,
        "evidence": null,
        "hint": null
@@ -5932,16 +5964,16 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": "confirmed"
+     "evidence_class": null
     },
     {
      "rule_id": "OPE-07-S1",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Linkzweck ist aus Linktext und Kontext verständlich",
      "test_type": "S",
      "implementation": "semantic:link_purpose",
-     "status": "fail",
-     "score": 0.6667,
+     "status": "pass",
+     "score": 0.75,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -5958,16 +5990,16 @@
        {
         "item_id": "link p1#0",
         "page": 1,
-        "element": "Link #15 40 0 R (Document/Sect/P/Link)",
+        "element": "Link #17 42 0 R (Document/Sect/P/Link)",
         "status": "scored",
-        "median": 2.0,
+        "median": 3.0,
         "scores": [
-         2
+         3
         ],
         "score_range": 0,
-        "rationale": "Der Linktext '24' ist eine reine Zahl und ohne visuellen Kontext nicht als Fußnotenverweis erkennbar. Aus der umgebenden Zeile 'environment.24' lässt sich jedoch erschließen, dass es sich um eine Fußnote handelt, daher ist der Zweck aus dem Kontext ableitbar, aber der Linktext selbst bleibt unklar.",
-        "evidence": "Linktext: '24'; Zeile: 'symbols that reflect astronomical elements and the desert environment.24 Quite frequently, al-'; Ziel: page 1",
-        "confidence": 0.9,
+        "rationale": "Der Linktext '24' allein ist nicht aussagekräftig, aber zusammen mit dem programmatischen Kontext (umgebender Absatz, in dem die Fußnote referenziert wird) ist der Zweck eindeutig als Verweis auf die Fußnote 24 erkennbar. Dies entspricht der Rubrik 3 (Fußnotenzeichen nach einem Satz).",
+        "evidence": "Linktext: '24'; /Contents: 'Footnote 24 (PDF page 1)'; umgebender Absatz enthält 'stars,” 24 fig. 8.8'",
+        "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
@@ -5976,41 +6008,42 @@
        {
         "item_id": "link p1#1",
         "page": 1,
-        "element": "Link #16 41 0 R (Document/Sect/P/Link)",
+        "element": "Link #18 43 0 R (Document/Sect/P/Link)",
         "status": "scored",
-        "median": 4.0,
+        "median": 3.0,
         "scores": [
-         4
+         3
         ],
         "score_range": 0,
-        "rationale": "Der Linktext 'fig. 8.8' ist eine eindeutige Abbildungsreferenz. Der umgebende Satz 'Sadu symbols indicate constellations and stars (fig. 8.8)' macht den Zweck klar: Der Link führt zur Abbildung 8.8.",
-        "evidence": "Linktext: 'fig. 8.8'; Kontext: 'Sadu symbols indicate constellations and stars (fig. 8.8).'",
+        "rationale": "Der Linktext 'fig. 8.8' allein ist nicht aussagekräftig, aber zusammen mit dem umgebenden Satz 'Sadu symbols indicate constellations and stars (fig. 8.8).' ist der Zweck eindeutig: Es handelt sich um einen Verweis auf eine Abbildung, die die Symbole zeigt. Dies entspricht SC 2.4.4, da der programmatische Kontext den Zweck klar macht.",
+        "evidence": "Linktext: 'fig. 8.8'; umgebender Satz: 'Sadu symbols indicate constellations and stars (fig. 8.8).'",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
-        "borderline": false
+        "borderline": true
        },
        {
         "item_id": "link p1#2",
         "page": 1,
-        "element": "Link #17 42 0 R (Document/Sect/P/Link)",
+        "element": "Link #19 44 0 R (Document/Sect/P/Link)",
         "status": "scored",
-        "median": 2.0,
+        "median": 3.0,
         "scores": [
-         2
+         3
         ],
         "score_range": 0,
-        "rationale": "Der Linktext ist nur die Zahl '25', was allein keinen Zweck erkennen lässt. Im Kontext der umgebenden Zeile ist jedoch klar, dass es sich um eine Fußnotenreferenz handelt, sodass der Zweck (Aufruf der Fußnote 25) aus dem Kontext erschließbar ist. Der Linktext selbst bleibt unklar, daher entspricht dies Stufe 2.",
-        "evidence": "Linktext: '25'; umgebende Zeile: 'Sadu symbols indicate constellations and stars (fig. 8.8).25 In the vast sky of the pre-electric desert,'",
-        "confidence": 0.9,
+        "rationale": "Der Linktext '25' ist allein nicht aussagekräftig, aber zusammen mit dem programmatischen Kontext (umgebender Satz und /Contents 'Footnote 25') ist der Zweck eindeutig als Verweis auf die Fußnote 25 erkennbar. Dies entspricht einem Fußnotenzeichen nach einem Satz, wie in SC 2.4.4 zulässig.",
+        "evidence": "Linktext: '25'; /Contents: 'Footnote 25 (PDF page 1)'; umgebender Satz: 'Sadu symbols indicate constellations and stars (fig. 8.8).25'",
+        "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": true
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6023,7 +6056,7 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": "plausible_risk"
+     "evidence_class": null
     },
     {
      "rule_id": "OPE-07-V1",
@@ -6087,7 +6120,7 @@
     }
    ],
    "action_hints": [],
-   "assessment": "not_met"
+   "assessment": "met"
   },
   {
    "id": "OPE-08",
@@ -6206,7 +6239,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6304,7 +6338,7 @@
      "status": "pass",
      "score": 1.0,
      "instances": {
-      "pass": 2,
+      "pass": 3,
       "fail": 0,
       "not_applicable": 0,
       "inconclusive": 0
@@ -6316,6 +6350,16 @@
        "method": "structural:pikepdf",
        "page": 1,
        "object": "Annot p1#0",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "Aktivierung über A[]",
+       "method": "structural:pikepdf",
+       "page": 1,
+       "object": "Annot p1#1",
        "element": null,
        "evidence": null,
        "hint": null
@@ -6371,7 +6415,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6397,7 +6442,7 @@
    "title_de": "Zielgröße und Abstand",
    "principle": "operable",
    "guideline": "2.5 Input Modalities",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "D",
    "blocker": false,
    "report_only": false,
@@ -6609,7 +6654,7 @@
      "status": "pass",
      "score": 1.0,
      "instances": {
-      "pass": 2,
+      "pass": 3,
       "fail": 0,
       "not_applicable": 0,
       "inconclusive": 0
@@ -6627,12 +6672,22 @@
       },
       {
        "status": "pass",
-       "message": "wirksame Sprache en, erkannt en (Konfidenz 0.759)",
+       "message": "wirksame Sprache en, erkannt en (Konfidenz 0.646)",
        "method": "langid:stopwords",
        "page": 1,
        "object": null,
        "element": "P #14 39 0 R (Document/Sect/P)",
        "evidence": "objects—such as kilims , clothes, bags, blankets, and tablecloths—were in other ",
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "wirksame Sprache en, erkannt en (Konfidenz 0.821)",
+       "method": "langid:stopwords",
+       "page": 1,
+       "object": null,
+       "element": "P #15 40 0 R (Document/Sect/P)",
+       "evidence": "The natural environment of the nomadic tribe can be seen in al-Sadu designs, whi",
        "hint": null
       }
      ],
@@ -6670,8 +6725,8 @@
      "findings": [],
      "findings_truncated": false,
      "semantic": {
-      "applicable_items": 2,
-      "sampled_items": 2,
+      "applicable_items": 3,
+      "sampled_items": 3,
       "coverage": 1.0,
       "items": [
        {
@@ -6702,8 +6757,26 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Die wirksame Sprachangabe 'en' entspricht der tatsächlichen Sprache des Textes (Englisch). Es gibt keine Anzeichen für falsche oder fehlende Sprachauszeichnung.",
+        "rationale": "Die wirksame Sprachangabe ist 'en' und der Text ist vollständig in Englisch verfasst. Die Sprachauszeichnung ist inhaltlich korrekt.",
         "evidence": "Wirksame Sprachangabe: en; Text: 'objects—such as kilims , clothes, bags, blankets, and tablecloths—were in other parts of the world...'",
+        "confidence": 1.0,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       },
+       {
+        "item_id": "elem#15",
+        "page": 1,
+        "element": "P #15 40 0 R (Document/Sect/P)",
+        "status": "scored",
+        "median": 4.0,
+        "scores": [
+         4
+        ],
+        "score_range": 0,
+        "rationale": "Die Passage ist vollständig in englischer Sprache verfasst und die wirksame Sprachangabe ist 'en', was der tatsächlichen Sprache entspricht. Es gibt keine Hinweise auf abweichende oder gemischte Sprachpassagen.",
+        "evidence": "Wirksame Sprachangabe: en; Text: 'The natural environment of the nomadic tribe...'",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
@@ -6711,7 +6784,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6756,7 +6830,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.2|21: 22 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.2|21: 24 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.2|21",
@@ -6766,7 +6840,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.2|22: 22 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.2|22: 24 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.2|22",
@@ -6776,7 +6850,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.2|23: 22 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.2|23: 24 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.2|23",
@@ -6959,7 +7033,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -7007,7 +7082,7 @@
    "rules": [
     {
      "rule_id": "UND-03-D1",
-     "version": "1.1.0",
+     "version": "1.2.0",
      "title": "Keine verlorenen oder zerlegten Zeichen",
      "test_type": "D",
      "implementation": "diacritics_integrity",
@@ -7172,7 +7247,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -7286,7 +7362,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -7333,7 +7410,7 @@
    "tested": true,
    "status": "pass",
    "t_score": null,
-   "s_score": 0.75,
+   "s_score": 0.8333,
    "rules": [
     {
      "rule_id": "UND-05-S1",
@@ -7342,7 +7419,7 @@
      "test_type": "S",
      "implementation": "semantic:clear_language",
      "status": "pass",
-     "score": 0.75,
+     "score": 0.8333,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -7352,8 +7429,8 @@
      "findings": [],
      "findings_truncated": false,
      "semantic": {
-      "applicable_items": 2,
-      "sampled_items": 2,
+      "applicable_items": 3,
+      "sampled_items": 3,
       "coverage": 1.0,
       "items": [
        {
@@ -7384,16 +7461,35 @@
          3
         ],
         "score_range": 0,
-        "rationale": "Der Text ist überwiegend gut verständlich, weist jedoch einige Silbentrennungen und Fachbegriffe auf, die das Lesen leicht erschweren.",
-        "evidence": "Silbentrennungen wie 'writ - ten' und 'al- Sadu' sowie der Satz 'In the absence of writ - ten records, al-Sadu weavings become, thus, re - cords of memories embodied in a thing.'",
-        "confidence": 0.8,
+        "rationale": "Der Text ist für eine gebildete Zielgruppe gut verständlich, weist jedoch lange Sätze (durchschnittlich 26,7 Wörter) und einige Fachbegriffe (z.B. al-Sadu, kilims) auf, die ohne Vorwissen erschwerend wirken können. Die Wortlänge ist gering, was die Lesbarkeit unterstützt. Insgesamt gut verständlich, aber nicht durchgehend sehr klar.",
+        "evidence": "Mittlere Satzlänge 26,7 Wörter; Beispiel: 'In the absence of writ - ten records, al-Sadu weavings become, thus, re - cords of memories embodied in a thing.'",
+        "confidence": 0.7,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": true
+       },
+       {
+        "item_id": "elem#15",
+        "page": 1,
+        "element": "P #15 40 0 R (Document/Sect/P)",
+        "status": "scored",
+        "median": 4.0,
+        "scores": [
+         4
+        ],
+        "score_range": 0,
+        "rationale": "Der Text ist klar formuliert, verwendet verständliche Satzstrukturen und einen für die Zielgruppe angemessenen Wortschatz. Die mittlere Satzlänge von 16,6 Wörtern und die mittlere Wortlänge von 5,0 Zeichen deuten auf eine gute Lesbarkeit hin.",
+        "evidence": "Beispiel: 'In the vast sky of the pre-electric desert, the stars, the moon, and the sun had a great significance, being the main sources of orientation.'",
+        "confidence": 0.9,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -7458,7 +7554,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -7481,7 +7578,7 @@
    "title_de": "Vorhersehbare Interaktion",
    "principle": "understandable",
    "guideline": "3.2 Predictable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -7570,7 +7667,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -7686,7 +7784,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -7846,7 +7945,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -7872,7 +7972,7 @@
    "title_de": "Wiederholte Eingabe, Authentifizierung",
    "principle": "understandable",
    "guideline": "3.3 Input Assistance",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -7961,7 +8061,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -8187,7 +8288,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -8228,9 +8330,9 @@
     "profile_name": "PDF/UA-2 + Tagged PDF validation profile",
     "compliant": false,
     "version": "1.30.0",
-    "passed_rules": 1722,
-    "failed_rules": 5,
-    "failed_checks": 6,
+    "passed_rules": 1723,
+    "failed_rules": 4,
+    "failed_checks": 5,
     "rules_total": 1727
    }
   },
@@ -8369,7 +8471,7 @@
     "failed": 1,
     "description": "The value of \"pdfuaid:part\" shall be the part number of the International Standard to which the file conforms",
     "contexts": [
-     "root/document[0]/metadata[0](54 0 obj PDMetadata)/XMPPackage[0]/PDFUAIdentification[0]"
+     "root/document[0]/metadata[0](56 0 obj PDMetadata)/XMPPackage[0]/PDFUAIdentification[0]"
     ],
     "reason": "Konformitätskennzeichnung (pdfuaid) – keine der 43 Anforderungen; Status separat berichtet"
    },
@@ -8401,7 +8503,7 @@
     "failed": 1,
     "description": "The value of \"pdfuaid:rev\" shall be \"2024\"",
     "contexts": [
-     "root/document[0]/metadata[0](54 0 obj PDMetadata)/XMPPackage[0]/PDFUAIdentification[0]"
+     "root/document[0]/metadata[0](56 0 obj PDMetadata)/XMPPackage[0]/PDFUAIdentification[0]"
     ],
     "reason": "Konformitätskennzeichnung (pdfuaid) – keine der 43 Anforderungen; Status separat berichtet"
    },
@@ -8469,12 +8571,6 @@
     "ISO_14289_2|8.2.5.2|2",
     "The structure tree root shall contain a single Document structure element as its only child. The namespace for that element shall be specifi",
     "PER-06"
-   ],
-   [
-    "ua2",
-    "ISO_14289_2|8.8|1",
-    "All destinations whose target lies within the current document shall be structure destinations",
-    "OPE-05"
    ]
   ],
   "note": "Jede ausgeführte Validator-Regel ist über catalog/verapdf_mapping.yaml einer Anforderung zugeordnet oder unter 'unmapped' (mit Begründung) bzw. 'not_in_mapping' aufgeführt."
@@ -8499,19 +8595,19 @@
   "independence_warning": null,
   "warnings": [],
   "totals": {
-   "calls": 10,
-   "cached_responses": 22,
+   "calls": 3,
+   "cached_responses": 31,
    "invalid_outputs": 0,
-   "input_tokens": 9096,
-   "output_tokens": 8137,
+   "input_tokens": 4035,
+   "output_tokens": 1303,
    "cost_usd": 0,
-   "credits": 0.0035518,
-   "unigpt_reported_cost": 0.0100354,
+   "credits": 0.00092974,
+   "unigpt_reported_cost": 0.0029749,
    "proxy_cost_by_unit": {},
-   "items_genai": 32,
+   "items_genai": 34,
    "items_deterministic": 0,
    "items_repeated": 0,
-   "items_borderline": 7
+   "items_borderline": 8
   },
   "calls": [
    {
@@ -8544,7 +8640,7 @@
     "item": "fig#4",
     "run": 0,
     "status": "ok",
-    "cached": false,
+    "cached": true,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
@@ -8552,23 +8648,23 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 121,
-     "credits": 0.00017122,
-     "unigpt_reported_cost": 0.0003811
+     "reasoning_tokens": 127,
+     "credits": 0.00017402,
+     "unigpt_reported_cost": 0.0005063
     },
-    "input_tokens": 709,
-    "output_tokens": 257,
+    "input_tokens": 0,
+    "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 1.857,
+    "latency_s": 1.773,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "PER-01-S1",
     "rule_version": "1.0.0",
-    "item": "fig#12",
+    "item": "fig#6",
     "run": 0,
     "status": "ok",
-    "cached": false,
+    "cached": true,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
@@ -8576,14 +8672,14 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 892,
-     "credits": 0.00039634,
-     "unigpt_reported_cost": 0.0013003
+     "reasoning_tokens": 616,
+     "credits": 0.00029372,
+     "unigpt_reported_cost": 0.0009338
     },
-    "input_tokens": 723,
-    "output_tokens": 1054,
+    "input_tokens": 0,
+    "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 6.316,
+    "latency_s": 4.617,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
@@ -8616,7 +8712,7 @@
     "item": "fig#4",
     "run": 0,
     "status": "ok",
-    "cached": false,
+    "cached": true,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
@@ -8624,20 +8720,20 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 357,
-     "credits": 0.00024808,
-     "unigpt_reported_cost": 0.0006556
+     "reasoning_tokens": 341,
+     "credits": 0.00024136,
+     "unigpt_reported_cost": 0.0007467999999999999
     },
-    "input_tokens": 746,
-    "output_tokens": 513,
+    "input_tokens": 0,
+    "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 3.408,
+    "latency_s": 2.819,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "PER-02-S1",
     "rule_version": "1.0.0",
-    "item": "fig#6",
+    "item": "fig#12",
     "run": 0,
     "status": "ok",
     "cached": false,
@@ -8648,14 +8744,14 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 393,
-     "credits": 0.00027482,
-     "unigpt_reported_cost": 0.0008663
+     "reasoning_tokens": 341,
+     "credits": 0.0002751,
+     "unigpt_reported_cost": 0.0008672999999999999
     },
-    "input_tokens": 819,
-    "output_tokens": 572,
+    "input_tokens": 925,
+    "output_tokens": 520,
     "cost_usd": 0.0,
-    "latency_s": 3.227,
+    "latency_s": 3.544,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
@@ -8688,7 +8784,7 @@
     "item": "fig#4",
     "run": 0,
     "status": "ok",
-    "cached": false,
+    "cached": true,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
@@ -8696,20 +8792,20 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 328,
-     "credits": 0.00022918,
-     "unigpt_reported_cost": 0.0005881
+     "reasoning_tokens": 321,
+     "credits": 0.00022218,
+     "unigpt_reported_cost": 0.0006783
     },
-    "input_tokens": 723,
-    "output_tokens": 457,
+    "input_tokens": 0,
+    "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 2.499,
+    "latency_s": 2.567,
     "prompt_version": "eval-template-1.1/1.1"
    },
    {
     "rule": "PER-03-S1",
     "rule_version": "1.1.0",
-    "item": "fig#6",
+    "item": "fig#12",
     "run": 0,
     "status": "ok",
     "cached": false,
@@ -8720,14 +8816,14 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 248,
-     "credits": 0.00020608,
-     "unigpt_reported_cost": 0.0006208
+     "reasoning_tokens": 203,
+     "credits": 0.00020398,
+     "unigpt_reported_cost": 0.0006133
     },
-    "input_tokens": 726,
-    "output_tokens": 373,
+    "input_tokens": 737,
+    "output_tokens": 360,
     "cost_usd": 0.0,
-    "latency_s": 2.168,
+    "latency_s": 3.202,
     "prompt_version": "eval-template-1.1/1.1"
    },
    {
@@ -8784,7 +8880,7 @@
     "item": "document",
     "run": 0,
     "status": "ok",
-    "cached": false,
+    "cached": true,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
@@ -8792,14 +8888,14 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 3189,
-     "credits": 0.00113554,
-     "unigpt_reported_cost": 0.0035947
+     "reasoning_tokens": 2152,
+     "credits": 0.00085582,
+     "unigpt_reported_cost": 0.0029413
     },
-    "input_tokens": 1293,
-    "output_tokens": 3409,
+    "input_tokens": 0,
+    "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 17.022,
+    "latency_s": 17.881,
     "prompt_version": "eval-template-1.1/1.1"
    },
    {
@@ -8840,14 +8936,14 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 2328,
-     "credits": 0.00085078,
-     "unigpt_reported_cost": 0.0026928999999999994
+     "reasoning_tokens": 1853,
+     "credits": 0.00072142,
+     "unigpt_reported_cost": 0.0022308999999999996
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 10.536,
+    "latency_s": 9.853,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
@@ -8864,14 +8960,14 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 1184,
-     "credits": 0.00051002,
-     "unigpt_reported_cost": 0.0014759
+     "reasoning_tokens": 923,
+     "credits": 0.00043708,
+     "unigpt_reported_cost": 0.0014458
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 5.427,
+    "latency_s": 7.885,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
@@ -8904,7 +9000,7 @@
     "item": "fig#4",
     "run": 0,
     "status": "ok",
-    "cached": false,
+    "cached": true,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
@@ -8912,23 +9008,23 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 220,
-     "credits": 0.00018914,
-     "unigpt_reported_cost": 0.00044510000000000003
+     "reasoning_tokens": 491,
+     "credits": 0.0002583,
+     "unigpt_reported_cost": 0.0008073
     },
-    "input_tokens": 655,
-    "output_tokens": 348,
+    "input_tokens": 0,
+    "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 2.358,
+    "latency_s": 2.761,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "PER-17-S1",
     "rule_version": "1.0.0",
-    "item": "fig#12",
+    "item": "fig#6",
     "run": 0,
     "status": "ok",
-    "cached": false,
+    "cached": true,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
@@ -8936,19 +9032,19 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 222,
-     "credits": 0.00017962,
-     "unigpt_reported_cost": 0.00041109999999999996
+     "reasoning_tokens": 253,
+     "credits": 0.0001946,
+     "unigpt_reported_cost": 0.0005797999999999999
     },
-    "input_tokens": 669,
-    "output_tokens": 307,
+    "input_tokens": 0,
+    "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 1.779,
+    "latency_s": 3.701,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "PER-19-S1",
-    "rule_version": "1.2.0",
+    "rule_version": "1.3.0",
     "item": "page 1",
     "run": 0,
     "status": "ok",
@@ -8960,15 +9056,15 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 715,
-     "credits": 0.00052178,
-     "unigpt_reported_cost": 0.0011722999999999998
+     "reasoning_tokens": 235,
+     "credits": 0.00045066,
+     "unigpt_reported_cost": 0.0014943
     },
-    "input_tokens": 2033,
-    "output_tokens": 847,
+    "input_tokens": 2373,
+    "output_tokens": 423,
     "cost_usd": 0.0,
-    "latency_s": 3.875,
-    "prompt_version": "eval-template-1.1/1.3"
+    "latency_s": 3.192,
+    "prompt_version": "eval-template-1.1/1.4"
    },
    {
     "rule": "OPE-04-S1",
@@ -9044,7 +9140,7 @@
    },
    {
     "rule": "OPE-07-S1",
-    "rule_version": "1.0.0",
+    "rule_version": "1.1.0",
     "item": "link p1#0",
     "run": 0,
     "status": "ok",
@@ -9056,19 +9152,19 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 800,
-     "credits": 0.00033978,
-     "unigpt_reported_cost": 0.0010983
+     "reasoning_tokens": 240,
+     "credits": 0.00022708,
+     "unigpt_reported_cost": 0.0005805999999999999
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 3.788,
-    "prompt_version": "eval-template-1.1/1.0"
+    "latency_s": 2.368,
+    "prompt_version": "eval-template-1.1/1.1"
    },
    {
     "rule": "OPE-07-S1",
-    "rule_version": "1.0.0",
+    "rule_version": "1.1.0",
     "item": "link p1#1",
     "run": 0,
     "status": "ok",
@@ -9080,19 +9176,19 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 694,
-     "credits": 0.00030828,
-     "unigpt_reported_cost": 0.0009858
+     "reasoning_tokens": 609,
+     "credits": 0.00033544,
+     "unigpt_reported_cost": 0.0009676
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 5.086,
-    "prompt_version": "eval-template-1.1/1.0"
+    "latency_s": 3.909,
+    "prompt_version": "eval-template-1.1/1.1"
    },
    {
     "rule": "OPE-07-S1",
-    "rule_version": "1.0.0",
+    "rule_version": "1.1.0",
     "item": "link p1#2",
     "run": 0,
     "status": "ok",
@@ -9104,15 +9200,15 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 518,
-     "credits": 0.00026586,
-     "unigpt_reported_cost": 0.0008343
+     "reasoning_tokens": 554,
+     "credits": 0.0003192,
+     "unigpt_reported_cost": 0.0009096
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 2.721,
-    "prompt_version": "eval-template-1.1/1.0"
+    "latency_s": 4.156,
+    "prompt_version": "eval-template-1.1/1.1"
    },
    {
     "rule": "OPE-08-S1",
@@ -9176,14 +9272,38 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 153,
-     "credits": 0.0001631,
-     "unigpt_reported_cost": 0.0004673
+     "reasoning_tokens": 38,
+     "credits": 0.00012292,
+     "unigpt_reported_cost": 0.00032379999999999996
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 1.819,
+    "latency_s": 1.014,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "UND-01-S1",
+    "rule_version": "1.0.0",
+    "item": "elem#15",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 465,
+     "credits": 0.00024346,
+     "unigpt_reported_cost": 0.0007542999999999998
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 3.465,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
@@ -9272,27 +9392,51 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 985,
-     "credits": 0.00040894,
-     "unigpt_reported_cost": 0.0013453
+     "reasoning_tokens": 409,
+     "credits": 0.00024626,
+     "unigpt_reported_cost": 0.0007642999999999999
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 7.029,
+    "latency_s": 3.103,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "UND-05-S1",
+    "rule_version": "1.0.0",
+    "item": "elem#15",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 211,
+     "credits": 0.000182,
+     "unigpt_reported_cost": 0.0005348
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 1.797,
     "prompt_version": "eval-template-1.1/1.0"
    }
   ],
   "status": "real_model"
  },
  "methodology": {
-  "catalog_version": "1.11.0",
-  "catalog_digest": "1cb2e8dc3900c7e9",
+  "catalog_version": "2.1.0",
+  "catalog_digest": "8f2a82076f351771",
   "rules": 116,
-  "scoring_config_version": "1.4.0",
-  "scoring_config_digest": "8e52130c02394d87",
+  "scoring_config_version": "1.6.0",
+  "scoring_config_digest": "652a51acb5b5f472",
   "scoring_config": {
-   "config_version": "1.4.0",
+   "config_version": "1.6.0",
    "weights": {
     "core": 3.0,
     "supplemental": 1.0
@@ -9324,7 +9468,8 @@
     "max_score_range": 1,
     "max_invalid_retries": 2,
     "min_confidence": 0.0,
-    "max_tokens": 1500
+    "max_tokens": 1500,
+    "max_tokens_cap": 16000
    },
    "sampling": {
     "seed": 20261104,
@@ -9382,7 +9527,7 @@
     "d_met": 0.95,
     "d_minor": 0.8,
     "s_minor": 0.5,
-    "strict_blockers": true
+    "strict_blockers": "deterministic"
    }
   },
   "sampling": {
@@ -9431,7 +9576,7 @@
   "Schnelldurchlauf (--depth quick): 1 GenAI-Lauf je Item und eine kleinere Stichprobe je Regel; die Streuung der Modellurteile ist nicht geprüft. Für belastbare Werte --depth deep (adaptiv) oder full."
  ],
  "manual_review": [],
- "deterministic_digest": "18782a4e517fb06ae7d60d2e4a2ef65bdde5250c78891afe53952ca5ba4b5c8e",
+ "deterministic_digest": "8a7c5ec0c4a4d9110d604d907110d842dd6662a06bae3a8605f64e6af3230b8f",
  "navigation": {
   "informative": true,
   "note": "Nicht Teil von T/S/Q und keine Anforderung aus Tabelle 3; misst Navigationshilfen für alle Lesenden.",
@@ -9467,16 +9612,14 @@
   "wrong_target_examples": []
  },
  "evidence_summary": {
-  "confirmed": [
-   "OPE-07-D2"
-  ],
+  "confirmed": [],
   "plausible_risk": [
-   "PER-17-S1",
-   "OPE-07-S1"
+   "PER-07-S1",
+   "PER-09-S1"
   ],
   "unverified": [],
   "counts": {
-   "confirmed": 1,
+   "confirmed": 0,
    "plausible_risk": 2,
    "unverified": 0
   },

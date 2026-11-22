@@ -1,9 +1,9 @@
 {
  "report_schema_version": "1.4.0",
- "generated_at": "2026-11-21T14:39:11+00:00",
+ "generated_at": "2026-11-22T02:10:28+00:00",
  "input": {
   "file": "00_Abschlussbericht_FuE-Vorhaben-PerEpi-Final (1).pdf",
-  "sha256": "18f0446bead0b07ec55492f51ca44d30332640b0d63b21618eb6c1fa2144cc73",
+  "sha256": "e60198e1a0184d753c27d9d2885918fa4cb6d799348f7f6742a35763dee424f2",
   "pages": 47,
   "pdf_version": "1.7",
   "standard": "ua1",
@@ -14,9 +14,9 @@
   "extraction_errors": []
  },
  "scores": {
-  "T": 0.9888,
-  "S": 0.8609,
-  "Q": 0.9248,
+  "T": 0.9873,
+  "S": 0.8502,
+  "Q": 0.9187,
   "q_status": "computed",
   "alpha": 0.5,
   "weights": {
@@ -26,13 +26,13 @@
   "coverage": {
    "core": 1.0,
    "core_counts": {
-    "applicable": 26,
-    "tested": 26
+    "applicable": 20,
+    "tested": 20
    },
    "supplemental": 1.0,
    "supplemental_counts": {
-    "applicable": 5,
-    "tested": 5
+    "applicable": 11,
+    "tested": 11
    },
    "overall": 1.0,
    "technical": 1.0,
@@ -47,7 +47,7 @@
    "items_inconclusive": 0,
    "items_genai": 57,
    "items_deterministic": 0,
-   "items_borderline": 12,
+   "items_borderline": 14,
    "items_repeated": 0
   }
  },
@@ -203,7 +203,8 @@
         "borderline": true
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -357,7 +358,8 @@
         "borderline": true
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -599,7 +601,7 @@
     },
     {
      "rule_id": "PER-03-D2",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Artefakte sind korrekt gekennzeichnet und nicht verschachtelt",
      "test_type": "D",
      "implementation": "artifact_properties_valid",
@@ -858,7 +860,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -949,7 +952,7 @@
    "title_de": "Bildunterschriften",
    "principle": "perceivable",
    "guideline": "1.1 Text Alternatives",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -1140,7 +1143,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -1304,7 +1308,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2101,7 +2106,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2193,7 +2199,7 @@
    "tested": true,
    "status": "fail",
    "t_score": 0.9706,
-   "s_score": 0.8333,
+   "s_score": 1.0,
    "rules": [
     {
      "rule_id": "PER-08-D1",
@@ -2579,7 +2585,7 @@
      "test_type": "S",
      "implementation": "semantic:heading_levels",
      "status": "pass",
-     "score": 0.8333,
+     "score": 1.0,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -2594,8 +2600,8 @@
       "coverage": 0.1579,
       "items": [
        {
-        "item_id": "page 5",
-        "page": 5,
+        "item_id": "page 11",
+        "page": 11,
         "element": null,
         "status": "scored",
         "median": 4.0,
@@ -2603,8 +2609,8 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Die sichtbare Überschrift '2. Einleitung' ist als H1 getaggt und entspricht der visuellen Gliederung. Es gibt keine weiteren Überschriften auf der Seite, keine falschen Tags.",
-        "evidence": "Getaggte Überschrift: H1: 2. Einleitung; sichtbare Überschrift im Bild: '2. Einleitung'",
+        "rationale": "Die einzige sichtbare Überschrift der Seite ist korrekt als H1 getaggt und entspricht der visuellen Gliederung. Es gibt keine weiteren Überschriften, keine falschen Ebenen und keine fälschlich getaggten Texte.",
+        "evidence": "H1: '4. Durchführung, Arbeits- und Zeitplan' (Seite 10)",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
@@ -2612,22 +2618,22 @@
         "borderline": false
        },
        {
-        "item_id": "page 29",
-        "page": 29,
+        "item_id": "page 23",
+        "page": 23,
         "element": null,
         "status": "scored",
-        "median": 2.0,
+        "median": 4.0,
         "scores": [
-         2
+         4
         ],
         "score_range": 0,
-        "rationale": "Die Überschrift H2 'WP6' ist korrekt. Der als H3 getaggte Text 'Für WP6 wurde am' ist jedoch kein echter Überschriftstitel, sondern der Beginn eines Fließtextabsatzes, der mit 'erfolgreich an das Permed@dlr.de abgesendet...' fortgesetzt wird. Damit ist genau ein Text fälschlich als Überschrift getaggt.",
-        "evidence": "Getaggte Überschrift H3: 'Für WP6 wurde am'; im Text folgt direkt 'erfolgreich an das Permed@dlr.de abgesendet und der erfolgreiche Eingang bestätigt.'",
+        "rationale": "Die getaggte Überschrift WP3 ist eine echte Überschrift und auf Ebene H2 korrekt eingeordnet, da WP2 auf einer früheren Seite ebenfalls als H2 getaggt ist. Die sichtbare Gliederung wird korrekt abgebildet.",
+        "evidence": "Getaggte Überschrift: H2: WP3; sichtbar als Abschnittsüberschrift 'WP3' im Text.",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
-        "borderline": true
+        "borderline": false
        },
        {
         "item_id": "page 32",
@@ -2648,7 +2654,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2737,7 +2744,7 @@
    "tested": true,
    "status": "fail",
    "t_score": 0.9772,
-   "s_score": 0.8333,
+   "s_score": 1.0,
    "rules": [
     {
      "rule_id": "PER-09-D1",
@@ -3165,7 +3172,7 @@
      "test_type": "S",
      "implementation": "semantic:reading_order",
      "status": "pass",
-     "score": 0.8333,
+     "score": 1.0,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -3198,26 +3205,8 @@
         "borderline": false
        },
        {
-        "item_id": "page 23",
-        "page": 23,
-        "element": null,
-        "status": "scored",
-        "median": 2.0,
-        "scores": [
-         2
-        ],
-        "score_range": 0,
-        "rationale": "Die linearisierte Abfolge entspricht nicht vollständig der Lesereihenfolge, da die Fußnote (URL) an zweiter Stelle vor dem zweiten Absatz, der Überschrift und dem letzten Absatz steht, obwohl sie im Seitenbild am unteren Rand nach dem Haupttext erscheint. Der Rest der Reihenfolge ist korrekt, daher liegt ein einzelner grober Reihenfolgefehler vor.",
-        "evidence": "Datenreihenfolge: [P] 'individuelles...', [P] 'https://neuroimage...', [P] 'Die Integration...', [H2] 'WP3', [P] 'Um das inverse...'. Im Bild steht die Fußnote 'https://neuroimage.usc.edu/brainstorm/Tutorials/Duneuro' am Seitenende nach dem letzten Absatz.",
-        "confidence": 0.7,
-        "reason": null,
-        "method": "genai",
-        "runs": 1,
-        "borderline": true
-       },
-       {
-        "item_id": "page 35",
-        "page": 35,
+        "item_id": "page 19",
+        "page": 19,
         "element": null,
         "status": "scored",
         "median": 4.0,
@@ -3225,16 +3214,35 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Die Textblöcke folgen exakt der natürlichen Lesereihenfolge des einspaltigen Seitenbilds von oben nach unten. Es gibt keine Spalten, Seitenleisten oder Bildunterschriften, die eine andere Reihenfolge erfordern würden.",
-        "evidence": "Die Reihenfolge der Blöcke im Strukturbaum (1. Juristen..., 2. WP2..., 3. WP3..., 4. Abweichungen..., 5. WP4...) entspricht der visuellen Anordnung im Bild.",
-        "confidence": 0.95,
+        "rationale": "Die Textblöcke im Strukturbaum folgen exakt der visuellen Lesereihenfolge von oben nach unten. Es gibt keine Spalten, Seitenleisten oder Bildunterschriften, die die Reihenfolge stören könnten.",
+        "evidence": "Die drei Absätze erscheinen im Strukturbaum in derselben Reihenfolge wie im Seitenbild: zuerst der obere Absatz (beginnend mit 'ähnliche Modellierung...'), dann der mittlere ('Innerhalb von PerEpi-WP2a,b...') und zuletzt der untere ('Diese theoretischen Erkenntnisse...').",
+        "confidence": 1.0,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       },
+       {
+        "item_id": "page 33",
+        "page": 33,
+        "element": null,
+        "status": "scored",
+        "median": 4.0,
+        "scores": [
+         4
+        ],
+        "score_range": 0,
+        "rationale": "Die linearisierte Abfolge entspricht exakt der natürlichen Lesereihenfolge des Seitenbilds: Überschrift, dann die Absätze, abschließend die Fußnote. Es gibt keine Spalten oder Seitenleisten, die vermischt werden könnten.",
+        "evidence": "Die Strukturbaum-Reihenfolge [H1] -> [P] -> [P] -> [P] -> [P] (Fußnote) entspricht der visuellen Anordnung auf der Seite.",
+        "confidence": 1.0,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3284,7 +3292,7 @@
    "tested": true,
    "status": "pass",
    "t_score": 1.0,
-   "s_score": 1.0,
+   "s_score": 0.9167,
    "rules": [
     {
      "rule_id": "PER-10-D1",
@@ -3348,7 +3356,7 @@
      "test_type": "S",
      "implementation": "semantic:paragraphs",
      "status": "pass",
-     "score": 1.0,
+     "score": 0.9167,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -3363,8 +3371,8 @@
       "coverage": 0.0682,
       "items": [
        {
-        "item_id": "page 7",
-        "page": 7,
+        "item_id": "page 6",
+        "page": 6,
         "element": null,
         "status": "scored",
         "median": 4.0,
@@ -3372,9 +3380,9 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Die drei P-Elemente entsprechen exakt den drei sichtbaren Absätzen im Bild. Es gibt keine fälschlich getrennten oder zusammengelegten Absätze.",
-        "evidence": "P1, P2 und P3 bilden die drei klar erkennbaren Textblöcke (WP2b, WP3, WP4) auf der Seite ab.",
-        "confidence": 0.95,
+        "rationale": "Alle sechs P-Elemente entsprechen den im Bild sichtbaren Absätzen. Es gibt keine fälschlich getrennten oder zusammengelegten Absätze; die Absatzgrenzen sind korrekt gesetzt.",
+        "evidence": "Die P-Elemente P1 bis P6 stimmen mit den im Bild erkennbaren Absätzen überein, jeweils durch Leerzeilen voneinander getrennt.",
+        "confidence": 1.0,
         "reason": null,
         "method": "genai",
         "runs": 1,
@@ -3399,25 +3407,26 @@
         "borderline": false
        },
        {
-        "item_id": "page 36",
-        "page": 36,
+        "item_id": "page 44",
+        "page": 44,
         "element": null,
         "status": "scored",
-        "median": 4.0,
+        "median": 3.0,
         "scores": [
-         4
+         3
         ],
         "score_range": 0,
-        "rationale": "Die Absatzgrenzen sind korrekt gesetzt. Die sichtbaren Absätze im Bild entsprechen den P-Elementen: P1, P2, P3, P5 und P6 sind eigenständige Absätze, und die Fußnote P4 ist als separater Block ausgezeichnet. Es gibt keine fälschlich getrennten oder zusammengelegten Absätze.",
-        "evidence": "Die P-Elemente P1, P2, P3, P5 und P6 bilden jeweils die im Bild sichtbaren Absätze; die Fußnote (P4) ist als eigenes Element vorhanden.",
+        "rationale": "Die Absatzgrenzen sind bis auf eine Ausnahme korrekt: Die Referenz von Radecke et al. (2025) wurde fälschlich in zwei Absätze (P4 und P5) geteilt.",
+        "evidence": "P4 endet mit 'Gross J, Wolters' und P5 beginnt mit 'CH, Sprenger A, Lencer R, ...' – im Bild ist dies ein zusammenhängender Absatz.",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
-        "borderline": false
+        "borderline": true
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3444,7 +3453,7 @@
    "title_de": "Listen",
    "principle": "perceivable",
    "guideline": "1.3 Adaptable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -3864,7 +3873,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4014,7 +4024,7 @@
    "title_de": "Tabellen und Zellbeziehungen",
    "principle": "perceivable",
    "guideline": "1.3 Adaptable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -4214,7 +4224,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4252,7 +4263,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4456,7 +4468,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4583,7 +4596,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4869,7 +4883,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4913,7 +4928,7 @@
    "tested": true,
    "status": "pass",
    "t_score": 1.0,
-   "s_score": 1.0,
+   "s_score": 0.8333,
    "rules": [
     {
      "rule_id": "PER-17-D1",
@@ -5103,7 +5118,7 @@
      "test_type": "S",
      "implementation": "semantic:color_meaning",
      "status": "pass",
-     "score": 1.0,
+     "score": 0.8333,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -5118,8 +5133,8 @@
       "coverage": 0.0366,
       "items": [
        {
-        "item_id": "p33 run40",
-        "page": 33,
+        "item_id": "p38 run5",
+        "page": 38,
         "element": null,
         "status": "scored",
         "median": 4.0,
@@ -5127,8 +5142,8 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Die Bedeutung des farbigen Texts (Link) ist auch ohne Farbwahrnehmung durch die Unterstreichung und die explizite URL als Text erkennbar. Die Farbe ist nicht das einzige Unterscheidungsmerkmal.",
-        "evidence": "Farbig abgesetzter Text: https://drks.de/search/de/trial/DRKS00029384 (im Bild blau und unterstrichen dargestellt)",
+        "rationale": "Die Farbe (Blau) wird nur für Links verwendet und ist zusätzlich durch Unterstreichung markiert. Es gibt keine farbliche Kodierung, die eine Bedeutung vermittelt, die ohne Farbwahrnehmung verloren ginge.",
+        "evidence": "Farbig abgesetzter Text: undErwachsenen(PerEpi)|BMG – blau unterstrichen, zusätzlich unterstrichen, keine farbliche Bedeutungskodierung.",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
@@ -5136,26 +5151,26 @@
         "borderline": false
        },
        {
-        "item_id": "p40 run27",
-        "page": 40,
+        "item_id": "p44 run11",
+        "page": 44,
         "element": null,
         "status": "scored",
-        "median": 4.0,
+        "median": 2.0,
         "scores": [
-         4
+         2
         ],
         "score_range": 0,
-        "rationale": "Die Bedeutung des farbig abgesetzten Textes ist vollständig durch den Textinhalt selbst erschließbar. Die blaue Farbe dient lediglich der visuellen Hervorhebung (z.B. als Link), trägt aber keine eigenständige Information, die ohne Farbwahrnehmung verloren ginge.",
-        "evidence": "Farbig abgesetzter Text: 'Fokale Epilepsie #21' – der Text selbst enthält die vollständige Bedeutung.",
-        "confidence": 0.95,
+        "rationale": "Die Bedeutung des blauen Texts (DOI-Link) ist überwiegend durch die Farbe kodiert. Die Unterstreichung stellt zwar einen zusätzlichen nicht-farblichen Hinweis dar, ist aber kein Text oder Symbol, das die Bedeutung 'Link' eindeutig vermittelt. Daher ist die Bedeutung nur teilweise ohne Farbwahrnehmung erschließbar.",
+        "evidence": "Der Text '10.3390/brainsci12010114' ist blau und unterstrichen. Die Unterstreichung ist ein zusätzlicher visueller Hinweis, aber es fehlt eine explizite Text- oder Symbolalternative.",
+        "confidence": 0.8,
         "reason": null,
         "method": "genai",
         "runs": 1,
-        "borderline": false
+        "borderline": true
        },
        {
-        "item_id": "p46 run15",
-        "page": 46,
+        "item_id": "p47 run31",
+        "page": 47,
         "element": null,
         "status": "scored",
         "median": 4.0,
@@ -5163,8 +5178,8 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Die Bedeutung des farbigen Texts (Hyperlink) ist durch die Unterstreichung und den URL-Text auch ohne Farbwahrnehmung vollständig erkennbar. Farbe ist nicht die einzige Kodierung.",
-        "evidence": "Der Text 'https://www.sci.utah.edu/~wolters/PaperWolters/2024/Erdbruegger_Dissertation.pdf' ist blau und unterstrichen dargestellt; die Unterstreichung ist ein nicht-farbliches Merkmal.",
+        "rationale": "Die Bedeutung des farbigen Texts (Hyperlink) ist zusätzlich durch Unterstreichung kodiert, sodass sie ohne Farbwahrnehmung erschließbar ist.",
+        "evidence": "Die URL http://www.sci.utah.edu/~wolters/PaperWolters/2021/MasterBuschermoehle.pdf ist blau und unterstrichen dargestellt.",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
@@ -5172,7 +5187,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -5479,7 +5495,7 @@
    "rules": [
     {
      "rule_id": "PER-19-D1",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Alle verwendeten Zeichen haben eine Unicode-Abbildung",
      "test_type": "D",
      "implementation": "unicode_mapping",
@@ -5575,7 +5591,7 @@
     },
     {
      "rule_id": "PER-19-D2",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Seiten mit Bildinhalt haben eine Textschicht",
      "test_type": "D",
      "implementation": "text_layer_present",
@@ -5618,7 +5634,7 @@
     },
     {
      "rule_id": "PER-19-D3",
-     "version": "1.1.0",
+     "version": "1.3.0",
      "title": "Extrahierbarer Text entspricht dem Seitenbild (OCR-Abgleich)",
      "test_type": "D",
      "implementation": "text_matches_image",
@@ -5633,52 +5649,52 @@
      "findings": [
       {
        "status": "pass",
-       "message": "92% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng)",
+       "message": "100% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng+deu)",
        "method": "ocr:tesseract",
        "page": 2,
        "object": null,
        "element": null,
-       "evidence": "nicht im Bild gefunden: ['forderkennzeichen', 'fordersumme', 'fur', 'munchen', 'munster', 'sahkotalo', 'stra']",
+       "evidence": null,
        "hint": null
       },
       {
        "status": "pass",
-       "message": "96% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng)",
+       "message": "100% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng+deu)",
        "method": "ocr:tesseract",
-       "page": 7,
+       "page": 15,
        "object": null,
        "element": null,
-       "evidence": "nicht im Bild gefunden: ['durchgefuhrt', 'durchzufuhren', 'fur', 'moglich', 'moglichst', 'uber', 'verfugung', 'zielintensitat']",
+       "evidence": null,
        "hint": null
       },
       {
        "status": "pass",
-       "message": "96% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng)",
+       "message": "99% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng+deu)",
        "method": "ocr:tesseract",
-       "page": 28,
+       "page": 31,
        "object": null,
        "element": null,
-       "evidence": "nicht im Bild gefunden: ['berucksichtigte', 'durchgefuhrt', 'fuhren', 'funf', 'fur', 'konnen', 'locher', 'minutigen']",
+       "evidence": "nicht im Bild gefunden: ['durchgefuhrt', 'munsteraner']",
        "hint": null
       },
       {
        "status": "pass",
-       "message": "99% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng)",
+       "message": "100% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng+deu)",
        "method": "ocr:tesseract",
-       "page": 40,
+       "page": 42,
        "object": null,
        "element": null,
-       "evidence": "nicht im Bild gefunden: ['erdbrugger', 'fur']",
+       "evidence": null,
        "hint": null
       },
       {
        "status": "pass",
-       "message": "94% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng)",
+       "message": "99% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng+deu)",
        "method": "ocr:tesseract",
-       "page": 41,
+       "page": 45,
        "object": null,
        "element": null,
-       "evidence": "nicht im Bild gefunden: ['fur', 'geforderten', 'moglichst']",
+       "evidence": "nicht im Bild gefunden: ['guven', 'moddel']",
        "hint": null
       }
      ],
@@ -5702,7 +5718,7 @@
     },
     {
      "rule_id": "PER-19-S1",
-     "version": "1.2.0",
+     "version": "1.3.0",
      "title": "Text der Seite ist korrekt und vollständig extrahierbar",
      "test_type": "S",
      "implementation": "semantic:text_image",
@@ -5722,8 +5738,8 @@
       "coverage": 0.0638,
       "items": [
        {
-        "item_id": "page 12",
-        "page": 12,
+        "item_id": "page 7",
+        "page": 7,
         "element": null,
         "status": "scored",
         "median": 4.0,
@@ -5731,26 +5747,8 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder, einschließlich der Seitenzahl. Es sind keine Fehler wie Zeichenmüll, fehlende Wörter oder falsche Zeichen erkennbar.",
-        "evidence": "Der Text 'die auch nur in die PerEpi-Diagnose...' und 'In den methodischen WPs2-4...' sowie die Seitenzahl '11' sind korrekt extrahiert.",
-        "confidence": 1.0,
-        "reason": null,
-        "method": "genai",
-        "runs": 1,
-        "borderline": false
-       },
-       {
-        "item_id": "page 28",
-        "page": 28,
-        "element": null,
-        "status": "scored",
-        "median": 4.0,
-        "scores": [
-         4
-        ],
-        "score_range": 0,
-        "rationale": "Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Es wurden keine Fehler wie zerstückelte Wörter, falsche Zeichen oder Dopplungen festgestellt.",
-        "evidence": "Der Text beginnt mit 'ein erfolgreiches EEG/MEG-Quellenanalyse gesteuertes invasives EEG (iEEG) in 2021 erreicht.' und endet mit '...dass eine geringere Winkeldifferenz (d.h. Unterschied zwischen dem injizierten Stromvektor in der' – dies entspricht dem sichtbaren Text auf der Seite.",
+        "rationale": "Keine Fehler: Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder.",
+        "evidence": "Der Text entspricht dem Seitenbild ohne erkennbare Abweichungen oder OCR-Fehler.",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
@@ -5758,8 +5756,8 @@
         "borderline": false
        },
        {
-        "item_id": "page 34",
-        "page": 34,
+        "item_id": "page 16",
+        "page": 16,
         "element": null,
         "status": "scored",
         "median": 4.0,
@@ -5767,16 +5765,35 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder. Es sind keine Fehler, Auslassungen oder zerstückelte Wörter erkennbar.",
-        "evidence": "Der Text beginnt mit 'sehr wenige Patienten so akzeptieren können...' und endet mit '...nur mit Unterstützung durch einen' – dies entspricht dem sichtbaren Text auf der Seite.",
+        "rationale": "Keine Fehler: Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder.",
+        "evidence": "Der Text der Seite (inkl. Seitenzahl 15) ist im extrahierten Text vollständig und ohne erkennbare OCR-Fehler vorhanden.",
         "confidence": 0.95,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       },
+       {
+        "item_id": "page 35",
+        "page": 35,
+        "element": null,
+        "status": "scored",
+        "median": 4.0,
+        "scores": [
+         4
+        ],
+        "score_range": 0,
+        "rationale": "Keine Fehler: Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Es wurden keine falschen Zeichen, fehlenden Wörter oder bedeutungsverändernden Abweichungen festgestellt.",
+        "evidence": "Der extrahierte Text entspricht exakt dem im Bild sichtbaren Text, einschließlich der Seitenzahl '34' und aller Absätze.",
+        "confidence": 0.98,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6170,7 +6187,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6455,7 +6473,7 @@
    "title_de": "Zeitlimits und Bewegung",
    "principle": "operable",
    "guideline": "2.2 Enough Time",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -6540,7 +6558,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6715,7 +6734,7 @@
     },
     {
      "rule_id": "OPE-04-D2",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Titel ist kein Platzhalter",
      "test_type": "D",
      "implementation": "title_not_placeholder",
@@ -6796,7 +6815,8 @@
         "borderline": true
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6874,7 +6894,7 @@
    "title_de": "Lesezeichen, TOC, Seitenlabels",
    "principle": "operable",
    "guideline": "2.4 Navigable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -7207,7 +7227,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -7272,7 +7293,7 @@
    "title_de": "Aussagekräftige Überschriften und Labels",
    "principle": "operable",
    "guideline": "2.4 Navigable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "S",
    "blocker": false,
    "report_only": false,
@@ -7294,7 +7315,7 @@
    "tested": true,
    "status": "pass",
    "t_score": null,
-   "s_score": 1.0,
+   "s_score": 0.9167,
    "rules": [
     {
      "rule_id": "OPE-06-S1",
@@ -7303,7 +7324,7 @@
      "test_type": "S",
      "implementation": "semantic:heading_descriptive",
      "status": "pass",
-     "score": 1.0,
+     "score": 0.9167,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -7318,17 +7339,17 @@
       "coverage": 0.1071,
       "items": [
        {
-        "item_id": "heading#178",
-        "page": 11,
-        "element": "H1 #178 318 0 R (Document/H1)",
+        "item_id": "heading#1",
+        "page": 1,
+        "element": "H1 #1 34 0 R (Document/H1)",
         "status": "scored",
         "median": 4.0,
         "scores": [
          4
         ],
         "score_range": 0,
-        "rationale": "Die Überschrift benennt präzise das Thema des Abschnitts: Durchführung, Arbeits- und Zeitplan. Der folgende Inhalt beschreibt die tatsächliche Durchführung, Ethik-Anträge und zeitliche Aspekte, was exakt zur Überschrift passt.",
-        "evidence": "Überschrift: '4. Durchführung, Arbeits- und Zeitplan'; Inhalt beginnt mit 'Für WP1 und WP5 wurden zunächst zu Projektbeginn erfolgreich Ethik-Anträge erarbeitet und genehmigt...' und erwähnt Zeiträume.",
+        "rationale": "Die Überschrift benennt präzise Thema und Zweck des Abschnitts: ein Abschlussbericht zu einem BMG-geförderten Forschungsvorhaben.",
+        "evidence": "Überschrift: 'Abschlussbericht zum BMG-geförderten Forschungsvorhaben'",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
@@ -7336,43 +7357,44 @@
         "borderline": false
        },
        {
-        "item_id": "heading#320",
-        "page": 31,
-        "element": "H2 #320 552 0 R (Document/H2)",
+        "item_id": "heading#323",
+        "page": 32,
+        "element": "H2 #323 555 0 R (Document/H2)",
         "status": "scored",
-        "median": 4.0,
+        "median": 3.0,
         "scores": [
-         4
+         3
         ],
         "score_range": 0,
-        "rationale": "Die Überschrift benennt das Thema des Abschnitts präzise: Es geht um Patientinnen und Patienten. Der folgende Inhalt beschreibt genau diese Gruppe, daher ist die Überschrift klar und zutreffend.",
-        "evidence": "Überschrift: 'Patientinnen und Patienten:' – der Inhalt beginnt mit 'Bei den rekrutierten Patientinnen und Patienten in WP1 in Münster...'",
-        "confidence": 0.9,
+        "rationale": "Die Überschrift benennt mit 'Mitarbeiter' ein konkretes Thema und mit 'andere Projekt-Aspekte' einen allgemeinen Rahmen. Sie ist beschreibend, aber nicht präzise, da der zweite Teil sehr vage bleibt und der Inhalt sich offenbar auf Personalthemen (Verhaltenskodex für Einstellung von Forschern) konzentriert.",
+        "evidence": "Überschrift: 'Mitarbeiter und andere Projekt-Aspekte:' – Inhalt beginnt mit 'Besonders durch WP5 vorangetrieben, wurden und werden ... alle Aspekte des Projekts weiter dem Europäischen Verhaltenskodex für die Einstellung von Forschern ...'",
+        "confidence": 0.8,
         "reason": null,
         "method": "genai",
         "runs": 1,
-        "borderline": false
+        "borderline": true
        },
        {
-        "item_id": "heading#586",
-        "page": 41,
-        "element": "H1 #586 286 0 R (Document/H1)",
+        "item_id": "heading#757",
+        "page": 46,
+        "element": "H2 #757 1107 0 R (Document/H2)",
         "status": "scored",
         "median": 4.0,
         "scores": [
          4
         ],
         "score_range": 0,
-        "rationale": "Die Überschrift benennt das Thema des Abschnitts präzise: Verwertung der Projektergebnisse, ergänzt um Nachhaltigkeit und Transferpotential. Der folgende Inhalt behandelt genau diese Verwertungsplanung, daher ist die Beschreibung eindeutig und zutreffend.",
-        "evidence": "Überschrift: '9. Verwertung der Projektergebnisse (Nachhaltigkeit / Transferpotential)'",
-        "confidence": 0.95,
+        "rationale": "Die Überschrift 'Masterarbeiten' benennt präzise das Thema des Abschnitts, der eine Liste von Masterarbeiten enthält.",
+        "evidence": "Überschrift: 'Masterarbeiten'; Inhalt: 'Jafarova, in preparation for submission, Master thesis...'",
+        "confidence": 1.0,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -7421,7 +7443,7 @@
    "tested": true,
    "status": "pass",
    "t_score": 1.0,
-   "s_score": 1.0,
+   "s_score": 0.8333,
    "rules": [
     {
      "rule_id": "OPE-07-D1",
@@ -7793,12 +7815,12 @@
     },
     {
      "rule_id": "OPE-07-S1",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Linkzweck ist aus Linktext und Kontext verständlich",
      "test_type": "S",
      "implementation": "semantic:link_purpose",
      "status": "pass",
-     "score": 1.0,
+     "score": 0.8333,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -7813,61 +7835,62 @@
       "coverage": 0.0222,
       "items": [
        {
-        "item_id": "link p29#0",
-        "page": 29,
-        "element": "Link #274 512 0 R (Document/P/Link)",
+        "item_id": "link p3#1",
+        "page": 3,
+        "element": "Link #62 421 0 R (Document/TOC/TOCI/Link)",
         "status": "scored",
         "median": 4.0,
         "scores": [
          4
         ],
         "score_range": 0,
-        "rationale": "Der Linktext ist die vollständige E-Mail-Adresse, die als mailto-Link fungiert. Der umgebende Satz macht den Zweck (E-Mail senden) eindeutig. Kein 'hier' oder 'mehr'.",
-        "evidence": "Linktext 'Permed@dlr.de' mit Ziel 'mailto:Permed@dlr.de' und Kontext 'erfolgreich an das Permed@dlr.de abgesendet'",
-        "confidence": 1.0,
+        "rationale": "Der Linktext '2. Einleitung ... 4' enthält die Seitenzahl und gibt damit den Navigationszweck eindeutig an. Der programmatische Kontext ist der Absatz, der identisch mit dem Linktext ist, sodass der Linktext allein ausreicht.",
+        "evidence": "Linktext: 2. Einleitung ... 4; /Contents: 2. Einleitung ... 4",
+        "confidence": 0.9,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        },
        {
-        "item_id": "link p39#11",
-        "page": 39,
-        "element": "Link #516 1249 0 R (Document/Note/P/Link)",
+        "item_id": "link p38#9",
+        "page": 38,
+        "element": "Link #384 682 0 R (Document/L/LI/LBody/Link)",
         "status": "scored",
-        "median": 4.0,
+        "median": 3.0,
         "scores": [
-         4
+         3
         ],
         "score_range": 0,
-        "rationale": "Der Linktext ist die vollständige URL, die direkt das Ziel angibt. Der Zweck ist ohne visuellen Kontext eindeutig erkennbar: Es handelt sich um einen Link zur Website bmt2022.at.",
-        "evidence": "Linktext: https://www.bmt2022.at, Ziel: https://www.bmt2022.at/",
+        "rationale": "Der Linktext '10' allein ist nicht aussagekräftig, aber zusammen mit dem programmatischen Kontext (umgebender Absatz und /Contents 'Fußnote 10') ist der Zweck eindeutig als Verweis auf Fußnote 10 erkennbar. Dies entspricht SC 2.4.4.",
+        "evidence": "Linktext: '10'; /Contents: 'Fußnote 10'; umgebender Absatz: '• Inverse Days 2021, Tampere University 10'",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
-        "borderline": false
+        "borderline": true
        },
        {
-        "item_id": "link p47#5",
-        "page": 47,
-        "element": "Link #797 1154 0 R (Document/P/Link)",
+        "item_id": "link p46#8",
+        "page": 46,
+        "element": "Link #767 1118 0 R (Document/P/Link)",
         "status": "scored",
-        "median": 4.0,
+        "median": 3.0,
         "scores": [
-         4
+         3
         ],
         "score_range": 0,
-        "rationale": "Der Linktext ist die vollständige URL, die direkt auf eine PDF-Datei verweist. Der Zweck des Links (Öffnen/Herunterladen der PDF) ist aus dem Linktext selbst eindeutig erkennbar, da die URL den Dateinamen enthält. Zusätzlich liefert der umgebende Kontext den Titel des Dokuments, was die Eindeutigkeit weiter unterstützt.",
-        "evidence": "Linktext: http://www.sci.utah.edu/~wolters/PaperWolters/2021/MasterLange.pdf; Zeile: \"Forward Problem using the Continuous Galerkin Finite Element Method\", http://www.sci.utah.edu/~wolters/PaperWolters/2021/MasterLange.pdf",
+        "rationale": "Der Linktext ist die URL selbst, die allein keinen eindeutigen Zweck erkennen lässt. Der programmatische Kontext (umgebender Absatz) enthält jedoch die vollständige Zitation der Masterarbeit, sodass der Zweck des Links (Zugriff auf die Masterarbeit) eindeutig erschließbar ist.",
+        "evidence": "Umgebender Absatz: 'Kallass M, 04/2025, ”The Influence of Source Extent in EEG/MEG Source Reconstruction of Visually Evoked Responses”, Master Thesis, Universität Münster, https://...'",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
-        "borderline": false
+        "borderline": true
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -7974,9 +7997,9 @@
    "discrepancies": [],
    "applicable": true,
    "tested": true,
-   "status": "fail",
+   "status": "pass",
    "t_score": 1.0,
-   "s_score": 0.5833,
+   "s_score": 0.8333,
    "rules": [
     {
      "rule_id": "OPE-08-D1",
@@ -8169,8 +8192,8 @@
      "title": "Fokusreihenfolge ist logisch",
      "test_type": "S",
      "implementation": "semantic:focus_order",
-     "status": "fail",
-     "score": 0.5833,
+     "status": "pass",
+     "score": 0.8333,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -8185,44 +8208,8 @@
       "coverage": 0.1667,
       "items": [
        {
-        "item_id": "page 8",
-        "page": 8,
-        "element": null,
-        "status": "scored",
-        "median": 0.0,
-        "scores": [
-         0
-        ],
-        "score_range": 0,
-        "rationale": "Die Fokusreihenfolge ist nicht logisch, da der Fußnotenverweis im Text vor der Fußnote selbst fokussiert werden sollte. Die Strukturreihenfolge kehrt die Reihenfolge um: Zuerst wird der Link zur Fußnote (unten) fokussiert, dann der Verweis im Text (oben).",
-        "evidence": "Strukturreihenfolge: 1. Link '1' bei (441,300) (Fußnote), 2. Link ohne Text bei (213,263) (Verweis im Text).",
-        "confidence": 0.9,
-        "reason": null,
-        "method": "genai",
-        "runs": 1,
-        "borderline": false
-       },
-       {
-        "item_id": "page 33",
-        "page": 33,
-        "element": null,
-        "status": "scored",
-        "median": 3.0,
-        "scores": [
-         3
-        ],
-        "score_range": 0,
-        "rationale": "Die Fokusreihenfolge folgt größtenteils der visuellen Lesereihenfolge, jedoch sind zwei Links vertauscht: Link 3 (y=519) erscheint vor Link 4 (y=357), was einen kleinen Rücksprung verursacht. Dies ist eine kleine Abweichung, aber kein grober Sprung.",
-        "evidence": "Strukturreihenfolge: 1(378,147), 2(267,261), 3(297,519), 4(86,357), 5(249,765). Visuelle Reihenfolge nach y: 1,2,4,3,5.",
-        "confidence": 0.9,
-        "reason": null,
-        "method": "genai",
-        "runs": 1,
-        "borderline": true
-       },
-       {
-        "item_id": "page 44",
-        "page": 44,
+        "item_id": "page 9",
+        "page": 9,
         "element": null,
         "status": "scored",
         "median": 4.0,
@@ -8230,16 +8217,53 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Die Fokusreihenfolge der Links entspricht exakt der visuellen Reihenfolge von oben nach unten, wie sie durch die monoton steigenden y-Positionen angezeigt wird. Die Links sind in der Strukturreihenfolge (/Tabs=S) aufgelistet und folgen damit der logischen Lesereihenfolge der Referenzliste.",
-        "evidence": "Linkpositionen: (54,150), (54,228), (54,324), (54,426), (54,642), (54,738) – y-Werte nehmen monoton zu, keine Sprünge.",
+        "rationale": "Die Fokusreihenfolge der beiden Links entspricht der visuellen Lesereihenfolge von oben nach unten. Der erste Link liegt bei y=616, der zweite bei y=652, also logisch aufeinanderfolgend ohne Sprünge.",
+        "evidence": "Link 1: @(200,616), Link 2: @(224,652) – Reihenfolge folgt der vertikalen Position.",
         "confidence": 0.95,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       },
+       {
+        "item_id": "page 39",
+        "page": 39,
+        "element": null,
+        "status": "scored",
+        "median": 2.0,
+        "scores": [
+         2
+        ],
+        "score_range": 0,
+        "rationale": "Die Fokusreihenfolge ist größtenteils logisch: Die hochgestellten Fußnoten 12–20 und die Fußnoten 12–21 folgen der Lesereihenfolge. Allerdings werden die Links 'Girl‘s Days' und die hochgestellte Fußnote 21 erst nach den Fußnoten fokussiert, obwohl sie im Fließtext vor den Fußnoten stehen. Dies ist ein grober Sprung, aber kein willkürliches Durcheinander.",
+        "evidence": "Link 23 ('Girl‘s Days' @231,504) und Link 24 ('21' @523,510) erscheinen in der Tab-Reihenfolge nach den Fußnoten-Links 10–22, obwohl sie im Text vor den Fußnoten stehen.",
+        "confidence": 0.95,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": true
+       },
+       {
+        "item_id": "page 43",
+        "page": 43,
+        "element": null,
+        "status": "scored",
+        "median": 4.0,
+        "scores": [
+         4
+        ],
+        "score_range": 0,
+        "rationale": "Die Fokusreihenfolge der Links folgt exakt der visuellen Lesereihenfolge von oben nach unten, ohne Sprünge oder Unterbrechungen.",
+        "evidence": "Die y-Positionen der Links sind aufsteigend: 96, 192, 330, 432, 450, 630, 648.",
+        "confidence": 1.0,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -8252,7 +8276,7 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": "plausible_risk"
+     "evidence_class": null
     },
     {
      "rule_id": "OPE-08-V1",
@@ -8295,7 +8319,7 @@
     }
    ],
    "action_hints": [],
-   "assessment": "minor"
+   "assessment": "met"
   },
   {
    "id": "OPE-09",
@@ -8534,7 +8558,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -8560,7 +8585,7 @@
    "title_de": "Zielgröße und Abstand",
    "principle": "operable",
    "guideline": "2.5 Input Modalities",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "D",
    "blocker": false,
    "report_only": false,
@@ -9468,18 +9493,18 @@
       "coverage": 0.0161,
       "items": [
        {
-        "item_id": "elem#179",
-        "page": 11,
-        "element": "P #179 319 0 R (Document/P)",
+        "item_id": "elem#206",
+        "page": 17,
+        "element": "P #206 344 0 R (Document/P)",
         "status": "scored",
         "median": 4.0,
         "scores": [
          4
         ],
         "score_range": 0,
-        "rationale": "Die Passage ist vollständig in deutscher Sprache verfasst, die wirksame Sprachangabe de-DE ist daher inhaltlich korrekt. Es gibt keine fremdsprachigen Passagen oder Mischtext, die eine abweichende Auszeichnung erfordern würden.",
-        "evidence": "Text: 'Für WP1 und WP5 wurden zunächst zu Projektbeginn erfolgreich Ethik-Anträge erarbeitet und genehmigt...' – durchgehend Deutsch, Sprachangabe de-DE.",
-        "confidence": 1.0,
+        "rationale": "Die wirksame Sprachangabe ist de-DE und der Text ist durchgehend auf Deutsch verfasst. Es gibt keine Passagen in einer anderen Sprache, die eine abweichende Auszeichnung erfordern würden.",
+        "evidence": "Wirksame Sprachangabe: de-DE; Text: 'In (Lahtinen et al., 2024c) untersuchten wir randomisierte Vorwärtsmodellierung...'",
+        "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
@@ -9504,17 +9529,17 @@
         "borderline": false
        },
        {
-        "item_id": "elem#701",
-        "page": 45,
-        "element": "P #701 1027 0 R (Document/P)",
+        "item_id": "elem#585",
+        "page": 40,
+        "element": "LBody #585 867 0 R (Document/L/LI/LBody)",
         "status": "scored",
         "median": 0.0,
         "scores": [
          0
         ],
         "score_range": 0,
-        "rationale": "Die Passage ist vollständig auf Englisch verfasst, die wirksame Sprachangabe ist jedoch de-DE. Damit ist die Sprachauszeichnung inhaltlich falsch.",
-        "evidence": "Text: 'Söderholm S, Samavaki M, Pursiainen S, A Complete-Electrode-Model-Based Forward Approach...' – Wirksame Sprachangabe: de-DE",
+        "rationale": "Die wirksame Sprachangabe ist de-DE, der Text ist jedoch vollständig auf Englisch verfasst. Damit ist die Sprachauszeichnung inhaltlich falsch.",
+        "evidence": "Wirksame Sprachangabe: de-DE; Text: '• Wolters, C.H.: Wissenschaftlicher Beirat, workshop \"Biosignale2022\" and chair of the session \"EEG Processing & Brain Monitoring\", Dresden, Aug.24-26, (2022).'",
         "confidence": 1.0,
         "reason": null,
         "method": "genai",
@@ -9522,7 +9547,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -9674,8 +9700,8 @@
       "coverage": 0.016,
       "items": [
        {
-        "item_id": "p25:315",
-        "page": 25,
+        "item_id": "p11:113",
+        "page": 11,
         "element": null,
         "status": "scored",
         "median": 4.0,
@@ -9683,8 +9709,8 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Alle vorkommenden Zahlen, Daten und Einheiten sind eindeutig: die Jahreszahl 2025 und die Altersangabe 16 Jahre mit der Einheit 'Jahre'. Es gibt keine Dezimaltrennzeichen oder mehrdeutigen Bezugsgrößen. Die Angabe 'in preparation for submission' ist keine Zahl, kein Datum und keine Einheit im Sinne der Regel.",
-        "evidence": "'2025' und '16 Jahre alten'",
+        "rationale": "Der Satz enthält keine Datumsformate, Einheiten oder Dezimaltrennzeichen, die mehrdeutig sein könnten. Die Zahlen 'MR004' und 'PI2021 843 0104' sind eindeutige Referenznummern ohne Unschärfe.",
+        "evidence": "'MR004' und 'PI2021 843 0104'",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
@@ -9692,8 +9718,8 @@
         "borderline": false
        },
        {
-        "item_id": "p33:426",
-        "page": 33,
+        "item_id": "p30:396",
+        "page": 30,
         "element": null,
         "status": "scored",
         "median": 4.0,
@@ -9701,17 +9727,17 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Das Datum 27.6.2022 ist im deutschen Format (Tag.Monat.Jahr) eindeutig lesbar. Es sind keine Einheiten, Dezimaltrennzeichen oder Bezugsgrößen vorhanden, die Mehrdeutigkeiten verursachen könnten.",
-        "evidence": "27.6.2022",
-        "confidence": 1.0,
+        "rationale": "Der Satz enthält nur eine Jahreszahl (2021), die eindeutig als Jahr interpretierbar ist. Es gibt keine Einheiten, Dezimaltrennzeichen oder Bezugsgrößen, die Mehrdeutigkeit verursachen könnten.",
+        "evidence": "2021",
+        "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        },
        {
-        "item_id": "p40:510",
-        "page": 40,
+        "item_id": "p42:534",
+        "page": 42,
         "element": null,
         "status": "scored",
         "median": 4.0,
@@ -9719,8 +9745,8 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Das Datum 'Oct.4 (2022)' ist eindeutig als 4. Oktober 2022 interpretierbar. Es gibt keine mehrdeutigen Zahlen, Einheiten oder Dezimaltrennzeichen.",
-        "evidence": "Oct.4 (2022)",
+        "rationale": "Der Satz enthält nur eine Jahreszahl (2023), die eindeutig als Jahr interpretierbar ist. Es gibt keine Einheiten, Dezimaltrennzeichen oder Bezugsgrößen, die Mehrdeutigkeit verursachen könnten.",
+        "evidence": "(2023)",
         "confidence": 1.0,
         "reason": null,
         "method": "genai",
@@ -9728,7 +9754,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -9776,7 +9803,7 @@
    "rules": [
     {
      "rule_id": "UND-03-D1",
-     "version": "1.1.0",
+     "version": "1.2.0",
      "title": "Keine verlorenen oder zerlegten Zeichen",
      "test_type": "D",
      "implementation": "diacritics_integrity",
@@ -10062,8 +10089,8 @@
       "coverage": 0.0638,
       "items": [
        {
-        "item_id": "page 2",
-        "page": 2,
+        "item_id": "page 3",
+        "page": 3,
         "element": null,
         "status": "scored",
         "median": 4.0,
@@ -10071,8 +10098,26 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Alle diakritischen Zeichen im extrahierten Text entsprechen dem Seitenbild. Umlaute (ä, ö, ü) und ß sind korrekt wiedergegeben, z.B. in 'Universität', 'Münster', 'München', 'Sähkötalo', 'Fördersumme' und 'Straße'. Auch das im Bild ohne Akzent erscheinende 'Universite' wurde korrekt übernommen. Es sind keine Fehler oder Auslassungen erkennbar.",
-        "evidence": "Text enthält 'Universität', 'Münster', 'München', 'Sähkötalo', 'Fördersumme', 'Straße' – alle Diakritika korrekt.",
+        "rationale": "Alle diakritischen Zeichen im extrahierten Text entsprechen dem Seitenbild; Umlaute wie ü und Ö sind korrekt und vollständig vorhanden.",
+        "evidence": "Im Text: 'Durchführung' (ü) und 'Öffentlichkeitsarbeit' (Ö) stimmen mit dem Bild überein.",
+        "confidence": 0.95,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       },
+       {
+        "item_id": "page 30",
+        "page": 30,
+        "element": null,
+        "status": "scored",
+        "median": 4.0,
+        "scores": [
+         4
+        ],
+        "score_range": 0,
+        "rationale": "Alle im Seitenbild sichtbaren diakritischen Zeichen (Umlaute) sind im extrahierten Text korrekt und vollständig vorhanden. Es wurden keine fehlenden oder falschen Diakritika festgestellt.",
+        "evidence": "Im Text sind 'Münster', 'durchgeführt', 'für' und 'Öffentlichkeitsarbeit' korrekt mit Umlauten (ü, ö) wiedergegeben.",
         "confidence": 1.0,
         "reason": null,
         "method": "genai",
@@ -10080,8 +10125,8 @@
         "borderline": false
        },
        {
-        "item_id": "page 24",
-        "page": 24,
+        "item_id": "page 34",
+        "page": 34,
         "element": null,
         "status": "scored",
         "median": 4.0,
@@ -10089,34 +10134,17 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Alle diakritischen Zeichen im extrahierten Text entsprechen dem Seitenbild; Umlaute wie ä, ö, ü sind korrekt und vollständig vorhanden.",
-        "evidence": "Zum Beispiel 'unerlässlich', 'vernachlässigter', 'Schädel', 'weißer', 'Vorwärtslösungen' sind im Text korrekt mit Umlauten dargestellt.",
-        "confidence": 1.0,
-        "reason": null,
-        "method": "genai",
-        "runs": 1,
-        "borderline": false
-       },
-       {
-        "item_id": "page 45",
-        "page": 45,
-        "element": null,
-        "status": "scored",
-        "median": 4.0,
-        "scores": [
-         4
-        ],
-        "score_range": 0,
-        "rationale": "Alle im Seitenbild sichtbaren diakritischen Zeichen (z.B. ö, ü) sind im extrahierten Text korrekt und vollständig vorhanden. Es wurden keine fehlenden oder falschen Diakritika festgestellt.",
-        "evidence": "Möddel, Krüger, Güven, Söderholm sind im Text korrekt mit Umlauten dargestellt.",
-        "confidence": 1.0,
+        "rationale": "Alle diakritischen Zeichen (Umlaute) sind im extrahierten Text korrekt und vollständig vorhanden, z.B. in 'Münster', 'pädiatrische', 'Verzögerung'. Es sind keine Fehler oder Auslassungen erkennbar.",
+        "evidence": "Münster, pädiatrische, Verzögerung, Fördermittelgeber, Verlängerung, Unterstützung",
+        "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -10164,7 +10192,7 @@
    "tested": true,
    "status": "fail",
    "t_score": 0.4336,
-   "s_score": 0.5,
+   "s_score": 1.0,
    "rules": [
     {
      "rule_id": "UND-04-D1",
@@ -11165,8 +11193,8 @@
      "title": "Abkürzungen sind verständlich erklärt",
      "test_type": "S",
      "implementation": "semantic:abbreviations",
-     "status": "fail",
-     "score": 0.5,
+     "status": "pass",
+     "score": 1.0,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -11181,25 +11209,7 @@
       "coverage": 0.0208,
       "items": [
        {
-        "item_id": "abbr FLAIR",
-        "page": null,
-        "element": null,
-        "status": "scored",
-        "median": 2.0,
-        "scores": [
-         2
-        ],
-        "score_range": 0,
-        "rationale": "Die Abkürzung FLAIR wird nicht explizit erklärt, ist aber im Kontext der MRT-Sequenzen als Bildgebungsverfahren erkennbar. Die genaue Bedeutung (Fluid-Attenuated Inversion Recovery) ist nicht angegeben, daher nur teilweise erschließbar.",
-        "evidence": "hochauflösende (3 Tesla) MRT mit 3D T1-/T2-, FLAIR- und DTI-Sequenzen",
-        "confidence": 0.8,
-        "reason": null,
-        "method": "genai",
-        "runs": 1,
-        "borderline": true
-       },
-       {
-        "item_id": "abbr AG",
+        "item_id": "abbr RFTC",
         "page": null,
         "element": null,
         "status": "scored",
@@ -11208,8 +11218,8 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Die Abkürzung AG wird im Text direkt als Array-Gain aufgelöst und ist damit eindeutig erklärt.",
-        "evidence": "Array-Gain (AG)",
+        "rationale": "Die Abkürzung RFTC wird im Text direkt als Radiofrequenz-Thermokoagulation ausgeschrieben, wodurch die Bedeutung eindeutig erklärt ist.",
+        "evidence": "minimal- invasiver (hier: Radiofrequenz-Thermokoagulation (RFTC))",
         "confidence": 1.0,
         "reason": null,
         "method": "genai",
@@ -11217,17 +11227,35 @@
         "borderline": false
        },
        {
-        "item_id": "abbr CBBM",
+        "item_id": "abbr SB",
         "page": null,
         "element": null,
         "status": "scored",
-        "median": 0.0,
+        "median": 4.0,
         "scores": [
-         0
+         4
         ],
         "score_range": 0,
-        "rationale": "Die Abkürzung CBBM wird im Kontext nur als Teil von 'CBBM Research Day' genannt, ohne dass eine Erklärung oder Ausschreibung erfolgt. Die Bedeutung ist aus den Daten nicht erschließbar.",
-        "evidence": "Kontext: 'CBBM Research Day, Lübeck, Sept.30 (2022)' – keine Expansion oder Definition von CBBM vorhanden.",
+        "rationale": "Die Abkürzung SB wird im Text direkt als 'Standard-Bipolarer' ausgeschrieben und ist damit eindeutig erklärt.",
+        "evidence": "Standard-Bipolarer (SB) tDCS",
+        "confidence": 1.0,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       },
+       {
+        "item_id": "abbr GB",
+        "page": null,
+        "element": null,
+        "status": "scored",
+        "median": 4.0,
+        "scores": [
+         4
+        ],
+        "score_range": 0,
+        "rationale": "Die Abkürzung GB ist im Kontext eindeutig als Länderkennung für Großbritannien (Great Britain) erkennbar, da sie direkt auf die Stadt Birmingham folgt. Sie ist allgemein bekannt und die Bedeutung ist klar erschließbar.",
+        "evidence": "Birmingham, GB (2022)",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
@@ -11235,7 +11263,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -11248,7 +11277,7 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": "plausible_risk"
+     "evidence_class": null
     }
    ],
    "action_hints": [],
@@ -11280,9 +11309,9 @@
    "discrepancies": [],
    "applicable": true,
    "tested": true,
-   "status": "pass",
+   "status": "fail",
    "t_score": null,
-   "s_score": 0.75,
+   "s_score": 0.6667,
    "rules": [
     {
      "rule_id": "UND-05-S1",
@@ -11290,8 +11319,8 @@
      "title": "Verständlichkeit der Sprache (nur berichtet)",
      "test_type": "S",
      "implementation": "semantic:clear_language",
-     "status": "pass",
-     "score": 0.75,
+     "status": "fail",
+     "score": 0.6667,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -11306,17 +11335,17 @@
       "coverage": 0.25,
       "items": [
        {
-        "item_id": "elem#210",
-        "page": 18,
-        "element": "P #210 348 0 R (Document/P)",
+        "item_id": "elem#212",
+        "page": 19,
+        "element": "P #212 350 0 R (Document/P)",
         "status": "scored",
         "median": 3.0,
         "scores": [
          3
         ],
         "score_range": 0,
-        "rationale": "Der Text ist für eine fachkundige Zielgruppe (Wissenschaftler im Bereich EEG/MEG) gut verständlich, weist jedoch lange Sätze und viele Fachbegriffe auf, was die Lesbarkeit für ein breiteres Publikum einschränkt.",
-        "evidence": "Mittlere Satzlänge 23.9 Wörter; Verwendung von Fachtermini wie 'Beamformer', 'Kovarianzmatrix', 'FEM-kopfmodellierung'.",
+        "rationale": "Der Text ist fachlich präzise und für die Zielgruppe (Neurowissenschaftler/EEG-MEG-Experten) gut verständlich, weist jedoch lange Sätze und viele Fachbegriffe auf, was die Lesbarkeit für ein breiteres Publikum einschränkt.",
+        "evidence": "Mittlere Satzlänge 24.2 Wörter; Satz: 'Innerhalb von PerEpi-WP2a,b befasste sich die Studie von (Rezaei et al., 2020) mit der Entwicklung des sogenannten Conditionally Gaussian Hierarchical Bayesian Modells (CG-HBM), das eine Oberklasse mehrerer Inversionsmethoden für die EEG/MEG-Quellenlokalisierung von Hirnaktivität darstellt.'",
         "confidence": 0.8,
         "reason": null,
         "method": "genai",
@@ -11324,17 +11353,17 @@
         "borderline": true
        },
        {
-        "item_id": "elem#236",
-        "page": 24,
-        "element": "P #236 366 0 R (Document/P)",
+        "item_id": "elem#217",
+        "page": 21,
+        "element": "P #217 355 0 R (Document/P)",
         "status": "scored",
         "median": 3.0,
         "scores": [
          3
         ],
         "score_range": 0,
-        "rationale": "Der Text ist fachlich präzise und für die Zielgruppe (Fachleute) verständlich, jedoch durch die hohe Dichte an Fachtermini und komplexe Satzstrukturen nicht durchgehend sehr klar.",
-        "evidence": "mittlere Satzlänge 18.0 Wörter, mittlere Wortlänge 7.5 Zeichen",
+        "rationale": "Der Text ist fachlich präzise und für die Zielgruppe (Neurowissenschaftler/Ingenieure) verständlich, weist jedoch lange, verschachtelte Sätze und viele Fachbegriffe auf, was die Klarheit etwas einschränkt.",
+        "evidence": "Beispiel: 'Es wurden dann simulierte elektrische Felder (EF) für unsere neue D-CMI-Methode und die bereits bekannten Methoden der maximalen Intensität (MI), der sogenannten Alternating Direction Method of Multipliers (ADMM) und der 2-Patch-Standard-tDCS berechnet für das individualisierte somatosensorische Zielareal (Target) P20/N20 für 10 Probanden.'",
         "confidence": 0.8,
         "reason": null,
         "method": "genai",
@@ -11342,17 +11371,17 @@
         "borderline": true
        },
        {
-        "item_id": "elem#330",
-        "page": 33,
-        "element": "P #330 644 0 R (Document/P)",
+        "item_id": "elem#324",
+        "page": 32,
+        "element": "P #324 556 0 R (Document/P)",
         "status": "scored",
-        "median": 3.0,
+        "median": 2.0,
         "scores": [
-         3
+         2
         ],
         "score_range": 0,
-        "rationale": "Der Text ist fachlich anspruchsvoll, aber für die Zielgruppe (Forschende im Projektkontext) gut verständlich. Die Satzlänge ist mit 31,4 Wörtern im Mittel recht hoch, und es werden viele Fachbegriffe und Abkürzungen verwendet, was die Lesbarkeit etwas erschwert. Insgesamt bleibt der Inhalt jedoch nachvollziehbar und klar strukturiert.",
-        "evidence": "Mittlere Satzlänge 31,4 Wörter; Verwendung von Fachbegriffen wie 'N-of-1 trial', 'mc-tDCS', 'D-CMI', 'ADMM' und 'DRKS'.",
+        "rationale": "Die Sprache ist fachlich präzise, aber durch sehr lange Sätze (durchschnittlich 27,9 Wörter) und komplexe Verschachtelungen nur mittel verständlich. Für die Zielgruppe (Projektbeteiligte) ist der Inhalt nachvollziehbar, erfordert jedoch erhöhte Aufmerksamkeit.",
+        "evidence": "Mittlere Satzlänge 27,9 Wörter; Beispiel: 'Besonders durch WP5 vorangetrieben, wurden und werden in der Verlängerungsphase bis Juni 2026 alle Aspekte des Projekts weiter dem Europäischen Verhaltenskodex für die Einstellung von Forschern und Forscherinnen und der „Europäischen Charta für Forscher und Forscherinnen“ entsprechen, einschließlich good governance Strategien.'",
         "confidence": 0.8,
         "reason": null,
         "method": "genai",
@@ -11360,7 +11389,8 @@
         "borderline": true
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -11371,11 +11401,11 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": "plausible_risk"
     }
    ],
    "action_hints": [],
-   "assessment": "met"
+   "assessment": "minor"
   },
   {
    "id": "UND-06",
@@ -11444,7 +11474,8 @@
         "borderline": true
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -11467,7 +11498,7 @@
    "title_de": "Vorhersehbare Interaktion",
    "principle": "understandable",
    "guideline": "3.2 Predictable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -11556,7 +11587,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -11672,7 +11704,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -11832,7 +11865,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -11858,7 +11892,7 @@
    "title_de": "Wiederholte Eingabe, Authentifizierung",
    "principle": "understandable",
    "guideline": "3.3 Input Assistance",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -11947,7 +11981,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -12173,7 +12208,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -12512,16 +12548,16 @@
    "calls": 18,
    "cached_responses": 39,
    "invalid_outputs": 0,
-   "input_tokens": 17156,
-   "output_tokens": 16742,
+   "input_tokens": 19605,
+   "output_tokens": 15016,
    "cost_usd": 0,
-   "credits": 0.0070896,
-   "unigpt_reported_cost": 0.0231312,
+   "credits": 0.00694918,
+   "unigpt_reported_cost": 0.0225145,
    "proxy_cost_by_unit": {},
    "items_genai": 57,
    "items_deterministic": 0,
    "items_repeated": 0,
-   "items_borderline": 12
+   "items_borderline": 14
   },
   "calls": [
    {
@@ -12765,7 +12801,7 @@
    {
     "rule": "PER-08-S1",
     "rule_version": "1.2.0",
-    "item": "page 5",
+    "item": "page 11",
     "run": 0,
     "status": "ok",
     "cached": false,
@@ -12776,91 +12812,19 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 423,
-     "credits": 0.00030352,
-     "unigpt_reported_cost": 0.0009687999999999999
+     "reasoning_tokens": 679,
+     "credits": 0.00037758,
+     "unigpt_reported_cost": 0.0012332999999999999
     },
-    "input_tokens": 1130,
-    "output_tokens": 519,
+    "input_tokens": 1143,
+    "output_tokens": 777,
     "cost_usd": 0.0,
-    "latency_s": 3.664,
+    "latency_s": 4.885,
     "prompt_version": "eval-template-1.1/1.2"
    },
    {
     "rule": "PER-08-S1",
     "rule_version": "1.2.0",
-    "item": "page 29",
-    "run": 0,
-    "status": "ok",
-    "cached": true,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "reasoning_effort": "not sent (model default)",
-     "finish_reason": "stop",
-     "reasoning_tokens": 419,
-     "credits": 0.00031556,
-     "unigpt_reported_cost": 0.0010118
-    },
-    "input_tokens": 0,
-    "output_tokens": 0,
-    "cost_usd": 0.0,
-    "latency_s": 2.956,
-    "prompt_version": "eval-template-1.1/1.2"
-   },
-   {
-    "rule": "PER-08-S1",
-    "rule_version": "1.2.0",
-    "item": "page 32",
-    "run": 0,
-    "status": "ok",
-    "cached": false,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "reasoning_effort": "not sent (model default)",
-     "finish_reason": "stop",
-     "reasoning_tokens": 772,
-     "credits": 0.00041678,
-     "unigpt_reported_cost": 0.0013733
-    },
-    "input_tokens": 1101,
-    "output_tokens": 938,
-    "cost_usd": 0.0,
-    "latency_s": 5.463,
-    "prompt_version": "eval-template-1.1/1.2"
-   },
-   {
-    "rule": "PER-09-S1",
-    "rule_version": "1.0.0",
-    "item": "page 12",
-    "run": 0,
-    "status": "ok",
-    "cached": false,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "reasoning_effort": "not sent (model default)",
-     "finish_reason": "stop",
-     "reasoning_tokens": 175,
-     "credits": 0.00022666,
-     "unigpt_reported_cost": 0.0006942999999999999
-    },
-    "input_tokens": 1015,
-    "output_tokens": 302,
-    "cost_usd": 0.0,
-    "latency_s": 2.255,
-    "prompt_version": "eval-template-1.1/1.0"
-   },
-   {
-    "rule": "PER-09-S1",
-    "rule_version": "1.0.0",
     "item": "page 23",
     "run": 0,
     "status": "ok",
@@ -12872,43 +12836,20 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 1796,
-     "credits": 0.00071092,
-     "unigpt_reported_cost": 0.0024238
+     "reasoning_tokens": 433,
+     "credits": 0.00030394,
+     "unigpt_reported_cost": 0.0009702999999999999
     },
-    "input_tokens": 1092,
-    "output_tokens": 1993,
+    "input_tokens": 1091,
+    "output_tokens": 540,
     "cost_usd": 0.0,
-    "latency_s": 11.643,
-    "prompt_version": "eval-template-1.1/1.0"
+    "latency_s": 4.188,
+    "prompt_version": "eval-template-1.1/1.2"
    },
    {
-    "rule": "PER-09-S1",
-    "rule_version": "1.0.0",
-    "item": "page 35",
-    "run": 0,
-    "status": "ok",
-    "cached": true,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "finish_reason": "stop",
-     "reasoning_tokens": 1541,
-     "credits": 0.00063294,
-     "unigpt_reported_cost": 0.0026146
-    },
-    "input_tokens": 0,
-    "output_tokens": 0,
-    "cost_usd": 0.0,
-    "latency_s": 6.692,
-    "prompt_version": "eval-template-1.1/1.0"
-   },
-   {
-    "rule": "PER-10-S1",
-    "rule_version": "1.0.0",
-    "item": "page 7",
+    "rule": "PER-08-S1",
+    "rule_version": "1.2.0",
+    "item": "page 32",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -12919,14 +12860,109 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 454,
-     "credits": 0.00030352,
-     "unigpt_reported_cost": 0.0013885999999999998
+     "reasoning_tokens": 772,
+     "credits": 0.00041678,
+     "unigpt_reported_cost": 0.0013733
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 2.865,
+    "latency_s": 5.463,
+    "prompt_version": "eval-template-1.1/1.2"
+   },
+   {
+    "rule": "PER-09-S1",
+    "rule_version": "1.0.0",
+    "item": "page 12",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 175,
+     "credits": 0.00022666,
+     "unigpt_reported_cost": 0.0006942999999999999
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 2.255,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "PER-09-S1",
+    "rule_version": "1.0.0",
+    "item": "page 19",
+    "run": 0,
+    "status": "ok",
+    "cached": false,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 269,
+     "credits": 0.00026796,
+     "unigpt_reported_cost": 0.0008418
+    },
+    "input_tokens": 1066,
+    "output_tokens": 424,
+    "cost_usd": 0.0,
+    "latency_s": 3.387,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "PER-09-S1",
+    "rule_version": "1.0.0",
+    "item": "page 33",
+    "run": 0,
+    "status": "ok",
+    "cached": false,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 185,
+     "credits": 0.00024388,
+     "unigpt_reported_cost": 0.0007557999999999999
+    },
+    "input_tokens": 1120,
+    "output_tokens": 311,
+    "cost_usd": 0.0,
+    "latency_s": 2.614,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "PER-10-S1",
+    "rule_version": "1.0.0",
+    "item": "page 6",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "finish_reason": "stop",
+     "reasoning_tokens": 906,
+     "credits": 0.00045584,
+     "unigpt_reported_cost": 0.0020136
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 4.698,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
@@ -12955,10 +12991,10 @@
    {
     "rule": "PER-10-S1",
     "rule_version": "1.0.0",
-    "item": "page 36",
+    "item": "page 44",
     "run": 0,
     "status": "ok",
-    "cached": true,
+    "cached": false,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
@@ -12966,14 +13002,14 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 1001,
-     "credits": 0.00048888,
-     "unigpt_reported_cost": 0.0016308
+     "reasoning_tokens": 1222,
+     "credits": 0.00057792,
+     "unigpt_reported_cost": 0.0019488
     },
-    "input_tokens": 0,
-    "output_tokens": 0,
+    "input_tokens": 1458,
+    "output_tokens": 1335,
     "cost_usd": 0.0,
-    "latency_s": 10.477,
+    "latency_s": 8.259,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
@@ -13097,7 +13133,7 @@
    {
     "rule": "PER-17-S1",
     "rule_version": "1.0.0",
-    "item": "p33 run40",
+    "item": "p38 run5",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -13107,23 +13143,23 @@
      "max_tokens": 4000,
      "response_format": "json_object",
      "finish_reason": "stop",
-     "reasoning_tokens": 415,
-     "credits": 0.00023968,
-     "unigpt_reported_cost": 0.0009586
+     "reasoning_tokens": 285,
+     "credits": 0.00020272,
+     "unigpt_reported_cost": 0.0008186000000000001
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 3.338,
+    "latency_s": 3.139,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "PER-17-S1",
     "rule_version": "1.0.0",
-    "item": "p40 run27",
+    "item": "p44 run11",
     "run": 0,
     "status": "ok",
-    "cached": true,
+    "cached": false,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
@@ -13131,43 +13167,44 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 340,
-     "credits": 0.00021896,
-     "unigpt_reported_cost": 0.0006667999999999999
+     "reasoning_tokens": 818,
+     "credits": 0.00036218,
+     "unigpt_reported_cost": 0.0011783
     },
-    "input_tokens": 0,
-    "output_tokens": 0,
+    "input_tokens": 647,
+    "output_tokens": 970,
     "cost_usd": 0.0,
-    "latency_s": 5.834,
+    "latency_s": 6.643,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "PER-17-S1",
     "rule_version": "1.0.0",
-    "item": "p46 run15",
+    "item": "p47 run31",
     "run": 0,
     "status": "ok",
-    "cached": true,
+    "cached": false,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
      "max_tokens": 4000,
      "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 482,
-     "credits": 0.00026418,
-     "unigpt_reported_cost": 0.0010475999999999999
+     "reasoning_tokens": 458,
+     "credits": 0.00024864,
+     "unigpt_reported_cost": 0.0007727999999999999
     },
-    "input_tokens": 0,
-    "output_tokens": 0,
+    "input_tokens": 664,
+    "output_tokens": 556,
     "cost_usd": 0.0,
-    "latency_s": 3.968,
+    "latency_s": 4.1,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "PER-19-S1",
-    "rule_version": "1.2.0",
-    "item": "page 12",
+    "rule_version": "1.3.0",
+    "item": "page 7",
     "run": 0,
     "status": "ok",
     "cached": false,
@@ -13178,20 +13215,20 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 508,
-     "credits": 0.00035196,
-     "unigpt_reported_cost": 0.0010266
+     "reasoning_tokens": 2418,
+     "credits": 0.00102494,
+     "unigpt_reported_cost": 0.0035453
     },
-    "input_tokens": 1270,
-    "output_tokens": 622,
+    "input_tokens": 2349,
+    "output_tokens": 2486,
     "cost_usd": 0.0,
-    "latency_s": 3.379,
-    "prompt_version": "eval-template-1.1/1.3"
+    "latency_s": 10.947,
+    "prompt_version": "eval-template-1.1/1.4"
    },
    {
     "rule": "PER-19-S1",
-    "rule_version": "1.2.0",
-    "item": "page 28",
+    "rule_version": "1.3.0",
+    "item": "page 16",
     "run": 0,
     "status": "ok",
     "cached": false,
@@ -13202,20 +13239,20 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 1750,
-     "credits": 0.00081606,
-     "unigpt_reported_cost": 0.0027993
+     "reasoning_tokens": 1065,
+     "credits": 0.00065618,
+     "unigpt_reported_cost": 0.0022283
     },
-    "input_tokens": 2043,
-    "output_tokens": 1893,
+    "input_tokens": 2403,
+    "output_tokens": 1142,
     "cost_usd": 0.0,
-    "latency_s": 10.042,
-    "prompt_version": "eval-template-1.1/1.3"
+    "latency_s": 6.846,
+    "prompt_version": "eval-template-1.1/1.4"
    },
    {
     "rule": "PER-19-S1",
-    "rule_version": "1.2.0",
-    "item": "page 34",
+    "rule_version": "1.3.0",
+    "item": "page 35",
     "run": 0,
     "status": "ok",
     "cached": false,
@@ -13226,15 +13263,15 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 877,
-     "credits": 0.00056336,
-     "unigpt_reported_cost": 0.0018968
+     "reasoning_tokens": 2195,
+     "credits": 0.00098,
+     "unigpt_reported_cost": 0.0033848000000000003
     },
-    "input_tokens": 2060,
-    "output_tokens": 982,
+    "input_tokens": 2400,
+    "output_tokens": 2300,
     "cost_usd": 0.0,
-    "latency_s": 6.328,
-    "prompt_version": "eval-template-1.1/1.3"
+    "latency_s": 8.775,
+    "prompt_version": "eval-template-1.1/1.4"
    },
    {
     "rule": "OPE-04-S1",
@@ -13285,10 +13322,10 @@
    {
     "rule": "OPE-06-S1",
     "rule_version": "1.0.0",
-    "item": "heading#178",
+    "item": "heading#1",
     "run": 0,
     "status": "ok",
-    "cached": true,
+    "cached": false,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
@@ -13296,20 +13333,20 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 102,
-     "credits": 0.00016184,
-     "unigpt_reported_cost": 0.0004628
+     "reasoning_tokens": 97,
+     "credits": 0.0001239,
+     "unigpt_reported_cost": 0.0003273
     },
-    "input_tokens": 0,
-    "output_tokens": 0,
+    "input_tokens": 531,
+    "output_tokens": 177,
     "cost_usd": 0.0,
-    "latency_s": 1.996,
+    "latency_s": 1.072,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "OPE-06-S1",
     "rule_version": "1.0.0",
-    "item": "heading#320",
+    "item": "heading#323",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -13319,116 +13356,20 @@
      "max_tokens": 4000,
      "response_format": "json_object",
      "finish_reason": "stop",
-     "reasoning_tokens": 345,
-     "credits": 0.00021602,
-     "unigpt_reported_cost": 0.0008625999999999999
+     "reasoning_tokens": 466,
+     "credits": 0.00026138,
+     "unigpt_reported_cost": 0.0009976
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 2.872,
+    "latency_s": 2.865,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "OPE-06-S1",
     "rule_version": "1.0.0",
-    "item": "heading#586",
-    "run": 0,
-    "status": "ok",
-    "cached": false,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "reasoning_effort": "not sent (model default)",
-     "finish_reason": "stop",
-     "reasoning_tokens": 180,
-     "credits": 0.00016604,
-     "unigpt_reported_cost": 0.0004778
-    },
-    "input_tokens": 606,
-    "output_tokens": 290,
-    "cost_usd": 0.0,
-    "latency_s": 1.256,
-    "prompt_version": "eval-template-1.1/1.0"
-   },
-   {
-    "rule": "OPE-07-S1",
-    "rule_version": "1.0.0",
-    "item": "link p29#0",
-    "run": 0,
-    "status": "ok",
-    "cached": false,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "reasoning_effort": "not sent (model default)",
-     "finish_reason": "stop",
-     "reasoning_tokens": 490,
-     "credits": 0.0002513,
-     "unigpt_reported_cost": 0.0007823
-    },
-    "input_tokens": 581,
-    "output_tokens": 607,
-    "cost_usd": 0.0,
-    "latency_s": 3.092,
-    "prompt_version": "eval-template-1.1/1.0"
-   },
-   {
-    "rule": "OPE-07-S1",
-    "rule_version": "1.0.0",
-    "item": "link p39#11",
-    "run": 0,
-    "status": "ok",
-    "cached": false,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "reasoning_effort": "not sent (model default)",
-     "finish_reason": "stop",
-     "reasoning_tokens": 772,
-     "credits": 0.0003213,
-     "unigpt_reported_cost": 0.0010323
-    },
-    "input_tokens": 569,
-    "output_tokens": 863,
-    "cost_usd": 0.0,
-    "latency_s": 4.061,
-    "prompt_version": "eval-template-1.1/1.0"
-   },
-   {
-    "rule": "OPE-07-S1",
-    "rule_version": "1.0.0",
-    "item": "link p47#5",
-    "run": 0,
-    "status": "ok",
-    "cached": false,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "reasoning_effort": "not sent (model default)",
-     "finish_reason": "stop",
-     "reasoning_tokens": 783,
-     "credits": 0.00035994,
-     "unigpt_reported_cost": 0.0011703
-    },
-    "input_tokens": 647,
-    "output_tokens": 962,
-    "cost_usd": 0.0,
-    "latency_s": 5.359,
-    "prompt_version": "eval-template-1.1/1.0"
-   },
-   {
-    "rule": "OPE-08-S1",
-    "rule_version": "1.0.0",
-    "item": "page 8",
+    "item": "heading#757",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -13439,20 +13380,20 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 677,
-     "credits": 0.00035504,
-     "unigpt_reported_cost": 0.0014876
+     "reasoning_tokens": 69,
+     "credits": 0.00013888,
+     "unigpt_reported_cost": 0.0003808
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 5.684,
+    "latency_s": 3.684,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
-    "rule": "OPE-08-S1",
-    "rule_version": "1.0.0",
-    "item": "page 33",
+    "rule": "OPE-07-S1",
+    "rule_version": "1.1.0",
+    "item": "link p3#1",
     "run": 0,
     "status": "ok",
     "cached": false,
@@ -13463,20 +13404,68 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 1477,
-     "credits": 0.0005922,
-     "unigpt_reported_cost": 0.0019998
+     "reasoning_tokens": 1951,
+     "credits": 0.00068474,
+     "unigpt_reported_cost": 0.0023303
     },
-    "input_tokens": 956,
-    "output_tokens": 1637,
+    "input_tokens": 781,
+    "output_tokens": 2055,
     "cost_usd": 0.0,
-    "latency_s": 9.632,
-    "prompt_version": "eval-template-1.1/1.0"
+    "latency_s": 11.851,
+    "prompt_version": "eval-template-1.1/1.1"
+   },
+   {
+    "rule": "OPE-07-S1",
+    "rule_version": "1.1.0",
+    "item": "link p38#9",
+    "run": 0,
+    "status": "ok",
+    "cached": false,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 402,
+     "credits": 0.0002541,
+     "unigpt_reported_cost": 0.0006770999999999999
+    },
+    "input_tokens": 755,
+    "output_tokens": 530,
+    "cost_usd": 0.0,
+    "latency_s": 2.567,
+    "prompt_version": "eval-template-1.1/1.1"
+   },
+   {
+    "rule": "OPE-07-S1",
+    "rule_version": "1.1.0",
+    "item": "link p46#8",
+    "run": 0,
+    "status": "ok",
+    "cached": false,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 282,
+     "credits": 0.00024444,
+     "unigpt_reported_cost": 0.0006425999999999999
+    },
+    "input_tokens": 904,
+    "output_tokens": 421,
+    "cost_usd": 0.0,
+    "latency_s": 2.101,
+    "prompt_version": "eval-template-1.1/1.1"
    },
    {
     "rule": "OPE-08-S1",
     "rule_version": "1.0.0",
-    "item": "page 44",
+    "item": "page 9",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -13487,20 +13476,67 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 332,
-     "credits": 0.00027748,
-     "unigpt_reported_cost": 0.0012726
+     "reasoning_tokens": 258,
+     "credits": 0.0002289,
+     "unigpt_reported_cost": 0.0007022999999999999
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 2.459,
+    "latency_s": 3.71,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "OPE-08-S1",
+    "rule_version": "1.0.0",
+    "item": "page 39",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 2578,
+     "credits": 0.00098546,
+     "unigpt_reported_cost": 0.0038091999999999996
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 12.653,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "OPE-08-S1",
+    "rule_version": "1.0.0",
+    "item": "page 43",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "finish_reason": "stop",
+     "reasoning_tokens": 504,
+     "credits": 0.00031444,
+     "unigpt_reported_cost": 0.0011902
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 2.97,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "UND-01-S1",
     "rule_version": "1.0.0",
-    "item": "elem#179",
+    "item": "elem#206",
     "run": 0,
     "status": "ok",
     "cached": false,
@@ -13511,14 +13547,14 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 138,
-     "credits": 0.00016912,
-     "unigpt_reported_cost": 0.0004888
+     "reasoning_tokens": 143,
+     "credits": 0.00015932,
+     "unigpt_reported_cost": 0.00045379999999999997
     },
-    "input_tokens": 680,
-    "output_tokens": 264,
+    "input_tokens": 630,
+    "output_tokens": 254,
     "cost_usd": 0.0,
-    "latency_s": 1.705,
+    "latency_s": 1.73,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
@@ -13527,7 +13563,7 @@
     "item": "elem#236",
     "run": 0,
     "status": "ok",
-    "cached": false,
+    "cached": true,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
@@ -13539,8 +13575,8 @@
      "credits": 0.0002653,
      "unigpt_reported_cost": 0.0008323
     },
-    "input_tokens": 695,
-    "output_tokens": 600,
+    "input_tokens": 0,
+    "output_tokens": 0,
     "cost_usd": 0.0,
     "latency_s": 2.979,
     "prompt_version": "eval-template-1.1/1.0"
@@ -13548,33 +13584,34 @@
    {
     "rule": "UND-01-S1",
     "rule_version": "1.0.0",
-    "item": "elem#701",
+    "item": "elem#585",
     "run": 0,
     "status": "ok",
-    "cached": true,
+    "cached": false,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
      "max_tokens": 4000,
      "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 198,
-     "credits": 0.00016422,
-     "unigpt_reported_cost": 0.0006456
+     "reasoning_tokens": 39,
+     "credits": 0.00012194,
+     "unigpt_reported_cost": 0.0003203
     },
-    "input_tokens": 0,
-    "output_tokens": 0,
+    "input_tokens": 559,
+    "output_tokens": 156,
     "cost_usd": 0.0,
-    "latency_s": 2.154,
+    "latency_s": 0.928,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "UND-02-S1",
     "rule_version": "1.0.0",
-    "item": "p25:315",
+    "item": "p11:113",
     "run": 0,
     "status": "ok",
-    "cached": false,
+    "cached": true,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
@@ -13582,20 +13619,20 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 1734,
-     "credits": 0.00060102,
-     "unigpt_reported_cost": 0.0020312999999999998
+     "reasoning_tokens": 461,
+     "credits": 0.00023296,
+     "unigpt_reported_cost": 0.0007168
     },
-    "input_tokens": 595,
-    "output_tokens": 1849,
+    "input_tokens": 0,
+    "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 9.912,
+    "latency_s": 2.201,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "UND-02-S1",
     "rule_version": "1.0.0",
-    "item": "p33:426",
+    "item": "p30:396",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -13606,20 +13643,20 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 344,
-     "credits": 0.00019684,
-     "unigpt_reported_cost": 0.0005878
+     "reasoning_tokens": 422,
+     "credits": 0.00022148,
+     "unigpt_reported_cost": 0.0006758
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 3.071,
+    "latency_s": 2.54,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "UND-02-S1",
     "rule_version": "1.0.0",
-    "item": "p40:510",
+    "item": "p42:534",
     "run": 0,
     "status": "ok",
     "cached": false,
@@ -13630,20 +13667,20 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 352,
-     "credits": 0.00019474,
-     "unigpt_reported_cost": 0.0005803
+     "reasoning_tokens": 360,
+     "credits": 0.00019544,
+     "unigpt_reported_cost": 0.0005828000000000001
     },
-    "input_tokens": 543,
-    "output_tokens": 424,
+    "input_tokens": 522,
+    "output_tokens": 437,
     "cost_usd": 0.0,
-    "latency_s": 2.144,
+    "latency_s": 2.437,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "UND-03-S1",
     "rule_version": "1.0.0",
-    "item": "page 2",
+    "item": "page 3",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -13654,20 +13691,20 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 1390,
-     "credits": 0.00061684,
-     "unigpt_reported_cost": 0.0020878
+     "reasoning_tokens": 866,
+     "credits": 0.00042434,
+     "unigpt_reported_cost": 0.0018485999999999997
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 7.442,
+    "latency_s": 3.781,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "UND-03-S1",
     "rule_version": "1.0.0",
-    "item": "page 24",
+    "item": "page 30",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -13678,20 +13715,20 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 1881,
-     "credits": 0.00079072,
-     "unigpt_reported_cost": 0.0027088
+     "reasoning_tokens": 287,
+     "credits": 0.00026306,
+     "unigpt_reported_cost": 0.0008243
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 8.516,
+    "latency_s": 6.586,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "UND-03-S1",
     "rule_version": "1.0.0",
-    "item": "page 45",
+    "item": "page 34",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -13702,20 +13739,43 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 1936,
-     "credits": 0.00079576,
-     "unigpt_reported_cost": 0.0027268
+     "reasoning_tokens": 2284,
+     "credits": 0.00091224,
+     "unigpt_reported_cost": 0.0038896
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 12.304,
+    "latency_s": 9.209,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "UND-04-S1",
     "rule_version": "1.0.0",
-    "item": "abbr FLAIR",
+    "item": "abbr RFTC",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "finish_reason": "stop",
+     "reasoning_tokens": 93,
+     "credits": 0.00013272,
+     "unigpt_reported_cost": 0.0005456
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 1.007,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "UND-04-S1",
+    "rule_version": "1.0.0",
+    "item": "abbr SB",
     "run": 0,
     "status": "ok",
     "cached": false,
@@ -13726,20 +13786,20 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 1401,
-     "credits": 0.00051142,
-     "unigpt_reported_cost": 0.0017113
+     "reasoning_tokens": 87,
+     "credits": 0.00012208,
+     "unigpt_reported_cost": 0.0003208
     },
-    "input_tokens": 615,
-    "output_tokens": 1519,
+    "input_tokens": 582,
+    "output_tokens": 145,
     "cost_usd": 0.0,
-    "latency_s": 8.97,
+    "latency_s": 1.219,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "UND-04-S1",
     "rule_version": "1.0.0",
-    "item": "abbr AG",
+    "item": "abbr GB",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -13748,46 +13808,21 @@
      "temperature": 0.0,
      "max_tokens": 4000,
      "response_format": "json_object",
-     "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 113,
-     "credits": 0.00012754,
-     "unigpt_reported_cost": 0.0003403
+     "reasoning_tokens": 158,
+     "credits": 0.00015022,
+     "unigpt_reported_cost": 0.0006006
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 2.658,
-    "prompt_version": "eval-template-1.1/1.0"
-   },
-   {
-    "rule": "UND-04-S1",
-    "rule_version": "1.0.0",
-    "item": "abbr CBBM",
-    "run": 0,
-    "status": "ok",
-    "cached": true,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "reasoning_effort": "not sent (model default)",
-     "finish_reason": "stop",
-     "reasoning_tokens": 425,
-     "credits": 0.00023184,
-     "unigpt_reported_cost": 0.0007128
-    },
-    "input_tokens": 0,
-    "output_tokens": 0,
-    "cost_usd": 0.0,
-    "latency_s": 2.244,
+    "latency_s": 1.711,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "UND-05-S1",
     "rule_version": "1.0.0",
-    "item": "elem#210",
+    "item": "elem#212",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -13797,20 +13832,43 @@
      "max_tokens": 4000,
      "response_format": "json_object",
      "finish_reason": "stop",
-     "reasoning_tokens": 295,
-     "credits": 0.00024598,
-     "unigpt_reported_cost": 0.0011116
+     "reasoning_tokens": 299,
+     "credits": 0.00026278,
+     "unigpt_reported_cost": 0.0011676
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 2.745,
+    "latency_s": 2.353,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "UND-05-S1",
     "rule_version": "1.0.0",
-    "item": "elem#236",
+    "item": "elem#217",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "finish_reason": "stop",
+     "reasoning_tokens": 383,
+     "credits": 0.00028868,
+     "unigpt_reported_cost": 0.0012745999999999999
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 2.474,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "UND-05-S1",
+    "rule_version": "1.0.0",
+    "item": "elem#324",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -13821,38 +13879,14 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 932,
-     "credits": 0.00041902,
-     "unigpt_reported_cost": 0.0013813
+     "reasoning_tokens": 1657,
+     "credits": 0.00065128,
+     "unigpt_reported_cost": 0.0022107999999999997
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 4.507,
-    "prompt_version": "eval-template-1.1/1.0"
-   },
-   {
-    "rule": "UND-05-S1",
-    "rule_version": "1.0.0",
-    "item": "elem#330",
-    "run": 0,
-    "status": "ok",
-    "cached": false,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "reasoning_effort": "not sent (model default)",
-     "finish_reason": "stop",
-     "reasoning_tokens": 320,
-     "credits": 0.00026796,
-     "unigpt_reported_cost": 0.0008418
-    },
-    "input_tokens": 958,
-    "output_tokens": 478,
-    "cost_usd": 0.0,
-    "latency_s": 3.101,
+    "latency_s": 8.475,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
@@ -13882,13 +13916,13 @@
   "status": "real_model"
  },
  "methodology": {
-  "catalog_version": "1.11.0",
-  "catalog_digest": "1cb2e8dc3900c7e9",
+  "catalog_version": "2.1.0",
+  "catalog_digest": "8f2a82076f351771",
   "rules": 116,
-  "scoring_config_version": "1.4.0",
-  "scoring_config_digest": "8e52130c02394d87",
+  "scoring_config_version": "1.6.0",
+  "scoring_config_digest": "652a51acb5b5f472",
   "scoring_config": {
-   "config_version": "1.4.0",
+   "config_version": "1.6.0",
    "weights": {
     "core": 3.0,
     "supplemental": 1.0
@@ -13920,7 +13954,8 @@
     "max_score_range": 1,
     "max_invalid_retries": 2,
     "min_confidence": 0.0,
-    "max_tokens": 1500
+    "max_tokens": 1500,
+    "max_tokens_cap": 16000
    },
    "sampling": {
     "seed": 20261104,
@@ -13978,7 +14013,7 @@
     "d_met": 0.95,
     "d_minor": 0.8,
     "s_minor": 0.5,
-    "strict_blockers": true
+    "strict_blockers": "deterministic"
    }
   },
   "sampling": {
@@ -14027,7 +14062,7 @@
   "Schnelldurchlauf (--depth quick): 1 GenAI-Lauf je Item und eine kleinere Stichprobe je Regel; die Streuung der Modellurteile ist nicht geprüft. Für belastbare Werte --depth deep (adaptiv) oder full."
  ],
  "manual_review": [],
- "deterministic_digest": "06cb33d4291ec5d54cda743224579b049def25e800a857f6798c5ae4d18248ec",
+ "deterministic_digest": "bd0fc80711ee45fa39ee1dbcbc550825e1272452c3083a9e59e593d366e32ced",
  "navigation": {
   "informative": true,
   "note": "Nicht Teil von T/S/Q und keine Anforderung aus Tabelle 3; misst Navigationshilfen für alle Lesenden.",
@@ -14077,14 +14112,13 @@
    "PER-02-S1",
    "PER-03-S1",
    "OPE-04-S1",
-   "OPE-08-S1",
    "UND-01-S1",
-   "UND-04-S1"
+   "UND-05-S1"
   ],
   "unverified": [],
   "counts": {
    "confirmed": 5,
-   "plausible_risk": 6,
+   "plausible_risk": 5,
    "unverified": 0
   },
   "note": "Belegklassen nicht bestandener Regeln: confirmed = deterministisch belegter Fehler (D-Regel oder veraPDF, bzw. S-Regel, deren bewertete Items alle deterministisch bewertet wurden); plausible_risk = Fehler nach Modellurteil (GenAI-Rubrik); unverified = nicht entscheidbar (inconclusive: Werkzeugfehler, Streuung, kein Modell, Injection-Verdacht, unvollständige Stichprobe). Die Klassen ändern keinen Score."

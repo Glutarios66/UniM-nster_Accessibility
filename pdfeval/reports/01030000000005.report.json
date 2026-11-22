@@ -1,9 +1,9 @@
 {
  "report_schema_version": "1.4.0",
- "generated_at": "2026-11-21T14:42:50+00:00",
+ "generated_at": "2026-11-22T02:11:33+00:00",
  "input": {
   "file": "01030000000005.pdf",
-  "sha256": "cdc3d868023c63ca695e7ea850e952da0c8aa7d2f8093ebab6174484e0add704",
+  "sha256": "47007fd7f657ada6f9f02f8ae7d3a0c26c51e6a863e7afcd50892277270f7458",
   "pages": 1,
   "pdf_version": "1.6",
   "standard": "ua1",
@@ -15,8 +15,8 @@
  },
  "scores": {
   "T": 1.0,
-  "S": 0.9036,
-  "Q": 0.9518,
+  "S": 0.9875,
+  "Q": 0.9938,
   "q_status": "computed",
   "alpha": 0.5,
   "weights": {
@@ -26,13 +26,13 @@
   "coverage": {
    "core": 1.0,
    "core_counts": {
-    "applicable": 17,
-    "tested": 17
+    "applicable": 15,
+    "tested": 15
    },
    "supplemental": 1.0,
    "supplemental_counts": {
-    "applicable": 2,
-    "tested": 2
+    "applicable": 3,
+    "tested": 3
    },
    "overall": 1.0,
    "technical": 1.0,
@@ -40,20 +40,20 @@
   },
   "blocker_failures": [],
   "notes": [],
-  "conformance_status_strict": "baseline_not_met",
+  "conformance_status_strict": "baseline_met_plus",
   "S_basis": {
-   "rules_scored": 13,
-   "items_scored": 19,
+   "rules_scored": 12,
+   "items_scored": 18,
    "items_inconclusive": 0,
-   "items_genai": 19,
+   "items_genai": 18,
    "items_deterministic": 0,
    "items_borderline": 1,
    "items_repeated": 0
   }
  },
- "conformance_status": "baseline_not_met",
+ "conformance_status": "baseline_met_plus",
  "conformance_disclaimer": "Der Konformitätsstatus ist eine Aussage dieses Evaluationsframeworks über die 43 synthetisierten Anforderungen. Er ist KEINE PDF/UA- oder WCAG-Zertifizierung. WCAG 3 ist ein Arbeitsentwurf; Bronze/Silver/Gold werden nicht als offizielle Stufen verwendet.",
- "headline_status": "baseline_not_met",
+ "headline_status": "baseline_met_plus",
  "integrity": {
   "performed": false,
   "status": "not_performed",
@@ -113,8 +113,8 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": null,
-       "element": "Figure #4 17 0 R (Document/Div/Sect/Figure)",
-       "evidence": "A dark brown San Mateo Ixtatán men's jacket (lopil) featuring a V-neckline and sleeve cuffs accented with red and yellow",
+       "element": "Figure #3 16 0 R (Document/Div/Sect/Figure)",
+       "evidence": "A dark brown, short-sleeved men's jacket (lopil) with a V-neckline. The neckline and sleeve cuffs feature decorative red",
        "hint": null
       },
       {
@@ -123,7 +123,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": null,
-       "element": "Figure #8 20 0 R (Document/Div/Sect/Figure)",
+       "element": "Figure #7 19 0 R (Document/Div/Sect/Figure)",
        "evidence": "A dirt trail winds through dense, lush green vegetation and tropical trees, partially obscured by a thick white mist or ",
        "hint": null
       }
@@ -167,17 +167,17 @@
       "coverage": 1.0,
       "items": [
        {
-        "item_id": "fig#4",
+        "item_id": "fig#3",
         "page": 1,
-        "element": "Figure #4 17 0 R (Document/Div/Sect/Figure)",
+        "element": "Figure #3 16 0 R (Document/Div/Sect/Figure)",
         "status": "scored",
         "median": 4.0,
         "scores": [
          4
         ],
         "score_range": 0,
-        "rationale": "Der Alternativtext beschreibt das konkrete Bild sehr detailliert und inhaltlich: Er nennt den spezifischen Kleidungsstücktyp (San Mateo Ixtatán men's jacket, lopil), die Farbe (dark brown), die V-Ausschnitt, die Stickerei an Ärmelbündchen und Brust sowie den Fransen am Saum. Es handelt sich um eine vollständige, konkrete Beschreibung ohne generische Platzhalter.",
-        "evidence": "A dark brown San Mateo Ixtatán men's jacket (lopil) featuring a V-neckline and sleeve cuffs accented with red and yellow embroidery. A small, colorful geometric embroidered motif is centered on the chest, and the bottom hem is fringed.",
+        "rationale": "Der Alternativtext beschreibt das konkrete Bild detailliert und inhaltlich: Er nennt den Kleidungstyp (Jacke/lopil), die Farbe (dunkelbraun), den Schnitt (kurzärmelig, V-Ausschnitt), die Verzierung (rote Stickerei an Ausschnitt und Ärmelbündchen, buntes Stickmotiv auf der Brust) sowie den Fransenbesatz am Saum. Es handelt sich um eine vollständige, spezifische Beschreibung ohne generische Platzhalter.",
+        "evidence": "\"A dark brown, short-sleeved men's jacket (lopil) with a V-neckline. The neckline and sleeve cuffs feature decorative red stitching, and a small, colorful embroidered motif is centered on the chest. The bottom hem is fringed.\"",
         "confidence": 1.0,
         "reason": null,
         "method": "genai",
@@ -185,9 +185,9 @@
         "borderline": false
        },
        {
-        "item_id": "fig#8",
+        "item_id": "fig#7",
         "page": 1,
-        "element": "Figure #8 20 0 R (Document/Div/Sect/Figure)",
+        "element": "Figure #7 19 0 R (Document/Div/Sect/Figure)",
         "status": "scored",
         "median": 4.0,
         "scores": [
@@ -203,7 +203,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -321,27 +322,27 @@
       "coverage": 1.0,
       "items": [
        {
-        "item_id": "fig#4",
+        "item_id": "fig#3",
         "page": 1,
-        "element": "Figure #4 17 0 R (Document/Div/Sect/Figure)",
+        "element": "Figure #3 16 0 R (Document/Div/Sect/Figure)",
         "status": "scored",
         "median": 4.0,
         "scores": [
          4
         ],
         "score_range": 0,
-        "rationale": "Der Alternativtext beschreibt die Jacke präzise und vollständig: Farbe, Ausschnitt, Stickerei an Ärmeln und Saum, das zentrale Motiv und die Fransen. Er vermittelt denselben Informationsgehalt und Zweck wie das Bild im Kontext.",
-        "evidence": "Alternativtext: 'A dark brown San Mateo Ixtatán men's jacket (lopil) featuring a V-neckline and sleeve cuffs accented with red and yellow embroidery. A small, colorful geometric embroidered motif is centered on the chest, and the bottom hem is fringed.'",
-        "confidence": 0.98,
+        "rationale": "Der Alternativtext beschreibt das Bild präzise und vollständig: dunkelbraune Jacke, V-Ausschnitt, rote Stickerei, buntes Motiv, Fransen. Er nennt zudem die Bezeichnung 'lopil' und vermittelt damit den Zweck des Bildes. Die Ortsangabe 'San Mateo Ixtatán' ist in der Bildunterschrift enthalten und für die visuelle Beschreibung nicht erforderlich.",
+        "evidence": "A dark brown, short-sleeved men's jacket (lopil) with a V-neckline. The neckline and sleeve cuffs feature decorative red stitching, and a small, colorful embroidered motif is centered on the chest. The bottom hem is fringed.",
+        "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        },
        {
-        "item_id": "fig#8",
+        "item_id": "fig#7",
         "page": 1,
-        "element": "Figure #8 20 0 R (Document/Div/Sect/Figure)",
+        "element": "Figure #7 19 0 R (Document/Div/Sect/Figure)",
         "status": "scored",
         "median": 4.0,
         "scores": [
@@ -357,7 +358,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -459,19 +461,29 @@
     },
     {
      "rule_id": "PER-03-D2",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Artefakte sind korrekt gekennzeichnet und nicht verschachtelt",
      "test_type": "D",
      "implementation": "artifact_properties_valid",
      "status": "pass",
      "score": 1.0,
      "instances": {
-      "pass": 1,
+      "pass": 2,
       "fail": 0,
       "not_applicable": 0,
       "inconclusive": 0
      },
      "findings": [
+      {
+       "status": "pass",
+       "message": "Artefakt (Pagination/Header)",
+       "method": "structural:pikepdf+pdfminer",
+       "page": 1,
+       "object": "Artifact-Sequenz",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
       {
        "status": "pass",
        "message": "Artefakt (Layout/-)",
@@ -524,17 +536,17 @@
       "coverage": 1.0,
       "items": [
        {
-        "item_id": "fig#4",
+        "item_id": "fig#3",
         "page": 1,
-        "element": "Figure #4 17 0 R (Document/Div/Sect/Figure)",
+        "element": "Figure #3 16 0 R (Document/Div/Sect/Figure)",
         "status": "scored",
         "median": 4.0,
         "scores": [
          4
         ],
         "score_range": 0,
-        "rationale": "Das Bild zeigt ein informatives Motiv (eine traditionelle Jacke) und ist als Figure getaggt. Der vorhandene Alternativtext beschreibt das Bild detailliert, sodass die Information zugänglich ist. Die Einstufung als informative Abbildung ist eindeutig richtig.",
-        "evidence": "Bild ist als Figure getaggt; Alternativtext: 'A dark brown San Mateo Ixtatán men's jacket (lopil) featuring a V-neckline and sleeve cuffs accented with red and yellow embroidery...'",
+        "rationale": "Das Bild zeigt ein informatives Objekt (eine Jacke) und ist korrekt als Figure getaggt. Der Alternativtext beschreibt das Bild angemessen, sodass die Information zugänglich ist. Die Einstufung als informative Abbildung ist eindeutig richtig.",
+        "evidence": "Bild als Figure getaggt; Alternativtext: 'A dark brown, short-sleeved men's jacket (lopil)...'; Bildunterschrift: 'Figure 4. The San José men's jacket (lopil)'",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
@@ -542,9 +554,9 @@
         "borderline": false
        },
        {
-        "item_id": "fig#8",
+        "item_id": "fig#7",
         "page": 1,
-        "element": "Figure #8 20 0 R (Document/Div/Sect/Figure)",
+        "element": "Figure #7 19 0 R (Document/Div/Sect/Figure)",
         "status": "scored",
         "median": 4.0,
         "scores": [
@@ -560,7 +572,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -651,7 +664,7 @@
    "title_de": "Bildunterschriften",
    "principle": "perceivable",
    "guideline": "1.1 Text Alternatives",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -696,7 +709,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": null,
-       "element": "Caption #5 18 0 R (Document/Div/Sect/Caption)",
+       "element": "Caption #4 17 0 R (Document/Div/Sect/Caption)",
        "evidence": null,
        "hint": null
       },
@@ -706,7 +719,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": null,
-       "element": "Caption #9 21 0 R (Document/Div/Sect/Caption)",
+       "element": "Caption #8 20 0 R (Document/Div/Sect/Caption)",
        "evidence": null,
        "hint": null
       }
@@ -806,9 +819,9 @@
       "coverage": 1.0,
       "items": [
        {
-        "item_id": "caption#5",
+        "item_id": "caption#4",
         "page": 1,
-        "element": "Caption #5 18 0 R (Document/Div/Sect/Caption)",
+        "element": "Caption #4 17 0 R (Document/Div/Sect/Caption)",
         "status": "scored",
         "median": 4.0,
         "scores": [
@@ -824,9 +837,9 @@
         "borderline": false
        },
        {
-        "item_id": "caption#9",
+        "item_id": "caption#8",
         "page": 1,
-        "element": "Caption #9 21 0 R (Document/Div/Sect/Caption)",
+        "element": "Caption #8 20 0 R (Document/Div/Sect/Caption)",
         "status": "scored",
         "median": 4.0,
         "scores": [
@@ -842,7 +855,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -1006,7 +1020,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -1115,7 +1130,7 @@
      "findings": [
       {
        "status": "pass",
-       "message": "/StructTreeRoot vorhanden; 10 Strukturelemente",
+       "message": "/StructTreeRoot vorhanden; 9 Strukturelemente",
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": "Catalog /StructTreeRoot",
@@ -1173,7 +1188,7 @@
      "status": "pass",
      "score": 1.0,
      "instances": {
-      "pass": 6,
+      "pass": 5,
       "fail": 0,
       "not_applicable": 0,
       "inconclusive": 0
@@ -1221,16 +1236,6 @@
       },
       {
        "status": "pass",
-       "message": "'P' (1×, Namespace http://iso.org/pdf/ssn)",
-       "method": "structural:pikepdf+pdfminer",
-       "page": null,
-       "object": null,
-       "element": null,
-       "evidence": null,
-       "hint": null
-      },
-      {
-       "status": "pass",
        "message": "'Sect' (2×, Namespace http://iso.org/pdf/ssn)",
        "method": "structural:pikepdf+pdfminer",
        "page": null,
@@ -1268,7 +1273,7 @@
      "status": "pass",
      "score": 1.0,
      "instances": {
-      "pass": 6,
+      "pass": 5,
       "fail": 0,
       "not_applicable": 0,
       "inconclusive": 0
@@ -1280,7 +1285,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 0",
-       "element": "P #1 15 0 R (Document/P)",
+       "element": "Figure #3 16 0 R (Document/Div/Sect/Figure)",
        "evidence": null,
        "hint": null
       },
@@ -1290,7 +1295,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 1",
-       "element": "Figure #4 17 0 R (Document/Div/Sect/Figure)",
+       "element": "Caption #4 17 0 R (Document/Div/Sect/Caption)",
        "evidence": null,
        "hint": null
       },
@@ -1300,7 +1305,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 2",
-       "element": "Caption #5 18 0 R (Document/Div/Sect/Caption)",
+       "element": "Caption #4 17 0 R (Document/Div/Sect/Caption)",
        "evidence": null,
        "hint": null
       },
@@ -1310,7 +1315,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 3",
-       "element": "Caption #5 18 0 R (Document/Div/Sect/Caption)",
+       "element": "Figure #7 19 0 R (Document/Div/Sect/Figure)",
        "evidence": null,
        "hint": null
       },
@@ -1320,17 +1325,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 4",
-       "element": "Figure #8 20 0 R (Document/Div/Sect/Figure)",
-       "evidence": null,
-       "hint": null
-      },
-      {
-       "status": "pass",
-       "message": "konsistent",
-       "method": "structural:pikepdf+pdfminer",
-       "page": 1,
-       "object": "MCID 5",
-       "element": "Caption #9 21 0 R (Document/Div/Sect/Caption)",
+       "element": "Caption #8 20 0 R (Document/Div/Sect/Caption)",
        "evidence": null,
        "hint": null
       }
@@ -1390,7 +1385,7 @@
       },
       {
        "status": "pass",
-       "message": "keine leeren Elemente unter 10",
+       "message": "keine leeren Elemente unter 9",
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
@@ -1456,7 +1451,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.1|6: 10 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.1|6: 9 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.1|6",
@@ -1466,7 +1461,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.1|7: 10 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.1|7: 9 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.1|7",
@@ -1486,7 +1481,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.1|12: 10 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.1|12: 9 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.1|12",
@@ -1569,7 +1564,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
-       "element": "Div #2 16 0 R (Document/Div)",
+       "element": "Div #1 15 0 R (Document/Div)",
        "evidence": null,
        "hint": null
       },
@@ -1579,7 +1574,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": null,
-       "element": "Sect #3 24 0 R (Document/Div/Sect)",
+       "element": "Sect #2 23 0 R (Document/Div/Sect)",
        "evidence": null,
        "hint": null
       },
@@ -1589,7 +1584,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
-       "element": "Div #6 19 0 R (Document/Div)",
+       "element": "Div #5 18 0 R (Document/Div)",
        "evidence": null,
        "hint": null
       },
@@ -1599,7 +1594,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": null,
-       "element": "Sect #7 25 0 R (Document/Div/Sect)",
+       "element": "Sect #6 24 0 R (Document/Div/Sect)",
        "evidence": null,
        "hint": null
       }
@@ -1654,8 +1649,8 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Die Gruppierung bildet die sichtbaren Abschnitte vollständig ab: Jede Abbildung mit ihrer zugehörigen Bildunterschrift ist in einem eigenen Abschnitt (Sect) innerhalb eines Div gruppiert. Die Seitenzahl/Kapitelüberschrift ist separat als P außerhalb der Gruppen, was inhaltlich korrekt ist.",
-        "evidence": "Zwei Divs, jeweils mit Sect, die Figure und Caption enthalten: Div 1 enthält Figure 1.5 und Caption 'Figure 1.5. The San Mateo Ixtatán men's jacket...'; Div 2 enthält Figure 1.6 und Caption 'Figure 1.6. Vegetation along the trail...'.",
+        "rationale": "Die Gruppierung bildet die sichtbaren Abschnitte vollständig ab: Jede Abbildung mit ihrer zugehörigen Bildunterschrift ist in einem eigenen Abschnitt (Sect) innerhalb eines Div zusammengefasst. Die beiden inhaltlichen Blöcke sind klar getrennt und nicht vermischt.",
+        "evidence": "Zwei Divs, jeweils mit einem Sect, das eine Figure und die zugehörige Caption enthält (Figure 1.5 mit Caption, Figure 1.6 mit Caption).",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
@@ -1663,7 +1658,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -1865,7 +1861,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -1899,7 +1896,7 @@
      "findings": [
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.4.4|1: 10 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.4.4|1: 9 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.4.4|1",
@@ -1965,7 +1962,7 @@
      "status": "pass",
      "score": 1.0,
      "instances": {
-      "pass": 4,
+      "pass": 3,
       "fail": 0,
       "not_applicable": 0,
       "inconclusive": 0
@@ -1976,17 +1973,7 @@
        "message": "genau einmal erreichbar",
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
-       "object": "MCID 0",
-       "element": null,
-       "evidence": "6chapter 1",
-       "hint": null
-      },
-      {
-       "status": "pass",
-       "message": "genau einmal erreichbar",
-       "method": "structural:pikepdf+pdfminer",
-       "page": 1,
-       "object": "MCID 2",
+       "object": "MCID 1",
        "element": null,
        "evidence": "Figure 1.5. The San Mateo Ixtatán men’s jacket, lopil",
        "hint": null
@@ -1996,7 +1983,7 @@
        "message": "genau einmal erreichbar",
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
-       "object": "MCID 3",
+       "object": "MCID 2",
        "element": null,
        "evidence": "(Spanish capixay). Photo by Elizabeth Purdum.",
        "hint": null
@@ -2006,7 +1993,7 @@
        "message": "genau einmal erreichbar",
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
-       "object": "MCID 5",
+       "object": "MCID 4",
        "element": null,
        "evidence": "Figure 1.6. Vegetation along the trail from San Mateo Ixtatán to Bulej, May 1965",
        "hint": null
@@ -2146,16 +2133,17 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Die linearisierte Abfolge der Textblöcke entspricht exakt der visuellen Lesereihenfolge: zuerst Seitenzahl und Kapitelüberschrift, dann die Bildunterschrift zur oberen Abbildung (Figur 1.5), danach die Bildunterschrift zur unteren Abbildung (Figur 1.6). Es gibt keine Spalten oder Seitenleisten, die die Reihenfolge stören könnten.",
-        "evidence": "Textblöcke in Strukturbaum-Reihenfolge: 1. '6chapter 1', 2. 'Figure 1.5...', 3. 'Figure 1.6...' – entspricht der visuellen Anordnung von oben nach unten.",
-        "confidence": 0.98,
+        "rationale": "Die linearisierte Abfolge der Textblöcke entspricht der natürlichen Lesereihenfolge der Seite: Die Bildunterschrift zur oberen Abbildung (Figure 1.5) steht vor der Bildunterschrift zur unteren Abbildung (Figure 1.6).",
+        "evidence": "Die Captions erscheinen in der Reihenfolge Figure 1.5 (oben) und Figure 1.6 (unten), was der visuellen Anordnung entspricht.",
+        "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2201,11 +2189,11 @@
     ]
    },
    "discrepancies": [],
-   "applicable": true,
-   "tested": true,
-   "status": "fail",
-   "t_score": 1.0,
-   "s_score": 0.0,
+   "applicable": false,
+   "tested": false,
+   "status": "not_applicable",
+   "t_score": null,
+   "s_score": null,
    "rules": [
     {
      "rule_id": "PER-10-D1",
@@ -2213,18 +2201,18 @@
      "title": "Fließtext ist in P-Elementen strukturiert",
      "test_type": "D",
      "implementation": "paragraphs_present",
-     "status": "pass",
-     "score": 1.0,
+     "status": "not_applicable",
+     "score": null,
      "instances": {
-      "pass": 1,
+      "pass": 0,
       "fail": 0,
-      "not_applicable": 0,
+      "not_applicable": 1,
       "inconclusive": 0
      },
      "findings": [
       {
-       "status": "pass",
-       "message": "alle P-Elemente haben Inhalt",
+       "status": "not_applicable",
+       "message": "Zu wenig Text",
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
@@ -2258,8 +2246,8 @@
      "title": "Absatzgrenzen sind richtig gesetzt",
      "test_type": "S",
      "implementation": "semantic:paragraphs",
-     "status": "fail",
-     "score": 0.0,
+     "status": "not_applicable",
+     "score": null,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -2269,30 +2257,12 @@
      "findings": [],
      "findings_truncated": false,
      "semantic": {
-      "applicable_items": 1,
-      "sampled_items": 1,
-      "coverage": 1.0,
-      "items": [
-       {
-        "item_id": "page 1",
-        "page": 1,
-        "element": null,
-        "status": "scored",
-        "median": 0.0,
-        "scores": [
-         0
-        ],
-        "score_range": 0,
-        "rationale": "Die Seite enthält nur ein P-Element, das sowohl die Seitenzahl als auch die Kapitelüberschrift enthält. Dies deutet darauf hin, dass die Absatzstruktur fehlt bzw. alles in einem Absatz zusammengefasst wurde.",
-        "evidence": "P1: 6chapter 1",
-        "confidence": 0.95,
-        "reason": null,
-        "method": "genai",
-        "runs": 1,
-        "borderline": false
-       }
-      ],
-      "reason": null
+      "applicable_items": 0,
+      "sampled_items": 0,
+      "coverage": null,
+      "items": [],
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2307,11 +2277,11 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": "plausible_risk"
+     "evidence_class": null
     }
    ],
    "action_hints": [],
-   "assessment": "not_met"
+   "assessment": null
   },
   {
    "id": "PER-11",
@@ -2319,7 +2289,7 @@
    "title_de": "Listen",
    "principle": "perceivable",
    "guideline": "1.3 Adaptable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -2454,7 +2424,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2604,7 +2575,7 @@
    "title_de": "Tabellen und Zellbeziehungen",
    "principle": "perceivable",
    "guideline": "1.3 Adaptable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -2785,7 +2756,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -2823,7 +2795,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3027,7 +3000,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3135,7 +3109,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3281,7 +3256,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3390,17 +3366,17 @@
       "coverage": 1.0,
       "items": [
        {
-        "item_id": "fig#4",
+        "item_id": "fig#3",
         "page": 1,
-        "element": "Figure #4 17 0 R (Document/Div/Sect/Figure)",
+        "element": "Figure #3 16 0 R (Document/Div/Sect/Figure)",
         "status": "scored",
         "median": 4.0,
         "scores": [
          4
         ],
         "score_range": 0,
-        "rationale": "Die Abbildung zeigt ein Kleidungsstück, dessen Farben rein deskriptiv sind und keine semantische Information kodieren. Der Alternativtext beschreibt das Objekt und die Farben ausreichend, sodass die Bedeutung nicht von der Farbwahrnehmung abhängt. Es gibt keine farbkodierte Information, die eine Textalternative erfordert.",
-        "evidence": "Alternativtext: 'A dark brown San Mateo Ixtatán men's jacket (lopil) featuring a V-neckline and sleeve cuffs accented with red and yellow embroidery. A small, colorful geometric embroidered motif is centered on the chest, and the bottom hem is fringed.'",
+        "rationale": "Die Abbildung zeigt ein Kleidungsstück; die Farben sind rein dekorativ und tragen keine semantische Bedeutung. Der Alternativtext beschreibt das Objekt und die Verzierungen, sodass keine farbkodierte Information verloren geht. Die Bedeutung ist vollständig farbunabhängig erschließbar.",
+        "evidence": "Alternativtext: 'A dark brown, short-sleeved men's jacket (lopil) with a V-neckline. The neckline and sleeve cuffs feature decorative red stitching, and a small, colorful embroidered motif is centered on the chest. The bottom hem is fringed.'",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
@@ -3408,9 +3384,9 @@
         "borderline": false
        },
        {
-        "item_id": "fig#8",
+        "item_id": "fig#7",
         "page": 1,
-        "element": "Figure #8 20 0 R (Document/Div/Sect/Figure)",
+        "element": "Figure #7 19 0 R (Document/Div/Sect/Figure)",
         "status": "scored",
         "median": 4.0,
         "scores": [
@@ -3426,7 +3402,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -3673,7 +3650,7 @@
    "rules": [
     {
      "rule_id": "PER-19-D1",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Alle verwendeten Zeichen haben eine Unicode-Abbildung",
      "test_type": "D",
      "implementation": "unicode_mapping",
@@ -3729,7 +3706,7 @@
     },
     {
      "rule_id": "PER-19-D2",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Seiten mit Bildinhalt haben eine Textschicht",
      "test_type": "D",
      "implementation": "text_layer_present",
@@ -3772,7 +3749,7 @@
     },
     {
      "rule_id": "PER-19-D3",
-     "version": "1.1.0",
+     "version": "1.3.0",
      "title": "Extrahierbarer Text entspricht dem Seitenbild (OCR-Abgleich)",
      "test_type": "D",
      "implementation": "text_matches_image",
@@ -3787,7 +3764,7 @@
      "findings": [
       {
        "status": "pass",
-       "message": "90% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng)",
+       "message": "90% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng+deu)",
        "method": "ocr:tesseract",
        "page": 1,
        "object": null,
@@ -3816,7 +3793,7 @@
     },
     {
      "rule_id": "PER-19-S1",
-     "version": "1.2.0",
+     "version": "1.3.0",
      "title": "Text der Seite ist korrekt und vollständig extrahierbar",
      "test_type": "S",
      "implementation": "semantic:text_image",
@@ -3845,8 +3822,8 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Der sichtbare Text der Seite (Seitenzahl, Kapitelüberschrift und beide Bildunterschriften) ist vollständig und korrekt im extrahierten Text vorhanden. Die beiden Abbildungen sind getaggt und besitzen Alternativtext; sie enthalten keinen Fließtext, der separat extrahiert werden müsste. Es sind keine Fehler wie Zeichenmüll, zerstückelte Wörter oder Dopplungen erkennbar.",
-        "evidence": "Extrahierter Text: '6', 'chapter 1', 'Figure 1.5. The San Mateo Ixtatán men’s jacket, lopil (Spanish capixay). Photo by Elizabeth Purdum.', 'Figure 1.6. Vegetation along the trail from San Mateo Ixtatán to Bulej, May 1965. Photo by author.'",
+        "rationale": "Keine Fehler: Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Die Bildunterschriften sind korrekt erfasst, und die beiden Abbildungen sind getaggt und besitzen Alternativtext, sodass eventueller Text in den Bildern abgedeckt ist.",
+        "evidence": "Extrahierter Text: '6', 'chapter 1', 'Figure 1.5. The San Mateo Ixtatán men’s jacket, lopil (Spanish capixay). Photo by Elizabeth Purdum.', 'Figure 1.6. Vegetation along the trail from San Mateo Ixtatán to Bulej, May 1965. Photo by author.'; beide Abbildungen mit Alt-Text vorhanden.",
         "confidence": 0.98,
         "reason": null,
         "method": "genai",
@@ -3854,7 +3831,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4178,7 +4156,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4323,7 +4302,7 @@
    "title_de": "Zeitlimits und Bewegung",
    "principle": "operable",
    "guideline": "2.2 Enough Time",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -4408,7 +4387,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4583,7 +4563,7 @@
     },
     {
      "rule_id": "OPE-04-D2",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Titel ist kein Platzhalter",
      "test_type": "D",
      "implementation": "title_not_placeholder",
@@ -4664,7 +4644,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4752,7 +4733,7 @@
    "title_de": "Lesezeichen, TOC, Seitenlabels",
    "principle": "operable",
    "guideline": "2.4 Navigable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -4926,7 +4907,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -4991,7 +4973,7 @@
    "title_de": "Aussagekräftige Überschriften und Labels",
    "principle": "operable",
    "guideline": "2.4 Navigable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "S",
    "blocker": false,
    "report_only": false,
@@ -5036,7 +5018,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -5177,7 +5160,7 @@
     },
     {
      "rule_id": "OPE-07-S1",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Linkzweck ist aus Linktext und Kontext verständlich",
      "test_type": "S",
      "implementation": "semantic:link_purpose",
@@ -5196,7 +5179,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -5353,7 +5337,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -5508,7 +5493,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -5534,7 +5520,7 @@
    "title_de": "Zielgröße und Abstand",
    "principle": "operable",
    "guideline": "2.5 Input Modalities",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "D",
    "blocker": false,
    "report_only": false,
@@ -5691,7 +5677,7 @@
      "findings": [
       {
        "status": "not_applicable",
-       "message": "Zu wenig Text (31 Wörter)",
+       "message": "Zu wenig Text (30 Wörter)",
        "method": "langid:stopwords",
        "page": null,
        "object": null,
@@ -5782,9 +5768,9 @@
       "coverage": 1.0,
       "items": [
        {
-        "item_id": "elem#5",
+        "item_id": "elem#4",
         "page": 1,
-        "element": "Caption #5 18 0 R (Document/Div/Sect/Caption)",
+        "element": "Caption #4 17 0 R (Document/Div/Sect/Caption)",
         "status": "scored",
         "median": 3.0,
         "scores": [
@@ -5800,9 +5786,9 @@
         "borderline": true
        },
        {
-        "item_id": "elem#9",
+        "item_id": "elem#8",
         "page": 1,
-        "element": "Caption #9 21 0 R (Document/Div/Sect/Caption)",
+        "element": "Caption #8 20 0 R (Document/Div/Sect/Caption)",
         "status": "scored",
         "median": 4.0,
         "scores": [
@@ -5818,7 +5804,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -5853,7 +5840,7 @@
      "findings": [
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.2|21: 10 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.2|21: 9 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.2|21",
@@ -5863,7 +5850,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.2|22: 10 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.2|22: 9 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.2|22",
@@ -5873,7 +5860,7 @@
       },
       {
        "status": "pass",
-       "message": "ISO_14289_1|7.2|23: 10 Prüfungen bestanden",
+       "message": "ISO_14289_1|7.2|23: 9 Prüfungen bestanden",
        "method": "validator:verapdf 1.30.0 ua1",
        "page": null,
        "object": "ISO_14289_1|7.2|23",
@@ -6010,7 +5997,7 @@
       "coverage": 1.0,
       "items": [
        {
-        "item_id": "p1:3",
+        "item_id": "p1:2",
         "page": 1,
         "element": null,
         "status": "scored",
@@ -6028,7 +6015,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6076,7 +6064,7 @@
    "rules": [
     {
      "rule_id": "UND-03-D1",
-     "version": "1.1.0",
+     "version": "1.2.0",
      "title": "Keine verlorenen oder zerlegten Zeichen",
      "test_type": "D",
      "implementation": "diacritics_integrity",
@@ -6132,7 +6120,7 @@
      "findings": [
       {
        "status": "pass",
-       "message": "0 von 29 Wortabständen innerhalb von Zeilen sind nur geometrisch kodiert, ohne Leerzeichen (0.0%, Schwelle 1%)",
+       "message": "0 von 28 Wortabständen innerhalb von Zeilen sind nur geometrisch kodiert, ohne Leerzeichen (0.0%, Schwelle 1%)",
        "method": "structural:content-order",
        "page": null,
        "object": null,
@@ -6240,7 +6228,8 @@
         "borderline": false
        }
       ],
-      "reason": null
+      "reason": null,
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6354,7 +6343,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6424,7 +6414,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6489,7 +6480,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6512,7 +6504,7 @@
    "title_de": "Vorhersehbare Interaktion",
    "principle": "understandable",
    "guideline": "3.2 Predictable",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -6601,7 +6593,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6717,7 +6710,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6877,7 +6871,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -6903,7 +6898,7 @@
    "title_de": "Wiederholte Eingabe, Authentifizierung",
    "principle": "understandable",
    "guideline": "3.3 Input Assistance",
-   "tier": "core",
+   "tier": "supplemental",
    "type": "H",
    "blocker": false,
    "report_only": false,
@@ -6992,7 +6987,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -7218,7 +7214,8 @@
       "sampled_items": 0,
       "coverage": null,
       "items": [],
-      "reason": "Regel nicht anwendbar (keine Prüfobjekte)"
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
      },
      "error": null,
      "references": {
@@ -7400,7 +7397,7 @@
     "failed": 1,
     "description": "The value of \"pdfuaid:part\" shall be the part number of the International Standard to which the file conforms",
     "contexts": [
-     "root/document[0]/metadata[0](26 0 obj PDMetadata)/XMPPackage[0]/PDFUAIdentification[0]"
+     "root/document[0]/metadata[0](25 0 obj PDMetadata)/XMPPackage[0]/PDFUAIdentification[0]"
     ],
     "reason": "Konformitätskennzeichnung (pdfuaid) – keine der 43 Anforderungen; Status separat berichtet"
    },
@@ -7432,7 +7429,7 @@
     "failed": 1,
     "description": "The value of \"pdfuaid:rev\" shall be \"2024\"",
     "contexts": [
-     "root/document[0]/metadata[0](26 0 obj PDMetadata)/XMPPackage[0]/PDFUAIdentification[0]"
+     "root/document[0]/metadata[0](25 0 obj PDMetadata)/XMPPackage[0]/PDFUAIdentification[0]"
     ],
     "reason": "Konformitätskennzeichnung (pdfuaid) – keine der 43 Anforderungen; Status separat berichtet"
    },
@@ -7518,16 +7515,16 @@
   "independence_warning": null,
   "warnings": [],
   "totals": {
-   "calls": 7,
+   "calls": 6,
    "cached_responses": 12,
    "invalid_outputs": 0,
-   "input_tokens": 6530,
-   "output_tokens": 3132,
+   "input_tokens": 6059,
+   "output_tokens": 3109,
    "cost_usd": 0,
-   "credits": 0.00179116,
-   "unigpt_reported_cost": 0.0045538,
+   "credits": 0.00171878,
+   "unigpt_reported_cost": 0.0053321,
    "proxy_cost_by_unit": {},
-   "items_genai": 19,
+   "items_genai": 18,
    "items_deterministic": 0,
    "items_repeated": 0,
    "items_borderline": 1
@@ -7536,7 +7533,7 @@
    {
     "rule": "PER-01-S1",
     "rule_version": "1.0.0",
-    "item": "fig#4",
+    "item": "fig#3",
     "run": 0,
     "status": "ok",
     "cached": false,
@@ -7547,20 +7544,20 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 190,
-     "credits": 0.00022204,
-     "unigpt_reported_cost": 0.0005625999999999999
+     "reasoning_tokens": 187,
+     "credits": 0.0002254,
+     "unigpt_reported_cost": 0.0006898
     },
-    "input_tokens": 840,
-    "output_tokens": 373,
+    "input_tokens": 838,
+    "output_tokens": 386,
     "cost_usd": 0.0,
-    "latency_s": 2.194,
+    "latency_s": 2.513,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "PER-01-S1",
     "rule_version": "1.0.0",
-    "item": "fig#8",
+    "item": "fig#7",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -7584,7 +7581,7 @@
    {
     "rule": "PER-02-S1",
     "rule_version": "1.0.0",
-    "item": "fig#4",
+    "item": "fig#3",
     "run": 0,
     "status": "ok",
     "cached": false,
@@ -7595,20 +7592,20 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 263,
-     "credits": 0.00024276,
-     "unigpt_reported_cost": 0.0006366
+     "reasoning_tokens": 1059,
+     "credits": 0.00047278,
+     "unigpt_reported_cost": 0.0015733000000000001
     },
-    "input_tokens": 912,
-    "output_tokens": 411,
+    "input_tokens": 905,
+    "output_tokens": 1236,
     "cost_usd": 0.0,
-    "latency_s": 2.528,
+    "latency_s": 7.709,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "PER-02-S1",
     "rule_version": "1.0.0",
-    "item": "fig#8",
+    "item": "fig#7",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -7632,7 +7629,7 @@
    {
     "rule": "PER-03-S1",
     "rule_version": "1.1.0",
-    "item": "fig#4",
+    "item": "fig#3",
     "run": 0,
     "status": "ok",
     "cached": false,
@@ -7643,20 +7640,20 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 304,
-     "credits": 0.00024164,
-     "unigpt_reported_cost": 0.0006326
+     "reasoning_tokens": 128,
+     "credits": 0.00019124,
+     "unigpt_reported_cost": 0.0005677999999999999
     },
-    "input_tokens": 854,
-    "output_tokens": 436,
+    "input_tokens": 852,
+    "output_tokens": 257,
     "cost_usd": 0.0,
-    "latency_s": 2.037,
+    "latency_s": 2.285,
     "prompt_version": "eval-template-1.1/1.1"
    },
    {
     "rule": "PER-03-S1",
     "rule_version": "1.1.0",
-    "item": "fig#8",
+    "item": "fig#7",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -7680,7 +7677,7 @@
    {
     "rule": "PER-04-S1",
     "rule_version": "1.0.0",
-    "item": "caption#5",
+    "item": "caption#4",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -7704,7 +7701,7 @@
    {
     "rule": "PER-04-S1",
     "rule_version": "1.0.0",
-    "item": "caption#9",
+    "item": "caption#8",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -7739,14 +7736,14 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 254,
-     "credits": 0.00026278,
-     "unigpt_reported_cost": 0.0007080999999999999
+     "reasoning_tokens": 145,
+     "credits": 0.00021938,
+     "unigpt_reported_cost": 0.0006682999999999999
     },
-    "input_tokens": 1023,
-    "output_tokens": 427,
+    "input_tokens": 1015,
+    "output_tokens": 276,
     "cost_usd": 0.0,
-    "latency_s": 2.417,
+    "latency_s": 2.552,
     "prompt_version": "eval-template-1.1/1.1"
    },
    {
@@ -7763,44 +7760,20 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 371,
-     "credits": 0.00028504,
-     "unigpt_reported_cost": 0.0007875999999999998
+     "reasoning_tokens": 466,
+     "credits": 0.00029442,
+     "unigpt_reported_cost": 0.0009362999999999999
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 3.257,
-    "prompt_version": "eval-template-1.1/1.0"
-   },
-   {
-    "rule": "PER-10-S1",
-    "rule_version": "1.0.0",
-    "item": "page 1",
-    "run": 0,
-    "status": "ok",
-    "cached": true,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "reasoning_effort": "not sent (model default)",
-     "finish_reason": "stop",
-     "reasoning_tokens": 650,
-     "credits": 0.00032186,
-     "unigpt_reported_cost": 0.0009191
-    },
-    "input_tokens": 0,
-    "output_tokens": 0,
-    "cost_usd": 0.0,
-    "latency_s": 4.844,
+    "latency_s": 2.696,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "PER-17-S1",
     "rule_version": "1.0.0",
-    "item": "fig#4",
+    "item": "fig#3",
     "run": 0,
     "status": "ok",
     "cached": false,
@@ -7811,20 +7784,20 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 299,
-     "credits": 0.00023912,
-     "unigpt_reported_cost": 0.0006236
+     "reasoning_tokens": 272,
+     "credits": 0.00022848,
+     "unigpt_reported_cost": 0.0007007999999999999
     },
-    "input_tokens": 786,
-    "output_tokens": 461,
+    "input_tokens": 784,
+    "output_tokens": 424,
     "cost_usd": 0.0,
-    "latency_s": 2.332,
+    "latency_s": 3.146,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "PER-17-S1",
     "rule_version": "1.0.0",
-    "item": "fig#8",
+    "item": "fig#7",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -7847,7 +7820,7 @@
    },
    {
     "rule": "PER-19-S1",
-    "rule_version": "1.2.0",
+    "rule_version": "1.3.0",
     "item": "page 1",
     "run": 0,
     "status": "ok",
@@ -7859,15 +7832,15 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 348,
-     "credits": 0.00033908,
-     "unigpt_reported_cost": 0.0007502
+     "reasoning_tokens": 345,
+     "credits": 0.0003815,
+     "unigpt_reported_cost": 0.0011321
     },
-    "input_tokens": 1324,
-    "output_tokens": 549,
+    "input_tokens": 1665,
+    "output_tokens": 530,
     "cost_usd": 0.0,
-    "latency_s": 2.509,
-    "prompt_version": "eval-template-1.1/1.3"
+    "latency_s": 2.96,
+    "prompt_version": "eval-template-1.1/1.4"
    },
    {
     "rule": "OPE-04-S1",
@@ -7875,7 +7848,7 @@
     "item": "title",
     "run": 0,
     "status": "ok",
-    "cached": false,
+    "cached": true,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
@@ -7887,8 +7860,8 @@
      "credits": 0.00024374,
      "unigpt_reported_cost": 0.0006401
     },
-    "input_tokens": 791,
-    "output_tokens": 475,
+    "input_tokens": 0,
+    "output_tokens": 0,
     "cost_usd": 0.0,
     "latency_s": 2.412,
     "prompt_version": "eval-template-1.1/1.0"
@@ -7896,7 +7869,7 @@
    {
     "rule": "UND-01-S1",
     "rule_version": "1.0.0",
-    "item": "elem#5",
+    "item": "elem#4",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -7920,7 +7893,7 @@
    {
     "rule": "UND-01-S1",
     "rule_version": "1.0.0",
-    "item": "elem#9",
+    "item": "elem#8",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -7944,7 +7917,7 @@
    {
     "rule": "UND-02-S1",
     "rule_version": "1.0.0",
-    "item": "p1:3",
+    "item": "p1:2",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -7993,13 +7966,13 @@
   "status": "real_model"
  },
  "methodology": {
-  "catalog_version": "1.11.0",
-  "catalog_digest": "1cb2e8dc3900c7e9",
+  "catalog_version": "2.1.0",
+  "catalog_digest": "8f2a82076f351771",
   "rules": 116,
-  "scoring_config_version": "1.4.0",
-  "scoring_config_digest": "8e52130c02394d87",
+  "scoring_config_version": "1.6.0",
+  "scoring_config_digest": "652a51acb5b5f472",
   "scoring_config": {
-   "config_version": "1.4.0",
+   "config_version": "1.6.0",
    "weights": {
     "core": 3.0,
     "supplemental": 1.0
@@ -8031,7 +8004,8 @@
     "max_score_range": 1,
     "max_invalid_retries": 2,
     "min_confidence": 0.0,
-    "max_tokens": 1500
+    "max_tokens": 1500,
+    "max_tokens_cap": 16000
    },
    "sampling": {
     "seed": 20261104,
@@ -8089,7 +8063,7 @@
     "d_met": 0.95,
     "d_minor": 0.8,
     "s_minor": 0.5,
-    "strict_blockers": true
+    "strict_blockers": "deterministic"
    }
   },
   "sampling": {
@@ -8138,14 +8112,14 @@
   "Schnelldurchlauf (--depth quick): 1 GenAI-Lauf je Item und eine kleinere Stichprobe je Regel; die Streuung der Modellurteile ist nicht geprüft. Für belastbare Werte --depth deep (adaptiv) oder full."
  ],
  "manual_review": [],
- "deterministic_digest": "a7403cff6a2b84e309f026baed3633cbd642ac9f0fd7c60d3dd63be4124ccd15",
+ "deterministic_digest": "79db45bfb7c013b202c3299fd2013e824620fde5d52254e55c00d3fa5a8cce6b",
  "navigation": {
   "informative": true,
   "note": "Nicht Teil von T/S/Q und keine Anforderung aus Tabelle 3; misst Navigationshilfen für alle Lesenden.",
   "cross_references": {
-   "detected": 2,
+   "detected": 1,
    "resolvable": 1,
-   "not_resolvable": 1,
+   "not_resolvable": 0,
    "linked": 0,
    "correct_target": 0,
    "linked_share": 0.0,
@@ -8177,13 +8151,11 @@
  },
  "evidence_summary": {
   "confirmed": [],
-  "plausible_risk": [
-   "PER-10-S1"
-  ],
+  "plausible_risk": [],
   "unverified": [],
   "counts": {
    "confirmed": 0,
-   "plausible_risk": 1,
+   "plausible_risk": 0,
    "unverified": 0
   },
   "note": "Belegklassen nicht bestandener Regeln: confirmed = deterministisch belegter Fehler (D-Regel oder veraPDF, bzw. S-Regel, deren bewertete Items alle deterministisch bewertet wurden); plausible_risk = Fehler nach Modellurteil (GenAI-Rubrik); unverified = nicht entscheidbar (inconclusive: Werkzeugfehler, Streuung, kein Modell, Injection-Verdacht, unvollständige Stichprobe). Die Klassen ändern keinen Score."
