@@ -90,6 +90,12 @@ def select_route(ir: DocumentIR, cfg: RouterConfig, allow_external_ai: bool) -> 
     vlm_ok = vlm.available and (allow_external_ai or vlm.info.get("local", False))
     f["llm_available"] = genai_ok
     f["vlm_available"] = vlm_ok
+    # why a configured provider is not used (unreachable, key, consent): recorded so that a run on the path without
+    # GenAI shows the cause instead of looking like a document without GenAI benefit
+    unavailable = "; ".join(f"{c.name}: {c.detail}" for c, ok in ((llm, genai_ok), (vlm, vlm_ok))
+                            if not ok and c.info.get("provider") not in (None, "none"))
+    if unavailable:
+        f["genai_unavailable"] = unavailable[:300]
 
     if f["text_chars"] == 0:
         return RouteDecision("baseline", routes["baseline"], "R0.no_text",
@@ -120,6 +126,8 @@ def select_route(ir: DocumentIR, cfg: RouterConfig, allow_external_ai: bool) -> 
     titled = genai_ok and cfg.title_genai and "baseline_title" in routes
     route = "baseline_title" if titled else "baseline"
     title_note = "; GenAI title only if no usable title exists" if titled else ""
+    if not titled and f.get("genai_unavailable"):
+        title_note = f"; GenAI not available ({f['genai_unavailable']})"
     if f["ocr_pages"] or f["scanned_pages"]:
         return RouteDecision(route, routes[route], "R3.scanned_after_ocr",
                              "scanned pages received an OCR text layer; deterministic structure inference" + title_note, f)

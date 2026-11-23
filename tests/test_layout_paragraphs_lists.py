@@ -62,3 +62,14 @@ def test_marker_shape_and_address_and_caption_sentences():
     for text, caption in (("Figure 8.16 indicates the complex nature", False), ("Figure 4.2 William Hogarth", True),
                           ("Abbildung 3 zeigt", False), ("Abbildung 3: zeigt die", True), ("Table 1 Results", True)):
         assert (bool(CAPTION_RE.match(text)) and not CAPTION_SENTENCE_RE.match(text)) is caption, text
+
+
+def test_heading_guard_holds_for_every_proposal():
+    """D77: key figures, icons and bare addresses never become headings, also when a language model proposes it
+    (lehrreich p. 48: “816 Studierende”, “i” as H3/H2)."""
+    from pdfa11y.adapters.structure.rule_based import heading_veto
+    assert heading_veto("816 Studierende", {"key_figure"})
+    assert heading_veto("i", set()) and heading_veto("•", set())
+    assert heading_veto("info.mhs@uni-muenster.de", set())
+    assert heading_veto("6 Institute", set()) is None          # a real (short) heading stays possible
+    assert heading_veto("2.1 Methods", set()) is None

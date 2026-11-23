@@ -1,0 +1,69 @@
+% Fortsetzung von Abschnitt 4.1.4 nach Abbildung 15 (roter Faden: der Weg eines Dokuments durch das System).
+% Fassung 2 (2026-11-22): verweist auf 4.1.1-4.1.3 und 4.2.2-4.2.5, statt deren Inhalt zu wiederholen.
+
+The implemented architecture is easiest to follow along the path of a single document, from its submission to the
+remediated PDF. At the centre of this path stands one data model, the intermediate representation (IR), and every
+other component is arranged around it: components that fill and change the IR, components that decide in which order
+this happens, and components that connect the process with users, storage and external services
+(Figure~\ref{fig:layers}).
+
+A document enters the system through one of the two interfaces described in Section~4.1.3. Both only translate a
+request into a call of the same application service, so the processing behaves identically whichever way it is
+started; administrative tasks such as managing API keys, starting the server and its workers or removing old runs
+exist only on the command line. The target architecture planned the REST interface alone, with a Model Context
+Protocol (MCP) server as a later addition. The command line was added because the experiments of this thesis needed
+scripted batch runs; the MCP server was not built. Each API key also defines what its holder may do: which pipelines
+may be used, whether generative AI is allowed, and how many runs and pages are permitted. A key sees only the
+documents and runs it created, so that several users can share the server without seeing each other's files.
+
+The application service then stores the file. Each document is kept once and read-only, identified by the SHA-256
+hash of its content, so that the original can always be compared with the result. For every requested pipeline the
+service creates a run in the job and places it in the queue that, as described above, replaced the planned Redis and
+Celery setup. A worker takes the run over and executes it in its own process with a time limit; on the university's
+virtual machine two runs are processed in parallel.
+
+Before following the run further, two terms need to be introduced, because the whole processing is built on them.
+The framework follows the \emph{ports and adapters} pattern, also known as hexagonal architecture (Cockburn, 2005). A
+\emph{port} is an interface that describes what the system needs from its environment without naming a technology:
+for example, ``recover the text of a scanned page'' or ``answer this request with a language model''. An
+\emph{adapter} is a concrete implementation of a port for one technology, for example an adapter for RapidOCR and
+another for Tesseract behind the same OCR port, or one adapter per model provider behind the same model port. The
+rest of the system only knows the port. Replacing a technology therefore means writing or choosing another adapter,
+not changing the code that uses it. This is the property that DR1 and DR2 require, and it is what made it possible to
+compare several technologies for the same step under the same conditions (Chapter~5).
+
+What happens inside a run is defined by a pipeline, a YAML file that lists the processing steps, the adapter that
+performs each step, its parameters, the condition under which it runs and its fallbacks
+(Section~\ref{sec:variants}). The target architecture derived all variants from one base configuration; separate files
+turned out to be easier to read and to compare, so each variant now has its own file. The pipeline engine, the
+planned pipeline orchestrator, executes these steps. It switches to a declared fallback when a technology is missing,
+rolls back an optional step that fails instead of aborting the run, reuses cached results of the expensive
+deterministic early steps and stores a snapshot of the IR after every step. These snapshots also took over a function
+that was planned as a separate component: instead of a review service, a human correction, for example of an
+alternative text, is applied by repeating the run from the affected step.
+
+All steps work on the same IR (Section~\ref{sec:ir}). The target architecture planned it as a separate service through
+which the processing services exchange their results; as a data model shared by all steps of one process it is simpler
+and faster, and it ties every structure element to content that exists in the file. The central port of the remediation is the
+interface of a processing step: every adapter receives the IR, the context of the run and its parameters, and returns
+the changed IR together with a status and a short summary. It also declares which capabilities it needs, such as a
+language model or veraPDF, so that the engine can check their availability before the run. Adapters never call each
+other and exchange data only through the IR; a new OCR engine or a different structure analysis is therefore added as
+an adapter and referenced in a pipeline file, without changing any other part of the system. A registry links the names used in the pipeline files to the 32 adapters of the seven processing stages, which
+Section~\ref{sec:processing-steps} describes in turn.
+
+Adapters that use a language or vision model do not address a provider directly but go through a common AI gateway
+(Section~4.2.2), which is the model port mentioned above: uniGPT, Anthropic, OpenAI, Gemini and Ollama are adapters
+behind it and are selected by configuration. Because the model interfaces are stateless, every request carries all the information the model
+needs: the instructions, the relevant part of the document and, where needed, page images. In the target architecture
+every call was meant to pass through a LiteLLM proxy; in the implementation the proxy is optional and is used only on
+the server, where it holds the shared uniGPT key (Section~4.1.2).
+
+At the end of a run, its directory contains the remediated PDF together with the final IR, the snapshots, a manifest
+of all technology versions, an execution report with every decision and fallback, the validator report and the ledger
+of model calls. The evaluation, planned as one functional area of the system, became an independent package that
+imports no code of the remediation, so that the remediation cannot influence how it is measured
+(Section~\ref{sec:artifact2}). It can be started automatically on every output, but in the current configuration it is
+run separately. The complete processing therefore follows one path: an interface accepts the request, the application
+service stores it, a worker executes the selected pipeline, the engine runs the adapters step by step on the IR, and
+the writer produces the tagged PDF, whose quality is then checked independently.

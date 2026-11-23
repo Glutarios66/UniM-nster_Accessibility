@@ -18,7 +18,7 @@
 cd pdfeval
 uv sync                              # Python ≥ 3.12; Lockfile uv.lock
 brew install verapdf tesseract       # optional, empfohlen (Linux: veraPDF-Installer, apt install tesseract-ocr)
-uv run pdfeval catalog validate      # 43 Anforderungen, 116 Regeln (Katalog 2.1.0; 28 Core, 15 Supplemental), alle Implementierungen vorhanden
+uv run pdfeval catalog validate      # 43 Anforderungen, 116 Regeln (Katalog 2.2.0; 28 Core, 15 Supplemental), alle Implementierungen vorhanden
 ```
 
 - Ohne **veraPDF** sind die Validator-Regeln `*-V1` `inconclusive`.

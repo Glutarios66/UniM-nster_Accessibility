@@ -67,6 +67,7 @@ class RuleResult(BaseModel):
     error: Optional[str] = None
     references: dict[str, list[str]]
     evidence_class: Optional[EvidenceClass] = None  # None bei pass / not_applicable
+    resolved_by: Optional[str] = None  # ADR-0026: offene Kandidaten von dieser konklusiven S-Regel beurteilt
 
 
 class RequirementResult(BaseModel):

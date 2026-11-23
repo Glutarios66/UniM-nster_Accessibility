@@ -299,7 +299,7 @@ def test_per13_s2_in_catalog():
     cat = default_catalog()
     r = next(r for r in cat.rules if r.rule_id == "PER-13-S2")
     assert r.test_type == "S" and r.semantic.task == "tables_tagged" and r.requirement_id == "PER-13"
-    assert cat.catalog_version == "2.1.0"
+    assert cat.catalog_version == "2.2.0"
 
 
 def test_evidence_classes_do_not_change_scores(docs, monkeypatch):
@@ -362,7 +362,7 @@ def test_table_headers_item_shows_headers_ids_and_spans(docs, tmp_path):
 
 def test_per08_s1_rubric_counts_false_headings():
     r = _rule("PER-08-S1")
-    assert r.version == "1.2.0" and r.semantic.prompt_version == "1.2"
+    assert r.version == "1.3.0" and r.semantic.prompt_version == "1.3"  # 1.3: Inhaltsverzeichnis-Hinweis (ADR-0026)
     assert "fälschlich als Überschrift" in r.semantic.rubric[1] and "keine Zahlen- oder Statistikangabe" in r.expected_outcome
 
 

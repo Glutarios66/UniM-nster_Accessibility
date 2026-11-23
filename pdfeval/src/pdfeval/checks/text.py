@@ -553,6 +553,31 @@ def nontext_contrast(ctx: CheckContext, rule) -> list[Finding]:
     return out
 
 
+BG_SCALE = 1.0
+
+
+def _page_background(ctx: CheckContext, pi: int):
+    try:
+        arr = ctx.renderer.page_array(pi, BG_SCALE)
+    except Exception:  # noqa: BLE001
+        return None
+    return dominant_color(arr[..., :3])
+
+
+def _own_background(ctx: CheckContext, p, bb, page_bg) -> bool:
+    """Die Fläche direkt um den Textlauf (2 pt Rand, ohne die Glyphen selbst gemittelt über die dominante Farbe)
+    weicht deutlich (> 0,15 je Kanal) vom Seitenhintergrund ab."""
+    try:
+        arr = ctx.renderer.page_array(p.index, BG_SCALE)
+    except Exception:  # noqa: BLE001
+        return False
+    reg = arr[ctx.renderer.region(arr, bb, p.height, BG_SCALE, pad=2)][..., :3]
+    if reg.size == 0:
+        return False
+    bg = dominant_color(reg)
+    return max(abs(a - b) for a, b in zip(bg, page_bg)) > 0.15
+
+
 @check("color_only_candidates")
 def color_only_candidates(ctx: CheckContext, rule) -> list[Finding]:
     glyphs = [g for p in ctx.facts.pages for g in p.glyphs if g.text.strip() and g.render_mode not in (3, 7) and not g.artifact]
@@ -562,8 +587,13 @@ def color_only_candidates(ctx: CheckContext, rule) -> list[Finding]:
     body = ctx.body_size()
     out = []
     for p in ctx.facts.pages:
+        page_bg = None  # v1.1.0 (ADR-0026): Hintergrund der Seite, nur bei Bedarf gerendert
         links = [a.rect for a in p.annots if a.subtype == "Link"]
         underlines = [x.bbox for x in p.paints if x.kind == "path" and (x.bbox[3] - x.bbox[1]) < 1.5]
+        # v1.1.0 (ADR-0026): die häufigste Schriftfarbe der Seite ist deren Grundfarbe (weiße Schrift auf einer
+        # farbigen Titelseite), keine Hervorhebung
+        pc = Counter(g.color for g in p.glyphs if g.text.strip() and g.render_mode not in (3, 7) and not g.artifact)
+        page_color = pc.most_common(1)[0][0] if pc else None
         for r in _runs(p):
             g0 = r[0]
             if g0.artifact or g0.render_mode in (3, 7) or g0.color is None or body_color is None:
@@ -572,6 +602,8 @@ def color_only_candidates(ctx: CheckContext, rule) -> list[Finding]:
                 continue
             bb = (min(g.bbox[0] for g in r), min(g.bbox[1] for g in r), max(g.bbox[2] for g in r), max(g.bbox[3] for g in r))
             cues = []
+            if page_color is not None and g0.color == page_color and sum(pc.values()) >= 30:
+                cues.append("Grundfarbe der Seite")
             if abs(g0.size - body) > 0.1 * body:
                 cues.append("Schriftgröße")
             if re.search(r"bold|black|heavy|italic|oblique", g0.font, re.I):
@@ -580,6 +612,13 @@ def color_only_candidates(ctx: CheckContext, rule) -> list[Finding]:
                 cues.append("Link-Annotation")
             if any(u[1] <= bb[1] + 2 and u[1] >= bb[1] - 3 and u[0] < bb[2] and u[2] > bb[0] for u in underlines):
                 cues.append("Unterstreichung")
+            if not cues:
+                # v1.1.0 (ADR-0026): Text auf eigener farbiger Fläche (Kasten, Balken, Bild) ist durch die Fläche
+                # abgesetzt, nicht nur durch die Schriftfarbe (weiße Schrift auf Kästen, Erstsemester-Broschüre)
+                if page_bg is None:
+                    page_bg = _page_background(ctx, p.index)
+                if page_bg is not None and _own_background(ctx, p, bb, page_bg):
+                    cues.append("eigene Hintergrundfläche")
             text = "".join(g.text for g in r)
             if cues:
                 out.append(Finding("pass", f"farbig, zusätzlich {', '.join(cues)}", M, page=p.index, evidence=text[:60]))

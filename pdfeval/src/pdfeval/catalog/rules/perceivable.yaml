@@ -357,7 +357,7 @@ rules:
     requirement_id: PER-08
     tier: core
     test_type: S
-    version: 1.2.0  # 1.2.0: als Überschrift getaggter Text, der keine ist, zählt als Fehler
+    version: 1.3.0  # 1.3.0: Einträge eines Inhaltsverzeichnisses sind keine fehlenden Überschriften (ADR-0026); 1.2.0: als Überschrift getaggter Text, der keine ist, zählt als Fehler
     title: Überschriftenebenen passen zur sichtbaren Gliederung
     applicability: Seiten mit getaggten Überschriften (Stichprobe).
     test_input: [Seitenbild, Liste der Überschriften der Seite mit Ebene]
@@ -369,7 +369,7 @@ rules:
     references: {wcag22: ["1.3.1"], wcag3: ["Heading structure available"], pdfua2: ["8.2.5.12"], wtpdf: []}
     semantic:
       task: heading_levels
-      prompt_version: "1.2"
+      prompt_version: "1.3"
       max_items: 5
       rubric:
         0: Überschriften fehlen, Ebenen sind willkürlich oder die getaggten Überschriften sind überwiegend keine.
@@ -448,7 +448,7 @@ rules:
     requirement_id: PER-10
     tier: core
     test_type: D
-    version: 1.0.0
+    version: 1.1.0  # 1.1.0: Text in TOC, Listen, Tabellen, Überschriften, Abbildungen zählt nicht als Fließtext (ADR-0026)
     title: Fließtext ist in P-Elementen strukturiert
     applicability: Getaggte Dokumente mit Text.
     test_input: [Strukturbaum, MCID-Text]
@@ -459,7 +459,7 @@ rules:
     requirement_id: PER-10
     tier: core
     test_type: S
-    version: 1.0.0
+    version: 1.1.0  # 1.1.0: Einträge eines Inhaltsverzeichnisses sind keine Absätze (ADR-0026)
     title: Absatzgrenzen sind richtig gesetzt
     applicability: Seiten mit P-Elementen (Stichprobe).
     test_input: [Seitenbild, P-Texte der Seite in Reihenfolge]
@@ -468,7 +468,7 @@ rules:
     references: {wcag22: ["1.3.1"], wcag3: ["Structure"], pdfua2: ["8.2.5.11"], wtpdf: []}
     semantic:
       task: paragraphs
-      prompt_version: "1.0"
+      prompt_version: "1.1"
       max_items: 4
       rubric:
         0: Absatzstruktur fehlt (z. B. jede Zeile ein P oder alles ein P).
@@ -759,12 +759,13 @@ rules:
     requirement_id: PER-17
     tier: core
     test_type: D
-    version: 1.0.0
+    version: 1.1.0  # 1.1.0: Text auf eigener farbiger Fläche ist nicht nur durch Farbe abgesetzt (ADR-0026)
     title: Keine Textauszeichnung, die sich nur durch Farbe unterscheidet
     applicability: Textläufe, deren Farbe vom Fließtext abweicht. Keine → N/A.
     test_input: [Glyphenfarben, Schriftschnitt, Linkannotationen]
-    expected_outcome: Farbig abgesetzter Text unterscheidet sich zusätzlich durch Schnitt, Größe, Unterstreichung oder ist ein Link mit Struktur.
-    assessment_logic: {implementation: color_only_candidates, description: "Instanz je Kandidat; nur farblich abgesetzt → inconclusive (Bedeutung nicht deterministisch entscheidbar), sonst pass."}
+    expected_outcome: Farbig abgesetzter Text unterscheidet sich zusätzlich durch Schnitt, Größe, Unterstreichung, eine eigene Hintergrundfläche (Kasten, Balken) oder ist ein Link mit Struktur.
+    assessment_logic: {implementation: color_only_candidates, description: "Instanz je Kandidat; nur farblich abgesetzt → inconclusive (Bedeutung nicht deterministisch entscheidbar), sonst pass. v1.1.0 (ADR-0026): eigene Hintergrundfläche (Kasten, Balken) und die häufigste Schriftfarbe der Seite (farbige Titelseite) gelten nicht als Auszeichnung nur durch Farbe; offene Kandidaten zählen nicht, wenn PER-17-S1 konklusiv ist (resolved_by)."}
+    resolved_by: PER-17-S1
     references: {wcag22: ["1.4.1"], wcag3: ["Hue not relied on"], pdfua2: [], wtpdf: []}
   - rule_id: PER-17-S1
     requirement_id: PER-17

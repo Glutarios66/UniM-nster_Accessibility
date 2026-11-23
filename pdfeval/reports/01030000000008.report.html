@@ -28,7 +28,7 @@
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
 <main id="inhalt">
 <h1>Barrierefreiheitsbericht: 01030000000008.pdf</h1>
-<p class="note">Erstellt 2026-11-22T02:12:02+00:00 · pdfeval 1.0.0 · Berichtsschema 1.4.0 · SHA-256 <code>dbcc0325521c6833…</code></p>
+<p class="note">Erstellt 2026-11-22T12:59:58+00:00 · pdfeval 1.0.0 · Berichtsschema 1.4.0 · SHA-256 <code>2722ce666c81487d…</code></p>
 
 <h2 id="ergebnis">Gesamtergebnis</h2>
 <div class="kpi" role="list">
@@ -48,7 +48,7 @@
   <tr><th scope="row">Hinweise zum Score</th><td>–</td></tr>
   <tr><th scope="row">Grundlage von S</th><td>24 bewertete Items in 16 Regeln (24 GenAI, 0 deterministisch), davon 10 an der Bestehensgrenze und 0 wiederholt; 0 inconclusive</td></tr>
   <tr><th scope="row">Belegklassen</th><td>0 bestätigte Fehler, 2 plausible Risiken (Modellurteil), 0 ungeprüft<br><span class="note">Belegklassen nicht bestandener Regeln: confirmed = deterministisch belegter Fehler (D-Regel oder veraPDF, bzw. S-Regel, deren bewertete Items alle deterministisch bewertet wurden); plausible_risk = Fehler nach Modellurteil (GenAI-Rubrik); unverified = nicht entscheidbar (inconclusive: Werkzeugfehler, Streuung, kein Modell, Injection-Verdacht, unvollständige Stichprobe). Die Klassen ändern keinen Score.</span></td></tr>
-  <tr><th scope="row">GenAI-Evaluation</th><td>unigpt / DeepSeek-V4-Flash (3 Aufrufe, 21 aus Cache, 4123+1485 Tokens, 0 USD)</td></tr>
+  <tr><th scope="row">GenAI-Evaluation</th><td>unigpt / DeepSeek-V4-Flash (4 Aufrufe, 20 aus Cache, 4187+2998 Tokens, 0 USD)</td></tr>
   <tr><th scope="row">Validator</th><td>veraPDF 1.30.0; ua1: konform (0 Regeln verletzt); ua2: nicht konform (4 Regeln verletzt)</td></tr>
   </tbody>
 </table>
@@ -456,7 +456,7 @@
     
   </li>
 
-  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-08-S1</strong> (v1.2.0, S) Überschriftenebenen passen zur sichtbaren Gliederung
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-08-S1</strong> (v1.3.0, S) Überschriftenebenen passen zur sichtbaren Gliederung
     
     
     
@@ -536,23 +536,23 @@
 
 <ul>
 
-  <li><span class="status pass">✓ bestanden</span> <strong>PER-10-D1</strong> (v1.0.0, D) Fließtext ist in P-Elementen strukturiert – Score 1.00
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-10-D1</strong> (v1.1.0, D) Fließtext ist in P-Elementen strukturiert – Score 1.00
      <span class="note">[2 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
     
     
     <details><summary>Befunde (2)</summary>
-      <ul><li><span class="status pass">✓ bestanden</span> 4 P-Elemente bei 3177 Textzeichen <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> alle P-Elemente haben Inhalt <span class="note">(structural:pikepdf+pdfminer)</span></li></ul>
+      <ul><li><span class="status pass">✓ bestanden</span> 4 P-Elemente bei 3019 Zeichen Fließtext (ohne Text in Inhaltsverzeichnis, Listen, Tabellen, Überschriften) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> alle P-Elemente haben Inhalt <span class="note">(structural:pikepdf+pdfminer)</span></li></ul>
     </details>
     
   </li>
 
-  <li><span class="status pass">✓ bestanden</span> <strong>PER-10-S1</strong> (v1.0.0, S) Absatzgrenzen sind richtig gesetzt – Score 1.00
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-10-S1</strong> (v1.1.0, S) Absatzgrenzen sind richtig gesetzt – Score 1.00
     
     
     
     
     <details><summary>Semantische Items (1 von 1 geprüft)</summary>
-      <ul><li>page 1 (Seite 1): Median 4.0 aus [4] · Konfidenz 0.95 · Die vier P-Elemente entsprechen den sichtbaren, inhaltlich getrennten Absätzen auf der Seite. Es gibt keine Anzeichen für fälschlich getrennte oder zusammengelegte Absätze. · Beleg: <q>P1 (Balsam), P2 (Kaffee), P3 (Verbreitung des Kaffees), P4 (arabische Medikamente) sind klar voneinander abgegrenzte Absätze.</q></li></ul>
+      <ul><li>page 1 (Seite 1): Median 4.0 aus [4] · Konfidenz 0.95 · Die Absatzgrenzen sind korrekt gesetzt: Die vier P-Elemente entsprechen den inhaltlich getrennten Absätzen der Seite, ohne fälschliche Zusammenlegungen oder Trennungen. · Beleg: <q>P1 beginnt mit &#39;indicates the use of balsam...&#39;, P2 mit &#39;Coffee is another staple thing...&#39;, P3 mit &#39;Turks … [and] by the Merchants...&#39;, P4 mit &#39;Arabian medicines were also much sought-after...&#39; – jeweils eigenständige Absätze.</q></li></ul>
     </details>
   </li>
 
@@ -816,7 +816,7 @@
 
 <ul>
 
-  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-17-D1</strong> (v1.0.0, D) Keine Textauszeichnung, die sich nur durch Farbe unterscheidet
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-17-D1</strong> (v1.1.0, D) Keine Textauszeichnung, die sich nur durch Farbe unterscheidet
      <span class="note">[0 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
     
     
@@ -1262,7 +1262,7 @@
     
     
     <details><summary>Semantische Items (3 von 10 geprüft)</summary>
-      <ul><li>link p1#2 (Seite 1): Median 3.0 aus [3] · Konfidenz 0.95 · Der Linktext &#39;27&#39; ist allein nicht aussagekräftig, aber der programmatische Kontext (umgebender Absatz mit Fußnotenverweis nach einem Satz) macht den Zweck eindeutig: Es handelt sich um einen Verweis auf die Fußnote 27. Dies entspricht der Rubrik 3. · Beleg: <q>Linktext: &#39;27&#39;; umgebender Absatz: &#39;...coffee was &#34;the product of Ara - bia only.&#34; 27 Imported largely from Yemen...&#39;</q></li><li>link p1#3 (Seite 1): Median 3.0 aus [3] · Konfidenz 0.95 · Der Linktext &#39;28&#39; ist allein nicht aussagekräftig, aber zusammen mit dem programmatischen Kontext (umgebender Absatz und /Contents &#39;Footnote 28&#39;) ist der Zweck eindeutig als Verweis auf die Fußnote 28 erkennbar. Dies entspricht SC 2.4.4. · Beleg: <q>Linktext: &#39;28&#39;; /Contents: &#39;Footnote 28 (PDF page 1)&#39;; umgebender Absatz: &#39;... coffee was considered to have stimulating and therapeutic properties. 28 ...&#39;</q></li><li>link p1#7 (Seite 1): Median 3.0 aus [3] · Konfidenz 0.95 · Der Linktext &#39;31&#39; allein ist nicht aussagekräftig, aber zusammen mit dem programmatischen Kontext (umgebender Satz und /Contents &#39;Footnote 31&#39;) ist der Zweck eindeutig als Verweis auf die Fußnote 31 erkennbar. Dies entspricht der Rubrik 3 (Fußnotenzeichen nach einem Satz). · Beleg: <q>Linktext: &#39;31&#39;; /Contents: &#39;Footnote 31 (PDF page 1)&#39;; umgebender Satz: &#39;... or was used for its oracular properties31 (fig. 4.4).&#39;</q></li></ul>
+      <ul><li>link p1#1 (Seite 1): Median 3.0 aus [3] · Konfidenz 0.95 · Der Linktext &#39;26&#39; ist allein nicht aussagekräftig, aber zusammen mit dem programmatischen Kontext (umgebender Satz und /Contents &#39;Footnote 26&#39;) ist der Zweck eindeutig als Verweis auf eine Fußnote erkennbar. Dies entspricht SC 2.4.4. · Beleg: <q>Linktext: &#39;26&#39;; /Contents: &#39;Footnote 26 (PDF page 1)&#39;; umgebender Satz: &#39;the wine of Islam,”26&#39;</q></li><li>link p1#3 (Seite 1): Median 3.0 aus [3] · Konfidenz 0.95 · Der Linktext &#39;28&#39; ist allein nicht aussagekräftig, aber zusammen mit dem programmatischen Kontext (umgebender Absatz und /Contents &#39;Footnote 28&#39;) ist der Zweck eindeutig als Verweis auf die Fußnote 28 erkennbar. Dies entspricht SC 2.4.4. · Beleg: <q>Linktext: &#39;28&#39;; /Contents: &#39;Footnote 28 (PDF page 1)&#39;; umgebender Absatz: &#39;... coffee was considered to have stimulating and therapeutic properties. 28 ...&#39;</q></li><li>link p1#8 (Seite 1): Median 3.0 aus [3] · Konfidenz 0.95 · Der Linktext &#39;32&#39; allein ist nicht aussagekräftig, aber zusammen mit dem programmatischen Kontext (umgebender Satz, Absatz und /Contents &#39;Footnote 32 (PDF page 1)&#39;) ist der Zweck eindeutig als Fußnote erkennbar. Dies entspricht SC 2.4.4 und dem Beispiel &#39;Fußnotenzeichen nach einem Satz&#39;. · Beleg: <q>Linktext: &#39;32&#39;; /Contents: &#39;Footnote 32 (PDF page 1)&#39;; umgebender Satz: &#39;from Arabia, Medicinal drugs, Dragon’s Blood, Manna, Myrrh, [and] Incense,”32 were brought to&#39;</q></li></ul>
     </details>
   </li>
 
@@ -1296,13 +1296,13 @@
     
   </li>
 
-  <li><span class="status pass">✓ bestanden</span> <strong>OPE-08-S1</strong> (v1.0.0, S) Fokusreihenfolge ist logisch – Score 1.00
+  <li><span class="status pass">✓ bestanden</span> <strong>OPE-08-S1</strong> (v1.1.0, S) Fokusreihenfolge ist logisch – Score 1.00
     
     
     
     
     <details><summary>Semantische Items (1 von 1 geprüft)</summary>
-      <ul><li>page 1 (Seite 1): Median 4.0 aus [4] · Konfidenz 0.95 · Die Fokusreihenfolge der Links entspricht der logischen Lesereihenfolge des Inhalts: Die Fußnoten 25–29 werden im linken Textblock von oben nach unten fokussiert, danach folgen die Fußnoten 30–33 sowie die Bildunterschrift im rechten Textblock. Die Reihenfolge ist konsistent mit der Struktur des zweispaltigen Layouts und weist keine willkürlichen Sprünge auf. · Beleg: <q>Linkreihenfolge: 25, 26, 27, 28, 29, 30, fig. 4.2, 31, 32, 33. Y-Positionen: 25@86, 26@274, 27@342, 28@382, 29@449, 30@314, fig. 4.2@381, 31@408, 32@462, 33@516.</q></li></ul>
+      <ul><li>page 1 (Seite 1): Median 4.0 aus [4] · Konfidenz 1.00 · Die Fokusreihenfolge der Links folgt exakt der Lesereihenfolge: zuerst alle Links der linken Spalte von oben nach unten, dann alle Links der rechten Spalte von oben nach unten. Die y-Werte innerhalb jeder Spalte sind aufsteigend, und es gibt keine Sprünge zwischen den Spalten. · Beleg: <q>Link-Reihenfolge: 25 (y=141), 26 (y=274), 27 (y=342), 28 (y=382), 29 (y=449) in Spalte 1; danach 30 (y=314), fig. 4.2 (y=381), 31 (y=408), 32 (y=462), 33 (y=516) in Spalte 2.</q></li></ul>
     </details>
   </li>
 
@@ -1452,7 +1452,7 @@
     
     
     <details><summary>Semantische Items (3 von 5 geprüft)</summary>
-      <ul><li>elem#1 (Seite 1): Median 4.0 aus [4] · Konfidenz 1.00 · Die wirksame Sprachangabe ist &#39;en&#39; und der Text ist vollständig auf Englisch verfasst. Die Sprachauszeichnung ist inhaltlich korrekt. · Beleg: <q>Wirksame Sprachangabe: en; Text: &#39;indicates the use of balsam...&#39;</q></li><li>elem#11 (Seite 1): Median 4.0 aus [4] · Konfidenz 1.00 · Die wirksame Sprachangabe ist &#39;en&#39; und der Text ist vollständig in Englisch verfasst. Die Sprachauszeichnung ist inhaltlich korrekt. · Beleg: <q>Wirksame Sprachangabe: en; Text: &#39;Figure 4.2 William Hogarth, Taste in High Life [graphic]. Print made by isaac mills after William Hogarth’s painting, without the artist’s permission, London, 1798&#39;</q></li><li>elem#16 (Seite 1): Median 4.0 aus [4] · Konfidenz 1.00 · Die wirksame Sprachangabe ist &#39;en&#39; und der Text ist vollständig auf Englisch verfasst. Es gibt keine Passagen in einer anderen Sprache, die eine abweichende Auszeichnung erfordern würden. · Beleg: <q>Wirksame Sprachangabe: en; Text: &#39;Arabian medicines were also much sought-after in the Western world...&#39;</q></li></ul>
+      <ul><li>elem#1 (Seite 1): Median 4.0 aus [4] · Konfidenz 1.00 · Die wirksame Sprachangabe ist &#39;en&#39; und der Text ist vollständig auf Englisch verfasst. Die Sprachauszeichnung ist inhaltlich korrekt. · Beleg: <q>Wirksame Sprachangabe: en; Text: &#39;indicates the use of balsam...&#39;</q></li><li>elem#11 (Seite 1): Median 4.0 aus [4] · Konfidenz 1.00 · Die wirksame Sprachangabe ist &#39;en&#39; und der Text ist vollständig in Englisch verfasst. Die Sprachauszeichnung ist inhaltlich korrekt. · Beleg: <q>Wirksame Sprachangabe: en; Text: &#39;Figure 4.2 William Hogarth, Taste in High Life [graphic]. Print made by isaac mills after William Hogarth’s painting, without the artist’s permission, London, 1798&#39;</q></li><li>elem#12 (Seite 1): Median 4.0 aus [4] · Konfidenz 0.95 · Die Passage ist vollständig in Englisch verfasst und die wirksame Sprachangabe ist &#39;en&#39;, was der tatsächlichen Sprache entspricht. Es gibt keine Anzeichen für falsche oder fehlende Auszeichnung. · Beleg: <q>Wirksame Sprachangabe: en; Text: &#39;Turks … [and] by the Merchants of Mogul, Persia, and several places on the coast of Ehiopia.&#39; 30 From here, coffee spread rapidly in England, France, and Italy, giving rise to the coffeehouse culture that is a hallmark of the eighteenth century. Coffee was also regularly paired in the visual culture of the time with expensive china ( fig. 4.2 ), was employed as a mark of the culture of sociability ( fig. 4.3 ), or was used for its oracular properties 31 ( fig. 4.4 ).</q></li></ul>
     </details>
   </li>
 
@@ -1847,12 +1847,12 @@
 <h2 id="methodik">Methodik</h2>
 <ol><li>Core/Supplemental-Anforderungen (43)</li><li>Evaluationskriterien je Regel (Applicability, Test Input, Expected Outcome, Assessment Logic)</li><li>quantitative (D) und qualitative (S) Tests</li><li>deterministisch: pass/fail/N/A/inconclusive</li><li>GenAI: Rubrik 0–4, Median aus Läufen</li><li>Zusammenführung zu T, S, Q</li><li>Bericht mit Technical, Semantic und Quality Score</li></ol>
 <table><caption class="note">Versionen und Konfiguration</caption><tbody>
-<tr><th scope="row">Regelkatalog</th><td>2.1.0 (116 Regeln, Digest 8f2a82076f351771)</td></tr>
+<tr><th scope="row">Regelkatalog</th><td>2.2.0 (116 Regeln, Digest 12a6498fdb447dbf)</td></tr>
 <tr><th scope="row">Scoring-Konfiguration</th><td>1.6.0 (Digest 652a51acb5b5f472)</td></tr>
 <tr><th scope="row">Stichprobe</th><td>Seed 20261104, max. 5 Seiten / 6 Items je Regel</td></tr>
 <tr><th scope="row">Werkzeuge</th><td>pdfeval 1.0.0; python 3.12.15; platform macOS-26.6.2-arm64-arm-64bit; pikepdf 10.17.0; pdfminer.six 20260107; pypdfium2 5.14.0; numpy 2.5.4; pydantic 2.14.2; anthropic 2.4.0; pillow 13.0.0; pdfium unknown; verapdf 1.30.0; tesseract tesseract 5.5.3</td></tr>
 <tr><th scope="row">GenAI</th><td>Vorlage eval-template-1.1, Tiefe quick: 1 Lauf je Item (Schnelldurchlauf, keine Streuungskontrolle)</td></tr>
-<tr><th scope="row">Deterministischer Digest</th><td><code>1957cf4a2fa16a51ba186054d25a3d47a419e8f851c84ad00638f7d53f4085d4</code></td></tr>
+<tr><th scope="row">Deterministischer Digest</th><td><code>3149da7ccd78391ad26ea1092cbf1e348935b719234b441d167171ea32efe1ac</code></td></tr>
 </tbody></table>
 
 <h2 id="grenzen">Bekannte Grenzen</h2>

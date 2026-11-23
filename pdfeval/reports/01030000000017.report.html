@@ -28,7 +28,7 @@
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
 <main id="inhalt">
 <h1>Barrierefreiheitsbericht: 01030000000017.pdf</h1>
-<p class="note">Erstellt 2026-11-22T02:13:34+00:00 · pdfeval 1.0.0 · Berichtsschema 1.4.0 · SHA-256 <code>d7bf1038bb76188a…</code></p>
+<p class="note">Erstellt 2026-11-22T13:01:44+00:00 · pdfeval 1.0.0 · Berichtsschema 1.4.0 · SHA-256 <code>c0d790b41f4748a8…</code></p>
 
 <h2 id="ergebnis">Gesamtergebnis</h2>
 <div class="kpi" role="list">
@@ -48,7 +48,7 @@
   <tr><th scope="row">Hinweise zum Score</th><td>–</td></tr>
   <tr><th scope="row">Grundlage von S</th><td>12 bewertete Items in 11 Regeln (12 GenAI, 0 deterministisch), davon 0 an der Bestehensgrenze und 0 wiederholt; 0 inconclusive</td></tr>
   <tr><th scope="row">Belegklassen</th><td>0 bestätigte Fehler, 0 plausible Risiken (Modellurteil), 0 ungeprüft<br><span class="note">Belegklassen nicht bestandener Regeln: confirmed = deterministisch belegter Fehler (D-Regel oder veraPDF, bzw. S-Regel, deren bewertete Items alle deterministisch bewertet wurden); plausible_risk = Fehler nach Modellurteil (GenAI-Rubrik); unverified = nicht entscheidbar (inconclusive: Werkzeugfehler, Streuung, kein Modell, Injection-Verdacht, unvollständige Stichprobe). Die Klassen ändern keinen Score.</span></td></tr>
-  <tr><th scope="row">GenAI-Evaluation</th><td>unigpt / DeepSeek-V4-Flash (1 Aufrufe, 11 aus Cache, 1916+551 Tokens, 0 USD)</td></tr>
+  <tr><th scope="row">GenAI-Evaluation</th><td>unigpt / DeepSeek-V4-Flash (1 Aufrufe, 11 aus Cache, 942+2194 Tokens, 0 USD)</td></tr>
   <tr><th scope="row">Validator</th><td>veraPDF 1.30.0; ua1: konform (0 Regeln verletzt); ua2: nicht konform (3 Regeln verletzt)</td></tr>
   </tbody>
 </table>
@@ -456,7 +456,7 @@
     
   </li>
 
-  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-08-S1</strong> (v1.2.0, S) Überschriftenebenen passen zur sichtbaren Gliederung
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-08-S1</strong> (v1.3.0, S) Überschriftenebenen passen zur sichtbaren Gliederung
     
     
     
@@ -536,23 +536,23 @@
 
 <ul>
 
-  <li><span class="status pass">✓ bestanden</span> <strong>PER-10-D1</strong> (v1.0.0, D) Fließtext ist in P-Elementen strukturiert – Score 1.00
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-10-D1</strong> (v1.1.0, D) Fließtext ist in P-Elementen strukturiert – Score 1.00
      <span class="note">[2 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
     
     
     <details><summary>Befunde (2)</summary>
-      <ul><li><span class="status pass">✓ bestanden</span> 1 P-Elemente bei 1358 Textzeichen <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> alle P-Elemente haben Inhalt <span class="note">(structural:pikepdf+pdfminer)</span></li></ul>
+      <ul><li><span class="status pass">✓ bestanden</span> 1 P-Elemente bei 876 Zeichen Fließtext (ohne Text in Inhaltsverzeichnis, Listen, Tabellen, Überschriften) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> alle P-Elemente haben Inhalt <span class="note">(structural:pikepdf+pdfminer)</span></li></ul>
     </details>
     
   </li>
 
-  <li><span class="status pass">✓ bestanden</span> <strong>PER-10-S1</strong> (v1.0.0, S) Absatzgrenzen sind richtig gesetzt – Score 1.00
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-10-S1</strong> (v1.1.0, S) Absatzgrenzen sind richtig gesetzt – Score 1.00
     
     
     
     
     <details><summary>Semantische Items (1 von 1 geprüft)</summary>
-      <ul><li>page 1 (Seite 1): Median 4.0 aus [4] · Konfidenz 0.95 · Der Fließtext der Seite besteht aus einem einzigen zusammenhängenden Absatz, der korrekt als ein P-Element ausgezeichnet ist. Es gibt keine fälschlich getrennten oder zusammengelegten Absätze. · Beleg: <q>Ein P-Element enthält den gesamten Text ab &#39;ticipating in Face Your World...&#39; bis zum Seitenende; im Bild ist kein Absatzumbruch innerhalb dieses Blocks sichtbar.</q></li></ul>
+      <ul><li>page 1 (Seite 1): Median 4.0 aus [4] · Konfidenz 0.90 · Der Fließtext der Seite ist als ein zusammenhängendes P-Element ausgezeichnet; die Bildunterschrift ist separat (nicht als P) und es gibt keine Anzeichen für fälschlich getrennte oder zusammengelegte Absätze. · Beleg: <q>Das pdf_data enthält genau ein P-Element, das den fortlaufenden Absatz abbildet; im Bild ist der Text als ein durchgehender Absatz erkennbar.</q></li></ul>
     </details>
   </li>
 
@@ -816,7 +816,7 @@
 
 <ul>
 
-  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-17-D1</strong> (v1.0.0, D) Keine Textauszeichnung, die sich nur durch Farbe unterscheidet
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-17-D1</strong> (v1.1.0, D) Keine Textauszeichnung, die sich nur durch Farbe unterscheidet
      <span class="note">[0 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
     
     
@@ -1296,7 +1296,7 @@
     
   </li>
 
-  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>OPE-08-S1</strong> (v1.0.0, S) Fokusreihenfolge ist logisch
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>OPE-08-S1</strong> (v1.1.0, S) Fokusreihenfolge ist logisch
     
     
     
@@ -1847,12 +1847,12 @@
 <h2 id="methodik">Methodik</h2>
 <ol><li>Core/Supplemental-Anforderungen (43)</li><li>Evaluationskriterien je Regel (Applicability, Test Input, Expected Outcome, Assessment Logic)</li><li>quantitative (D) und qualitative (S) Tests</li><li>deterministisch: pass/fail/N/A/inconclusive</li><li>GenAI: Rubrik 0–4, Median aus Läufen</li><li>Zusammenführung zu T, S, Q</li><li>Bericht mit Technical, Semantic und Quality Score</li></ol>
 <table><caption class="note">Versionen und Konfiguration</caption><tbody>
-<tr><th scope="row">Regelkatalog</th><td>2.1.0 (116 Regeln, Digest 8f2a82076f351771)</td></tr>
+<tr><th scope="row">Regelkatalog</th><td>2.2.0 (116 Regeln, Digest 12a6498fdb447dbf)</td></tr>
 <tr><th scope="row">Scoring-Konfiguration</th><td>1.6.0 (Digest 652a51acb5b5f472)</td></tr>
 <tr><th scope="row">Stichprobe</th><td>Seed 20261104, max. 5 Seiten / 6 Items je Regel</td></tr>
 <tr><th scope="row">Werkzeuge</th><td>pdfeval 1.0.0; python 3.12.15; platform macOS-26.6.2-arm64-arm-64bit; pikepdf 10.17.0; pdfminer.six 20260107; pypdfium2 5.14.0; numpy 2.5.4; pydantic 2.14.2; anthropic 2.4.0; pillow 13.0.0; pdfium unknown; verapdf 1.30.0; tesseract tesseract 5.5.3</td></tr>
 <tr><th scope="row">GenAI</th><td>Vorlage eval-template-1.1, Tiefe quick: 1 Lauf je Item (Schnelldurchlauf, keine Streuungskontrolle)</td></tr>
-<tr><th scope="row">Deterministischer Digest</th><td><code>1ba7a15f6705373a263e2bfe4a583b20ac235b7c076b9f80eee1e21e91702eb0</code></td></tr>
+<tr><th scope="row">Deterministischer Digest</th><td><code>8213ddbec790f6f4bd6b572aa7bb19cbaff7b1f0cd59256367d7150a70780812</code></td></tr>
 </tbody></table>
 
 <h2 id="grenzen">Bekannte Grenzen</h2>

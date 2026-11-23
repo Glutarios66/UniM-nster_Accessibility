@@ -282,16 +282,16 @@ rules:
     requirement_id: OPE-08
     tier: core
     test_type: S
-    version: 1.0.0
+    version: 1.1.0  # 1.1.0: Textspalte je Link, Lesereihenfolge über Spalten (ADR-0026)
     title: Fokusreihenfolge ist logisch
     applicability: Seiten mit mindestens zwei interaktiven Annotationen.
-    test_input: [Seitenbild, Annotationen in Strukturreihenfolge]
-    expected_outcome: Reihenfolge folgt dem Inhalt und der Bedienlogik.
-    assessment_logic: {implementation: semantic, description: Rubrik 0–4 je Seite.}
+    test_input: [Seitenbild, Annotationen in Strukturreihenfolge mit Position und Textspalte, Zahl der Textspalten]
+    expected_outcome: Reihenfolge folgt dem Inhalt und der Bedienlogik, also der Lesereihenfolge; bei mehrspaltigem Satz erst die ganze linke Spalte, dann die nächste.
+    assessment_logic: {implementation: semantic, description: "Rubrik 0–4 je Seite. v1.1.0 (ADR-0026): Spalten aus Lücken zwischen den Textzeilen (≥ 6 pt); y-Werte verschiedener Spalten werden nicht verglichen (01030000000010/-14: Reihenfolge über zwei Spalten als willkürlich bewertet)."}
     references: {wcag22: ["2.4.3"], wcag3: ["Focus order meaningful"], pdfua2: [], wtpdf: []}
     semantic:
       task: focus_order
-      prompt_version: "1.0"
+      prompt_version: "1.1"
       max_items: 3
       rubric:
         0: Reihenfolge willkürlich.

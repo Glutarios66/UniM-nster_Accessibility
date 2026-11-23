@@ -233,7 +233,7 @@ most of the baseline's time goes into PaddleOCR on scanned pages and into the fo
 \subsection{Quality of the Final Pipeline}
 \label{sec:ch5-a1-final}
 
-The final state was measured with the default pipeline \texttt{auto} on the 14~main documents (batch of
+The first summative measurement used the default pipeline \texttt{auto} on the 14~main documents (batch of
 16~November~2026, \texttt{gemma-4-31B-it} via uniGPT, one run; evaluation with catalogue 1.5.0 and
 \texttt{DeepSeek-V4-Flash}, one run, with the original). The router chose preservation for three documents, the
 baseline for two small example files and hybrid for the other nine.
@@ -282,6 +282,59 @@ The per-document results also show a limit of the router. On the Beispiel-Dokume
 $Q = 0.909$ while the rule-based rebuild gave 0.950, because the judge rated the rebuilt version higher on several
 semantic rules. Against the third-party reference, the preserved version was the better one (combined reference score
 0.906 against 0.830). The two measures disagree, and on a single run neither can be called decisive.
+
+\subsection{Second Measurement on the Extended Corpus}
+\label{sec:ch5-a1-extended}
+
+% Sources: tests/Technology Testing/benchmark/results/e23_batch44 (README, CSV) and e24_batch44_cat22 (README, CSV,
+% reports); run records of out/batch_2026-11-22_025323.
+After the first measurement, the evaluation was widened to 44~documents: the 14~main documents and 30~short excerpts
+of books and papers, many of them with footnotes, two columns, figures with captions or formulas. The author ran the
+default pipeline \texttt{auto} over them three times; the outputs were scored with \texttt{DeepSeek-V4-Flash} at depth
+\texttt{quick} without an original, so that the integrity check was not part of these runs.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    Run (outputs / catalogue) & $T$ & $S$ & $Q$ & not met & veraPDF \\
+    \midrule
+    21 Nov, before / 1.11.0 & 0.975 & 0.839 & 0.862 & 36 & 44 \\
+    21 Nov, before / 1.12.0 & 0.977 & 0.849 & 0.890 & 34 & 44 \\
+    21 Nov, after D66--D69 / 1.12.0 & 0.986 & 0.885 & 0.912 & 19 & 44 \\
+    22 Nov / 2.2.0 & 0.988 & 0.889 & 0.915 & 14 & 44 \\
+    \bottomrule
+  \end{tabular}
+  \caption[Results on the extended corpus]{Mean scores and number of documents with the status
+    \texttt{baseline\_not\_met} on the extended corpus of 44 documents (all outputs veraPDF-compliant under PDF/UA-1).
+    Catalogues up to 1.14.0 count 37 core requirements, catalogue 2.0.0 and later 28; the last row is therefore not
+    directly comparable with the others. Sources: result sets E23 and E24.}
+  \label{tab:ch5-extended}
+\end{table}
+
+Table~\ref{tab:ch5-extended} separates three effects. Between the first two rows only the evaluator changed: artifact
+text outside the visible page area was no longer counted as content (pdfeval ADR-0021), which lifted two excerpts
+from a capped $Q$ of 0.40 (01030000000027 and -28); two further excerpts with the same finding stayed capped
+because of their mathematical fonts. Between the second and the third row only the remediation changed, through the structure
+refinements of 21~November (running heads and footnotes, justified lines and indented paragraphs, list and heading
+fixes; D66--D69). The number of documents not meeting a core requirement fell from 34 to 19, and $S$ rose by 0.036.
+The judge samples pages by the hash of the file, so a changed output is partly judged on other pages; the per-document
+differences were checked for five requirements and are in part sampling, not remediation.
+
+The last row describes the state at the end of the project: the outputs of 22~November, which include the table
+step for scans, the marking of struck-out text and the title rules (D70--D74), scored with catalogue 2.2.0. The
+router sent 19 documents to \texttt{baseline\_title}, 12 to \texttt{hybrid}, 10 to \texttt{figures} and 3 to
+\texttt{preserve}; the remediation used 0.40 credits for all 44 documents. All outputs were veraPDF-compliant. Status:
+14~documents did not meet a core requirement, 13 met them with findings, 5 met them and 11 met them together with every
+supplemental rule; one remained incomplete because an answer of the judge was cut off. The 30 excerpts did better
+than the 14 main documents (mean $Q$ 0.919 against 0.905; 5 against 9 documents not meeting a core requirement). The
+core requirements most often not met were paragraph structure (PER-10, 6 documents), heading hierarchy (PER-08, 4),
+reading order (PER-09, 3), title (OPE-04, 3) and text representation (PER-19, 3). Two of these 14 documents are capped
+at $Q = 0.40$: two excerpts whose mathematical fonts map glyphs to no or to wrong Unicode characters. The title
+failures come from the source: the files carry titles such as ``Das ist ein Titel'' in their metadata, which the
+remediation keeps by design. Among the supplemental requirements, the abbreviation heuristic (UND-04, 19 documents)
+and clear language (UND-05, 9) failed most often, both properties of the author's text rather than of the tagging.
 
 \subsection{Variants and Robustness}
 \label{sec:ch5-a1-robustness}

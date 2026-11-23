@@ -283,11 +283,27 @@ def paragraphs_present(ctx: CheckContext, rule) -> list[Finding]:
     if nt:
         return nt
     f = ctx.facts
-    text_chars = sum(len(g.text.strip()) for p in f.pages for g in p.glyphs if not g.artifact and g.render_mode not in (3, 7))
+    # v1.1.0 (ADR-0026): Text in Elementen, die keinen Absatz brauchen (Inhaltsverzeichnis, Liste, Tabelle,
+    # Überschrift, Abbildung, Formel), zählt nicht als Fließtext – ein reines Inhaltsverzeichnis (01030000000018,
+    # korrekt TOC/TOCI) hat zu Recht kein P
+    no_p = {"TOC", "TOCI", "L", "LI", "Lbl", "LBody", "Table", "TR", "TH", "TD", "THead", "TBody", "TFoot", "H", "H1",
+            "H2", "H3", "H4", "H5", "H6", "Title", "Figure", "Formula", "Caption"}
+    owner_ok: dict = {}
+
+    def flow(p, g) -> bool:
+        idx = ctx.elem_of_mcid(p.index, g.mcid)
+        if idx is None:
+            return True
+        if idx not in owner_ok:
+            owner_ok[idx] = not (set(ctx.ancestors_roles(idx)) & no_p)
+        return owner_ok[idx]
+    text_chars = sum(len(g.text.strip()) for p in f.pages for g in p.glyphs
+                     if not g.artifact and g.render_mode not in (3, 7) and flow(p, g))
     ps = ctx.elems_with_role("P")
     out = []
     if text_chars >= 200:
-        out.append(Finding("pass" if ps else "fail", f"{len(ps)} P-Elemente bei {text_chars} Textzeichen", M))
+        out.append(Finding("pass" if ps else "fail", f"{len(ps)} P-Elemente bei {text_chars} Zeichen Fließtext "
+                           "(ohne Text in Inhaltsverzeichnis, Listen, Tabellen, Überschriften)", M))
     mtext = {p.index: p.mcid_text() for p in f.pages}
     for e in ps:
         txt = "".join(mtext.get(k[1], {}).get(k[2], "") for k in e.kids if k[0] == "mcid").strip()

@@ -28,7 +28,7 @@
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
 <main id="inhalt">
 <h1>Barrierefreiheitsbericht: 01030000000012.pdf</h1>
-<p class="note">Erstellt 2026-11-22T02:12:40+00:00 · pdfeval 1.0.0 · Berichtsschema 1.4.0 · SHA-256 <code>e05258d40f2969b7…</code></p>
+<p class="note">Erstellt 2026-11-22T13:00:36+00:00 · pdfeval 1.0.0 · Berichtsschema 1.4.0 · SHA-256 <code>62159a700591aa63…</code></p>
 
 <h2 id="ergebnis">Gesamtergebnis</h2>
 <div class="kpi" role="list">
@@ -48,7 +48,7 @@
   <tr><th scope="row">Hinweise zum Score</th><td>–</td></tr>
   <tr><th scope="row">Grundlage von S</th><td>24 bewertete Items in 15 Regeln (24 GenAI, 0 deterministisch), davon 7 an der Bestehensgrenze und 0 wiederholt; 0 inconclusive</td></tr>
   <tr><th scope="row">Belegklassen</th><td>0 bestätigte Fehler, 1 plausible Risiken (Modellurteil), 0 ungeprüft<br><span class="note">Belegklassen nicht bestandener Regeln: confirmed = deterministisch belegter Fehler (D-Regel oder veraPDF, bzw. S-Regel, deren bewertete Items alle deterministisch bewertet wurden); plausible_risk = Fehler nach Modellurteil (GenAI-Rubrik); unverified = nicht entscheidbar (inconclusive: Werkzeugfehler, Streuung, kein Modell, Injection-Verdacht, unvollständige Stichprobe). Die Klassen ändern keinen Score.</span></td></tr>
-  <tr><th scope="row">GenAI-Evaluation</th><td>unigpt / DeepSeek-V4-Flash (1 Aufrufe, 23 aus Cache, 2339+304 Tokens, 0 USD)</td></tr>
+  <tr><th scope="row">GenAI-Evaluation</th><td>unigpt / DeepSeek-V4-Flash (2 Aufrufe, 22 aus Cache, 2145+1249 Tokens, 0 USD)</td></tr>
   <tr><th scope="row">Validator</th><td>veraPDF 1.30.0; ua1: konform (0 Regeln verletzt); ua2: nicht konform (4 Regeln verletzt)</td></tr>
   </tbody>
 </table>
@@ -456,7 +456,7 @@
     
   </li>
 
-  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-08-S1</strong> (v1.2.0, S) Überschriftenebenen passen zur sichtbaren Gliederung
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-08-S1</strong> (v1.3.0, S) Überschriftenebenen passen zur sichtbaren Gliederung
     
     
     
@@ -536,23 +536,23 @@
 
 <ul>
 
-  <li><span class="status pass">✓ bestanden</span> <strong>PER-10-D1</strong> (v1.0.0, D) Fließtext ist in P-Elementen strukturiert – Score 1.00
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-10-D1</strong> (v1.1.0, D) Fließtext ist in P-Elementen strukturiert – Score 1.00
      <span class="note">[2 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
     
     
     <details><summary>Befunde (2)</summary>
-      <ul><li><span class="status pass">✓ bestanden</span> 2 P-Elemente bei 1933 Textzeichen <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> alle P-Elemente haben Inhalt <span class="note">(structural:pikepdf+pdfminer)</span></li></ul>
+      <ul><li><span class="status pass">✓ bestanden</span> 2 P-Elemente bei 1792 Zeichen Fließtext (ohne Text in Inhaltsverzeichnis, Listen, Tabellen, Überschriften) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> alle P-Elemente haben Inhalt <span class="note">(structural:pikepdf+pdfminer)</span></li></ul>
     </details>
     
   </li>
 
-  <li><span class="status pass">✓ bestanden</span> <strong>PER-10-S1</strong> (v1.0.0, S) Absatzgrenzen sind richtig gesetzt – Score 1.00
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-10-S1</strong> (v1.1.0, S) Absatzgrenzen sind richtig gesetzt – Score 1.00
     
     
     
     
     <details><summary>Semantische Items (1 von 1 geprüft)</summary>
-      <ul><li>page 1 (Seite 1): Median 4.0 aus [4] · Konfidenz 0.95 · Die beiden P-Elemente entsprechen exakt den zwei im Bild sichtbaren, durch Einrückung getrennten Absätzen. Es gibt keine fälschlich getrennten oder zusammengelegten Absätze. · Beleg: <q>P1 beginnt mit &#39;theatrical prints...&#39; und P2 mit &#39;necklace, earrings...&#39; – im Bild sind dies zwei klar getrennte Absätze.</q></li></ul>
+      <ul><li>page 1 (Seite 1): Median 4.0 aus [4] · Konfidenz 0.95 · Die beiden P-Elemente entsprechen exakt den zwei im Layout sichtbaren Absätzen. Der zweite Absatz beginnt mit &#39;necklace&#39; und ist typografisch eingerückt, sodass keine fälschlich getrennten oder zusammengelegten Absätze vorliegen. · Beleg: <q>P1 beginnt mit &#39;theatrical prints...&#39;, P2 beginnt mit &#39;necklace, earrings...&#39; – im Bild sind dies zwei klar getrennte Absätze.</q></li></ul>
     </details>
   </li>
 
@@ -816,7 +816,7 @@
 
 <ul>
 
-  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-17-D1</strong> (v1.0.0, D) Keine Textauszeichnung, die sich nur durch Farbe unterscheidet
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-17-D1</strong> (v1.1.0, D) Keine Textauszeichnung, die sich nur durch Farbe unterscheidet
      <span class="note">[0 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
     
     
@@ -1296,13 +1296,13 @@
     
   </li>
 
-  <li><span class="status pass">✓ bestanden</span> <strong>OPE-08-S1</strong> (v1.0.0, S) Fokusreihenfolge ist logisch – Score 1.00
+  <li><span class="status pass">✓ bestanden</span> <strong>OPE-08-S1</strong> (v1.1.0, S) Fokusreihenfolge ist logisch – Score 1.00
     
     
     
     
     <details><summary>Semantische Items (1 von 1 geprüft)</summary>
-      <ul><li>page 1 (Seite 1): Median 4.0 aus [4] · Konfidenz 0.95 · Die Fokusreihenfolge der beiden Links folgt der logischen Lesereihenfolge: Der Verweis auf &#39;figs. 5.1&#39; erscheint im Fließtext vor der Fußnote &#39;41&#39;. Die Strukturreihenfolge entspricht damit dem inhaltlichen Ablauf. · Beleg: <q>Link &#39;figs. 5.1&#39; bei (129,476) vor Link &#39;41&#39; bei (446,449) in der Strukturreihenfolge.</q></li></ul>
+      <ul><li>page 1 (Seite 1): Median 4.0 aus [4] · Konfidenz 1.00 · Die Fokusreihenfolge folgt der Lesereihenfolge: Der Link in der linken Spalte (figs. 5.1) steht vor dem Link in der rechten Spalte (41). Da bei mehrspaltigem Satz erst die ganze linke Spalte und dann die rechte folgt, ist die Reihenfolge vollständig logisch. · Beleg: <q>Link &#39;figs. 5.1&#39; bei (129,476, Spalte 1 von 2) vor Link &#39;41&#39; bei (446,449, Spalte 2 von 2).</q></li></ul>
     </details>
   </li>
 
@@ -1452,7 +1452,7 @@
     
     
     <details><summary>Semantische Items (3 von 4 geprüft)</summary>
-      <ul><li>elem#4 (Seite 1): Median 4.0 aus [4] · Konfidenz 1.00 · Die Passage ist vollständig in englischer Sprache verfasst und die wirksame Sprachangabe ist &#39;en&#39;, was inhaltlich korrekt ist. · Beleg: <q>Text: &#39;Figure 5.1 Mr. Bologna Jun-r as Kalim Azack in Aladdin, or T he Wonderful Lamp .&#39; mit wirksamer Sprachangabe &#39;en&#39;.</q></li><li>elem#5 (Seite 1): Median 4.0 aus [4] · Konfidenz 0.95 · Die wirksame Sprachangabe ist &#39;en&#39; und der Text ist durchgehend Englisch, einschließlich Eigennamen und eingebetteter Begriffe. Es gibt keine fremdsprachigen Passagen, die eine abweichende Auszeichnung erfordern würden. · Beleg: <q>Wirksame Sprachangabe: en; Text: &#39;theatrical prints, which are informed by intercul - turation and illustrate the Orientalized look...&#39;</q></li><li>elem#11 (Seite 1): Median 4.0 aus [4] · Konfidenz 0.95 · Die wirksame Sprachangabe ist &#39;en&#39; und der Text ist durchgehend Englisch. Es gibt keine Anzeichen für andere Sprachen oder falsche Auszeichnungen. · Beleg: <q>Wirksame Sprachangabe: en; Text: &#39;necklace, earrings, and brooches. With his fanciful hat...&#39;</q></li></ul>
+      <ul><li>elem#4 (Seite 1): Median 4.0 aus [4] · Konfidenz 1.00 · Die Passage ist vollständig in englischer Sprache verfasst und die wirksame Sprachangabe ist &#39;en&#39;, was inhaltlich korrekt ist. · Beleg: <q>Text: &#39;Figure 5.1 Mr. Bologna Jun-r as Kalim Azack in Aladdin, or T he Wonderful Lamp .&#39; mit wirksamer Sprachangabe &#39;en&#39;.</q></li><li>elem#5 (Seite 1): Median 4.0 aus [4] · Konfidenz 0.95 · Die wirksame Sprachangabe ist &#39;en&#39; und der Text ist durchgehend Englisch, einschließlich Eigennamen und eingebetteter Begriffe. Es gibt keine fremdsprachigen Passagen, die eine abweichende Auszeichnung erfordern würden. · Beleg: <q>Wirksame Sprachangabe: en; Text: &#39;theatrical prints, which are informed by intercul - turation and illustrate the Orientalized look...&#39;</q></li><li>elem#10 (Seite 1): Median 4.0 aus [4] · Konfidenz 1.00 · Die wirksame Sprachangabe &#39;en&#39; entspricht der tatsächlichen Sprache des Textes, der vollständig auf Englisch verfasst ist. · Beleg: <q>Text: &#39;Figure 5.2 Mr. Grimaldi as Kazrac (the Chinese slave) in Aladdin, or T he Wonderful Lamp .&#39; mit Sprachangabe &#39;en&#39;</q></li></ul>
     </details>
   </li>
 
@@ -1847,12 +1847,12 @@
 <h2 id="methodik">Methodik</h2>
 <ol><li>Core/Supplemental-Anforderungen (43)</li><li>Evaluationskriterien je Regel (Applicability, Test Input, Expected Outcome, Assessment Logic)</li><li>quantitative (D) und qualitative (S) Tests</li><li>deterministisch: pass/fail/N/A/inconclusive</li><li>GenAI: Rubrik 0–4, Median aus Läufen</li><li>Zusammenführung zu T, S, Q</li><li>Bericht mit Technical, Semantic und Quality Score</li></ol>
 <table><caption class="note">Versionen und Konfiguration</caption><tbody>
-<tr><th scope="row">Regelkatalog</th><td>2.1.0 (116 Regeln, Digest 8f2a82076f351771)</td></tr>
+<tr><th scope="row">Regelkatalog</th><td>2.2.0 (116 Regeln, Digest 12a6498fdb447dbf)</td></tr>
 <tr><th scope="row">Scoring-Konfiguration</th><td>1.6.0 (Digest 652a51acb5b5f472)</td></tr>
 <tr><th scope="row">Stichprobe</th><td>Seed 20261104, max. 5 Seiten / 6 Items je Regel</td></tr>
 <tr><th scope="row">Werkzeuge</th><td>pdfeval 1.0.0; python 3.12.15; platform macOS-26.6.2-arm64-arm-64bit; pikepdf 10.17.0; pdfminer.six 20260107; pypdfium2 5.14.0; numpy 2.5.4; pydantic 2.14.2; anthropic 2.4.0; pillow 13.0.0; pdfium unknown; verapdf 1.30.0; tesseract tesseract 5.5.3</td></tr>
 <tr><th scope="row">GenAI</th><td>Vorlage eval-template-1.1, Tiefe quick: 1 Lauf je Item (Schnelldurchlauf, keine Streuungskontrolle)</td></tr>
-<tr><th scope="row">Deterministischer Digest</th><td><code>092c08c66c81c1665196897d4ba1a8c12b858d9201900df88710abe9779f2b76</code></td></tr>
+<tr><th scope="row">Deterministischer Digest</th><td><code>fb45356fd377d599e4f5304e3237adea7654b2d7cbb445e17b3ca541cc1800a1</code></td></tr>
 </tbody></table>
 
 <h2 id="grenzen">Bekannte Grenzen</h2>

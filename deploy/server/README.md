@@ -16,7 +16,7 @@ Bis dahin bleibt der alte 1&1-Server (unten) in Betrieb.
   Browser-Warnung; `curl -k`). Nach der Freischaltung die Zeile `tls internal` in `/etc/caddy/Caddyfile` entfernen
   und `systemctl reload caddy` ausführen, dann holt Caddy ein Let's-Encrypt-Zertifikat.
 - **SSH:** `ssh pdfa11y-uni` (Alias in `~/.ssh/config`, Benutzer `ubuntu`, Schlüssel `~/.ssh/id_ed25519`).
-- **Code aktualisieren:** `deploy/server/update.sh` (Standardziel `pdfa11y-uni`; Positivliste der Dateien). Zuletzt am 2026-11-17 (Stand mit D40–D47, R-29 und pdfeval-Katalog 1.5.0); Abgleich vorher mit `rsync -n --checksum` (siehe Entwicklungslog).
+- **Code aktualisieren:** `deploy/server/update.sh` (Standardziel `pdfa11y-uni`; Positivliste der Dateien). Zuletzt am 2026-11-22 (Stand mit D48–D74 und pdfeval-Katalog 2.2.0; Sicherungen `/opt/pdfa11y/backup/app-src-before-D74-2026-11-22-1423.tgz`, `pdfa11y.sqlite3.bak-2026-11-22-1423`, `/etc/pdfa11y/env.bak-2026-11-22-1423-D74`; Datenbank um `key_grants.label` ergänzt (D70); Test: `german.pdf` baseline 6 s, `scanned.pdf` baseline 23 s mit TableFormer 18 s, beide PDF/UA-1-konform; erster TableFormer-Lauf 85 s für Umgebung und Modell). Davor 2026-11-17 (D40–D47, R-29, Katalog 1.5.0); Abgleich vorher mit `rsync -n --checksum` (siehe Entwicklungslog).
 - **Admin-Schlüssel:** `sudo cat /root/pdfa11y-admin-key.txt` (nur root).
 
 | Bereich | Einrichtung |

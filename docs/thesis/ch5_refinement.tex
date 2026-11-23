@@ -74,6 +74,27 @@ illustrate the pattern.
       pages & Stages after layout $-20$ to $-31$\,\%, identical requests \\
     D46 & Second attempts of the structure refinement & Answers with corrections only & Refinement time $-60$ to
       $-80$\,\%, but $Q$ 0.835 $\to$ 0.827: \textbf{not adopted} \\
+    D47, D73 & PaddleOCR needed about 225\,s and 11--13\,GB per scan; a 34-page contract took 10.5\,min of OCR &
+      RapidOCR (PP-OCRv6) as default, later with the tiny model (author's decision) & Contract: OCR 44\,s instead of
+      10.5\,min; on four pages 99.2\,\% of the words identical to the medium model \\
+    D55, D63 & Footnotes of book excerpts tagged as paragraphs inside the running text & Footnotes as \texttt{Note}
+      with label, linked with their mark, placed after the page text & Measured in separate experiments
+      (\texttt{design-decisions.md}, D55); not isolated on the 44 documents \\
+    D66--D69 & On 44 documents, 34 did not meet a core requirement; running heads, justified lines read as columns,
+      indented paragraphs, list markers & Rules for running heads, justified lines, first-line indents, list and
+      caption fixes & Not met 34 $\to$ 19, $S$ 0.849 $\to$ 0.885 (catalogue 1.12.0) \\
+    D72 & Tables on a scanned contract became paragraphs or images & TableFormer on OCR pages, OCR words placed by cell
+      box & 5 of 5 tables of the contract in about 15\,s; the ruled form on page 27 not taken for a table \\
+    D74 & Struck-out clauses of the contract read as valid text; lists after a page break at ``c.'' tagged as Roman &
+      Struck words marked as such; list type from all labels & 340 words on 7 pages marked, none on 98 other documents;
+      14 lists corrected \\
+    D75 & Two TeX excerpts capped at $Q = 0.40$: math symbols mapped to ``¼'', ``þ'' or U+FFFD, and paragraphs with
+      inline math left without word spaces & Unicode of TeX math fonts from glyph shapes (Latin Modern Math);
+      word-space spans split where the stream order jumps & Both excerpts pass the deterministic text rules (no blocker);
+      on 279 PDFs only 12 TeX excerpts changed \\
+    D76 & A batch sent 7 of 44 documents to the path without GenAI after a short outage of the model service &
+      Availability check retried and cached; reason recorded in the routing decision & Not yet re-measured on a batch
+      \\
     \bottomrule
   \end{tabularx}
   \caption[Refinements of the remediation artifact]{Main refinements of the remediation artifact triggered by
@@ -142,7 +163,31 @@ artifact or by real documents on which a rule behaved differently than on the fi
         (Section~\ref{sec:ch5-a2-deterministic}).
   \item \textbf{Cost (ADR-0010).} Repeating only scores at the pass boundary and confirming top scores needed 23
         instead of 39 calls on one document and found the same unstable items.
+  \item \textbf{Content outside the page (ADR-0021).} Book excerpts keep the text of neighbouring pages outside
+        their crop box, marked as artifacts. Counting it as hidden running text capped four excerpts at 0.40; it is
+        no longer content. Two of them were then uncapped (Section~\ref{sec:ch5-a1-extended}).
+  \item \textbf{Evaluator errors found on a scanned contract (ADR-0023 to ADR-0025).} The OCR comparison failed a
+        correct page because Tesseract omits struck-out lines (58\,\% $\to$ 85\,\% recognised words after excluding
+        them), and only the English language model was installed. A correct title was rejected because it equalled
+        the file name. The judge of the text representation counted every OCR error alike; it now grades errors as
+        minor, major or critical, and only a critical error (a wrong amount, date or name) fails the blocker. On the
+        contract, these changes moved the status from \texttt{baseline\_not\_met} to
+        \texttt{baseline\_met\_with\_findings} without any change of the PDF.
+  \item \textbf{Tiers after WCAG~3 (catalogue 2.0.0).} The author moved nine requirements, among them captions,
+        lists, tables and bookmarks, from core to supplemental, so that 28 core and 15 supplemental requirements
+        remain. This is a normative change of the catalogue, not a correction, and results before and after it are
+        not comparable.
+  \item \textbf{Checker errors found on the extended corpus (ADR-0026).} The judge of the focus order compared link
+        positions only from top to bottom and called the correct order of two-column pages arbitrary; the judges of
+        headings and paragraphs expected the entries of a table of contents to be headings; a document that is only a
+        table of contents failed for lack of paragraphs; and white text on coloured boxes left a requirement
+        inconclusive. After the corrections, three of eight affected documents changed their status, and on one the
+        judge named the real defect instead of a wrong one.
 \end{itemize}
+
+The last three items illustrate a risk discussed below: each change made the evaluator less strict for a remediated
+document. Each was adopted only when the evidence showed a wrong judgement of a correct output (a struck line that is
+visible on the page, links that do follow the reading order), not because a score was low.
 
 \subsection{Risks of Evaluation-Driven Development}
 \label{sec:ch5-refine-risks}

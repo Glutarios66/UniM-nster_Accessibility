@@ -27,6 +27,12 @@ import httpx
 
 from pdfa11y.adapters.ai.base import AIOutputInvalid, AIProvider, AIRequest, AIResponse, AIUnavailable
 
+# availability check (``model_ids``): retries on transient errors and a short cache of successful answers
+MODELS_RETRIES = 2
+MODELS_BACKOFF_S = 2.0
+MODELS_TTL_S = 300.0
+_MODELS_CACHE: dict[tuple[str, str], tuple[float, list[str]]] = {}
+
 
 def strip_fence(text: str) -> str:
     t = text.strip()
@@ -79,12 +85,36 @@ class OpenAICompatibleProvider(AIProvider):
 
     # --- checks -----------------------------------------------------------------------
     def model_ids(self) -> list[str]:
-        r = httpx.get(f"{self.base_url}/models", headers=self._headers(), timeout=10)
-        if r.status_code in (401, 403):
-            raise AIUnavailable(f"{self.label} rejected the key (HTTP {r.status_code})")
-        if r.status_code != 200:
-            raise AIUnavailable(f"{self.label} /models returned HTTP {r.status_code}")
-        return [m.get("id") for m in r.json().get("data", [])]
+        """Model list of the endpoint. A short outage must not switch a document to the path without GenAI
+        (batch of 2026-11-22 13:40: the first 7 of 44 documents lost the LLM, one title got worse): network errors,
+        HTTP 429 and 5xx are retried ``MODELS_RETRIES`` times with a growing pause, and a successful answer is reused
+        for ``MODELS_TTL_S`` seconds per endpoint and key within one process (router and GenAI steps of a run)."""
+        import hashlib
+        key = (self.base_url, hashlib.sha256((self._key or "").encode()).hexdigest()[:16])
+        hit = _MODELS_CACHE.get(key)
+        if hit and time.monotonic() - hit[0] < MODELS_TTL_S:
+            return list(hit[1])
+        last: Exception = AIUnavailable(f"{self.label} /models not reachable")
+        for attempt in range(MODELS_RETRIES + 1):
+            if attempt:
+                time.sleep(MODELS_BACKOFF_S * attempt)
+            try:
+                r = httpx.get(f"{self.base_url}/models", headers=self._headers(), timeout=10)
+            except httpx.HTTPError as exc:
+                last = exc
+                continue
+            if r.status_code in (401, 403):
+                raise AIUnavailable(f"{self.label} rejected the key (HTTP {r.status_code})")
+            if r.status_code == 429 or r.status_code >= 500:
+                last = AIUnavailable(f"{self.label} /models returned HTTP {r.status_code} "
+                                     f"after {attempt + 1} attempts")
+                continue
+            if r.status_code != 200:
+                raise AIUnavailable(f"{self.label} /models returned HTTP {r.status_code}")
+            ids = [m.get("id") for m in r.json().get("data", [])]
+            _MODELS_CACHE[key] = (time.monotonic(), ids)
+            return ids
+        raise last
 
     def configured(self) -> tuple[bool, str]:
         if not self._key:

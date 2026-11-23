@@ -226,6 +226,7 @@ def evaluate(pdf: Path, original: Optional[Path] = None, *, provider: Optional[s
                             cfg.sampling["seed"], generator_model, reason)
     # --- phase 1: deterministic rules (all requirements) ----------------------------------------------------
     d_results: dict[str, RuleResult] = {}
+    cat_rule = {x.rule_id: x for x in cat.rules}
     for req in cat.requirements:
         for rule in cat.rules_for(req.id):
             if rule.test_type != "D":
@@ -283,12 +284,17 @@ def evaluate(pdf: Path, original: Optional[Path] = None, *, provider: Optional[s
             rr.append(_semantic_result(rule, out))
         for r in rr:
             r.evidence_class = evidence_class(r)
+        by_id = {r.rule_id: r for r in rr}
+        for r in rr:  # ADR-0026: offene Kandidaten einer D-Regel, die die zuständige S-Regel konklusiv beurteilt hat
+            target = by_id.get(getattr(cat_rule.get(r.rule_id), "resolved_by", None) or "")
+            if r.status == "inconclusive" and target is not None and target.status in ("pass", "fail"):
+                r.resolved_by = target.rule_id
         rule_rows = [{"test_type": r.test_type, "status": r.status, "score": r.score,
-                      "critical": bool(r.semantic and r.semantic.critical_items)} for r in rr]
+                      "critical": bool(r.semantic and r.semantic.critical_items)} for r in rr if not r.resolved_by]
         agg = requirement_aggregate(req, rule_rows)
         hints = sorted({f.hint for r in rr for f in r.findings if f.hint and f.status == "fail"})
         for r in rr:
-            if r.status == "inconclusive":
+            if r.status == "inconclusive" and not r.resolved_by:
                 manual.append({"requirement_id": req.id, "rule_id": r.rule_id, "reason": (r.error or (r.semantic.reason if r.semantic else None)
                                or "; ".join(sorted({f.message for f in r.findings if f.status == "inconclusive"}))[:300])})
         req_results.append(RequirementResult(
@@ -414,5 +420,6 @@ def report_rows(rep_json: dict) -> list[dict]:
                      "technical_tested": all(x["status"] in ("pass", "fail") for x in r["rules"] if x["test_type"] == "D" and x["status"] != "not_applicable"),
                      "semantic_tested": all(x["status"] in ("pass", "fail") for x in r["rules"] if x["test_type"] == "S" and x["status"] != "not_applicable"),
                      "rules": [{"test_type": x["test_type"], "status": x["status"], "score": x["score"],
-                                "critical": bool((x.get("semantic") or {}).get("critical_items"))} for x in r["rules"]]})
+                                "critical": bool((x.get("semantic") or {}).get("critical_items"))}
+                               for x in r["rules"] if not x.get("resolved_by")]})
     return rows

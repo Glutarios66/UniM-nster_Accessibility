@@ -28,13 +28,13 @@
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
 <main id="inhalt">
 <h1>Barrierefreiheitsbericht: 01030000000016.pdf</h1>
-<p class="note">Erstellt 2026-11-22T02:13:26+00:00 · pdfeval 1.0.0 · Berichtsschema 1.4.0 · SHA-256 <code>13e8793ad58e734d…</code></p>
+<p class="note">Erstellt 2026-11-22T13:01:28+00:00 · pdfeval 1.0.0 · Berichtsschema 1.4.0 · SHA-256 <code>3565a5866a629c05…</code></p>
 
 <h2 id="ergebnis">Gesamtergebnis</h2>
 <div class="kpi" role="list">
-  <div role="listitem"><span class="v">0.81</span>Quality Score Q <span class="note">(berechnet)</span></div>
+  <div role="listitem"><span class="v">0.80</span>Quality Score Q <span class="note">(berechnet)</span></div>
   <div role="listitem"><span class="v">0.97</span>Technical Score T</div>
-  <div role="listitem"><span class="v">0.66</span>Semantic Score S</div>
+  <div role="listitem"><span class="v">0.62</span>Semantic Score S</div>
   <div role="listitem"><span class="v">100%</span>Coverage Core (13/13)</div>
   <div role="listitem"><span class="v">100%</span>Coverage Supplemental (7/7)</div>
   <div role="listitem"><span class="v">Baseline nicht erfüllt</span>Status</div>
@@ -48,7 +48,7 @@
   <tr><th scope="row">Hinweise zum Score</th><td>–</td></tr>
   <tr><th scope="row">Grundlage von S</th><td>14 bewertete Items in 12 Regeln (14 GenAI, 0 deterministisch), davon 2 an der Bestehensgrenze und 0 wiederholt; 0 inconclusive</td></tr>
   <tr><th scope="row">Belegklassen</th><td>2 bestätigte Fehler, 6 plausible Risiken (Modellurteil), 0 ungeprüft<br><span class="note">Belegklassen nicht bestandener Regeln: confirmed = deterministisch belegter Fehler (D-Regel oder veraPDF, bzw. S-Regel, deren bewertete Items alle deterministisch bewertet wurden); plausible_risk = Fehler nach Modellurteil (GenAI-Rubrik); unverified = nicht entscheidbar (inconclusive: Werkzeugfehler, Streuung, kein Modell, Injection-Verdacht, unvollständige Stichprobe). Die Klassen ändern keinen Score.</span></td></tr>
-  <tr><th scope="row">GenAI-Evaluation</th><td>unigpt / DeepSeek-V4-Flash (3 Aufrufe, 11 aus Cache, 2860+2663 Tokens, 0 USD)</td></tr>
+  <tr><th scope="row">GenAI-Evaluation</th><td>unigpt / DeepSeek-V4-Flash (0 Aufrufe, 14 aus Cache, 0+0 Tokens, 0 USD)</td></tr>
   <tr><th scope="row">Validator</th><td>veraPDF 1.30.0; ua1: konform (0 Regeln verletzt); ua2: nicht konform (3 Regeln verletzt)</td></tr>
   </tbody>
 </table>
@@ -85,7 +85,7 @@
       <td class="status fail">✗ nicht bestanden (Einzelmangel)</td><td>1.00</td><td>0.50</td></tr>
   
   <tr><th scope="row"><a href="#PER-08">PER-08</a></th><td>Abschnittslabels und Überschriftenhierarchie</td><td>core / H</td>
-      <td class="status fail">✗ nicht bestanden</td><td>1.00</td><td>0.25</td></tr>
+      <td class="status fail">✗ nicht bestanden</td><td>1.00</td><td>0.00</td></tr>
   
   <tr><th scope="row"><a href="#PER-09">PER-09</a></th><td>Logische Lesereihenfolge</td><td>core / H</td>
       <td class="status pass">✓ bestanden</td><td>1.00</td><td>1.00</td></tr>
@@ -456,13 +456,13 @@
     
   </li>
 
-  <li><span class="status fail">✗ nicht bestanden</span> <strong>PER-08-S1</strong> (v1.2.0, S) Überschriftenebenen passen zur sichtbaren Gliederung <span class="note">[plausibles Risiko]</span> – Score 0.25
+  <li><span class="status fail">✗ nicht bestanden</span> <strong>PER-08-S1</strong> (v1.3.0, S) Überschriftenebenen passen zur sichtbaren Gliederung <span class="note">[plausibles Risiko]</span> – Score 0.00
     
     
     
     
     <details><summary>Semantische Items (1 von 1 geprüft)</summary>
-      <ul><li>page 1 (Seite 1): Median 1.0 aus [1] · Konfidenz 0.95 · Mehrere sichtbare Überschriften (Introduction, Conclusion, Notes, Bibliography, Index) sind nicht als Überschriften getaggt, obwohl sie im Inhaltsverzeichnis klar als solche erscheinen. Die vorhandenen Tags (H1 und H2 für die Teile) sind korrekt, aber es fehlen zahlreiche Überschriften, was die Anforderung &#39;sichtbare Überschriften fehlen nicht&#39; verletzt. · Beleg: <q>Getaggte Überschriften: H1 &#39;Tableofcontents&#39;, H2 &#39;PartI...&#39;, H2 &#39;PartII...&#39;, H2 &#39;PartIII...&#39;, H2 &#39;PartIV...&#39;. Im Bild sind zusätzlich &#39;Introduction&#39;, &#39;Conclusion&#39;, &#39;Notes&#39;, &#39;Bibliography&#39; und &#39;Index&#39; als sichtbare Überschriften vorhanden, aber nicht getaggt.</q></li></ul>
+      <ul><li>page 1 (Seite 1): Median 0.0 aus [0] · Konfidenz 0.95 · Die getaggten Überschriften der Seite bestehen aus einer korrekten H1 (&#34;Table of contents&#34;) und vier H2-Einträgen, die laut Hinweis keine Überschriften sind, da es sich um Inhaltsverzeichniseinträge mit Seitenzahlen handelt. Damit sind 4 von 5 getaggten Überschriften fälschlich als Überschrift markiert, was überwiegend keine echten Überschriften ergibt. · Beleg: <q>H2: Part I: New Children, Different Toys 21; H2: Part II: From Solitary to Networked Geographies of Play 45; H2: Part III: Commercial Geographies of Play 71; H2: Part IV: Serious Geographies of Play 107</q></li></ul>
     </details>
   </li>
 
@@ -536,23 +536,23 @@
 
 <ul>
 
-  <li><span class="status pass">✓ bestanden</span> <strong>PER-10-D1</strong> (v1.0.0, D) Fließtext ist in P-Elementen strukturiert – Score 1.00
-     <span class="note">[2 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-10-D1</strong> (v1.1.0, D) Fließtext ist in P-Elementen strukturiert – Score 1.00
+     <span class="note">[1 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
     
     
-    <details><summary>Befunde (2)</summary>
-      <ul><li><span class="status pass">✓ bestanden</span> 5 P-Elemente bei 831 Textzeichen <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> alle P-Elemente haben Inhalt <span class="note">(structural:pikepdf+pdfminer)</span></li></ul>
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> alle P-Elemente haben Inhalt <span class="note">(structural:pikepdf+pdfminer)</span></li></ul>
     </details>
     
   </li>
 
-  <li><span class="status fail">✗ nicht bestanden</span> <strong>PER-10-S1</strong> (v1.0.0, S) Absatzgrenzen sind richtig gesetzt <span class="note">[plausibles Risiko]</span> – Score 0.25
+  <li><span class="status fail">✗ nicht bestanden</span> <strong>PER-10-S1</strong> (v1.1.0, S) Absatzgrenzen sind richtig gesetzt <span class="note">[plausibles Risiko]</span> – Score 0.25
     
     
     
     
     <details><summary>Semantische Items (1 von 1 geprüft)</summary>
-      <ul><li>page 1 (Seite 1): Median 1.0 aus [1] · Konfidenz 0.90 · Die TOC-Seite enthält viele Einträge, aber die P-Elemente umfassen nur die Hauptabschnitte (Introduction, Conclusion, Notes, Bibliography, Index). Die Unterabschnitte (1., 2., 3. usw.) sind nicht als separate P-Elemente vorhanden, was auf falsch gesetzte Absatzgrenzen hindeutet. Da einige P-Elemente korrekt sind, aber viele fehlen, ist die Bewertung 1. · Beleg: <q>P1: Introduction7, P2: Conclusion127, P3: Notes137, P4: Bibliography139, P5: Index153 – nur 5 P-Elemente für eine Seite mit vielen TOC-Einträgen.</q></li></ul>
+      <ul><li>page 1 (Seite 1): Median 1.0 aus [1] · Konfidenz 0.95 · Die P-Elemente sind fälschlich als Absätze markiert; es handelt sich um Einträge des Inhaltsverzeichnisses, die keine Absätze sind. Da alle fünf P-Elemente betroffen sind, sind viele falsche Grenzen vorhanden. · Beleg: <q>P1: Introduction7, P2: Conclusion127, P3: Notes137, P4: Bibliography139, P5: Index153 – allesamt Inhaltsverzeichniseinträge, keine Absätze.</q></li></ul>
     </details>
   </li>
 
@@ -816,7 +816,7 @@
 
 <ul>
 
-  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-17-D1</strong> (v1.0.0, D) Keine Textauszeichnung, die sich nur durch Farbe unterscheidet
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-17-D1</strong> (v1.1.0, D) Keine Textauszeichnung, die sich nur durch Farbe unterscheidet
      <span class="note">[0 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
     
     
@@ -1222,7 +1222,7 @@
     
     
     <details><summary>Semantische Items (3 von 5 geprüft)</summary>
-      <ul><li>heading#2 (Seite 1): Median 4.0 aus [4] · Konfidenz 0.95 · Die Überschrift &#39;Tableofcontents&#39; benennt präzise den Zweck des Abschnitts, nämlich ein Inhaltsverzeichnis. Der folgende Inhalt mit Einträgen und Seitenzahlen entspricht genau dieser Beschreibung. · Beleg: <q>Überschrift: &#39;Tableofcontents&#39;; Inhalt: &#39;Introduction7 ChangingPractices,ShiftingSites7 CoreandPeripheryofPlay12&#39;</q></li><li>heading#12 (Seite 1): Median 4.0 aus [4] · Konfidenz 0.95 · Die Überschrift &#39;PartI:NewChildren,DifferentToys&#39; benennt präzise das Thema des Abschnitts (neue Kinder, verschiedene Spielzeuge) und passt zu den folgenden Unterthemen, die sich mit Konsum, Spiel, Stadt und Spielzeug als Medien befassen. · Beleg: <q>Überschrift: &#39;PartI:NewChildren,DifferentToys21&#39;; Inhalt: &#39;TheChildasConsumer26 DomesticatingPlay30 TheChildintheCity35 ToysasContainers,MediatorsandPromoters39&#39;</q></li><li>heading#42 (Seite 1): Median 4.0 aus [4] · Konfidenz 0.95 · Die Überschrift &#39;Commercial Geographies of Play&#39; benennt das Thema des Abschnitts präzise. Die folgenden Unterabschnitte (Toy Towns, Simulated Cities, The Sims, etc.) passen zum Thema. · Beleg: <q>Überschrift: &#39;PartIII:CommercialGeographiesofPlay71&#39; – der Titel &#39;Commercial Geographies of Play&#39; beschreibt den Inhalt.</q></li></ul>
+      <ul><li>heading#2 (Seite 1): Median 4.0 aus [4] · Konfidenz 0.95 · Die Überschrift &#39;Tableofcontents&#39; benennt präzise den Zweck des Abschnitts, nämlich ein Inhaltsverzeichnis. Der folgende Inhalt mit Einträgen und Seitenzahlen entspricht genau dieser Beschreibung. · Beleg: <q>Überschrift: &#39;Tableofcontents&#39;; Inhalt: &#39;Introduction7 ChangingPractices,ShiftingSites7 CoreandPeripheryofPlay12&#39;</q></li><li>heading#27 (Seite 1): Median 4.0 aus [4] · Konfidenz 0.95 · Die Überschrift benennt präzise das Thema des Abschnitts (Teil II: von einsamen zu vernetzten Geografien des Spiels) und passt zum folgenden Inhalt, der Unterthemen zu LEGO und Spielgeografien auflistet. · Beleg: <q>Überschrift: &#39;PartII:FromSolitarytoNetworkedGeographiesofPlay45&#39;; Inhalt: &#39;LEGOToys:fromWoodenBlockstoPlasticBricks50 BrandExtension&amp;ProductDifferentiation58 BringingtheFansintotheCompany62 Many-to-ManyGeographiesofPlay66&#39;</q></li><li>heading#42 (Seite 1): Median 4.0 aus [4] · Konfidenz 0.95 · Die Überschrift &#39;Commercial Geographies of Play&#39; benennt das Thema des Abschnitts präzise. Die folgenden Unterabschnitte (Toy Towns, Simulated Cities, The Sims, etc.) passen zum Thema. · Beleg: <q>Überschrift: &#39;PartIII:CommercialGeographiesofPlay71&#39; – der Titel &#39;Commercial Geographies of Play&#39; beschreibt den Inhalt.</q></li></ul>
     </details>
   </li>
 
@@ -1296,7 +1296,7 @@
     
   </li>
 
-  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>OPE-08-S1</strong> (v1.0.0, S) Fokusreihenfolge ist logisch
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>OPE-08-S1</strong> (v1.1.0, S) Fokusreihenfolge ist logisch
     
     
     
@@ -1847,12 +1847,12 @@
 <h2 id="methodik">Methodik</h2>
 <ol><li>Core/Supplemental-Anforderungen (43)</li><li>Evaluationskriterien je Regel (Applicability, Test Input, Expected Outcome, Assessment Logic)</li><li>quantitative (D) und qualitative (S) Tests</li><li>deterministisch: pass/fail/N/A/inconclusive</li><li>GenAI: Rubrik 0–4, Median aus Läufen</li><li>Zusammenführung zu T, S, Q</li><li>Bericht mit Technical, Semantic und Quality Score</li></ol>
 <table><caption class="note">Versionen und Konfiguration</caption><tbody>
-<tr><th scope="row">Regelkatalog</th><td>2.1.0 (116 Regeln, Digest 8f2a82076f351771)</td></tr>
+<tr><th scope="row">Regelkatalog</th><td>2.2.0 (116 Regeln, Digest 12a6498fdb447dbf)</td></tr>
 <tr><th scope="row">Scoring-Konfiguration</th><td>1.6.0 (Digest 652a51acb5b5f472)</td></tr>
 <tr><th scope="row">Stichprobe</th><td>Seed 20261104, max. 5 Seiten / 6 Items je Regel</td></tr>
 <tr><th scope="row">Werkzeuge</th><td>pdfeval 1.0.0; python 3.12.15; platform macOS-26.6.2-arm64-arm-64bit; pikepdf 10.17.0; pdfminer.six 20260107; pypdfium2 5.14.0; numpy 2.5.4; pydantic 2.14.2; anthropic 2.4.0; pillow 13.0.0; pdfium unknown; verapdf 1.30.0; tesseract tesseract 5.5.3</td></tr>
 <tr><th scope="row">GenAI</th><td>Vorlage eval-template-1.1, Tiefe quick: 1 Lauf je Item (Schnelldurchlauf, keine Streuungskontrolle)</td></tr>
-<tr><th scope="row">Deterministischer Digest</th><td><code>9edb63b76c46d70b0faa40b14af014d0029827e29edaff1cb56eb672c8de44fc</code></td></tr>
+<tr><th scope="row">Deterministischer Digest</th><td><code>36f765711aac368d5ccd919bec7002c3c128945dac16385691d92ed1fd27b7e7</code></td></tr>
 </tbody></table>
 
 <h2 id="grenzen">Bekannte Grenzen</h2>

@@ -20,8 +20,10 @@ findings.
     \toprule
     ID & Answer \\
     \midrule
-    E1 & Yes for the machine-checkable rules: all 14 final outputs were veraPDF-compliant under PDF/UA-1 and passed the
-      integrity check. Against the 43 requirements, 13 of 14 still miss at least one core requirement. \\
+    E1 & Yes for the machine-checkable rules: all 14 outputs of the first measurement and all 44 of the second were
+      veraPDF-compliant under PDF/UA-1, and the 14 passed the integrity check (not run on the 44). Against the 43
+      requirements, 13 of 14 missed at least one core requirement in the first measurement (catalogue 1.5.0); in the
+      second, 14 of 44 did (catalogue 2.2.0, 28 core requirements). \\
     E2 & Rules for structure, pdfminer.six for text and layout, PaddleOCR for scans, lingua for language; GenAI for
       alternative texts, formulas and drawn tables. GenAI helped where content had to be produced, not where it had
       to be analysed. \\
@@ -61,7 +63,7 @@ labour: deterministic structure, with GenAI for content that has to be generated
 
 \paragraph{2. Machine-checkable conformance is reachable; semantic quality is the open problem.} The final pipeline
 made every main document veraPDF-compliant while keeping its content. The semantic score stayed clearly lower
-($S = 0.807$ against $T = 0.975$), and the requirements most often not met concern grouping, heading hierarchy,
+($S = 0.807$ against $T = 0.975$; on the extended corpus at the end of the project $S = 0.889$ against $T = 0.988$), and the requirements most often not met concern grouping, heading hierarchy,
 paragraphs, tables and summaries. Part of this gap lies in the author's content, which remediation should not rewrite;
 part of it is the remaining weakness of the rule-based structure. A validator pass is therefore a necessary but
 weak signal of accessibility, and an evaluation that stops at it would overstate the result.
@@ -102,10 +104,12 @@ Single runs mix the effect of a change with variance. On three documents the gen
 the judge was not: a single evaluation's $Q$ can move by about 0.02 (Section~\ref{sec:ch5-a2-semantic}), so small
 per-document differences are not meaningful, and means over few documents carry an uncertainty of a few thousandths.
 
-\paragraph{External validity.} The corpus has 14 main documents from one university, collected opportunistically.
+\paragraph{External validity.} The corpus has 14 main documents from one university, collected opportunistically,
+and, for the second measurement, 30 excerpts of books and papers.
 Four of them are official notices of similar structure; the scans are rendered, not scanned; there are no forms or
 multimedia documents from practice. The later refinements were measured on the same documents on which their findings
-were made. The results hold for documents of this kind and were not confirmed on a fresh corpus.
+were made; this holds in particular for the extended corpus, whose findings led to the refinements of 21 and
+22~November that were then measured on it. The results hold for documents of this kind and were not confirmed on a fresh corpus.
 
 \paragraph{Reliability.} Remote models can change without notice, and GenAI outputs are not bit-identical between
 runs. All runs record the model, prompt version, configuration and tool versions, and deterministic results are

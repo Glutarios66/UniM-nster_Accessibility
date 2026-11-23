@@ -35,6 +35,8 @@ Jede Abbildung liegt in drei Formaten vor:
 | `13_pdfeval_process` | Ablauf von pdfeval: Katalog, Fakten, veraPDF, D-Regeln, Integrität, Deckel-Prüfung, S-Regeln, Aggregation, Bericht mit Urteil je Anforderung und Belegklassen | pdfeval/README.md, ADR-0001–0006, 0010, 0013, 0014 | `pdfeval/src/pdfeval/runner.py` |
 | `14_pdfeval_scoring` | Scoring von pdfeval: Regel → Anforderung (dreistufiges Urteil) → T, S, Q, Deckel, Konformitätsstatus | pdfeval ADR-0005, 0006, 0010, 0014 | `pdfeval/src/pdfeval/scoring.py`, `catalog/scoring.yaml` 1.4.0 |
 | `15_architecture_compact` | Kompakte Gesamtarchitektur im Stil der SciA11y-Übersicht (Schwarz-Weiß, 2026-11-19): Quellen bzw. Stufen füllen die DocumentIR, der Grounded Writer erzeugt das getaggte PDF, danach veraPDF und pdfeval | architecture.md §1, Abbildung 00 | – |
+| `16_architecture_flow` | Flussdiagramm der Gesamtarchitektur (2026-11-22): Weg eines Dokuments durch Entry-, Application- und Orchestration-Schicht, Stufen-Adapter 1–7, Router `auto` mit fünf Zielen, Ausgabe; rechts Speicher, SQLite, Execution Control, IR, KI-Gateway, externe Werkzeuge; unten pdfeval | `infrastructure/db.py`, `storage.py`, `pipeline/engine.py`, `router.py`, `ports/stage.py` | – |
+| `17_pdfeval_flow` | Flussdiagramm von pdfeval (2026-11-23): Eingang, Vorbereitung (Katalog, Fakten, veraPDF), deterministische Regeln und Integrität (T), Entscheidungen Modell verfügbar / Q schon gedeckelt, semantische Regeln mit Stichprobe, Urteil, Median, kritischen Items (S), Aggregation, Scores, Bericht; rechts Katalog, veraPDF, Renderer, Cache, Judge-Modell | `pdfeval/src/pdfeval/runner.py::evaluate`, `semantic/engine.py`, `scoring.py`, `catalog/scoring.yaml` | – |
 
 ## Visuelle Konventionen
 

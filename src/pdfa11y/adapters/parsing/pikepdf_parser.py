@@ -30,17 +30,30 @@ class ParseParams(AdapterParams):
     scanned_image_coverage: float = 0.5  # page counts as scanned if images cover >= this and no visible text
     min_visible_chars: int = 10
     read_existing_structure: bool = True
+    math_glyph_unicode: bool = True  # D75: correct ToUnicode of TeX math fonts by glyph shape
 
 
 class PikePDFParser(StageAdapter):
     name = "pikepdf_parser"
     stage = Stage.PARSE
-    version = "1.0"
+    version = "1.1"  # 1.1: ToUnicode of TeX math fonts by glyph shape (D75)
     description = "Parses metadata, fonts, annotations, page features, existing structure tree."
     Params = ParseParams
 
     def run(self, ir, ctx, params: ParseParams) -> StageResult:  # type: ignore[override]
         src = ctx.working_pdf
+        # D75: TeX math fonts whose glyph names and ToUnicode are wrong are corrected by glyph shape before any text
+        # is read, so the IR, ActualTexts and the output agree
+        math_fixes: list = []
+        if params.math_glyph_unicode:
+            try:
+                from pdfa11y.adapters.parsing.math_glyphs import repair_file
+                dst = ctx.path("working_fonts.pdf")
+                math_fixes = repair_file(src, dst)
+                if math_fixes:
+                    ctx.working_pdf = src = dst
+            except Exception as exc:  # noqa: BLE001 - a failed repair leaves the file as it is
+                math_fixes = [{"error": f"{type(exc).__name__}: {exc}"[:200]}]
         with pikepdf.open(src) as pdf:
             sha = sha256_file(ctx.source_pdf)
             info = SourceInfo(
@@ -105,6 +118,18 @@ class PikePDFParser(StageAdapter):
         summary = (f"{info.page_count} pages, PDF {info.pdf_version}, tagged={doc.tagging.has_struct_tree}, "
                    f"scanned_pages={n_scanned}, category={doc.profile.category}")
         status = StageStatus.OK
+        fixed = [r for r in math_fixes if "code" in r]
+        if fixed:
+            doc.source.working_pdf_note = "ToUnicode of TeX math fonts corrected by glyph shape (D75)"
+            doc.add_decision(stage="parse", rule="parse.math_glyph_unicode", outcome="corrected",
+                             reason=f"{len(fixed)} glyph codes of TeX math fonts mapped by their shape (Latin Modern "
+                                    "Math reference): " + ", ".join(f"/{r['glyph']} {r['old']!r}->{r['new']!r} "
+                                                                     f"({r['score']})" for r in fixed[:12]),
+                             features={"fonts": sorted({r["font"] for r in fixed})})
+            summary += f", math_glyphs_corrected={len(fixed)}"
+        elif math_fixes:
+            doc.add_issue("parse.math_glyph_unicode_failed", math_fixes[0].get("error", ""), Severity.INFO,
+                          stage="parse")
         if info.encrypted:
             doc.add_issue("parse.encrypted", "Document is encrypted; output may require the same permissions.",
                           Severity.WARNING, stage="parse")

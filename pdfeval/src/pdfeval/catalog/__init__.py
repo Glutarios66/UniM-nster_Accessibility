@@ -78,6 +78,9 @@ class Rule(BaseModel):
     references: References
     remediation: Optional[str] = None
     semantic: Optional[SemanticSpec] = None
+    # ADR-0026: eine D-Regel, die nur Kandidaten sammelt, die eine S-Regel derselben Anforderung beurteilt; ist die
+    # S-Regel konklusiv, zählen die offenen (inconclusive) Kandidaten der D-Regel nicht mehr
+    resolved_by: Optional[str] = None
 
     @model_validator(mode="after")
     def _semantic(self) -> "Rule":
@@ -157,6 +160,8 @@ def _validate(cat: Catalog) -> None:
                 errors.append(f"{r.rule_id}: tier {r.tier} != requirement tier {req.tier}")
             if not r.rule_id.startswith(req.id + "-"):
                 errors.append(f"{r.rule_id}: id prefix must be {req.id}")
+            if r.resolved_by and r.resolved_by not in {x.rule_id for x in rules if x.test_type == "S"}:
+                errors.append(f"{r.rule_id}: resolved_by {r.resolved_by} is no S rule of {req.id}")
     for r in cat.rules:
         if r.requirement_id not in ids:
             errors.append(f"{r.rule_id}: unknown requirement {r.requirement_id}")

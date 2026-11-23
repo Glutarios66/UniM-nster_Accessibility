@@ -1,9 +1,9 @@
 {
  "report_schema_version": "1.4.0",
- "generated_at": "2026-11-22T02:12:49+00:00",
+ "generated_at": "2026-11-22T13:00:50+00:00",
  "input": {
   "file": "01030000000013.pdf",
-  "sha256": "63320bf1dc75e492faca6fa1b9823b23a37aa3b6d8977c28d13a9ff686990f5d",
+  "sha256": "e547e26a683959e5ffccb909e306ae6f3ccb3c59c580c9f5c85f8290256ac2f0",
   "pages": 1,
   "pdf_version": "1.6",
   "standard": "ua1",
@@ -15,8 +15,8 @@
  },
  "scores": {
   "T": 1.0,
-  "S": 0.9053,
-  "Q": 0.9526,
+  "S": 0.8655,
+  "Q": 0.9327,
   "q_status": "computed",
   "alpha": 0.5,
   "weights": {
@@ -47,7 +47,7 @@
    "items_inconclusive": 0,
    "items_genai": 34,
    "items_deterministic": 0,
-   "items_borderline": 8,
+   "items_borderline": 9,
    "items_repeated": 0
   }
  },
@@ -124,7 +124,7 @@
        "page": 1,
        "object": null,
        "element": "Figure #4 30 0 R (Document/Div/Sect/Figure)",
-       "evidence": "A close-up photo showing a hand using a gazelle horn tool to manipulate black and white threads on a traditional al-Sadu",
+       "evidence": "A close-up photo showing a hand using a gazelle horn tool to manipulate black and white threads in an al-Sadu weaving pr",
        "hint": null
       },
       {
@@ -163,7 +163,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-01-S1",
@@ -214,8 +215,8 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Der Alternativtext beschreibt das konkrete Bild sehr detailliert: Er nennt den Bildtyp (close-up photo), das Motiv (Hand mit Werkzeug), das Werkzeug (gazelle horn tool), die Aktion (manipulate threads), die Farben (black and white) und den Kontext (traditional al-Sadu loom). Es handelt sich um eine vollständige, inhaltliche Beschreibung ohne generische Platzhalter.",
-        "evidence": "A close-up photo showing a hand using a gazelle horn tool to manipulate black and white threads on a traditional al-Sadu loom.",
+        "rationale": "Der Alternativtext beschreibt das konkrete Bild sehr detailliert: Er nennt den Bildtyp (close-up photo), das Motiv (hand), das Werkzeug (gazelle horn tool), die Aktion (manipulate threads), die Farben (black and white) und den Kontext (al-Sadu weaving process). Es handelt sich um eine vollständige inhaltliche Beschreibung ohne generische Platzhalter.",
+        "evidence": "A close-up photo showing a hand using a gazelle horn tool to manipulate black and white threads in an al-Sadu weaving process.",
         "confidence": 1.0,
         "reason": null,
         "method": "genai",
@@ -257,7 +258,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-01-V1",
@@ -300,7 +302,8 @@
        "8.2.5.28.2"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -387,9 +390,9 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Der Alternativtext beschreibt präzise und vollständig, was im Bild zu sehen ist: eine Hand, die ein Gazellenhorn-Werkzeug benutzt, um schwarze und weiße Fäden auf einem traditionellen al-Sadu-Webstuhl zu manipulieren. Dies entspricht dem Informationsgehalt und Zweck des Bildes im Kontext der Bildunterschrift. Keine wesentlichen Informationen fehlen.",
-        "evidence": "Alternativtext: \"A close-up photo showing a hand using a gazelle horn tool to manipulate black and white threads on a traditional al-Sadu loom.\"",
-        "confidence": 1.0,
+        "rationale": "Der Alternativtext beschreibt das Bild präzise und vollständig: Er nennt die Nahaufnahme, die Hand, das Gazellenhorn-Werkzeug, die Manipulation von schwarzen und weißen Fäden sowie den al-Sadu-Webprozess. Damit wird der Informationsgehalt und der Zweck des Bildes (Veranschaulichung des Webvorgangs mit dem Horn) äquivalent und angemessen knapp wiedergegeben.",
+        "evidence": "Alternativtext: \"A close-up photo showing a hand using a gazelle horn tool to manipulate black and white threads in an al-Sadu weaving process.\"",
+        "confidence": 0.98,
         "reason": null,
         "method": "genai",
         "runs": 1,
@@ -430,7 +433,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -513,7 +517,8 @@
        "8.2.2"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-03-D2",
@@ -698,7 +703,8 @@
        "Annex B.5 (I)"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-03-S1",
@@ -749,8 +755,8 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Das Bild zeigt einen informativen handwerklichen Vorgang (Weben mit einem Werkzeug) und ist daher korrekt als Figure eingestuft; der Alternativtext beschreibt den Inhalt angemessen.",
-        "evidence": "Aktuelle Einstufung: informative Abbildung (Figure), Alternativtext: 'A close-up photo showing a hand using a gazelle horn tool to manipulate black and white threads on a traditional al-Sadu loom.'",
+        "rationale": "Das Bild ist eindeutig informativ, da es einen spezifischen Webprozess (al-Sadu) zeigt. Es ist korrekt als Figure getaggt und nicht als Artefakt verborgen. Der Alternativtext beschreibt den Inhalt präzise und angemessen.",
+        "evidence": "Aktuelle Einstufung: informative Abbildung (Figure), Alternativtext: A close-up photo showing a hand using a gazelle horn tool to manipulate black and white threads in an al-Sadu weaving process.",
         "confidence": 1.0,
         "reason": null,
         "method": "genai",
@@ -792,7 +798,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-03-V1",
@@ -876,7 +883,8 @@
        "8.2.2"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -966,7 +974,8 @@
        "8.2.5.27"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-04-D2",
@@ -1019,7 +1028,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-04-S1",
@@ -1095,7 +1105,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-04-V1",
@@ -1136,7 +1147,8 @@
        "8.2.5.27"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -1221,7 +1233,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-05-S1",
@@ -1258,7 +1271,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-05-V1",
@@ -1299,7 +1313,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -1401,7 +1416,8 @@
        "Annex B.1 (I)"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-06-D2",
@@ -1546,7 +1562,8 @@
        "8.2.4"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-06-D3",
@@ -1730,7 +1747,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-06-D4",
@@ -1796,7 +1814,8 @@
        "8.2.5.2"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-06-V1",
@@ -1920,7 +1939,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -2040,7 +2060,8 @@
        "Annex B.1 (I)"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-07-S1",
@@ -2098,7 +2119,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": "plausible_risk"
+     "evidence_class": "plausible_risk",
+     "resolved_by": null
     },
     {
      "rule_id": "PER-07-V1",
@@ -2137,7 +2159,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -2221,7 +2244,8 @@
        "8.2.5.12"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-08-D2",
@@ -2262,11 +2286,12 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-08-S1",
-     "version": "1.2.0",
+     "version": "1.3.0",
      "title": "Überschriftenebenen passen zur sichtbaren Gliederung",
      "test_type": "S",
      "implementation": "semantic:heading_levels",
@@ -2295,9 +2320,9 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Die einzige getaggte Überschrift (H1) entspricht der sichtbaren Abschnittsüberschrift '4 Al-Sadu Symbols and Social Significance'. Sie ist eine echte Überschrift und die Ebene passt zur visuellen Gliederung. Es gibt keine falsch getaggten Texte oder fehlenden Überschriften.",
-        "evidence": "Getaggte Überschrift: H1: '4 Al-Sadu Symbols and Social Significance' – sichtbar als fettgedruckte Abschnittsüberschrift auf der Seite.",
-        "confidence": 1.0,
+        "rationale": "Die einzige getaggte Überschrift (H1) entspricht der sichtbaren Hauptüberschrift der Seite. Es gibt keine weiteren Überschriften, keine falsch getaggten Fließtexte, Bildunterschriften oder Fußnoten. Die Ebene ist korrekt gewählt.",
+        "evidence": "Getaggte Überschrift: H1: \"4 Al-Sadu Symbols and Social Significance\" – sichtbar als fettgedruckte Hauptüberschrift am Seitenanfang.",
+        "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
@@ -2320,7 +2345,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-08-V1",
@@ -2381,7 +2407,8 @@
        "8.2.5.12"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -2597,7 +2624,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-09-D2",
@@ -2640,7 +2668,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-09-D3",
@@ -2683,7 +2712,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-09-S1",
@@ -2741,7 +2771,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": "plausible_risk"
+     "evidence_class": "plausible_risk",
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -2776,11 +2807,11 @@
    "tested": true,
    "status": "pass",
    "t_score": 1.0,
-   "s_score": 1.0,
+   "s_score": 0.75,
    "rules": [
     {
      "rule_id": "PER-10-D1",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Fließtext ist in P-Elementen strukturiert",
      "test_type": "D",
      "implementation": "paragraphs_present",
@@ -2795,7 +2826,7 @@
      "findings": [
       {
        "status": "pass",
-       "message": "3 P-Elemente bei 1861 Textzeichen",
+       "message": "3 P-Elemente bei 1713 Zeichen Fließtext (ohne Text in Inhaltsverzeichnis, Listen, Tabellen, Überschriften)",
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
@@ -2831,16 +2862,17 @@
        "Annex B.1 (I)"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-10-S1",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Absatzgrenzen sind richtig gesetzt",
      "test_type": "S",
      "implementation": "semantic:paragraphs",
      "status": "pass",
-     "score": 1.0,
+     "score": 0.75,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -2859,18 +2891,18 @@
         "page": 1,
         "element": null,
         "status": "scored",
-        "median": 4.0,
+        "median": 3.0,
         "scores": [
-         4
+         3
         ],
         "score_range": 0,
-        "rationale": "Die drei P-Elemente entsprechen den im Bild sichtbaren Absätzen. Es gibt keine fälschlich getrennten oder zusammengelegten Absätze.",
-        "evidence": "P1 endet mit 'other', P2 beginnt mit 'objects—such as', P2 endet mit 'thing.', P3 beginnt mit 'The natural environment' – jeweils korrekte Absatzgrenzen.",
+        "rationale": "Die Absatzgrenzen sind fast korrekt, aber P1 und P2 sind fälschlich getrennt, obwohl sie einen zusammenhängenden Absatz bilden. P3 ist korrekt abgesetzt. Daher liegt eine kleine Abweichung vor.",
+        "evidence": "P1 endet mit 'other' und P2 beginnt mit 'objects—such as kilims', was einen zusammenhängenden Satz ergibt: '...in the same way that other objects—such as kilims...' – der Absatz wurde fälschlich getrennt.",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
-        "borderline": false
+        "borderline": true
        }
       ],
       "reason": null,
@@ -2889,7 +2921,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -2970,7 +3003,8 @@
        "8.2.5.25"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-11-D2",
@@ -3013,7 +3047,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-11-S1",
@@ -3052,7 +3087,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-11-V1",
@@ -3093,7 +3129,8 @@
        "8.2.5.25"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -3175,7 +3212,8 @@
        "8.2.5.25 (R)"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -3255,7 +3293,8 @@
        "8.2.5.26"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-13-D2",
@@ -3300,7 +3339,8 @@
        "8.2.5.26"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-13-D3",
@@ -3345,7 +3385,8 @@
        "8.2.5.26"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-13-S1",
@@ -3384,7 +3425,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-13-S2",
@@ -3425,7 +3467,8 @@
        "8.2.5.26"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-13-V1",
@@ -3466,7 +3509,8 @@
        "8.2.5.26"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -3546,7 +3590,8 @@
        "8.2.5.29"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-14-D2",
@@ -3589,7 +3634,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-14-S1",
@@ -3628,7 +3674,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-14-V1",
@@ -3669,7 +3716,8 @@
        "8.2.5.29"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -3733,7 +3781,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -3804,7 +3853,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-16-D2",
@@ -3845,7 +3895,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-16-S1",
@@ -3882,7 +3933,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -3911,13 +3963,13 @@
    "discrepancies": [],
    "applicable": true,
    "tested": true,
-   "status": "pass",
+   "status": "fail",
    "t_score": null,
-   "s_score": 1.0,
+   "s_score": 0.6667,
    "rules": [
     {
      "rule_id": "PER-17-D1",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Keine Textauszeichnung, die sich nur durch Farbe unterscheidet",
      "test_type": "D",
      "implementation": "color_only_candidates",
@@ -3954,7 +4006,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-17-S1",
@@ -3962,8 +4015,8 @@
      "title": "Farbkodierte Bedeutung hat eine Text- oder Symbolalternative",
      "test_type": "S",
      "implementation": "semantic:color_meaning",
-     "status": "pass",
-     "score": 1.0,
+     "status": "fail",
+     "score": 0.6667,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -4005,8 +4058,8 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Die Bedeutung des Bildes ist nicht farbkodiert; es handelt sich um eine Fotografie eines Webvorgangs. Der Alternativtext beschreibt das Bild vollständig, sodass die Bedeutung ohne Farbwahrnehmung erschließbar ist.",
-        "evidence": "Alternativtext: 'A close-up photo showing a hand using a gazelle horn tool to manipulate black and white threads on a traditional al-Sadu loom.'",
+        "rationale": "Das Bild enthält keine farbkodierte Bedeutung, die eine Text- oder Symbolalternative erfordert. Die schwarzen und weißen Fäden sind Teil des dargestellten Webprozesses, nicht Träger einer separaten Information. Der Alternativtext beschreibt das Bild vollständig, ohne auf eine farbabhängige Bedeutung zu verweisen.",
+        "evidence": "Alternativtext: 'A close-up photo showing a hand using a gazelle horn tool to manipulate black and white threads in an al-Sadu weaving process.'",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
@@ -4014,17 +4067,17 @@
         "borderline": false
        },
        {
-        "item_id": "fig#6",
+        "item_id": "fig#12",
         "page": 1,
-        "element": "Figure #6 32 0 R (Document/Figure)",
+        "element": "Figure #12 37 0 R (Document/Sect/Div/Sect/Figure)",
         "status": "scored",
-        "median": 4.0,
+        "median": 0.0,
         "scores": [
-         4
+         0
         ],
         "score_range": 0,
-        "rationale": "Das Bild enthält keine farbkodierte Bedeutung; die Farben Schwarz und Weiß sind Teil des Musters, aber nicht informationstragend. Der Alternativtext beschreibt das Bild ausreichend, sodass die Bedeutung ohne Farbwahrnehmung erschließbar ist.",
-        "evidence": "Alternativtext: 'A close-up photo showing a hand using a gazelle horn tool to pack the weft threads of a black and white striped al-Sadu textile.'",
+        "rationale": "Die Bedeutung des roten Begrenzungsrahmens (Hervorhebung eines Symbols) ist ausschließlich über die Farbe Rot kodiert. Es gibt keine Text- oder Symbolalternative, die diese Bedeutung ohne Farbwahrnehmung erschließbar macht.",
+        "evidence": "A red bounding box highlights a geometric star symbol",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
@@ -4046,11 +4099,12 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": "plausible_risk",
+     "resolved_by": null
     }
    ],
    "action_hints": [],
-   "assessment": "met"
+   "assessment": "minor"
   },
   {
    "id": "PER-18",
@@ -4261,7 +4315,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-18-D2",
@@ -4302,7 +4357,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -4412,7 +4468,8 @@
        "8.4.5.8"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-19-D2",
@@ -4455,7 +4512,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-19-D3",
@@ -4499,7 +4557,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-19-S1",
@@ -4532,8 +4591,8 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Keine Fehler: Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Die Bildunterschriften und Fußnoten sind enthalten, und der Text in den getaggten Abbildungen ist durch Alternativtext abgedeckt. Es wurden keine OCR-Fehler oder fehlenden wesentlichen Informationen festgestellt.",
-        "evidence": "Der extrahierte Text enthält den vollständigen Fließtext (z.B. 'Perhaps the main reason for the uniqueness of al-Sadu weaving...'), die Fußnoten 24 und 25 sowie die Bildunterschriften 'Figure 8.7a–c A gazelle horn used in al-Sadu weaving.' und 'Figure 8.8 Symbol of stars in contemporary al-Sadu weaving by Leila Yaser.'",
+        "rationale": "Keine Fehler: Der extrahierte Text gibt den sichtbaren Text der Seite vollständig und korrekt wieder. Es sind keine OCR-Fehler, fehlenden Inhalte oder Verfälschungen wesentlicher Informationen erkennbar. Die Bildunterschriften sind korrekt extrahiert, und die getaggten Abbildungen besitzen Alternativtexte, sodass deren Inhalt abgedeckt ist.",
+        "evidence": "Der extrahierte Text enthält die vollständigen Absätze, die Fußnoten 24 und 25 sowie die Bildunterschriften 'Figure 8.7a–c A gazelle horn used in al-Sadu weaving.' und 'Figure 8.8 Symbol of stars in contemporary al-Sadu weaving by Leila Yaser.' ohne erkennbare Fehler.",
         "confidence": 0.98,
         "reason": null,
         "method": "genai",
@@ -4557,7 +4616,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-19-V1",
@@ -4658,7 +4718,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -4766,7 +4827,8 @@
        "Annex B.1 (I)"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -4843,7 +4905,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-21-S1",
@@ -4879,7 +4942,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -4979,7 +5043,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "OPE-01-D2",
@@ -5020,7 +5085,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -5094,7 +5160,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "OPE-02-S1",
@@ -5130,7 +5197,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -5200,7 +5268,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -5289,7 +5358,8 @@
        "8.11"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "OPE-04-D2",
@@ -5332,7 +5402,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "OPE-04-S1",
@@ -5390,7 +5461,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "OPE-04-V1",
@@ -5451,7 +5523,8 @@
        "8.11"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -5532,7 +5605,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "OPE-05-D2",
@@ -5575,7 +5649,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "OPE-05-D3",
@@ -5614,7 +5689,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "OPE-05-S1",
@@ -5670,7 +5746,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "OPE-05-V1",
@@ -5710,7 +5787,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -5802,7 +5880,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -5901,7 +5980,8 @@
        "8.2.5.20"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "OPE-07-D2",
@@ -5964,7 +6044,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "OPE-07-S1",
@@ -6056,7 +6137,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "OPE-07-V1",
@@ -6116,7 +6198,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -6197,11 +6280,12 @@
        "8.9.3.3"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "OPE-08-S1",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Fokusreihenfolge ist logisch",
      "test_type": "S",
      "implementation": "semantic:focus_order",
@@ -6230,9 +6314,9 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Die Fokusreihenfolge der interaktiven Elemente entspricht der natürlichen Lesereihenfolge des Inhalts. Die Links 24, fig. 8.8 und 25 erscheinen im Tag-Baum in derselben Reihenfolge wie im Text, ohne Sprünge oder Unterbrechungen.",
-        "evidence": "Link 24 @(388,395), Link fig. 8.8 @(284,422), Link 25 @(317,422) – Reihenfolge im Strukturbaum folgt dem Textfluss.",
-        "confidence": 0.95,
+        "rationale": "Die Fokusreihenfolge der Links entspricht der Lesereihenfolge im Text der rechten Spalte: erst Fußnote 24, dann der Verweis auf Abbildung 8.8, dann Fußnote 25.",
+        "evidence": "Link 24 @(388,395), Link fig. 8.8 @(284,422), Link 25 @(317,422) – alle in Spalte 2, aufsteigend nach y-Position.",
+        "confidence": 1.0,
         "reason": null,
         "method": "genai",
         "runs": 1,
@@ -6253,7 +6337,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "OPE-08-V1",
@@ -6292,7 +6377,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -6392,7 +6478,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "OPE-09-S1",
@@ -6430,7 +6517,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -6520,7 +6608,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -6600,7 +6689,8 @@
        "8.4.4"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "UND-01-D2",
@@ -6643,7 +6733,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "UND-01-D3",
@@ -6706,7 +6797,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "UND-01-S1",
@@ -6801,7 +6893,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "UND-01-V1",
@@ -6942,7 +7035,8 @@
        "8.4.4"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -7045,7 +7139,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -7119,7 +7214,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "UND-03-D2",
@@ -7160,7 +7256,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "UND-03-D3",
@@ -7224,7 +7321,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "UND-03-S1",
@@ -7261,7 +7359,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -7339,7 +7438,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "UND-04-S1",
@@ -7376,7 +7476,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -7500,7 +7601,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -7566,7 +7668,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -7644,7 +7747,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "UND-07-S1",
@@ -7680,7 +7784,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -7761,7 +7866,8 @@
        "Annex B.3 (I)"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "UND-08-S1",
@@ -7800,7 +7906,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "UND-08-V1",
@@ -7841,7 +7948,8 @@
        "8.10.2.3"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -7922,7 +8030,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "UND-09-S1",
@@ -7960,7 +8069,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -8038,7 +8148,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "UND-10-S1",
@@ -8074,7 +8185,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -8151,7 +8263,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "ROB-01-V1",
@@ -8191,7 +8304,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -8265,7 +8379,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "ROB-02-S1",
@@ -8302,7 +8417,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -8595,19 +8711,19 @@
   "independence_warning": null,
   "warnings": [],
   "totals": {
-   "calls": 3,
-   "cached_responses": 31,
+   "calls": 4,
+   "cached_responses": 30,
    "invalid_outputs": 0,
-   "input_tokens": 4035,
-   "output_tokens": 1303,
+   "input_tokens": 5712,
+   "output_tokens": 2765,
    "cost_usd": 0,
-   "credits": 0.00092974,
-   "unigpt_reported_cost": 0.0029749,
+   "credits": 0.00157388,
+   "unigpt_reported_cost": 0.0049298,
    "proxy_cost_by_unit": {},
    "items_genai": 34,
    "items_deterministic": 0,
    "items_repeated": 0,
-   "items_borderline": 8
+   "items_borderline": 9
   },
   "calls": [
    {
@@ -8648,14 +8764,14 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 127,
-     "credits": 0.00017402,
-     "unigpt_reported_cost": 0.0005063
+     "reasoning_tokens": 121,
+     "credits": 0.00017122,
+     "unigpt_reported_cost": 0.0003811
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 1.773,
+    "latency_s": 1.857,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
@@ -8720,14 +8836,14 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 341,
-     "credits": 0.00024136,
-     "unigpt_reported_cost": 0.0007467999999999999
+     "reasoning_tokens": 357,
+     "credits": 0.00024808,
+     "unigpt_reported_cost": 0.0006556
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 2.819,
+    "latency_s": 3.408,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
@@ -8736,7 +8852,7 @@
     "item": "fig#12",
     "run": 0,
     "status": "ok",
-    "cached": false,
+    "cached": true,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
@@ -8748,8 +8864,8 @@
      "credits": 0.0002751,
      "unigpt_reported_cost": 0.0008672999999999999
     },
-    "input_tokens": 925,
-    "output_tokens": 520,
+    "input_tokens": 0,
+    "output_tokens": 0,
     "cost_usd": 0.0,
     "latency_s": 3.544,
     "prompt_version": "eval-template-1.1/1.0"
@@ -8792,14 +8908,14 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 321,
-     "credits": 0.00022218,
-     "unigpt_reported_cost": 0.0006783
+     "reasoning_tokens": 328,
+     "credits": 0.00022918,
+     "unigpt_reported_cost": 0.0005881
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 2.567,
+    "latency_s": 2.499,
     "prompt_version": "eval-template-1.1/1.1"
    },
    {
@@ -8808,7 +8924,7 @@
     "item": "fig#12",
     "run": 0,
     "status": "ok",
-    "cached": false,
+    "cached": true,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
@@ -8820,8 +8936,8 @@
      "credits": 0.00020398,
      "unigpt_reported_cost": 0.0006133
     },
-    "input_tokens": 737,
-    "output_tokens": 360,
+    "input_tokens": 0,
+    "output_tokens": 0,
     "cost_usd": 0.0,
     "latency_s": 3.202,
     "prompt_version": "eval-template-1.1/1.1"
@@ -8900,11 +9016,11 @@
    },
    {
     "rule": "PER-08-S1",
-    "rule_version": "1.2.0",
+    "rule_version": "1.3.0",
     "item": "page 1",
     "run": 0,
     "status": "ok",
-    "cached": true,
+    "cached": false,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
@@ -8912,15 +9028,15 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 187,
-     "credits": 0.0002401,
-     "unigpt_reported_cost": 0.0007423
+     "reasoning_tokens": 298,
+     "credits": 0.00027594,
+     "unigpt_reported_cost": 0.0008703
     },
-    "input_tokens": 0,
-    "output_tokens": 0,
+    "input_tokens": 1135,
+    "output_tokens": 418,
     "cost_usd": 0.0,
-    "latency_s": 2.107,
-    "prompt_version": "eval-template-1.1/1.2"
+    "latency_s": 3.465,
+    "prompt_version": "eval-template-1.1/1.3"
    },
    {
     "rule": "PER-09-S1",
@@ -8948,11 +9064,11 @@
    },
    {
     "rule": "PER-10-S1",
-    "rule_version": "1.0.0",
+    "rule_version": "1.1.0",
     "item": "page 1",
     "run": 0,
     "status": "ok",
-    "cached": true,
+    "cached": false,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
@@ -8960,15 +9076,15 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 923,
-     "credits": 0.00043708,
-     "unigpt_reported_cost": 0.0014458
+     "reasoning_tokens": 1321,
+     "credits": 0.00056644,
+     "unigpt_reported_cost": 0.0017925999999999999
     },
-    "input_tokens": 0,
-    "output_tokens": 0,
+    "input_tokens": 1124,
+    "output_tokens": 1461,
     "cost_usd": 0.0,
-    "latency_s": 7.885,
-    "prompt_version": "eval-template-1.1/1.0"
+    "latency_s": 8.006,
+    "prompt_version": "eval-template-1.1/1.1"
    },
    {
     "rule": "PER-17-S1",
@@ -9008,20 +9124,20 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 491,
-     "credits": 0.0002583,
-     "unigpt_reported_cost": 0.0008073
+     "reasoning_tokens": 220,
+     "credits": 0.00018914,
+     "unigpt_reported_cost": 0.00044510000000000003
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 2.761,
+    "latency_s": 2.358,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "PER-17-S1",
     "rule_version": "1.0.0",
-    "item": "fig#6",
+    "item": "fig#12",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -9032,14 +9148,14 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 253,
-     "credits": 0.0001946,
-     "unigpt_reported_cost": 0.0005797999999999999
+     "reasoning_tokens": 222,
+     "credits": 0.00017962,
+     "unigpt_reported_cost": 0.00041109999999999996
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 3.701,
+    "latency_s": 1.779,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
@@ -9056,14 +9172,14 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 235,
-     "credits": 0.00045066,
-     "unigpt_reported_cost": 0.0014943
+     "reasoning_tokens": 454,
+     "credits": 0.00051198,
+     "unigpt_reported_cost": 0.0017133
     },
     "input_tokens": 2373,
-    "output_tokens": 423,
+    "output_tokens": 642,
     "cost_usd": 0.0,
-    "latency_s": 3.192,
+    "latency_s": 4.307,
     "prompt_version": "eval-template-1.1/1.4"
    },
    {
@@ -9212,11 +9328,11 @@
    },
    {
     "rule": "OPE-08-S1",
-    "rule_version": "1.0.0",
+    "rule_version": "1.1.0",
     "item": "page 1",
     "run": 0,
     "status": "ok",
-    "cached": true,
+    "cached": false,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
@@ -9224,15 +9340,15 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 322,
-     "credits": 0.00026124,
-     "unigpt_reported_cost": 0.0007026
+     "reasoning_tokens": 127,
+     "credits": 0.00021952,
+     "unigpt_reported_cost": 0.0005535999999999999
     },
-    "input_tokens": 0,
-    "output_tokens": 0,
+    "input_tokens": 1080,
+    "output_tokens": 244,
     "cost_usd": 0.0,
-    "latency_s": 4.019,
-    "prompt_version": "eval-template-1.1/1.0"
+    "latency_s": 2.053,
+    "prompt_version": "eval-template-1.1/1.1"
    },
    {
     "rule": "UND-01-S1",
@@ -9430,8 +9546,8 @@
   "status": "real_model"
  },
  "methodology": {
-  "catalog_version": "2.1.0",
-  "catalog_digest": "8f2a82076f351771",
+  "catalog_version": "2.2.0",
+  "catalog_digest": "12a6498fdb447dbf",
   "rules": 116,
   "scoring_config_version": "1.6.0",
   "scoring_config_digest": "652a51acb5b5f472",
@@ -9576,7 +9692,7 @@
   "Schnelldurchlauf (--depth quick): 1 GenAI-Lauf je Item und eine kleinere Stichprobe je Regel; die Streuung der Modellurteile ist nicht geprüft. Für belastbare Werte --depth deep (adaptiv) oder full."
  ],
  "manual_review": [],
- "deterministic_digest": "8a7c5ec0c4a4d9110d604d907110d842dd6662a06bae3a8605f64e6af3230b8f",
+ "deterministic_digest": "2c0341639c66b8130a4bf5917eb722ced235174fa5f0209591f23f28c0b9669f",
  "navigation": {
   "informative": true,
   "note": "Nicht Teil von T/S/Q und keine Anforderung aus Tabelle 3; misst Navigationshilfen für alle Lesenden.",
@@ -9615,12 +9731,13 @@
   "confirmed": [],
   "plausible_risk": [
    "PER-07-S1",
-   "PER-09-S1"
+   "PER-09-S1",
+   "PER-17-S1"
   ],
   "unverified": [],
   "counts": {
    "confirmed": 0,
-   "plausible_risk": 2,
+   "plausible_risk": 3,
    "unverified": 0
   },
   "note": "Belegklassen nicht bestandener Regeln: confirmed = deterministisch belegter Fehler (D-Regel oder veraPDF, bzw. S-Regel, deren bewertete Items alle deterministisch bewertet wurden); plausible_risk = Fehler nach Modellurteil (GenAI-Rubrik); unverified = nicht entscheidbar (inconclusive: Werkzeugfehler, Streuung, kein Modell, Injection-Verdacht, unvollständige Stichprobe). Die Klassen ändern keinen Score."

@@ -28,7 +28,7 @@
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
 <main id="inhalt">
 <h1>Barrierefreiheitsbericht: 01030000000023.pdf</h1>
-<p class="note">Erstellt 2026-11-22T02:14:33+00:00 · pdfeval 1.0.0 · Berichtsschema 1.4.0 · SHA-256 <code>190d876e2ee4761a…</code></p>
+<p class="note">Erstellt 2026-11-22T13:03:53+00:00 · pdfeval 1.0.0 · Berichtsschema 1.4.0 · SHA-256 <code>c3fba0af67b2d841…</code></p>
 
 <h2 id="ergebnis">Gesamtergebnis</h2>
 <div class="kpi" role="list">
@@ -48,7 +48,7 @@
   <tr><th scope="row">Hinweise zum Score</th><td>–</td></tr>
   <tr><th scope="row">Grundlage von S</th><td>13 bewertete Items in 7 Regeln (13 GenAI, 0 deterministisch), davon 2 an der Bestehensgrenze und 0 wiederholt; 0 inconclusive</td></tr>
   <tr><th scope="row">Belegklassen</th><td>0 bestätigte Fehler, 0 plausible Risiken (Modellurteil), 0 ungeprüft<br><span class="note">Belegklassen nicht bestandener Regeln: confirmed = deterministisch belegter Fehler (D-Regel oder veraPDF, bzw. S-Regel, deren bewertete Items alle deterministisch bewertet wurden); plausible_risk = Fehler nach Modellurteil (GenAI-Rubrik); unverified = nicht entscheidbar (inconclusive: Werkzeugfehler, Streuung, kein Modell, Injection-Verdacht, unvollständige Stichprobe). Die Klassen ändern keinen Score.</span></td></tr>
-  <tr><th scope="row">GenAI-Evaluation</th><td>unigpt / DeepSeek-V4-Flash (1 Aufrufe, 12 aus Cache, 2050+2412 Tokens, 0 USD)</td></tr>
+  <tr><th scope="row">GenAI-Evaluation</th><td>unigpt / DeepSeek-V4-Flash (1 Aufrufe, 12 aus Cache, 1202+610 Tokens, 0 USD)</td></tr>
   <tr><th scope="row">Validator</th><td>veraPDF 1.30.0; ua1: konform (0 Regeln verletzt); ua2: nicht konform (3 Regeln verletzt)</td></tr>
   </tbody>
 </table>
@@ -456,7 +456,7 @@
     
   </li>
 
-  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-08-S1</strong> (v1.2.0, S) Überschriftenebenen passen zur sichtbaren Gliederung
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-08-S1</strong> (v1.3.0, S) Überschriftenebenen passen zur sichtbaren Gliederung
     
     
     
@@ -536,23 +536,23 @@
 
 <ul>
 
-  <li><span class="status pass">✓ bestanden</span> <strong>PER-10-D1</strong> (v1.0.0, D) Fließtext ist in P-Elementen strukturiert – Score 1.00
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-10-D1</strong> (v1.1.0, D) Fließtext ist in P-Elementen strukturiert – Score 1.00
      <span class="note">[2 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
     
     
     <details><summary>Befunde (2)</summary>
-      <ul><li><span class="status pass">✓ bestanden</span> 7 P-Elemente bei 2123 Textzeichen <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> alle P-Elemente haben Inhalt <span class="note">(structural:pikepdf+pdfminer)</span></li></ul>
+      <ul><li><span class="status pass">✓ bestanden</span> 7 P-Elemente bei 2123 Zeichen Fließtext (ohne Text in Inhaltsverzeichnis, Listen, Tabellen, Überschriften) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> alle P-Elemente haben Inhalt <span class="note">(structural:pikepdf+pdfminer)</span></li></ul>
     </details>
     
   </li>
 
-  <li><span class="status pass">✓ bestanden</span> <strong>PER-10-S1</strong> (v1.0.0, S) Absatzgrenzen sind richtig gesetzt – Score 1.00
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-10-S1</strong> (v1.1.0, S) Absatzgrenzen sind richtig gesetzt – Score 1.00
     
     
     
     
     <details><summary>Semantische Items (1 von 1 geprüft)</summary>
-      <ul><li>page 1 (Seite 1): Median 4.0 aus [4] · Konfidenz 0.95 · Alle sichtbaren Absätze der Seite sind als separate P-Elemente ausgezeichnet. Es gibt keine fälschlich getrennten oder zusammengelegten Absätze; auch die Überschrift ist korrekt als eigenes P-Element erkannt. · Beleg: <q>Die sieben P-Elemente entsprechen exakt den sieben sichtbaren Absätzen im Bild (Überschrift &#39;2. The Lost Homeland&#39; sowie sechs Textabsätze).</q></li></ul>
+      <ul><li>page 1 (Seite 1): Median 4.0 aus [4] · Konfidenz 0.95 · Die Absatzgrenzen sind korrekt gesetzt: Die sichtbaren Absätze im Bild entsprechen den P-Elementen P2 bis P7. P1 ist die Seitenüberschrift und wird als eigenes P-Element geführt, was für die Absatzstruktur keine falsche Trennung oder Zusammenlegung darstellt. · Beleg: <q>P1: &#39;2. The Lost Homeland&#39; (Überschrift), P2-P7 sind die sechs im Bild erkennbaren Absätze, jeweils als separate P-Elemente getaggt.</q></li></ul>
     </details>
   </li>
 
@@ -816,7 +816,7 @@
 
 <ul>
 
-  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-17-D1</strong> (v1.0.0, D) Keine Textauszeichnung, die sich nur durch Farbe unterscheidet
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-17-D1</strong> (v1.1.0, D) Keine Textauszeichnung, die sich nur durch Farbe unterscheidet
      <span class="note">[0 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
     
     
@@ -1296,7 +1296,7 @@
     
   </li>
 
-  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>OPE-08-S1</strong> (v1.0.0, S) Fokusreihenfolge ist logisch
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>OPE-08-S1</strong> (v1.1.0, S) Fokusreihenfolge ist logisch
     
     
     
@@ -1452,7 +1452,7 @@
     
     
     <details><summary>Semantische Items (3 von 6 geprüft)</summary>
-      <ul><li>elem#3 (Seite 1): Median 4.0 aus [4] · Konfidenz 1.00 · Die wirksame Sprachangabe &#39;en&#39; entspricht der tatsächlichen Sprache des Textes, der vollständig auf Englisch verfasst ist. Es gibt keine Passagen in einer anderen Sprache oder unausgezeichnete Mischtext-Anteile. · Beleg: <q>Text: &#39;I went back to the old German maps...&#39; – durchgehend Englisch; wirksame Sprachangabe: en</q></li><li>elem#5 (Seite 1): Median 4.0 aus [4] · Konfidenz 1.00 · Die wirksame Sprachangabe ist &#39;en&#39; und der Text ist vollständig auf Englisch verfasst. Die Sprachauszeichnung ist damit inhaltlich korrekt. · Beleg: <q>Wirksame Sprachangabe: en; Text: &#39;My intention was to take a train or a car...&#39;</q></li><li>elem#7 (Seite 1): Median 4.0 aus [4] · Konfidenz 1.00 · Die wirksame Sprachangabe ist &#39;en&#39; und der Text ist vollständig auf Englisch verfasst. Die Sprachauszeichnung ist inhaltlich korrekt. · Beleg: <q>Wirksame Sprachangabe: en; Text: &#39;After flying to Berlin, we set out in a hire car for Wroclaw on 13 September 2003...&#39;</q></li></ul>
+      <ul><li>elem#3 (Seite 1): Median 4.0 aus [4] · Konfidenz 1.00 · Die wirksame Sprachangabe &#39;en&#39; entspricht der tatsächlichen Sprache des Textes, der vollständig auf Englisch verfasst ist. Es gibt keine Passagen in einer anderen Sprache oder unausgezeichnete Mischtext-Anteile. · Beleg: <q>Text: &#39;I went back to the old German maps...&#39; – durchgehend Englisch; wirksame Sprachangabe: en</q></li><li>elem#4 (Seite 1): Median 4.0 aus [4] · Konfidenz 1.00 · Der Text ist durchgehend auf Englisch verfasst, die wirksame Sprachangabe &#39;en&#39; ist inhaltlich korrekt. Es gibt keine Passagen in anderen Sprachen, die eine abweichende Auszeichnung erfordern würden. · Beleg: <q>Wirksame Sprachangabe: en; Text: &#39;Eventually I did locate the village through this superb map...&#39;</q></li><li>elem#7 (Seite 1): Median 4.0 aus [4] · Konfidenz 1.00 · Die wirksame Sprachangabe ist &#39;en&#39; und der Text ist vollständig auf Englisch verfasst. Die Sprachauszeichnung ist inhaltlich korrekt. · Beleg: <q>Wirksame Sprachangabe: en; Text: &#39;After flying to Berlin, we set out in a hire car for Wroclaw on 13 September 2003...&#39;</q></li></ul>
     </details>
   </li>
 
@@ -1847,12 +1847,12 @@
 <h2 id="methodik">Methodik</h2>
 <ol><li>Core/Supplemental-Anforderungen (43)</li><li>Evaluationskriterien je Regel (Applicability, Test Input, Expected Outcome, Assessment Logic)</li><li>quantitative (D) und qualitative (S) Tests</li><li>deterministisch: pass/fail/N/A/inconclusive</li><li>GenAI: Rubrik 0–4, Median aus Läufen</li><li>Zusammenführung zu T, S, Q</li><li>Bericht mit Technical, Semantic und Quality Score</li></ol>
 <table><caption class="note">Versionen und Konfiguration</caption><tbody>
-<tr><th scope="row">Regelkatalog</th><td>2.1.0 (116 Regeln, Digest 8f2a82076f351771)</td></tr>
+<tr><th scope="row">Regelkatalog</th><td>2.2.0 (116 Regeln, Digest 12a6498fdb447dbf)</td></tr>
 <tr><th scope="row">Scoring-Konfiguration</th><td>1.6.0 (Digest 652a51acb5b5f472)</td></tr>
 <tr><th scope="row">Stichprobe</th><td>Seed 20261104, max. 5 Seiten / 6 Items je Regel</td></tr>
 <tr><th scope="row">Werkzeuge</th><td>pdfeval 1.0.0; python 3.12.15; platform macOS-26.6.2-arm64-arm-64bit; pikepdf 10.17.0; pdfminer.six 20260107; pypdfium2 5.14.0; numpy 2.5.4; pydantic 2.14.2; anthropic 2.4.0; pillow 13.0.0; pdfium unknown; verapdf 1.30.0; tesseract tesseract 5.5.3</td></tr>
 <tr><th scope="row">GenAI</th><td>Vorlage eval-template-1.1, Tiefe quick: 1 Lauf je Item (Schnelldurchlauf, keine Streuungskontrolle)</td></tr>
-<tr><th scope="row">Deterministischer Digest</th><td><code>b087f20015b5d5a74789211b92b5b9f62ae91ce0a91388729a4211a67fcee571</code></td></tr>
+<tr><th scope="row">Deterministischer Digest</th><td><code>7ff9987f4bcafb2722fe1972edd5e65265b78320948c45b069155d4297ffcb94</code></td></tr>
 </tbody></table>
 
 <h2 id="grenzen">Bekannte Grenzen</h2>

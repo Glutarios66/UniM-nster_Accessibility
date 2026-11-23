@@ -1,9 +1,9 @@
 {
  "report_schema_version": "1.4.0",
- "generated_at": "2026-11-22T02:21:16+00:00",
+ "generated_at": "2026-11-22T17:05:54+00:00",
  "input": {
   "file": "gesamtmitdb2632.pdf",
-  "sha256": "208c0ba1d00f97a16238fd42cb7d583d34b96c30c9342a6a60c5c238ff91a196",
+  "sha256": "28d7f5e6016980f8f986e3aad0d6ac5a9d47c7c968b536c9e61d3e81cc58a93c",
   "pages": 26,
   "pdf_version": "1.6",
   "standard": "ua1",
@@ -15,8 +15,8 @@
  },
  "scores": {
   "T": 0.9831,
-  "S": 0.8463,
-  "Q": 0.9147,
+  "S": 0.8849,
+  "Q": 0.934,
   "q_status": "computed",
   "alpha": 0.5,
   "weights": {
@@ -24,36 +24,36 @@
    "supplemental": 1.0
   },
   "coverage": {
-   "core": 1.0,
+   "core": 0.9474,
    "core_counts": {
     "applicable": 19,
-    "tested": 19
+    "tested": 18
    },
    "supplemental": 1.0,
    "supplemental_counts": {
     "applicable": 10,
     "tested": 10
    },
-   "overall": 1.0,
+   "overall": 0.9655,
    "technical": 1.0,
-   "semantic": 1.0
+   "semantic": 0.9655
   },
   "blocker_failures": [],
   "notes": [],
-  "conformance_status_strict": "baseline_not_met",
+  "conformance_status_strict": "baseline_incomplete",
   "S_basis": {
    "rules_scored": 21,
-   "items_scored": 44,
-   "items_inconclusive": 0,
-   "items_genai": 44,
+   "items_scored": 42,
+   "items_inconclusive": 2,
+   "items_genai": 42,
    "items_deterministic": 0,
-   "items_borderline": 13,
+   "items_borderline": 9,
    "items_repeated": 0
   }
  },
- "conformance_status": "baseline_met_with_findings",
+ "conformance_status": "baseline_incomplete",
  "conformance_disclaimer": "Der Konformitätsstatus ist eine Aussage dieses Evaluationsframeworks über die 43 synthetisierten Anforderungen. Er ist KEINE PDF/UA- oder WCAG-Zertifizierung. WCAG 3 ist ein Arbeitsentwurf; Bronze/Silver/Gold werden nicht als offizielle Stufen verwendet.",
- "headline_status": "baseline_met_with_findings",
+ "headline_status": "baseline_incomplete",
  "integrity": {
   "performed": false,
   "status": "not_performed",
@@ -113,7 +113,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": null,
-       "element": "Figure #1 271 0 R (Document/Figure)",
+       "element": "Figure #1 362 0 R (Document/Figure)",
        "evidence": "Logo der Universität Münster.",
        "hint": null
       }
@@ -133,7 +133,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-01-S1",
@@ -159,7 +160,7 @@
        {
         "item_id": "fig#1",
         "page": 1,
-        "element": "Figure #1 271 0 R (Document/Figure)",
+        "element": "Figure #1 362 0 R (Document/Figure)",
         "status": "scored",
         "median": 4.0,
         "scores": [
@@ -191,7 +192,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-01-V1",
@@ -234,7 +236,8 @@
        "8.2.5.28.2"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -296,7 +299,7 @@
        {
         "item_id": "fig#1",
         "page": 1,
-        "element": "Figure #1 271 0 R (Document/Figure)",
+        "element": "Figure #1 362 0 R (Document/Figure)",
         "status": "scored",
         "median": 4.0,
         "scores": [
@@ -328,7 +331,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -551,7 +555,8 @@
        "8.2.2"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-03-D2",
@@ -736,7 +741,8 @@
        "Annex B.5 (I)"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-03-S1",
@@ -762,7 +768,7 @@
        {
         "item_id": "fig#1",
         "page": 1,
-        "element": "Figure #1 271 0 R (Document/Figure)",
+        "element": "Figure #1 362 0 R (Document/Figure)",
         "status": "scored",
         "median": 4.0,
         "scores": [
@@ -794,7 +800,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-03-V1",
@@ -858,7 +865,8 @@
        "8.2.2"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -938,7 +946,8 @@
        "8.2.5.27"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-04-D2",
@@ -981,7 +990,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-04-S1",
@@ -1020,7 +1030,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-04-V1",
@@ -1061,7 +1072,8 @@
        "8.2.5.27"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -1146,7 +1158,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-05-S1",
@@ -1183,7 +1196,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-05-V1",
@@ -1224,7 +1238,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -1279,7 +1294,7 @@
      "findings": [
       {
        "status": "pass",
-       "message": "/StructTreeRoot vorhanden; 548 Strukturelemente",
+       "message": "/StructTreeRoot vorhanden; 560 Strukturelemente",
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": "Catalog /StructTreeRoot",
@@ -1326,7 +1341,8 @@
        "Annex B.1 (I)"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-06-D2",
@@ -1337,7 +1353,7 @@
      "status": "pass",
      "score": 1.0,
      "instances": {
-      "pass": 12,
+      "pass": 13,
       "fail": 0,
       "not_applicable": 0,
       "inconclusive": 0
@@ -1462,6 +1478,16 @@
        "element": null,
        "evidence": null,
        "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "'Span' (12×, Namespace http://iso.org/pdf/ssn)",
+       "method": "structural:pikepdf+pdfminer",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
       }
      ],
      "findings_truncated": false,
@@ -1481,7 +1507,8 @@
        "8.2.4"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-06-D3",
@@ -1504,7 +1531,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 0",
-       "element": "H1 #3 273 0 R (Document/Sect/H1)",
+       "element": "H1 #3 1319 0 R (Document/Sect/H1)",
        "evidence": null,
        "hint": null
       },
@@ -1514,7 +1541,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 1",
-       "element": "H1 #3 273 0 R (Document/Sect/H1)",
+       "element": "H1 #3 1319 0 R (Document/Sect/H1)",
        "evidence": null,
        "hint": null
       },
@@ -1524,7 +1551,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 2",
-       "element": "P #4 274 0 R (Document/Sect/P)",
+       "element": "P #4 1320 0 R (Document/Sect/P)",
        "evidence": null,
        "hint": null
       },
@@ -1534,7 +1561,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 3",
-       "element": "P #4 274 0 R (Document/Sect/P)",
+       "element": "P #4 1320 0 R (Document/Sect/P)",
        "evidence": null,
        "hint": null
       },
@@ -1544,7 +1571,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 4",
-       "element": "P #4 274 0 R (Document/Sect/P)",
+       "element": "P #4 1320 0 R (Document/Sect/P)",
        "evidence": null,
        "hint": null
       },
@@ -1554,7 +1581,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 5",
-       "element": "P #4 274 0 R (Document/Sect/P)",
+       "element": "P #4 1320 0 R (Document/Sect/P)",
        "evidence": null,
        "hint": null
       },
@@ -1564,7 +1591,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 6",
-       "element": "P #4 274 0 R (Document/Sect/P)",
+       "element": "P #4 1320 0 R (Document/Sect/P)",
        "evidence": null,
        "hint": null
       },
@@ -1574,7 +1601,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 7",
-       "element": "P #5 275 0 R (Document/Sect/P)",
+       "element": "P #5 1321 0 R (Document/Sect/P)",
        "evidence": null,
        "hint": null
       },
@@ -1584,7 +1611,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 8",
-       "element": "P #5 275 0 R (Document/Sect/P)",
+       "element": "P #5 1321 0 R (Document/Sect/P)",
        "evidence": null,
        "hint": null
       },
@@ -1594,7 +1621,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 9",
-       "element": "P #5 275 0 R (Document/Sect/P)",
+       "element": "P #5 1321 0 R (Document/Sect/P)",
        "evidence": null,
        "hint": null
       },
@@ -1604,7 +1631,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 10",
-       "element": "P #5 275 0 R (Document/Sect/P)",
+       "element": "P #5 1321 0 R (Document/Sect/P)",
        "evidence": null,
        "hint": null
       },
@@ -1614,7 +1641,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 11",
-       "element": "P #5 275 0 R (Document/Sect/P)",
+       "element": "P #5 1321 0 R (Document/Sect/P)",
        "evidence": null,
        "hint": null
       },
@@ -1624,7 +1651,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 12",
-       "element": "P #5 275 0 R (Document/Sect/P)",
+       "element": "P #5 1321 0 R (Document/Sect/P)",
        "evidence": null,
        "hint": null
       },
@@ -1634,7 +1661,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 13",
-       "element": "P #5 275 0 R (Document/Sect/P)",
+       "element": "Span #6 1322 0 R (Document/Sect/P/Span)",
        "evidence": null,
        "hint": null
       },
@@ -1644,7 +1671,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 1,
        "object": "MCID 14",
-       "element": "P #5 275 0 R (Document/Sect/P)",
+       "element": "Span #6 1322 0 R (Document/Sect/P/Span)",
        "evidence": null,
        "hint": null
       }
@@ -1665,7 +1692,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-06-D4",
@@ -1704,7 +1732,7 @@
       },
       {
        "status": "pass",
-       "message": "keine leeren Elemente unter 548",
+       "message": "keine leeren Elemente unter 560",
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
@@ -1731,7 +1759,8 @@
        "8.2.5.2"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-06-V1",
@@ -1805,7 +1834,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -1863,7 +1893,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
-       "element": "Sect #2 272 0 R (Document/Sect)",
+       "element": "Sect #2 363 0 R (Document/Sect)",
        "evidence": null,
        "hint": null
       },
@@ -1873,7 +1903,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
-       "element": "Sect #42 312 0 R (Document/Sect/Sect)",
+       "element": "Sect #54 1370 0 R (Document/Sect/Sect)",
        "evidence": null,
        "hint": null
       },
@@ -1883,7 +1913,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
-       "element": "Sect #45 315 0 R (Document/Sect/Sect/Sect)",
+       "element": "Sect #57 1373 0 R (Document/Sect/Sect/Sect)",
        "evidence": null,
        "hint": null
       },
@@ -1893,7 +1923,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
-       "element": "Sect #55 325 0 R (Document/Sect/Sect/Sect)",
+       "element": "Sect #67 1383 0 R (Document/Sect/Sect/Sect)",
        "evidence": null,
        "hint": null
       },
@@ -1903,7 +1933,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
-       "element": "Sect #64 334 0 R (Document/Sect/Sect/Sect)",
+       "element": "Sect #76 1392 0 R (Document/Sect/Sect/Sect)",
        "evidence": null,
        "hint": null
       },
@@ -1913,7 +1943,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
-       "element": "Sect #84 354 0 R (Document/Sect/Sect)",
+       "element": "Sect #96 1412 0 R (Document/Sect/Sect)",
        "evidence": null,
        "hint": null
       },
@@ -1923,7 +1953,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
-       "element": "Sect #87 357 0 R (Document/Sect/Sect/Sect)",
+       "element": "Sect #99 1415 0 R (Document/Sect/Sect/Sect)",
        "evidence": null,
        "hint": null
       },
@@ -1933,7 +1963,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
-       "element": "Sect #97 1416 0 R (Document/Sect/Sect/Sect)",
+       "element": "Sect #109 1426 0 R (Document/Sect/Sect/Sect)",
        "evidence": null,
        "hint": null
       },
@@ -1943,7 +1973,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
-       "element": "Sect #105 1424 0 R (Document/Sect/Sect/Sect)",
+       "element": "Sect #117 1434 0 R (Document/Sect/Sect/Sect)",
        "evidence": null,
        "hint": null
       },
@@ -1953,7 +1983,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
-       "element": "Sect #125 1444 0 R (Document/Sect/Sect)",
+       "element": "Sect #137 1454 0 R (Document/Sect/Sect)",
        "evidence": null,
        "hint": null
       },
@@ -1963,7 +1993,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
-       "element": "Sect #128 1447 0 R (Document/Sect/Sect/Sect)",
+       "element": "Sect #140 1457 0 R (Document/Sect/Sect/Sect)",
        "evidence": null,
        "hint": null
       },
@@ -1973,7 +2003,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
-       "element": "Sect #138 1457 0 R (Document/Sect/Sect/Sect)",
+       "element": "Sect #150 1467 0 R (Document/Sect/Sect/Sect)",
        "evidence": null,
        "hint": null
       },
@@ -1983,7 +2013,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
-       "element": "Sect #146 1465 0 R (Document/Sect/Sect/Sect)",
+       "element": "Sect #158 1475 0 R (Document/Sect/Sect/Sect)",
        "evidence": null,
        "hint": null
       },
@@ -1993,7 +2023,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
-       "element": "Sect #166 1485 0 R (Document/Sect/Sect)",
+       "element": "Sect #178 1495 0 R (Document/Sect/Sect)",
        "evidence": null,
        "hint": null
       },
@@ -2003,7 +2033,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
-       "element": "Sect #169 1488 0 R (Document/Sect/Sect/Sect)",
+       "element": "Sect #181 1498 0 R (Document/Sect/Sect/Sect)",
        "evidence": null,
        "hint": null
       }
@@ -2025,7 +2055,8 @@
        "Annex B.1 (I)"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-07-S1",
@@ -2083,7 +2114,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-07-V1",
@@ -2122,7 +2154,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -2158,9 +2191,9 @@
    ],
    "applicable": true,
    "tested": true,
-   "status": "fail",
+   "status": "pass",
    "t_score": 1.0,
-   "s_score": 0.5833,
+   "s_score": 0.9167,
    "rules": [
     {
      "rule_id": "PER-08-D1",
@@ -2183,7 +2216,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 3,
        "object": null,
-       "element": "H2 #43 313 0 R (Document/Sect/Sect/H2)",
+       "element": "H2 #55 1371 0 R (Document/Sect/Sect/H2)",
        "evidence": null,
        "hint": null
       },
@@ -2193,7 +2226,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 3,
        "object": null,
-       "element": "H3 #46 316 0 R (Document/Sect/Sect/Sect/H3)",
+       "element": "H3 #58 1374 0 R (Document/Sect/Sect/Sect/H3)",
        "evidence": null,
        "hint": null
       },
@@ -2203,7 +2236,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 3,
        "object": null,
-       "element": "H3 #56 326 0 R (Document/Sect/Sect/Sect/H3)",
+       "element": "H3 #68 1384 0 R (Document/Sect/Sect/Sect/H3)",
        "evidence": null,
        "hint": null
       },
@@ -2213,7 +2246,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 3,
        "object": null,
-       "element": "H3 #65 335 0 R (Document/Sect/Sect/Sect/H3)",
+       "element": "H3 #77 1393 0 R (Document/Sect/Sect/Sect/H3)",
        "evidence": null,
        "hint": null
       },
@@ -2223,7 +2256,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 5,
        "object": null,
-       "element": "H2 #85 355 0 R (Document/Sect/Sect/H2)",
+       "element": "H2 #97 1413 0 R (Document/Sect/Sect/H2)",
        "evidence": null,
        "hint": null
       },
@@ -2233,7 +2266,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 5,
        "object": null,
-       "element": "H3 #88 358 0 R (Document/Sect/Sect/Sect/H3)",
+       "element": "H3 #100 1416 0 R (Document/Sect/Sect/Sect/H3)",
        "evidence": null,
        "hint": null
       },
@@ -2243,7 +2276,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 5,
        "object": null,
-       "element": "H3 #98 1417 0 R (Document/Sect/Sect/Sect/H3)",
+       "element": "H3 #110 1427 0 R (Document/Sect/Sect/Sect/H3)",
        "evidence": null,
        "hint": null
       },
@@ -2253,7 +2286,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 5,
        "object": null,
-       "element": "H3 #106 1425 0 R (Document/Sect/Sect/Sect/H3)",
+       "element": "H3 #118 1435 0 R (Document/Sect/Sect/Sect/H3)",
        "evidence": null,
        "hint": null
       },
@@ -2263,7 +2296,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 7,
        "object": null,
-       "element": "H2 #126 1445 0 R (Document/Sect/Sect/H2)",
+       "element": "H2 #138 1455 0 R (Document/Sect/Sect/H2)",
        "evidence": null,
        "hint": null
       },
@@ -2273,7 +2306,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 7,
        "object": null,
-       "element": "H3 #129 1448 0 R (Document/Sect/Sect/Sect/H3)",
+       "element": "H3 #141 1458 0 R (Document/Sect/Sect/Sect/H3)",
        "evidence": null,
        "hint": null
       },
@@ -2283,7 +2316,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 7,
        "object": null,
-       "element": "H3 #139 1458 0 R (Document/Sect/Sect/Sect/H3)",
+       "element": "H3 #151 1468 0 R (Document/Sect/Sect/Sect/H3)",
        "evidence": null,
        "hint": null
       },
@@ -2293,7 +2326,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 7,
        "object": null,
-       "element": "H3 #147 1466 0 R (Document/Sect/Sect/Sect/H3)",
+       "element": "H3 #159 1476 0 R (Document/Sect/Sect/Sect/H3)",
        "evidence": null,
        "hint": null
       },
@@ -2303,7 +2336,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 9,
        "object": null,
-       "element": "H2 #167 1486 0 R (Document/Sect/Sect/H2)",
+       "element": "H2 #179 1496 0 R (Document/Sect/Sect/H2)",
        "evidence": null,
        "hint": null
       },
@@ -2313,7 +2346,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 9,
        "object": null,
-       "element": "H3 #170 1489 0 R (Document/Sect/Sect/Sect/H3)",
+       "element": "H3 #182 1499 0 R (Document/Sect/Sect/Sect/H3)",
        "evidence": null,
        "hint": null
       },
@@ -2323,7 +2356,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": 9,
        "object": null,
-       "element": "H3 #180 1499 0 R (Document/Sect/Sect/Sect/H3)",
+       "element": "H3 #192 1509 0 R (Document/Sect/Sect/Sect/H3)",
        "evidence": null,
        "hint": null
       }
@@ -2346,7 +2379,8 @@
        "8.2.5.12"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-08-D2",
@@ -2397,16 +2431,17 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-08-S1",
-     "version": "1.2.0",
+     "version": "1.3.0",
      "title": "Überschriftenebenen passen zur sichtbaren Gliederung",
      "test_type": "S",
      "implementation": "semantic:heading_levels",
-     "status": "fail",
-     "score": 0.5833,
+     "status": "pass",
+     "score": 0.9167,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -2421,8 +2456,44 @@
       "coverage": 0.2308,
       "items": [
        {
-        "item_id": "page 7",
-        "page": 7,
+        "item_id": "page 1",
+        "page": 1,
+        "element": null,
+        "status": "scored",
+        "median": 4.0,
+        "scores": [
+         4
+        ],
+        "score_range": 0,
+        "rationale": "Die einzige getaggte Überschrift H1 entspricht dem sichtbaren Haupttitel der Seite. Weitere sichtbare Überschriften sind nicht vorhanden; die Inhaltsverzeichniseinträge und Metadaten sind korrekt nicht als Überschriften getaggt. Die Ebene spiegelt die visuelle Gliederung wider.",
+        "evidence": "H1: AMTLICHE BEKANNTMACHUNGEN",
+        "confidence": 0.95,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       },
+       {
+        "item_id": "page 11",
+        "page": 11,
+        "element": null,
+        "status": "scored",
+        "median": 4.0,
+        "scores": [
+         4
+        ],
+        "score_range": 0,
+        "rationale": "Die getaggten Überschriftenebenen entsprechen der sichtbaren Gliederung: Der zentrale Titel der Ordnung ist als H2 getaggt, die darunterliegenden Abschnitte (Artikel I, § 26-Überschrift, Artikel II) als H3. Alle getaggten Texte sind tatsächlich Überschriften, keine Fehlklassifizierungen.",
+        "evidence": "Getaggte Überschriften: H2 für den Titel, H3 für 'Artikel I', 'Inkrafttreten, Veröffentlichung und Außerkrafttreten' und 'Artikel II' – deckungsgleich mit der visuellen Hierarchie.",
+        "confidence": 0.95,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       },
+       {
+        "item_id": "page 17",
+        "page": 17,
         "element": null,
         "status": "scored",
         "median": 3.0,
@@ -2430,45 +2501,9 @@
          3
         ],
         "score_range": 0,
-        "rationale": "Die Überschriftenebenen spiegeln die sichtbare Gliederung weitgehend wider. Alle getaggten Texte sind echte Überschriften. Eine kleine Abweichung liegt vor: Die Überschrift des § 26 („Inkrafttreten, Veröffentlichung und Außerkrafttreten“) ist als H3 getaggt, obwohl sie inhaltlich eine Unterüberschrift zu Artikel I (H3) darstellt und daher H4 sein müsste.",
-        "evidence": "Getaggte Überschriften: H2 (Titel), H3 (Artikel I), H3 (Inkrafttreten...), H3 (Artikel II). Die Überschrift „Inkrafttreten, Veröffentlichung und Außerkrafttreten“ steht unter „Artikel I“ und ist als H3 getaggt, sollte aber H4 sein.",
+        "rationale": "Die Überschriftenebenen spiegeln die sichtbare Gliederung weitgehend wider. Der Haupttitel ist H2, Artikel I und Artikel II sind H3. Die Überschrift 'Inkrafttreten, Veröffentlichung und Außerkrafttreten' gehört zu § 26 und steht inhaltlich unter Artikel I, ist aber ebenfalls als H3 getaggt, obwohl sie eine Unterebene (H4) sein sollte. Dies ist eine kleine Abweichung der Ebene; alle getaggten Überschriften sind echte Überschriften.",
+        "evidence": "H3: Inkrafttreten, Veröffentlichung und Außerkrafttreten (Überschrift von § 26, untergeordnet zu Artikel I, das ebenfalls H3 ist)",
         "confidence": 0.95,
-        "reason": null,
-        "method": "genai",
-        "runs": 1,
-        "borderline": true
-       },
-       {
-        "item_id": "page 13",
-        "page": 13,
-        "element": null,
-        "status": "scored",
-        "median": 2.0,
-        "scores": [
-         2
-        ],
-        "score_range": 0,
-        "rationale": "Die Überschriftenebenen spiegeln die sichtbare Gliederung nicht vollständig wider. Während der Haupttitel (H2) und die Artikel (H3) korrekt getaggt sind, ist die Überschrift 'Inkrafttreten, Veröffentlichung und Außerkrafttreten' als H3 getaggt, obwohl sie inhaltlich und visuell eine Unterüberschrift von § 26 innerhalb von Artikel I darstellt und daher eine tiefere Ebene (H4) haben müsste. Dies ist eine grobe Abweichung der Ebene.",
-        "evidence": "Getaggte Überschriften: H3: 'Artikel I', H3: 'Inkrafttreten, Veröffentlichung und Außerkrafttreten', H3: 'Artikel II'. Die Überschrift 'Inkrafttreten...' steht unter 'Artikel I' und ist die Überschrift von § 26, sollte also H4 sein.",
-        "confidence": 0.9,
-        "reason": null,
-        "method": "genai",
-        "runs": 1,
-        "borderline": true
-       },
-       {
-        "item_id": "page 21",
-        "page": 21,
-        "element": null,
-        "status": "scored",
-        "median": 2.0,
-        "scores": [
-         2
-        ],
-        "score_range": 0,
-        "rationale": "Die getaggten Überschriften sind echte Überschriften, aber die Ebenen sind nicht korrekt: 'Inkrafttreten, Veröffentlichung und Außerkrafttreten' ist als H3 getaggt, obwohl es eine Unterüberschrift von Artikel I (H3) ist und daher H4 sein müsste. Zudem fehlt die sichtbare Überschrift '§ 26' als eigene Überschrift. Dies entspricht einer grob falschen Ebene und einer fehlenden Überschrift.",
-        "evidence": "H3: 'Inkrafttreten, Veröffentlichung und Außerkrafttreten' erscheint unter 'Artikel I' (H3), sollte aber H4 sein. Die Zeile '§ 26' ist im Bild sichtbar, aber nicht als Überschrift getaggt.",
-        "confidence": 0.8,
         "reason": null,
         "method": "genai",
         "runs": 1,
@@ -2491,7 +2526,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": "plausible_risk"
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-08-V1",
@@ -2532,11 +2568,12 @@
        "8.2.5.12"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
-   "assessment": "minor"
+   "assessment": "met"
   },
   {
    "id": "PER-09",
@@ -2748,7 +2785,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-09-D2",
@@ -2767,7 +2805,7 @@
      "findings": [
       {
        "status": "pass",
-       "message": "0 von 20 Übergängen innerhalb einer Spalte springen nach oben (0%, Schwelle 20 %)",
+       "message": "0 von 21 Übergängen innerhalb einer Spalte springen nach oben (0%, Schwelle 20 %)",
        "method": "heuristic:layout",
        "page": 1,
        "object": null,
@@ -2921,7 +2959,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-09-D3",
@@ -2964,7 +3003,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-09-S1",
@@ -2988,8 +3028,8 @@
       "coverage": 0.1154,
       "items": [
        {
-        "item_id": "page 5",
-        "page": 5,
+        "item_id": "page 3",
+        "page": 3,
         "element": null,
         "status": "scored",
         "median": 4.0,
@@ -2997,8 +3037,8 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Die linearisierte Abfolge der Textblöcke entspricht exakt der natürlichen Lesereihenfolge des Seitenbilds von oben nach unten. Es gibt keine Vertauschungen, keine vermischten Spalten und keine falsch positionierten Elemente.",
-        "evidence": "Die Reihenfolge im Strukturbaum (H2, P, H3, P, LBody, LBody, P, H3, LBody, LBody, H3, P) stimmt mit der visuellen Abfolge der Überschriften, Absätze und Listeneinträge auf der Seite überein.",
+        "rationale": "Die linearisierte Abfolge der Textblöcke entspricht exakt der visuellen Lesereihenfolge des Seitenbilds: Titel, Präambel, Artikel I, Änderungspunkte, § 26 mit Überschrift, nummerierte Absätze, Artikel II und Schlussabsatz. Es gibt keine Vertauschungen oder vermischte Spalten.",
+        "evidence": "Die Reihenfolge im Strukturbaum (1. Titel, 2. Präambel, 3. Artikel I, 4. Einleitung, 5. Punkt 1, 6. Punkt 2, 7. § 26, 8. Überschrift, 9.-11. Absätze (1)-(3), 12. Artikel II, 13. Schlussabsatz) stimmt mit der visuellen Anordnung im Bild überein.",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
@@ -3006,8 +3046,8 @@
         "borderline": false
        },
        {
-        "item_id": "page 11",
-        "page": 11,
+        "item_id": "page 13",
+        "page": 13,
         "element": null,
         "status": "scored",
         "median": 4.0,
@@ -3015,17 +3055,17 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Die linearisierte Abfolge der Textblöcke entspricht exakt der natürlichen Lesereihenfolge des einspaltigen Seitenbilds. Es gibt keine Spalten, Seitenleisten oder Bildunterschriften, die zu Vermischungen führen könnten. Die Kopfzeile (Seitenzahl) ist nicht im Strukturbaum enthalten, was für die Lesereihenfolge des Hauptinhalts keinen Fehler darstellt.",
-        "evidence": "Die Reihenfolge im Strukturbaum (Titel, Einleitung, Artikel I, Änderungssatz, Punkt 1, Punkt 2, § 26, Überschrift, Absatz (1), Absatz (2), Artikel II, letzter Absatz) stimmt mit der visuellen Reihenfolge auf dem Seitenbild überein.",
-        "confidence": 0.95,
+        "rationale": "Die linearisierte Abfolge der Textblöcke entspricht exakt der visuellen Lesereihenfolge des Seitenbilds. Es gibt keine Spalten oder Seitenleisten, und die Reihenfolge der Überschriften, Absätze und Listenelemente ist korrekt.",
+        "evidence": "Die Datenreihenfolge (H2, P, H3, P, LBody, LBody, P, H3, LBody, LBody, H3, P) stimmt mit der visuellen Anordnung im Bild überein.",
+        "confidence": 1.0,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        },
        {
-        "item_id": "page 22",
-        "page": 22,
+        "item_id": "page 23",
+        "page": 23,
         "element": null,
         "status": "scored",
         "median": 4.0,
@@ -3033,9 +3073,9 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Die linearisierte Abfolge entspricht der natürlichen Lesereihenfolge des Seitenbilds. Der Fließtext, die nummerierte Liste und die Signaturzeile folgen in korrekter Reihenfolge.",
-        "evidence": "Strukturbaum-Reihenfolge: [P] Fließtext, [LBody] 1-4, [P] Münster, [P] Der Rektor, [P] Prof. Dr. Johannes W e s s e l s.",
-        "confidence": 0.95,
+        "rationale": "Die Textblöcke folgen exakt der visuellen Lesereihenfolge des Seitenbilds: Titel, Präambel, Artikel I, Einleitung, nummerierte Änderungen, § 26 mit Überschrift und Absätzen, Artikel II und Schlussabsatz. Es gibt keine Spalten oder Seitenleisten, die vermischt werden könnten.",
+        "evidence": "Die Reihenfolge im Strukturbaum entspricht der sichtbaren Abfolge: H1 (Titel) → P (Präambel) → H2 (Artikel I) → P (Einleitung) → LBody (1.) → LBody (2.) → P (§ 26) → H3 (Inkrafttreten...) → LBody (Absätze) → H2 (Artikel II) → P (Schlussabsatz).",
+        "confidence": 0.98,
         "reason": null,
         "method": "genai",
         "runs": 1,
@@ -3058,7 +3098,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -3090,14 +3131,14 @@
    },
    "discrepancies": [],
    "applicable": true,
-   "tested": true,
-   "status": "fail",
+   "tested": false,
+   "status": "inconclusive",
    "t_score": 1.0,
-   "s_score": 0.5,
+   "s_score": null,
    "rules": [
     {
      "rule_id": "PER-10-D1",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Fließtext ist in P-Elementen strukturiert",
      "test_type": "D",
      "implementation": "paragraphs_present",
@@ -3112,7 +3153,7 @@
      "findings": [
       {
        "status": "pass",
-       "message": "99 P-Elemente bei 27320 Textzeichen",
+       "message": "99 P-Elemente bei 13169 Zeichen Fließtext (ohne Text in Inhaltsverzeichnis, Listen, Tabellen, Überschriften)",
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
@@ -3148,21 +3189,22 @@
        "Annex B.1 (I)"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-10-S1",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Absatzgrenzen sind richtig gesetzt",
      "test_type": "S",
      "implementation": "semantic:paragraphs",
-     "status": "fail",
-     "score": 0.5,
+     "status": "inconclusive",
+     "score": 1.0,
      "instances": {
       "pass": 0,
       "fail": 0,
       "not_applicable": 0,
-      "inconclusive": 0
+      "inconclusive": 2
      },
      "findings": [],
      "findings_truncated": false,
@@ -3172,57 +3214,53 @@
       "coverage": 0.1154,
       "items": [
        {
-        "item_id": "page 1",
-        "page": 1,
+        "item_id": "page 8",
+        "page": 8,
         "element": null,
         "status": "scored",
-        "median": 3.0,
+        "median": 4.0,
         "scores": [
-         3
+         4
         ],
         "score_range": 0,
-        "rationale": "Die Überschrift 'Inhalt Seite' wurde fälschlich mit dem ersten Listeneintrag zu einem Absatz zusammengelegt. Es gibt genau eine falsche Absatzgrenze.",
-        "evidence": "P2: 'Inhalt Seite 1.Ordnung zur Änderung der Prüfungsordnung Bachelor of Music – Musik und Kre- 3 515 ativität vom 22.02.2016 vom 09.06.2026' – die Spaltenüberschrift 'Inhalt Seite' ist mit dem ersten Eintrag der Liste verbunden.",
+        "rationale": "Die Absatzgrenzen sind korrekt gesetzt: Der Fließtext inklusive der nummerierten Aufzählung bildet einen zusammenhängenden Absatz (P1), während Ort/Datum, Rektor und Name als separate Absätze (P2–P4) getaggt sind. Es gibt keine fälschlich getrennten oder zusammengelegten Absätze.",
+        "evidence": "P1 enthält den vollständigen Text von 'Ausgefertigt...' bis '...worden.' inklusive der Aufzählungspunkte 1–4; P2 'Münster, den 09.06.2026', P3 'Der Rektor' und P4 'Prof. Dr. Johannes W e s s e l s' sind eigenständige Absätze.",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
-        "borderline": true
+        "borderline": false
        },
        {
-        "item_id": "page 11",
-        "page": 11,
+        "item_id": "page 17",
+        "page": 17,
         "element": null,
-        "status": "scored",
-        "median": 2.0,
-        "scores": [
-         2
-        ],
-        "score_range": 0,
-        "rationale": "Die Absatzgrenzen sind teilweise falsch gesetzt: Mehrere im Bild klar getrennte Absätze (die nummerierten Absätze (1) und (2) sowie die Unterüberschrift) fehlen in den P-Elementen.",
-        "evidence": "Im pdf_data fehlen die Absätze '(1) Diese Änderungsordnung tritt ...' und '(2) Die Prüfungsordnung ...' sowie die Zeile 'Inkrafttreten, Veröffentlichung und Außerkrafttreten'.",
-        "confidence": 0.9,
-        "reason": null,
+        "status": "inconclusive",
+        "median": null,
+        "scores": [],
+        "score_range": null,
+        "rationale": null,
+        "evidence": null,
+        "confidence": null,
+        "reason": "ungültige Modellausgabe nach 3 Versuchen (TruncatedReply: Antwort bei max_tokens=16000 abgeschnitten (finish_reason=length))",
         "method": "genai",
-        "runs": 1,
-        "borderline": true
+        "runs": 0,
+        "borderline": false
        },
        {
-        "item_id": "page 22",
-        "page": 22,
+        "item_id": "page 23",
+        "page": 23,
         "element": null,
-        "status": "scored",
-        "median": 1.0,
-        "scores": [
-         1
-        ],
-        "score_range": 0,
-        "rationale": "Der Haupttext ist in einem einzigen P-Element zusammengefasst, obwohl er mehrere Absätze und eine nummerierte Liste enthält. Die Signatur ist korrekt in separate Absätze aufgeteilt, aber der Fließtext weist viele falsche Absatzgrenzen auf.",
-        "evidence": "P1: 'Ausgefertigt aufgrund des Beschlusses ...' enthält den gesamten Text inklusive der Liste (≥559 Zeichen), während im Bild klar getrennte Absätze und Listeneinträge sichtbar sind.",
-        "confidence": 0.95,
-        "reason": null,
+        "status": "inconclusive",
+        "median": null,
+        "scores": [],
+        "score_range": null,
+        "rationale": null,
+        "evidence": null,
+        "confidence": null,
+        "reason": "ungültige Modellausgabe nach 3 Versuchen (TruncatedReply: Antwort bei max_tokens=16000 abgeschnitten (finish_reason=length))",
         "method": "genai",
-        "runs": 1,
+        "runs": 0,
         "borderline": false
        }
       ],
@@ -3242,11 +3280,12 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": "plausible_risk"
+     "evidence_class": "unverified",
+     "resolved_by": null
     }
    ],
    "action_hints": [],
-   "assessment": "minor"
+   "assessment": "met"
   },
   {
    "id": "PER-11",
@@ -3278,7 +3317,7 @@
    "tested": true,
    "status": "pass",
    "t_score": 1.0,
-   "s_score": 0.9167,
+   "s_score": 0.8333,
    "rules": [
     {
      "rule_id": "PER-11-D1",
@@ -3301,7 +3340,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
-       "element": "L #6 276 0 R (Document/Sect/L)",
+       "element": "L #7 1323 0 R (Document/Sect/L)",
        "evidence": null,
        "hint": null
       },
@@ -3311,7 +3350,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
-       "element": "L #48 318 0 R (Document/Sect/Sect/Sect/L)",
+       "element": "L #60 1376 0 R (Document/Sect/Sect/Sect/L)",
        "evidence": null,
        "hint": null
       },
@@ -3321,7 +3360,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
-       "element": "L #57 327 0 R (Document/Sect/Sect/Sect/L)",
+       "element": "L #69 1385 0 R (Document/Sect/Sect/Sect/L)",
        "evidence": null,
        "hint": null
       },
@@ -3331,7 +3370,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
-       "element": "L #68 338 0 R (Document/Sect/Sect/Sect/L)",
+       "element": "L #80 1396 0 R (Document/Sect/Sect/Sect/L)",
        "evidence": null,
        "hint": null
       },
@@ -3341,7 +3380,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
-       "element": "L #90 360 0 R (Document/Sect/Sect/Sect/L)",
+       "element": "L #102 1419 0 R (Document/Sect/Sect/Sect/L)",
        "evidence": null,
        "hint": null
       },
@@ -3351,7 +3390,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
-       "element": "L #99 1418 0 R (Document/Sect/Sect/Sect/L)",
+       "element": "L #111 1428 0 R (Document/Sect/Sect/Sect/L)",
        "evidence": null,
        "hint": null
       },
@@ -3361,7 +3400,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
-       "element": "L #109 1428 0 R (Document/Sect/Sect/Sect/L)",
+       "element": "L #121 1438 0 R (Document/Sect/Sect/Sect/L)",
        "evidence": null,
        "hint": null
       },
@@ -3371,7 +3410,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
-       "element": "L #131 1450 0 R (Document/Sect/Sect/Sect/L)",
+       "element": "L #143 1460 0 R (Document/Sect/Sect/Sect/L)",
        "evidence": null,
        "hint": null
       },
@@ -3381,7 +3420,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
-       "element": "L #140 1459 0 R (Document/Sect/Sect/Sect/L)",
+       "element": "L #152 1469 0 R (Document/Sect/Sect/Sect/L)",
        "evidence": null,
        "hint": null
       },
@@ -3391,7 +3430,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
-       "element": "L #150 1469 0 R (Document/Sect/Sect/Sect/L)",
+       "element": "L #162 1479 0 R (Document/Sect/Sect/Sect/L)",
        "evidence": null,
        "hint": null
       },
@@ -3401,7 +3440,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
-       "element": "L #172 1491 0 R (Document/Sect/Sect/Sect/L)",
+       "element": "L #184 1501 0 R (Document/Sect/Sect/Sect/L)",
        "evidence": null,
        "hint": null
       },
@@ -3411,7 +3450,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
-       "element": "L #181 1500 0 R (Document/Sect/Sect/Sect/L)",
+       "element": "L #193 1510 0 R (Document/Sect/Sect/Sect/L)",
        "evidence": null,
        "hint": null
       },
@@ -3421,7 +3460,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
-       "element": "L #195 1515 0 R (Document/Sect/Sect/Sect/L)",
+       "element": "L #207 1525 0 R (Document/Sect/Sect/Sect/L)",
        "evidence": null,
        "hint": null
       },
@@ -3431,7 +3470,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
-       "element": "L #217 1537 0 R (Document/Sect/Sect/Sect/L)",
+       "element": "L #229 1547 0 R (Document/Sect/Sect/Sect/L)",
        "evidence": null,
        "hint": null
       },
@@ -3441,7 +3480,7 @@
        "method": "structural:pikepdf+pdfminer",
        "page": null,
        "object": null,
-       "element": "L #226 1546 0 R (Document/Sect/Sect/Sect/L)",
+       "element": "L #238 1556 0 R (Document/Sect/Sect/Sect/L)",
        "evidence": null,
        "hint": null
       }
@@ -3463,7 +3502,8 @@
        "8.2.5.25"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-11-D2",
@@ -3646,7 +3686,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-11-S1",
@@ -3655,7 +3696,7 @@
      "test_type": "S",
      "implementation": "semantic:lists",
      "status": "pass",
-     "score": 0.9167,
+     "score": 0.8333,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -3670,58 +3711,58 @@
       "coverage": 0.12,
       "items": [
        {
-        "item_id": "page 1",
-        "page": 1,
+        "item_id": "page 9",
+        "page": 9,
         "element": null,
         "status": "scored",
-        "median": 3.0,
+        "median": 4.0,
         "scores": [
-         3
+         4
         ],
         "score_range": 0,
-        "rationale": "Die sichtbare Liste wurde als geordnete Liste mit Dezimalnummerierung getaggt, obwohl die Einträge keine sichtbare Listennummerierung besitzen (die '1.' ist Teil des Titels). Die Liste ist vollständig und nicht verschachtelt, aber der Nummerierungstyp ist falsch.",
-        "evidence": "L (ListNumbering=Decimal) mit Einträgen, die alle mit '1. Ordnung ...' beginnen; im Bild keine separate Nummerierung sichtbar.",
-        "confidence": 0.9,
+        "rationale": "Die sichtbaren Listen sind vollständig und korrekt als Listen getaggt. Die erste Liste mit den Punkten 1. und 2. sowie die zweite Liste mit den Punkten (1), (2), (3) sind jeweils als L-Elemente mit ListNumbering=Decimal erkannt und enthalten die richtigen Listenelemente. Es gibt keine Verschachtelungs- oder Nummerierungsfehler.",
+        "evidence": "L (ListNumbering=Decimal) mit zwei Listenelementen für die Punkte 1. und 2.; L (ListNumbering=Decimal) mit drei Listenelementen für die Punkte (1), (2), (3).",
+        "confidence": 0.95,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       },
+       {
+        "item_id": "page 12",
+        "page": 12,
+        "element": null,
+        "status": "scored",
+        "median": 4.0,
+        "scores": [
+         4
+        ],
+        "score_range": 0,
+        "rationale": "Die sichtbare nummerierte Liste ist vollständig und korrekt als Liste mit ListNumbering=Decimal getaggt. Alle vier Listeneinträge sind vorhanden und entsprechen den sichtbaren Punkten. Es gibt keine Fehler bei Nummerierung oder Verschachtelung.",
+        "evidence": "L (ListNumbering=Decimal) mit 4 Listeneinträgen, die den sichtbaren Punkten 1. bis 4. entsprechen.",
+        "confidence": 1.0,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       },
+       {
+        "item_id": "page 25",
+        "page": 25,
+        "element": null,
+        "status": "scored",
+        "median": 2.0,
+        "scores": [
+         2
+        ],
+        "score_range": 0,
+        "rationale": "Die sichtbaren Listen sind teilweise korrekt getaggt, aber es gibt strukturelle Fehler: Die Überschrift '1. Ordnung zur Änderung ...' ist fälschlich als Liste getaggt, und der Absatz (2) der dritten Liste ist in zwei Listenelemente aufgeteilt, obwohl er zusammengehört.",
+        "evidence": "Erste L-Liste enthält '1. Ordnung zur Änderung ...' (im Bild eine Überschrift, keine Liste). Dritte L-Liste enthält als drittes Element '17. September 2004“ ...', das im Bild zum vorherigen Absatz (2) gehört.",
+        "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": true
-       },
-       {
-        "item_id": "page 15",
-        "page": 15,
-        "element": null,
-        "status": "scored",
-        "median": 4.0,
-        "scores": [
-         4
-        ],
-        "score_range": 0,
-        "rationale": "Die sichtbaren nummerierten Listen sind vollständig als Listen getaggt. Die erste Liste enthält die Punkte 1 und 2, die zweite Liste die Punkte (1) und (2). Beide sind als L-Elemente mit ListNumbering=Decimal erkannt und korrekt gegliedert.",
-        "evidence": "Zwei L-Elemente mit ListNumbering=Decimal: Liste 1 mit '1. In der gesamten Ordnung...' und '2. § 26 erhält folgende neue Fassung:'; Liste 2 mit '(1) Diese Änderungsordnung...' und '(2) Die „Prüfungsordnung...'.",
-        "confidence": 0.95,
-        "reason": null,
-        "method": "genai",
-        "runs": 1,
-        "borderline": false
-       },
-       {
-        "item_id": "page 24",
-        "page": 24,
-        "element": null,
-        "status": "scored",
-        "median": 4.0,
-        "scores": [
-         4
-        ],
-        "score_range": 0,
-        "rationale": "Die sichtbare Liste mit vier nummerierten Punkten ist vollständig als Liste (L) mit ListNumbering=Decimal getaggt. Alle Listenelemente sind korrekt erkannt und gegliedert, keine Verschachtelung erforderlich.",
-        "evidence": "L (ListNumbering=Decimal) mit vier Listenelementen, die den sichtbaren Punkten 1. bis 4. entsprechen.",
-        "confidence": 0.95,
-        "reason": null,
-        "method": "genai",
-        "runs": 1,
-        "borderline": false
        }
       ],
       "reason": null,
@@ -3740,7 +3781,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-11-V1",
@@ -3781,7 +3823,8 @@
        "8.2.5.25"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -3863,7 +3906,8 @@
        "8.2.5.25 (R)"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -3943,7 +3987,8 @@
        "8.2.5.26"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-13-D2",
@@ -3988,7 +4033,8 @@
        "8.2.5.26"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-13-D3",
@@ -4033,7 +4079,8 @@
        "8.2.5.26"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-13-S1",
@@ -4072,7 +4119,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-13-S2",
@@ -4132,7 +4180,8 @@
        "8.2.5.26"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-13-V1",
@@ -4173,7 +4222,8 @@
        "8.2.5.26"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -4253,7 +4303,8 @@
        "8.2.5.29"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-14-D2",
@@ -4296,7 +4347,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-14-S1",
@@ -4335,7 +4387,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-14-V1",
@@ -4376,7 +4429,8 @@
        "8.2.5.29"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -4440,7 +4494,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -4651,7 +4706,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-16-D2",
@@ -4692,7 +4748,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-16-S1",
@@ -4729,7 +4786,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -4764,7 +4822,7 @@
    "rules": [
     {
      "rule_id": "PER-17-D1",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Keine Textauszeichnung, die sich nur durch Farbe unterscheidet",
      "test_type": "D",
      "implementation": "color_only_candidates",
@@ -4801,7 +4859,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-17-S1",
@@ -4845,7 +4904,7 @@
        {
         "item_id": "fig#1",
         "page": 1,
-        "element": "Figure #1 271 0 R (Document/Figure)",
+        "element": "Figure #1 362 0 R (Document/Figure)",
         "status": "scored",
         "median": 4.0,
         "scores": [
@@ -4875,7 +4934,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -5090,7 +5150,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-18-D2",
@@ -5131,7 +5192,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -5241,7 +5303,8 @@
        "8.4.5.8"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-19-D2",
@@ -5284,7 +5347,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-19-D3",
@@ -5313,6 +5377,16 @@
       },
       {
        "status": "pass",
+       "message": "100% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng+deu)",
+       "method": "ocr:tesseract",
+       "page": 2,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
        "message": "97% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng+deu)",
        "method": "ocr:tesseract",
        "page": 4,
@@ -5323,29 +5397,19 @@
       },
       {
        "status": "pass",
-       "message": "100% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng+deu)",
+       "message": "97% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng+deu)",
        "method": "ocr:tesseract",
-       "page": 11,
+       "page": 6,
        "object": null,
        "element": null,
-       "evidence": null,
-       "hint": null
-      },
-      {
-       "status": "pass",
-       "message": "100% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng+deu)",
-       "method": "ocr:tesseract",
-       "page": 19,
-       "object": null,
-       "element": null,
-       "evidence": null,
+       "evidence": "nicht im Bild gefunden: ['gegenuber', 'gerugt', 'johannes']",
        "hint": null
       },
       {
        "status": "pass",
        "message": "97% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng+deu)",
        "method": "ocr:tesseract",
-       "page": 22,
+       "page": 24,
        "object": null,
        "element": null,
        "evidence": "nicht im Bild gefunden: ['gegenuber', 'gerugt', 'johannes']",
@@ -5368,7 +5432,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-19-S1",
@@ -5392,8 +5457,8 @@
       "coverage": 0.1154,
       "items": [
        {
-        "item_id": "page 1",
-        "page": 1,
+        "item_id": "page 2",
+        "page": 2,
         "element": null,
         "status": "scored",
         "median": 4.0,
@@ -5401,17 +5466,17 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Keine Fehler: Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder. Die einzige Abbildung (Logo) ist getaggt und mit Alternativtext versehen, sodass sie abgedeckt ist. Es wurden keine falschen Zeichen, fehlenden Informationen oder bedeutungsverändernden Fehler festgestellt.",
-        "evidence": "Der extrahierte Text enthält alle sichtbaren Überschriften, Einträge und Seitenzahlen korrekt, z. B. '1. Ordnung zur Änderung der Prüfungsordnung Bachelor of Music – Musik und Kreativität vom 09.10.2017 vom 09.06.2026' mit Seitenzahl 3517. Die Abbildung 'Logo der Universität Münster' ist mit Alternativtext getaggt.",
-        "confidence": 0.98,
+        "rationale": "Keine Fehler: Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder.",
+        "evidence": "Der Text enthält die korrekten Überschriften und das Impressum ohne erkennbare OCR-Fehler.",
+        "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        },
        {
-        "item_id": "page 11",
-        "page": 11,
+        "item_id": "page 15",
+        "page": 15,
         "element": null,
         "status": "scored",
         "median": 4.0,
@@ -5419,17 +5484,17 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Keine Fehler: Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder. Es sind keine OCR-Fehler, fehlenden Informationen oder falschen Zeichen erkennbar. Die Seitenzahl 3523 ist im Text enthalten, wenn auch an anderer Stelle, was keinen inhaltlichen Fehler darstellt.",
-        "evidence": "Der Text enthält alle sichtbaren Elemente wie 'Aufgrund des §§ 2 Abs. 4, 64', 'Westfälische Wilhelms-Universität', 'WWU', 'Universität Münster', '§ 26', '30.09.2026' und 'Artikel II' korrekt.",
-        "confidence": 0.98,
+        "rationale": "Keine Fehler: Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder.",
+        "evidence": "Der Text der Seite ist vollständig und fehlerfrei extrahiert; keine Abweichungen zwischen Bild und Text erkennbar.",
+        "confidence": 1.0,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        },
        {
-        "item_id": "page 22",
-        "page": 22,
+        "item_id": "page 24",
+        "page": 24,
         "element": null,
         "status": "scored",
         "median": 4.0,
@@ -5437,8 +5502,8 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Keine Fehler: Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder, einschließlich der nummerierten Liste und der Seitenzahl.",
-        "evidence": "Vollständige Übereinstimmung des extrahierten Texts mit dem Seitenbild; keine falschen Zeichen, fehlenden Wörter oder Verfälschungen erkennbar.",
+        "rationale": "Keine Fehler: Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder. Es sind keine OCR-Fehler, fehlenden Inhalte oder Verfälschungen wesentlicher Informationen erkennbar.",
+        "evidence": "Der Text entspricht exakt dem Seitenbild, einschließlich der Nummerierung, der Datumsangaben und der gesperrten Schreibweise des Namens 'Prof. Dr. Johannes W e s s e l s'.",
         "confidence": 0.95,
         "reason": null,
         "method": "genai",
@@ -5462,7 +5527,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-19-V1",
@@ -5593,7 +5659,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -5701,7 +5768,8 @@
        "Annex B.1 (I)"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -5778,7 +5846,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "PER-21-S1",
@@ -5814,7 +5883,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -5873,7 +5943,7 @@
        "method": "structural:pikepdf",
        "page": 2,
        "object": "Annot p2#0",
-       "element": "Link #41 311 0 R (Document/Sect/P/Link)",
+       "element": "Link #53 1369 0 R (Document/Sect/P/Link)",
        "evidence": null,
        "hint": null
       }
@@ -5894,7 +5964,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "OPE-01-D2",
@@ -5935,7 +6006,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -6009,7 +6081,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "OPE-02-S1",
@@ -6045,7 +6118,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -6115,7 +6189,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -6204,7 +6279,8 @@
        "8.11"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "OPE-04-D2",
@@ -6247,7 +6323,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "OPE-04-S1",
@@ -6305,7 +6382,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "OPE-04-V1",
@@ -6356,7 +6434,8 @@
        "8.11"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -6437,7 +6516,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "OPE-05-D2",
@@ -6620,7 +6700,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "OPE-05-D3",
@@ -6659,7 +6740,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "OPE-05-S1",
@@ -6715,7 +6797,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": "plausible_risk"
+     "evidence_class": "plausible_risk",
+     "resolved_by": null
     },
     {
      "rule_id": "OPE-05-V1",
@@ -6755,7 +6838,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -6789,7 +6873,7 @@
    "tested": true,
    "status": "fail",
    "t_score": null,
-   "s_score": 0.0,
+   "s_score": 0.3333,
    "rules": [
     {
      "rule_id": "OPE-06-S1",
@@ -6798,7 +6882,7 @@
      "test_type": "S",
      "implementation": "semantic:heading_descriptive",
      "status": "fail",
-     "score": 0.0,
+     "score": 0.3333,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -6813,17 +6897,17 @@
       "coverage": 0.0625,
       "items": [
        {
-        "item_id": "heading#106",
-        "page": 5,
-        "element": "H3 #106 1425 0 R (Document/Sect/Sect/Sect/H3)",
+        "item_id": "heading#58",
+        "page": 3,
+        "element": "H3 #58 1374 0 R (Document/Sect/Sect/Sect/H3)",
         "status": "scored",
         "median": 0.0,
         "scores": [
          0
         ],
         "score_range": 0,
-        "rationale": "Die Überschrift 'Artikel II' ist lediglich eine Nummerierung ohne inhaltliche Beschreibung des folgenden Abschnitts. Sie benennt weder Thema noch Zweck des Abschnitts.",
-        "evidence": "Überschrift: 'Artikel II'",
+        "rationale": "Die Überschrift besteht nur aus einer Nummerierung (\"Artikel I\") und benennt weder Thema noch Zweck des Abschnitts.",
+        "evidence": "Überschrift: Artikel I",
         "confidence": 1.0,
         "reason": null,
         "method": "genai",
@@ -6831,17 +6915,17 @@
         "borderline": false
        },
        {
-        "item_id": "heading#192",
-        "page": 9,
-        "element": "H3 #192 1512 0 R (Document/Sect/Sect/Sect/H3)",
+        "item_id": "heading#278",
+        "page": 13,
+        "element": "H3 #278 1596 0 R (Document/Sect/Sect/Sect/H3)",
         "status": "scored",
-        "median": 0.0,
+        "median": 4.0,
         "scores": [
-         0
+         4
         ],
         "score_range": 0,
-        "rationale": "Die Überschrift 'Artikel II' ist lediglich eine Nummerierung ohne inhaltliche Beschreibung des folgenden Abschnitts. Sie benennt weder Thema noch Zweck des Abschnitts.",
-        "evidence": "Überschrift: 'Artikel II'",
+        "rationale": "Die Überschrift benennt präzise die im Abschnitt behandelten Themen: Inkrafttreten, Veröffentlichung und Außerkrafttreten. Sie beschreibt den folgenden Inhalt eindeutig und vollständig.",
+        "evidence": "Überschrift: 'Inkrafttreten, Veröffentlichung und Außerkrafttreten' – Inhalt: 'Diese Änderungsordnung tritt am Tage nach ihrer Veröffentlichung ... in Kraft. ... wird mit Wirkung zum 30.09.2026 aufgehoben.'",
         "confidence": 1.0,
         "reason": null,
         "method": "genai",
@@ -6849,16 +6933,16 @@
         "borderline": false
        },
        {
-        "item_id": "heading#508",
-        "page": 25,
-        "element": "H2 #508 1243 0 R (Document/Sect/Sect/H2)",
+        "item_id": "heading#391",
+        "page": 19,
+        "element": "H3 #391 1710 0 R (Document/Sect/Sect/Sect/H3)",
         "status": "scored",
         "median": 0.0,
         "scores": [
          0
         ],
         "score_range": 0,
-        "rationale": "Die Überschrift besteht nur aus einer Nummer (\"Artikel I\") und benennt weder Thema noch Zweck des folgenden Abschnitts.",
+        "rationale": "Die Überschrift besteht nur aus einer Nummer und beschreibt weder Thema noch Zweck des Abschnitts.",
         "evidence": "Überschrift: Artikel I",
         "confidence": 1.0,
         "reason": null,
@@ -6883,7 +6967,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": "plausible_risk"
+     "evidence_class": "plausible_risk",
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -6940,7 +7025,7 @@
        "method": "structural:pikepdf",
        "page": 2,
        "object": "Annot p2#0",
-       "element": "Link #41 311 0 R (Document/Sect/P/Link)",
+       "element": "Link #53 1369 0 R (Document/Sect/P/Link)",
        "evidence": null,
        "hint": null
       }
@@ -6962,7 +7047,8 @@
        "8.2.5.20"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "OPE-07-D2",
@@ -7005,7 +7091,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "OPE-07-S1",
@@ -7031,7 +7118,7 @@
        {
         "item_id": "link p2#0",
         "page": 2,
-        "element": "Link #41 311 0 R (Document/Sect/P/Link)",
+        "element": "Link #53 1369 0 R (Document/Sect/P/Link)",
         "status": "scored",
         "median": 3.0,
         "scores": [
@@ -7061,7 +7148,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "OPE-07-V1",
@@ -7121,7 +7209,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -7202,11 +7291,12 @@
        "8.9.3.3"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "OPE-08-S1",
-     "version": "1.0.0",
+     "version": "1.1.0",
      "title": "Fokusreihenfolge ist logisch",
      "test_type": "S",
      "implementation": "semantic:focus_order",
@@ -7239,7 +7329,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "OPE-08-V1",
@@ -7278,7 +7369,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -7358,7 +7450,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "OPE-09-S1",
@@ -7396,7 +7489,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -7466,7 +7560,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -7501,7 +7596,7 @@
    "tested": true,
    "status": "pass",
    "t_score": 1.0,
-   "s_score": 1.0,
+   "s_score": 0.8333,
    "rules": [
     {
      "rule_id": "UND-01-D1",
@@ -7546,7 +7641,8 @@
        "8.4.4"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "UND-01-D2",
@@ -7589,7 +7685,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "UND-01-D3",
@@ -7612,7 +7709,7 @@
        "method": "langid:stopwords",
        "page": 2,
        "object": null,
-       "element": "LBody #39 309 0 R (Document/Sect/L/LI/LBody)",
+       "element": "LBody #50 1366 0 R (Document/Sect/L/LI/LBody)",
        "evidence": "Ordnung zur Änderung der Prüfungsordnung für die Studiengänge „Musik und 353 7 V",
        "hint": null
       },
@@ -7622,7 +7719,7 @@
        "method": "langid:stopwords",
        "page": 4,
        "object": null,
-       "element": "LBody #77 347 0 R (Document/Sect/Sect/Sect/L/LI/LBody)",
+       "element": "LBody #89 1405 0 R (Document/Sect/Sect/Sect/L/LI/LBody)",
        "evidence": "der Form- oder Verfahrensmangel ist gegenüber der Hochschule vorher gerügt und d",
        "hint": null
       },
@@ -7632,7 +7729,7 @@
        "method": "langid:stopwords",
        "page": 6,
        "object": null,
-       "element": "LBody #118 1437 0 R (Document/Sect/Sect/Sect/L/LI/LBody)",
+       "element": "LBody #130 1447 0 R (Document/Sect/Sect/Sect/L/LI/LBody)",
        "evidence": "der Form- oder Verfahrensmangel ist gegenüber der Hochschule vorher gerügt und d",
        "hint": null
       },
@@ -7642,7 +7739,7 @@
        "method": "langid:stopwords",
        "page": 8,
        "object": null,
-       "element": "LBody #159 1478 0 R (Document/Sect/Sect/Sect/L/LI/LBody)",
+       "element": "LBody #171 1488 0 R (Document/Sect/Sect/Sect/L/LI/LBody)",
        "evidence": "der Form- oder Verfahrensmangel ist gegenüber der Hochschule vorher gerügt und d",
        "hint": null
       },
@@ -7652,7 +7749,7 @@
        "method": "langid:stopwords",
        "page": 10,
        "object": null,
-       "element": "LBody #204 1524 0 R (Document/Sect/Sect/Sect/L/LI/LBody)",
+       "element": "LBody #216 1534 0 R (Document/Sect/Sect/Sect/L/LI/LBody)",
        "evidence": "der Form- oder Verfahrensmangel ist gegenüber der Hochschule vorher gerügt und d",
        "hint": null
       },
@@ -7662,7 +7759,7 @@
        "method": "langid:stopwords",
        "page": 12,
        "object": null,
-       "element": "LBody #245 1565 0 R (Document/Sect/Sect/Sect/L/LI/LBody)",
+       "element": "LBody #257 1575 0 R (Document/Sect/Sect/Sect/L/LI/LBody)",
        "evidence": "der Form- oder Verfahrensmangel ist gegenüber der Hochschule vorher gerügt und d",
        "hint": null
       },
@@ -7672,7 +7769,7 @@
        "method": "langid:stopwords",
        "page": 14,
        "object": null,
-       "element": "LBody #286 1606 0 R (Document/Sect/Sect/Sect/L/LI/LBody)",
+       "element": "LBody #298 1616 0 R (Document/Sect/Sect/Sect/L/LI/LBody)",
        "evidence": "der Form- oder Verfahrensmangel ist gegenüber der Hochschule vorher gerügt und d",
        "hint": null
       },
@@ -7682,7 +7779,7 @@
        "method": "langid:stopwords",
        "page": 16,
        "object": null,
-       "element": "LBody #327 1648 0 R (Document/Sect/Sect/Sect/L/LI/LBody)",
+       "element": "LBody #339 1658 0 R (Document/Sect/Sect/Sect/L/LI/LBody)",
        "evidence": "der Form- oder Verfahrensmangel ist gegenüber der Hochschule vorher gerügt und d",
        "hint": null
       },
@@ -7692,7 +7789,7 @@
        "method": "langid:stopwords",
        "page": 18,
        "object": null,
-       "element": "LBody #368 1689 0 R (Document/Sect/Sect/Sect/L/LI/LBody)",
+       "element": "LBody #380 1699 0 R (Document/Sect/Sect/Sect/L/LI/LBody)",
        "evidence": "der Form- oder Verfahrensmangel ist gegenüber der Hochschule vorher gerügt und d",
        "hint": null
       },
@@ -7702,7 +7799,7 @@
        "method": "langid:stopwords",
        "page": 20,
        "object": null,
-       "element": "LBody #409 1335 0 R (Document/Sect/Sect/Sect/L/LI/LBody)",
+       "element": "LBody #421 1241 0 R (Document/Sect/Sect/Sect/L/LI/LBody)",
        "evidence": "der Form- oder Verfahrensmangel ist gegenüber der Hochschule vorher gerügt und d",
        "hint": null
       },
@@ -7712,7 +7809,7 @@
        "method": "langid:stopwords",
        "page": 22,
        "object": null,
-       "element": "LBody #450 1376 0 R (Document/Sect/Sect/Sect/L/LI/LBody)",
+       "element": "LBody #462 1282 0 R (Document/Sect/Sect/Sect/L/LI/LBody)",
        "evidence": "der Form- oder Verfahrensmangel ist gegenüber der Hochschule vorher gerügt und d",
        "hint": null
       },
@@ -7722,7 +7819,7 @@
        "method": "langid:stopwords",
        "page": 23,
        "object": null,
-       "element": "LBody #478 1404 0 R (Document/Sect/Sect/Sect/L/LI/LBody)",
+       "element": "LBody #490 1310 0 R (Document/Sect/Sect/Sect/L/LI/LBody)",
        "evidence": "Das Studium nach dieser Prüfungsordnung kann letztmalig im Wintersemester 2027/2",
        "hint": null
       },
@@ -7732,7 +7829,7 @@
        "method": "langid:stopwords",
        "page": 24,
        "object": null,
-       "element": "LBody #495 1230 0 R (Document/Sect/Sect/L/LI/LBody)",
+       "element": "LBody #507 1138 0 R (Document/Sect/Sect/L/LI/LBody)",
        "evidence": "der Form- oder Verfahrensmangel ist gegenüber der Hochschule vorher gerügt und d",
        "hint": null
       },
@@ -7742,7 +7839,7 @@
        "method": "langid:stopwords",
        "page": 25,
        "object": null,
-       "element": "LBody #505 1240 0 R (Document/Sect/Sect/L/LI/LBody)",
+       "element": "LBody #517 1148 0 R (Document/Sect/Sect/L/LI/LBody)",
        "evidence": "Ordnung zur Änderung der Prüfungsordnung für die Studiengänge „Musik und Vermitt",
        "hint": null
       },
@@ -7752,7 +7849,7 @@
        "method": "langid:stopwords",
        "page": 25,
        "object": null,
-       "element": "P #509 1244 0 R (Document/Sect/Sect/P)",
+       "element": "P #521 1152 0 R (Document/Sect/Sect/P)",
        "evidence": "Die Prüfungsordnung für die Studiengänge Musik und Vermittlung“ „Musik und Kreat",
        "hint": null
       }
@@ -7772,7 +7869,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "UND-01-S1",
@@ -7781,7 +7879,7 @@
      "test_type": "S",
      "implementation": "semantic:language",
      "status": "pass",
-     "score": 1.0,
+     "score": 0.8333,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -7796,27 +7894,27 @@
       "coverage": 0.0259,
       "items": [
        {
-        "item_id": "elem#162",
-        "page": 8,
-        "element": "LBody #162 1481 0 R (Document/Sect/Sect/Sect/L/LI/LBody)",
+        "item_id": "elem#5",
+        "page": 1,
+        "element": "P #5 1321 0 R (Document/Sect/P)",
         "status": "scored",
-        "median": 4.0,
+        "median": 2.0,
         "scores": [
-         4
+         2
         ],
         "score_range": 0,
-        "rationale": "Die Passage ist in deutscher Sprache verfasst und die wirksame Sprachangabe ist 'de', was inhaltlich korrekt ist.",
-        "evidence": "Wirksame Sprachangabe: de; Text: 'bei der öffentlichen Bekanntmachung der Ordnung ist auf die Rechtsfolge des Rügeausschlusses nicht hingewiesen worden.'",
-        "confidence": 0.95,
+        "rationale": "Die wirksame Sprachangabe ist 'de' für die gesamte Passage, aber der Text enthält den englischen Ausdruck 'Bachelor of Music', der nicht separat als englisch ausgezeichnet ist. Somit liegt ein unausgezeichneter Mischtext vor, was einer teilweise korrekten Sprachauszeichnung entspricht.",
+        "evidence": "Text: '...Bachelor of Music – Musik und Kre- 3 515 ativität...' mit wirksamer Sprachangabe 'de'",
+        "confidence": 0.8,
         "reason": null,
         "method": "genai",
         "runs": 1,
-        "borderline": false
+        "borderline": true
        },
        {
-        "item_id": "elem#357",
-        "page": 17,
-        "element": "P #357 1678 0 R (Document/Sect/Sect/Sect/P)",
+        "item_id": "elem#196",
+        "page": 9,
+        "element": "LBody #196 1513 0 R (Document/Sect/Sect/Sect/L/LI/LBody)",
         "status": "scored",
         "median": 4.0,
         "scores": [
@@ -7832,18 +7930,18 @@
         "borderline": false
        },
        {
-        "item_id": "elem#459",
-        "page": 23,
-        "element": "P #459 1385 0 R (Document/Sect/P)",
+        "item_id": "elem#383",
+        "page": 18,
+        "element": "LBody #383 1702 0 R (Document/Sect/Sect/Sect/L/LI/LBody)",
         "status": "scored",
         "median": 4.0,
         "scores": [
          4
         ],
         "score_range": 0,
-        "rationale": "Die Passage ist vollständig in deutscher Sprache verfasst und die wirksame Sprachangabe ist 'de', was inhaltlich korrekt ist. Es gibt keine Anzeichen für falsche oder fehlende Sprachauszeichnungen.",
-        "evidence": "Wirksame Sprachangabe: de; Text: 'Aufgrund des §§ 2 Abs. 4, 64 des Gesetzes über die Hochschulen des Landes Nordrhein-Westfalen ...'",
-        "confidence": 1.0,
+        "rationale": "Die Passage ist in deutscher Sprache verfasst und die wirksame Sprachangabe ist 'de', was inhaltlich korrekt ist.",
+        "evidence": "Wirksame Sprachangabe: de; Text: 'bei der öffentlichen Bekanntmachung der Ordnung ist auf die Rechtsfolge des Rügeausschlusses nicht hingewiesen worden.'",
+        "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
@@ -7867,7 +7965,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "UND-01-V1",
@@ -7948,7 +8047,8 @@
        "8.4.4"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -7977,9 +8077,9 @@
    "discrepancies": [],
    "applicable": true,
    "tested": true,
-   "status": "pass",
+   "status": "fail",
    "t_score": null,
-   "s_score": 0.8333,
+   "s_score": 0.6667,
    "rules": [
     {
      "rule_id": "UND-02-S1",
@@ -7987,8 +8087,8 @@
      "title": "Zahlen, Daten und Einheiten sind eindeutig",
      "test_type": "S",
      "implementation": "semantic:numeric",
-     "status": "pass",
-     "score": 0.8333,
+     "status": "fail",
+     "score": 0.6667,
      "instances": {
       "pass": 0,
       "fail": 0,
@@ -8003,8 +8103,8 @@
       "coverage": 0.0291,
       "items": [
        {
-        "item_id": "p7:61",
-        "page": 7,
+        "item_id": "p1:8",
+        "page": 1,
         "element": null,
         "status": "scored",
         "median": 4.0,
@@ -8012,17 +8112,17 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Die Datumsangaben sind im Format TT.MM.JJJJ eindeutig, es gibt keine Einheiten oder Dezimaltrennzeichen, und die Bezugsgrößen sind klar.",
-        "evidence": "07.09.2020 und 30.09.2026",
-        "confidence": 1.0,
+        "rationale": "Die Datumsangaben sind im Format TT.MM.JJJJ eindeutig, es gibt keine Einheiten oder Dezimaltrennzeichen, die mehrdeutig sein könnten. Die Zahl 3529 ist als Aktenzeichen oder ähnliches eindeutig.",
+        "evidence": "07.09.2020 und 09.06.2026",
+        "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        },
        {
-        "item_id": "p16:147",
-        "page": 16,
+        "item_id": "p15:138",
+        "page": 15,
         "element": null,
         "status": "scored",
         "median": 4.0,
@@ -8030,31 +8130,31 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Das Datum ist im deutschen Format TT.MM.JJJJ eindeutig als 9. Juni 2026 interpretierbar. Es gibt keine Einheiten, Dezimaltrennzeichen oder Bezugsgrößen, die Mehrdeutigkeit verursachen könnten.",
-        "evidence": "09.06.2026",
-        "confidence": 1.0,
+        "rationale": "Die Datumsangaben sind im Format TT.MM.JJJJ eindeutig und lassen keine Mehrdeutigkeit zu. Es gibt keine Einheiten oder Dezimaltrennzeichen, die unklar sein könnten.",
+        "evidence": "03.11.2017 und 30.09.2026",
+        "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
         "borderline": false
        },
        {
-        "item_id": "p21:192",
-        "page": 21,
+        "item_id": "p25:237",
+        "page": 25,
         "element": null,
         "status": "scored",
-        "median": 2.0,
+        "median": 0.0,
         "scores": [
-         2
+         0
         ],
         "score_range": 0,
-        "rationale": "Das Datum 07.09.2020 ist im Format TT.MM.JJJJ eindeutig, jedoch ist die Zahl 1222 ohne Kontext nicht klar als Jahreszahl oder Nummer erkennbar, was eine Unschärfe in der Eindeutigkeit der Zahlenangaben erzeugt.",
-        "evidence": "Zahl '1222)' und Datum '07.09.2020'",
-        "confidence": 0.8,
+        "rationale": "Der Satz enthält zwar das eindeutige Datum 'September 2004', aber die Zahl '1' ist ohne Einheit, Bezugsgröße oder Kontext. Es ist nicht bestimmbar, ob es sich um eine Menge, eine Nummer, einen Betrag oder eine Aufzählung handelt. Die Gesamtbedeutung des Satzes ist daher mehrdeutig.",
+        "evidence": "'September 2004 wird folgendermaßen geändert: 1.' – Die Zahl '1' steht isoliert und ohne erkennbare Einheit oder Bezug.",
+        "confidence": 0.9,
         "reason": null,
         "method": "genai",
         "runs": 1,
-        "borderline": true
+        "borderline": false
        }
       ],
       "reason": null,
@@ -8069,11 +8169,12 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": "plausible_risk",
+     "resolved_by": null
     }
    ],
    "action_hints": [],
-   "assessment": "met"
+   "assessment": "minor"
   },
   {
    "id": "UND-03",
@@ -8283,7 +8384,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "UND-03-D2",
@@ -8324,7 +8426,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "UND-03-D3",
@@ -8508,7 +8611,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "UND-03-S1",
@@ -8532,8 +8636,8 @@
       "coverage": 0.1154,
       "items": [
        {
-        "item_id": "page 2",
-        "page": 2,
+        "item_id": "page 1",
+        "page": 1,
         "element": null,
         "status": "scored",
         "median": 4.0,
@@ -8541,8 +8645,26 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Alle diakritischen Zeichen (Umlaute) sind im extrahierten Text korrekt und vollständig vorhanden und entsprechen dem Seitenbild. Es wurden keine fehlenden oder falschen Diakritika festgestellt.",
-        "evidence": "Korrekte Darstellung von Wörtern wie „Prüfungsordnung“, „Änderung“, „Münster“, „Westfälischen“, „Universität“, „September“ und „Kreativität“.",
+        "rationale": "Alle diakritischen Zeichen (Umlaute) sind im extrahierten Text korrekt und vollständig vorhanden und entsprechen dem Seitenbild. Es wurden keine Fehler oder Auslassungen festgestellt.",
+        "evidence": "Korrekte Umlaute in Wörtern wie 'Änderung', 'Prüfungsordnung', 'Kreativität' und 'Münster'.",
+        "confidence": 0.95,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       },
+       {
+        "item_id": "page 13",
+        "page": 13,
+        "element": null,
+        "status": "scored",
+        "median": 4.0,
+        "scores": [
+         4
+        ],
+        "score_range": 0,
+        "rationale": "Alle diakritischen Zeichen (Umlaute und ß) sind im extrahierten Text korrekt und vollständig vorhanden und entsprechen dem Seitenbild. Es wurden keine Fehler oder Auslassungen festgestellt.",
+        "evidence": "Korrekte Darstellung von Wörtern wie „Änderung“, „Prüfungsordnung“, „Universität“, „Münster“ und „Außerkrafttreten“ mit allen Umlauten und ß.",
         "confidence": 1.0,
         "reason": null,
         "method": "genai",
@@ -8550,8 +8672,8 @@
         "borderline": false
        },
        {
-        "item_id": "page 14",
-        "page": 14,
+        "item_id": "page 20",
+        "page": 20,
         "element": null,
         "status": "scored",
         "median": 4.0,
@@ -8559,27 +8681,9 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Alle diakritischen Zeichen (Umlaute und ß) sind im extrahierten Text korrekt und vollständig vorhanden und entsprechen dem Seitenbild.",
-        "evidence": "Beispiele: 'gemäß', 'ordnungsgemäß', 'öffentlichen', 'Rügeausschlusses', 'Münster' – alle mit korrekten Umlauten.",
-        "confidence": 0.99,
-        "reason": null,
-        "method": "genai",
-        "runs": 1,
-        "borderline": false
-       },
-       {
-        "item_id": "page 25",
-        "page": 25,
-        "element": null,
-        "status": "scored",
-        "median": 4.0,
-        "scores": [
-         4
-        ],
-        "score_range": 0,
-        "rationale": "Alle diakritischen Zeichen (Umlaute, ß) sind im extrahierten Text korrekt und vollständig vorhanden und entsprechen dem Seitenbild. Es wurden keine Fehler oder Auslassungen festgestellt.",
-        "evidence": "Beispiele: „Prüfungsordnung“, „Studiengänge“, „Kreativität“, „Westfälischen“, „Universität“, „Münster“, „geändert“, „Änderungsordnung“ – alle Umlaute und ß sind korrekt.",
-        "confidence": 0.95,
+        "rationale": "Alle diakritischen Zeichen im extrahierten Text sind korrekt und vollständig vorhanden; es wurden keine Fehler festgestellt.",
+        "evidence": "Umlaute wie in 'gemäß', 'ordnungsgemäß', 'Rügeausschlusses', 'Münster', 'öffentlichen', 'gerügt' und 'verkündet' sind korrekt dargestellt.",
+        "confidence": 1.0,
         "reason": null,
         "method": "genai",
         "runs": 1,
@@ -8600,7 +8704,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -8718,7 +8823,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": "confirmed"
+     "evidence_class": "confirmed",
+     "resolved_by": null
     },
     {
      "rule_id": "UND-04-S1",
@@ -8778,7 +8884,7 @@
         "borderline": false
        },
        {
-        "item_id": "abbr WWU",
+        "item_id": "abbr NRW",
         "page": null,
         "element": null,
         "status": "scored",
@@ -8787,9 +8893,9 @@
          4
         ],
         "score_range": 0,
-        "rationale": "Die Abkürzung WWU wird im Text explizit mit dem vollen Namen 'Westfälische Wilhelms-Universität' verknüpft, sodass die Bedeutung eindeutig erklärt ist.",
-        "evidence": "In der gesamten Ordnung wird der Name „Westfälische Wilhelms-Universität“ sowie die Abkürzung „WWU“ durch den Namen „Universität Münster“ ersetzt.",
-        "confidence": 1.0,
+        "rationale": "Die Abkürzung NRW ist allgemein bekannt und wird im Kontext durch die ausgeschriebene Form 'Nordrhein-Westfalen' eindeutig bestätigt.",
+        "evidence": "Text enthält 'Nordrhein-Westfalen' und 'GV. NRW.'",
+        "confidence": 0.95,
         "reason": null,
         "method": "genai",
         "runs": 1,
@@ -8810,7 +8916,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -8868,9 +8975,9 @@
       "coverage": 0.25,
       "items": [
        {
-        "item_id": "elem#194",
-        "page": 10,
-        "element": "P #194 1514 0 R (Document/Sect/Sect/Sect/P)",
+        "item_id": "elem#120",
+        "page": 6,
+        "element": "P #120 1437 0 R (Document/Sect/Sect/Sect/P)",
         "status": "scored",
         "median": 2.0,
         "scores": [
@@ -8886,9 +8993,9 @@
         "borderline": true
        },
        {
-        "item_id": "elem#358",
-        "page": 18,
-        "element": "P #358 1679 0 R (Document/Sect/Sect/Sect/P)",
+        "item_id": "elem#329",
+        "page": 16,
+        "element": "P #329 1648 0 R (Document/Sect/Sect/Sect/P)",
         "status": "scored",
         "median": 2.0,
         "scores": [
@@ -8904,9 +9011,9 @@
         "borderline": true
        },
        {
-        "item_id": "elem#440",
+        "item_id": "elem#452",
         "page": 22,
-        "element": "P #440 1366 0 R (Document/Sect/Sect/Sect/P)",
+        "element": "P #452 1272 0 R (Document/Sect/Sect/Sect/P)",
         "status": "scored",
         "median": 2.0,
         "scores": [
@@ -8934,7 +9041,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": "plausible_risk"
+     "evidence_class": "plausible_risk",
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -9019,7 +9127,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": "plausible_risk"
+     "evidence_class": "plausible_risk",
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -9097,7 +9206,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "UND-07-S1",
@@ -9133,7 +9243,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -9214,7 +9325,8 @@
        "Annex B.3 (I)"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "UND-08-S1",
@@ -9253,7 +9365,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "UND-08-V1",
@@ -9294,7 +9407,8 @@
        "8.10.2.3"
       ]
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -9375,7 +9489,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "UND-09-S1",
@@ -9413,7 +9528,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -9491,7 +9607,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "UND-10-S1",
@@ -9527,7 +9644,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -9604,7 +9722,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "ROB-01-V1",
@@ -9644,7 +9763,8 @@
       ],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -9718,7 +9838,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     },
     {
      "rule_id": "ROB-02-S1",
@@ -9755,7 +9876,8 @@
       "pdfua2": [],
       "wtpdf": []
      },
-     "evidence_class": null
+     "evidence_class": null,
+     "resolved_by": null
     }
    ],
    "action_hints": [],
@@ -9924,7 +10046,7 @@
     "failed": 1,
     "description": "The value of \"pdfuaid:part\" shall be the part number of the International Standard to which the file conforms",
     "contexts": [
-     "root/document[0]/metadata[0](261 0 obj PDMetadata)/XMPPackage[0]/PDFUAIdentification[0]"
+     "root/document[0]/metadata[0](263 0 obj PDMetadata)/XMPPackage[0]/PDFUAIdentification[0]"
     ],
     "reason": "Konformitätskennzeichnung (pdfuaid) – keine der 43 Anforderungen; Status separat berichtet"
    },
@@ -9956,7 +10078,7 @@
     "failed": 1,
     "description": "The value of \"pdfuaid:rev\" shall be \"2024\"",
     "contexts": [
-     "root/document[0]/metadata[0](261 0 obj PDMetadata)/XMPPackage[0]/PDFUAIdentification[0]"
+     "root/document[0]/metadata[0](263 0 obj PDMetadata)/XMPPackage[0]/PDFUAIdentification[0]"
     ],
     "reason": "Konformitätskennzeichnung (pdfuaid) – keine der 43 Anforderungen; Status separat berichtet"
    },
@@ -10048,19 +10170,19 @@
   "independence_warning": null,
   "warnings": [],
   "totals": {
-   "calls": 6,
-   "cached_responses": 38,
-   "invalid_outputs": 1,
-   "input_tokens": 8177,
-   "output_tokens": 4945,
+   "calls": 10,
+   "cached_responses": 32,
+   "invalid_outputs": 8,
+   "input_tokens": 11896,
+   "output_tokens": 7658,
    "cost_usd": 0,
-   "credits": 0.00252938,
-   "unigpt_reported_cost": 0.0081119,
+   "credits": 0.00380968,
+   "unigpt_reported_cost": 0.011878,
    "proxy_cost_by_unit": {},
-   "items_genai": 44,
+   "items_genai": 42,
    "items_deterministic": 0,
    "items_repeated": 0,
-   "items_borderline": 13
+   "items_borderline": 9
   },
   "calls": [
    {
@@ -10161,8 +10283,80 @@
    },
    {
     "rule": "PER-08-S1",
-    "rule_version": "1.2.0",
-    "item": "page 7",
+    "rule_version": "1.3.0",
+    "item": "page 1",
+    "run": 0,
+    "status": "ok",
+    "cached": false,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 482,
+     "credits": 0.00032116,
+     "unigpt_reported_cost": 0.0010317999999999998
+    },
+    "input_tokens": 1114,
+    "output_tokens": 590,
+    "cost_usd": 0.0,
+    "latency_s": 5.059,
+    "prompt_version": "eval-template-1.1/1.3"
+   },
+   {
+    "rule": "PER-08-S1",
+    "rule_version": "1.3.0",
+    "item": "page 11",
+    "run": 0,
+    "status": "ok",
+    "cached": false,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 389,
+     "credits": 0.00032914,
+     "unigpt_reported_cost": 0.0010603
+    },
+    "input_tokens": 1251,
+    "output_tokens": 550,
+    "cost_usd": 0.0,
+    "latency_s": 5.155,
+    "prompt_version": "eval-template-1.1/1.3"
+   },
+   {
+    "rule": "PER-08-S1",
+    "rule_version": "1.3.0",
+    "item": "page 17",
+    "run": 0,
+    "status": "ok",
+    "cached": false,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 346,
+     "credits": 0.00032312,
+     "unigpt_reported_cost": 0.0010387999999999999
+    },
+    "input_tokens": 1250,
+    "output_tokens": 529,
+    "cost_usd": 0.0,
+    "latency_s": 4.981,
+    "prompt_version": "eval-template-1.1/1.3"
+   },
+   {
+    "rule": "PER-09-S1",
+    "rule_version": "1.0.0",
+    "item": "page 3",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -10171,21 +10365,20 @@
      "temperature": 0.0,
      "max_tokens": 4000,
      "response_format": "json_object",
-     "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 364,
-     "credits": 0.00032634,
-     "unigpt_reported_cost": 0.0008198999999999999
+     "reasoning_tokens": 929,
+     "credits": 0.00051002,
+     "unigpt_reported_cost": 0.0022826
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 3.216,
-    "prompt_version": "eval-template-1.1/1.2"
+    "latency_s": 6.064,
+    "prompt_version": "eval-template-1.1/1.0"
    },
    {
-    "rule": "PER-08-S1",
-    "rule_version": "1.2.0",
+    "rule": "PER-09-S1",
+    "rule_version": "1.0.0",
     "item": "page 13",
     "run": 0,
     "status": "ok",
@@ -10195,70 +10388,21 @@
      "temperature": 0.0,
      "max_tokens": 4000,
      "response_format": "json_object",
-     "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 2744,
-     "credits": 0.00099778,
-     "unigpt_reported_cost": 0.0034482999999999996
+     "reasoning_tokens": 779,
+     "credits": 0.00044296,
+     "unigpt_reported_cost": 0.0020185999999999997
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 24.869,
-    "prompt_version": "eval-template-1.1/1.2"
-   },
-   {
-    "rule": "PER-08-S1",
-    "rule_version": "1.2.0",
-    "item": "page 21",
-    "run": 0,
-    "status": "ok",
-    "cached": true,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "reasoning_effort": "not sent (model default)",
-     "finish_reason": "stop",
-     "reasoning_tokens": 1338,
-     "credits": 0.00059724,
-     "unigpt_reported_cost": 0.0020177999999999997
-    },
-    "input_tokens": 0,
-    "output_tokens": 0,
-    "cost_usd": 0.0,
-    "latency_s": 10.55,
-    "prompt_version": "eval-template-1.1/1.2"
-   },
-   {
-    "rule": "PER-09-S1",
-    "rule_version": "1.0.0",
-    "item": "page 5",
-    "run": 0,
-    "status": "ok",
-    "cached": true,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "reasoning_effort": "not sent (model default)",
-     "finish_reason": "stop",
-     "reasoning_tokens": 878,
-     "credits": 0.0004739,
-     "unigpt_reported_cost": 0.0015772999999999998
-    },
-    "input_tokens": 0,
-    "output_tokens": 0,
-    "cost_usd": 0.0,
-    "latency_s": 7.524,
+    "latency_s": 3.988,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "PER-09-S1",
     "rule_version": "1.0.0",
-    "item": "page 11",
+    "item": "page 23",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -10267,138 +10411,20 @@
      "temperature": 0.0,
      "max_tokens": 4000,
      "response_format": "json_object",
-     "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 953,
-     "credits": 0.00050708,
-     "unigpt_reported_cost": 0.0016958
+     "reasoning_tokens": 194,
+     "credits": 0.00030394,
+     "unigpt_reported_cost": 0.0015505999999999999
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 6.079,
-    "prompt_version": "eval-template-1.1/1.0"
-   },
-   {
-    "rule": "PER-09-S1",
-    "rule_version": "1.0.0",
-    "item": "page 22",
-    "run": 0,
-    "status": "ok",
-    "cached": true,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "reasoning_effort": "not sent (model default)",
-     "finish_reason": "stop",
-     "reasoning_tokens": 2086,
-     "credits": 0.0007812,
-     "unigpt_reported_cost": 0.0026747999999999997
-    },
-    "input_tokens": 0,
-    "output_tokens": 0,
-    "cost_usd": 0.0,
-    "latency_s": 10.757,
+    "latency_s": 2.046,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "PER-10-S1",
-    "rule_version": "1.0.0",
-    "item": "page 1",
-    "run": 0,
-    "status": "ok",
-    "cached": true,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "finish_reason": "stop",
-     "reasoning_tokens": 866,
-     "credits": 0.00041846,
-     "unigpt_reported_cost": 0.0015241999999999999
-    },
-    "input_tokens": 0,
-    "output_tokens": 0,
-    "cost_usd": 0.0,
-    "latency_s": 4.268,
-    "prompt_version": "eval-template-1.1/1.0"
-   },
-   {
-    "rule": "PER-10-S1",
-    "rule_version": "1.0.0",
-    "item": "page 11",
-    "run": 0,
-    "status": "ok",
-    "cached": true,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "finish_reason": "stop",
-     "reasoning_tokens": 2307,
-     "credits": 0.00082894,
-     "unigpt_reported_cost": 0.0027958
-    },
-    "input_tokens": 0,
-    "output_tokens": 0,
-    "cost_usd": 0.0,
-    "latency_s": 10.17,
-    "prompt_version": "eval-template-1.1/1.0"
-   },
-   {
-    "rule": "PER-10-S1",
-    "rule_version": "1.0.0",
-    "item": "page 22",
-    "run": 0,
-    "status": "ok",
-    "cached": true,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "finish_reason": "stop",
-     "reasoning_tokens": 1810,
-     "credits": 0.00068432,
-     "unigpt_reported_cost": 0.0027146
-    },
-    "input_tokens": 0,
-    "output_tokens": 0,
-    "cost_usd": 0.0,
-    "latency_s": 9.057,
-    "prompt_version": "eval-template-1.1/1.0"
-   },
-   {
-    "rule": "PER-11-S1",
-    "rule_version": "1.0.0",
-    "item": "page 1",
-    "run": 0,
-    "status": "ok",
-    "cached": true,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "reasoning_effort": "not sent (model default)",
-     "finish_reason": "stop",
-     "reasoning_tokens": 2706,
-     "credits": 0.00098868,
-     "unigpt_reported_cost": 0.0034158
-    },
-    "input_tokens": 0,
-    "output_tokens": 0,
-    "cost_usd": 0.0,
-    "latency_s": 20.602,
-    "prompt_version": "eval-template-1.1/1.0"
-   },
-   {
-    "rule": "PER-11-S1",
-    "item": "page 15",
+    "item": "page 8",
     "run": 0,
     "attempt": 0,
     "status": "invalid",
@@ -10406,9 +10432,9 @@
     "model": "DeepSeek-V4-Flash"
    },
    {
-    "rule": "PER-11-S1",
-    "rule_version": "1.0.0",
-    "item": "page 15",
+    "rule": "PER-10-S1",
+    "rule_version": "1.1.0",
+    "item": "page 8",
     "run": 0,
     "status": "ok",
     "cached": false,
@@ -10419,20 +10445,74 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 756,
-     "credits": 0.0004032,
-     "unigpt_reported_cost": 0.0010944
+     "reasoning_tokens": 1153,
+     "credits": 0.0005236,
+     "unigpt_reported_cost": 0.0017548
     },
-    "input_tokens": 1044,
-    "output_tokens": 918,
+    "input_tokens": 1056,
+    "output_tokens": 1342,
     "cost_usd": 0.0,
-    "latency_s": 4.123,
-    "prompt_version": "eval-template-1.1/1.0"
+    "latency_s": 10.908,
+    "prompt_version": "eval-template-1.1/1.1"
+   },
+   {
+    "rule": "PER-10-S1",
+    "item": "page 17",
+    "run": 0,
+    "attempt": 0,
+    "status": "invalid",
+    "error": "TruncatedReply: Antwort bei max_tokens=4000 abgeschnitten (finish_reason=length)",
+    "model": "DeepSeek-V4-Flash"
+   },
+   {
+    "rule": "PER-10-S1",
+    "item": "page 17",
+    "run": 0,
+    "attempt": 1,
+    "status": "invalid",
+    "error": "TruncatedReply: Antwort bei max_tokens=8000 abgeschnitten (finish_reason=length)",
+    "model": "DeepSeek-V4-Flash"
+   },
+   {
+    "rule": "PER-10-S1",
+    "item": "page 17",
+    "run": 0,
+    "attempt": 2,
+    "status": "invalid",
+    "error": "TruncatedReply: Antwort bei max_tokens=16000 abgeschnitten (finish_reason=length)",
+    "model": "DeepSeek-V4-Flash"
+   },
+   {
+    "rule": "PER-10-S1",
+    "item": "page 23",
+    "run": 0,
+    "attempt": 0,
+    "status": "invalid",
+    "error": "TruncatedReply: Antwort bei max_tokens=4000 abgeschnitten (finish_reason=length)",
+    "model": "DeepSeek-V4-Flash"
+   },
+   {
+    "rule": "PER-10-S1",
+    "item": "page 23",
+    "run": 0,
+    "attempt": 1,
+    "status": "invalid",
+    "error": "TruncatedReply: Antwort bei max_tokens=8000 abgeschnitten (finish_reason=length)",
+    "model": "DeepSeek-V4-Flash"
+   },
+   {
+    "rule": "PER-10-S1",
+    "item": "page 23",
+    "run": 0,
+    "attempt": 2,
+    "status": "invalid",
+    "error": "TruncatedReply: Antwort bei max_tokens=16000 abgeschnitten (finish_reason=length)",
+    "model": "DeepSeek-V4-Flash"
    },
    {
     "rule": "PER-11-S1",
     "rule_version": "1.0.0",
-    "item": "page 24",
+    "item": "page 9",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -10443,14 +10523,62 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 372,
-     "credits": 0.00027622,
-     "unigpt_reported_cost": 0.0008713
+     "reasoning_tokens": 1137,
+     "credits": 0.00051604,
+     "unigpt_reported_cost": 0.0017277999999999998
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 3.812,
+    "latency_s": 7.877,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "PER-11-S1",
+    "rule_version": "1.0.0",
+    "item": "page 12",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 163,
+     "credits": 0.00021966,
+     "unigpt_reported_cost": 0.0006693
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 1.601,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "PER-11-S1",
+    "rule_version": "1.0.0",
+    "item": "page 25",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 1512,
+     "credits": 0.00062874,
+     "unigpt_reported_cost": 0.0021303
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 7.352,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
@@ -10527,7 +10655,7 @@
    {
     "rule": "PER-19-S1",
     "rule_version": "1.3.0",
-    "item": "page 1",
+    "item": "page 2",
     "run": 0,
     "status": "ok",
     "cached": false,
@@ -10538,20 +10666,53 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 329,
-     "credits": 0.00043974,
-     "unigpt_reported_cost": 0.0014552999999999999
+     "reasoning_tokens": 722,
+     "credits": 0.00046242,
+     "unigpt_reported_cost": 0.0015363
     },
-    "input_tokens": 2091,
-    "output_tokens": 525,
+    "input_tokens": 1721,
+    "output_tokens": 791,
     "cost_usd": 0.0,
-    "latency_s": 3.728,
+    "latency_s": 5.225,
+    "prompt_version": "eval-template-1.1/1.4"
+   },
+   {
+    "rule": "PER-19-S1",
+    "item": "page 15",
+    "run": 0,
+    "attempt": 0,
+    "status": "invalid",
+    "error": "TruncatedReply: Antwort bei max_tokens=4000 abgeschnitten (finish_reason=length)",
+    "model": "DeepSeek-V4-Flash"
+   },
+   {
+    "rule": "PER-19-S1",
+    "rule_version": "1.3.0",
+    "item": "page 15",
+    "run": 0,
+    "status": "ok",
+    "cached": false,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 8000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 312,
+     "credits": 0.00038304,
+     "unigpt_reported_cost": 0.0006768
+    },
+    "input_tokens": 1964,
+    "output_tokens": 386,
+    "cost_usd": 0.0,
+    "latency_s": 3.278,
     "prompt_version": "eval-template-1.1/1.4"
    },
    {
     "rule": "PER-19-S1",
     "rule_version": "1.3.0",
-    "item": "page 11",
+    "item": "page 24",
     "run": 0,
     "status": "ok",
     "cached": false,
@@ -10562,38 +10723,14 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 572,
-     "credits": 0.00047768,
-     "unigpt_reported_cost": 0.0015907999999999999
-    },
-    "input_tokens": 1944,
-    "output_tokens": 734,
-    "cost_usd": 0.0,
-    "latency_s": 3.937,
-    "prompt_version": "eval-template-1.1/1.4"
-   },
-   {
-    "rule": "PER-19-S1",
-    "rule_version": "1.3.0",
-    "item": "page 22",
-    "run": 0,
-    "status": "ok",
-    "cached": false,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "reasoning_effort": "not sent (model default)",
-     "finish_reason": "stop",
-     "reasoning_tokens": 2096,
-     "credits": 0.00087304,
-     "unigpt_reported_cost": 0.0030028
+     "reasoning_tokens": 393,
+     "credits": 0.0004032,
+     "unigpt_reported_cost": 0.0013248
     },
     "input_tokens": 1852,
-    "output_tokens": 2192,
+    "output_tokens": 514,
     "cost_usd": 0.0,
-    "latency_s": 10.572,
+    "latency_s": 4.316,
     "prompt_version": "eval-template-1.1/1.4"
    },
    {
@@ -10646,7 +10783,7 @@
    {
     "rule": "OPE-06-S1",
     "rule_version": "1.0.0",
-    "item": "heading#106",
+    "item": "heading#58",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -10656,20 +10793,20 @@
      "max_tokens": 4000,
      "response_format": "json_object",
      "finish_reason": "stop",
-     "reasoning_tokens": 107,
-     "credits": 0.000147,
-     "unigpt_reported_cost": 0.0006425999999999999
+     "reasoning_tokens": 74,
+     "credits": 0.00012236,
+     "unigpt_reported_cost": 0.0005126
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 1.007,
+    "latency_s": 0.965,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "OPE-06-S1",
     "rule_version": "1.0.0",
-    "item": "heading#192",
+    "item": "heading#278",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -10679,23 +10816,23 @@
      "max_tokens": 4000,
      "response_format": "json_object",
      "finish_reason": "stop",
-     "reasoning_tokens": 107,
-     "credits": 0.000147,
-     "unigpt_reported_cost": 0.0006425999999999999
+     "reasoning_tokens": 73,
+     "credits": 0.0001428,
+     "unigpt_reported_cost": 0.0005846
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 1.007,
+    "latency_s": 1.11,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "OPE-06-S1",
     "rule_version": "1.0.0",
-    "item": "heading#508",
+    "item": "heading#391",
     "run": 0,
     "status": "ok",
-    "cached": false,
+    "cached": true,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
@@ -10703,14 +10840,14 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 95,
-     "credits": 0.00013384,
-     "unigpt_reported_cost": 0.00036279999999999993
+     "reasoning_tokens": 64,
+     "credits": 0.00011816,
+     "unigpt_reported_cost": 0.0003068
     },
-    "input_tokens": 652,
-    "output_tokens": 152,
+    "input_tokens": 0,
+    "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 1.47,
+    "latency_s": 0.852,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
@@ -10740,30 +10877,31 @@
    {
     "rule": "UND-01-S1",
     "rule_version": "1.0.0",
-    "item": "elem#162",
+    "item": "elem#5",
     "run": 0,
     "status": "ok",
-    "cached": true,
+    "cached": false,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
      "max_tokens": 4000,
      "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 135,
-     "credits": 0.00013944,
-     "unigpt_reported_cost": 0.0005386
+     "reasoning_tokens": 1651,
+     "credits": 0.0005754,
+     "unigpt_reported_cost": 0.0019398
     },
-    "input_tokens": 0,
-    "output_tokens": 0,
+    "input_tokens": 562,
+    "output_tokens": 1774,
     "cost_usd": 0.0,
-    "latency_s": 1.091,
+    "latency_s": 14.049,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "UND-01-S1",
     "rule_version": "1.0.0",
-    "item": "elem#357",
+    "item": "elem#196",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -10786,7 +10924,7 @@
    {
     "rule": "UND-01-S1",
     "rule_version": "1.0.0",
-    "item": "elem#459",
+    "item": "elem#383",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -10796,20 +10934,44 @@
      "max_tokens": 4000,
      "response_format": "json_object",
      "finish_reason": "stop",
-     "reasoning_tokens": 109,
-     "credits": 0.00015148,
-     "unigpt_reported_cost": 0.0006275999999999999
+     "reasoning_tokens": 135,
+     "credits": 0.00013944,
+     "unigpt_reported_cost": 0.0005386
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 1.122,
+    "latency_s": 1.091,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "UND-02-S1",
     "rule_version": "1.0.0",
-    "item": "p7:61",
+    "item": "p1:8",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 584,
+     "credits": 0.00026754,
+     "unigpt_reported_cost": 0.0008403
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 6.71,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "UND-02-S1",
+    "rule_version": "1.0.0",
+    "item": "p15:138",
     "run": 0,
     "status": "ok",
     "cached": false,
@@ -10820,43 +10982,44 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 350,
-     "credits": 0.00020188,
-     "unigpt_reported_cost": 0.0006058
+     "reasoning_tokens": 401,
+     "credits": 0.00021812,
+     "unigpt_reported_cost": 0.0006638
     },
-    "input_tokens": 594,
-    "output_tokens": 424,
+    "input_tokens": 598,
+    "output_tokens": 480,
     "cost_usd": 0.0,
-    "latency_s": 2.249,
+    "latency_s": 3.676,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "UND-02-S1",
     "rule_version": "1.0.0",
-    "item": "p16:147",
+    "item": "p25:237",
     "run": 0,
     "status": "ok",
-    "cached": true,
+    "cached": false,
     "model": "DeepSeek-V4-Flash",
     "params": {
      "temperature": 0.0,
      "max_tokens": 4000,
      "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 255,
-     "credits": 0.00016856,
-     "unigpt_reported_cost": 0.0006355999999999999
+     "reasoning_tokens": 563,
+     "credits": 0.00027048,
+     "unigpt_reported_cost": 0.0008508000000000001
     },
-    "input_tokens": 0,
-    "output_tokens": 0,
+    "input_tokens": 528,
+    "output_tokens": 702,
     "cost_usd": 0.0,
-    "latency_s": 1.433,
+    "latency_s": 6.04,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
-    "rule": "UND-02-S1",
+    "rule": "UND-03-S1",
     "rule_version": "1.0.0",
-    "item": "p21:192",
+    "item": "page 1",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -10867,20 +11030,44 @@
      "response_format": "json_object",
      "reasoning_effort": "not sent (model default)",
      "finish_reason": "stop",
-     "reasoning_tokens": 887,
-     "credits": 0.00035728,
-     "unigpt_reported_cost": 0.0011608
+     "reasoning_tokens": 476,
+     "credits": 0.00035434,
+     "unigpt_reported_cost": 0.0011503
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 8.501,
+    "latency_s": 2.89,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "UND-03-S1",
     "rule_version": "1.0.0",
-    "item": "page 2",
+    "item": "page 13",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 1089,
+     "credits": 0.00051576,
+     "unigpt_reported_cost": 0.0017267999999999997
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 5.501,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "UND-03-S1",
+    "rule_version": "1.0.0",
+    "item": "page 20",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -10890,60 +11077,14 @@
      "max_tokens": 4000,
      "response_format": "json_object",
      "finish_reason": "stop",
-     "reasoning_tokens": 195,
-     "credits": 0.00023366,
-     "unigpt_reported_cost": 0.0011266
+     "reasoning_tokens": 1812,
+     "credits": 0.00070056,
+     "unigpt_reported_cost": 0.0028596
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 1.788,
-    "prompt_version": "eval-template-1.1/1.0"
-   },
-   {
-    "rule": "UND-03-S1",
-    "rule_version": "1.0.0",
-    "item": "page 14",
-    "run": 0,
-    "status": "ok",
-    "cached": true,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "finish_reason": "stop",
-     "reasoning_tokens": 1813,
-     "credits": 0.0007,
-     "unigpt_reported_cost": 0.0028575999999999996
-    },
-    "input_tokens": 0,
-    "output_tokens": 0,
-    "cost_usd": 0.0,
-    "latency_s": 5.988,
-    "prompt_version": "eval-template-1.1/1.0"
-   },
-   {
-    "rule": "UND-03-S1",
-    "rule_version": "1.0.0",
-    "item": "page 25",
-    "run": 0,
-    "status": "ok",
-    "cached": true,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "finish_reason": "stop",
-     "reasoning_tokens": 577,
-     "credits": 0.0003941,
-     "unigpt_reported_cost": 0.0016472
-    },
-    "input_tokens": 0,
-    "output_tokens": 0,
-    "cost_usd": 0.0,
-    "latency_s": 4.13,
+    "latency_s": 6.035,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
@@ -10995,7 +11136,7 @@
    {
     "rule": "UND-04-S1",
     "rule_version": "1.0.0",
-    "item": "abbr WWU",
+    "item": "abbr NRW",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -11005,43 +11146,20 @@
      "max_tokens": 4000,
      "response_format": "json_object",
      "finish_reason": "stop",
-     "reasoning_tokens": 135,
-     "credits": 0.00015288,
-     "unigpt_reported_cost": 0.0006175999999999999
+     "reasoning_tokens": 589,
+     "credits": 0.0002716,
+     "unigpt_reported_cost": 0.0010426
     },
     "input_tokens": 0,
     "output_tokens": 0,
     "cost_usd": 0.0,
-    "latency_s": 1.155,
+    "latency_s": 2.864,
     "prompt_version": "eval-template-1.1/1.0"
    },
    {
     "rule": "UND-05-S1",
     "rule_version": "1.0.0",
-    "item": "elem#194",
-    "run": 0,
-    "status": "ok",
-    "cached": true,
-    "model": "DeepSeek-V4-Flash",
-    "params": {
-     "temperature": 0.0,
-     "max_tokens": 4000,
-     "response_format": "json_object",
-     "finish_reason": "stop",
-     "reasoning_tokens": 962,
-     "credits": 0.00042658,
-     "unigpt_reported_cost": 0.0016305999999999998
-    },
-    "input_tokens": 0,
-    "output_tokens": 0,
-    "cost_usd": 0.0,
-    "latency_s": 4.88,
-    "prompt_version": "eval-template-1.1/1.0"
-   },
-   {
-    "rule": "UND-05-S1",
-    "rule_version": "1.0.0",
-    "item": "elem#358",
+    "item": "elem#120",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -11064,7 +11182,30 @@
    {
     "rule": "UND-05-S1",
     "rule_version": "1.0.0",
-    "item": "elem#440",
+    "item": "elem#329",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "finish_reason": "stop",
+     "reasoning_tokens": 962,
+     "credits": 0.00042658,
+     "unigpt_reported_cost": 0.0016305999999999998
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 4.88,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "UND-05-S1",
+    "rule_version": "1.0.0",
+    "item": "elem#452",
     "run": 0,
     "status": "ok",
     "cached": true,
@@ -11111,8 +11252,8 @@
   "status": "real_model"
  },
  "methodology": {
-  "catalog_version": "2.1.0",
-  "catalog_digest": "8f2a82076f351771",
+  "catalog_version": "2.2.0",
+  "catalog_digest": "12a6498fdb447dbf",
   "rules": 116,
   "scoring_config_version": "1.6.0",
   "scoring_config_digest": "652a51acb5b5f472",
@@ -11256,8 +11397,14 @@
   "T zählt Prüfinstanzen gleich: eine einzelne fehlende Bildbeschreibung unter vielen guten senkt T kaum, ist für Betroffene aber eine Barriere; der Konformitätsstatus (jeder Core-Fail) bildet das ab.",
   "Schnelldurchlauf (--depth quick): 1 GenAI-Lauf je Item und eine kleinere Stichprobe je Regel; die Streuung der Modellurteile ist nicht geprüft. Für belastbare Werte --depth deep (adaptiv) oder full."
  ],
- "manual_review": [],
- "deterministic_digest": "133ca7037c112849a3c54f8eba45d08a8ae199f418e0210f43ab1131e099de43",
+ "manual_review": [
+  {
+   "requirement_id": "PER-10",
+   "rule_id": "PER-10-S1",
+   "reason": ""
+  }
+ ],
+ "deterministic_digest": "c0b2e881daff8d2719cc540e7004af206585b6bb784de8f9f458ed75f12193ea",
  "navigation": {
   "informative": true,
   "note": "Nicht Teil von T/S/Q und keine Anforderung aus Tabelle 3; misst Navigationshilfen für alle Lesenden.",
@@ -11297,18 +11444,19 @@
    "UND-04-D1"
   ],
   "plausible_risk": [
-   "PER-08-S1",
-   "PER-10-S1",
    "OPE-05-S1",
    "OPE-06-S1",
+   "UND-02-S1",
    "UND-05-S1",
    "UND-06-S1"
   ],
-  "unverified": [],
+  "unverified": [
+   "PER-10-S1"
+  ],
   "counts": {
    "confirmed": 1,
-   "plausible_risk": 6,
-   "unverified": 0
+   "plausible_risk": 5,
+   "unverified": 1
   },
   "note": "Belegklassen nicht bestandener Regeln: confirmed = deterministisch belegter Fehler (D-Regel oder veraPDF, bzw. S-Regel, deren bewertete Items alle deterministisch bewertet wurden); plausible_risk = Fehler nach Modellurteil (GenAI-Rubrik); unverified = nicht entscheidbar (inconclusive: Werkzeugfehler, Streuung, kein Modell, Injection-Verdacht, unvollständige Stichprobe). Die Klassen ändern keinen Score."
  }

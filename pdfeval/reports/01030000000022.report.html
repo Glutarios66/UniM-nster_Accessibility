@@ -28,7 +28,7 @@
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
 <main id="inhalt">
 <h1>Barrierefreiheitsbericht: 01030000000022.pdf</h1>
-<p class="note">Erstellt 2026-11-22T02:14:19+00:00 · pdfeval 1.0.0 · Berichtsschema 1.4.0 · SHA-256 <code>766b9ecca1e023e1…</code></p>
+<p class="note">Erstellt 2026-11-22T13:03:44+00:00 · pdfeval 1.0.0 · Berichtsschema 1.4.0 · SHA-256 <code>3d8b2953d56d24d7…</code></p>
 
 <h2 id="ergebnis">Gesamtergebnis</h2>
 <div class="kpi" role="list">
@@ -48,7 +48,7 @@
   <tr><th scope="row">Hinweise zum Score</th><td>–</td></tr>
   <tr><th scope="row">Grundlage von S</th><td>13 bewertete Items in 8 Regeln (13 GenAI, 0 deterministisch), davon 1 an der Bestehensgrenze und 0 wiederholt; 0 inconclusive</td></tr>
   <tr><th scope="row">Belegklassen</th><td>0 bestätigte Fehler, 1 plausible Risiken (Modellurteil), 0 ungeprüft<br><span class="note">Belegklassen nicht bestandener Regeln: confirmed = deterministisch belegter Fehler (D-Regel oder veraPDF, bzw. S-Regel, deren bewertete Items alle deterministisch bewertet wurden); plausible_risk = Fehler nach Modellurteil (GenAI-Rubrik); unverified = nicht entscheidbar (inconclusive: Werkzeugfehler, Streuung, kein Modell, Injection-Verdacht, unvollständige Stichprobe). Die Klassen ändern keinen Score.</span></td></tr>
-  <tr><th scope="row">GenAI-Evaluation</th><td>unigpt / DeepSeek-V4-Flash (1 Aufrufe, 12 aus Cache, 2015+1088 Tokens, 0 USD)</td></tr>
+  <tr><th scope="row">GenAI-Evaluation</th><td>unigpt / DeepSeek-V4-Flash (1 Aufrufe, 12 aus Cache, 1100+2928 Tokens, 0 USD)</td></tr>
   <tr><th scope="row">Validator</th><td>veraPDF 1.30.0; ua1: konform (0 Regeln verletzt); ua2: nicht konform (3 Regeln verletzt)</td></tr>
   </tbody>
 </table>
@@ -456,7 +456,7 @@
     
   </li>
 
-  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-08-S1</strong> (v1.2.0, S) Überschriftenebenen passen zur sichtbaren Gliederung
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-08-S1</strong> (v1.3.0, S) Überschriftenebenen passen zur sichtbaren Gliederung
     
     
     
@@ -536,23 +536,23 @@
 
 <ul>
 
-  <li><span class="status pass">✓ bestanden</span> <strong>PER-10-D1</strong> (v1.0.0, D) Fließtext ist in P-Elementen strukturiert – Score 1.00
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-10-D1</strong> (v1.1.0, D) Fließtext ist in P-Elementen strukturiert – Score 1.00
      <span class="note">[2 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
     
     
     <details><summary>Befunde (2)</summary>
-      <ul><li><span class="status pass">✓ bestanden</span> 5 P-Elemente bei 2022 Textzeichen <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> alle P-Elemente haben Inhalt <span class="note">(structural:pikepdf+pdfminer)</span></li></ul>
+      <ul><li><span class="status pass">✓ bestanden</span> 5 P-Elemente bei 2022 Zeichen Fließtext (ohne Text in Inhaltsverzeichnis, Listen, Tabellen, Überschriften) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> alle P-Elemente haben Inhalt <span class="note">(structural:pikepdf+pdfminer)</span></li></ul>
     </details>
     
   </li>
 
-  <li><span class="status pass">✓ bestanden</span> <strong>PER-10-S1</strong> (v1.0.0, S) Absatzgrenzen sind richtig gesetzt – Score 1.00
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-10-S1</strong> (v1.1.0, S) Absatzgrenzen sind richtig gesetzt – Score 1.00
     
     
     
     
     <details><summary>Semantische Items (1 von 1 geprüft)</summary>
-      <ul><li>page 1 (Seite 1): Median 4.0 aus [4] · Konfidenz 1.00 · Die Absatzgrenzen sind korrekt gesetzt: Der Titel (P1) ist von den Textabsätzen (P2-P5) getrennt, und die Absätze entsprechen den sichtbaren Absätzen im Bild. Es gibt keine fälschlich getrennten oder zusammengelegten Absätze. · Beleg: <q>P1: &#39;At Home in Exile&#39; als eigenständiger Titel; P2-P5 als separate Absätze, die im Bild durch Leerzeilen voneinander abgesetzt sind.</q></li></ul>
+      <ul><li>page 1 (Seite 1): Median 4.0 aus [4] · Konfidenz 0.90 · Die vier Textabsätze sind korrekt als separate P-Elemente getaggt; es gibt keine fälschlich getrennten oder zusammengelegten Absätze. Der Titel &#39;At Home in Exile&#39; ist als P getaggt, was ein Problem der Überschriftenstruktur darstellt, aber nicht die Absatzgrenzen betrifft. · Beleg: <q>P1: &#39;At Home in Exile&#39;, P2-P5: die vier Absätze, die den sichtbaren Absätzen entsprechen.</q></li></ul>
     </details>
   </li>
 
@@ -816,7 +816,7 @@
 
 <ul>
 
-  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-17-D1</strong> (v1.0.0, D) Keine Textauszeichnung, die sich nur durch Farbe unterscheidet
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-17-D1</strong> (v1.1.0, D) Keine Textauszeichnung, die sich nur durch Farbe unterscheidet
      <span class="note">[0 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
     
     
@@ -1296,7 +1296,7 @@
     
   </li>
 
-  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>OPE-08-S1</strong> (v1.0.0, S) Fokusreihenfolge ist logisch
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>OPE-08-S1</strong> (v1.1.0, S) Fokusreihenfolge ist logisch
     
     
     
@@ -1582,7 +1582,7 @@
     
     
     <details><summary>Semantische Items (3 von 4 geprüft)</summary>
-      <ul><li>elem#2 (Seite 1): Median 4.0 aus [4] · Konfidenz 0.90 · Der Text ist klar und verständlich formuliert, mit nachvollziehbaren Erklärungen für spezifische Begriffe. Die Satzlänge ist zwar überdurchschnittlich, aber die Struktur ist logisch und die Sprache präzise. · Beleg: <q>Mittlere Satzlänge 23.6 Wörter; Beispiel: &#39;But there was nothing for Steinkirche.&#39;</q></li><li>elem#3 (Seite 1): Median 4.0 aus [4] · Konfidenz 0.90 · Der Text ist in klarer, gut verständlicher Sprache verfasst. Die Sätze sind überwiegend kurz und prägnant, die Wortwahl ist einfach, und die wenigen Ortsnamen werden durch den Kontext ausreichend erklärt. Die mittlere Satzlänge von 16,5 Wörtern und die kurze Wortlänge von 4,4 Zeichen bestätigen eine gute Lesbarkeit. · Beleg: <q>Zum Beispiel: &#39;Obviously it was not an important village.&#39; und &#39;It was an important clue.&#39; sowie die Kennzahlen (mittlere Satzlänge 16,5 Wörter, mittlere Wortlänge 4,4 Zeichen).</q></li><li>elem#4 (Seite 1): Median 4.0 aus [4] · Konfidenz 0.95 · Der Text ist in klarer, einfacher Sprache verfasst, mit verständlichen Satzstrukturen und geläufigem Vokabular. Die mittlere Satzlänge von 16,5 Wörtern und Wortlänge von 4,8 Zeichen deuten auf gute Lesbarkeit hin. · Beleg: <q>Beispiel: &#39;It was enlightened advice, and was to provide me with a key clue.&#39;</q></li></ul>
+      <ul><li>elem#2 (Seite 1): Median 4.0 aus [4] · Konfidenz 0.90 · Der Text ist klar und verständlich formuliert, mit nachvollziehbaren Erklärungen für spezifische Begriffe. Die Satzlänge ist zwar überdurchschnittlich, aber die Struktur ist logisch und die Sprache präzise. · Beleg: <q>Mittlere Satzlänge 23.6 Wörter; Beispiel: &#39;But there was nothing for Steinkirche.&#39;</q></li><li>elem#3 (Seite 1): Median 4.0 aus [4] · Konfidenz 0.90 · Der Text ist in klarer, gut verständlicher Sprache verfasst. Die Sätze sind überwiegend kurz und prägnant, die Wortwahl ist einfach, und die wenigen Ortsnamen werden durch den Kontext ausreichend erklärt. Die mittlere Satzlänge von 16,5 Wörtern und die kurze Wortlänge von 4,4 Zeichen bestätigen eine gute Lesbarkeit. · Beleg: <q>Zum Beispiel: &#39;Obviously it was not an important village.&#39; und &#39;It was an important clue.&#39; sowie die Kennzahlen (mittlere Satzlänge 16,5 Wörter, mittlere Wortlänge 4,4 Zeichen).</q></li><li>elem#5 (Seite 1): Median 4.0 aus [4] · Konfidenz 0.90 · Der Text ist klar formuliert, gut strukturiert und für eine allgemeine Zielgruppe verständlich. Die Satzstrukturen sind komplex, aber logisch aufgebaut, ohne unnötige Fachbegriffe oder Mehrdeutigkeiten. · Beleg: <q>Mittlere Satzlänge 19.0 Wörter, mittlere Wortlänge 5.5 Zeichen; Beispiel: &#39;A church tower with baroque spire was raised and the interior refurbished with an upper-storey balcony with pews on three sides.&#39;</q></li></ul>
     </details>
   </li>
 
@@ -1847,12 +1847,12 @@
 <h2 id="methodik">Methodik</h2>
 <ol><li>Core/Supplemental-Anforderungen (43)</li><li>Evaluationskriterien je Regel (Applicability, Test Input, Expected Outcome, Assessment Logic)</li><li>quantitative (D) und qualitative (S) Tests</li><li>deterministisch: pass/fail/N/A/inconclusive</li><li>GenAI: Rubrik 0–4, Median aus Läufen</li><li>Zusammenführung zu T, S, Q</li><li>Bericht mit Technical, Semantic und Quality Score</li></ol>
 <table><caption class="note">Versionen und Konfiguration</caption><tbody>
-<tr><th scope="row">Regelkatalog</th><td>2.1.0 (116 Regeln, Digest 8f2a82076f351771)</td></tr>
+<tr><th scope="row">Regelkatalog</th><td>2.2.0 (116 Regeln, Digest 12a6498fdb447dbf)</td></tr>
 <tr><th scope="row">Scoring-Konfiguration</th><td>1.6.0 (Digest 652a51acb5b5f472)</td></tr>
 <tr><th scope="row">Stichprobe</th><td>Seed 20261104, max. 5 Seiten / 6 Items je Regel</td></tr>
 <tr><th scope="row">Werkzeuge</th><td>pdfeval 1.0.0; python 3.12.15; platform macOS-26.6.2-arm64-arm-64bit; pikepdf 10.17.0; pdfminer.six 20260107; pypdfium2 5.14.0; numpy 2.5.4; pydantic 2.14.2; anthropic 2.4.0; pillow 13.0.0; pdfium unknown; verapdf 1.30.0; tesseract tesseract 5.5.3</td></tr>
 <tr><th scope="row">GenAI</th><td>Vorlage eval-template-1.1, Tiefe quick: 1 Lauf je Item (Schnelldurchlauf, keine Streuungskontrolle)</td></tr>
-<tr><th scope="row">Deterministischer Digest</th><td><code>8005a7dae492699d6ff9151f5177c7ff7735b8a248a5475224a0f84e3f0f642c</code></td></tr>
+<tr><th scope="row">Deterministischer Digest</th><td><code>38f408319de2aafed955c34244811981d7da576a26de4d8d81fa47ce1ff910fe</code></td></tr>
 </tbody></table>
 
 <h2 id="grenzen">Bekannte Grenzen</h2>

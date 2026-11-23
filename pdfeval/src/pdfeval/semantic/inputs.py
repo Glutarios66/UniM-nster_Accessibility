@@ -281,6 +281,39 @@ def _pages_with(ctx: CheckContext, roles: set[str]) -> dict[int, list[int]]:
     return out
 
 
+# ADR-0026: PER-08-S1 1.3.0 / PER-10-S1 1.1.0 – Inhaltsverzeichnis-Seiten (01030000000016: Einträge als fehlende
+# Überschriften und fehlende Absätze bewertet)
+TOC_HINT = ("Ein Inhaltsverzeichnis (Kapiteltitel mit Seitenzahlen) gliedert nicht diese Seite: seine Einträge sind keine Überschriften und keine Absätze und fehlen nicht, wenn sie nicht als Überschrift oder P getaggt sind.")
+
+
+def _column_bounds(p) -> list[tuple[float, float]]:
+    """ADR-0026: Spalten des Satzspiegels einer Seite aus den Textzeilen (Zeilen unter 60 % der Seitenbreite): eine
+    Lücke von mindestens 6 pt, die keine dieser Zeilen überdeckt, trennt zwei Spalten. Weniger als 6 Zeilen: eine
+    Spalte."""
+    W = p.width
+    lines = [l for l in p.lines if l.text.strip() and l.artifact_ratio <= 0.5 and (l.bbox[2] - l.bbox[0]) < 0.6 * W]
+    if len(lines) < 6 or W <= 0:
+        return [(0.0, W)]
+    lo, hi = max(0, int(min(l.bbox[0] for l in lines))), min(int(W), int(max(l.bbox[2] for l in lines)) + 1)
+    cov = [0] * (hi - lo + 1)
+    for l in lines:
+        for x in range(max(lo, int(l.bbox[0])), min(hi, int(l.bbox[2]) + 1)):
+            cov[x - lo] += 1
+    cuts, start = [], None
+    for i, c in enumerate(cov + [1]):
+        if c == 0 and start is None:
+            start = i
+        elif c != 0 and start is not None:
+            if i - start >= 6:
+                cuts.append(lo + (start + i) / 2)
+            start = None
+    edges = [0.0] + cuts + [W]
+    cols = [(a, b) for a, b in zip(edges, edges[1:])]
+    # a column needs at least 3 lines (a single indented line is no column)
+    keep = [c for c in cols if sum(1 for l in lines if c[0] <= (l.bbox[0] + l.bbox[2]) / 2 < c[1]) >= 3]
+    return keep if len(keep) > 1 else [(0.0, W)]
+
+
 @builder("heading_levels")
 def heading_levels(ctx, params) -> list[Item]:
     items = []
@@ -300,7 +333,7 @@ def heading_levels(ctx, params) -> list[Item]:
         items.append(Item(f"page {pi + 1}", pi, None, f"Kontext – letzte Überschrift je Ebene auf früheren Seiten: {prev}\n"
                           f"Getaggte Überschriften dieser Seite:\n{lst}", [_page_png(ctx, pi)],
                           "Bild: Seite. Daten: getaggte Überschriften dieser Seite mit Ebene, plus Kontext früherer Seiten "
-                          "(nur Kontext, nicht bewerten)."))
+                          "(nur Kontext, nicht bewerten). " + TOC_HINT))
     return items
 
 
@@ -317,7 +350,7 @@ def reading_order(ctx, params) -> list[Item]:
 @builder("paragraphs")
 def paragraphs(ctx, params) -> list[Item]:
     return [Item(f"page {pi + 1}", pi, None, "\n".join(f"P{k + 1}: {_et(ctx, i, 160)}" for k, i in enumerate(idxs[:30])),
-                 [_page_png(ctx, pi)], "Bild: Seite. Daten: Texte der P-Elemente dieser Seite; lange Absätze sind vom Prüfwerkzeug gekürzt und mit […gekürzt] markiert – die Kürzung ist kein Mangel.")
+                 [_page_png(ctx, pi)], "Bild: Seite. Daten: Texte der P-Elemente dieser Seite; lange Absätze sind vom Prüfwerkzeug gekürzt und mit […gekürzt] markiert – die Kürzung ist kein Mangel. " + TOC_HINT)
             for pi, idxs in sorted(_pages_with(ctx, {"P"}).items())]
 
 
@@ -752,10 +785,22 @@ def focus_order(ctx, params) -> list[Item]:
         if len(ann) < 2:
             continue
         ann.sort(key=lambda a: pos.get(objr.get(a.objgen, [10**9])[0], 10**9) if a.objgen else 10**9)
+        cols = _column_bounds(p)
+
+        def col(a) -> str:
+            if len(cols) < 2:
+                return ""
+            cx = (a.rect[0] + a.rect[2]) / 2
+            k = next((i for i, (c0, c1) in enumerate(cols) if c0 <= cx < c1), len(cols) - 1)
+            return f", Spalte {k + 1} von {len(cols)}"
         lst = "\n".join(f"{k + 1}. {a.subtype} {a.field_name or ''} {('Linktext: ' + _et(ctx, objr[a.objgen][0], 60)) if a.objgen in objr else ''} "
-                        f"@({a.rect[0]:.0f},{p.height - a.rect[3]:.0f})" for k, a in enumerate(ann[:40]))
-        items.append(Item(f"page {p.index + 1}", p.index, None, lst, [_page_png(ctx, p.index)],
-                          f"Bild: Seite. Daten: interaktive Elemente in Strukturreihenfolge (/Tabs={p.tabs}), Position (x, y von oben)."))
+                        f"@({a.rect[0]:.0f},{p.height - a.rect[3]:.0f}{col(a)})" for k, a in enumerate(ann[:40]))
+        layout = f"{len(cols)} Textspalten" if len(cols) > 1 else "einspaltig"
+        items.append(Item(f"page {p.index + 1}", p.index, None, f"Satzspiegel: {layout}\n" + lst, [_page_png(ctx, p.index)],
+                          f"Bild: Seite. Daten: interaktive Elemente in Strukturreihenfolge (/Tabs={p.tabs}), Position (x, y "
+                          "von oben) und Textspalte. Die logische Reihenfolge ist die Lesereihenfolge: bei mehreren Spalten "
+                          "zuerst die ganze linke Spalte von oben nach unten, dann die nächste; y-Werte verschiedener Spalten "
+                          "sind nicht miteinander zu vergleichen. Links in Fußnoten folgen dem Text ihrer Spalte."))
     return items
 
 

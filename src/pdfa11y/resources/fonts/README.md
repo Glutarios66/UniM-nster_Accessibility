@@ -26,3 +26,14 @@ f17db8af71e24d2066b587546021d4f0b296be389512b658dec3c09affeb11a7  LiberationSeri
 0e3dea9f8d613e006ccfa62201f33e265d19167bd0907725c3e145368b04fc2e  LiberationSerif-Italic.ttf
 058ea80864aef09a23f45cbec2bb5400bc3dfbdea01c3f10538a21fcb497fb74  LiberationSerif-Regular.ttf
 ```
+
+## Latin Modern Math (reference shapes, D75)
+
+`latinmodern-math.otf` (Latin Modern Math 1.959, the Computer Modern design with Unicode values) is **not embedded**
+in documents. pdfa11y renders its glyphs as reference shapes to identify glyphs of embedded TeX math fonts whose
+names or ToUnicode entries are wrong (e.g. `/onequarter` drawing “=”, `01030000000029.pdf`).
+
+* Source: <https://mirrors.ctan.org/fonts/lm-math/opentype/latinmodern-math.otf>, downloaded 2026-11-22,
+  SHA-256 `6075562b771f8b82f0c179e363389684f2dd09de30038269e2628e504bd7be0f`.
+* Licence: GUST Font License (an instance of the LaTeX Project Public License), see `GUST-FONT-LICENSE.txt`
+  (<https://mirrors.ctan.org/fonts/lm-math/doc/GUST-FONT-LICENSE.txt>). The file is unmodified.

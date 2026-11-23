@@ -428,6 +428,16 @@ class LLMStructureRefiner(StageAdapter):
                     counts["role_rejected_low_conf"] += 1
                     el.evidence.append(Evidence(kind="llm_role_rejected", value={"proposed": b.role, "conf": b.confidence}))
                     continue
+                if new_role.heading_level and el.role.heading_level is None:
+                    # D77: the guards of the rule-based analysis also hold for the model's proposals (lehrreich p. 48:
+                    # the info-box figures and the “i” icon became H2-H5)
+                    from pdfa11y.adapters.structure.rule_based import heading_veto
+                    why = heading_veto(el.text or "", {ev.kind for ev in el.evidence})
+                    if why:
+                        counts["role_rejected_guard"] = counts.get("role_rejected_guard", 0) + 1
+                        el.evidence.append(Evidence(kind="llm_role_rejected",
+                                                    value={"proposed": b.role, "conf": b.confidence, "guard": why}))
+                        continue
                 el.evidence.append(Evidence(kind="llm_role_change", value={"from": el.role.value, "to": b.role,
                                                                            "conf": b.confidence}))
                 el.role = new_role

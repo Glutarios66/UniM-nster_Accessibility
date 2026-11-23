@@ -70,6 +70,8 @@ serve as a structural reference.
       preservation of good structure \\
     Variants & 6 & Two documents rendered as clean and noisy scans (300\,dpi), two converted to PDF~2.0 \\
     Extended set & 15 & 13 synthetic fixtures and two further PDFs, processed without AI \\
+    Extended corpus & 44 & The 14 main documents and 30 short excerpts of books and papers
+      (\texttt{opendataloader\_testFiles}, file names \texttt{0103\ldots}); second summative measurement \\
     \bottomrule
   \end{tabularx}
   \caption[Evaluation corpus]{Evaluation corpus. The split into development and holdout keeps document families
@@ -96,8 +98,9 @@ Table~\ref{tab:ch5-instruments} lists the instruments and how far each is indepe
     \midrule
     veraPDF 1.30 & Machine-checkable rules of PDF/UA-1 (PDF 1.x) or PDF/UA-2 (PDF 2.0); compliant yes/no and number
       of failed rules & yes (third party) \\
-    \texttt{pdfeval}, technical part & Score $T$ over 59 deterministic rules and 18 rules that map veraPDF
-      results; blocker requirements; integrity of pages and words against the original & separate code, same author \\
+    \texttt{pdfeval}, technical part & Score $T$ over 59 deterministic rules (62 from catalogue 2.2.0) and 18 rules
+      that map veraPDF results; blocker requirements; integrity of pages and words against the original & separate
+      code, same author \\
     \texttt{pdfeval}, semantic part & Score $S$ from 36 rubric-based judgements (0--4) by a language model;
       $Q = 0.5\,T + 0.5\,S$, capped at 0.40 by a failing blocker & model differs from the generator \\
     Reference metrics & Role macro-F1, heading F1, heading-level accuracy and reading order of the structure tree
@@ -128,10 +131,13 @@ single technology could be isolated. The protocol was not followed to the letter
 are listed in \texttt{technology-benchmark.md}, Section~3.6. The most relevant one for this chapter is that GenAI ran
 once per configuration instead of three times.
 
-A \emph{summative} phase measured the state of the code at the end of the project (16--17~November~2026). It
-consists of a run of the default pipeline over the 14~main documents, a comparison with external document-analysis
-tools on the same documents, and repeat measurements of the semantic judge and of the generator. In between, a series
-of smaller experiments tested individual changes; they are the subject of Section~\ref{sec:ch5-refinement}.
+A \emph{summative} phase measured the state of the code on 16--17~November~2026. It consists of a run of the
+default pipeline over the 14~main documents, a comparison with external document-analysis tools on the same documents,
+and repeat measurements of the semantic judge and of the generator. A second summative measurement followed on
+21--22~November~2026 on the extended corpus of 44~documents: the author's runs of the default pipeline before and
+after the structure refinements of 21~November, and the run of 22~November, scored again with the final catalogue
+2.2.0 (Section~\ref{sec:ch5-a1-extended}). In between, a series of smaller experiments tested individual changes; they
+are the subject of Section~\ref{sec:ch5-refinement}.
 
 \paragraph{Comparison rule.} Two configurations were compared document by document in a fixed order of criteria:
 (1)~the run succeeds and the integrity check passes; (2)~the output is veraPDF-compliant; (3)~fewer failed veraPDF

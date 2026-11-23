@@ -1,0 +1,130 @@
+% Auszug aus ch4_remediation.tex (Abschnitt 4.2.2 General Architecture, Zeilen 181-307), Stand 2026-11-22.
+% LaTeX-Quelltext zum Einfügen; verweist auf Abbildungen in figures/ und auf Labels anderer Abschnitte.
+
+\paragraph{The architecture in abstract terms.} Abstractly, the remediation artifact consists of one data model and
+three kinds of components that work on it. The data model is the intermediate representation (IR,
+Section~\ref{sec:ir}). Every intermediate result of a run, from the words on a page to the proposed structure tree and
+the decisions that led to it, is part of this one document model. The first kind of component \emph{transforms} the
+IR. These are the \emph{stage adapters}: each implements one step of one of seven stages, and all of them share the
+same interface. The second kind \emph{decides which transformations run and in which order}. These are the pipeline
+definitions, the pipeline engine and the router. The third kind \emph{connects the transformations with the outside
+world}. These are the entry points, the application service with its persistence, the workers, the AI gateway and the
+isolated environments of external tools. Adapters exchange data only through the IR and never call one another.
+Therefore one adapter can be replaced, added or compared with another without changing the rest of the system, which
+is what DR1, DR2 and DR5 require.
+
+These components are arranged in the five layers of the initial design. Each layer depends only on the layers below
+it:
+
+\begin{description}
+  \item[Entry layer.] A REST API built with FastAPI and a command line built with Typer. Both only translate a request
+        into a call of the application service. The API authenticates every request with an API key and enforces the
+        limits of the key: allowed pipelines, permission to use GenAI, runs per day, pages per document and requests
+        per minute. A key can read only the documents, jobs and runs that it created itself
+        (Section~\ref{sec:interfaces}).
+  \item[Application layer.] The application service implements the use cases: store a document, submit a job,
+        repeat a run from a stage, compare pipelines, run a controlled experiment, report results. It owns the
+        persistence: a relational database (SQLite through SQLAlchemy) with documents, jobs, runs, stage runs,
+        artifacts, API keys and the grants that connect keys with their objects, and a file storage that keeps
+        sources content-addressed and every run in its own directory.
+  \item[Orchestration layer.] Workers claim queued runs from the database and execute each run in a separate process
+        with a hard time limit. The \emph{pipeline engine} loads a validated pipeline and executes its steps: it
+        evaluates the condition of each step (for example \texttt{needs\_ocr} or \texttt{has\_figures}), switches to
+        the declared fallback if a technology is missing, rolls back an optional step that fails, reuses cached results
+        of the deterministic early stages, validates the IR at fixed points and stores a snapshot after every step.
+        The \emph{router} of the \texttt{auto} pipeline selects the pipeline that continues after a shared prelude
+        (Section~\ref{sec:variants}).
+  \item[Ports layer.] Contracts that do not depend on any technology. The central one is the stage-adapter interface:
+        an adapter declares its name, its stage, a version, a schema for its parameters, the capabilities it requires
+        (for example \texttt{llm}, \texttt{vlm}, \texttt{verapdf} or \texttt{docling}) and whether it uses GenAI and
+        is deterministic. It offers one operation, \texttt{run(IR, context, parameters)}, which returns the changed
+        IR together with a status, counters and a short summary. The context gives access to the run directory, the
+        working copy of the PDF, the settings and the AI gateway. A registry maps the adapter names used in
+        pipeline files to their classes.
+  \item[Adapter layer.] The concrete technologies: 32 adapters for the seven stages (Table~\ref{tab:adapters}).
+        Tools that need their own environment, such as Docling, the PaddlePaddle models or RapidOCR, run in isolated
+        Python environments that \texttt{uv} creates from pinned versions; their adapter starts them as a
+        subprocess and exchanges JSON files with them. Language and vision models are reached only through the AI
+        gateway, which hides the providers (uniGPT, Anthropic, OpenAI, Gemini, Ollama and an optional LiteLLM proxy).
+\end{description}
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.16\textwidth}X>{\raggedright\arraybackslash}p{0.2\textwidth}@{}}
+    \toprule
+    Stage & Adapters (default in the main pipelines first) & Class \\
+    \midrule
+    \texttt{parse} & \texttt{pikepdf\_parser} & deterministic \\
+    \texttt{text\_recovery} & \texttt{rapidocr} (PP-OCRv6 tiny); fallbacks \texttt{paddleocr}, \texttt{tesseract\_ocr},
+      \texttt{none}; option \texttt{easyocr} & learned \\
+    \texttt{layout} & \texttt{pdfminer\_grounded} & deterministic, heuristic \\
+    \texttt{structure} & \texttt{rule\_based}; \texttt{existing\_tags} (preserve); \texttt{tableformer\_tables};
+      \texttt{llm\_refine}, \texttt{genai\_tables}; comparison: \texttt{opendataloader}, \texttt{docling},
+      \texttt{doclayout\_yolo}, \texttt{paddle\_layout}, \texttt{vlm\_page\_structure} (experimental) & heuristic,
+      learned, GenAI \\
+    \texttt{enrich} & \texttt{rule\_semantics}, \texttt{genai\_title}, \texttt{contrast\_repair},
+      \texttt{formula\_recognition}, \texttt{genai\_alt\_text}, \texttt{genai\_long\_description},
+      \texttt{navigation\_links}, \texttt{strikethrough}, \texttt{word\_spaces} & heuristic, learned, GenAI \\
+    \texttt{write} & \texttt{pikepdf\_struct\_writer}, \texttt{conformance\_gate}; comparison:
+      \texttt{opendataloader\_tagged\_pdf} & deterministic \\
+    \texttt{validate} & \texttt{structural\_checks}, \texttt{verapdf}, \texttt{ground\_truth} & deterministic \\
+    \bottomrule
+  \end{tabularx}
+  \caption[Adapters per stage]{The 32 registered adapters of the remediation artifact by stage, with the class of
+    their operations (Section~\ref{sec:processing-steps}).}
+  \label{tab:adapters}
+\end{table}
+
+Some concerns run across all layers. Every adapter records the \emph{provenance} of what it changes (stage, adapter,
+version, method and, for GenAI, model and prompt version) and every choice it makes as a \emph{decision}, including
+rejected proposals and fallbacks. A \emph{capability check} reports before a run which validators, OCR engines, AI
+roles and isolated environments are available, so that a pipeline that needs a missing technology is reported as
+\texttt{unavailable} instead of silently running without it. For remote model services, the check queries the list
+of models; it retries twice on a network error, HTTP~429 or 5xx and keeps a successful answer for five minutes within
+a process, and the routing decision records why a configured provider was not used (decision D76). Before this, a
+short outage of uniGPT at the start of a batch sent seven of 44 documents silently to the path without GenAI. The \emph{settings} (environment variables) control
+the AI providers, the consent to send document content to a remote provider, the budget per run, the number of
+parallel AI calls and of parallel runs, and the time limit.
+
+\paragraph{The life of a run.} The interplay of the components is easiest to see on one run. A user uploads a PDF
+through the API or the command line. The application service checks and stores the file, creates a job and one run
+per document and pipeline, and returns their identifiers at once. A worker claims the run and starts the engine in a
+separate process. The engine executes the prelude of the \texttt{auto} pipeline (parse, OCR where needed, layout),
+lets the router choose the continuation and runs its steps; after each step it stores a snapshot of the IR. The writer
+is the only step that changes the PDF; the conformance gate then decides whether the output may carry the PDF/UA
+identifier. Finally the run is validated, the deterministic part of the evaluation artifact is started as a separate
+program, and the manifest, the execution report and the ledger of AI calls are written into the run directory. As an
+example, the run of the 34-page scanned rental contract \texttt{Mietvertrag.pdf} on 21~November~2026 took 403\,s:
+0.2\,s parsing, 44\,s OCR for 34 pages, 1.4\,s layout, 161\,s LLM structure refinement, 61\,s GenAI table
+structure, 61\,s alternative texts for 40 figures, 31\,s long descriptions, and about 7\,s for formula search,
+writing and validation together (run \texttt{run-fe451c274f90}; the TableFormer step of decision D72 was added
+afterwards and needs about 15\,s on this document).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\figwidth,height=0.85\textheight,keepaspectratio]{figures/11_architecture_layers.pdf}
+  \caption[Layered architecture as implemented]{Layered architecture of the remediation artifact as implemented. The
+    five layers of the initial design were kept; the muted lines name the planned component where the implementation
+    differs. The evaluation framework became a separate package that imports nothing from the remediation code.}
+  \label{fig:layers}
+\end{figure}
+
+Two changes concern the use cases rather than the technologies. The planned review decisions became \emph{reruns}: a
+run can be repeated from any stage on its stored intermediate representation, optionally with edited roles,
+alternative texts or languages, so that a human correction does not require the expensive earlier stages again. And
+the evaluation, planned as one functional area of the framework, became a package of its own
+(Section~\ref{sec:artifact2}).
+
+Figure~\ref{fig:overview} connects the layers with the processing flow: the seven stages, the default technologies
+of each stage and the result that each stage passes on to the next.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\figwidth,height=0.88\textheight,keepaspectratio]{figures/00_overview.pdf}
+  \caption[Processing pipeline overview]{Overview of the processing pipeline: the thesis stages with their engine
+    steps, the default technologies of the main pipelines, and the result that each stage passes on. The router (R) of
+    the \texttt{auto} pipeline runs once after layout extraction. Colours mark the class of each operation:
+    deterministic, heuristic, learned model or GenAI.}
+  \label{fig:overview}
+\end{figure}

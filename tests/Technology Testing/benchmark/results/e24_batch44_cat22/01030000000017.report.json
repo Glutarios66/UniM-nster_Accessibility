@@ -1,0 +1,8024 @@
+{
+ "report_schema_version": "1.4.0",
+ "generated_at": "2026-11-22T14:02:43+00:00",
+ "input": {
+  "file": "01030000000017.pdf",
+  "sha256": "d7bf1038bb76188a9237b368f0f1749457338a662d90fbb1b79d823fec2f8910",
+  "pages": 1,
+  "pdf_version": "1.7",
+  "standard": "ua1",
+  "tagged": true,
+  "encrypted": false,
+  "title": "part iv: serious geographies of play",
+  "lang": "en",
+  "extraction_errors": []
+ },
+ "scores": {
+  "T": 1.0,
+  "S": 1.0,
+  "Q": 1.0,
+  "q_status": "computed",
+  "alpha": 0.5,
+  "weights": {
+   "core": 3.0,
+   "supplemental": 1.0
+  },
+  "coverage": {
+   "core": 1.0,
+   "core_counts": {
+    "applicable": 17,
+    "tested": 17
+   },
+   "supplemental": 1.0,
+   "supplemental_counts": {
+    "applicable": 3,
+    "tested": 3
+   },
+   "overall": 1.0,
+   "technical": 1.0,
+   "semantic": 1.0
+  },
+  "blocker_failures": [],
+  "notes": [],
+  "conformance_status_strict": "baseline_met_plus",
+  "S_basis": {
+   "rules_scored": 11,
+   "items_scored": 12,
+   "items_inconclusive": 0,
+   "items_genai": 12,
+   "items_deterministic": 0,
+   "items_borderline": 0,
+   "items_repeated": 0
+  }
+ },
+ "conformance_status": "baseline_met_plus",
+ "conformance_disclaimer": "Der Konformitätsstatus ist eine Aussage dieses Evaluationsframeworks über die 43 synthetisierten Anforderungen. Er ist KEINE PDF/UA- oder WCAG-Zertifizierung. WCAG 3 ist ein Arbeitsentwurf; Bronze/Silver/Gold werden nicht als offizielle Stufen verwendet.",
+ "headline_status": "baseline_met_plus",
+ "integrity": {
+  "performed": false,
+  "status": "not_performed",
+  "reason": "kein Original übergeben"
+ },
+ "requirements": [
+  {
+   "id": "PER-01",
+   "title": "Informative figures and alternative text",
+   "title_de": "Alternativtext für informative Abbildungen",
+   "principle": "perceivable",
+   "guideline": "1.1 Text Alternatives",
+   "tier": "core",
+   "type": "H",
+   "blocker": false,
+   "report_only": false,
+   "references": {
+    "wcag22": [
+     "1.1.1"
+    ],
+    "wcag3": [
+     "2.1.1 Image alternatives"
+    ],
+    "pdfua2": [
+     "8.2.5.28",
+     "8.5"
+    ],
+    "wtpdf": []
+   },
+   "discrepancies": [
+    "PDF/UA-2 8.5: im veraPDF-Profil PDFUA-2-ISO32005 existiert keine Regel unter 8.5; die Figure-Regel liegt unter 8.2.5.28.2. Klauseltitel von 8.5 gegen ISO 14289-2 prüfen."
+   ],
+   "applicable": true,
+   "tested": true,
+   "status": "pass",
+   "t_score": 1.0,
+   "s_score": 1.0,
+   "rules": [
+    {
+     "rule_id": "PER-01-D1",
+     "version": "1.0.0",
+     "title": "Figure-Elemente haben einen inhaltlichen Alternativtext",
+     "test_type": "D",
+     "implementation": "figure_alt_present",
+     "status": "pass",
+     "score": 1.0,
+     "instances": {
+      "pass": 1,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "pass",
+       "message": "Alternativtext vorhanden",
+       "method": "structural:pikepdf+pdfminer",
+       "page": 1,
+       "object": null,
+       "element": "Figure #2 19 0 R (Document/Sect/Figure)",
+       "evidence": "A girl wearing a hijab uses a computer workstation with a keyboard and mouse to digitally redraw a design. A hand-drawn ",
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.1.1"
+      ],
+      "wcag3": [
+       "Image alternatives"
+      ],
+      "pdfua2": [
+       "8.2.5.28.2"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "PER-01-S1",
+     "version": "1.0.0",
+     "title": "Alternativtext ist eine inhaltliche Beschreibung und kein generischer Text",
+     "test_type": "S",
+     "implementation": "semantic:alt_meaningful",
+     "status": "pass",
+     "score": 1.0,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [],
+     "findings_truncated": false,
+     "semantic": {
+      "applicable_items": 1,
+      "sampled_items": 1,
+      "coverage": 1.0,
+      "items": [
+       {
+        "item_id": "fig#2",
+        "page": 1,
+        "element": "Figure #2 19 0 R (Document/Sect/Figure)",
+        "status": "scored",
+        "median": 4.0,
+        "scores": [
+         4
+        ],
+        "score_range": 0,
+        "rationale": "Der Alternativtext beschreibt das konkrete Bild detailliert und inhaltlich: Er nennt die Person mit Hijab, den Computerarbeitsplatz mit Tastatur und Maus, die digitale Nachzeichnung sowie die handgezeichnete Skizze eines Baumhauses als Referenz. Es handelt sich um eine vollständige, bildbezogene Beschreibung ohne generische Platzhalter.",
+        "evidence": "A girl wearing a hijab uses a computer workstation with a keyboard and mouse to digitally redraw a design. A hand-drawn sketch of a treehouse sits on the desk next to the monitor, serving as a reference for her digital work.",
+        "confidence": 1.0,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       }
+      ],
+      "reason": null,
+      "critical_items": 0
+     },
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.1.1"
+      ],
+      "wcag3": [
+       "Image alternatives"
+      ],
+      "pdfua2": [
+       "8.2.5.28"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "PER-01-V1",
+     "version": "1.0.0",
+     "title": "veraPDF-Regeln zu Alternativtexten (Mapping)",
+     "test_type": "D",
+     "implementation": "verapdf_mapped",
+     "status": "pass",
+     "score": 1.0,
+     "instances": {
+      "pass": 1,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "pass",
+       "message": "ISO_14289_1|7.3|1: 1 Prüfungen bestanden",
+       "method": "validator:verapdf 1.30.0 ua1",
+       "page": null,
+       "object": "ISO_14289_1|7.3|1",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.1.1"
+      ],
+      "wcag3": [],
+      "pdfua2": [
+       "8.2.5.28.2"
+      ],
+      "wtpdf": [
+       "8.2.5.28.2"
+      ]
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    }
+   ],
+   "action_hints": [],
+   "assessment": "met"
+  },
+  {
+   "id": "PER-02",
+   "title": "Alternative-text equivalence and quality",
+   "title_de": "Äquivalenz und Qualität des Alternativtexts",
+   "principle": "perceivable",
+   "guideline": "1.1 Text Alternatives",
+   "tier": "core",
+   "type": "S",
+   "blocker": false,
+   "report_only": false,
+   "references": {
+    "wcag22": [
+     "1.1.1"
+    ],
+    "wcag3": [
+     "2.1.1 Image alternatives equivalent"
+    ],
+    "pdfua2": [
+     "8.2.5.28",
+     "8.5"
+    ],
+    "wtpdf": []
+   },
+   "discrepancies": [
+    "wie PER-01 (8.5)"
+   ],
+   "applicable": true,
+   "tested": true,
+   "status": "pass",
+   "t_score": null,
+   "s_score": 1.0,
+   "rules": [
+    {
+     "rule_id": "PER-02-S1",
+     "version": "1.0.0",
+     "title": "Alternativtext ist äquivalent zum Informationsgehalt und Zweck",
+     "test_type": "S",
+     "implementation": "semantic:alt_equivalence",
+     "status": "pass",
+     "score": 1.0,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [],
+     "findings_truncated": false,
+     "semantic": {
+      "applicable_items": 1,
+      "sampled_items": 1,
+      "coverage": 1.0,
+      "items": [
+       {
+        "item_id": "fig#2",
+        "page": 1,
+        "element": "Figure #2 19 0 R (Document/Sect/Figure)",
+        "status": "scored",
+        "median": 4.0,
+        "scores": [
+         4
+        ],
+        "score_range": 0,
+        "rationale": "Der Alternativtext beschreibt die wesentlichen Bildelemente (Mädchen mit Hijab, Computerarbeitsplatz, Tastatur, Maus, handgezeichnete Skizze eines Baumhauses als Referenz) und vermittelt den Zweck des Bildes im Kontext des FaceYourWorld-Prozesses. Er ist angemessen knapp und vollständig äquivalent zum Informationsgehalt des Bildes.",
+        "evidence": "Alternativtext: 'A girl wearing a hijab uses a computer workstation with a keyboard and mouse to digitally redraw a design. A hand-drawn sketch of a treehouse sits on the desk next to the monitor, serving as a reference for her digital work.'",
+        "confidence": 0.95,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       }
+      ],
+      "reason": null,
+      "critical_items": 0
+     },
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.1.1"
+      ],
+      "wcag3": [
+       "Image alternatives equivalent"
+      ],
+      "pdfua2": [
+       "8.2.5.28"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    }
+   ],
+   "action_hints": [],
+   "assessment": "met"
+  },
+  {
+   "id": "PER-03",
+   "title": "Decorative content and artifacts",
+   "title_de": "Dekorative Inhalte und Artefakte",
+   "principle": "perceivable",
+   "guideline": "1.1 Text Alternatives",
+   "tier": "core",
+   "type": "H",
+   "blocker": false,
+   "report_only": false,
+   "references": {
+    "wcag22": [
+     "1.1.1"
+    ],
+    "wcag3": [
+     "2.1.1 Decorative images hidden"
+    ],
+    "pdfua2": [
+     "8.3"
+    ],
+    "wtpdf": [
+     "Annex B.5 (I)"
+    ]
+   },
+   "discrepancies": [
+    "PDF/UA-2 8.3: veraPDF führt die Artefaktregel ('Content that is not considered real shall be an artifact') unter 8.2.2."
+   ],
+   "applicable": true,
+   "tested": true,
+   "status": "pass",
+   "t_score": 1.0,
+   "s_score": 1.0,
+   "rules": [
+    {
+     "rule_id": "PER-03-D1",
+     "version": "1.1.0",
+     "title": "Aller gezeichneter Inhalt ist getaggt oder als Artefakt gekennzeichnet",
+     "test_type": "D",
+     "implementation": "content_tagged_or_artifact",
+     "status": "pass",
+     "score": 1.0,
+     "instances": {
+      "pass": 1,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "pass",
+       "message": "1393 Malvorgänge, alle getaggt oder Artefakt",
+       "method": "structural:pikepdf+pdfminer",
+       "page": 1,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.1.1",
+       "1.3.1"
+      ],
+      "wcag3": [
+       "Decorative images hidden"
+      ],
+      "pdfua2": [
+       "8.2.2"
+      ],
+      "wtpdf": [
+       "8.2.2"
+      ]
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "PER-03-D2",
+     "version": "1.1.0",
+     "title": "Artefakte sind korrekt gekennzeichnet und nicht verschachtelt",
+     "test_type": "D",
+     "implementation": "artifact_properties_valid",
+     "status": "pass",
+     "score": 1.0,
+     "instances": {
+      "pass": 1,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "pass",
+       "message": "Artefakt (Pagination/Footer)",
+       "method": "structural:pikepdf+pdfminer",
+       "page": 1,
+       "object": "Artifact-Sequenz",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.1.1"
+      ],
+      "wcag3": [
+       "Decorative images hidden"
+      ],
+      "pdfua2": [
+       "8.2.2"
+      ],
+      "wtpdf": [
+       "Annex B.5 (I)"
+      ]
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "PER-03-S1",
+     "version": "1.1.0",
+     "title": "Einstufung dekorativ/informativ ist inhaltlich richtig",
+     "test_type": "S",
+     "implementation": "semantic:decorative_classification",
+     "status": "pass",
+     "score": 1.0,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [],
+     "findings_truncated": false,
+     "semantic": {
+      "applicable_items": 1,
+      "sampled_items": 1,
+      "coverage": 1.0,
+      "items": [
+       {
+        "item_id": "fig#2",
+        "page": 1,
+        "element": "Figure #2 19 0 R (Document/Sect/Figure)",
+        "status": "scored",
+        "median": 4.0,
+        "scores": [
+         4
+        ],
+        "score_range": 0,
+        "rationale": "Das Bild zeigt eine informative Szene (Person bei der Arbeit am Computer mit Referenzskizze) und ist als Figure getaggt, nicht als Artefakt verborgen. Der Alternativtext beschreibt den Inhalt korrekt und vollständig. Die Einstufung als informatives Bild ist eindeutig richtig.",
+        "evidence": "Bild ist als Figure getaggt; Alternativtext: 'A girl wearing a hijab uses a computer workstation with a keyboard and mouse to digitally redraw a design. A hand-drawn sketch of a treehouse sits on the desk next to the monitor, serving as a reference for her digital work.'",
+        "confidence": 0.95,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       }
+      ],
+      "reason": null,
+      "critical_items": 0
+     },
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.1.1"
+      ],
+      "wcag3": [
+       "Decorative images hidden"
+      ],
+      "pdfua2": [
+       "8.2.2"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "PER-03-V1",
+     "version": "1.0.0",
+     "title": "veraPDF-Regeln zu Artefakten (Mapping)",
+     "test_type": "D",
+     "implementation": "verapdf_mapped",
+     "status": "pass",
+     "score": 1.0,
+     "instances": {
+      "pass": 3,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "pass",
+       "message": "ISO_14289_1|7.1|1: 4 Prüfungen bestanden",
+       "method": "validator:verapdf 1.30.0 ua1",
+       "page": null,
+       "object": "ISO_14289_1|7.1|1",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "ISO_14289_1|7.1|2: 4 Prüfungen bestanden",
+       "method": "validator:verapdf 1.30.0 ua1",
+       "page": null,
+       "object": "ISO_14289_1|7.1|2",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "ISO_14289_1|7.1|3: 27 Prüfungen bestanden",
+       "method": "validator:verapdf 1.30.0 ua1",
+       "page": null,
+       "object": "ISO_14289_1|7.1|3",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.1.1"
+      ],
+      "wcag3": [],
+      "pdfua2": [
+       "8.2.2",
+       "8.9.2.2"
+      ],
+      "wtpdf": [
+       "8.2.2"
+      ]
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    }
+   ],
+   "action_hints": [],
+   "assessment": "met"
+  },
+  {
+   "id": "PER-04",
+   "title": "Figure captions and descriptions",
+   "title_de": "Bildunterschriften",
+   "principle": "perceivable",
+   "guideline": "1.1 Text Alternatives",
+   "tier": "supplemental",
+   "type": "H",
+   "blocker": false,
+   "report_only": false,
+   "references": {
+    "wcag22": [
+     "1.1.1"
+    ],
+    "wcag3": [
+     "2.1.2 Figure captions"
+    ],
+    "pdfua2": [
+     "8.2.5.27",
+     "8.2.5.28"
+    ],
+    "wtpdf": []
+   },
+   "discrepancies": [],
+   "applicable": true,
+   "tested": true,
+   "status": "pass",
+   "t_score": 1.0,
+   "s_score": 1.0,
+   "rules": [
+    {
+     "rule_id": "PER-04-D1",
+     "version": "1.0.0",
+     "title": "Caption-Elemente sind korrekt platziert",
+     "test_type": "D",
+     "implementation": "caption_placement",
+     "status": "pass",
+     "score": 1.0,
+     "instances": {
+      "pass": 1,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "pass",
+       "message": "erstes/letztes Kind von Sect",
+       "method": "structural:pikepdf+pdfminer",
+       "page": 1,
+       "object": null,
+       "element": "Caption #3 20 0 R (Document/Sect/Caption)",
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.1.1",
+       "1.3.1"
+      ],
+      "wcag3": [
+       "Figure captions"
+      ],
+      "pdfua2": [
+       "8.2.5.27"
+      ],
+      "wtpdf": [
+       "8.2.5.27"
+      ]
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "PER-04-D2",
+     "version": "1.1.0",
+     "title": "Sichtbare Bild- und Tabellenunterschriften sind als Caption getaggt",
+     "test_type": "D",
+     "implementation": "caption_text_tagged",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Keine Bild-/Tabellenunterschriften erkannt",
+       "method": "heuristic:layout",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.3.1"
+      ],
+      "wcag3": [
+       "Figure captions"
+      ],
+      "pdfua2": [
+       "8.2.5.27"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "PER-04-S1",
+     "version": "1.0.0",
+     "title": "Bildunterschrift gehört zur richtigen Abbildung",
+     "test_type": "S",
+     "implementation": "semantic:caption_association",
+     "status": "pass",
+     "score": 1.0,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [],
+     "findings_truncated": false,
+     "semantic": {
+      "applicable_items": 1,
+      "sampled_items": 1,
+      "coverage": 1.0,
+      "items": [
+       {
+        "item_id": "caption#3",
+        "page": 1,
+        "element": "Caption #3 20 0 R (Document/Sect/Caption)",
+        "status": "scored",
+        "median": 4.0,
+        "scores": [
+         4
+        ],
+        "score_range": 0,
+        "rationale": "Die Bildunterschrift beschreibt das zugeordnete Bildelement präzise und detailliert. Sie erwähnt die Person, den Arbeitsplatz, die Zeichnung und den Bildschirminhalt, die alle im Bild sichtbar sind. Die Zuordnung ist eindeutig richtig.",
+        "evidence": "Die Unterschrift beginnt mit 'A girl at work with the Interactor' und beschreibt 'On top of the workstation we see the drawing' sowie 'On the screen we see the girl working on a new object', was exakt zum gezeigten Foto passt.",
+        "confidence": 1.0,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       }
+      ],
+      "reason": null,
+      "critical_items": 0
+     },
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.1.1"
+      ],
+      "wcag3": [
+       "Figure captions"
+      ],
+      "pdfua2": [
+       "8.2.5.27"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "PER-04-V1",
+     "version": "1.0.0",
+     "title": "veraPDF-Regeln zu Captions (Mapping)",
+     "test_type": "D",
+     "implementation": "verapdf_mapped",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Keine zugeordneten Validator-Regeln mit geprüften Objekten",
+       "method": "validator:verapdf",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [],
+      "wcag3": [],
+      "pdfua2": [
+       "8.2.5.27"
+      ],
+      "wtpdf": [
+       "8.2.5.27"
+      ]
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    }
+   ],
+   "action_hints": [],
+   "assessment": "met"
+  },
+  {
+   "id": "PER-05",
+   "title": "Media alternatives, captions and audio descriptions",
+   "title_de": "Medienalternativen",
+   "principle": "perceivable",
+   "guideline": "1.2 Time-based Media",
+   "tier": "core",
+   "type": "H",
+   "blocker": false,
+   "report_only": false,
+   "references": {
+    "wcag22": [
+     "1.2.1",
+     "1.2.2",
+     "1.2.3",
+     "1.2.4",
+     "1.2.5"
+    ],
+    "wcag3": [
+     "2.1 Images and media"
+    ],
+    "pdfua2": [
+     "8.9 (partial)"
+    ],
+    "wtpdf": []
+   },
+   "discrepancies": [],
+   "applicable": false,
+   "tested": false,
+   "status": "not_applicable",
+   "t_score": null,
+   "s_score": null,
+   "rules": [
+    {
+     "rule_id": "PER-05-D1",
+     "version": "1.0.0",
+     "title": "Eingebettete Medien haben eine Textalternative",
+     "test_type": "D",
+     "implementation": "media_alternatives",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Keine eingebetteten Medien",
+       "method": "structural:pikepdf+pdfminer",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.2.1",
+       "1.2.2",
+       "1.2.3",
+       "1.2.4",
+       "1.2.5"
+      ],
+      "wcag3": [
+       "Images and media"
+      ],
+      "pdfua2": [
+       "8.9.2.4.12",
+       "8.9.2.4.19"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "PER-05-S1",
+     "version": "1.0.0",
+     "title": "Medienbeschreibung ist eine brauchbare Alternative",
+     "test_type": "S",
+     "implementation": "semantic:media_description",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [],
+     "findings_truncated": false,
+     "semantic": {
+      "applicable_items": 0,
+      "sampled_items": 0,
+      "coverage": null,
+      "items": [],
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
+     },
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.2.1"
+      ],
+      "wcag3": [
+       "Images and media"
+      ],
+      "pdfua2": [],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "PER-05-V1",
+     "version": "1.0.0",
+     "title": "veraPDF-Regeln zu Medienannotationen (Mapping)",
+     "test_type": "D",
+     "implementation": "verapdf_mapped",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Keine zugeordneten Validator-Regeln mit geprüften Objekten",
+       "method": "validator:verapdf",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [],
+      "wcag3": [],
+      "pdfua2": [
+       "8.9.2.4.11",
+       "8.9.2.4.12",
+       "8.9.2.4.19"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    }
+   ],
+   "action_hints": [],
+   "assessment": null
+  },
+  {
+   "id": "PER-06",
+   "title": "Semantic tags and structure tree",
+   "title_de": "Semantische Tags und Structure Tree",
+   "principle": "perceivable",
+   "guideline": "1.3 Adaptable",
+   "tier": "core",
+   "type": "D",
+   "blocker": true,
+   "report_only": false,
+   "references": {
+    "wcag22": [
+     "1.3.1"
+    ],
+    "wcag3": [
+     "2.7.3 Structure"
+    ],
+    "pdfua2": [
+     "8.2.2",
+     "8.2.4"
+    ],
+    "wtpdf": [
+     "Annex B.1 (I)"
+    ]
+   },
+   "discrepancies": [],
+   "applicable": true,
+   "tested": true,
+   "status": "pass",
+   "t_score": 1.0,
+   "s_score": null,
+   "rules": [
+    {
+     "rule_id": "PER-06-D1",
+     "version": "1.0.0",
+     "title": "Structure Tree vorhanden und Dokument als getaggt markiert",
+     "test_type": "D",
+     "implementation": "struct_tree_present",
+     "status": "pass",
+     "score": 1.0,
+     "instances": {
+      "pass": 3,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "pass",
+       "message": "/StructTreeRoot vorhanden; 5 Strukturelemente",
+       "method": "structural:pikepdf+pdfminer",
+       "page": null,
+       "object": "Catalog /StructTreeRoot",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "/MarkInfo /Marked = True",
+       "method": "structural:pikepdf+pdfminer",
+       "page": null,
+       "object": "Catalog /MarkInfo",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "/Suspects nicht gesetzt oder false",
+       "method": "structural:pikepdf+pdfminer",
+       "page": null,
+       "object": "Catalog /MarkInfo",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.3.1"
+      ],
+      "wcag3": [
+       "Structure"
+      ],
+      "pdfua2": [
+       "6.2",
+       "8.2.1"
+      ],
+      "wtpdf": [
+       "Annex B.1 (I)"
+      ]
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "PER-06-D2",
+     "version": "1.0.0",
+     "title": "Strukturtypen sind gültig oder korrekt rollengemappt",
+     "test_type": "D",
+     "implementation": "structure_types_valid",
+     "status": "pass",
+     "score": 1.0,
+     "instances": {
+      "pass": 5,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "pass",
+       "message": "'Caption' (1×, Namespace http://iso.org/pdf/ssn)",
+       "method": "structural:pikepdf+pdfminer",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "'Document' (1×, Namespace http://iso.org/pdf/ssn)",
+       "method": "structural:pikepdf+pdfminer",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "'Figure' (1×, Namespace http://iso.org/pdf/ssn)",
+       "method": "structural:pikepdf+pdfminer",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "'P' (1×, Namespace http://iso.org/pdf/ssn)",
+       "method": "structural:pikepdf+pdfminer",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "'Sect' (1×, Namespace http://iso.org/pdf/ssn)",
+       "method": "structural:pikepdf+pdfminer",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.3.1"
+      ],
+      "wcag3": [
+       "Structure"
+      ],
+      "pdfua2": [
+       "8.2.4"
+      ],
+      "wtpdf": [
+       "8.2.4"
+      ]
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "PER-06-D3",
+     "version": "1.1.0",
+     "title": "MCID- und ParentTree-Integrität",
+     "test_type": "D",
+     "implementation": "mcid_parenttree_integrity",
+     "status": "pass",
+     "score": 1.0,
+     "instances": {
+      "pass": 3,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "pass",
+       "message": "konsistent",
+       "method": "structural:pikepdf+pdfminer",
+       "page": 1,
+       "object": "MCID 0",
+       "element": "P #4 21 0 R (Document/P)",
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "konsistent",
+       "method": "structural:pikepdf+pdfminer",
+       "page": 1,
+       "object": "MCID 1",
+       "element": "Figure #2 19 0 R (Document/Sect/Figure)",
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "konsistent",
+       "method": "structural:pikepdf+pdfminer",
+       "page": 1,
+       "object": "MCID 2",
+       "element": "Caption #3 20 0 R (Document/Sect/Caption)",
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.3.1",
+       "4.1.2"
+      ],
+      "wcag3": [
+       "Structure"
+      ],
+      "pdfua2": [
+       "8.2.1"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "PER-06-D4",
+     "version": "1.0.0",
+     "title": "Strukturbaum ist wohlgeformt",
+     "test_type": "D",
+     "implementation": "struct_tree_wellformed",
+     "status": "pass",
+     "score": 1.0,
+     "instances": {
+      "pass": 3,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "pass",
+       "message": "Einziges Wurzelkind ist Document",
+       "method": "structural:pikepdf+pdfminer",
+       "page": null,
+       "object": "/StructTreeRoot /K",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "Alle /P-Einträge zeigen auf den tatsächlichen Elternknoten",
+       "method": "structural:pikepdf+pdfminer",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "keine leeren Elemente unter 5",
+       "method": "structural:pikepdf+pdfminer",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.3.1"
+      ],
+      "wcag3": [
+       "Structure"
+      ],
+      "pdfua2": [
+       "8.2.1",
+       "8.2.5.2"
+      ],
+      "wtpdf": [
+       "8.2.5.2"
+      ]
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "PER-06-V1",
+     "version": "1.0.0",
+     "title": "veraPDF-Regeln zur Struktur (Mapping, inkl. ISO 32005 Containment)",
+     "test_type": "D",
+     "implementation": "verapdf_mapped",
+     "status": "pass",
+     "score": 1.0,
+     "instances": {
+      "pass": 6,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "pass",
+       "message": "ISO_14289_1|6.2|1: 1 Prüfungen bestanden",
+       "method": "validator:verapdf 1.30.0 ua1",
+       "page": null,
+       "object": "ISO_14289_1|6.2|1",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "ISO_14289_1|7.1|4: 1 Prüfungen bestanden",
+       "method": "validator:verapdf 1.30.0 ua1",
+       "page": null,
+       "object": "ISO_14289_1|7.1|4",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "ISO_14289_1|7.1|6: 5 Prüfungen bestanden",
+       "method": "validator:verapdf 1.30.0 ua1",
+       "page": null,
+       "object": "ISO_14289_1|7.1|6",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "ISO_14289_1|7.1|7: 5 Prüfungen bestanden",
+       "method": "validator:verapdf 1.30.0 ua1",
+       "page": null,
+       "object": "ISO_14289_1|7.1|7",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "ISO_14289_1|7.1|11: 1 Prüfungen bestanden",
+       "method": "validator:verapdf 1.30.0 ua1",
+       "page": null,
+       "object": "ISO_14289_1|7.1|11",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "ISO_14289_1|7.1|12: 5 Prüfungen bestanden",
+       "method": "validator:verapdf 1.30.0 ua1",
+       "page": null,
+       "object": "ISO_14289_1|7.1|12",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.3.1"
+      ],
+      "wcag3": [],
+      "pdfua2": [
+       "6.2",
+       "8.2.1",
+       "8.2.4",
+       "8.2.5.2"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    }
+   ],
+   "action_hints": [],
+   "assessment": "met"
+  },
+  {
+   "id": "PER-07",
+   "title": "Content blocks, sections and grouping",
+   "title_de": "Inhaltsblöcke und Gruppierung",
+   "principle": "perceivable",
+   "guideline": "1.3 Adaptable",
+   "tier": "core",
+   "type": "H",
+   "blocker": false,
+   "report_only": false,
+   "references": {
+    "wcag22": [
+     "1.3.1"
+    ],
+    "wcag3": [
+     "2.7.3 Blocks of content available"
+    ],
+    "pdfua2": [
+     "8.2.5"
+    ],
+    "wtpdf": [
+     "Annex B.1 (I)"
+    ]
+   },
+   "discrepancies": [],
+   "applicable": true,
+   "tested": true,
+   "status": "pass",
+   "t_score": 1.0,
+   "s_score": null,
+   "rules": [
+    {
+     "rule_id": "PER-07-D1",
+     "version": "1.0.0",
+     "title": "Gruppierungselemente sind gültig verwendet",
+     "test_type": "D",
+     "implementation": "grouping_valid",
+     "status": "pass",
+     "score": 1.0,
+     "instances": {
+      "pass": 1,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "pass",
+       "message": "gültig",
+       "method": "structural:pikepdf+pdfminer",
+       "page": 1,
+       "object": null,
+       "element": "Sect #1 24 0 R (Document/Sect)",
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.3.1"
+      ],
+      "wcag3": [
+       "Blocks of content available"
+      ],
+      "pdfua2": [
+       "8.2.5"
+      ],
+      "wtpdf": [
+       "Annex B.1 (I)"
+      ]
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "PER-07-S1",
+     "version": "1.1.0",
+     "title": "Gruppierung entspricht den inhaltlichen Abschnitten",
+     "test_type": "S",
+     "implementation": "semantic:grouping",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [],
+     "findings_truncated": false,
+     "semantic": {
+      "applicable_items": 0,
+      "sampled_items": 0,
+      "coverage": null,
+      "items": [],
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
+     },
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.3.1"
+      ],
+      "wcag3": [
+       "Blocks of content available"
+      ],
+      "pdfua2": [
+       "8.2.5"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "PER-07-V1",
+     "version": "1.0.0",
+     "title": "veraPDF-Regeln zum Containment von Gruppierungselementen (Mapping)",
+     "test_type": "D",
+     "implementation": "verapdf_mapped",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Keine zugeordneten Validator-Regeln mit geprüften Objekten",
+       "method": "validator:verapdf",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [],
+      "wcag3": [],
+      "pdfua2": [
+       "8.2.5"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    }
+   ],
+   "action_hints": [],
+   "assessment": "met"
+  },
+  {
+   "id": "PER-08",
+   "title": "Section labels and heading hierarchy",
+   "title_de": "Abschnittslabels und Überschriftenhierarchie",
+   "principle": "perceivable",
+   "guideline": "1.3 Adaptable",
+   "tier": "core",
+   "type": "H",
+   "blocker": false,
+   "report_only": false,
+   "references": {
+    "wcag22": [
+     "1.3.1",
+     "2.4.6"
+    ],
+    "wcag3": [
+     "2.7.3 Sections labeled",
+     "2.7.3 Heading structure available"
+    ],
+    "pdfua2": [
+     "8.2.5.5",
+     "8.2.5.12"
+    ],
+    "wtpdf": []
+   },
+   "discrepancies": [
+    "PDF/UA-2 8.2.5.5: keine veraPDF-Regel unter dieser Klausel; Inhalt gegen ISO 14289-2 prüfen (8.2.5.12 'H shall not be used' ist bestätigt)."
+   ],
+   "applicable": true,
+   "tested": true,
+   "status": "pass",
+   "t_score": 1.0,
+   "s_score": null,
+   "rules": [
+    {
+     "rule_id": "PER-08-D1",
+     "version": "1.0.0",
+     "title": "Überschriftenhierarchie ohne ungültige Sprünge",
+     "test_type": "D",
+     "implementation": "heading_hierarchy",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Keine Überschriftenelemente",
+       "method": "structural:pikepdf+pdfminer",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.3.1",
+       "2.4.6"
+      ],
+      "wcag3": [
+       "Heading structure available"
+      ],
+      "pdfua2": [
+       "8.2.5.12"
+      ],
+      "wtpdf": [
+       "8.2.5.12"
+      ]
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "PER-08-D2",
+     "version": "1.0.0",
+     "title": "Visuell erkennbare Überschriften sind als Überschrift getaggt",
+     "test_type": "D",
+     "implementation": "visual_headings_tagged",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Keine visuell hervorgehobenen Zeilen",
+       "method": "heuristic:layout",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.3.1"
+      ],
+      "wcag3": [
+       "Heading structure available"
+      ],
+      "pdfua2": [],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "PER-08-S1",
+     "version": "1.3.0",
+     "title": "Überschriftenebenen passen zur sichtbaren Gliederung",
+     "test_type": "S",
+     "implementation": "semantic:heading_levels",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [],
+     "findings_truncated": false,
+     "semantic": {
+      "applicable_items": 0,
+      "sampled_items": 0,
+      "coverage": null,
+      "items": [],
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
+     },
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.3.1"
+      ],
+      "wcag3": [
+       "Heading structure available"
+      ],
+      "pdfua2": [
+       "8.2.5.12"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "PER-08-V1",
+     "version": "1.0.0",
+     "title": "veraPDF-Regeln zu Überschriften (Mapping)",
+     "test_type": "D",
+     "implementation": "verapdf_mapped",
+     "status": "pass",
+     "score": 1.0,
+     "instances": {
+      "pass": 1,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "pass",
+       "message": "ISO_14289_1|7.4.4|1: 5 Prüfungen bestanden",
+       "method": "validator:verapdf 1.30.0 ua1",
+       "page": null,
+       "object": "ISO_14289_1|7.4.4|1",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [],
+      "wcag3": [],
+      "pdfua2": [
+       "8.2.5.12"
+      ],
+      "wtpdf": [
+       "8.2.5.12"
+      ]
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    }
+   ],
+   "action_hints": [],
+   "assessment": "met"
+  },
+  {
+   "id": "PER-09",
+   "title": "Logical reading order",
+   "title_de": "Logische Lesereihenfolge",
+   "principle": "perceivable",
+   "guideline": "1.3 Adaptable",
+   "tier": "core",
+   "type": "H",
+   "blocker": false,
+   "report_only": false,
+   "references": {
+    "wcag22": [
+     "1.3.2"
+    ],
+    "wcag3": [
+     "2.7.3 Order detectable"
+    ],
+    "pdfua2": [
+     "8.2.3"
+    ],
+    "wtpdf": []
+   },
+   "discrepancies": [],
+   "applicable": true,
+   "tested": true,
+   "status": "pass",
+   "t_score": 1.0,
+   "s_score": 1.0,
+   "rules": [
+    {
+     "rule_id": "PER-09-D1",
+     "version": "1.0.0",
+     "title": "Aller echte Inhalt ist über den Baum erreichbar, genau einmal",
+     "test_type": "D",
+     "implementation": "content_reachable_once",
+     "status": "pass",
+     "score": 1.0,
+     "instances": {
+      "pass": 2,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "pass",
+       "message": "genau einmal erreichbar",
+       "method": "structural:pikepdf+pdfminer",
+       "page": 1,
+       "object": "MCID 0",
+       "element": null,
+       "evidence": "ticipatinginFaceYourWorldSlotervaartmadeatotalof1216sketchesinthisphaseoftheplan",
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "genau einmal erreichbar",
+       "method": "structural:pikepdf+pdfminer",
+       "page": 1,
+       "object": "MCID 2",
+       "element": null,
+       "evidence": "16FaceYourWorldAgirlatworkwiththeInteractorduringtheFaceYourWorldparticipationpr",
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.3.2"
+      ],
+      "wcag3": [
+       "Order detectable"
+      ],
+      "pdfua2": [
+       "8.2.3"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "PER-09-D2",
+     "version": "1.0.0",
+     "title": "Strukturreihenfolge ist mit der geometrischen Anordnung plausibel",
+     "test_type": "D",
+     "implementation": "structure_order_plausible",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Keine Seiten mit ausreichend vergleichbaren Elementen",
+       "method": "heuristic:layout",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.3.2"
+      ],
+      "wcag3": [
+       "Order detectable"
+      ],
+      "pdfua2": [
+       "8.2.3"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "PER-09-D3",
+     "version": "1.0.0",
+     "title": "Kein Blockelement liest zwei Textspalten zeilenweise abwechselnd",
+     "test_type": "D",
+     "implementation": "blocks_not_interleaved",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Kein Blockelement erstreckt sich über zwei Textspalten",
+       "method": "heuristic:layout",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.3.2"
+      ],
+      "wcag3": [
+       "Order detectable"
+      ],
+      "pdfua2": [
+       "8.2.3"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "PER-09-S1",
+     "version": "1.0.0",
+     "title": "Linearisierte Abfolge entspricht der Lesereihenfolge des Seitenbilds",
+     "test_type": "S",
+     "implementation": "semantic:reading_order",
+     "status": "pass",
+     "score": 1.0,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [],
+     "findings_truncated": false,
+     "semantic": {
+      "applicable_items": 1,
+      "sampled_items": 1,
+      "coverage": 1.0,
+      "items": [
+       {
+        "item_id": "page 1",
+        "page": 1,
+        "element": null,
+        "status": "scored",
+        "median": 4.0,
+        "scores": [
+         4
+        ],
+        "score_range": 0,
+        "rationale": "Die linearisierte Abfolge der Textblöcke entspricht der natürlichen Lesereihenfolge des Seitenbilds: Zuerst die Bildunterschrift (Caption) unter dem Bild, danach der folgende Absatz. Es gibt keine Spalten oder Seitenleisten, die vermischt werden könnten. Die Caption-Position ist korrekt.",
+        "evidence": "Die Textblöcke sind in der Reihenfolge [Caption] (Bildunterschrift) und [P] (Absatz) angeordnet, was der visuellen Anordnung auf der Seite entspricht.",
+        "confidence": 0.95,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       }
+      ],
+      "reason": null,
+      "critical_items": 0
+     },
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.3.2"
+      ],
+      "wcag3": [
+       "Order detectable"
+      ],
+      "pdfua2": [
+       "8.2.3"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    }
+   ],
+   "action_hints": [],
+   "assessment": "met"
+  },
+  {
+   "id": "PER-10",
+   "title": "Paragraph structure",
+   "title_de": "Absatzstruktur",
+   "principle": "perceivable",
+   "guideline": "1.3 Adaptable",
+   "tier": "core",
+   "type": "H",
+   "blocker": false,
+   "report_only": false,
+   "references": {
+    "wcag22": [
+     "1.3.1"
+    ],
+    "wcag3": [
+     "2.7.3 Structure"
+    ],
+    "pdfua2": [
+     "8.2.5.11"
+    ],
+    "wtpdf": [
+     "Annex B.1 (I)"
+    ]
+   },
+   "discrepancies": [],
+   "applicable": true,
+   "tested": true,
+   "status": "pass",
+   "t_score": 1.0,
+   "s_score": 1.0,
+   "rules": [
+    {
+     "rule_id": "PER-10-D1",
+     "version": "1.1.0",
+     "title": "Fließtext ist in P-Elementen strukturiert",
+     "test_type": "D",
+     "implementation": "paragraphs_present",
+     "status": "pass",
+     "score": 1.0,
+     "instances": {
+      "pass": 2,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "pass",
+       "message": "1 P-Elemente bei 876 Zeichen Fließtext (ohne Text in Inhaltsverzeichnis, Listen, Tabellen, Überschriften)",
+       "method": "structural:pikepdf+pdfminer",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "alle P-Elemente haben Inhalt",
+       "method": "structural:pikepdf+pdfminer",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.3.1"
+      ],
+      "wcag3": [
+       "Structure"
+      ],
+      "pdfua2": [
+       "8.2.5.11"
+      ],
+      "wtpdf": [
+       "Annex B.1 (I)"
+      ]
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "PER-10-S1",
+     "version": "1.1.0",
+     "title": "Absatzgrenzen sind richtig gesetzt",
+     "test_type": "S",
+     "implementation": "semantic:paragraphs",
+     "status": "pass",
+     "score": 1.0,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [],
+     "findings_truncated": false,
+     "semantic": {
+      "applicable_items": 1,
+      "sampled_items": 1,
+      "coverage": 1.0,
+      "items": [
+       {
+        "item_id": "page 1",
+        "page": 1,
+        "element": null,
+        "status": "scored",
+        "median": 4.0,
+        "scores": [
+         4
+        ],
+        "score_range": 0,
+        "rationale": "Der Fließtext der Seite ist als ein zusammenhängendes P-Element ausgezeichnet; die Bildunterschrift ist separat (nicht als P) und es gibt keine Anzeichen für fälschlich getrennte oder zusammengelegte Absätze.",
+        "evidence": "Das pdf_data enthält genau ein P-Element, das den fortlaufenden Absatz abbildet; im Bild ist der Text als ein durchgehender Absatz erkennbar.",
+        "confidence": 0.9,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       }
+      ],
+      "reason": null,
+      "critical_items": 0
+     },
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.3.1"
+      ],
+      "wcag3": [
+       "Structure"
+      ],
+      "pdfua2": [
+       "8.2.5.11"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    }
+   ],
+   "action_hints": [],
+   "assessment": "met"
+  },
+  {
+   "id": "PER-11",
+   "title": "List semantics and ordering",
+   "title_de": "Listen",
+   "principle": "perceivable",
+   "guideline": "1.3 Adaptable",
+   "tier": "supplemental",
+   "type": "H",
+   "blocker": false,
+   "report_only": false,
+   "references": {
+    "wcag22": [
+     "1.3.1",
+     "1.3.2"
+    ],
+    "wcag3": [
+     "2.7.3 Order detectable"
+    ],
+    "pdfua2": [
+     "8.2.5.25"
+    ],
+    "wtpdf": [
+     "Annex B.2 (I)"
+    ]
+   },
+   "discrepancies": [],
+   "applicable": false,
+   "tested": false,
+   "status": "not_applicable",
+   "t_score": null,
+   "s_score": null,
+   "rules": [
+    {
+     "rule_id": "PER-11-D1",
+     "version": "1.0.0",
+     "title": "Listenstruktur ist gültig",
+     "test_type": "D",
+     "implementation": "list_structure_valid",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Keine L-Elemente",
+       "method": "structural:pikepdf+pdfminer",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.3.1"
+      ],
+      "wcag3": [
+       "Order detectable"
+      ],
+      "pdfua2": [
+       "8.2.5.25"
+      ],
+      "wtpdf": [
+       "8.2.5.25"
+      ]
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "PER-11-D2",
+     "version": "1.3.0",
+     "title": "Sichtbare Listen sind als Listen getaggt",
+     "test_type": "D",
+     "implementation": "visual_lists_tagged",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Keine listenartigen Zeilen erkannt",
+       "method": "heuristic:layout",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.3.1"
+      ],
+      "wcag3": [
+       "Order detectable"
+      ],
+      "pdfua2": [
+       "8.2.5.25"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "PER-11-S1",
+     "version": "1.0.0",
+     "title": "Listen sind inhaltlich richtig erkannt und gegliedert",
+     "test_type": "S",
+     "implementation": "semantic:lists",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [],
+     "findings_truncated": false,
+     "semantic": {
+      "applicable_items": 0,
+      "sampled_items": 0,
+      "coverage": null,
+      "items": [],
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
+     },
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.3.1"
+      ],
+      "wcag3": [
+       "Order detectable"
+      ],
+      "pdfua2": [
+       "8.2.5.25"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "PER-11-V1",
+     "version": "1.0.0",
+     "title": "veraPDF-Regeln zu Listen (Mapping)",
+     "test_type": "D",
+     "implementation": "verapdf_mapped",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Keine zugeordneten Validator-Regeln mit geprüften Objekten",
+       "method": "validator:verapdf",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [],
+      "wcag3": [],
+      "pdfua2": [
+       "8.2.5.25"
+      ],
+      "wtpdf": [
+       "8.2.5.25"
+      ]
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    }
+   ],
+   "action_hints": [],
+   "assessment": null
+  },
+  {
+   "id": "PER-12",
+   "title": "Continued list references",
+   "title_de": "Fortgesetzte Listen",
+   "principle": "perceivable",
+   "guideline": "1.3 Adaptable",
+   "tier": "supplemental",
+   "type": "D",
+   "blocker": false,
+   "report_only": false,
+   "references": {
+    "wcag22": [
+     "1.3.1"
+    ],
+    "wcag3": [
+     "2.7.3 Structure"
+    ],
+    "pdfua2": [
+     "8.2.5.25"
+    ],
+    "wtpdf": [
+     "8.2.5.25 (R)"
+    ]
+   },
+   "discrepancies": [
+    "Stufenregel: Verweis auf WCAG 2.2 1.3.1 (Stufe A) und normativ PDF/UA-2 8.2.5.25 ergäbe 'Core'; laut Auftrag und WTPDF-Reuse-Bezug 'Supplemental'. Beibehalten wie vorgegeben."
+   ],
+   "applicable": false,
+   "tested": false,
+   "status": "not_applicable",
+   "t_score": null,
+   "s_score": null,
+   "rules": [
+    {
+     "rule_id": "PER-12-D1",
+     "version": "1.0.0",
+     "title": "ContinuedList/ContinuedFrom-Referenzen sind gültig",
+     "test_type": "D",
+     "implementation": "continued_lists",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Keine fortgesetzten Listen",
+       "method": "structural:pikepdf+pdfminer",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.3.1"
+      ],
+      "wcag3": [
+       "Structure"
+      ],
+      "pdfua2": [
+       "8.2.5.25"
+      ],
+      "wtpdf": [
+       "8.2.5.25 (R)"
+      ]
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    }
+   ],
+   "action_hints": [],
+   "assessment": null
+  },
+  {
+   "id": "PER-13",
+   "title": "Table structure and cell relationships",
+   "title_de": "Tabellen und Zellbeziehungen",
+   "principle": "perceivable",
+   "guideline": "1.3 Adaptable",
+   "tier": "supplemental",
+   "type": "H",
+   "blocker": false,
+   "report_only": false,
+   "references": {
+    "wcag22": [
+     "1.3.1"
+    ],
+    "wcag3": [
+     "2.7.3 Relationships detectable"
+    ],
+    "pdfua2": [
+     "8.2.5.26"
+    ],
+    "wtpdf": [
+     "Annex B.4 (I)"
+    ]
+   },
+   "discrepancies": [],
+   "applicable": false,
+   "tested": false,
+   "status": "not_applicable",
+   "t_score": null,
+   "s_score": null,
+   "rules": [
+    {
+     "rule_id": "PER-13-D1",
+     "version": "1.0.0",
+     "title": "Tabellen sind strukturell gültig und regelmäßig",
+     "test_type": "D",
+     "implementation": "table_structure_regular",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Keine Table-Elemente",
+       "method": "structural:pikepdf+pdfminer",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.3.1"
+      ],
+      "wcag3": [
+       "Relationships detectable"
+      ],
+      "pdfua2": [
+       "8.2.5.26"
+      ],
+      "wtpdf": [
+       "8.2.5.26"
+      ]
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "PER-13-D2",
+     "version": "1.0.0",
+     "title": "Kopfzellen sind vorhanden und zuordenbar",
+     "test_type": "D",
+     "implementation": "table_headers_associated",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Keine Table-Elemente",
+       "method": "structural:pikepdf+pdfminer",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.3.1"
+      ],
+      "wcag3": [
+       "Relationships detectable"
+      ],
+      "pdfua2": [
+       "8.2.5.26"
+      ],
+      "wtpdf": [
+       "8.2.5.26"
+      ]
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "PER-13-D3",
+     "version": "1.0.0",
+     "title": "Table-Elemente enthalten Datentabellen, keine Diagramme oder Layoutraster",
+     "test_type": "D",
+     "implementation": "tables_plausible",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Keine Table-Elemente",
+       "method": "structural:pikepdf+pdfminer",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.3.1"
+      ],
+      "wcag3": [
+       "Relationships detectable"
+      ],
+      "pdfua2": [
+       "8.2.5.26"
+      ],
+      "wtpdf": [
+       "8.2.5.26"
+      ]
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "PER-13-S1",
+     "version": "1.1.0",
+     "title": "Kopfzellen sind inhaltlich richtig",
+     "test_type": "S",
+     "implementation": "semantic:table_headers",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [],
+     "findings_truncated": false,
+     "semantic": {
+      "applicable_items": 0,
+      "sampled_items": 0,
+      "coverage": null,
+      "items": [],
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
+     },
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.3.1"
+      ],
+      "wcag3": [
+       "Relationships detectable"
+      ],
+      "pdfua2": [
+       "8.2.5.26"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "PER-13-S2",
+     "version": "1.0.0",
+     "title": "Sichtbare Datentabellen sind als Tabelle getaggt",
+     "test_type": "S",
+     "implementation": "semantic:tables_tagged",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [],
+     "findings_truncated": false,
+     "semantic": {
+      "applicable_items": 0,
+      "sampled_items": 0,
+      "coverage": null,
+      "items": [],
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
+     },
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.3.1"
+      ],
+      "wcag3": [
+       "Relationships detectable"
+      ],
+      "pdfua2": [
+       "8.2.5.26"
+      ],
+      "wtpdf": [
+       "8.2.5.26"
+      ]
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "PER-13-V1",
+     "version": "1.0.0",
+     "title": "veraPDF-Regeln zu Tabellen (Mapping)",
+     "test_type": "D",
+     "implementation": "verapdf_mapped",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Keine zugeordneten Validator-Regeln mit geprüften Objekten",
+       "method": "validator:verapdf",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [],
+      "wcag3": [],
+      "pdfua2": [
+       "8.2.5.26"
+      ],
+      "wtpdf": [
+       "8.2.5.26"
+      ]
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    }
+   ],
+   "action_hints": [],
+   "assessment": null
+  },
+  {
+   "id": "PER-14",
+   "title": "Mathematical expressions",
+   "title_de": "Mathematische Ausdrücke",
+   "principle": "perceivable",
+   "guideline": "1.3 Adaptable",
+   "tier": "core",
+   "type": "H",
+   "blocker": false,
+   "report_only": false,
+   "references": {
+    "wcag22": [
+     "1.1.1",
+     "1.3.1"
+    ],
+    "wcag3": [
+     "2.7.3 Structure"
+    ],
+    "pdfua2": [
+     "8.2.5.29"
+    ],
+    "wtpdf": []
+   },
+   "discrepancies": [],
+   "applicable": false,
+   "tested": false,
+   "status": "not_applicable",
+   "t_score": null,
+   "s_score": null,
+   "rules": [
+    {
+     "rule_id": "PER-14-D1",
+     "version": "1.0.0",
+     "title": "Formula-Elemente haben MathML oder eine Textalternative",
+     "test_type": "D",
+     "implementation": "formula_alternative",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Keine Formula-Elemente",
+       "method": "structural:pikepdf+pdfminer",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.1.1",
+       "1.3.1"
+      ],
+      "wcag3": [
+       "Structure"
+      ],
+      "pdfua2": [
+       "8.2.5.29"
+      ],
+      "wtpdf": [
+       "8.2.5.29"
+      ]
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "PER-14-D2",
+     "version": "1.0.0",
+     "title": "Mathematischer Satz ist als Formula getaggt",
+     "test_type": "D",
+     "implementation": "math_content_tagged",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Keine Mathematik-Schriften erkannt",
+       "method": "heuristic:layout",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.3.1"
+      ],
+      "wcag3": [
+       "Structure"
+      ],
+      "pdfua2": [
+       "8.2.5.29"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "PER-14-S1",
+     "version": "1.0.0",
+     "title": "Formel-Alternative stimmt mit der Darstellung überein",
+     "test_type": "S",
+     "implementation": "semantic:formula",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [],
+     "findings_truncated": false,
+     "semantic": {
+      "applicable_items": 0,
+      "sampled_items": 0,
+      "coverage": null,
+      "items": [],
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
+     },
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.1.1"
+      ],
+      "wcag3": [
+       "Structure"
+      ],
+      "pdfua2": [
+       "8.2.5.29"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "PER-14-V1",
+     "version": "1.0.0",
+     "title": "veraPDF-Regeln zu Formeln (Mapping)",
+     "test_type": "D",
+     "implementation": "verapdf_mapped",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Keine zugeordneten Validator-Regeln mit geprüften Objekten",
+       "method": "validator:verapdf",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [],
+      "wcag3": [],
+      "pdfua2": [
+       "8.2.5.29"
+      ],
+      "wtpdf": [
+       "8.2.5.29"
+      ]
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    }
+   ],
+   "action_hints": [],
+   "assessment": null
+  },
+  {
+   "id": "PER-15",
+   "title": "Sensory-independent instructions",
+   "title_de": "Sinnesunabhängige Anweisungen",
+   "principle": "perceivable",
+   "guideline": "1.3 Adaptable",
+   "tier": "core",
+   "type": "S",
+   "blocker": false,
+   "report_only": false,
+   "references": {
+    "wcag22": [
+     "1.3.3"
+    ],
+    "wcag3": [],
+    "pdfua2": [],
+    "wtpdf": []
+   },
+   "discrepancies": [],
+   "applicable": true,
+   "tested": true,
+   "status": "pass",
+   "t_score": null,
+   "s_score": 1.0,
+   "rules": [
+    {
+     "rule_id": "PER-15-S1",
+     "version": "1.0.0",
+     "title": "Anweisungen beruhen nicht nur auf Farbe, Form oder Position",
+     "test_type": "S",
+     "implementation": "semantic:sensory",
+     "status": "pass",
+     "score": 1.0,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [],
+     "findings_truncated": false,
+     "semantic": {
+      "applicable_items": 1,
+      "sampled_items": 1,
+      "coverage": 1.0,
+      "items": [
+       {
+        "item_id": "p1:8",
+        "page": 1,
+        "element": null,
+        "status": "scored",
+        "median": 4.0,
+        "scores": [
+         4
+        ],
+        "score_range": 0,
+        "rationale": "Es handelt sich um eine beschreibende Bildunterschrift, die das Objekt (die Zeichnung) sprachlich benennt und keine Handlungsanweisung enthält, die ausschließlich auf visuellen Merkmalen basiert. Die Positionsangabe 'on top of' ist Teil der Beschreibung, aber das Objekt ist zusätzlich benannt, sodass der Inhalt auch ohne Sinneswahrnehmung verständlich ist.",
+        "evidence": "On top of the workstation we see the drawing the girl made in an earlier stage of the process.",
+        "confidence": 0.9,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       }
+      ],
+      "reason": null,
+      "critical_items": 0
+     },
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.3.3"
+      ],
+      "wcag3": [],
+      "pdfua2": [],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    }
+   ],
+   "action_hints": [],
+   "assessment": "met"
+  },
+  {
+   "id": "PER-16",
+   "title": "Orientation and input purpose",
+   "title_de": "Orientierung und Eingabezweck",
+   "principle": "perceivable",
+   "guideline": "1.3 Adaptable",
+   "tier": "core",
+   "type": "H",
+   "blocker": false,
+   "report_only": false,
+   "references": {
+    "wcag22": [
+     "1.3.4",
+     "1.3.5"
+    ],
+    "wcag3": [],
+    "pdfua2": [
+     "8.10 (partial)"
+    ],
+    "wtpdf": []
+   },
+   "discrepancies": [],
+   "applicable": true,
+   "tested": true,
+   "status": "pass",
+   "t_score": 1.0,
+   "s_score": null,
+   "rules": [
+    {
+     "rule_id": "PER-16-D1",
+     "version": "1.0.0",
+     "title": "Keine erzwungene, inhaltlich unbegründete Ausrichtung",
+     "test_type": "D",
+     "implementation": "orientation_not_forced",
+     "status": "pass",
+     "score": 1.0,
+     "instances": {
+      "pass": 1,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "pass",
+       "message": "100% des Texts in Anzeige aufrecht (/Rotate 0)",
+       "method": "structural:pikepdf+pdfminer",
+       "page": 1,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.3.4"
+      ],
+      "wcag3": [],
+      "pdfua2": [],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "PER-16-D2",
+     "version": "1.0.0",
+     "title": "Zweck von Formularfeldern ist programmatisch bestimmbar",
+     "test_type": "D",
+     "implementation": "input_purpose_identifiable",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Keine Eingabefelder",
+       "method": "structural:pikepdf",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.3.5"
+      ],
+      "wcag3": [],
+      "pdfua2": [
+       "8.10"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "PER-16-S1",
+     "version": "1.0.0",
+     "title": "Beschreibung nennt den tatsächlichen Eingabezweck",
+     "test_type": "S",
+     "implementation": "semantic:input_purpose",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [],
+     "findings_truncated": false,
+     "semantic": {
+      "applicable_items": 0,
+      "sampled_items": 0,
+      "coverage": null,
+      "items": [],
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
+     },
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.3.5"
+      ],
+      "wcag3": [],
+      "pdfua2": [
+       "8.10"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    }
+   ],
+   "action_hints": [],
+   "assessment": "met"
+  },
+  {
+   "id": "PER-17",
+   "title": "Color-independent meaning",
+   "title_de": "Bedeutung unabhängig von Farbe",
+   "principle": "perceivable",
+   "guideline": "1.4 Distinguishable",
+   "tier": "core",
+   "type": "H",
+   "blocker": false,
+   "report_only": false,
+   "references": {
+    "wcag22": [
+     "1.4.1"
+    ],
+    "wcag3": [
+     "Hue not relied on"
+    ],
+    "pdfua2": [],
+    "wtpdf": []
+   },
+   "discrepancies": [],
+   "applicable": true,
+   "tested": true,
+   "status": "pass",
+   "t_score": null,
+   "s_score": 1.0,
+   "rules": [
+    {
+     "rule_id": "PER-17-D1",
+     "version": "1.1.0",
+     "title": "Keine Textauszeichnung, die sich nur durch Farbe unterscheidet",
+     "test_type": "D",
+     "implementation": "color_only_candidates",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Kein farblich abgesetzter Text",
+       "method": "structural:pikepdf+pdfminer",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.4.1"
+      ],
+      "wcag3": [
+       "Hue not relied on"
+      ],
+      "pdfua2": [],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "PER-17-S1",
+     "version": "1.0.0",
+     "title": "Farbkodierte Bedeutung hat eine Text- oder Symbolalternative",
+     "test_type": "S",
+     "implementation": "semantic:color_meaning",
+     "status": "pass",
+     "score": 1.0,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [],
+     "findings_truncated": false,
+     "semantic": {
+      "applicable_items": 1,
+      "sampled_items": 1,
+      "coverage": 1.0,
+      "items": [
+       {
+        "item_id": "fig#2",
+        "page": 1,
+        "element": "Figure #2 19 0 R (Document/Sect/Figure)",
+        "status": "scored",
+        "median": 4.0,
+        "scores": [
+         4
+        ],
+        "score_range": 0,
+        "rationale": "Das Bild enthält keine farbkodierte Bedeutung; es ist ein Schwarzweißfoto ohne farbliche Informationsvermittlung. Die Bedeutung ist vollständig über Formen, Kontraste und den Alternativtext erschließbar, sodass keine Farbwahrnehmung erforderlich ist.",
+        "evidence": "Schwarzweißfoto; Alternativtext: 'A girl wearing a hijab uses a computer workstation...' – keine farblichen Kodierungen oder Legenden vorhanden.",
+        "confidence": 1.0,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       }
+      ],
+      "reason": null,
+      "critical_items": 0
+     },
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.4.1"
+      ],
+      "wcag3": [
+       "Hue not relied on"
+      ],
+      "pdfua2": [],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    }
+   ],
+   "action_hints": [],
+   "assessment": "met"
+  },
+  {
+   "id": "PER-18",
+   "title": "Text and non-text contrast",
+   "title_de": "Text- und Nicht-Text-Kontrast",
+   "principle": "perceivable",
+   "guideline": "1.4 Distinguishable",
+   "tier": "core",
+   "type": "D",
+   "blocker": false,
+   "report_only": false,
+   "references": {
+    "wcag22": [
+     "1.4.3",
+     "1.4.11"
+    ],
+    "wcag3": [
+     "Text appearance"
+    ],
+    "pdfua2": [
+     "No direct thresholds"
+    ],
+    "wtpdf": []
+   },
+   "discrepancies": [],
+   "applicable": true,
+   "tested": true,
+   "status": "pass",
+   "t_score": 1.0,
+   "s_score": null,
+   "rules": [
+    {
+     "rule_id": "PER-18-D1",
+     "version": "1.0.0",
+     "title": "Textkontrast erfüllt WCAG 1.4.3",
+     "test_type": "D",
+     "implementation": "text_contrast",
+     "status": "pass",
+     "score": 1.0,
+     "instances": {
+      "pass": 26,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "pass",
+       "message": "16.26:1 ≥ 4.5:1",
+       "method": "render:pypdfium2",
+       "page": 1,
+       "object": null,
+       "element": null,
+       "evidence": "ticipatingin",
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "16.26:1 ≥ 4.5:1",
+       "method": "render:pypdfium2",
+       "page": 1,
+       "object": null,
+       "element": null,
+       "evidence": "FaceYourWorld",
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "16.27:1 ≥ 4.5:1",
+       "method": "render:pypdfium2",
+       "page": 1,
+       "object": null,
+       "element": null,
+       "evidence": "Slotervaartmadeatotalof1216sketchesinthi",
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "16.27:1 ≥ 4.5:1",
+       "method": "render:pypdfium2",
+       "page": 1,
+       "object": null,
+       "element": null,
+       "evidence": "oftheplanningprojectandKasporiconsidered",
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "16.27:1 ≥ 4.5:1",
+       "method": "render:pypdfium2",
+       "page": 1,
+       "object": null,
+       "element": null,
+       "evidence": "process(interviewwithKaspori,2007).Inthe",
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "16.26:1 ≥ 4.5:1",
+       "method": "render:pypdfium2",
+       "page": 1,
+       "object": null,
+       "element": null,
+       "evidence": "woulddiscusseachother",
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "16.28:1 ≥ 4.5:1",
+       "method": "render:pypdfium2",
+       "page": 1,
+       "object": null,
+       "element": null,
+       "evidence": "’",
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "16.27:1 ≥ 4.5:1",
+       "method": "render:pypdfium2",
+       "page": 1,
+       "object": null,
+       "element": null,
+       "evidence": "ssketches,voteforthebestsketchandwritedo",
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "16.27:1 ≥ 4.5:1",
+       "method": "render:pypdfium2",
+       "page": 1,
+       "object": null,
+       "element": null,
+       "evidence": "theyhadvotedforthatparticularsketch.Inth",
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "16.27:1 ≥ 4.5:1",
+       "method": "render:pypdfium2",
+       "page": 1,
+       "object": null,
+       "element": null,
+       "evidence": "multi-playermodeandhadtostartdesigningth",
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "16.27:1 ≥ 4.5:1",
+       "method": "render:pypdfium2",
+       "page": 1,
+       "object": null,
+       "element": null,
+       "evidence": "ingphasewasdirectedatcooperationbetweent",
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "16.27:1 ≥ 4.5:1",
+       "method": "render:pypdfium2",
+       "page": 1,
+       "object": null,
+       "element": null,
+       "evidence": "howtodesigntheparkandworktogetherinorder",
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "16.27:1 ≥ 4.5:1",
+       "method": "render:pypdfium2",
+       "page": 1,
+       "object": null,
+       "element": null,
+       "evidence": "(interviewwithHeeswijk,2007).Torealizeth",
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "16.27:1 ≥ 4.5:1",
+       "method": "render:pypdfium2",
+       "page": 1,
+       "object": null,
+       "element": null,
+       "evidence": "communicateandcooperate.Thediscussionopt",
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "16.27:1 ≥ 4.5:1",
+       "method": "render:pypdfium2",
+       "page": 1,
+       "object": null,
+       "element": null,
+       "evidence": "throughachatfunction.Thischatfunctionwas",
+       "hint": null
+      }
+     ],
+     "findings_truncated": true,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.4.3"
+      ],
+      "wcag3": [
+       "Text appearance"
+      ],
+      "pdfua2": [],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "PER-18-D2",
+     "version": "1.1.0",
+     "title": "Nicht-Text-Kontrast grafischer Objekte erfüllt WCAG 1.4.11",
+     "test_type": "D",
+     "implementation": "nontext_contrast",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Keine Vektorgrafiken in Figure-Elementen",
+       "method": "render:pypdfium2",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.4.11"
+      ],
+      "wcag3": [
+       "Text appearance"
+      ],
+      "pdfua2": [],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    }
+   ],
+   "action_hints": [],
+   "assessment": "met"
+  },
+  {
+   "id": "PER-19",
+   "title": "Text representation, Unicode and OCR",
+   "title_de": "Textrepräsentation, Unicode, OCR",
+   "principle": "perceivable",
+   "guideline": "1.4 Distinguishable",
+   "tier": "core",
+   "type": "H",
+   "blocker": true,
+   "report_only": false,
+   "references": {
+    "wcag22": [
+     "1.4.5",
+     "1.3.1"
+    ],
+    "wcag3": [
+     "2.2.2 Text detectable"
+    ],
+    "pdfua2": [
+     "8.4"
+    ],
+    "wtpdf": []
+   },
+   "discrepancies": [],
+   "applicable": true,
+   "tested": true,
+   "status": "pass",
+   "t_score": 1.0,
+   "s_score": 1.0,
+   "rules": [
+    {
+     "rule_id": "PER-19-D1",
+     "version": "1.1.0",
+     "title": "Alle verwendeten Zeichen haben eine Unicode-Abbildung",
+     "test_type": "D",
+     "implementation": "unicode_mapping",
+     "status": "pass",
+     "score": 1.0,
+     "instances": {
+      "pass": 4,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "pass",
+       "message": "495 Glyphen, 0 ohne Unicode, 0 PUA ohne ActualText",
+       "method": "structural:pikepdf+pdfminer",
+       "page": 1,
+       "object": "Font PPFALH+AdvOTb3b5a3b0",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "862 Glyphen, 0 ohne Unicode, 0 PUA ohne ActualText",
+       "method": "structural:pikepdf+pdfminer",
+       "page": 1,
+       "object": "Font PPFALI+AdvOT1c92046c",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "1 Glyphen, 0 ohne Unicode, 0 PUA ohne ActualText",
+       "method": "structural:pikepdf+pdfminer",
+       "page": 1,
+       "object": "Font PPFAMI+AdvOT1c92046c+20",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "34 Glyphen, 0 ohne Unicode, 0 PUA ohne ActualText",
+       "method": "structural:pikepdf+pdfminer",
+       "page": 1,
+       "object": "Font PPFANK+AdvTT464f2eac",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.3.1"
+      ],
+      "wcag3": [
+       "Text detectable"
+      ],
+      "pdfua2": [
+       "8.4.3",
+       "8.4.5.8"
+      ],
+      "wtpdf": [
+       "8.4.5.8"
+      ]
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "PER-19-D2",
+     "version": "1.1.0",
+     "title": "Seiten mit Bildinhalt haben eine Textschicht",
+     "test_type": "D",
+     "implementation": "text_layer_present",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Keine überwiegend bildbasierten Seiten",
+       "method": "structural:pikepdf+pdfminer",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.4.5"
+      ],
+      "wcag3": [
+       "Text detectable"
+      ],
+      "pdfua2": [
+       "8.4"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "PER-19-D3",
+     "version": "1.3.0",
+     "title": "Extrahierbarer Text entspricht dem Seitenbild (OCR-Abgleich)",
+     "test_type": "D",
+     "implementation": "text_matches_image",
+     "status": "pass",
+     "score": 1.0,
+     "instances": {
+      "pass": 1,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "pass",
+       "message": "100% der extrahierten Wörter im OCR-Ergebnis (Schwelle 70%, Sprache eng+deu)",
+       "method": "ocr:tesseract",
+       "page": 1,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.4.5",
+       "1.3.1"
+      ],
+      "wcag3": [
+       "Text detectable"
+      ],
+      "pdfua2": [
+       "8.4"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "PER-19-S1",
+     "version": "1.3.0",
+     "title": "Text der Seite ist korrekt und vollständig extrahierbar",
+     "test_type": "S",
+     "implementation": "semantic:text_image",
+     "status": "pass",
+     "score": 1.0,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [],
+     "findings_truncated": false,
+     "semantic": {
+      "applicable_items": 1,
+      "sampled_items": 1,
+      "coverage": 1.0,
+      "items": [
+       {
+        "item_id": "page 1",
+        "page": 1,
+        "element": null,
+        "status": "scored",
+        "median": 4.0,
+        "scores": [
+         4
+        ],
+        "score_range": 0,
+        "rationale": "Keine Fehler: Der extrahierte Text gibt den sichtbaren Text vollständig und korrekt wieder. Die Abbildung ist getaggt und mit Alternativtext versehen, sodass der Text im Foto abgedeckt ist.",
+        "evidence": "Der Fließtext und die Bildunterschrift sind fehlerfrei extrahiert; die Abbildung hat einen Alternativtext.",
+        "confidence": 0.95,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       }
+      ],
+      "reason": null,
+      "critical_items": 0
+     },
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.4.5"
+      ],
+      "wcag3": [
+       "Text detectable"
+      ],
+      "pdfua2": [
+       "8.4"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "PER-19-V1",
+     "version": "1.0.0",
+     "title": "veraPDF-Regeln zu Text, Fonts und Unicode (Mapping)",
+     "test_type": "D",
+     "implementation": "verapdf_mapped",
+     "status": "pass",
+     "score": 1.0,
+     "instances": {
+      "pass": 7,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "pass",
+       "message": "ISO_14289_1|7.21.4.1|1: 4 Prüfungen bestanden",
+       "method": "validator:verapdf 1.30.0 ua1",
+       "page": null,
+       "object": "ISO_14289_1|7.21.4.1|1",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "ISO_14289_1|7.21.4.1|2: 110 Prüfungen bestanden",
+       "method": "validator:verapdf 1.30.0 ua1",
+       "page": null,
+       "object": "ISO_14289_1|7.21.4.1|2",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "ISO_14289_1|7.21.4.2|1: 4 Prüfungen bestanden",
+       "method": "validator:verapdf 1.30.0 ua1",
+       "page": null,
+       "object": "ISO_14289_1|7.21.4.2|1",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "ISO_14289_1|7.21.5|1: 110 Prüfungen bestanden",
+       "method": "validator:verapdf 1.30.0 ua1",
+       "page": null,
+       "object": "ISO_14289_1|7.21.5|1",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "ISO_14289_1|7.21.7|1: 110 Prüfungen bestanden",
+       "method": "validator:verapdf 1.30.0 ua1",
+       "page": null,
+       "object": "ISO_14289_1|7.21.7|1",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "ISO_14289_1|7.21.7|2: 110 Prüfungen bestanden",
+       "method": "validator:verapdf 1.30.0 ua1",
+       "page": null,
+       "object": "ISO_14289_1|7.21.7|2",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "ISO_14289_1|7.21.8|1: 110 Prüfungen bestanden",
+       "method": "validator:verapdf 1.30.0 ua1",
+       "page": null,
+       "object": "ISO_14289_1|7.21.8|1",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [],
+      "wcag3": [],
+      "pdfua2": [
+       "8.4.3",
+       "8.4.5",
+       "8.6"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    }
+   ],
+   "action_hints": [],
+   "assessment": "met"
+  },
+  {
+   "id": "PER-20",
+   "title": "Resize, reflow and text customization",
+   "title_de": "Vergrößerung, Reflow, Textanpassung",
+   "principle": "perceivable",
+   "guideline": "1.4 Distinguishable",
+   "tier": "core",
+   "type": "D",
+   "blocker": false,
+   "report_only": false,
+   "references": {
+    "wcag22": [
+     "1.4.4",
+     "1.4.10",
+     "1.4.12"
+    ],
+    "wcag3": [
+     "2.2.1 Text appearance",
+     "adjustable viewport"
+    ],
+    "pdfua2": [
+     "8.2",
+     "8.4 (partial)"
+    ],
+    "wtpdf": [
+     "Annex B.1 (I)"
+    ]
+   },
+   "discrepancies": [],
+   "applicable": true,
+   "tested": true,
+   "status": "pass",
+   "t_score": 1.0,
+   "s_score": null,
+   "rules": [
+    {
+     "rule_id": "PER-20-D1",
+     "version": "1.1.0",
+     "title": "Voraussetzungen für Reflow und alternative Darstellung",
+     "test_type": "D",
+     "implementation": "reflow_prerequisites",
+     "status": "pass",
+     "score": 1.0,
+     "instances": {
+      "pass": 3,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "pass",
+       "message": "getaggt: True, Marked: True",
+       "method": "structural:pikepdf+pdfminer",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "100.0% des sichtbaren Texts im Strukturbaum (Schwelle 95%)",
+       "method": "structural:pikepdf+pdfminer",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "0 Zeichen ohne Unicode-Abbildung",
+       "method": "structural:pikepdf+pdfminer",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.4.4",
+       "1.4.10",
+       "1.4.12"
+      ],
+      "wcag3": [
+       "Text appearance",
+       "adjustable viewport"
+      ],
+      "pdfua2": [
+       "8.2",
+       "8.4"
+      ],
+      "wtpdf": [
+       "Annex B.1 (I)"
+      ]
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    }
+   ],
+   "action_hints": [],
+   "assessment": "met"
+  },
+  {
+   "id": "PER-21",
+   "title": "Audio control and hover/focus content",
+   "title_de": "Audio- und Hover-Inhalte",
+   "principle": "perceivable",
+   "guideline": "1.4 Distinguishable",
+   "tier": "core",
+   "type": "H",
+   "blocker": false,
+   "report_only": false,
+   "references": {
+    "wcag22": [
+     "1.4.2",
+     "1.4.13"
+    ],
+    "wcag3": [],
+    "pdfua2": [
+     "8.9",
+     "8.13 (partial)"
+    ],
+    "wtpdf": []
+   },
+   "discrepancies": [
+    "PDF/UA-2 8.13: keine veraPDF-Regel unter dieser Klausel; Klauseltitel gegen ISO 14289-2 prüfen."
+   ],
+   "applicable": false,
+   "tested": false,
+   "status": "not_applicable",
+   "t_score": null,
+   "s_score": null,
+   "rules": [
+    {
+     "rule_id": "PER-21-D1",
+     "version": "1.0.0",
+     "title": "Keine automatisch startenden Medien oder Hover-Aktionen",
+     "test_type": "D",
+     "implementation": "media_autoplay_hover",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Keine Medien oder Hover-Aktionen",
+       "method": "structural:pikepdf",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.4.2",
+       "1.4.13"
+      ],
+      "wcag3": [],
+      "pdfua2": [
+       "8.9"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "PER-21-S1",
+     "version": "1.0.0",
+     "title": "Hover-/Fokus-Inhalte sind steuerbar (Skriptprüfung)",
+     "test_type": "S",
+     "implementation": "semantic:script_review",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [],
+     "findings_truncated": false,
+     "semantic": {
+      "applicable_items": 0,
+      "sampled_items": 0,
+      "coverage": null,
+      "items": [],
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
+     },
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.4.2",
+       "1.4.13"
+      ],
+      "wcag3": [],
+      "pdfua2": [],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    }
+   ],
+   "action_hints": [],
+   "assessment": null
+  },
+  {
+   "id": "OPE-01",
+   "title": "Keyboard interaction, no traps and shortcuts",
+   "title_de": "Tastaturbedienung",
+   "principle": "operable",
+   "guideline": "2.1 Keyboard Accessible",
+   "tier": "core",
+   "type": "D",
+   "blocker": false,
+   "report_only": false,
+   "references": {
+    "wcag22": [
+     "2.1.1",
+     "2.1.2",
+     "2.1.4"
+    ],
+    "wcag3": [
+     "2.4 Keyboard input"
+    ],
+    "pdfua2": [
+     "8.9",
+     "8.10 (partial)"
+    ],
+    "wtpdf": []
+   },
+   "discrepancies": [],
+   "applicable": false,
+   "tested": false,
+   "status": "not_applicable",
+   "t_score": null,
+   "s_score": null,
+   "rules": [
+    {
+     "rule_id": "OPE-01-D1",
+     "version": "1.0.0",
+     "title": "Interaktive Elemente sind im Strukturbaum erreichbar",
+     "test_type": "D",
+     "implementation": "interactive_in_structure",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Keine Widget- oder Link-Annotationen",
+       "method": "structural:pikepdf",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "2.1.1"
+      ],
+      "wcag3": [
+       "Keyboard input"
+      ],
+      "pdfua2": [
+       "8.9",
+       "8.10.1"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "OPE-01-D2",
+     "version": "1.0.0",
+     "title": "Keine ableitbaren Tastaturfallen in Skripten",
+     "test_type": "D",
+     "implementation": "keyboard_trap_scripts",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Kein JavaScript",
+       "method": "static:script-analysis",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "2.1.2"
+      ],
+      "wcag3": [
+       "Keyboard input"
+      ],
+      "pdfua2": [],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    }
+   ],
+   "action_hints": [],
+   "assessment": null
+  },
+  {
+   "id": "OPE-02",
+   "title": "Time limits and moving content controls",
+   "title_de": "Zeitlimits und Bewegung",
+   "principle": "operable",
+   "guideline": "2.2 Enough Time",
+   "tier": "supplemental",
+   "type": "H",
+   "blocker": false,
+   "report_only": false,
+   "references": {
+    "wcag22": [
+     "2.2.1",
+     "2.2.2"
+    ],
+    "wcag3": [],
+    "pdfua2": [
+     "8.13 (partial)"
+    ],
+    "wtpdf": []
+   },
+   "discrepancies": [
+    "PDF/UA-2 8.13: siehe PER-21."
+   ],
+   "applicable": false,
+   "tested": false,
+   "status": "not_applicable",
+   "t_score": null,
+   "s_score": null,
+   "rules": [
+    {
+     "rule_id": "OPE-02-D1",
+     "version": "1.0.0",
+     "title": "Keine unkontrollierten Zeitvorgaben oder Bewegungen",
+     "test_type": "D",
+     "implementation": "timing_controls",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Keine Zeitvorgaben, Animationen oder Timer",
+       "method": "structural:pikepdf",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "2.2.1",
+       "2.2.2"
+      ],
+      "wcag3": [],
+      "pdfua2": [],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "OPE-02-S1",
+     "version": "1.0.0",
+     "title": "Zeitbegrenzungen in Skripten sind steuerbar",
+     "test_type": "S",
+     "implementation": "semantic:script_review",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [],
+     "findings_truncated": false,
+     "semantic": {
+      "applicable_items": 0,
+      "sampled_items": 0,
+      "coverage": null,
+      "items": [],
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
+     },
+     "error": null,
+     "references": {
+      "wcag22": [
+       "2.2.1",
+       "2.2.2"
+      ],
+      "wcag3": [],
+      "pdfua2": [],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    }
+   ],
+   "action_hints": [],
+   "assessment": null
+  },
+  {
+   "id": "OPE-03",
+   "title": "Flashing content restrictions",
+   "title_de": "Blitzende Inhalte",
+   "principle": "operable",
+   "guideline": "2.3 Seizures and Physical Reactions",
+   "tier": "core",
+   "type": "D",
+   "blocker": false,
+   "report_only": false,
+   "references": {
+    "wcag22": [
+     "2.3.1"
+    ],
+    "wcag3": [],
+    "pdfua2": [
+     "No direct equivalent"
+    ],
+    "wtpdf": []
+   },
+   "discrepancies": [],
+   "applicable": false,
+   "tested": false,
+   "status": "not_applicable",
+   "t_score": null,
+   "s_score": null,
+   "rules": [
+    {
+     "rule_id": "OPE-03-D1",
+     "version": "1.0.0",
+     "title": "Blitzende Inhalte",
+     "test_type": "D",
+     "implementation": "flashing_content",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Keine Video-, Animations- oder Medieninhalte",
+       "method": "structural:pikepdf",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "2.3.1"
+      ],
+      "wcag3": [],
+      "pdfua2": [],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    }
+   ],
+   "action_hints": [],
+   "assessment": null
+  },
+  {
+   "id": "OPE-04",
+   "title": "Document title and metadata",
+   "title_de": "Titel und Metadaten",
+   "principle": "operable",
+   "guideline": "2.4 Navigable",
+   "tier": "core",
+   "type": "H",
+   "blocker": false,
+   "report_only": false,
+   "references": {
+    "wcag22": [
+     "2.4.2"
+    ],
+    "wcag3": [
+     "2.7.2 User orientation"
+    ],
+    "pdfua2": [
+     "8.11"
+    ],
+    "wtpdf": []
+   },
+   "discrepancies": [],
+   "applicable": true,
+   "tested": true,
+   "status": "pass",
+   "t_score": 1.0,
+   "s_score": 1.0,
+   "rules": [
+    {
+     "rule_id": "OPE-04-D1",
+     "version": "1.0.0",
+     "title": "Titel in Metadaten vorhanden und wird angezeigt",
+     "test_type": "D",
+     "implementation": "title_metadata",
+     "status": "pass",
+     "score": 1.0,
+     "instances": {
+      "pass": 2,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "pass",
+       "message": "XMP vorhanden, dc:title = 'part iv: serious geographies of play'",
+       "method": "structural:pikepdf",
+       "page": null,
+       "object": "Catalog /Metadata",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "/DisplayDocTitle = True",
+       "method": "structural:pikepdf",
+       "page": null,
+       "object": "Catalog /ViewerPreferences",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "2.4.2"
+      ],
+      "wcag3": [
+       "User orientation"
+      ],
+      "pdfua2": [
+       "8.11.1",
+       "8.11.2"
+      ],
+      "wtpdf": [
+       "8.11"
+      ]
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "OPE-04-D2",
+     "version": "1.1.0",
+     "title": "Titel ist kein Platzhalter",
+     "test_type": "D",
+     "implementation": "title_not_placeholder",
+     "status": "pass",
+     "score": 1.0,
+     "instances": {
+      "pass": 1,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "pass",
+       "message": "Titel 'part iv: serious geographies of play'",
+       "method": "structural:pikepdf",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "2.4.2"
+      ],
+      "wcag3": [
+       "User orientation"
+      ],
+      "pdfua2": [
+       "8.11"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "OPE-04-S1",
+     "version": "1.0.0",
+     "title": "Titel beschreibt das Dokument",
+     "test_type": "S",
+     "implementation": "semantic:title",
+     "status": "pass",
+     "score": 1.0,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [],
+     "findings_truncated": false,
+     "semantic": {
+      "applicable_items": 1,
+      "sampled_items": 1,
+      "coverage": 1.0,
+      "items": [
+       {
+        "item_id": "title",
+        "page": 1,
+        "element": null,
+        "status": "scored",
+        "median": 4.0,
+        "scores": [
+         4
+        ],
+        "score_range": 0,
+        "rationale": "Der Titel 'part iv: serious geographies of play' benennt präzise das Thema des Dokuments (ernste Geographien des Spiels) und ist damit beschreibend für den Inhalt.",
+        "evidence": "Titel: part iv: serious geographies of play",
+        "confidence": 0.95,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       }
+      ],
+      "reason": null,
+      "critical_items": 0
+     },
+     "error": null,
+     "references": {
+      "wcag22": [
+       "2.4.2"
+      ],
+      "wcag3": [
+       "User orientation"
+      ],
+      "pdfua2": [
+       "8.11"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "OPE-04-V1",
+     "version": "1.0.0",
+     "title": "veraPDF-Regeln zu Metadaten (Mapping)",
+     "test_type": "D",
+     "implementation": "verapdf_mapped",
+     "status": "pass",
+     "score": 1.0,
+     "instances": {
+      "pass": 3,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "pass",
+       "message": "ISO_14289_1|7.1|8: 1 Prüfungen bestanden",
+       "method": "validator:verapdf 1.30.0 ua1",
+       "page": null,
+       "object": "ISO_14289_1|7.1|8",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "ISO_14289_1|7.1|9: 1 Prüfungen bestanden",
+       "method": "validator:verapdf 1.30.0 ua1",
+       "page": null,
+       "object": "ISO_14289_1|7.1|9",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "ISO_14289_1|7.1|10: 1 Prüfungen bestanden",
+       "method": "validator:verapdf 1.30.0 ua1",
+       "page": null,
+       "object": "ISO_14289_1|7.1|10",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [],
+      "wcag3": [],
+      "pdfua2": [
+       "8.11"
+      ],
+      "wtpdf": [
+       "8.11"
+      ]
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    }
+   ],
+   "action_hints": [],
+   "assessment": "met"
+  },
+  {
+   "id": "OPE-05",
+   "title": "Bookmarks, contents and page labels",
+   "title_de": "Lesezeichen, TOC, Seitenlabels",
+   "principle": "operable",
+   "guideline": "2.4 Navigable",
+   "tier": "supplemental",
+   "type": "H",
+   "blocker": false,
+   "report_only": false,
+   "references": {
+    "wcag22": [
+     "2.4.1",
+     "2.4.5 (context-dependent)"
+    ],
+    "wcag3": [
+     "2.7.2 User orientation"
+    ],
+    "pdfua2": [
+     "8.2.5.8",
+     "8.12"
+    ],
+    "wtpdf": []
+   },
+   "discrepancies": [
+    "PDF/UA-2 8.12: keine veraPDF-Regel unter dieser Klausel; Klauseltitel gegen ISO 14289-2 prüfen."
+   ],
+   "applicable": false,
+   "tested": false,
+   "status": "not_applicable",
+   "t_score": null,
+   "s_score": null,
+   "rules": [
+    {
+     "rule_id": "OPE-05-D1",
+     "version": "1.0.0",
+     "title": "Lesezeichen oder Inhaltsverzeichnis ab konfigurierter Seitenzahl",
+     "test_type": "D",
+     "implementation": "outline_present",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "1 Seiten < 4 (Schwelle)",
+       "method": "structural:pikepdf",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "2.4.1",
+       "2.4.5"
+      ],
+      "wcag3": [
+       "User orientation"
+      ],
+      "pdfua2": [
+       "8.2.5.8"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "OPE-05-D2",
+     "version": "1.0.0",
+     "title": "Lesezeichenziele sind gültig",
+     "test_type": "D",
+     "implementation": "outline_targets_valid",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Keine Lesezeichen",
+       "method": "structural:pikepdf",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "2.4.5"
+      ],
+      "wcag3": [
+       "User orientation"
+      ],
+      "pdfua2": [
+       "8.8"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "OPE-05-D3",
+     "version": "1.0.0",
+     "title": "Seitenlabels sind gültig",
+     "test_type": "D",
+     "implementation": "page_labels_valid",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Keine /PageLabels",
+       "method": "structural:pikepdf",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "2.4.5"
+      ],
+      "wcag3": [],
+      "pdfua2": [],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "OPE-05-S1",
+     "version": "1.0.0",
+     "title": "Lesezeichen passen zu den Inhalten",
+     "test_type": "S",
+     "implementation": "semantic:bookmarks",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [],
+     "findings_truncated": false,
+     "semantic": {
+      "applicable_items": 0,
+      "sampled_items": 0,
+      "coverage": null,
+      "items": [],
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
+     },
+     "error": null,
+     "references": {
+      "wcag22": [
+       "2.4.5"
+      ],
+      "wcag3": [
+       "User orientation"
+      ],
+      "pdfua2": [],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "OPE-05-V1",
+     "version": "1.0.0",
+     "title": "veraPDF-Regeln zu TOC und Zielen (Mapping)",
+     "test_type": "D",
+     "implementation": "verapdf_mapped",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Keine zugeordneten Validator-Regeln mit geprüften Objekten",
+       "method": "validator:verapdf",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [],
+      "wcag3": [],
+      "pdfua2": [
+       "8.2.5.8",
+       "8.8"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    }
+   ],
+   "action_hints": [],
+   "assessment": null
+  },
+  {
+   "id": "OPE-06",
+   "title": "Meaningful headings and labels",
+   "title_de": "Aussagekräftige Überschriften und Labels",
+   "principle": "operable",
+   "guideline": "2.4 Navigable",
+   "tier": "supplemental",
+   "type": "S",
+   "blocker": false,
+   "report_only": false,
+   "references": {
+    "wcag22": [
+     "2.4.6"
+    ],
+    "wcag3": [
+     "2.7.3 Heading structure available"
+    ],
+    "pdfua2": [
+     "8.2.5.12",
+     "8.10"
+    ],
+    "wtpdf": []
+   },
+   "discrepancies": [],
+   "applicable": false,
+   "tested": false,
+   "status": "not_applicable",
+   "t_score": null,
+   "s_score": null,
+   "rules": [
+    {
+     "rule_id": "OPE-06-S1",
+     "version": "1.0.0",
+     "title": "Überschriften beschreiben den folgenden Inhalt",
+     "test_type": "S",
+     "implementation": "semantic:heading_descriptive",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [],
+     "findings_truncated": false,
+     "semantic": {
+      "applicable_items": 0,
+      "sampled_items": 0,
+      "coverage": null,
+      "items": [],
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
+     },
+     "error": null,
+     "references": {
+      "wcag22": [
+       "2.4.6"
+      ],
+      "wcag3": [
+       "Heading structure available"
+      ],
+      "pdfua2": [
+       "8.2.5.12"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    }
+   ],
+   "action_hints": [],
+   "assessment": null
+  },
+  {
+   "id": "OPE-07",
+   "title": "Accessible links and link purpose",
+   "title_de": "Links und Linkzweck",
+   "principle": "operable",
+   "guideline": "2.4 Navigable",
+   "tier": "core",
+   "type": "H",
+   "blocker": false,
+   "report_only": false,
+   "references": {
+    "wcag22": [
+     "2.4.4"
+    ],
+    "wcag3": [
+     "2.3.5 Interactive elements"
+    ],
+    "pdfua2": [
+     "8.2.5.20",
+     "8.9"
+    ],
+    "wtpdf": []
+   },
+   "discrepancies": [],
+   "applicable": false,
+   "tested": false,
+   "status": "not_applicable",
+   "t_score": null,
+   "s_score": null,
+   "rules": [
+    {
+     "rule_id": "OPE-07-D1",
+     "version": "1.0.0",
+     "title": "Links sind als Link-Element mit Annotation im Baum",
+     "test_type": "D",
+     "implementation": "links_tagged",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Keine Links",
+       "method": "structural:pikepdf",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "2.4.4"
+      ],
+      "wcag3": [
+       "Interactive elements"
+      ],
+      "pdfua2": [
+       "8.2.5.20"
+      ],
+      "wtpdf": [
+       "8.2.5.20"
+      ]
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "OPE-07-D2",
+     "version": "1.0.0",
+     "title": "Linkziele sind gültig",
+     "test_type": "D",
+     "implementation": "link_targets_valid",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Keine Links",
+       "method": "structural:pikepdf",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "2.4.4"
+      ],
+      "wcag3": [
+       "Interactive elements"
+      ],
+      "pdfua2": [
+       "8.8"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "OPE-07-S1",
+     "version": "1.1.0",
+     "title": "Linkzweck ist aus Linktext und Kontext verständlich",
+     "test_type": "S",
+     "implementation": "semantic:link_purpose",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [],
+     "findings_truncated": false,
+     "semantic": {
+      "applicable_items": 0,
+      "sampled_items": 0,
+      "coverage": null,
+      "items": [],
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
+     },
+     "error": null,
+     "references": {
+      "wcag22": [
+       "2.4.4"
+      ],
+      "wcag3": [
+       "Interactive elements"
+      ],
+      "pdfua2": [],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "OPE-07-V1",
+     "version": "1.0.0",
+     "title": "veraPDF-Regeln zu Links (Mapping)",
+     "test_type": "D",
+     "implementation": "verapdf_mapped",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Keine zugeordneten Validator-Regeln mit geprüften Objekten",
+       "method": "validator:verapdf",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [],
+      "wcag3": [],
+      "pdfua2": [
+       "8.2.5.20",
+       "8.9.4.2"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    }
+   ],
+   "action_hints": [],
+   "assessment": null
+  },
+  {
+   "id": "OPE-08",
+   "title": "Logical focus order and visible focus",
+   "title_de": "Fokusreihenfolge und sichtbarer Fokus",
+   "principle": "operable",
+   "guideline": "2.4 Navigable",
+   "tier": "core",
+   "type": "H",
+   "blocker": false,
+   "report_only": false,
+   "references": {
+    "wcag22": [
+     "2.4.3",
+     "2.4.7",
+     "2.4.11"
+    ],
+    "wcag3": [
+     "2.3.3 Focus order meaningful"
+    ],
+    "pdfua2": [
+     "8.9",
+     "8.10 (partial)"
+    ],
+    "wtpdf": []
+   },
+   "discrepancies": [],
+   "applicable": true,
+   "tested": true,
+   "status": "pass",
+   "t_score": 1.0,
+   "s_score": null,
+   "rules": [
+    {
+     "rule_id": "OPE-08-D1",
+     "version": "1.0.0",
+     "title": "Tab-Reihenfolge folgt der Struktur",
+     "test_type": "D",
+     "implementation": "tabs_order",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Keine Seiten mit Annotationen",
+       "method": "structural:pikepdf",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "2.4.3"
+      ],
+      "wcag3": [
+       "Focus order meaningful"
+      ],
+      "pdfua2": [
+       "8.9.3.3"
+      ],
+      "wtpdf": [
+       "8.9.3.3"
+      ]
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "OPE-08-S1",
+     "version": "1.1.0",
+     "title": "Fokusreihenfolge ist logisch",
+     "test_type": "S",
+     "implementation": "semantic:focus_order",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [],
+     "findings_truncated": false,
+     "semantic": {
+      "applicable_items": 0,
+      "sampled_items": 0,
+      "coverage": null,
+      "items": [],
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
+     },
+     "error": null,
+     "references": {
+      "wcag22": [
+       "2.4.3"
+      ],
+      "wcag3": [
+       "Focus order meaningful"
+      ],
+      "pdfua2": [],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "OPE-08-V1",
+     "version": "1.0.0",
+     "title": "veraPDF-Regeln zur Tab-Reihenfolge (Mapping)",
+     "test_type": "D",
+     "implementation": "verapdf_mapped",
+     "status": "pass",
+     "score": 1.0,
+     "instances": {
+      "pass": 1,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "pass",
+       "message": "ISO_14289_1|7.18.3|1: 1 Prüfungen bestanden",
+       "method": "validator:verapdf 1.30.0 ua1",
+       "page": null,
+       "object": "ISO_14289_1|7.18.3|1",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [],
+      "wcag3": [],
+      "pdfua2": [
+       "8.9.3.3"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    }
+   ],
+   "action_hints": [],
+   "assessment": "met"
+  },
+  {
+   "id": "OPE-09",
+   "title": "Pointer, gestures and input alternatives",
+   "title_de": "Zeiger, Gesten, Alternativen",
+   "principle": "operable",
+   "guideline": "2.5 Input Modalities",
+   "tier": "core",
+   "type": "H",
+   "blocker": false,
+   "report_only": false,
+   "references": {
+    "wcag22": [
+     "2.5.1",
+     "2.5.2",
+     "2.5.3",
+     "2.5.4",
+     "2.5.7"
+    ],
+    "wcag3": [
+     "2.4 Input"
+    ],
+    "pdfua2": [],
+    "wtpdf": []
+   },
+   "discrepancies": [],
+   "applicable": false,
+   "tested": false,
+   "status": "not_applicable",
+   "t_score": null,
+   "s_score": null,
+   "rules": [
+    {
+     "rule_id": "OPE-09-D1",
+     "version": "1.0.0",
+     "title": "Keine ausschließlich zeiger-/gestenbasierte Bedienung",
+     "test_type": "D",
+     "implementation": "gesture_only_actions",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Keine interaktiven Aktionen",
+       "method": "structural:pikepdf",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "2.5.1",
+       "2.5.2",
+       "2.5.3",
+       "2.5.4",
+       "2.5.7"
+      ],
+      "wcag3": [
+       "Input"
+      ],
+      "pdfua2": [],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "OPE-09-S1",
+     "version": "1.0.0",
+     "title": "Zeigerinteraktionen haben Alternativen (Skriptprüfung)",
+     "test_type": "S",
+     "implementation": "semantic:script_review",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [],
+     "findings_truncated": false,
+     "semantic": {
+      "applicable_items": 0,
+      "sampled_items": 0,
+      "coverage": null,
+      "items": [],
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
+     },
+     "error": null,
+     "references": {
+      "wcag22": [
+       "2.5.1",
+       "2.5.2"
+      ],
+      "wcag3": [
+       "Input"
+      ],
+      "pdfua2": [],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    }
+   ],
+   "action_hints": [],
+   "assessment": null
+  },
+  {
+   "id": "OPE-10",
+   "title": "Target size and spacing",
+   "title_de": "Zielgröße und Abstand",
+   "principle": "operable",
+   "guideline": "2.5 Input Modalities",
+   "tier": "supplemental",
+   "type": "D",
+   "blocker": false,
+   "report_only": false,
+   "references": {
+    "wcag22": [
+     "2.5.8"
+    ],
+    "wcag3": [],
+    "pdfua2": [
+     "No direct equivalent"
+    ],
+    "wtpdf": []
+   },
+   "discrepancies": [],
+   "applicable": false,
+   "tested": false,
+   "status": "not_applicable",
+   "t_score": null,
+   "s_score": null,
+   "rules": [
+    {
+     "rule_id": "OPE-10-D1",
+     "version": "1.0.0",
+     "title": "Zielgröße interaktiver Elemente (WCAG 2.5.8)",
+     "test_type": "D",
+     "implementation": "target_size",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Keine Links oder Widgets",
+       "method": "structural:pikepdf",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "2.5.8"
+      ],
+      "wcag3": [],
+      "pdfua2": [],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    }
+   ],
+   "action_hints": [],
+   "assessment": null
+  },
+  {
+   "id": "UND-01",
+   "title": "Document and passage language",
+   "title_de": "Sprache von Dokument und Passagen",
+   "principle": "understandable",
+   "guideline": "3.1 Readable",
+   "tier": "core",
+   "type": "H",
+   "blocker": false,
+   "report_only": false,
+   "references": {
+    "wcag22": [
+     "3.1.1",
+     "3.1.2"
+    ],
+    "wcag3": [
+     "2.2.2 Human language detectable"
+    ],
+    "pdfua2": [
+     "8.2",
+     "8.4"
+    ],
+    "wtpdf": []
+   },
+   "discrepancies": [],
+   "applicable": true,
+   "tested": true,
+   "status": "pass",
+   "t_score": 1.0,
+   "s_score": null,
+   "rules": [
+    {
+     "rule_id": "UND-01-D1",
+     "version": "1.0.0",
+     "title": "Dokumentsprache ist gesetzt und gültig",
+     "test_type": "D",
+     "implementation": "document_lang",
+     "status": "pass",
+     "score": 1.0,
+     "instances": {
+      "pass": 1,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "pass",
+       "message": "/Lang = 'en' (gültig)",
+       "method": "structural:pikepdf+pdfminer",
+       "page": null,
+       "object": "Catalog /Lang",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "3.1.1"
+      ],
+      "wcag3": [
+       "Human language detectable"
+      ],
+      "pdfua2": [
+       "8.4.4"
+      ],
+      "wtpdf": [
+       "8.4.4"
+      ]
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "UND-01-D2",
+     "version": "1.0.0",
+     "title": "Dokumentsprache stimmt mit der erkannten Sprache überein",
+     "test_type": "D",
+     "implementation": "lang_matches_text",
+     "status": "pass",
+     "score": 1.0,
+     "instances": {
+      "pass": 1,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "pass",
+       "message": "/Lang en vs. erkannt 'en' (Konfidenz 0.914, 290 Wörter)",
+       "method": "langid:stopwords",
+       "page": null,
+       "object": "Catalog /Lang",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "3.1.1"
+      ],
+      "wcag3": [
+       "Human language detectable"
+      ],
+      "pdfua2": [
+       "8.4.4"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "UND-01-D3",
+     "version": "1.0.0",
+     "title": "Anderssprachige Passagen sind ausgezeichnet",
+     "test_type": "D",
+     "implementation": "passage_lang",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Keine Passagen mit sicherer Spracherkennung",
+       "method": "langid:stopwords",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "3.1.2"
+      ],
+      "wcag3": [
+       "Human language detectable"
+      ],
+      "pdfua2": [
+       "8.4.4"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "UND-01-S1",
+     "version": "1.0.0",
+     "title": "Sprachauszeichnung ist inhaltlich korrekt",
+     "test_type": "S",
+     "implementation": "semantic:language",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [],
+     "findings_truncated": false,
+     "semantic": {
+      "applicable_items": 0,
+      "sampled_items": 0,
+      "coverage": null,
+      "items": [],
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
+     },
+     "error": null,
+     "references": {
+      "wcag22": [
+       "3.1.1",
+       "3.1.2"
+      ],
+      "wcag3": [
+       "Human language detectable"
+      ],
+      "pdfua2": [
+       "8.4.4"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "UND-01-V1",
+     "version": "1.0.0",
+     "title": "veraPDF-Regeln zur Sprache (Mapping)",
+     "test_type": "D",
+     "implementation": "verapdf_mapped",
+     "status": "pass",
+     "score": 1.0,
+     "instances": {
+      "pass": 9,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "pass",
+       "message": "ISO_14289_1|7.2|21: 5 Prüfungen bestanden",
+       "method": "validator:verapdf 1.30.0 ua1",
+       "page": null,
+       "object": "ISO_14289_1|7.2|21",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "ISO_14289_1|7.2|22: 5 Prüfungen bestanden",
+       "method": "validator:verapdf 1.30.0 ua1",
+       "page": null,
+       "object": "ISO_14289_1|7.2|22",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "ISO_14289_1|7.2|23: 5 Prüfungen bestanden",
+       "method": "validator:verapdf 1.30.0 ua1",
+       "page": null,
+       "object": "ISO_14289_1|7.2|23",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "ISO_14289_1|7.2|29: 1 Prüfungen bestanden",
+       "method": "validator:verapdf 1.30.0 ua1",
+       "page": null,
+       "object": "ISO_14289_1|7.2|29",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "ISO_14289_1|7.2|30: 4 Prüfungen bestanden",
+       "method": "validator:verapdf 1.30.0 ua1",
+       "page": null,
+       "object": "ISO_14289_1|7.2|30",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "ISO_14289_1|7.2|31: 4 Prüfungen bestanden",
+       "method": "validator:verapdf 1.30.0 ua1",
+       "page": null,
+       "object": "ISO_14289_1|7.2|31",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "ISO_14289_1|7.2|32: 4 Prüfungen bestanden",
+       "method": "validator:verapdf 1.30.0 ua1",
+       "page": null,
+       "object": "ISO_14289_1|7.2|32",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "ISO_14289_1|7.2|33: 1 Prüfungen bestanden",
+       "method": "validator:verapdf 1.30.0 ua1",
+       "page": null,
+       "object": "ISO_14289_1|7.2|33",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "ISO_14289_1|7.2|34: 26 Prüfungen bestanden",
+       "method": "validator:verapdf 1.30.0 ua1",
+       "page": null,
+       "object": "ISO_14289_1|7.2|34",
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [],
+      "wcag3": [],
+      "pdfua2": [
+       "8.4.4"
+      ],
+      "wtpdf": [
+       "8.4.4"
+      ]
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    }
+   ],
+   "action_hints": [],
+   "assessment": "met"
+  },
+  {
+   "id": "UND-02",
+   "title": "Numerical interpretation and context",
+   "title_de": "Numerischer Kontext",
+   "principle": "understandable",
+   "guideline": "3.1 Readable",
+   "tier": "supplemental",
+   "type": "S",
+   "blocker": false,
+   "report_only": false,
+   "references": {
+    "wcag22": [],
+    "wcag3": [
+     "2.2.2 Numerical metadata available"
+    ],
+    "pdfua2": [
+     "No dedicated equivalent"
+    ],
+    "wtpdf": []
+   },
+   "discrepancies": [],
+   "applicable": true,
+   "tested": true,
+   "status": "pass",
+   "t_score": null,
+   "s_score": 1.0,
+   "rules": [
+    {
+     "rule_id": "UND-02-S1",
+     "version": "1.0.0",
+     "title": "Zahlen, Daten und Einheiten sind eindeutig",
+     "test_type": "S",
+     "implementation": "semantic:numeric",
+     "status": "pass",
+     "score": 1.0,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [],
+     "findings_truncated": false,
+     "semantic": {
+      "applicable_items": 2,
+      "sampled_items": 2,
+      "coverage": 1.0,
+      "items": [
+       {
+        "item_id": "p1:0",
+        "page": 1,
+        "element": null,
+        "status": "scored",
+        "median": 4.0,
+        "scores": [
+         4
+        ],
+        "score_range": 0,
+        "rationale": "Die im Satz enthaltenen Zahlen (1216 und 2007) sind eindeutig und ohne Mehrdeutigkeit. Es gibt keine Einheiten, Dezimaltrennzeichen oder Bezugsgrößen, die unklar sein könnten.",
+        "evidence": "Satz: '...made a total of 1216 sketches...' und '(interview with Kaspori, 2007)'",
+        "confidence": 1.0,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       },
+       {
+        "item_id": "p1:3",
+        "page": 1,
+        "element": null,
+        "status": "scored",
+        "median": 4.0,
+        "scores": [
+         4
+        ],
+        "score_range": 0,
+        "rationale": "Die einzige Zahl im Satz ist die Jahreszahl 2007, die eindeutig als Jahr erkennbar ist. Es gibt keine weiteren Zahlen, Daten, Einheiten oder Dezimaltrennzeichen, die Mehrdeutigkeit verursachen könnten.",
+        "evidence": "(interview with Heeswijk, 2007)",
+        "confidence": 1.0,
+        "reason": null,
+        "method": "genai",
+        "runs": 1,
+        "borderline": false
+       }
+      ],
+      "reason": null,
+      "critical_items": 0
+     },
+     "error": null,
+     "references": {
+      "wcag22": [],
+      "wcag3": [
+       "Numerical metadata available"
+      ],
+      "pdfua2": [],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    }
+   ],
+   "action_hints": [],
+   "assessment": "met"
+  },
+  {
+   "id": "UND-03",
+   "title": "Diacritics and character semantics",
+   "title_de": "Diakritika und Zeichensemantik",
+   "principle": "understandable",
+   "guideline": "3.1 Readable",
+   "tier": "supplemental",
+   "type": "H",
+   "blocker": false,
+   "report_only": false,
+   "references": {
+    "wcag22": [],
+    "wcag3": [
+     "2.2.3 Diacritics available"
+    ],
+    "pdfua2": [
+     "8.4"
+    ],
+    "wtpdf": []
+   },
+   "discrepancies": [
+    "Stufenregel: normativer PDF/UA-2-Bezug (8.4) ergäbe 'Core'; laut Auftrag 'Supplemental'. Beibehalten wie vorgegeben."
+   ],
+   "applicable": true,
+   "tested": true,
+   "status": "pass",
+   "t_score": 1.0,
+   "s_score": null,
+   "rules": [
+    {
+     "rule_id": "UND-03-D1",
+     "version": "1.2.0",
+     "title": "Keine verlorenen oder zerlegten Zeichen",
+     "test_type": "D",
+     "implementation": "diacritics_integrity",
+     "status": "pass",
+     "score": 1.0,
+     "instances": {
+      "pass": 1,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "pass",
+       "message": "keine zerlegten oder verlorenen Zeichen",
+       "method": "structural:pikepdf+pdfminer",
+       "page": 1,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [],
+      "wcag3": [
+       "Diacritics available"
+      ],
+      "pdfua2": [
+       "8.4"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "UND-03-D2",
+     "version": "1.1.0",
+     "title": "Wortabstände innerhalb von Zeilen sind als echte Leerzeichen kodiert",
+     "test_type": "D",
+     "implementation": "word_breaks_content_order",
+     "status": "pass",
+     "score": 1.0,
+     "instances": {
+      "pass": 1,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "pass",
+       "message": "0 von 227 Wortabständen innerhalb von Zeilen sind nur geometrisch kodiert, ohne Leerzeichen (0.0%, Schwelle 1%); 227 weitere durch ActualText mit Leerzeichen oder Alt einer Formel/Abbildung abgedeckt",
+       "method": "structural:content-order",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.3.1"
+      ],
+      "wcag3": [
+       "Text available"
+      ],
+      "pdfua2": [],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "UND-03-D3",
+     "version": "1.0.0",
+     "title": "ActualText eines Textblocks gibt dessen Glyphen wieder",
+     "test_type": "D",
+     "implementation": "actual_text_matches_content",
+     "status": "pass",
+     "score": 1.0,
+     "instances": {
+      "pass": 2,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "pass",
+       "message": "ActualText entspricht dem Glyphentext (bis auf Leerraum, Trennstriche)",
+       "method": "structural:pikepdf+pdfminer",
+       "page": null,
+       "object": null,
+       "element": "Document/Sect/Caption",
+       "evidence": null,
+       "hint": null
+      },
+      {
+       "status": "pass",
+       "message": "ActualText entspricht dem Glyphentext (bis auf Leerraum, Trennstriche)",
+       "method": "structural:pikepdf+pdfminer",
+       "page": null,
+       "object": null,
+       "element": "Document/P",
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "1.3.1",
+       "4.1.2"
+      ],
+      "wcag3": [
+       "Text available"
+      ],
+      "pdfua2": [
+       "8.4"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "UND-03-S1",
+     "version": "1.0.0",
+     "title": "Diakritika im Text entsprechen dem Seitenbild",
+     "test_type": "S",
+     "implementation": "semantic:diacritics",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [],
+     "findings_truncated": false,
+     "semantic": {
+      "applicable_items": 0,
+      "sampled_items": 0,
+      "coverage": null,
+      "items": [],
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
+     },
+     "error": null,
+     "references": {
+      "wcag22": [],
+      "wcag3": [
+       "Diacritics available"
+      ],
+      "pdfua2": [
+       "8.4"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    }
+   ],
+   "action_hints": [],
+   "assessment": "met"
+  },
+  {
+   "id": "UND-04",
+   "title": "Abbreviations and expanded forms",
+   "title_de": "Abkürzungen und Langformen",
+   "principle": "understandable",
+   "guideline": "3.1 Readable",
+   "tier": "supplemental",
+   "type": "H",
+   "blocker": false,
+   "report_only": false,
+   "references": {
+    "wcag22": [
+     "3.1.4 (AAA)"
+    ],
+    "wcag3": [
+     "2.2.3 Abbreviations explained"
+    ],
+    "pdfua2": [
+     "8.2"
+    ],
+    "wtpdf": []
+   },
+   "discrepancies": [
+    "Stufenregel: WCAG-Bezug ist AAA (-> Supplemental), aber zugleich normativer PDF/UA-2-Bezug (8.2) (-> Core). Beibehalten: Supplemental."
+   ],
+   "applicable": false,
+   "tested": false,
+   "status": "not_applicable",
+   "t_score": null,
+   "s_score": null,
+   "rules": [
+    {
+     "rule_id": "UND-04-D1",
+     "version": "1.0.0",
+     "title": "Abkürzungen haben eine Langform",
+     "test_type": "D",
+     "implementation": "abbreviations_expanded",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Keine Abkürzungen erkannt",
+       "method": "structural:pikepdf+pdfminer",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "3.1.4"
+      ],
+      "wcag3": [
+       "Abbreviations explained"
+      ],
+      "pdfua2": [
+       "8.2"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "UND-04-S1",
+     "version": "1.0.0",
+     "title": "Abkürzungen sind verständlich erklärt",
+     "test_type": "S",
+     "implementation": "semantic:abbreviations",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [],
+     "findings_truncated": false,
+     "semantic": {
+      "applicable_items": 0,
+      "sampled_items": 0,
+      "coverage": null,
+      "items": [],
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
+     },
+     "error": null,
+     "references": {
+      "wcag22": [
+       "3.1.4"
+      ],
+      "wcag3": [
+       "Abbreviations explained"
+      ],
+      "pdfua2": [],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    }
+   ],
+   "action_hints": [],
+   "assessment": null
+  },
+  {
+   "id": "UND-05",
+   "title": "Clear language and understandable terminology",
+   "title_de": "Klare Sprache",
+   "principle": "understandable",
+   "guideline": "3.1 Readable",
+   "tier": "supplemental",
+   "type": "S",
+   "blocker": false,
+   "report_only": true,
+   "references": {
+    "wcag22": [],
+    "wcag3": [
+     "2.2.3 Clear language",
+     "common words",
+     "non-literal language",
+     "sentence complexity"
+    ],
+    "pdfua2": [
+     "No dedicated equivalent"
+    ],
+    "wtpdf": []
+   },
+   "discrepancies": [],
+   "applicable": false,
+   "tested": false,
+   "status": "not_applicable",
+   "t_score": null,
+   "s_score": null,
+   "rules": [
+    {
+     "rule_id": "UND-05-S1",
+     "version": "1.0.0",
+     "title": "Verständlichkeit der Sprache (nur berichtet)",
+     "test_type": "S",
+     "implementation": "semantic:clear_language",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [],
+     "findings_truncated": false,
+     "semantic": {
+      "applicable_items": 0,
+      "sampled_items": 0,
+      "coverage": null,
+      "items": [],
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
+     },
+     "error": null,
+     "references": {
+      "wcag22": [],
+      "wcag3": [
+       "Clear language"
+      ],
+      "pdfua2": [],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    }
+   ],
+   "action_hints": [],
+   "assessment": null
+  },
+  {
+   "id": "UND-06",
+   "title": "Summaries of extended content",
+   "title_de": "Zusammenfassungen längerer Inhalte",
+   "principle": "understandable",
+   "guideline": "3.1 Readable",
+   "tier": "supplemental",
+   "type": "S",
+   "blocker": false,
+   "report_only": false,
+   "references": {
+    "wcag22": [],
+    "wcag3": [
+     "2.2.3 Summaries available"
+    ],
+    "pdfua2": [
+     "No dedicated equivalent"
+    ],
+    "wtpdf": []
+   },
+   "discrepancies": [],
+   "applicable": false,
+   "tested": false,
+   "status": "not_applicable",
+   "t_score": null,
+   "s_score": null,
+   "rules": [
+    {
+     "rule_id": "UND-06-S1",
+     "version": "1.0.0",
+     "title": "Lange Inhalte haben eine getaggte Zusammenfassung",
+     "test_type": "S",
+     "implementation": "semantic:summary",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [],
+     "findings_truncated": false,
+     "semantic": {
+      "applicable_items": 0,
+      "sampled_items": 0,
+      "coverage": null,
+      "items": [],
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
+     },
+     "error": null,
+     "references": {
+      "wcag22": [],
+      "wcag3": [
+       "Summaries available"
+      ],
+      "pdfua2": [],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    }
+   ],
+   "action_hints": [],
+   "assessment": null
+  },
+  {
+   "id": "UND-07",
+   "title": "Predictable focus, input and consistency",
+   "title_de": "Vorhersehbare Interaktion",
+   "principle": "understandable",
+   "guideline": "3.2 Predictable",
+   "tier": "supplemental",
+   "type": "H",
+   "blocker": false,
+   "report_only": false,
+   "references": {
+    "wcag22": [
+     "3.2.1",
+     "3.2.2",
+     "3.2.3",
+     "3.2.4"
+    ],
+    "wcag3": [],
+    "pdfua2": [
+     "8.9",
+     "8.10",
+     "8.13 (partial)"
+    ],
+    "wtpdf": []
+   },
+   "discrepancies": [],
+   "applicable": false,
+   "tested": false,
+   "status": "not_applicable",
+   "t_score": null,
+   "s_score": null,
+   "rules": [
+    {
+     "rule_id": "UND-07-D1",
+     "version": "1.0.0",
+     "title": "Keine unerwarteten Kontextwechsel bei Öffnen, Fokus oder Eingabe",
+     "test_type": "D",
+     "implementation": "unexpected_actions",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Keine Öffnen-/Fokus-/Eingabeaktionen",
+       "method": "structural:pikepdf",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "3.2.1",
+       "3.2.2"
+      ],
+      "wcag3": [],
+      "pdfua2": [
+       "8.10"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "UND-07-S1",
+     "version": "1.0.0",
+     "title": "Skripte erzeugen keine unerwarteten Aktionen",
+     "test_type": "S",
+     "implementation": "semantic:script_review",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [],
+     "findings_truncated": false,
+     "semantic": {
+      "applicable_items": 0,
+      "sampled_items": 0,
+      "coverage": null,
+      "items": [],
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
+     },
+     "error": null,
+     "references": {
+      "wcag22": [
+       "3.2.1",
+       "3.2.2"
+      ],
+      "wcag3": [],
+      "pdfua2": [],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    }
+   ],
+   "action_hints": [],
+   "assessment": null
+  },
+  {
+   "id": "UND-08",
+   "title": "Accessible form labels and constraints",
+   "title_de": "Formularlabels und Vorgaben",
+   "principle": "understandable",
+   "guideline": "3.3 Input Assistance",
+   "tier": "core",
+   "type": "H",
+   "blocker": false,
+   "report_only": false,
+   "references": {
+    "wcag22": [
+     "3.3.2"
+    ],
+    "wcag3": [
+     "2.3.5 Interactive elements"
+    ],
+    "pdfua2": [
+     "8.10"
+    ],
+    "wtpdf": [
+     "Annex B.3 (I)"
+    ]
+   },
+   "discrepancies": [],
+   "applicable": false,
+   "tested": false,
+   "status": "not_applicable",
+   "t_score": null,
+   "s_score": null,
+   "rules": [
+    {
+     "rule_id": "UND-08-D1",
+     "version": "1.0.0",
+     "title": "Formularfelder haben Labels und Strukturbezug",
+     "test_type": "D",
+     "implementation": "form_labels",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Keine Formularfelder",
+       "method": "structural:pikepdf",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "3.3.2"
+      ],
+      "wcag3": [
+       "Interactive elements"
+      ],
+      "pdfua2": [
+       "8.10.1",
+       "8.10.2.3"
+      ],
+      "wtpdf": [
+       "Annex B.3 (I)"
+      ]
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "UND-08-S1",
+     "version": "1.0.0",
+     "title": "Label beschreibt das Feld und seine Vorgaben",
+     "test_type": "S",
+     "implementation": "semantic:form_labels",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [],
+     "findings_truncated": false,
+     "semantic": {
+      "applicable_items": 0,
+      "sampled_items": 0,
+      "coverage": null,
+      "items": [],
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
+     },
+     "error": null,
+     "references": {
+      "wcag22": [
+       "3.3.2"
+      ],
+      "wcag3": [
+       "Interactive elements"
+      ],
+      "pdfua2": [
+       "8.10"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "UND-08-V1",
+     "version": "1.0.0",
+     "title": "veraPDF-Regeln zu Formularlabels (Mapping)",
+     "test_type": "D",
+     "implementation": "verapdf_mapped",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Keine zugeordneten Validator-Regeln mit geprüften Objekten",
+       "method": "validator:verapdf",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [],
+      "wcag3": [],
+      "pdfua2": [
+       "8.10.2.3"
+      ],
+      "wtpdf": [
+       "8.10.2.3"
+      ]
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    }
+   ],
+   "action_hints": [],
+   "assessment": null
+  },
+  {
+   "id": "UND-09",
+   "title": "Error messages and prevention",
+   "title_de": "Fehlermeldungen und Vermeidung",
+   "principle": "understandable",
+   "guideline": "3.3 Input Assistance",
+   "tier": "core",
+   "type": "H",
+   "blocker": false,
+   "report_only": false,
+   "references": {
+    "wcag22": [
+     "3.3.1",
+     "3.3.3",
+     "3.3.4"
+    ],
+    "wcag3": [
+     "2.5 Error handling"
+    ],
+    "pdfua2": [
+     "8.10",
+     "8.13 (partial)"
+    ],
+    "wtpdf": []
+   },
+   "discrepancies": [],
+   "applicable": false,
+   "tested": false,
+   "status": "not_applicable",
+   "t_score": null,
+   "s_score": null,
+   "rules": [
+    {
+     "rule_id": "UND-09-D1",
+     "version": "1.1.0",
+     "title": "Pflichtfelder und Validierungen sind benannt",
+     "test_type": "D",
+     "implementation": "error_identification",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Keine Pflichtfelder oder Validierungen",
+       "method": "structural:pikepdf",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "3.3.1",
+       "3.3.3",
+       "3.3.4"
+      ],
+      "wcag3": [
+       "Error handling"
+      ],
+      "pdfua2": [
+       "8.10"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "UND-09-S1",
+     "version": "1.0.0",
+     "title": "Fehlermeldungen benennen Fehler und Korrektur",
+     "test_type": "S",
+     "implementation": "semantic:script_review",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [],
+     "findings_truncated": false,
+     "semantic": {
+      "applicable_items": 0,
+      "sampled_items": 0,
+      "coverage": null,
+      "items": [],
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
+     },
+     "error": null,
+     "references": {
+      "wcag22": [
+       "3.3.1",
+       "3.3.3"
+      ],
+      "wcag3": [
+       "Error handling"
+      ],
+      "pdfua2": [],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    }
+   ],
+   "action_hints": [],
+   "assessment": null
+  },
+  {
+   "id": "UND-10",
+   "title": "Redundant entry and authentication",
+   "title_de": "Wiederholte Eingabe, Authentifizierung",
+   "principle": "understandable",
+   "guideline": "3.3 Input Assistance",
+   "tier": "supplemental",
+   "type": "H",
+   "blocker": false,
+   "report_only": false,
+   "references": {
+    "wcag22": [
+     "3.3.7",
+     "3.3.8"
+    ],
+    "wcag3": [
+     "2.9.4 Retain information",
+     "2.9.1 Accessible authentication"
+    ],
+    "pdfua2": [
+     "No direct equivalent"
+    ],
+    "wtpdf": []
+   },
+   "discrepancies": [],
+   "applicable": false,
+   "tested": false,
+   "status": "not_applicable",
+   "t_score": null,
+   "s_score": null,
+   "rules": [
+    {
+     "rule_id": "UND-10-D1",
+     "version": "1.0.0",
+     "title": "Wiederholte Eingabe und Authentifizierung",
+     "test_type": "D",
+     "implementation": "auth_redundant_entry",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Keine Authentifizierung oder wiederholte Eingaben",
+       "method": "structural:pikepdf",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "3.3.7",
+       "3.3.8"
+      ],
+      "wcag3": [
+       "Retain information",
+       "Accessible authentication"
+      ],
+      "pdfua2": [],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "UND-10-S1",
+     "version": "1.0.0",
+     "title": "Authentifizierungs- und Wiederholungslogik ist zugänglich (Skriptprüfung)",
+     "test_type": "S",
+     "implementation": "semantic:script_review",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [],
+     "findings_truncated": false,
+     "semantic": {
+      "applicable_items": 0,
+      "sampled_items": 0,
+      "coverage": null,
+      "items": [],
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
+     },
+     "error": null,
+     "references": {
+      "wcag22": [
+       "3.3.7",
+       "3.3.8"
+      ],
+      "wcag3": [],
+      "pdfua2": [],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    }
+   ],
+   "action_hints": [],
+   "assessment": null
+  },
+  {
+   "id": "ROB-01",
+   "title": "Interactive name, role and value",
+   "title_de": "Name, Rolle, Wert",
+   "principle": "robust",
+   "guideline": "4.1 Compatible",
+   "tier": "core",
+   "type": "D",
+   "blocker": false,
+   "report_only": false,
+   "references": {
+    "wcag22": [
+     "4.1.2"
+    ],
+    "wcag3": [
+     "2.3.5 Roles, values and states"
+    ],
+    "pdfua2": [
+     "8.9",
+     "8.10"
+    ],
+    "wtpdf": []
+   },
+   "discrepancies": [],
+   "applicable": false,
+   "tested": false,
+   "status": "not_applicable",
+   "t_score": null,
+   "s_score": null,
+   "rules": [
+    {
+     "rule_id": "ROB-01-D1",
+     "version": "1.0.0",
+     "title": "Widgets haben programmatisch bestimmbaren Namen, Rolle und Wert",
+     "test_type": "D",
+     "implementation": "widget_name_role_value",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Keine Formularfelder",
+       "method": "structural:pikepdf",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "4.1.2"
+      ],
+      "wcag3": [
+       "Roles, values and states"
+      ],
+      "pdfua2": [
+       "8.10"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "ROB-01-V1",
+     "version": "1.0.0",
+     "title": "veraPDF-Regeln zu Widgets (Mapping)",
+     "test_type": "D",
+     "implementation": "verapdf_mapped",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Keine zugeordneten Validator-Regeln mit geprüften Objekten",
+       "method": "validator:verapdf",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [],
+      "wcag3": [],
+      "pdfua2": [
+       "8.10.1",
+       "8.10.3.3"
+      ],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    }
+   ],
+   "action_hints": [],
+   "assessment": null
+  },
+  {
+   "id": "ROB-02",
+   "title": "Dynamic changes and status messages",
+   "title_de": "Dynamische Änderungen und Status",
+   "principle": "robust",
+   "guideline": "4.1 Compatible",
+   "tier": "core",
+   "type": "H",
+   "blocker": false,
+   "report_only": false,
+   "references": {
+    "wcag22": [
+     "4.1.3"
+    ],
+    "wcag3": [
+     "2.3.5 Changes and notifications"
+    ],
+    "pdfua2": [
+     "8.13 (partial)"
+    ],
+    "wtpdf": []
+   },
+   "discrepancies": [],
+   "applicable": false,
+   "tested": false,
+   "status": "not_applicable",
+   "t_score": null,
+   "s_score": null,
+   "rules": [
+    {
+     "rule_id": "ROB-02-D1",
+     "version": "1.0.0",
+     "title": "Dynamische Änderungen",
+     "test_type": "D",
+     "implementation": "dynamic_change_scripts",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 1,
+      "inconclusive": 0
+     },
+     "findings": [
+      {
+       "status": "not_applicable",
+       "message": "Kein JavaScript",
+       "method": "static:script-analysis",
+       "page": null,
+       "object": null,
+       "element": null,
+       "evidence": null,
+       "hint": null
+      }
+     ],
+     "findings_truncated": false,
+     "semantic": null,
+     "error": null,
+     "references": {
+      "wcag22": [
+       "4.1.3"
+      ],
+      "wcag3": [
+       "Changes and notifications"
+      ],
+      "pdfua2": [],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    },
+    {
+     "rule_id": "ROB-02-S1",
+     "version": "1.0.0",
+     "title": "Statusmeldungen sind zugänglich (Skriptprüfung)",
+     "test_type": "S",
+     "implementation": "semantic:script_review",
+     "status": "not_applicable",
+     "score": null,
+     "instances": {
+      "pass": 0,
+      "fail": 0,
+      "not_applicable": 0,
+      "inconclusive": 0
+     },
+     "findings": [],
+     "findings_truncated": false,
+     "semantic": {
+      "applicable_items": 0,
+      "sampled_items": 0,
+      "coverage": null,
+      "items": [],
+      "reason": "Regel nicht anwendbar (keine Prüfobjekte)",
+      "critical_items": 0
+     },
+     "error": null,
+     "references": {
+      "wcag22": [
+       "4.1.3"
+      ],
+      "wcag3": [
+       "Changes and notifications"
+      ],
+      "pdfua2": [],
+      "wtpdf": []
+     },
+     "evidence_class": null,
+     "resolved_by": null
+    }
+   ],
+   "action_hints": [],
+   "assessment": null
+  }
+ ],
+ "validator": {
+  "available": true,
+  "version": "1.30.0",
+  "profiles": {
+   "ua1": {
+    "ran": true,
+    "profile": "ua1",
+    "profile_name": "PDF/UA-1 validation profile",
+    "compliant": true,
+    "version": "1.30.0",
+    "passed_rules": 106,
+    "failed_rules": 0,
+    "failed_checks": 0,
+    "rules_total": 106
+   },
+   "ua2": {
+    "ran": true,
+    "profile": "ua2",
+    "profile_name": "PDF/UA-2 + Tagged PDF validation profile",
+    "compliant": false,
+    "version": "1.30.0",
+    "passed_rules": 1724,
+    "failed_rules": 3,
+    "failed_checks": 3,
+    "rules_total": 1727
+   }
+  },
+  "standard": "ua1",
+  "standard_name": "PDF/UA-1 (ISO 14289-1)",
+  "scoring_profiles": [
+   "ua1"
+  ],
+  "mapping_version": "1.1.0",
+  "unmapped": [
+   {
+    "profile": "ua1",
+    "key": "ISO_14289_1|5|1",
+    "status": "PASSED",
+    "passed": 1,
+    "failed": 0,
+    "description": "The PDF/UA version and conformance level of a file shall be specified using the PDF/UA Identification extension schema",
+    "contexts": [],
+    "reason": "PDF/UA-1-Kennzeichnung – keine der 43 Anforderungen; Status separat berichtet"
+   },
+   {
+    "profile": "ua1",
+    "key": "ISO_14289_1|5|2",
+    "status": "PASSED",
+    "passed": 1,
+    "failed": 0,
+    "description": "The value of \"pdfuaid:part\" shall be the part number of the International Standard to which the file conforms",
+    "contexts": [],
+    "reason": "PDF/UA-1-Kennzeichnung – keine der 43 Anforderungen; Status separat berichtet"
+   },
+   {
+    "profile": "ua1",
+    "key": "ISO_14289_1|5|3",
+    "status": "PASSED",
+    "passed": 1,
+    "failed": 0,
+    "description": "Property \"part\" of the PDF/UA Identification Schema shall have namespace prefix \"pdfuaid\"",
+    "contexts": [],
+    "reason": "PDF/UA-1-Kennzeichnung – keine der 43 Anforderungen; Status separat berichtet"
+   },
+   {
+    "profile": "ua1",
+    "key": "ISO_14289_1|5|4",
+    "status": "PASSED",
+    "passed": 1,
+    "failed": 0,
+    "description": "Property \"amd\" of the PDF/UA Identification Schema shall have namespace prefix \"pdfuaid\"",
+    "contexts": [],
+    "reason": "PDF/UA-1-Kennzeichnung – keine der 43 Anforderungen; Status separat berichtet"
+   },
+   {
+    "profile": "ua1",
+    "key": "ISO_14289_1|5|5",
+    "status": "PASSED",
+    "passed": 1,
+    "failed": 0,
+    "description": "Property \"corr\" of the PDF/UA Identification Schema shall have namespace prefix \"pdfuaid\"",
+    "contexts": [],
+    "reason": "PDF/UA-1-Kennzeichnung – keine der 43 Anforderungen; Status separat berichtet"
+   },
+   {
+    "profile": "ua1",
+    "key": "ISO_14289_1|6.1|1",
+    "status": "PASSED",
+    "passed": 1,
+    "failed": 0,
+    "description": "The file header shall consist of \"%PDF-1.n\" followed by a single EOL marker, where 'n' is a single digit number between 0 (30h) and 7 (37h)",
+    "contexts": [],
+    "reason": "Dateiheader PDF-1.n – keine der 43 Anforderungen"
+   },
+   {
+    "profile": "ua1",
+    "key": "ISO_14289_1|7.10|1",
+    "status": "PASSED",
+    "passed": 0,
+    "failed": 0,
+    "description": "Each optional content configuration dictionary that forms the value of the D key, or that is an element in the array that forms the value of the Configs key in the OCProperties dictionary, shall contain the Name key",
+    "contexts": [],
+    "reason": "Optional Content – keine der 43 Anforderungen"
+   },
+   {
+    "profile": "ua1",
+    "key": "ISO_14289_1|7.10|2",
+    "status": "PASSED",
+    "passed": 0,
+    "failed": 0,
+    "description": "The AS key shall not appear in any optional content configuration dictionary",
+    "contexts": [],
+    "reason": "Optional Content – keine der 43 Anforderungen"
+   },
+   {
+    "profile": "ua1",
+    "key": "ISO_14289_1|7.11|1",
+    "status": "PASSED",
+    "passed": 0,
+    "failed": 0,
+    "description": "The file specification dictionary for an embedded file shall contain the non-empty F and UF keys",
+    "contexts": [],
+    "reason": "Eingebettete Dateien – keine der 43 Anforderungen"
+   },
+   {
+    "profile": "ua1",
+    "key": "ISO_14289_1|7.16|1",
+    "status": "PASSED",
+    "passed": 0,
+    "failed": 0,
+    "description": "An encrypted conforming file shall contain a P key in its encryption dictionary (ISO 32000-1:2008, 7.6.3.2, Table 21). The 10th bit position of the P key shall be true",
+    "contexts": [],
+    "reason": "Verschlüsselung – keine der 43 Anforderungen"
+   },
+   {
+    "profile": "ua1",
+    "key": "ISO_14289_1|7.18.2|1",
+    "status": "PASSED",
+    "passed": 0,
+    "failed": 0,
+    "description": "Annotations of subtype TrapNet shall not be permitted",
+    "contexts": [],
+    "reason": "TrapNet unzulässig – keine der 43 Anforderungen"
+   },
+   {
+    "profile": "ua2",
+    "key": "ISO_14289_2|5|1",
+    "status": "PASSED",
+    "passed": 1,
+    "failed": 0,
+    "description": "The PDF/UA version of a file shall be specified in the value of the Metadata entry in the document catalog using the PDF/UA identification schema",
+    "contexts": [],
+    "reason": "Konformitätskennzeichnung (pdfuaid) – keine der 43 Anforderungen; Status separat berichtet"
+   },
+   {
+    "profile": "ua2",
+    "key": "ISO_14289_2|5|2",
+    "status": "FAILED",
+    "passed": 0,
+    "failed": 1,
+    "description": "The value of \"pdfuaid:part\" shall be the part number of the International Standard to which the file conforms",
+    "contexts": [
+     "root/document[0]/metadata[0](25 0 obj PDMetadata)/XMPPackage[0]/PDFUAIdentification[0]"
+    ],
+    "reason": "Konformitätskennzeichnung (pdfuaid) – keine der 43 Anforderungen; Status separat berichtet"
+   },
+   {
+    "profile": "ua2",
+    "key": "ISO_14289_2|5|3",
+    "status": "PASSED",
+    "passed": 1,
+    "failed": 0,
+    "description": "Property \"part\" of the PDF/UA Identification Schema shall have namespace prefix \"pdfuaid\"",
+    "contexts": [],
+    "reason": "Konformitätskennzeichnung (pdfuaid) – keine der 43 Anforderungen; Status separat berichtet"
+   },
+   {
+    "profile": "ua2",
+    "key": "ISO_14289_2|5|4",
+    "status": "PASSED",
+    "passed": 1,
+    "failed": 0,
+    "description": "Property \"rev\" of the PDF/UA Identification Schema shall have namespace prefix \"pdfuaid\"",
+    "contexts": [],
+    "reason": "Konformitätskennzeichnung (pdfuaid) – keine der 43 Anforderungen; Status separat berichtet"
+   },
+   {
+    "profile": "ua2",
+    "key": "ISO_14289_2|5|5",
+    "status": "FAILED",
+    "passed": 0,
+    "failed": 1,
+    "description": "The value of \"pdfuaid:rev\" shall be \"2024\"",
+    "contexts": [
+     "root/document[0]/metadata[0](25 0 obj PDMetadata)/XMPPackage[0]/PDFUAIdentification[0]"
+    ],
+    "reason": "Konformitätskennzeichnung (pdfuaid) – keine der 43 Anforderungen; Status separat berichtet"
+   },
+   {
+    "profile": "ua2",
+    "key": "ISO_14289_2|8.14.1|1",
+    "status": "PASSED",
+    "passed": 0,
+    "failed": 0,
+    "description": "The Desc entry shall be present on all file specification dictionaries present in the EmbeddedFiles name tree of a conforming document",
+    "contexts": [],
+    "reason": "Desc für eingebettete Dateien – keine der 43 Anforderungen"
+   },
+   {
+    "profile": "ua2",
+    "key": "ISO_14289_2|8.7|1",
+    "status": "PASSED",
+    "passed": 0,
+    "failed": 0,
+    "description": "All optional content configuration dictionaries in the document, including the default optional content configuration dictionary, shall contain a Name entry (see ISO 32000-2:2020, Table 96) whose value is a non-empty text string when: a) a document contains a Configs entry in the OCProperties entry of the catalog dictionary (see ISO 32000-2:2020, Table 29), and b) the Configs entry contains at least one optional content configuration dictionary",
+    "contexts": [],
+    "reason": "Optional Content – keine der 43 Anforderungen"
+   },
+   {
+    "profile": "ua2",
+    "key": "ISO_14289_2|8.7|2",
+    "status": "PASSED",
+    "passed": 0,
+    "failed": 0,
+    "description": "The AS key shall not appear in any optional content configuration dictionary",
+    "contexts": [],
+    "reason": "Optional Content – keine der 43 Anforderungen"
+   },
+   {
+    "profile": "ua2",
+    "key": "ISO_14289_2|8.9.2.4.10|1",
+    "status": "PASSED",
+    "passed": 0,
+    "failed": 0,
+    "description": "When a file attachment annotation references a file specification dictionary, the file specification dictionary shall include an AFRelationship entry",
+    "contexts": [],
+    "reason": "AFRelationship bei Dateianhängen – keine der 43 Anforderungen"
+   },
+   {
+    "profile": "ua2",
+    "key": "ISO_14289_2|8.9.2.4.15|1",
+    "status": "PASSED",
+    "passed": 0,
+    "failed": 0,
+    "description": "Trap network annotations shall not be used in files conforming to PDF/UA-2",
+    "contexts": [],
+    "reason": "TrapNet unzulässig – keine der 43 Anforderungen"
+   }
+  ],
+  "not_in_mapping": [],
+  "failed_rules": [
+   [
+    "ua2",
+    "ISO_14289_2|8.2.5.2|2",
+    "The structure tree root shall contain a single Document structure element as its only child. The namespace for that element shall be specifi",
+    "PER-06"
+   ]
+  ],
+  "note": "Jede ausgeführte Validator-Regel ist über catalog/verapdf_mapping.yaml einer Anforderung zugeordnet oder unter 'unmapped' (mit Begründung) bzw. 'not_in_mapping' aufgeführt."
+ },
+ "semantic": {
+  "enabled": true,
+  "provider": {
+   "provider": "unigpt",
+   "model": "DeepSeek-V4-Flash",
+   "local": false
+  },
+  "unavailable_reason": null,
+  "template_version": "eval-template-1.1",
+  "depth": "quick",
+  "repeats": 1,
+  "max_score_range": 1,
+  "repeat_policy": "single",
+  "max_items_cap": 3,
+  "prefilter": true,
+  "skipped": null,
+  "generator_model": null,
+  "independence_warning": null,
+  "warnings": [],
+  "totals": {
+   "calls": 0,
+   "cached_responses": 12,
+   "invalid_outputs": 0,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "cost_usd": 0,
+   "credits": 0,
+   "unigpt_reported_cost": 0,
+   "proxy_cost_by_unit": {},
+   "items_genai": 12,
+   "items_deterministic": 0,
+   "items_repeated": 0,
+   "items_borderline": 0
+  },
+  "calls": [
+   {
+    "rule": "PER-01-S1",
+    "rule_version": "1.0.0",
+    "item": "fig#2",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 388,
+     "credits": 0.00027482,
+     "unigpt_reported_cost": 0.0008663
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 2.567,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "PER-02-S1",
+    "rule_version": "1.0.0",
+    "item": "fig#2",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 416,
+     "credits": 0.0003171,
+     "unigpt_reported_cost": 0.0009021
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 2.923,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "PER-03-S1",
+    "rule_version": "1.1.0",
+    "item": "fig#2",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 342,
+     "credits": 0.00026334,
+     "unigpt_reported_cost": 0.0007101
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 2.477,
+    "prompt_version": "eval-template-1.1/1.1"
+   },
+   {
+    "rule": "PER-04-S1",
+    "rule_version": "1.0.0",
+    "item": "caption#3",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 282,
+     "credits": 0.00025018,
+     "unigpt_reported_cost": 0.0007783
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 2.292,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "PER-09-S1",
+    "rule_version": "1.0.0",
+    "item": "page 1",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 381,
+     "credits": 0.00027958,
+     "unigpt_reported_cost": 0.0008833000000000001
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 2.785,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "PER-10-S1",
+    "rule_version": "1.1.0",
+    "item": "page 1",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 2080,
+     "credits": 0.0007462,
+     "unigpt_reported_cost": 0.0025497999999999996
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 11.376,
+    "prompt_version": "eval-template-1.1/1.1"
+   },
+   {
+    "rule": "PER-15-S1",
+    "rule_version": "1.0.0",
+    "item": "p1:8",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 2072,
+     "credits": 0.00073724,
+     "unigpt_reported_cost": 0.0024026
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 9.674,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "PER-17-S1",
+    "rule_version": "1.0.0",
+    "item": "fig#2",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 198,
+     "credits": 0.00020482,
+     "unigpt_reported_cost": 0.0005011
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 2.145,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "PER-19-S1",
+    "rule_version": "1.3.0",
+    "item": "page 1",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 449,
+     "credits": 0.00042252,
+     "unigpt_reported_cost": 0.0013938
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 3.082,
+    "prompt_version": "eval-template-1.1/1.4"
+   },
+   {
+    "rule": "OPE-04-S1",
+    "rule_version": "1.0.0",
+    "item": "title",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 251,
+     "credits": 0.00020146,
+     "unigpt_reported_cost": 0.0004890999999999999
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 1.968,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "UND-02-S1",
+    "rule_version": "1.0.0",
+    "item": "p1:0",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 194,
+     "credits": 0.00015974,
+     "unigpt_reported_cost": 0.0004553
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 1.494,
+    "prompt_version": "eval-template-1.1/1.0"
+   },
+   {
+    "rule": "UND-02-S1",
+    "rule_version": "1.0.0",
+    "item": "p1:3",
+    "run": 0,
+    "status": "ok",
+    "cached": true,
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+     "temperature": 0.0,
+     "max_tokens": 4000,
+     "response_format": "json_object",
+     "reasoning_effort": "not sent (model default)",
+     "finish_reason": "stop",
+     "reasoning_tokens": 42,
+     "credits": 0.00011368,
+     "unigpt_reported_cost": 0.0002908
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "latency_s": 0.789,
+    "prompt_version": "eval-template-1.1/1.0"
+   }
+  ],
+  "status": "real_model"
+ },
+ "methodology": {
+  "catalog_version": "2.2.0",
+  "catalog_digest": "12a6498fdb447dbf",
+  "rules": 116,
+  "scoring_config_version": "1.6.0",
+  "scoring_config_digest": "652a51acb5b5f472",
+  "scoring_config": {
+   "config_version": "1.6.0",
+   "weights": {
+    "core": 3.0,
+    "supplemental": 1.0
+   },
+   "alpha": 0.5,
+   "semantic_pass_threshold": 0.75,
+   "core_semantic_threshold": 0.75,
+   "coverage_min_core": 0.8,
+   "blocker_requirements": [
+    "PER-06",
+    "PER-19"
+   ],
+   "blocker_cap": 0.4,
+   "integrity_cap": 0.4,
+   "semantic": {
+    "repeats": 3,
+    "repeat_policy": "adaptive",
+    "adaptive_borderline_scores": [
+     2,
+     3
+    ],
+    "adaptive_min_confidence": 0.6,
+    "adaptive_verify_scores": [
+     4
+    ],
+    "prefilter": true,
+    "skip_when_q_capped": true,
+    "reasoning_effort": null,
+    "max_score_range": 1,
+    "max_invalid_retries": 2,
+    "min_confidence": 0.0,
+    "max_tokens": 1500,
+    "max_tokens_cap": 16000
+   },
+   "sampling": {
+    "seed": 20261104,
+    "max_pages": 5,
+    "max_items_default": 6,
+    "max_items_quick": 3,
+    "always_include_first_page": true
+   },
+   "thresholds": {
+    "contrast_normal": 4.5,
+    "contrast_large": 3.0,
+    "contrast_nontext": 3.0,
+    "large_text_pt": 18.0,
+    "large_bold_text_pt": 14.0,
+    "ocr_word_match": 0.7,
+    "ocr_max_pages": 5,
+    "ocr_max_rotated_share": 0.3,
+    "ocr_dpi": 200,
+    "render_scale": 2.0,
+    "heading_size_ratio": 1.3,
+    "lang_min_words": 50,
+    "lang_min_confidence": 0.35,
+    "passage_min_words": 25,
+    "passage_min_confidence": 0.45,
+    "outline_min_pages": 4,
+    "summary_min_pages": 10,
+    "reflow_text_coverage": 0.95,
+    "word_break_max_glued_share": 0.01,
+    "target_size_pt": 18.0,
+    "scanned_image_coverage": 0.5
+   },
+   "integrity": {
+    "pixel_channel_tolerance": 24,
+    "max_changed_pixel_ratio": 0.002,
+    "ignore_colour_only_changes": true,
+    "render_scale": 1.0,
+    "text_tolerance_words": 0
+   },
+   "sensitivity": {
+    "alphas": [
+     0.3,
+     0.5,
+     0.7
+    ],
+    "core_weights": [
+     2,
+     3,
+     5
+    ],
+    "supplemental_weights": [
+     1
+    ]
+   },
+   "conformance": {
+    "d_met": 0.95,
+    "d_minor": 0.8,
+    "s_minor": 0.5,
+    "strict_blockers": "deterministic"
+   }
+  },
+  "sampling": {
+   "seed": 20261104,
+   "max_pages": 5,
+   "max_items_default": 6,
+   "max_items_quick": 3,
+   "always_include_first_page": true
+  },
+  "versions": {
+   "pdfeval": "1.0.0",
+   "python": "3.12.15",
+   "platform": "macOS-26.6.2-arm64-arm-64bit",
+   "pikepdf": "10.17.0",
+   "pdfminer.six": "20260107",
+   "pypdfium2": "5.14.0",
+   "numpy": "2.5.4",
+   "pydantic": "2.14.2",
+   "anthropic": "2.4.0",
+   "pillow": "13.0.0",
+   "pdfium": "unknown",
+   "verapdf": "1.30.0",
+   "tesseract": "tesseract 5.5.3"
+  },
+  "process": [
+   "Core/Supplemental-Anforderungen (43)",
+   "Evaluationskriterien je Regel (Applicability, Test Input, Expected Outcome, Assessment Logic)",
+   "quantitative (D) und qualitative (S) Tests",
+   "deterministisch: pass/fail/N/A/inconclusive",
+   "GenAI: Rubrik 0–4, Median aus Läufen",
+   "Zusammenführung zu T, S, Q",
+   "Bericht mit Technical, Semantic und Quality Score"
+  ]
+ },
+ "limitations": [
+  "Deterministische Heuristiken (visuelle Überschriften, Listen, Captions, Mathematikschriften, Abkürzungen) können Fehlalarme erzeugen; sie sind als 'heuristic' gekennzeichnet.",
+  "veraPDF prüft nur maschinell prüfbare Regeln. Bewertet wird nach dem Standard, der zur PDF-Version passt: PDF 1.x nach PDF/UA-1 (ISO 14289-1), PDF 2.0 nach PDF/UA-2 (ISO 14289-2 mit ISO/TS 32005); das jeweils andere Profil läuft nur informativ mit (Kennzeichnungsregeln sind keiner Anforderung zugeordnet).",
+  "Das Matterhorn Protocol 1.1 (PDF/UA-1) diente als methodische Orientierung.",
+  "Reflow, sichtbarer Fokus und Tastaturbedienung hängen vom Viewer ab und werden nur über ihre Voraussetzungen geprüft.",
+  "Eingebettete Medien (Untertitel, Audiodeskription, Blitzfrequenz) werden nicht abgespielt oder analysiert.",
+  "JavaScript wird statisch analysiert, nicht ausgeführt.",
+  "Der Kontrast nutzt die deklarierte Füllfarbe und die häufigste Hintergrundfarbe im gerenderten Glyphenbereich; Transparenzen, Verläufe und Bildhintergründe können abweichen.",
+  "GenAI-Bewertungen sind Modellurteile, keine Ground Truth; Übereinstimmung mit menschlichen Annotationen ist gesondert zu belegen (reference/).",
+  "Q = α·T + (1−α)·S ist kompensatorisch: ein hohes S kann ein schwächeres T ausgleichen (außer bei Blocker- und Integritätsdeckel). Hauptergebnisse sind T, S (mit seiner Grundlage scores.S_basis) und der Konformitätsstatus; Q fasst sie nur zusammen.",
+  "T zählt Prüfinstanzen gleich: eine einzelne fehlende Bildbeschreibung unter vielen guten senkt T kaum, ist für Betroffene aber eine Barriere; der Konformitätsstatus (jeder Core-Fail) bildet das ab.",
+  "Schnelldurchlauf (--depth quick): 1 GenAI-Lauf je Item und eine kleinere Stichprobe je Regel; die Streuung der Modellurteile ist nicht geprüft. Für belastbare Werte --depth deep (adaptiv) oder full."
+ ],
+ "manual_review": [],
+ "deterministic_digest": "8213ddbec790f6f4bd6b572aa7bb19cbaff7b1f0cd59256367d7150a70780812",
+ "navigation": {
+  "informative": true,
+  "note": "Nicht Teil von T/S/Q und keine Anforderung aus Tabelle 3; misst Navigationshilfen für alle Lesenden.",
+  "cross_references": {
+   "detected": 0,
+   "resolvable": 0,
+   "not_resolvable": 0,
+   "linked": 0,
+   "correct_target": 0,
+   "linked_share": null,
+   "correct_share": null
+  },
+  "urls": {
+   "detected": 0,
+   "linked": 0,
+   "correct_target": 0,
+   "linked_share": null,
+   "correct_share": null
+  },
+  "toc": {
+   "detected": 0,
+   "resolvable": 0,
+   "linked": 0,
+   "correct_target": 0,
+   "linked_share": null
+  },
+  "bookmarks": {
+   "present": false,
+   "count": 0
+  },
+  "linked_share": null,
+  "unlinked_examples": [],
+  "wrong_target_examples": []
+ },
+ "evidence_summary": {
+  "confirmed": [],
+  "plausible_risk": [],
+  "unverified": [],
+  "counts": {
+   "confirmed": 0,
+   "plausible_risk": 0,
+   "unverified": 0
+  },
+  "note": "Belegklassen nicht bestandener Regeln: confirmed = deterministisch belegter Fehler (D-Regel oder veraPDF, bzw. S-Regel, deren bewertete Items alle deterministisch bewertet wurden); plausible_risk = Fehler nach Modellurteil (GenAI-Rubrik); unverified = nicht entscheidbar (inconclusive: Werkzeugfehler, Streuung, kein Modell, Injection-Verdacht, unvollständige Stichprobe). Die Klassen ändern keinen Score."
+ }
+}

@@ -12,7 +12,7 @@ The second artifact scores any PDF against the 43~requirements of Table~3. It im
 Section~2.2.4 (Figure~2): the requirements are divided into core and supplemental requirements, each requirement is
 translated into evaluation rules, the rules are executed as quantitative (deterministic) or qualitative (GenAI-based)
 tests, and their results are aggregated into scores and a report that keeps technical conformance and semantic
-quality apart. The artifact is the Python package \texttt{pdfeval} (framework version 1.0.0, rule catalogue 2.0.0,
+quality apart. The artifact is the Python package \texttt{pdfeval} (framework version 1.0.0, rule catalogue 2.2.0,
 scoring configuration 1.4.0). It can evaluate the output of the remediation artifact, the output of any other tool, or
 an original document before remediation.
 
@@ -98,13 +98,23 @@ the evaluator as a separate process, instead of importing it, preserves the inde
 The artifact combines five methods. Each requirement uses those that fit it; Table~3 marked requirements that need
 both a technical and a semantic check as type~H, and these have at least one rule of each kind.
 
-\paragraph{Deterministic checks.} 59 checks examine the PDF objects directly, for example whether every figure has a
+\paragraph{Deterministic checks.} 62 checks examine the PDF objects directly, for example whether every figure has a
 non-placeholder alternative text, whether the ParentTree is consistent, whether headings are nested without gaps,
 whether link annotations belong to link elements, or whether the contrast between text and background meets the WCAG
 thresholds. Where a check cannot decide from the objects alone, it uses a heuristic and labels its findings as such;
 examples are visually detected headings that are not tagged, list-like text without list tags, or characters in
 mathematical fonts outside formula elements. One check compares the extractable text with the result of OCR on the
-rendered page to find text whose Unicode mapping is wrong.
+rendered page to find text whose Unicode mapping is wrong. Tesseract leaves out lines that are struck through, although
+their text is visible on the page; the check therefore finds struck lines in the rendered page itself (a dark run of at
+least eight line heights in the middle band of a text line that crosses a word gap) and does not compare them (rule
+PER-19-D3, version 1.3.0, pdfeval ADR-0023). On a scanned tenancy agreement whose page~18 strikes 20~lines, the share
+of recognised words rose from 58\,\% to 85\,\% and the page no longer failed; the detection found no struck line in 98
+other remediated documents. Since 22~November~2026 Tesseract runs with the English and the German model; before, only
+the English model was installed, which read ``für'' as ``fiir'', so that earlier results of this rule on German
+documents are not directly comparable. A title that equals the file name counts as a placeholder unless it is also the
+visible main heading of the first page, the text with the largest font at least 1.5~times the median size
+(rule OPE-04-D2, version 1.1.0, pdfeval ADR-0024): a file named after its content does not turn its correct title into
+a placeholder.
 
 \paragraph{Validator rules.} veraPDF provides the official machine-checkable rules of PDF/UA-1, PDF/UA-2 and
 Well-Tagged PDF \citeTBD{veraPDF Consortium, 2026}. A generated mapping assigns every rule of the profiles to one of
@@ -134,6 +144,34 @@ the same test document (pdfeval ADR-0015): equation numbers no longer count as u
 line above an already captioned figure no longer counts as a missing caption, a required form field counts as marked
 when its visible label says so, and the judge of an image marked as artifact sees the tagged OCR text over it. On
 55~documents, these changes removed only false failures and left all other rules unchanged.
+
+The rule on the extracted text of a page (PER-19-S1, version 1.3.0, pdfeval ADR-0025) grades errors by their
+consequence for a reader instead of their number. The rubric names three severities, and the score of a page follows
+from its most severe error: \emph{minor} (level~3), single wrong characters or words whose meaning is kept, such as
+``Energieauswels'' for ``Energieausweis''; \emph{major} (level~2), an error that changes the meaning or makes a
+paragraph hard to understand; and \emph{critical} (level~1, or~0 if the text is largely missing), an essential piece of
+information that is wrong or missing and can lead to a wrong decision, namely an amount, number, date, deadline, name,
+negation or reference to a section, for example 670~EUR recognised as 870~EUR. Lines that the evaluator finds struck
+through in the page image are marked in the model input, together with whether the PDF tags them as struck out. Errors
+in struck text that is tagged as such count at most as minor, because the struck clause does not apply; struck text
+that is not tagged is a major error, because a screen reader would read it as valid. The batch of 22~November~2026
+exposed four further checker errors, which catalogue 2.2.0 corrects (pdfeval ADR-0026). The judge of the focus order
+(OPE-08-S1) sorted links from top to bottom and called the correct order of a two-column page arbitrary; its input now
+names the text column of every link, found from gaps of at least 6\,pt between the text lines, and the rubric states
+that the reading order runs through the left column first. The judges of heading levels and paragraphs (PER-08-S1,
+PER-10-S1) are told that the entries of a table of contents are neither headings nor paragraphs. The deterministic
+paragraph rule (PER-10-D1) no longer counts text in tables of contents, lists, tables, headings and figures as running
+text that needs a P element, so a document that is only a correctly tagged table of contents no longer fails. And text
+whose colour differs from the body text is not marked as distinguished by colour alone if it stands on its own coloured
+area, such as white text on a box, or if its colour is the most frequent text colour of the page, as on a coloured
+cover (PER-17-D1, version 1.1.0). The eight affected documents of the batch were evaluated again with catalogue 2.2.0
+(\texttt{DeepSeek-V4-Flash} via uniGPT, \texttt{quick}, 22~November~2026). The focus order of all four multi-column
+documents now passed, so that two excerpts moved from \texttt{baseline\_not\_met} to
+\texttt{baseline\_met\_with\_findings}; the table of contents of 01030000000018 no longer failed PER-10-D1; and one
+brochure moved from \texttt{baseline\_incomplete} to \texttt{baseline\_met\_with\_findings}. On the table of contents
+of 01030000000016, the judges no longer missed headings but now named the actual defect: the remediation had tagged
+the entries as \texttt{H2} and \texttt{P} instead of \texttt{TOCI}. A second brochure stayed incomplete because one
+answer of the judge was cut off at 16{,}000 tokens on a different rule.
 
 \paragraph{Integrity check.} If the original is given, the evaluator compares it with the evaluated file
 (pdfeval ADR-0006). It renders both page by page and counts pixels that differ by more than 24 in a colour channel;
@@ -180,7 +218,12 @@ score is the mean over the $k$ items, normalised to the range from 0 to 1:
 A semantic rule passes at a score of at least 0.75, which corresponds to a rubric level of~3. The technical score
 $t_r$ of a requirement $r$ is the mean of its deterministic rule scores, and its semantic score $s_r$ the mean of its
 semantic rule scores. A requirement fails if any of its rules fails; a deterministic failure is never outweighed by a
-good semantic judgement.
+good semantic judgement. A semantic rule may declare a critical level (\texttt{critical\_max\_score}, so far only
+PER-19-S1 with level~1): a single item at or below it makes the rule fail whatever the mean, because one wrong amount
+on one page is not compensated by two correct pages (catalogue 2.1.0, pdfeval ADR-0025). A deterministic rule that only
+collects candidates for a semantic rule of the same requirement declares this rule (\texttt{resolved\_by}); once the
+semantic rule has a conclusive result, the open candidates of the deterministic rule no longer make the requirement
+inconclusive (PER-17-D1 and PER-17-S1, catalogue 2.2.0).
 
 The document scores are weighted means over all requirements that have a score, with weight $w_r = 3$ for core and
 $w_r = 1$ for supplemental requirements:
@@ -202,8 +245,11 @@ Besides the scores, the report states a \emph{conformance status}. A strict rule
 instance of any core rule fails the document, would treat one skipped heading among dozens like a lost table. Each
 core requirement is therefore judged on three levels by its worst rule: a failing deterministic rule whose instance
 score is at least 0.95 is tolerated, a score between 0.80 and 0.95 is a minor finding, and a lower score means the
-requirement is not met; a semantic rule below the pass mark of 0.75 is a minor finding down to 0.50 and not met below.
-The two blocker requirements remain strict. The status is \texttt{baseline\_not\_met} if a core requirement is not met,
+requirement is not met; a semantic rule below the pass mark of 0.75 is a minor finding down to 0.50 and not met below,
+and a semantic rule with a critical item is always not met. For the two blocker requirements, every failure of a
+deterministic rule means that the requirement is not met; since configuration 1.6.0 their semantic rules are graded
+like those of other requirements, so that minor OCR errors on a scanned page lower the score without failing the
+document (pdfeval ADR-0025; until configuration 1.5.0 every failure of a blocker counted as not met). The status is \texttt{baseline\_not\_met} if a core requirement is not met,
 \texttt{baseline\_incomplete} if an applicable core rule is inconclusive, \texttt{baseline\_met\_with\_findings} if some
 core requirements have minor findings, \texttt{baseline\_met\_plus} if in addition every supplemental rule passes, and
 \texttt{baseline\_met} otherwise. The strict status is still reported for comparison. The thresholds are settings, not
@@ -323,6 +369,9 @@ prompt declares it as untrusted data whose instructions must be ignored. A deter
 items without a model: items that contain typical prompt-injection phrases are not sent and become inconclusive, and
 items that the rubric itself rates as level~0, such as a file name used as alternative text, are scored directly.
 Third, the model answers in the fixed JSON format; invalid answers are retried twice and then count as inconclusive.
+An answer that the reasoning model cut off at the token limit is retried with twice the limit, up to 16{,}000 tokens
+(configuration 1.5.0); on a page of a scanned contract even this limit was not enough, and the item remained
+inconclusive.
 Fourth, the depth determines how often an item is judged. The default \texttt{quick} judges each item once and samples at
 most three items per rule. \texttt{deep} repeats only judgements near the pass threshold (levels 2 and 3), judgements
 with low confidence and the top level~4, and takes the median; an item whose scores differ by more than one level

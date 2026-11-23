@@ -18,13 +18,38 @@ structure refinements from the 44-document analysis (D58, D59, D63, D68, D69), t
 (D57, D64–D66, D71), dead links (D67), word spaces (D52, D69), per-key file names (D70), pdfeval visible page area
 (ADR-0021), blank scanned pages (PER-19-D2 1.1.0), parallel semantic calls, test counts.
 
+Update of 2026-11-22 (state of the code: 32 adapters; pdfeval catalogue 2.2.0, scoring configuration 1.6.0):
+- 4.2: new enrichment step `strikethrough` (struck-out text as Span with TextDecorationType LineThrough and an
+  announcing ActualText; detection and measurements on the tenancy agreement and 98 other documents) and list numbering
+  from all labels (both D74); adapter table, pipeline listing and writer attributes updated.
+- 4.3: OCR comparison skips struck lines and uses Tesseract with German (PER-19-D3 1.3.0, ADR-0023); title equal to
+  file name passes as visible main heading (OPE-04-D2 1.1.0, ADR-0024); tiers aligned with WCAG 3, 28 core /
+  15 supplemental (catalogue 2.0.0, author's decision); severity rubric Minor/Major/Critical for PER-19-S1, critical
+  items, blockers strict only for deterministic failures (catalogue 2.1.0, configuration 1.6.0, ADR-0025); retry of
+  truncated answers (configuration 1.5.0); checker fixes OPE-08-S1, PER-08-S1, PER-10-S1, PER-10-D1, PER-17-D1 and
+  `resolved_by` with the re-evaluation of eight documents (catalogue 2.2.0, ADR-0026).
+- 4.1: test counts and register range D1–D74.
+
+Update of 2026-11-22 (evening): D75 (Unicode of TeX math fonts from glyph shapes in the parse step, Latin Modern
+Math as reference; word-space spans split at stream-order jumps) and D76 (robust availability check of remote model
+services) in 4.2 (capability check, Parsing, Enrichment) and 5.4; test count 277; register D1–D76.
+
 **Still open for this chapter:**
-- `docs/design-decisions.md` contains D1–D61 only; D62–D73 are cited here but their entries and register rows are
-  still to be written (the author asked to document after the fixes). The same holds for pdfeval ADR-0021/0022 and
-  the blank-page rule.
-- Figures `00_overview`, `03a`, `03b`, `04`, `08_routing` and `11_architecture_layers` predate the routes
-  `figures`/`baseline_title`, RapidOCR tiny, TableFormer and the new enrichment steps; regenerate them with
-  `Architektur Grafiken/_build/build_figures.py` after updating it. The routing figure caption says so for now.
+- `docs/design-decisions.md` contains D1–D61 only; D62–D76 are cited here but their entries and register rows are
+  still to be written (the author asked to document after the fixes). The same holds for pdfeval ADR-0021 to
+  ADR-0026 (cited in 4.3, files not yet written), the blank-page rule and `docs/evaluation.md`.
+- Chapter 5 updated on 2026-11-22: second summative measurement on the extended corpus of 44 documents (new
+  Section 5.2 "Second Measurement on the Extended Corpus", Table `tab:ch5-extended`; result sets E23 and E24 in
+  `tests/Technology Testing/benchmark/results/`), corpus and procedure, refinements D47/D73, D55/D63, D66–D69, D72,
+  D74 and pdfeval ADR-0021 to ADR-0026 plus the tier change, answers E1, limits of the evaluator. The first
+  measurement (16–17 November, catalogue 1.5.0, 37 core requirements) is kept and labelled as such; its numbers are
+  not comparable with catalogue 2.x.
+- The critical level of PER-19-S1 has only been tested with scripted judgements; no real document with a wrong amount
+  has been evaluated yet.
+- Figures regenerated on 2026-11-22 from `Architektur Grafiken/_build/build_figures.py` (00, 01, 03a, 03b, 04, 07,
+  08, 11, 12, 13, 14, 15 updated: routes `figures`/`baseline_title`, RapidOCR tiny, TableFormer, footnotes and list
+  numbering, `genai_title`, `strikethrough`, `word_spaces`, IR 1.3.0, pdfeval catalogue 2.2.0 / scoring 1.6.0) and
+  copied to `figures/`.
 - Citation for Docling/TableFormer: `\citeNEW{Docling, TableFormer}` needs a bibliography entry.
 
 ## Files

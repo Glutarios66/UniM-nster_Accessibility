@@ -218,7 +218,7 @@ it:
         IR together with a status, counters and a short summary. The context gives access to the run directory, the
         working copy of the PDF, the settings and the AI gateway. A registry maps the adapter names used in
         pipeline files to their classes.
-  \item[Adapter layer.] The concrete technologies: 31 adapters for the seven stages (Table~\ref{tab:adapters}).
+  \item[Adapter layer.] The concrete technologies: 32 adapters for the seven stages (Table~\ref{tab:adapters}).
         Tools that need their own environment, such as Docling, the PaddlePaddle models or RapidOCR, run in isolated
         Python environments that \texttt{uv} creates from pinned versions; their adapter starts them as a
         subprocess and exchanges JSON files with them. Language and vision models are reached only through the AI
@@ -242,13 +242,13 @@ it:
       learned, GenAI \\
     \texttt{enrich} & \texttt{rule\_semantics}, \texttt{genai\_title}, \texttt{contrast\_repair},
       \texttt{formula\_recognition}, \texttt{genai\_alt\_text}, \texttt{genai\_long\_description},
-      \texttt{navigation\_links}, \texttt{word\_spaces} & heuristic, learned, GenAI \\
+      \texttt{navigation\_links}, \texttt{strikethrough}, \texttt{word\_spaces} & heuristic, learned, GenAI \\
     \texttt{write} & \texttt{pikepdf\_struct\_writer}, \texttt{conformance\_gate}; comparison:
       \texttt{opendataloader\_tagged\_pdf} & deterministic \\
     \texttt{validate} & \texttt{structural\_checks}, \texttt{verapdf}, \texttt{ground\_truth} & deterministic \\
     \bottomrule
   \end{tabularx}
-  \caption[Adapters per stage]{The 31 registered adapters of the remediation artifact by stage, with the class of
+  \caption[Adapters per stage]{The 32 registered adapters of the remediation artifact by stage, with the class of
     their operations (Section~\ref{sec:processing-steps}).}
   \label{tab:adapters}
 \end{table}
@@ -257,7 +257,10 @@ Some concerns run across all layers. Every adapter records the \emph{provenance}
 version, method and, for GenAI, model and prompt version) and every choice it makes as a \emph{decision}, including
 rejected proposals and fallbacks. A \emph{capability check} reports before a run which validators, OCR engines, AI
 roles and isolated environments are available, so that a pipeline that needs a missing technology is reported as
-\texttt{unavailable} instead of silently running without it. The \emph{settings} (environment variables) control
+\texttt{unavailable} instead of silently running without it. For remote model services, the check queries the list
+of models; it retries twice on a network error, HTTP~429 or 5xx and keeps a successful answer for five minutes within
+a process, and the routing decision records why a configured provider was not used (decision D76). Before this, a
+short outage of uniGPT at the start of a batch sent seven of 44 documents silently to the path without GenAI. The \emph{settings} (environment variables) control
 the AI providers, the consent to send document content to a remote provider, the budget per run, the number of
 parallel AI calls and of parallel runs, and the time limit.
 
@@ -442,8 +445,7 @@ in which a GenAI step was kept only where it was not worse than the deterministi
   \includegraphics[width=\figwidth,height=0.85\textheight,keepaspectratio]{figures/08_routing.pdf}
   \caption[Automatic routing]{Automatic routing in the \texttt{auto} pipeline. After a shared prelude of parsing, OCR
     and layout extraction, rules R0--R4 on the document features select the continuing pipeline; the chosen pipeline
-    continues on the prelude's intermediate representation. (The figure predates the routes \texttt{figures} and
-    \texttt{baseline\_title}, rules R2c, R3 and R4 in the text.)}
+    continues on the prelude's intermediate representation.}
   \label{fig:routing}
 \end{figure}
 
@@ -483,6 +485,7 @@ steps:
   - {stage: enrich, adapter: genai_long_description, optional: true,
      when: has_figures}
   - {stage: enrich, adapter: navigation_links, optional: true}
+  - {stage: enrich, adapter: strikethrough, optional: true}
   - {stage: enrich, adapter: word_spaces, optional: true}
   - {stage: write, adapter: pikepdf_struct_writer, params: {mode: rebuild}}
   - {stage: write, adapter: conformance_gate}
@@ -558,12 +561,28 @@ document can therefore skip these stages. GenAI steps are never cached, because 
 \subsubsection{Parsing}
 \label{sec:step-parsing}
 
-Parsing reads the document without modifying it (Figure~\ref{fig:parsing}). The parser, based on pikepdf, records
+Parsing reads the document without modifying it (Figure~\ref{fig:parsing}), with one exception described at the end
+of this section. The parser, based on pikepdf, records
 the PDF version, page count, encryption and producer; reads title, language, XMP metadata, existing PDF/UA
 identifiers and outlines; lists the fonts with their embedding and Unicode mappings; and reads an existing structure
 tree together with its marked-content identifiers (MCIDs) and the ParentTree. A first pass over the content streams
 determines page features: visible and invisible characters, the share of the page covered by images and the text that
 lies outside marked content.
+
+The exception concerns TeX mathematical fonts that reached the PDF re-encoded for Windows (decision D75). In two book
+excerpts of the extended corpus, the Computer Modern symbol font draws ``='' under the glyph name
+\texttt{/onequarter}, ``+'' under \texttt{/thorn} and ``$-$'' under \texttt{/C0}, and its Unicode table maps them to
+``¼'', ``þ'' and the replacement character; a screen reader would read ``¼'' for an equals sign, and the documents
+failed the blocker on the text representation. Glyph names cannot repair this. Before any text is read, the parser
+therefore renders every glyph that a font with a TeX or Computer Modern name shows and compares it with the glyphs of
+Latin Modern Math, the Computer Modern design with Unicode values (GUST Font License), by the overlap of the filled
+areas with both glyphs centred in em units and a penalty for a different vertical position. A mapping is replaced only
+when the shape is clear (overlap at least 0.9 with a margin of 0.1 to the next character, or 0.75 with a margin of 0.2)
+and the current character is missing, the replacement character, a Latin-1 letter or fraction, or a reference character
+whose own shape fits clearly worse. The corrected table is written into a copy of the working PDF, so that the
+intermediate representation, every text derived from it and the output agree. On 279 PDFs the step changed 17 kinds of
+mapping in 12 excerpts typeset with TeX and nothing elsewhere; both failing excerpts passed the deterministic
+text-representation rules afterwards.
 
 \begin{figure}[htbp]
   \centering
@@ -661,7 +680,11 @@ Paragraphs that are separated only by an indented first line, as in books, are s
 figure is associated as well as one above or below it (D68, D69). The items of a centred list stay in one list; a
 short numbered line that stands between the items $n-1$ and $n+1$ of a list is an item, not a heading; and the key
 figures of an info box (``2.260 Studierende'', ``14 Studiengänge''), as well as lines that hold only an e-mail address or
-a web address, are no headings (D68).
+a web address, are no headings (D68). The numbering type of a list is decided from all its labels, not from the
+first: single letters that are also Roman numerals (``c.'', ``d.'', ``i.'') make a list Roman only if another label
+has more than one Roman digit (``ii'', ``iv''), and a list that mixes one letter with numbers takes the type of the
+majority. On a scanned tenancy agreement, 14~lists that continue after a page break at ``c.'' or ``d.'' had been tagged
+as Roman (decision D74).
 
 \begin{figure}[htbp]
   \centering
@@ -760,7 +783,24 @@ links pointed to bibliographies and figures of the full book. The last enrichmen
 with PDFs that set word gaps only by moving the text position, without a space character: readers that follow the
 characters then read ``Withthis''. The step gives such a text block an \emph{ActualText} that is exactly its glyph text
 with spaces at the gaps, and nothing else; a block with child elements such as links or formulas gets one span with
-such a text for each run of glyphs between its children (decisions D52, D69).
+such a text for each run of glyphs between its children (decisions D52, D69). A block whose reading order goes back in
+the content stream, typically because TeX draws a mathematical symbol before the surrounding words, is split in the
+same way instead of being skipped: the glyphs drawn out of order stay outside, and each run in stream order gets its
+own span (decision D75). On the two book excerpts this covered all remaining word gaps (217 and 128 of about 450 had
+been left without a space). Before it, \texttt{strikethrough}
+marks struck-out text (decision D74). Forms and contracts strike clauses that do not apply; their text stays on the
+page and in the OCR layer, so a screen reader would read a struck clause like a valid one. The step renders each page
+at 150\,dpi and looks, in the middle band of every text line (30 to 75\,\% of its height, below the ascenders and
+above an underline), for a row of dark pixels that runs at least eight line heights; letters without a strike are
+separated by light gaps, and on the scanned contract unstruck lines reached at most six line heights. A struck segment
+must bridge the gap between two words, because the letters of a long bold word can also merge into a long run, and a
+line on a dark bar (white text on a coloured band) is skipped. A word counts as struck if such segments cover 60\,\% of
+its width, so a line struck only up to a sentence end keeps its other words. Each run of struck words becomes a
+\texttt{Span} with the standard layout attribute \texttt{TextDecorationType LineThrough} and an ActualText that names
+the strike in the document language (``Gestrichen: \ldots{} (Ende gestrichen)''), because whether screen readers
+announce the attribute alone was not evaluated. On the contract, the step marked 340~words in 32~lines on seven pages
+in 1.3\,s; on 98~other remediated documents it found no strike. A single struck word is not detected, because it
+bridges no word gap.
 
 \subsubsection{Structure Tree Construction}
 \label{sec:step-write}
@@ -791,7 +831,8 @@ glyph level where the font allows it (decision D3). Figure~\ref{fig:write-exampl
 \end{figure}
 
 The structure elements are then created in reading order with their attributes: alternative and actual text,
-language, bounding boxes of figures, table attributes such as scope and spans, and list numbering. The ParentTree maps
+language, bounding boxes of figures, table attributes such as scope and spans, list numbering and the text
+decoration of struck-out spans (D74). The ParentTree maps
 every MCID back to its element, and link annotations are connected to their elements by object references. Links
 marked as dead in the enrichment stage are removed from the page before tagging (D67), and footnotes are written as
 \texttt{Note} elements with their number as label, connected with their mark by references in both directions

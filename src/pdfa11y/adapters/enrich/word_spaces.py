@@ -178,7 +178,7 @@ def _bare(text: str) -> str:
 class WordSpaces(StageAdapter):
     name = "word_spaces"
     stage = Stage.ENRICH
-    version = "1.5"  # 1.5: Spans with ActualText for runs between children (D69); 1.4: Note with its Lbl (D63); 1.1: content order only, no wide gaps or vertical text, glyph-identity check; 1.2: writer
+    version = "1.6"  # 1.6: blocks out of stream order split into runs (D75); 1.5: Spans with ActualText for runs between children (D69); 1.4: Note with its Lbl (D63); 1.1: content order only, no wide gaps or vertical text, glyph-identity check; 1.2: writer
     # order (ContentRef.seq), no private-use characters, no overprinted text, no LBody with a nested list; 1.3: reading
     # sequence must follow the content stream, no glyphs without Unicode
     description = ("ActualText with word spaces for text blocks whose word gaps exist only as positioning "
@@ -192,14 +192,33 @@ class WordSpaces(StageAdapter):
         import bisect
         from pdfa11y.ir.models import BBox, Element
         if e.role == Role.LBODY:
-            return 0  # a nested list is moved into the LBody by the writer
+            parent = ir.elements.get(e.parent_id) if e.parent_id else None
+            if parent is None or any(ir.elements[c].role not in (Role.LBL, Role.LBODY)
+                                     for c in parent.children if c in ir.elements):
+                return 0  # a nested list is moved into the LBody by the writer (D75: only then)
         kid_seqs = _subtree_seqs(ir, e)
         segs: list[list] = []
+        hi = None          # furthest content-stream position of the main flow so far
+        behind = False     # the current run holds glyphs drawn before the main flow
         for r in refs:
-            if segs and bisect.bisect_left(kid_seqs, r.seq) == bisect.bisect_left(kid_seqs, segs[-1][-1].seq):
+            # a run ends at a child element (D69) and where the content stream goes back (D75: a math symbol that
+            # TeX draws before the surrounding words, 01030000000029.pdf). Glyphs behind the main flow form runs of
+            # their own; the words after them continue the main flow in a new run. Each run in stream order can take
+            # an exact ActualText, the glyphs drawn out of order stay outside
+            cur = spans[r.ref_id]
+            key = (cur.page, cur.op_index, cur.char_start)
+            is_behind = hi is not None and key < hi
+            same_kid = bool(segs) and bisect.bisect_left(kid_seqs, r.seq) == bisect.bisect_left(kid_seqs,
+                                                                                                segs[-1][-1].seq)
+            prev = spans[segs[-1][-1].ref_id] if segs else None
+            forward = prev is not None and key > (prev.page, prev.op_index, prev.char_start)
+            if segs and same_kid and forward and is_behind == behind:
                 segs[-1].append(r)
             else:
                 segs.append([r])
+                behind = is_behind
+            if not is_behind:
+                hi = key
         made = 0
         for seg in segs:
             own = [spans[r.ref_id] for r in seg if not spans[r.ref_id].invisible]
@@ -243,7 +262,7 @@ class WordSpaces(StageAdapter):
         counts = {"elements_checked": 0, "actual_text_set": 0, "gaps_repaired": 0, "skipped_children": 0,
                   "skipped_long": 0, "skipped_order": 0, "skipped_wide_gap": 0, "skipped_vertical": 0,
                   "skipped_mismatch": 0, "skipped_nested": 0, "skipped_pua": 0, "skipped_overprint": 0,
-                  "skipped_unmapped": 0, "segment_spans": 0}
+                  "skipped_unmapped": 0, "segment_spans": 0, "order_split_blocks": 0}
         for e in list(ir.elements.values()):
             if e.role not in TEXT_BLOCKS or e.actual_text or e.alt:
                 continue
@@ -277,6 +296,12 @@ class WordSpaces(StageAdapter):
                 continue
             why = ("pua" if _pua(own) else "unmapped" if _unmapped(own) else "overprint" if _overprinted(own)
                    else "order" if not _stream_order(own) else None) or unsuitable(own, params.max_gap_em)
+            if why == "order" and params.segments and not note_with_label:
+                # D75: the reading sequence goes back in the content stream (inline math drawn before its words);
+                # instead of leaving the whole block without spaces, each run in stream order gets its own Span
+                if self._wrap_segments(ir, e, refs, spans, params, counts):
+                    counts["order_split_blocks"] += 1
+                    continue
             if why:
                 counts[f"skipped_{why}"] += 1
                 continue

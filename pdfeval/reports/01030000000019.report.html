@@ -28,13 +28,13 @@
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
 <main id="inhalt">
 <h1>Barrierefreiheitsbericht: 01030000000019.pdf</h1>
-<p class="note">Erstellt 2026-11-22T02:13:53+00:00 · pdfeval 1.0.0 · Berichtsschema 1.4.0 · SHA-256 <code>59a6d7c19517aec9…</code></p>
+<p class="note">Erstellt 2026-11-22T13:02:02+00:00 · pdfeval 1.0.0 · Berichtsschema 1.4.0 · SHA-256 <code>b262e430cf2857a0…</code></p>
 
 <h2 id="ergebnis">Gesamtergebnis</h2>
 <div class="kpi" role="list">
-  <div role="listitem"><span class="v">0.98</span>Quality Score Q <span class="note">(berechnet)</span></div>
+  <div role="listitem"><span class="v">0.97</span>Quality Score Q <span class="note">(berechnet)</span></div>
   <div role="listitem"><span class="v">0.98</span>Technical Score T</div>
-  <div role="listitem"><span class="v">0.99</span>Semantic Score S</div>
+  <div role="listitem"><span class="v">0.97</span>Semantic Score S</div>
   <div role="listitem"><span class="v">100%</span>Coverage Core (13/13)</div>
   <div role="listitem"><span class="v">100%</span>Coverage Supplemental (6/6)</div>
   <div role="listitem"><span class="v">Baseline erfüllt</span>Status</div>
@@ -48,7 +48,7 @@
   <tr><th scope="row">Hinweise zum Score</th><td>–</td></tr>
   <tr><th scope="row">Grundlage von S</th><td>18 bewertete Items in 12 Regeln (18 GenAI, 0 deterministisch), davon 2 an der Bestehensgrenze und 0 wiederholt; 0 inconclusive</td></tr>
   <tr><th scope="row">Belegklassen</th><td>1 bestätigte Fehler, 0 plausible Risiken (Modellurteil), 0 ungeprüft<br><span class="note">Belegklassen nicht bestandener Regeln: confirmed = deterministisch belegter Fehler (D-Regel oder veraPDF, bzw. S-Regel, deren bewertete Items alle deterministisch bewertet wurden); plausible_risk = Fehler nach Modellurteil (GenAI-Rubrik); unverified = nicht entscheidbar (inconclusive: Werkzeugfehler, Streuung, kein Modell, Injection-Verdacht, unvollständige Stichprobe). Die Klassen ändern keinen Score.</span></td></tr>
-  <tr><th scope="row">GenAI-Evaluation</th><td>unigpt / DeepSeek-V4-Flash (1 Aufrufe, 17 aus Cache, 1872+401 Tokens, 0 USD)</td></tr>
+  <tr><th scope="row">GenAI-Evaluation</th><td>unigpt / DeepSeek-V4-Flash (4 Aufrufe, 14 aus Cache, 3243+2584 Tokens, 0 USD)</td></tr>
   <tr><th scope="row">Validator</th><td>veraPDF 1.30.0; ua1: konform (0 Regeln verletzt); ua2: nicht konform (3 Regeln verletzt)</td></tr>
   </tbody>
 </table>
@@ -91,7 +91,7 @@
       <td class="status pass">✓ bestanden</td><td>1.00</td><td>1.00</td></tr>
   
   <tr><th scope="row"><a href="#PER-10">PER-10</a></th><td>Absatzstruktur</td><td>core / H</td>
-      <td class="status pass">✓ bestanden</td><td>1.00</td><td>1.00</td></tr>
+      <td class="status pass">✓ bestanden</td><td>1.00</td><td>0.75</td></tr>
   
   <tr><th scope="row"><a href="#PER-11">PER-11</a></th><td>Listen</td><td>supplemental / H</td>
       <td class="status not_applicable">– nicht anwendbar</td><td>–</td><td>–</td></tr>
@@ -456,13 +456,13 @@
     
   </li>
 
-  <li><span class="status pass">✓ bestanden</span> <strong>PER-08-S1</strong> (v1.2.0, S) Überschriftenebenen passen zur sichtbaren Gliederung – Score 1.00
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-08-S1</strong> (v1.3.0, S) Überschriftenebenen passen zur sichtbaren Gliederung – Score 1.00
     
     
     
     
     <details><summary>Semantische Items (1 von 1 geprüft)</summary>
-      <ul><li>page 1 (Seite 1): Median 4.0 aus [4] · Konfidenz 0.95 · Die getaggte Überschrift H1 entspricht der sichtbaren, zentrierten und fetten Hauptüberschrift der Seite. Es gibt keine weiteren Überschriften oder fälschlich als Überschrift getaggte Fließtexte. Die Ebene H1 ist für die oberste Überschrift korrekt, da keine vorherigen Überschriften im Kontext existieren. · Beleg: <q>Getaggte Überschrift: H1: &#39;Author&#39;s Note to the 2021 Edition&#39; – im Bild als große, fette, zentrierte Überschrift sichtbar.</q></li></ul>
+      <ul><li>page 1 (Seite 1): Median 4.0 aus [4] · Konfidenz 1.00 · Die einzige getaggte Überschrift (H1) entspricht dem sichtbaren, zentrierten und fett gedruckten Titel &#39;Author’s Note to the 2021 Edition&#39;. Es handelt sich um eine echte Überschrift, die Ebene H1 ist für den Haupttitel der Seite angemessen. Weitere Überschriften sind nicht vorhanden, und es gibt keine fälschlich als Überschrift getaggten Texte. · Beleg: <q>Getaggte Überschrift: H1: &#39;Author’s Note to the 2021 Edition&#39; – im Bild als zentrierter, fetter Titel sichtbar.</q></li></ul>
     </details>
   </li>
 
@@ -536,23 +536,23 @@
 
 <ul>
 
-  <li><span class="status pass">✓ bestanden</span> <strong>PER-10-D1</strong> (v1.0.0, D) Fließtext ist in P-Elementen strukturiert – Score 1.00
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-10-D1</strong> (v1.1.0, D) Fließtext ist in P-Elementen strukturiert – Score 1.00
      <span class="note">[2 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
     
     
     <details><summary>Befunde (2)</summary>
-      <ul><li><span class="status pass">✓ bestanden</span> 5 P-Elemente bei 1533 Textzeichen <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> alle P-Elemente haben Inhalt <span class="note">(structural:pikepdf+pdfminer)</span></li></ul>
+      <ul><li><span class="status pass">✓ bestanden</span> 5 P-Elemente bei 1505 Zeichen Fließtext (ohne Text in Inhaltsverzeichnis, Listen, Tabellen, Überschriften) <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> alle P-Elemente haben Inhalt <span class="note">(structural:pikepdf+pdfminer)</span></li></ul>
     </details>
     
   </li>
 
-  <li><span class="status pass">✓ bestanden</span> <strong>PER-10-S1</strong> (v1.0.0, S) Absatzgrenzen sind richtig gesetzt – Score 1.00
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-10-S1</strong> (v1.1.0, S) Absatzgrenzen sind richtig gesetzt – Score 0.75
     
     
     
     
     <details><summary>Semantische Items (1 von 1 geprüft)</summary>
-      <ul><li>page 1 (Seite 1): Median 4.0 aus [4] · Konfidenz 0.95 · Die Absatzgrenzen sind korrekt gesetzt: Die vier inhaltlichen Absätze sind jeweils als eigenes P-Element ausgezeichnet, und die Seitenzahl &#39;ix&#39; ist separat. Es gibt keine fälschlich getrennten oder zusammengelegten Absätze. · Beleg: <q>P1 bis P4 entsprechen den vier sichtbaren Absätzen; P5 enthält nur die Seitenzahl &#39;ix&#39;.</q></li></ul>
+      <ul><li>page 1 (Seite 1): Median 3.0 aus [3] · Konfidenz 0.95 · Die vier inhaltlichen Absätze sind korrekt als separate P-Elemente ausgezeichnet. Allerdings ist die Seitenzahl &#39;ix&#39; fälschlich als P-Element getaggt, obwohl sie keinen Absatz darstellt. Dies ist eine kleine Abweichung von der korrekten Absatzstruktur. · Beleg: <q>P5: ix</q></li></ul>
     </details>
   </li>
 
@@ -816,7 +816,7 @@
 
 <ul>
 
-  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-17-D1</strong> (v1.0.0, D) Keine Textauszeichnung, die sich nur durch Farbe unterscheidet
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>PER-17-D1</strong> (v1.1.0, D) Keine Textauszeichnung, die sich nur durch Farbe unterscheidet
      <span class="note">[0 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
     
     
@@ -1296,7 +1296,7 @@
     
   </li>
 
-  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>OPE-08-S1</strong> (v1.0.0, S) Fokusreihenfolge ist logisch
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>OPE-08-S1</strong> (v1.1.0, S) Fokusreihenfolge ist logisch
     
     
     
@@ -1389,7 +1389,7 @@
       <td class="status fail">✗ nicht bestanden</td><td>0.00</td><td>1.00</td></tr>
   
   <tr><th scope="row"><a href="#UND-05">UND-05</a></th><td>Klare Sprache</td><td>supplemental / S</td>
-      <td class="status pass">✓ bestanden</td><td>–</td><td>0.83</td></tr>
+      <td class="status pass">✓ bestanden</td><td>–</td><td>0.92</td></tr>
   
   <tr><th scope="row"><a href="#UND-06">UND-06</a></th><td>Zusammenfassungen längerer Inhalte</td><td>supplemental / S</td>
       <td class="status not_applicable">– nicht anwendbar</td><td>–</td><td>–</td></tr>
@@ -1452,7 +1452,7 @@
     
     
     <details><summary>Semantische Items (3 von 4 geprüft)</summary>
-      <ul><li>elem#3 (Seite 1): Median 4.0 aus [4] · Konfidenz 1.00 · Die wirksame Sprachangabe ist &#39;en&#39; und der gesamte Text ist auf Englisch verfasst. Die Sprachauszeichnung ist inhaltlich korrekt. · Beleg: <q>Wirksame Sprachangabe: en; Text: &#39;This book is a minimally amended, reprinted version...&#39;</q></li><li>elem#4 (Seite 1): Median 4.0 aus [4] · Konfidenz 0.95 · Die wirksame Sprachangabe ist &#39;en&#39; und der Text ist vollständig auf Englisch verfasst. Die Sprachauszeichnung ist damit inhaltlich korrekt. · Beleg: <q>Wirksame Sprachangabe: en; Text: &#39;My original intention was to get my parents...&#39;</q></li><li>elem#6 (Seite 1): Median 4.0 aus [4] · Konfidenz 1.00 · Die Passage ist vollständig in Englisch verfasst und die wirksame Sprachangabe &#39;en&#39; entspricht der tatsächlichen Sprache. · Beleg: <q>Text: &#39;Asked to speak about my book...&#39; mit Sprachangabe &#39;en&#39;</q></li></ul>
+      <ul><li>elem#3 (Seite 1): Median 4.0 aus [4] · Konfidenz 1.00 · Die wirksame Sprachangabe ist &#39;en&#39; und der gesamte Text ist auf Englisch verfasst. Die Sprachauszeichnung ist inhaltlich korrekt. · Beleg: <q>Wirksame Sprachangabe: en; Text: &#39;This book is a minimally amended, reprinted version...&#39;</q></li><li>elem#4 (Seite 1): Median 4.0 aus [4] · Konfidenz 0.95 · Die wirksame Sprachangabe ist &#39;en&#39; und der Text ist vollständig auf Englisch verfasst. Die Sprachauszeichnung ist damit inhaltlich korrekt. · Beleg: <q>Wirksame Sprachangabe: en; Text: &#39;My original intention was to get my parents...&#39;</q></li><li>elem#5 (Seite 1): Median 4.0 aus [4] · Konfidenz 1.00 · Die wirksame Sprachangabe ist &#39;en&#39; und der Text ist vollständig auf Englisch verfasst. Die Sprachauszeichnung ist inhaltlich korrekt. · Beleg: <q>Wirksame Sprachangabe: en; Text: &#39;Because I wanted to keep the focus on my own memories...&#39;</q></li></ul>
     </details>
   </li>
 
@@ -1482,7 +1482,7 @@
     
     
     <details><summary>Semantische Items (3 von 4 geprüft)</summary>
-      <ul><li>p1:0 (Seite 1): Median 4.0 aus [4] · Konfidenz 1.00 · Die im Satz enthaltenen Zahlen (2021 und 2006) sind eindeutig als Jahreszahlen erkennbar. Es gibt keine Einheiten, Dezimaltrennzeichen oder Bezugsgrößen, die mehrdeutig sein könnten. · Beleg: <q>&#34;2021 Edition&#34; und &#34;2006&#34; sind eindeutige Jahreszahlen.</q></li><li>p1:9 (Seite 1): Median 4.0 aus [4] · Konfidenz 1.00 · Die einzige Zahl im Satz ist die Jahreszahl 2006, die eindeutig als Jahr interpretierbar ist. Es gibt keine Einheiten, Dezimaltrennzeichen oder Bezugsgrößen, die Mehrdeutigkeit erzeugen könnten. · Beleg: <q>in 2006</q></li><li>p1:10 (Seite 1): Median 4.0 aus [4] · Konfidenz 1.00 · Der Satz enthält nur eine Jahreszahl (2010), die eindeutig als Jahr erkennbar ist. Es gibt keine Einheiten, Dezimaltrennzeichen oder Bezugsgrößen, die mehrdeutig sein könnten. · Beleg: <q>&#39;2010&#39;</q></li></ul>
+      <ul><li>p1:0 (Seite 1): Median 4.0 aus [4] · Konfidenz 1.00 · Die im Satz enthaltenen Zahlen (2021 und 2006) sind eindeutig als Jahreszahlen erkennbar. Es gibt keine Einheiten, Dezimaltrennzeichen oder Bezugsgrößen, die mehrdeutig sein könnten. · Beleg: <q>&#34;2021 Edition&#34; und &#34;2006&#34; sind eindeutige Jahreszahlen.</q></li><li>p1:9 (Seite 1): Median 4.0 aus [4] · Konfidenz 1.00 · Die einzige Zahl im Satz ist die Jahreszahl 2006, die eindeutig als Jahr interpretierbar ist. Es gibt keine Einheiten, Dezimaltrennzeichen oder Bezugsgrößen, die Mehrdeutigkeit erzeugen könnten. · Beleg: <q>in 2006</q></li><li>p1:11 (Seite 1): Median 4.0 aus [4] · Konfidenz 1.00 · Die einzige Zahl im Satz ist die Jahreszahl 2015, die eindeutig als Jahr interpretierbar ist. Es gibt keine Einheiten, Dezimaltrennzeichen oder Bezugsgrößen, die Mehrdeutigkeit erzeugen könnten. · Beleg: <q>Jahreszahl &#39;2015&#39;</q></li></ul>
     </details>
   </li>
 
@@ -1576,13 +1576,13 @@
 
 <ul>
 
-  <li><span class="status pass">✓ bestanden</span> <strong>UND-05-S1</strong> (v1.0.0, S) Verständlichkeit der Sprache (nur berichtet) – Score 0.83
+  <li><span class="status pass">✓ bestanden</span> <strong>UND-05-S1</strong> (v1.0.0, S) Verständlichkeit der Sprache (nur berichtet) – Score 0.92
     
     
     
     
     <details><summary>Semantische Items (3 von 4 geprüft)</summary>
-      <ul><li>elem#3 (Seite 1): Median 4.0 aus [4] · Konfidenz 0.95 · Der Text ist klar formuliert, verwendet gängige Vokabeln und eine verständliche Satzstruktur. Die mittlere Satzlänge von 18,3 Wörtern und Wortlänge von 5,1 Zeichen liegen im normalen Bereich. · Beleg: <q>Text: &#39;This book is a minimally amended, reprinted version of Sing me that lovely song again (Pandanus Press, 2006).&#39;</q></li><li>elem#4 (Seite 1): Median 3.0 aus [3] · Konfidenz 0.90 · Der Text ist inhaltlich anspruchsvoll und weist lange Satzstrukturen auf, bleibt aber für eine gebildete Zielgruppe gut verständlich. Die mittlere Satzlänge von 29,5 Wörtern deutet auf komplexe Formulierungen hin, die jedoch logisch aufgebaut sind. · Beleg: <q>Mittlere Satzlänge 29,5 Wörter; Satz: &#39;My original intention was to get my parents and the elder of my two brothers to write their own memories of how they experienced their internment in Persia and five years behind barbed wire in Australia during World War II, focusing on individual memory by gender and age.&#39;</q></li><li>elem#6 (Seite 1): Median 3.0 aus [3] · Konfidenz 0.80 · Der Text ist in klarem, formalem Englisch verfasst, weist jedoch lange Satzstrukturen (durchschnittlich 31 Wörter) und einige fachspezifische Eigennamen auf, was die Verständlichkeit für ein allgemeines Publikum leicht einschränkt. Insgesamt gut verständlich, aber nicht sehr klar. · Beleg: <q>Mittlere Satzlänge 31.0 Wörter; Beispiel: &#39;Asked to speak about my book at an academic conference at the University of Queensland in 2006, I did some further research to validate my contribution.&#39;</q></li></ul>
+      <ul><li>elem#3 (Seite 1): Median 4.0 aus [4] · Konfidenz 0.95 · Der Text ist klar formuliert, verwendet gängige Vokabeln und eine verständliche Satzstruktur. Die mittlere Satzlänge von 18,3 Wörtern und Wortlänge von 5,1 Zeichen liegen im normalen Bereich. · Beleg: <q>Text: &#39;This book is a minimally amended, reprinted version of Sing me that lovely song again (Pandanus Press, 2006).&#39;</q></li><li>elem#4 (Seite 1): Median 3.0 aus [3] · Konfidenz 0.90 · Der Text ist inhaltlich anspruchsvoll und weist lange Satzstrukturen auf, bleibt aber für eine gebildete Zielgruppe gut verständlich. Die mittlere Satzlänge von 29,5 Wörtern deutet auf komplexe Formulierungen hin, die jedoch logisch aufgebaut sind. · Beleg: <q>Mittlere Satzlänge 29,5 Wörter; Satz: &#39;My original intention was to get my parents and the elder of my two brothers to write their own memories of how they experienced their internment in Persia and five years behind barbed wire in Australia during World War II, focusing on individual memory by gender and age.&#39;</q></li><li>elem#5 (Seite 1): Median 4.0 aus [4] · Konfidenz 0.95 · Der Text ist in einfacher, klarer Sprache verfasst, mit kurzen Wörtern und verständlichen Satzstrukturen. Die mittlere Satzlänge von 22,5 Wörtern ist moderat, die Wortlänge von 4,2 Zeichen sehr kurz. Insgesamt für die Zielgruppe sehr gut verständlich. · Beleg: <q>Text: &#39;Because I wanted to keep the focus on my own memories, and the tone of voice my own, I wrote my own book with only minimal research in various archives in Australia and abroad. I did some research as a check on some important facts.&#39;</q></li></ul>
     </details>
   </li>
 
@@ -1847,12 +1847,12 @@
 <h2 id="methodik">Methodik</h2>
 <ol><li>Core/Supplemental-Anforderungen (43)</li><li>Evaluationskriterien je Regel (Applicability, Test Input, Expected Outcome, Assessment Logic)</li><li>quantitative (D) und qualitative (S) Tests</li><li>deterministisch: pass/fail/N/A/inconclusive</li><li>GenAI: Rubrik 0–4, Median aus Läufen</li><li>Zusammenführung zu T, S, Q</li><li>Bericht mit Technical, Semantic und Quality Score</li></ol>
 <table><caption class="note">Versionen und Konfiguration</caption><tbody>
-<tr><th scope="row">Regelkatalog</th><td>2.1.0 (116 Regeln, Digest 8f2a82076f351771)</td></tr>
+<tr><th scope="row">Regelkatalog</th><td>2.2.0 (116 Regeln, Digest 12a6498fdb447dbf)</td></tr>
 <tr><th scope="row">Scoring-Konfiguration</th><td>1.6.0 (Digest 652a51acb5b5f472)</td></tr>
 <tr><th scope="row">Stichprobe</th><td>Seed 20261104, max. 5 Seiten / 6 Items je Regel</td></tr>
 <tr><th scope="row">Werkzeuge</th><td>pdfeval 1.0.0; python 3.12.15; platform macOS-26.6.2-arm64-arm-64bit; pikepdf 10.17.0; pdfminer.six 20260107; pypdfium2 5.14.0; numpy 2.5.4; pydantic 2.14.2; anthropic 2.4.0; pillow 13.0.0; pdfium unknown; verapdf 1.30.0; tesseract tesseract 5.5.3</td></tr>
 <tr><th scope="row">GenAI</th><td>Vorlage eval-template-1.1, Tiefe quick: 1 Lauf je Item (Schnelldurchlauf, keine Streuungskontrolle)</td></tr>
-<tr><th scope="row">Deterministischer Digest</th><td><code>862728ed0a513f51dcd0ea72bc55f15c360b60a72963d01e1d7b3a1707527c55</code></td></tr>
+<tr><th scope="row">Deterministischer Digest</th><td><code>7d8004a49733b02cd5da367e0804c102f4ba4555b6557073856f9be2ac210ba1</code></td></tr>
 </tbody></table>
 
 <h2 id="grenzen">Bekannte Grenzen</h2>

@@ -1599,6 +1599,19 @@ def _marker_key(marker: str) -> str:
     return re.sub(r"[a-zA-Z]+", "a", m)
 
 
+def heading_veto(text: str, evidence_kinds: set) -> Optional[str]:
+    """D77: why a block must not become a heading, whoever proposes it (rules or a language model): a key figure of an
+    info box (rule evidence ``key_figure``, D68), fewer than two letters (an icon such as “i”, a lone symbol) or a line
+    that is only an e-mail or web address. None if nothing speaks against a heading."""
+    if "key_figure" in evidence_kinds:
+        return "key figure of an info box (D68)"
+    if sum(ch.isalpha() for ch in text) < 2:
+        return "fewer than two letters"
+    if ADDRESS_ONLY_RE.match(text or ""):
+        return "only an address"
+    return None
+
+
 ROMAN_RE = re.compile(r"(?i)m{0,3}(cm|cd|d?c{0,3})(xc|xl|l?x{0,3})(ix|iv|v?i{0,3})")
 
 

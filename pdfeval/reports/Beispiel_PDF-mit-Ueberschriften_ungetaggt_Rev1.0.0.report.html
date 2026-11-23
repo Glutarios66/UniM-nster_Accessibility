@@ -28,7 +28,7 @@
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
 <main id="inhalt">
 <h1>Barrierefreiheitsbericht: Beispiel_PDF-mit-Ueberschriften_ungetaggt_Rev1.0.0.pdf</h1>
-<p class="note">Erstellt 2026-11-22T02:16:02+00:00 · pdfeval 1.0.0 · Berichtsschema 1.4.0 · SHA-256 <code>d63051bba9251877…</code></p>
+<p class="note">Erstellt 2026-11-22T16:51:49+00:00 · pdfeval 1.0.0 · Berichtsschema 1.4.0 · SHA-256 <code>468d12623ac86554…</code></p>
 
 <h2 id="ergebnis">Gesamtergebnis</h2>
 <div class="kpi" role="list">
@@ -48,7 +48,7 @@
   <tr><th scope="row">Hinweise zum Score</th><td>–</td></tr>
   <tr><th scope="row">Grundlage von S</th><td>13 bewertete Items in 11 Regeln (13 GenAI, 0 deterministisch), davon 1 an der Bestehensgrenze und 0 wiederholt; 0 inconclusive</td></tr>
   <tr><th scope="row">Belegklassen</th><td>0 bestätigte Fehler, 6 plausible Risiken (Modellurteil), 0 ungeprüft<br><span class="note">Belegklassen nicht bestandener Regeln: confirmed = deterministisch belegter Fehler (D-Regel oder veraPDF, bzw. S-Regel, deren bewertete Items alle deterministisch bewertet wurden); plausible_risk = Fehler nach Modellurteil (GenAI-Rubrik); unverified = nicht entscheidbar (inconclusive: Werkzeugfehler, Streuung, kein Modell, Injection-Verdacht, unvollständige Stichprobe). Die Klassen ändern keinen Score.</span></td></tr>
-  <tr><th scope="row">GenAI-Evaluation</th><td>unigpt / DeepSeek-V4-Flash (1 Aufrufe, 12 aus Cache, 1631+1047 Tokens, 0 USD)</td></tr>
+  <tr><th scope="row">GenAI-Evaluation</th><td>unigpt / DeepSeek-V4-Flash (0 Aufrufe, 13 aus Cache, 0+0 Tokens, 0 USD)</td></tr>
   <tr><th scope="row">Validator</th><td>veraPDF 1.30.0; ua1: konform (0 Regeln verletzt); ua2: nicht konform (4 Regeln verletzt)</td></tr>
   </tbody>
 </table>
@@ -456,13 +456,13 @@
     
   </li>
 
-  <li><span class="status fail">✗ nicht bestanden</span> <strong>PER-08-S1</strong> (v1.2.0, S) Überschriftenebenen passen zur sichtbaren Gliederung <span class="note">[plausibles Risiko]</span> – Score 0.25
+  <li><span class="status fail">✗ nicht bestanden</span> <strong>PER-08-S1</strong> (v1.3.0, S) Überschriftenebenen passen zur sichtbaren Gliederung <span class="note">[plausibles Risiko]</span> – Score 0.25
     
     
     
     
     <details><summary>Semantische Items (1 von 1 geprüft)</summary>
-      <ul><li>page 1 (Seite 1): Median 1.0 aus [1] · Konfidenz 0.95 · Die sichtbare Gliederung umfasst sieben Ebenen, aber nur vier Überschriftenebenen sind getaggt. Zusätzlich ist die Zuordnung fehlerhaft: H3 enthält sowohl die dritte als auch die vierte Ebene, und H4 ist unvollständig. Es fehlen mehrere Ebenen und die Struktur ist nicht konsistent. · Beleg: <q>Sichtbar: 1, 1.1, 1.1.1, 1.1.1.1, 1.1.1.1.1, 1.1.1.1.1.1, 1.1.1.1.1.1.1. Getaggt: H1, H2, H3 (mit &#39;1.1.1.1&#39;), H4.</q></li></ul>
+      <ul><li>page 1 (Seite 1): Median 1.0 aus [1] · Konfidenz 0.90 · Die sichtbaren Überschriften der Ebenen 5 bis 7 sind nicht als Überschriften getaggt, obwohl sie im Bild klar erkennbar sind. Zusätzlich enthält H3 den Text &#39;1.1.1.1&#39;, der zur vierten Ebene gehört, was auf eine fehlerhafte Ebenenzuordnung hindeutet. Damit fehlen mehrere Überschriften und es gibt mindestens eine grob falsche Ebene. · Beleg: <q>Getaggte Überschriften: H1, H2, H3, H4 – im Bild sind jedoch sieben Ebenen sichtbar (1.1.1.1.1, 1.1.1.1.1.1, 1.1.1.1.1.1.1). H3 enthält &#39;1.1.1 Überschrift dritter Ebene 1.1.1.1&#39;.</q></li></ul>
     </details>
   </li>
 
@@ -536,23 +536,23 @@
 
 <ul>
 
-  <li><span class="status pass">✓ bestanden</span> <strong>PER-10-D1</strong> (v1.0.0, D) Fließtext ist in P-Elementen strukturiert – Score 1.00
-     <span class="note">[2 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-10-D1</strong> (v1.1.0, D) Fließtext ist in P-Elementen strukturiert – Score 1.00
+     <span class="note">[1 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
     
     
-    <details><summary>Befunde (2)</summary>
-      <ul><li><span class="status pass">✓ bestanden</span> 2 P-Elemente bei 210 Textzeichen <span class="note">(structural:pikepdf+pdfminer)</span></li><li><span class="status pass">✓ bestanden</span> alle P-Elemente haben Inhalt <span class="note">(structural:pikepdf+pdfminer)</span></li></ul>
+    <details><summary>Befunde (1)</summary>
+      <ul><li><span class="status pass">✓ bestanden</span> alle P-Elemente haben Inhalt <span class="note">(structural:pikepdf+pdfminer)</span></li></ul>
     </details>
     
   </li>
 
-  <li><span class="status fail">✗ nicht bestanden</span> <strong>PER-10-S1</strong> (v1.0.0, S) Absatzgrenzen sind richtig gesetzt <span class="note">[plausibles Risiko]</span> – Score 0.25
+  <li><span class="status fail">✗ nicht bestanden</span> <strong>PER-10-S1</strong> (v1.1.0, S) Absatzgrenzen sind richtig gesetzt <span class="note">[plausibles Risiko]</span> – Score 0.25
     
     
     
     
     <details><summary>Semantische Items (1 von 1 geprüft)</summary>
-      <ul><li>page 1 (Seite 1): Median 1.0 aus [1] · Konfidenz 0.95 · Die P-Elemente fassen mehrere visuelle Zeilen (Überschriften) zusammen, die als separate Absätze hätten ausgezeichnet werden müssen. Die Grenzen zwischen den Überschriften fehlen, sodass viele falsche Grenzen entstehen. · Beleg: <q>P1 enthält &#39;1.1.1.1.1 1.1.1.1.1.1&#39; und P2 enthält &#39;Überschrift fünfter E b ene Überschrift sechs ter Ebene 1.1.1.1.1.1.1 Überschrift siebter Ebene&#39;, obwohl im Bild sieben separate Überschriftenzeilen zu sehen sind.</q></li></ul>
+      <ul><li>page 1 (Seite 1): Median 1.0 aus [1] · Konfidenz 0.95 · Die Absatzgrenzen sind falsch gesetzt: Mehrere Einträge des Inhaltsverzeichnisses wurden in jeweils einem P-Element zusammengefasst, obwohl sie getrennte Absätze darstellen sollten. Dies betrifft fast alle sichtbaren Zeilen. · Beleg: <q>P1 enthält &#39;1.1.1.1.1 1.1.1.1.1.1&#39; (zwei Einträge in einem P). P2 enthält &#39;Überschrift fünfter E b ene Überschrift sechs ter Ebene 1.1.1.1.1.1.1 Überschrift siebter Ebene&#39; (vier Einträge in einem P).</q></li></ul>
     </details>
   </li>
 
@@ -816,7 +816,7 @@
 
 <ul>
 
-  <li><span class="status pass">✓ bestanden</span> <strong>PER-17-D1</strong> (v1.0.0, D) Keine Textauszeichnung, die sich nur durch Farbe unterscheidet – Score 1.00
+  <li><span class="status pass">✓ bestanden</span> <strong>PER-17-D1</strong> (v1.1.0, D) Keine Textauszeichnung, die sich nur durch Farbe unterscheidet – Score 1.00
      <span class="note">[1 bestanden, 0 fehlgeschlagen, 0 unklar]</span>
     
     
@@ -1296,7 +1296,7 @@
     
   </li>
 
-  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>OPE-08-S1</strong> (v1.0.0, S) Fokusreihenfolge ist logisch
+  <li><span class="status not_applicable">– nicht anwendbar</span> <strong>OPE-08-S1</strong> (v1.1.0, S) Fokusreihenfolge ist logisch
     
     
     
@@ -1847,12 +1847,12 @@
 <h2 id="methodik">Methodik</h2>
 <ol><li>Core/Supplemental-Anforderungen (43)</li><li>Evaluationskriterien je Regel (Applicability, Test Input, Expected Outcome, Assessment Logic)</li><li>quantitative (D) und qualitative (S) Tests</li><li>deterministisch: pass/fail/N/A/inconclusive</li><li>GenAI: Rubrik 0–4, Median aus Läufen</li><li>Zusammenführung zu T, S, Q</li><li>Bericht mit Technical, Semantic und Quality Score</li></ol>
 <table><caption class="note">Versionen und Konfiguration</caption><tbody>
-<tr><th scope="row">Regelkatalog</th><td>2.1.0 (116 Regeln, Digest 8f2a82076f351771)</td></tr>
+<tr><th scope="row">Regelkatalog</th><td>2.2.0 (116 Regeln, Digest 12a6498fdb447dbf)</td></tr>
 <tr><th scope="row">Scoring-Konfiguration</th><td>1.6.0 (Digest 652a51acb5b5f472)</td></tr>
 <tr><th scope="row">Stichprobe</th><td>Seed 20261104, max. 5 Seiten / 6 Items je Regel</td></tr>
 <tr><th scope="row">Werkzeuge</th><td>pdfeval 1.0.0; python 3.12.15; platform macOS-26.6.2-arm64-arm-64bit; pikepdf 10.17.0; pdfminer.six 20260107; pypdfium2 5.14.0; numpy 2.5.4; pydantic 2.14.2; anthropic 2.4.0; pillow 13.0.0; pdfium unknown; verapdf 1.30.0; tesseract tesseract 5.5.3</td></tr>
 <tr><th scope="row">GenAI</th><td>Vorlage eval-template-1.1, Tiefe quick: 1 Lauf je Item (Schnelldurchlauf, keine Streuungskontrolle)</td></tr>
-<tr><th scope="row">Deterministischer Digest</th><td><code>9216484a9aef7cfb9fb70693ebc5368791cc4695f5f0d129902cd9e7fd7f8784</code></td></tr>
+<tr><th scope="row">Deterministischer Digest</th><td><code>b2ae34062b8a05535832783105869a5a912c9ed3c0e40dab12ea976c01d8b86c</code></td></tr>
 </tbody></table>
 
 <h2 id="grenzen">Bekannte Grenzen</h2>

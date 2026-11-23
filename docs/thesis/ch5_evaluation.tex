@@ -189,4 +189,12 @@ remediation runs in parallel). The benchmark's semantic evaluations cost
         screen-reader users are outside the method.
   \item \textbf{A status, not a certification.} A status such as \texttt{baseline\_met} refers to the 43 requirements
         of the catalogue and is not a statement of PDF/UA or WCAG conformance.
+  \item \textbf{Layouts the judge misreads.} On the extended corpus, the judges misread layouts that the 14 main
+        documents did not contain: two-column pages, pages that are only a table of contents, struck-out clauses and
+        white text on coloured boxes (Section~\ref{sec:ch5-refine-a2}). These cases were corrected, but other layouts
+        may still be judged wrongly; each correction was found only because a document failed for an implausible
+        reason.
+  \item \textbf{Truncated answers of the judge.} \texttt{DeepSeek-V4-Flash} is a reasoning model. On some pages it
+        did not finish its answer even with 16{,}000 output tokens, so the item stayed inconclusive; in the second
+        measurement this left one of 44 documents incomplete.
 \end{itemize}

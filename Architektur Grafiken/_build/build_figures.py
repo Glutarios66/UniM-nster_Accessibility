@@ -488,30 +488,36 @@ def fig00():
     rows = [
         ("1", "PDF Parsing", "parse · text_recovery",
          [("D", "`pikepdf_parser`: metadata, fonts, existing structure tree, page features"),
-          ("L", "OCR only for pages that need it: RapidOCR → PaddleOCR → Tesseract → none")],
+          ("L", "OCR only for pages that need it: RapidOCR (PP-OCRv6 tiny, D73) → PaddleOCR → Tesseract → none")],
          ["DocumentIR: metadata, fonts, page features, tagging state, profile", "working PDF (+ invisible OCR text)"]),
         ("2", "Layout and Feature Extraction", "layout",
          [("D", "`pdfminer_grounded`: the pikepdf operator list drives pdfminer"),
           ("H", "word spans, lines, XY-cut regions and columns")],
          ["grounded spans, lines, graphics, regions; content digest per page"]),
         ("R", "Router (pipeline auto only)", "after layout",
-         [("H", "rules R0–R4 on document features choose **baseline**, **hybrid**, **figures** or **preserve**; "
-                "the chosen pipeline continues after layout")],
+         [("H", "rules R0–R4 on document features choose **preserve**, **hybrid**, **figures**, **baseline_title** "
+                "(baseline + GenAI title, if an LLM is available) or **baseline**; the chosen pipeline continues "
+                "after layout")],
          ["route decision + reason"]),
         ("3", "Document Structure Analysis", "structure",
          [("H", "`rule_based` (baseline)"),
           ("HG", "`llm_refine`: rules, then LLM roles and page order (hybrid)"),
+          ("L", "`tableformer_tables`: TableFormer cells on OCR pages (all rebuild pipelines, D72)"),
           ("G", "`genai_tables`: LLM table cells behind drawn cues (hybrid)"),
           ("D", "`existing_tags`: keep a usable tree (preserve)")],
          ["element tree (roles, nesting, order) that references IR IDs only"]),
         ("4", "Semantic Tagging and Enrichment", "enrich (chain)",
-         [("HL", "`rule_semantics`: language (lingua), title, caption-based alt text"),
+         [("HL", "`rule_semantics`: language (lingua), title chain, caption-based alt text"),
+          ("G", "`genai_title`: a title only where none is usable (figures, hybrid, baseline_title)"),
           ("D", "`contrast_repair`: text colour moved away from a uniform background (baseline, hybrid)"),
           ("LG", "`formula_recognition`: PP-DocLayout, PP-FormulaNet; VLM in hybrid"),
           ("G", "`genai_alt_text`: VLM alt text (hybrid, preserve)"),
           ("G", "`genai_long_description`: details of complex figures (hybrid, preserve)"),
-          ("H", "`navigation_links`: invisible cross-reference links")],
-         ["Lang, title, /Alt, contrast fill colours, Formula (LaTeX, MathML), link targets"]),
+          ("H", "`navigation_links`: invisible cross-reference and footnote links; dead links removed"),
+          ("H", "`strikethrough`: struck-out words → Span with LineThrough and ActualText (D74)"),
+          ("D", "`word_spaces`: ActualText where word gaps have no space character (D52, D69)")],
+         ["Lang, title, /Alt, contrast fill colours, Formula (LaTeX, MathML), link targets, struck spans, "
+          "ActualText with word spaces"]),
         ("5", "Structure Tree Construction and Reading Order", "write",
          [("D", "`pikepdf_struct_writer`: marked content, structure tree, ParentTree; modes rebuild / preserve")],
          ["tagged PDF; reading order = order of the tree"]),
@@ -681,7 +687,7 @@ def fig01():
     gi2, gy2 = f.mark(), y
     y += 40
     cx0 = 62
-    c1 = chip(f, cx0, y, 236, ["RapidOCR", "PP-OCRv6 · fallback PaddleOCR"], "L")
+    c1 = chip(f, cx0, y, 236, ["RapidOCR", "PP-OCRv6 tiny · fallback PaddleOCR"], "L")
     arrow(f, [(cx0 + 236 + 2, y + c1 / 2), (cx0 + 236 + 78, y + c1 / 2)], "fallback", (cx0 + 248, y + c1 / 2 - 8),
           lsize=12)
     c2 = chip(f, cx0 + 318, y, 236, ["Tesseract 5", "`deu+eng`, TSV word boxes"], "L")
@@ -706,7 +712,7 @@ def fig01():
     y += 26
     arrow(f, [(300, y - 26), (300, y - 1)])
     arrow(f, [(930, cy), (930, y - 1)])
-    y += iobar(f, 40, y, 920, "RESULT", "DocumentIR (schema 1.1.0) + working PDF",
+    y += iobar(f, 40, y, 920, "RESULT", "DocumentIR (schema 1.3.0) + working PDF",
                ["• `source` · `metadata` · `fonts[]` · `pages[]` (size, rotation, boxes, annotations, features) · "
                 "`tagging` (usable, problems) · `profile` · `original_elements`",
                 "• drives the condition `needs_ocr`, the router rules R0, R1, R3 and the preserve path (only a "
@@ -902,7 +908,8 @@ def fig03a():
           "• margin graphics, repeated images, background shadings"]),
         ("Detect tables", "H",
          ["Ruled tables from pdfplumber (lines strategy) with row and column spans; header row = first row with "
-          "all cells bold, or a ruled background."]),
+          "all cells bold, or a ruled background. Tables on scanned pages: the later step `tableformer_tables` "
+          "(figure 3b, D72)."]),
         ("Detect figures", "H",
          ["Raster images > 0.4 % of the page; vector clusters of ≥ 4 paths and ≥ 2500 pt²; a cluster absorbs at "
           "most 150 characters of text. A line of glyph-sized paths in the text (outlined equation) is a Figure, then a "
@@ -915,7 +922,13 @@ def fig03a():
          ["One reading-ordered stream per page; `Sect` per heading; `L > LI > Lbl/LBody`; `TOC > TOCI`; "
           "`Table > TR > TH/TD`."]),
         ("Attach links", "H", ["Link annotations → `Link` elements over the covered words (OBJR in the writer)."]),
-        ("Attach remaining content, assign reading order", "H", ["`tree_ops.assign_reading_order`"]),
+        ("Attach remaining content", "H", ["Content not yet owned by an element."]),
+        ("Detect footnotes", "H",
+         ["Small numbered paragraphs in the footnote area → `Note` with the number as `Lbl`; placed after the "
+          "running text of their page (D55, D63, D68)."]),
+        ("Reading order, list numbering", "H",
+         ["`tree_ops.assign_reading_order`; the numbering type of each list from all its labels: “c.”, “i.” "
+          "are letters unless a label such as “ii” follows (D74)."]),
     ]
     ys = []
     for i, (t, c, b) in enumerate(steps, 1):
@@ -933,7 +946,7 @@ def fig03a():
              "skipped levels; in a run of headings larger than the first, a clearly smaller one is H2 (D48).",
              "",
              "**List item**: bullets (incl. PUA/Wingdings), enumerators, bare numbers; nesting from the x-position of "
-             "the marker.",
+             "the marker; same marker shape stays one list, also centred (D68).",
              "",
              "**Caption**: “Figure / Abbildung / Tabelle N”.",
              "",
@@ -1002,6 +1015,9 @@ def fig03b():
               "• page order: only a permutation of all top-level blocks of the page, confidence ≥ 0.7",
               "• unknown IDs ignored; rejections recorded as Decisions"]),
             ("Normalise", "H", ["Sections and heading levels; a failed chunk keeps the rule result."]),
+            ("TableFormer tables (`tableformer_tables`)", "L",
+             ["Only pages with an OCR layer: Docling layout + TableFormer cells; the OCR words are placed by cell box "
+              "(D72). Also in baseline and figures."]),
             ("LLM tables (`genai_tables`)", "G",
              ["Cells from text-segment IDs; kept only behind a drawn cue (rule, fill, caption, scan) (D31)."]),
         ], "Rule tree with accepted LLM changes → writer mode rebuild",
@@ -1070,8 +1086,8 @@ def fig03b():
 def fig04():
     f = Fig("04_enrichment")
     header(f, "4", "Semantic Tagging and Enrichment",
-           "Engine stage `enrich`: a chain of steps on the element tree; each step adds attributes, none adds "
-           "visible text (only `contrast_repair` changes a text colour)")
+           "Engine stage `enrich`: a chain of steps that add attributes; none adds visible text "
+           "(`contrast_repair` only changes colours)")
     y = 106
     y += iobar(f, 40, y, 920, "INPUT", "Element tree from stage 3",
                ["Roles, order, figures with captions, metadata from stage 1."])
@@ -1089,6 +1105,10 @@ def fig04():
           "• alt text derived from the caption (`alt_text_fallback: caption`), flagged `needs_review`",
           "• very small or repeated images → artifact",
           "• paragraphs with lines in several languages → Span with /Lang per run (D33)"]),
+        ("genai_title", "G", "figures, hybrid, baseline_title", True,
+         ["• acts only when no usable title exists: file name, scanner ID, generic label, broken text (D64–D66, D71)",
+          "• the LLM proposes a title from page 1; accepted only if its words are found in the text (≥ 0.6)",
+          "• a cover or running title of ≤ 4 words may be refined; a metadata title is never replaced"]),
         ("contrast_repair", "D", "always (baseline, hybrid, image_first)", True,
          ["• text below 4.5:1 (3:1 large) on a uniform rendered background",
           "• colour moved away from the background (smallest mix with black/white); else reported",
@@ -1115,7 +1135,18 @@ def fig04():
          ["• invisible links (no border, no appearance stream) for cross-references (“Kapitel 3.2”, “Abbildung 4”), "
           "TOC lines and plain URLs / e-mail addresses",
           "• only unique targets; skipped and unresolved candidates are counted; written by the writer",
-          "• existing TOC links: destination corrected by the writer when it misses the heading"]),
+          "• existing TOC links: destination corrected by the writer when it misses the heading",
+          "• footnote marks ↔ notes in both directions; links into missing pages retargeted or removed (D55, D67)"]),
+        ("strikethrough", "H", "always (rebuild pipelines)", True,
+         ["• page rendered at 150 dpi; in the middle band of each line a dark run of ≥ 8 line heights that crosses "
+          "a word gap = strike line",
+          "• struck words → Span with `TextDecorationType LineThrough` and ActualText “Gestrichen: … (Ende "
+          "gestrichen)” (D74)"]),
+        ("word_spaces", "D", "always (rebuild pipelines)", True,
+         ["• word gaps drawn only by moving the text position (no space character) → ActualText = glyph text + "
+          "spaces",
+          "• only where exact: no reordering, no wide gaps, no glyphs without Unicode; runs between child elements "
+          "get their own Span (D52, D69)"]),
     ]
     ys = []
     for i, (t, c, cond, opt, b) in enumerate(steps, 1):
@@ -1128,31 +1159,35 @@ def fig04():
     RX, RW = 644, 316
     # matrix
     my = top
-    rows = [("rule_semantics", "✓", "✓", "✓"), ("contrast_repair", "✓", "✓", "–"),
-            ("formula_recognition", "PP-FormulaNet", "VLM + check", "–"),
-            ("genai_alt_text", "–", "✓", "✓"), ("genai_long_description", "–", "✓", "✓"),
-            ("navigation_links", "✓", "✓", "✓")]
-    rowh = 52
+    rows = [("rule_semantics", "✓", "✓", "✓", "✓"), ("genai_title", "(✓)", "✓", "✓", "–"),
+            ("contrast_repair", "✓", "✓", "✓", "–"),
+            ("formula_recognition", "rules", "rules", "VLM", "–"),
+            ("genai_alt_text", "–", "✓", "✓", "✓"), ("genai_long_description", "–", "✓", "✓", "✓"),
+            ("navigation_links", "✓", "✓", "✓", "✓"), ("strikethrough", "✓", "✓", "✓", "–"),
+            ("word_spaces", "✓", "✓", "✓", "–")]
+    rowh = 46
     mh = 44 + 26 + len(rows) * rowh + 4
     f.add(f'<rect x="{RX}" y="{my:.1f}" width="{RW}" height="{mh}" rx="8" fill="{PANEL}" stroke="{RULE}" '
           f'stroke-width="1.3"/>', my + mh)
     f.add(tline(RX + 12, my + 24, words("Steps per pipeline"), 14.5, INK, bold=True))
-    cxs = [RX + 64, RX + 160, RX + 258]
-    for cx, s_ in zip(cxs, ("baseline", "hybrid", "preserve")):
+    cxs = [RX + 50, RX + 122, RX + 194, RX + 268]
+    for cx, s_ in zip(cxs, ("baseline", "figures", "hybrid", "preserve")):
         f.add(tline(cx, my + 54, words(s_), 12.5, MUTED, bold=True, anchor="middle"))
     for r, row in enumerate(rows):
         ry = my + 66 + r * rowh
         f.add(f'<line x1="{RX + 10}" y1="{ry:.1f}" x2="{RX + RW - 10}" y2="{ry:.1f}" stroke="{RULE}" '
               f'stroke-width="1"/>')
-        f.add(tline(RX + 12, ry + 17, words(f"`{row[0]}`"), 12.5, INK))
+        f.add(tline(RX + 12, ry + 16, words(f"`{row[0]}`"), 12.5, INK))
         for k, v in enumerate(row[1:]):
             col = CLS["L"][0] if v == "✓" else (MUTED if v == "–" else INK)
-            if len(v) > 2:
-                f.add(tline(cxs[k], ry + 40, words(v), 12, INK, anchor="middle"))
+            if len(v) > 3:
+                f.add(tline(cxs[k], ry + 36, words(v), 12, INK, anchor="middle"))
             else:
-                f.add(tline(cxs[k], ry + 41, words(v), 15, col, bold=v == "✓", anchor="middle"))
+                f.add(tline(cxs[k], ry + 37, words(v), 15, col, bold=v == "✓", anchor="middle"))
     py = my + mh + 16
-    notes = ["• a failing optional step is rolled back to the IR before the step; the run becomes `partial`",
+    notes = ["• baseline includes baseline_title; (✓) = only in baseline_title",
+             "• formula_recognition: rules = PP-DocLayout + PP-FormulaNet; VLM in hybrid",
+             "• a failing optional step is rolled back to the IR before the step; the run becomes `partial`",
              "• GenAI proposals pass schema validation and confidence thresholds; rejections are recorded as "
              "Decisions (figure 09)",
              "• GenAI steps are never cached"]
@@ -1163,7 +1198,8 @@ def fig04():
                ["• document `Lang` and passage `Lang`; `metadata.title` with its source",
                 "• `/Alt` per Figure, or Figure → artifact (decorative); `needs_review` where alt text comes from rules",
                 "• `Formula` elements with LaTeX, MathML, `/Alt` and their label as Caption",
-                "• generated link annotations with unique targets; Provenance and Decisions for every change"])
+                "• generated link annotations with unique targets; struck spans (LineThrough); ActualText with word "
+                "spaces; Provenance and Decisions for every change"])
     legend(f, decision=False)
     return f
 
@@ -1418,10 +1454,10 @@ def fig07():
              ["`pdfeval_runner` starts the deterministic part of pdfeval as a separate program on the output and "
               "the original; T, integrity and failing requirements go into the run metrics (switch: `pdfeval: false`)"]),
         ], "`evaluation_report.json` · `verapdf_report.json` · `pdfeval_report.json` / `.html`"),
-        ("Independent evaluation (pdfeval)", "imports nothing from pdfa11y; 43 thesis requirements, 113 rules", [
+        ("Independent evaluation (pdfeval)", "imports nothing from pdfa11y; 43 thesis requirements, 116 rules", [
             ("Integrity check", "D", False,
              ["Rendered pages (pixels) and visible words compared with the original"]),
-            ("59 deterministic + 18 veraPDF rules", "D", False,
+            ("62 deterministic + 18 veraPDF rules", "D", False,
              ["Structure, text, interactive elements, content (e.g. contrast, OCR comparison of the extractable "
               "text); veraPDF results mapped to requirements; score = passed / (passed + failed)"]),
             ("36 semantic rules", "G", True,
@@ -1430,7 +1466,8 @@ def fig07():
               "cap fixes Q; GenAI never overrides a deterministic fail"]),
             ("Aggregate", "D", False,
              ["T, S = weighted means (core 3, supplemental 1); Q = 0.5 T + 0.5 S; N/A and inconclusive excluded "
-              "(coverage reported); failing blocker (PER-06, PER-19) or integrity failure → Q ≤ 0.40"]),
+              "(coverage reported); failing D rule of a blocker (PER-06, PER-19) or integrity failure → Q ≤ 0.40; "
+              "a critical S item → requirement not met"]),
         ], "`<name>.report.json` / `.html`: T, S, Q, coverage, status `baseline_not_met` | `baseline_incomplete` | "
            "`baseline_met_with_findings` | `baseline_met` | `baseline_met_plus`"),
     ]
@@ -1546,10 +1583,12 @@ def fig08():
              "baseline + VLM alt text and long descriptions (D56)")
     y = vgap(f, DX, y + DH, 30)
     tag(f, DX + 8, y - 10, "no", 13)
-    b = rule(y, ["**R3** · scanned or", "OCR pages?"], "baseline", "H", "deterministic structure on the OCR text layer")
+    b = rule(y, ["**R3** · scanned or", "OCR pages?"], "baseline_title / baseline", "H",
+             "deterministic structure on the OCR text layer; GenAI title step if an LLM is available (D66)")
     y = vgap(f, DX, y + DH, 30)
     tag(f, DX + 8, y - 10, "no", 13)
-    h = route_box(f, DX - 170, y, 340, "R4 · baseline", "H", "default: born-digital, no figures or no VLM")
+    h = route_box(f, DX - 170, y, 340, "R4 · baseline_title / baseline", "H",
+                  "default: born-digital, no figures or no VLM; GenAI title if an LLM is available (D66)")
     y += h + 26
     arrow(f, [(DX, y - 26), (DX, y - 1)])
     y += iobar(f, 40, y, 920, "RESULT", "Selected pipeline continues on the prelude IR",
@@ -1557,7 +1596,7 @@ def fig08():
                 "• Decision `route` (rule, reason, features, fallback flag) in the IR; `execution_report.json` records "
                 "requested and selected pipeline, rule and reason",
                 "• thresholds from `auto.yaml`: `uncaptioned_figures_min: 1`, `formula_chars_min: 20`, "
-                "`prefer_genai: true`, `captioned_figures_genai: true`"])
+                "`prefer_genai: true`, `captioned_figures_genai: true`, `title_genai: true`"])
     legend(f, optional=True)
     return f
 
@@ -1788,7 +1827,7 @@ def fig11():
             ("REST API", ["FastAPI, 21 routes, OpenAPI document; uploads, jobs, runs, artifacts"], None),
             ("Command line", ["Typer: process, batch, compare, rerun, evaluate, keys, serve, …"],
              "plan: FastAPI only; CLI and MCP as later options (MCP not built)"),
-            ("Access control", ["API keys (SHA-256), grants, quotas, rate limit; users' own AI keys (D27)"], None)]),
+            ("Access control", ["API keys (SHA-256), grants with per-key file names, quotas, rate limit; users' own AI keys (D27, D70)"], None)]),
         ("Application layer", INK, [
             ("Service", ["ingest (SHA-256, read-only copy), jobs, runs, manifests, execution report"], None),
             ("Reruns", ["from any stage on the IR snapshot, optionally with edited roles, alt text, language"],
@@ -1798,16 +1837,16 @@ def fig11():
             ("Pipeline YAML", ["declarative steps per stage, validated with Pydantic and the registry"],
              "plan: one base configuration with derived variants"),
             ("Engine", ["conditions, capability check, fallbacks, cache, IR validation, snapshots, rollback"], None),
-            ("Router (auto)", ["rules R0–R4 on document features select baseline, hybrid, figures or preserve"], None)]),
+            ("Router (auto)", ["rules R0–R4 on document features select preserve, hybrid, figures, baseline_title or baseline"], None)]),
         ("Ports", INK, [
             ("StageAdapter", ["one interface for all technologies; seven stages from parse to validate"], None),
-            ("Intermediate Representation", ["DocumentIR 1.1.0: typed, versioned, validated between stages"],
+            ("Intermediate Representation", ["DocumentIR 1.3.0: typed, versioned, validated between stages"],
              "plan: separate IR service")]),
         ("Adapters", INK, [
             ("PDF libraries", ["pikepdf, pdfminer.six, pdfplumber, pypdfium2"],
              "plan also: PyMuPDF, Tika, iText (not used)"),
-            ("Models and tools", ["PaddleOCR, Tesseract, PP-DocLayout, PP-FormulaNet, lingua, Docling, "
-                                  "OpenDataLoader (isolated)"],
+            ("Models and tools", ["RapidOCR, PaddleOCR, Tesseract, PP-DocLayout, PP-FormulaNet, TableFormer "
+                                  "(Docling), lingua, OpenDataLoader (isolated)"],
              "plan also: Donut, Nougat, iTagPDF, PAVE (not integrated)"),
             ("AI gateway", ["uniGPT, Anthropic, OpenAI, Gemini, Ollama, LiteLLM"],
              "plan: every call through LiteLLM; now optional"),
@@ -1849,7 +1888,7 @@ def fig11():
 
 def fig12():
     f = Fig("12_intermediate_representation")
-    header(f, None, "Intermediate Representation (DocumentIR 1.1.0)",
+    header(f, None, "Intermediate Representation (DocumentIR 1.3.0)",
            "`ir/models.py`: one JSON document per run that every stage reads and extends; validated after layout, "
            "structure and enrich")
     y = 106
@@ -1877,7 +1916,7 @@ def fig12():
             ("`TextSpan`", "word: page, `op_index`, `char_start`/`char_end`, text, bbox, font, size, bold/italic, "
                            "`existing_mcid`, `invisible`, `unicode_ok`, colour"),
             ("`GraphicObject`", "image, path, shading or form with `op_start`..`op_end`"),
-            ("`Annotation`", "subtype, rect, `annot_index`, URI or destination"),
+            ("`Annotation`", "subtype, rect, `annot_index`, URI or destination, `dest_resolves` (1.3.0)"),
             ("lines · regions", "lines from spans; XY-cut regions as the base reading order")]
     for t, d in prim:
         h = cell_h(MW - 24, t, [d], size=12.5)
@@ -1920,8 +1959,8 @@ def fig12():
 def fig13():
     f = Fig("13_pdfeval_process")
     header(f, None, "pdfeval: evaluation process",
-           "`pdfeval/src/pdfeval/runner.py::evaluate` · independent of pdfa11y · catalogue 1.5.0, scoring "
-           "configuration 1.4.0")
+           "`pdfeval/src/pdfeval/runner.py::evaluate` · independent of pdfa11y · catalogue 2.2.0, scoring "
+           "configuration 1.6.0")
     y = 106
     y += iobar(f, 40, y, 920, "INPUT", "PDF to evaluate (+ optional original for the integrity check)",
                ["Any PDF, remediated or not. Options: model and provider for the semantic rules, depth "
@@ -1930,7 +1969,8 @@ def fig13():
     y += 22
     steps = [
         ("Load catalogue and scoring configuration", "D", False,
-         ["43 requirements (37 core, 6 supplemental), 113 versioned rules in ACT style, veraPDF rule mapping, "
+         ["43 requirements (28 core, 15 supplemental, tiers as in WCAG 3), 116 versioned rules in ACT style, "
+          "veraPDF rule mapping, "
           "weights, thresholds and caps; the loader rejects an inconsistent catalogue"]),
         ("Extract document facts", "D", False,
          ["pikepdf: structure tree, RoleMap, ParentTree, annotations, forms, metadata · pdfminer.six: glyphs with "
@@ -1939,7 +1979,7 @@ def fig13():
          ["profile by PDF version: ua1 for PDF 1.x (ua2 informative), ua2 for PDF 2.0 (wt1a, wt1r informative); "
           "every validator rule is mapped to a requirement or listed as unmapped"]),
         ("Deterministic rules", "DH", False,
-         ["59 checks on the PDF objects and 18 veraPDF rules; each finding is pass, fail, not applicable or "
+         ["62 checks on the PDF objects and 18 veraPDF rules; each finding is pass, fail, not applicable or "
           "inconclusive with page, object and evidence; a check that cannot run is inconclusive, never pass"]),
         ("Integrity check", "D", True,
          ["only with the original: rendered pixels (per channel ≤ 24, ≤ 0.2 % of a page) and the multiset of "
@@ -1959,7 +1999,8 @@ def fig13():
               ["36 rules with a rubric 0–4; reproducible sample of items (seed, ≤ 3 per rule in quick); a builder "
                "sends only the needed data (crop, context, tag, linearised order); content fenced in `<pdf_data>`; "
                "deterministic prefilter for placeholders and injection patterns; JSON answer, cache, cost ledger; "
-               "deep repeats only borderline items"], opt=True, size=13.5, tsize=15)
+               "deep repeats only borderline items; a truncated answer is retried with twice the tokens"],
+              opt=True, size=13.5, tsize=15)
     y = vgap(f, X + 25, y, 14)
     ah = card(f, X, y, W, 7, "Aggregate scores and status", "D",
               ["rule → requirement → T, S, Q, coverage, conformance status"], size=13.5, tsize=15)
@@ -1969,8 +2010,8 @@ def fig13():
     left_bottom = y
     RX, RW = 664, 296
     ry = 106 + 96
-    ry += panel(f, RX, ry, RW, "Rule types (113)",
-                ["• **D** 59 deterministic checks on PDF objects", "• **V** 18 rules that read veraPDF results",
+    ry += panel(f, RX, ry, RW, "Rule types (116)",
+                ["• **D** 62 deterministic rules on PDF objects", "• **V** 18 rules that read veraPDF results",
                  "• **S** 36 semantic rules, rubric 0–4", "• H-type requirements have at least one D and one S rule"]) + 14
     ry += panel(f, RX, ry, RW, "Judge and providers",
                 ["• uniGPT, Anthropic, Ollama, LiteLLM; remote only with `--allow-external`",
@@ -1998,7 +2039,7 @@ def fig13():
 def fig14():
     f = Fig("14_pdfeval_scoring")
     header(f, None, "pdfeval: scoring system",
-           "`pdfeval/src/pdfeval/scoring.py` with `catalog/scoring.yaml` 1.4.0 · from single findings to the "
+           "`pdfeval/src/pdfeval/scoring.py` with `catalog/scoring.yaml` 1.6.0 · from single findings to the "
            "document scores and the conformance status")
     X, W = 40, 560
     y = 112
@@ -2006,10 +2047,12 @@ def fig14():
         ("Finding", "one check instance on one object: **pass**, **fail**, **not applicable** or **inconclusive**",
          None),
         ("Rule score", "D rule: passed / (passed + failed) · S rule: mean of the item medians / 4 (rubric 0–4); "
-                       "an S rule passes at ≥ 0.75", None),
+                       "an S rule passes at ≥ 0.75; one item at or below its critical level fails the rule "
+                       "(PER-19-S1: level 1, ADR-0025)", None),
         ("Requirement", "t_r = mean of its D rules · s_r = mean of its S rules; judgement met / minor / not met by the "
                         "worst rule (ADR-0014); a deterministic fail is never overridden; tested only if all "
-                        "applicable rules are conclusive", None),
+                        "applicable rules are conclusive; open candidates of a D rule resolved by its S rule do not "
+                        "count (ADR-0026)", None),
         ("Document scores", "**T** = Σ w·t_r / Σ w · **S** = Σ w·s_r / Σ w, weights core 3, supplemental 1; not "
                             "applicable and inconclusive results are left out and lower the coverage", None),
         ("Quality score", "**Q** = α·T + (1 − α)·S with α = 0.5", None),
@@ -2030,7 +2073,8 @@ def fig14():
     f.add(tline(RX, ry + 14, words("Conformance status (first match)"), 15, INK, bold=True))
     ry += 30
     st = [("`integrity_failed`", "headline status when the integrity check fails"),
-          ("`baseline_not_met`", "a core requirement is not met (worst rule: D < 0.80, S < 0.50, or a blocker fails)"),
+          ("`baseline_not_met`", "a core requirement is not met (worst rule: D < 0.80, S < 0.50, a critical item, "
+                                 "or a failing D rule of a blocker)"),
           ("`baseline_incomplete`", "an applicable core rule is inconclusive"),
           ("`baseline_met_with_findings`", "minor findings only (D 0.80–0.95, S 0.50–0.75); D ≥ 0.95 is tolerated"),
           ("`baseline_met_plus`", "all core requirements met and every supplemental rule passes or is not applicable"),
@@ -2082,9 +2126,9 @@ def fig15():
     # sources: (left box, optional second box of a chain) - pipeline stages that fill the IR (fig00)
     rows = [
         (["OCR (scans)", "RapidOCR / PaddleOCR"], ["pikepdf + pdfminer", "Grounded Layout"]),
-        (["Rule-based", "Structure"], ["LLM Refine + Tables", "(gemma-4, hybrid)"]),
+        (["Rule-based Structure", "+ TableFormer"], ["LLM Refine + Tables", "(gemma-4, hybrid)"]),
         (["Existing Tags", "(preserve)"], None),
-        (["Language · Title", "Formulas"], ["VLM Alt Text", "(gemma-4)"]),
+        (["Language · Title", "Formulas · Spaces"], ["VLM Alt Text", "(gemma-4)"]),
     ]
     gap = 34
     ys = [20 + i * (BH + gap) for i in range(len(rows))]
@@ -2146,8 +2190,376 @@ def fig15():
 # rendering
 # --------------------------------------------------------------------------------------
 
+# --------------------------------------------------------------------------------------
+# Figure 16: flowchart of the overall architecture (path of one document)
+# --------------------------------------------------------------------------------------
+
+def fig16():
+    f = Fig("16_architecture_flow", w=1240)
+    header(f, None, "Flowchart of the overall architecture",
+           "Path of one document through the layers of pdfa11y; side components on the right, "
+           "independent evaluation (pdfeval) at the bottom")
+    MX, MW = 250, 560            # main column
+    CX = MX + MW / 2
+    SX, SW = 850, 350            # side column
+    LX = 40                      # layer labels
+    bands = []                   # (y0, y1, label)
+    y = 110
+
+    def band_start():
+        return y - 10
+
+    # ---- input
+    y0 = band_start()
+    y += iobar(f, MX, y, MW, "INPUT", "PDF document (single file or batch)",
+               ["uploaded by a user, a script or another service"])
+    bands.append((y0, y + 4, "Input"))
+    y = vgap(f, CX, y + 4, 30)
+
+    # ---- entry layer
+    y0 = band_start()
+    hw = (MW - 20) / 2
+    h1 = chip(f, MX, y, hw, ["REST API", "FastAPI · 21 routes · over the network"], "D", h=58)
+    chip(f, MX + hw + 20, y, hw, ["Command line", "Typer · local, scripts, administration"], "D", h=58)
+    y += h1
+    arrow(f, [(MX + hw / 2, y), (MX + hw / 2, y + 22), (CX - 2, y + 22), (CX - 2, y + 40)])
+    arrow(f, [(MX + hw * 1.5 + 20, y), (MX + hw * 1.5 + 20, y + 22), (CX + 2, y + 22), (CX + 2, y + 40)])
+    y += 42
+    DH = 80
+    diamond(f, CX, y + DH / 2, 380, DH, ["API key valid, pipeline allowed,", "within its limits? (REST only)"], 13.5)
+    arrow(f, [(CX - 190, y + DH / 2), (MX - 20, y + DH / 2)])
+    tag(f, MX - 18, y + DH / 2 - 10, "no", 12.5, "end")
+    tag(f, MX - 18, y + DH / 2 + 18, "request refused", 12.5, "end")
+    y += DH
+    bands.append((y0, y + 6, "Entry layer"))
+    y = vgap(f, CX, y + 2, 30)
+    tag(f, CX + 10, y - 10, "yes", 12.5)
+
+    # ---- application layer
+    y0 = band_start()
+    ha = card(f, MX, y, MW, None, "Application service: store the document", "D",
+              ["SHA-256 of the content, read-only copy, stored once"], minh=58)
+    store_y = y + ha / 2
+    y += ha
+    y = vgap(f, CX, y, 22)
+    hb = card(f, MX, y, MW, None, "Create job and one run per requested pipeline", "D",
+              ["status `queued`; job and run IDs are returned at once (asynchronous)"], minh=58)
+    db_y = y + hb / 2
+    y += hb
+    bands.append((y0, y + 10, "Application layer"))
+    y = vgap(f, CX, y + 2, 30)
+
+    # ---- orchestration layer
+    y0 = band_start()
+    hc = card(f, MX, y, MW, None, "Worker claims the next queued run", "D",
+              ["own operating-system process with a hard time limit; two runs in parallel on the VM"], minh=58)
+    y += hc
+    y = vgap(f, CX, y, 22)
+    hd = card(f, MX, y, MW, None, "Pipeline engine loads and validates the pipeline", "D",
+              ["YAML: steps, adapters, parameters, conditions, fallbacks; registry resolves adapter names"],
+              minh=58)
+    engine_y = y + hd / 2
+    y += hd
+    bands.append((y0, y + 10, "Orchestration layer"))
+    y = vgap(f, CX, y + 2, 30)
+
+    # ---- prelude (stage adapters)
+    y0 = band_start()
+    pw = (MW - 2 * 24) / 3
+    pre = [("1 · parse", "pikepdf", "D", False), ("2 · text_recovery", "OCR, scanned pages only", "L", True),
+           ("3 · layout", "pdfminer, grounded", "DH", False)]
+    for i, (n, s, c, opt) in enumerate(pre):
+        x = MX + i * (pw + 24)
+        chip(f, x, y, pw, [n, s], c, opt=opt, h=58, size=13)
+        if i < 2:
+            arrow(f, [(x + pw + 1, y + 29), (x + pw + 23, y + 29)])
+    stages_top = y
+    y += 58
+    bands.append((y0, y + 10, "Stage adapters"))
+    y = vgap(f, CX, y + 2, 30)
+
+    # ---- routing (orchestration)
+    y0 = band_start()
+    diamond(f, CX, y + 40, 300, 80, ["pipeline `auto`?"], 14)
+    # 'no' path: selected pipeline directly
+    arrow(f, [(CX - 150, y + 40), (MX - 22, y + 40), (MX - 22, y + 80 + 30 + 120 + 40)], head=False)
+    tag(f, CX - 160, y + 32, "no: requested pipeline", 12.5, "end")
+    y += 80
+    y = vgap(f, CX, y, 26)
+    tag(f, CX + 10, y - 8, "yes", 12.5)
+    hr = card(f, MX, y, MW, None, "Router: rules R0–R4 on document features", "H",
+              ["first matching rule wins; choice, reason and features are recorded"], minh=54)
+    y += hr + 18
+    routes = [("preserve", "usable tags"), ("hybrid", "figures/formulas"), ("figures", "captioned fig."),
+              ("baseline_title", "LLM for title"), ("baseline", "no GenAI")]
+    rw = (MW - 4 * 8) / 5
+    for i, (n, s) in enumerate(routes):
+        x = MX + i * (rw + 8)
+        arrow(f, [(CX, y - 18), (x + rw / 2, y - 1)], color=RULE2)
+        chip(f, x, y, rw, [n, s], "", h=50, size=12, center=True)
+    y += 50
+    bands.append((y0, y + 10, "Orchestration (router)"))
+    arrow(f, [(MX - 22, y + 22), (CX - 4, y + 22)], head=False)
+    arrow(f, [(CX, y + 2), (CX, y + 40)])
+    y += 42
+
+    # ---- continuation (stage adapters)
+    y0 = band_start()
+    cont = [("4 · structure", "rules, existing tags, TableFormer; LLM refinement and tables (hybrid)", "HLG"),
+            ("5 · enrich", "language, title, alt text, formulas, links, contrast, word spaces", "HLG"),
+            ("6 · write", "tags, MCIDs, ParentTree + repairs (fonts, Unicode, lists, tables); "
+                          "PDF/UA identifier only after veraPDF passes", "D"),
+            ("7 · validate", "structural checks, veraPDF", "D")]
+    cont_mid = []
+    for i, (n, s, c) in enumerate(cont):
+        cont_mid.append(y + 30)
+        h = card(f, MX, y, MW, None, n, c, [s], minh=50, size=13.5, tsize=15)
+        y += h
+        if i < len(cont) - 1:
+            y = vgap(f, CX, y, 20)
+    stages_bottom = y
+    bands.append((y0, y + 10, "Stage adapters"))
+    y = vgap(f, CX, y + 2, 30)
+
+    # ---- output
+    y0 = band_start()
+    ho = iobar(f, MX, y, MW, "RESULT", "Run directory",
+               ["tagged PDF · final IR and snapshots · manifest · execution report · validator report · "
+                "ledger of model calls"])
+    out_y = y + ho / 2
+    y += ho
+    bands.append((y0, y + 6, "Output"))
+    y += 34
+
+    # ---- pdfeval
+    arrow(f, [(CX, y - 33), (CX, y - 1)], dashed=True)
+    tag(f, CX + 10, y - 14, "optional, separate program · no shared code", 12.5)
+    hp = panel(f, MX - 210, y, MW + 210 + SW + 40,
+               "Artifact 2 · pdfeval (independent package)",
+               ["any PDF (+ original) → deterministic checks and veraPDF (T) · GenAI rubric judgements (S) → "
+                "Q = 0.5 T + 0.5 S, core/supplemental status → JSON / HTML / CSV report"],
+               fill="#FFFFFF", dashed=True)
+    y += hp
+
+    # ---- side column
+    def side(yc, title, lines, target_y, label=None, both=False, dashed=False):
+        hh = panel(f, SX, 0, SW, title, lines, size=12.5, draw=False, tsize=13.5)
+        top = max(yc - hh / 2, side.last + 12)
+        panel(f, SX, top, SW, title, lines, size=12.5, tsize=13.5, fill="#FFFFFF", stroke=RULE2, dashed=dashed)
+        mid = top + hh / 2
+        pts = [(SX - 2, mid), (MX + MW + 20, mid), (MX + MW + 20, target_y), (MX + MW + 2, target_y)]
+        if abs(mid - target_y) < 2:
+            pts = [(SX - 2, mid), (MX + MW + 2, mid)]
+        d = "M " + " L ".join(f"{a:.1f} {b:.1f}" for a, b in pts)
+        me = ' marker-start="url(#ah)"' if both else ""
+        f.add(f'<path d="{d}" fill="none" stroke="{RULE2}" stroke-width="1.5" marker-end="url(#ah)"{me}'
+              f'{" stroke-dasharray=" + chr(34) + "5 4" + chr(34) if dashed else ""}/>')
+        side.last = top + hh
+        return hh
+    side.last = 0
+    side(store_y, "Local hash storage (storage port)", ["originals under their hash; one directory per run"],
+         store_y)
+    side(db_y + 40, "SQLite database", ["documents, jobs, runs, stage runs, artifacts, API keys, grants; "
+                                        "the run queue (status queued)"], db_y)
+    side(engine_y, "Execution control (in the engine)",
+         ["capability check · fallback if a technology is missing · rollback of a failing optional step · "
+          "stage cache · IR snapshot after every step · rerun from any stage"], engine_y, both=True)
+    side(stages_top + 29, "Intermediate representation (IR)",
+         ["one typed, versioned data model shared by all stages; every element grounded in page content; "
+          "validated at fixed points; read and written by every stage"], stages_top + 29, both=True)
+    side(cont_mid[0], "AI gateway (model port)",
+         ["consent, budget, JSON schema, call ledger → uniGPT (default), OpenAI, Anthropic, Gemini, Ollama, "
+          "LiteLLM"], cont_mid[0], both=True)
+    side(cont_mid[2], "External tools (isolated processes)",
+         ["RapidOCR, PaddleOCR, Tesseract, TableFormer, PP-FormulaNet, Docling, OpenDataLoader, veraPDF; "
+          "JSON exchange"], cont_mid[2], both=True)
+
+    # ---- layer bands (drawn behind)
+    for y0, y1, label in bands:
+        idx = 0
+        s = (f'<rect x="{LX}" y="{y0:.1f}" width="{MX + MW + 30 - LX}" height="{y1 - y0:.1f}" rx="10" '
+             f'fill="{PANEL}" stroke="none"/>')
+        f.insert(idx, s)
+        lines = wrap(label, 125, 14, True)
+        n = len(lines)
+        for k, l in enumerate(lines):
+            f.insert(1, tline(LX + 14, (y0 + y1) / 2 - (n - 1) * 9 + k * 18 + 5, l, 14, MUTED, bold=True))
+    f.maxy = max(f.maxy, y)
+    legend(f, cls="DHLG", optional=True, decision=True)
+    return f
+
+
+# --------------------------------------------------------------------------------------
+# Figure 17: flowchart of pdfeval (evaluation of one PDF)
+# --------------------------------------------------------------------------------------
+
+def fig17():
+    f = Fig("17_pdfeval_flow", w=1240)
+    header(f, None, "Flowchart of the evaluation artifact (pdfeval)",
+           "Path of one PDF through `runner.evaluate`; catalogue 2.2.0 (43 requirements, 116 rules), "
+           "scoring 1.6.0; side components on the right")
+    MX, MW = 250, 560
+    CX = MX + MW / 2
+    SX, SW = 850, 350
+    LX = 40
+    bands = []
+    marks = {}
+    y = 110
+
+    def step(title, cls, lines, key=None, opt=False, minh=54):
+        nonlocal y
+        h = card(f, MX, y, MW, None, title, cls, lines, opt=opt, minh=minh, size=13.5, tsize=15)
+        if key:
+            marks[key] = y + h / 2
+        y += h
+        return h
+
+    def down(g=22, label=None):
+        nonlocal y
+        y = vgap(f, CX, y, g)
+        if label:
+            tag(f, CX + 10, y - 8, label, 12.5)
+
+    def decision(lines, no_text, key=None, w=400, h=78):
+        nonlocal y
+        diamond(f, CX, y + h / 2, w, h, lines, 13.5)
+        arrow(f, [(CX + w / 2, y + h / 2), (SX - 2, y + h / 2)])
+        tag(f, CX + w / 2 + 8, y + h / 2 - 9, "no", 12.5)
+        ch = chip(f, SX, y + h / 2 - 21, SW, [no_text], "", h=42, size=13, bold_first=False)
+        if key:
+            marks[key] = y + h / 2
+        y += h
+
+    # ---- input
+    y0 = y - 10
+    y += iobar(f, MX, y, MW, "INPUT", "PDF to evaluate (+ optional original)",
+               ["output of pdfa11y or of any other tool; the original enables the integrity check"])
+    bands.append((y0, y + 6, "Input"))
+    down(30)
+
+    # ---- entry
+    y0 = y - 10
+    hw = (MW - 20) / 2
+    chip(f, MX, y, hw, ["Command line", "evaluate · batch · compare"], "D", h=58)
+    chip(f, MX + hw + 20, y, hw, ["Called by pdfa11y", "separate process, no model (D40)"], "D", h=58, opt=True)
+    y += 58
+    arrow(f, [(MX + hw / 2, y), (MX + hw / 2, y + 22), (CX - 2, y + 22), (CX - 2, y + 40)])
+    arrow(f, [(MX + hw * 1.5 + 20, y), (MX + hw * 1.5 + 20, y + 22), (CX + 2, y + 22), (CX + 2, y + 40)])
+    y += 42
+    bands.append((y0, y + 4, "Entry"))
+    y += 26
+
+    # ---- preparation
+    y0 = y - 10
+    step("Load catalogue and scoring configuration", "D",
+         ["requirements, rules with applicability, input, expected outcome and assessment logic; weights, "
+          "thresholds, caps"], key="cat")
+    down()
+    step("Extract document facts once", "D",
+         ["structure tree, marked content, text, fonts, Unicode, annotations, colours (pikepdf, pdfminer.six); "
+          "standard from the PDF version: PDF/UA-1 or PDF/UA-2"], key="facts")
+    down()
+    step("Run veraPDF and map its rules to requirements", "D",
+         ["profile of the selected standard; each validator rule mapped, unmapped rules listed with a reason"],
+         key="vera")
+    bands.append((y0, y + 10, "Preparation"))
+    down(32)
+
+    # ---- technical evaluation
+    y0 = y - 10
+    step("Deterministic rules of all 43 requirements", "DH",
+         ["80 D rules: 62 own checks + 18 mapped veraPDF rules; per instance pass, fail, not applicable "
+          "or inconclusive; a tool error gives inconclusive, never pass"], key="d")
+    down()
+    decision(["original given?"], "integrity not performed")
+    down(26, "yes")
+    step("Integrity check against the original", "D",
+         ["pages and visible words compared; colour changes of existing text separated from content changes"])
+    bands.append((y0, y + 10, "Technical evaluation (T)"))
+    down(32)
+
+    # ---- semantic evaluation
+    y0 = y - 10
+    decision(["judge model configured, reachable", "and consent for external use?"],
+             "S rules inconclusive; T is still reported", key="model", w=430, h=84)
+    down(26, "yes")
+    decision(["Q not already fixed by a", "failing blocker or the integrity cap?"],
+             "S skipped (no cost); Q = cap", w=430, h=84)
+    down(26, "yes")
+    step("Per S rule: build input and draw a sample", "H",
+         ["input builder per task (text, tagged data, page image); no items → not applicable; "
+          "sample of k items, seed from rule and file hash"], key="build")
+    down()
+    step("Judge each item with the model", "G",
+         ["rubric 0–4 with explanation and confidence; repeats by depth (quick 1, deep adaptive, full 3), "
+          "median; large spread → inconclusive; S rules run in parallel"], key="judge")
+    down()
+    step("Rule score", "D",
+         ["mean of the medians / 4; pass at ≥ 0.75; one critical item (e.g. PER-19 wrong amount) → fail"])
+    bands.append((y0, y + 10, "Semantic evaluation (S)"))
+    down(32)
+
+    # ---- scoring
+    y0 = y - 10
+    step("Aggregate per requirement", "D",
+         ["T and S of the requirement; open D candidates resolved by a conclusive S rule; "
+          "assessment met / minor / not met"])
+    down()
+    step("Document scores and status", "D",
+         ["T, S weighted core 3 : supplemental 1; Q = 0.5 T + 0.5 S; Q capped at 0.40 by a failing blocker "
+          "(PER-06, PER-19) or failed integrity; status baseline_met … baseline_not_met"])
+    bands.append((y0, y + 10, "Scoring"))
+    down(32)
+
+    # ---- output
+    y0 = y - 10
+    y += iobar(f, MX, y, MW, "RESULT", "Evaluation report",
+               ["JSON and HTML: scores, status, requirements, rules, findings with evidence, validator results, "
+                "model calls, limitations, open items, digest of the deterministic results; CSV in batch mode"])
+    bands.append((y0, y + 6, "Output"))
+
+    # ---- side column
+    last = [0.0]
+
+    def side(yc, title, lines, target_y, both=False):
+        hh = panel(f, SX, 0, SW, title, lines, size=12.5, draw=False, tsize=13.5)
+        top = max(yc - hh / 2, last[0] + 12)
+        panel(f, SX, top, SW, title, lines, size=12.5, tsize=13.5, fill="#FFFFFF", stroke=RULE2)
+        mid = top + hh / 2
+        pts = [(SX - 2, mid), (MX + MW + 20, mid), (MX + MW + 20, target_y), (MX + MW + 2, target_y)]
+        if abs(mid - target_y) < 2:
+            pts = [(SX - 2, mid), (MX + MW + 2, mid)]
+        d = "M " + " L ".join(f"{a:.1f} {b:.1f}" for a, b in pts)
+        me = ' marker-start="url(#ah)"' if both else ""
+        f.add(f'<path d="{d}" fill="none" stroke="{RULE2}" stroke-width="1.5" marker-end="url(#ah)"{me}/>')
+        last[0] = top + hh
+
+    side(marks["cat"], "Catalogue (YAML, versioned)",
+         ["43 requirements (28 core, 15 supplemental; blockers PER-06, PER-19), 116 rules (80 D, 36 S), "
+          "veraPDF mapping, scoring.yaml"], marks["cat"])
+    side(marks["vera"], "veraPDF (Java, external)", ["PDF/UA-1 or PDF/UA-2 profile"], marks["vera"], both=True)
+    side(marks["d"], "Renderer (pypdfium2)", ["page images for contrast, OCR comparison and model input"],
+         marks["d"], both=True)
+    side(marks["judge"] - 70, "Semantic cache", ["answers keyed by input, model and rule configuration; "
+                                                  "a repeated item costs nothing"], marks["judge"], both=True)
+    side(marks["judge"] + 40, "Judge model (provider port)",
+         ["DeepSeek-V4-Flash via uniGPT (default); other providers configurable; every call in a cost ledger "
+          "without document text"], marks["judge"], both=True)
+
+    for y0, y1, label in bands:
+        f.insert(0, f'<rect x="{LX}" y="{y0:.1f}" width="{MX + MW + 30 - LX}" height="{y1 - y0:.1f}" rx="10" '
+                    f'fill="{PANEL}" stroke="none"/>')
+        lines = wrap(label, 125, 14, True)
+        n = len(lines)
+        for k, l in enumerate(lines):
+            f.insert(1, tline(LX + 14, (y0 + y1) / 2 - (n - 1) * 9 + k * 18 + 5, l, 14, MUTED, bold=True))
+    f.maxy = max(f.maxy, y)
+    legend(f, cls="DHG", optional=True, decision=True)
+    return f
+
+
 FIGS = [fig00, fig01, fig02, fig03a, fig03b, fig04, fig05, fig05b, fig06, fig07, fig08, fig09, fig10, fig11,
-        fig12, fig13, fig14, fig15]
+        fig12, fig13, fig14, fig15, fig16, fig17]
 
 
 def render_chrome(svg: str, w: int, h: int, pdf: Path, png: Path, tmp: Path, name: str):

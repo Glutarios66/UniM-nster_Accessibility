@@ -171,3 +171,17 @@ def test_runs_between_children_get_their_own_span():
     assert res.counts["segment_spans"] == 2
     texts = [ir.elements[c].actual_text for c in el.children]
     assert texts == ["With this", None, "and that"]
+
+
+def test_block_against_the_stream_is_split_into_runs():
+    """D75 (01030000000029.pdf): a math symbol drawn before the words around it no longer leaves the whole paragraph
+    without spaces; each run in stream order gets its own Span, the symbol stays outside."""
+    words = [_span(1, "every", 0, 25), _span(2, "state", 28, 50), _span(0, "≈", 53, 60),   # symbol drawn first
+             _span(3, "with", 63, 80), _span(4, "lower", 83, 105)]
+    refs = [ContentRef(kind="span", ref_id=s.id, page=0, seq=i) for i, s in enumerate(words)]
+    el = Element(id="e1", role=Role.P, pages=[0], content=list(refs))
+    res, ir = _run(words, el)
+    assert res.counts["order_split_blocks"] == 1 and el.actual_text is None
+    texts = [ir.elements[c].actual_text for c in el.children]
+    assert texts == ["every state", "with lower"]
+    assert [r.ref_id for r in el.content] == ["s0"]  # the symbol stays in the paragraph, between the two Spans
