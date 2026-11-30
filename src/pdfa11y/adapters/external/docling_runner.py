@@ -1,12 +1,3 @@
-"""Docling layout + reading order -> regions JSON (runs in an isolated environment, see adapters/structure/external.py).
-
-usage: python docling_runner.py IN.pdf OUT.json [tables FIRST LAST]
-Output (layout mode): {"tool": "docling", "version": ..., "pages": {"<page index>": [{"role", "bbox": [x0, y0, x1, y1] (PDF points,
-origin bottom-left), "level", "text", "group"}]}} - regions per page in Docling's reading order.
-Tables mode (D72): TableFormer (accurate) on pages FIRST..LAST (1-based) -> {"tool", "version", "tables": [{"page"
-(0-based), "bbox", "rows", "cols", "cells": [{"r", "c", "rs", "cs", "col_header", "row_header", "text", "bbox"}]}]}.
-"""
-
 import json
 import sys
 from importlib.metadata import version
@@ -25,8 +16,8 @@ ROLE = {"title": "title", "section_header": "heading", "text": "paragraph", "par
 
 def main(src: str, out: str) -> None:
     opts = PdfPipelineOptions()
-    opts.do_ocr = False                 # the text comes from the PDF itself (pdfa11y has its own OCR stage)
-    opts.do_table_structure = False     # cells come from pdfa11y's deterministic table extractor
+    opts.do_ocr = False
+    opts.do_table_structure = False
     conv = DocumentConverter(format_options={InputFormat.PDF: PdfFormatOption(pipeline_options=opts)})
     doc = conv.convert(src).document
     pages: dict[str, list] = {}
@@ -51,7 +42,7 @@ def main(src: str, out: str) -> None:
 def tables(src: str, out: str, first: int, last: int) -> None:
     from docling.datamodel.pipeline_options import TableFormerMode
     opts = PdfPipelineOptions()
-    opts.do_ocr = False                 # the OCR text layer of pdfa11y is in the working PDF
+    opts.do_ocr = False
     opts.do_table_structure = True
     opts.table_structure_options.mode = TableFormerMode.ACCURATE
     opts.table_structure_options.do_cell_matching = True

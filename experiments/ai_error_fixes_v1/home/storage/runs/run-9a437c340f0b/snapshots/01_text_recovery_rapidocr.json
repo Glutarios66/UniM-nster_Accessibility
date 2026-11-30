@@ -1,0 +1,1485 @@
+{
+ "created": "2026-11-23T19:17:41+00:00",
+ "decisions": [
+  {
+   "alternatives": [],
+   "fallback": false,
+   "features": {
+    "mean_confidence": {
+     "12": 98.74
+    },
+    "pages": [
+     12
+    ],
+    "words": 23
+   },
+   "outcome": "applied",
+   "reason": "rapidocr text with boxes -> invisible glyphless text layer",
+   "rule": "rapidocr.text_layer",
+   "stage": "text_recovery",
+   "timestamp": "2026-11-23T19:17:49+00:00"
+  }
+ ],
+ "elements": {},
+ "fonts": [
+  {
+   "embedded": false,
+   "has_to_unicode": false,
+   "name": "Helvetica",
+   "pages": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "subtype": "Type1"
+  },
+  {
+   "embedded": true,
+   "has_to_unicode": true,
+   "name": "AAAAAA+DejaVuSans-Bold",
+   "pages": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "subtype": "TrueType"
+  },
+  {
+   "embedded": true,
+   "has_to_unicode": true,
+   "name": "AAAAAA+DejaVuSans",
+   "pages": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "subtype": "TrueType"
+  },
+  {
+   "embedded": false,
+   "has_to_unicode": false,
+   "name": "Helvetica",
+   "pages": [
+    12
+   ],
+   "subtype": "Type1"
+  }
+ ],
+ "history": [
+  {
+   "adapter": "pikepdf_parser",
+   "adapter_version": "1.2",
+   "cache_hit": false,
+   "counts": {
+    "existing_struct_elems": 0,
+    "fonts": 4,
+    "pages": 13
+   },
+   "duration_s": 0.15,
+   "finished": "2026-11-23T19:17:41+00:00",
+   "params_hash": "c0f5cea593f597b5",
+   "stage": "parse",
+   "started": "2026-11-23T19:17:41+00:00",
+   "summary": "13 pages, PDF 1.4, tagged=False, scanned_pages=1, category=mixed"
+  },
+  {
+   "adapter": "rapidocr",
+   "adapter_version": "1.1",
+   "cache_hit": false,
+   "counts": {
+    "ocr_pages": 1,
+    "skipped": 0,
+    "words": 23
+   },
+   "duration_s": 7.944,
+   "finished": "2026-11-23T19:17:49+00:00",
+   "params_hash": "43e823479275a982",
+   "stage": "text_recovery",
+   "started": "2026-11-23T19:17:41+00:00",
+   "summary": "rapidocr: OCR on 1 pages, 23 words; skipped []"
+  }
+ ],
+ "ir_id": "ir-b406023bc5d4",
+ "issues": [],
+ "metadata": {
+  "author": "Synthetic Test Corpus",
+  "display_doc_title": null,
+  "has_outlines": true,
+  "has_xmp": false,
+  "keywords": "links forms headings reading order tables equations OCR Unicode color",
+  "lang": null,
+  "lang_confidence": null,
+  "lang_source": null,
+  "pdfua_part": null,
+  "subject": "PDF Accessibility Remediation Test Inputs",
+  "title": "PDF Accessibility Mixed Content Test Fixture",
+  "title_source": "docinfo",
+  "xmp_title": null
+ },
+ "original_elements": {},
+ "original_root_id": null,
+ "pages": [
+  {
+   "annotations": [
+    {
+     "annot_index": 0,
+     "contents": null,
+     "dest": "pikepdf.Array([ <Pdf.pages.from_objgen(16,0)>, \"/Fit\" ])",
+     "dest_resolves": true,
+     "existing_struct_parent": null,
+     "generated": false,
+     "id": "p0-a0",
+     "nav_kind": null,
+     "objgen": [
+      62,
+      0
+     ],
+     "page": 0,
+     "rect": {
+      "x0": 56.0,
+      "x1": 541.2756,
+      "y0": 419.8898,
+      "y1": 436.8898
+     },
+     "rect_user": {
+      "x0": 56.0,
+      "x1": 541.2756,
+      "y0": 419.8898,
+      "y1": 436.8898
+     },
+     "removed": false,
+     "subtype": "Link",
+     "target_element_id": null,
+     "target_page": null,
+     "target_xy": null,
+     "uri": null
+    },
+    {
+     "annot_index": 1,
+     "contents": null,
+     "dest": "pikepdf.Array([ <Pdf.pages.from_objgen(18,0)>, \"/Fit\" ])",
+     "dest_resolves": true,
+     "existing_struct_parent": null,
+     "generated": false,
+     "id": "p0-a1",
+     "nav_kind": null,
+     "objgen": [
+      63,
+      0
+     ],
+     "page": 0,
+     "rect": {
+      "x0": 56.0,
+      "x1": 541.2756,
+      "y0": 395.8898,
+      "y1": 412.8898
+     },
+     "rect_user": {
+      "x0": 56.0,
+      "x1": 541.2756,
+      "y0": 395.8898,
+      "y1": 412.8898
+     },
+     "removed": false,
+     "subtype": "Link",
+     "target_element_id": null,
+     "target_page": null,
+     "target_xy": null,
+     "uri": null
+    },
+    {
+     "annot_index": 2,
+     "contents": null,
+     "dest": "pikepdf.Array([ <Pdf.pages.from_objgen(20,0)>, \"/Fit\" ])",
+     "dest_resolves": true,
+     "existing_struct_parent": null,
+     "generated": false,
+     "id": "p0-a2",
+     "nav_kind": null,
+     "objgen": [
+      64,
+      0
+     ],
+     "page": 0,
+     "rect": {
+      "x0": 56.0,
+      "x1": 541.2756,
+      "y0": 371.8898,
+      "y1": 388.8898
+     },
+     "rect_user": {
+      "x0": 56.0,
+      "x1": 541.2756,
+      "y0": 371.8898,
+      "y1": 388.8898
+     },
+     "removed": false,
+     "subtype": "Link",
+     "target_element_id": null,
+     "target_page": null,
+     "target_xy": null,
+     "uri": null
+    },
+    {
+     "annot_index": 3,
+     "contents": null,
+     "dest": "pikepdf.Array([ <Pdf.pages.from_objgen(22,0)>, \"/Fit\" ])",
+     "dest_resolves": true,
+     "existing_struct_parent": null,
+     "generated": false,
+     "id": "p0-a3",
+     "nav_kind": null,
+     "objgen": [
+      65,
+      0
+     ],
+     "page": 0,
+     "rect": {
+      "x0": 56.0,
+      "x1": 541.2756,
+      "y0": 347.8898,
+      "y1": 364.8898
+     },
+     "rect_user": {
+      "x0": 56.0,
+      "x1": 541.2756,
+      "y0": 347.8898,
+      "y1": 364.8898
+     },
+     "removed": false,
+     "subtype": "Link",
+     "target_element_id": null,
+     "target_page": null,
+     "target_xy": null,
+     "uri": null
+    },
+    {
+     "annot_index": 4,
+     "contents": null,
+     "dest": "pikepdf.Array([ <Pdf.pages.from_objgen(26,0)>, \"/Fit\" ])",
+     "dest_resolves": true,
+     "existing_struct_parent": null,
+     "generated": false,
+     "id": "p0-a4",
+     "nav_kind": null,
+     "objgen": [
+      66,
+      0
+     ],
+     "page": 0,
+     "rect": {
+      "x0": 56.0,
+      "x1": 541.2756,
+      "y0": 323.8898,
+      "y1": 340.8898
+     },
+     "rect_user": {
+      "x0": 56.0,
+      "x1": 541.2756,
+      "y0": 323.8898,
+      "y1": 340.8898
+     },
+     "removed": false,
+     "subtype": "Link",
+     "target_element_id": null,
+     "target_page": null,
+     "target_xy": null,
+     "uri": null
+    },
+    {
+     "annot_index": 5,
+     "contents": null,
+     "dest": "pikepdf.Array([ <Pdf.pages.from_objgen(38,0)>, \"/Fit\" ])",
+     "dest_resolves": true,
+     "existing_struct_parent": null,
+     "generated": false,
+     "id": "p0-a5",
+     "nav_kind": null,
+     "objgen": [
+      67,
+      0
+     ],
+     "page": 0,
+     "rect": {
+      "x0": 56.0,
+      "x1": 541.2756,
+      "y0": 299.8898,
+      "y1": 316.8898
+     },
+     "rect_user": {
+      "x0": 56.0,
+      "x1": 541.2756,
+      "y0": 299.8898,
+      "y1": 316.8898
+     },
+     "removed": false,
+     "subtype": "Link",
+     "target_element_id": null,
+     "target_page": null,
+     "target_xy": null,
+     "uri": null
+    },
+    {
+     "annot_index": 6,
+     "contents": null,
+     "dest": "pikepdf.Array([ <Pdf.pages.from_objgen(40,0)>, \"/Fit\" ])",
+     "dest_resolves": true,
+     "existing_struct_parent": null,
+     "generated": false,
+     "id": "p0-a6",
+     "nav_kind": null,
+     "objgen": [
+      68,
+      0
+     ],
+     "page": 0,
+     "rect": {
+      "x0": 56.0,
+      "x1": 541.2756,
+      "y0": 275.8898,
+      "y1": 292.8898
+     },
+     "rect_user": {
+      "x0": 56.0,
+      "x1": 541.2756,
+      "y0": 275.8898,
+      "y1": 292.8898
+     },
+     "removed": false,
+     "subtype": "Link",
+     "target_element_id": null,
+     "target_page": null,
+     "target_xy": null,
+     "uri": null
+    },
+    {
+     "annot_index": 7,
+     "contents": null,
+     "dest": "pikepdf.Array([ <Pdf.pages.from_objgen(42,0)>, \"/Fit\" ])",
+     "dest_resolves": true,
+     "existing_struct_parent": null,
+     "generated": false,
+     "id": "p0-a7",
+     "nav_kind": null,
+     "objgen": [
+      69,
+      0
+     ],
+     "page": 0,
+     "rect": {
+      "x0": 56.0,
+      "x1": 541.2756,
+      "y0": 251.8898,
+      "y1": 268.8898
+     },
+     "rect_user": {
+      "x0": 56.0,
+      "x1": 541.2756,
+      "y0": 251.8898,
+      "y1": 268.8898
+     },
+     "removed": false,
+     "subtype": "Link",
+     "target_element_id": null,
+     "target_page": null,
+     "target_xy": null,
+     "uri": null
+    },
+    {
+     "annot_index": 8,
+     "contents": null,
+     "dest": "pikepdf.Array([ <Pdf.pages.from_objgen(44,0)>, \"/Fit\" ])",
+     "dest_resolves": true,
+     "existing_struct_parent": null,
+     "generated": false,
+     "id": "p0-a8",
+     "nav_kind": null,
+     "objgen": [
+      70,
+      0
+     ],
+     "page": 0,
+     "rect": {
+      "x0": 56.0,
+      "x1": 541.2756,
+      "y0": 227.8898,
+      "y1": 244.8898
+     },
+     "rect_user": {
+      "x0": 56.0,
+      "x1": 541.2756,
+      "y0": 227.8898,
+      "y1": 244.8898
+     },
+     "removed": false,
+     "subtype": "Link",
+     "target_element_id": null,
+     "target_page": null,
+     "target_xy": null,
+     "uri": null
+    },
+    {
+     "annot_index": 9,
+     "contents": null,
+     "dest": "pikepdf.Array([ <Pdf.pages.from_objgen(46,0)>, \"/Fit\" ])",
+     "dest_resolves": true,
+     "existing_struct_parent": null,
+     "generated": false,
+     "id": "p0-a9",
+     "nav_kind": null,
+     "objgen": [
+      71,
+      0
+     ],
+     "page": 0,
+     "rect": {
+      "x0": 56.0,
+      "x1": 541.2756,
+      "y0": 203.8898,
+      "y1": 220.8898
+     },
+     "rect_user": {
+      "x0": 56.0,
+      "x1": 541.2756,
+      "y0": 203.8898,
+      "y1": 220.8898
+     },
+     "removed": false,
+     "subtype": "Link",
+     "target_element_id": null,
+     "target_page": null,
+     "target_xy": null,
+     "uri": null
+    },
+    {
+     "annot_index": 10,
+     "contents": null,
+     "dest": "pikepdf.Array([ <Pdf.pages.from_objgen(109,0)>, \"/Fit\" ])",
+     "dest_resolves": true,
+     "existing_struct_parent": null,
+     "generated": false,
+     "id": "p0-a10",
+     "nav_kind": null,
+     "objgen": [
+      72,
+      0
+     ],
+     "page": 0,
+     "rect": {
+      "x0": 56.0,
+      "x1": 541.2756,
+      "y0": 179.8898,
+      "y1": 196.8898
+     },
+     "rect_user": {
+      "x0": 56.0,
+      "x1": 541.2756,
+      "y0": 179.8898,
+      "y1": 196.8898
+     },
+     "removed": false,
+     "subtype": "Link",
+     "target_element_id": null,
+     "target_page": null,
+     "target_xy": null,
+     "uri": null
+    }
+   ],
+   "content_digest": "fac4e63641ebda884f94e8743c7151574b54f138f1e617528c62323cb6bf92a2",
+   "content_op_count": 307,
+   "cropbox": null,
+   "existing_struct_parents": null,
+   "features": {
+    "char_count": 910,
+    "column_count": 1,
+    "has_existing_mcids": false,
+    "image_count": 0,
+    "image_coverage": 0.0,
+    "invisible_text_chars": 0,
+    "is_scanned": false,
+    "needs_ocr": false,
+    "path_count": 4,
+    "ruling_line_count": 0,
+    "table_candidates": 0,
+    "text_op_count": 34,
+    "unmapped_unicode_chars": 0
+   },
+   "graphics": [],
+   "height": 841.8898,
+   "index": 0,
+   "layout_rotation": 0,
+   "lines": [],
+   "mediabox": [
+    0.0,
+    0.0,
+    595.2756,
+    841.8898
+   ],
+   "regions": [],
+   "rotation": 0,
+   "spans": [],
+   "tabs": null,
+   "width": 595.2756
+  },
+  {
+   "annotations": [],
+   "content_digest": "85636fddbbe3d383b7d763ee4e72b0125f4143ba65733a34ed71614c8df2e027",
+   "content_op_count": 301,
+   "cropbox": null,
+   "existing_struct_parents": null,
+   "features": {
+    "char_count": 1325,
+    "column_count": 1,
+    "has_existing_mcids": false,
+    "image_count": 0,
+    "image_coverage": 0.0,
+    "invisible_text_chars": 0,
+    "is_scanned": false,
+    "needs_ocr": false,
+    "path_count": 6,
+    "ruling_line_count": 0,
+    "table_candidates": 0,
+    "text_op_count": 32,
+    "unmapped_unicode_chars": 0
+   },
+   "graphics": [],
+   "height": 841.8898,
+   "index": 1,
+   "layout_rotation": 0,
+   "lines": [],
+   "mediabox": [
+    0.0,
+    0.0,
+    595.2756,
+    841.8898
+   ],
+   "regions": [],
+   "rotation": 0,
+   "spans": [],
+   "tabs": null,
+   "width": 595.2756
+  },
+  {
+   "annotations": [],
+   "content_digest": "3de28ecbfc73508af4a543cb123c22cea0c689a0bed83ae88af24bedc544f1e1",
+   "content_op_count": 430,
+   "cropbox": null,
+   "existing_struct_parents": null,
+   "features": {
+    "char_count": 1514,
+    "column_count": 1,
+    "has_existing_mcids": false,
+    "image_count": 0,
+    "image_coverage": 0.0,
+    "invisible_text_chars": 0,
+    "is_scanned": false,
+    "needs_ocr": false,
+    "path_count": 6,
+    "ruling_line_count": 0,
+    "table_candidates": 0,
+    "text_op_count": 48,
+    "unmapped_unicode_chars": 0
+   },
+   "graphics": [],
+   "height": 841.8898,
+   "index": 2,
+   "layout_rotation": 0,
+   "lines": [],
+   "mediabox": [
+    0.0,
+    0.0,
+    595.2756,
+    841.8898
+   ],
+   "regions": [],
+   "rotation": 0,
+   "spans": [],
+   "tabs": null,
+   "width": 595.2756
+  },
+  {
+   "annotations": [],
+   "content_digest": "8a6a25b93e7422dde8a33be4ed3c600d26a4ad5a7527aa55dfadbe5c7ead3059",
+   "content_op_count": 625,
+   "cropbox": null,
+   "existing_struct_parents": null,
+   "features": {
+    "char_count": 709,
+    "column_count": 1,
+    "has_existing_mcids": false,
+    "image_count": 0,
+    "image_coverage": 0.0,
+    "invisible_text_chars": 0,
+    "is_scanned": false,
+    "needs_ocr": false,
+    "path_count": 30,
+    "ruling_line_count": 0,
+    "table_candidates": 0,
+    "text_op_count": 58,
+    "unmapped_unicode_chars": 0
+   },
+   "graphics": [],
+   "height": 841.8898,
+   "index": 3,
+   "layout_rotation": 0,
+   "lines": [],
+   "mediabox": [
+    0.0,
+    0.0,
+    595.2756,
+    841.8898
+   ],
+   "regions": [],
+   "rotation": 0,
+   "spans": [],
+   "tabs": null,
+   "width": 595.2756
+  },
+  {
+   "annotations": [],
+   "content_digest": "50a4538146bf873d1779f0706f5ef507c48b5b1df6ca6defd1dbe97c6c583d5a",
+   "content_op_count": 477,
+   "cropbox": null,
+   "existing_struct_parents": null,
+   "features": {
+    "char_count": 539,
+    "column_count": 1,
+    "has_existing_mcids": false,
+    "image_count": 2,
+    "image_coverage": 0.3813,
+    "invisible_text_chars": 0,
+    "is_scanned": false,
+    "needs_ocr": false,
+    "path_count": 48,
+    "ruling_line_count": 0,
+    "table_candidates": 0,
+    "text_op_count": 11,
+    "unmapped_unicode_chars": 0
+   },
+   "graphics": [],
+   "height": 841.8898,
+   "index": 4,
+   "layout_rotation": 0,
+   "lines": [],
+   "mediabox": [
+    0.0,
+    0.0,
+    595.2756,
+    841.8898
+   ],
+   "regions": [],
+   "rotation": 0,
+   "spans": [],
+   "tabs": null,
+   "width": 595.2756
+  },
+  {
+   "annotations": [],
+   "content_digest": "e3da1bfdfc1b8659cb992d47ac28e0290987c575c86cda99460393b1032eb737",
+   "content_op_count": 242,
+   "cropbox": null,
+   "existing_struct_parents": null,
+   "features": {
+    "char_count": 720,
+    "column_count": 1,
+    "has_existing_mcids": false,
+    "image_count": 5,
+    "image_coverage": 0.0902,
+    "invisible_text_chars": 0,
+    "is_scanned": false,
+    "needs_ocr": false,
+    "path_count": 8,
+    "ruling_line_count": 0,
+    "table_candidates": 0,
+    "text_op_count": 17,
+    "unmapped_unicode_chars": 0
+   },
+   "graphics": [],
+   "height": 841.8898,
+   "index": 5,
+   "layout_rotation": 0,
+   "lines": [],
+   "mediabox": [
+    0.0,
+    0.0,
+    595.2756,
+    841.8898
+   ],
+   "regions": [],
+   "rotation": 0,
+   "spans": [],
+   "tabs": null,
+   "width": 595.2756
+  },
+  {
+   "annotations": [
+    {
+     "annot_index": 0,
+     "contents": null,
+     "dest": null,
+     "dest_resolves": null,
+     "existing_struct_parent": null,
+     "generated": false,
+     "id": "p6-a0",
+     "nav_kind": null,
+     "objgen": [
+      73,
+      0
+     ],
+     "page": 6,
+     "rect": {
+      "x0": 60.0,
+      "x1": 302.8672,
+      "y0": 649.8898,
+      "y1": 669.8898
+     },
+     "rect_user": {
+      "x0": 60.0,
+      "x1": 302.8672,
+      "y0": 649.8898,
+      "y1": 669.8898
+     },
+     "removed": false,
+     "subtype": "Link",
+     "target_element_id": null,
+     "target_page": null,
+     "target_xy": null,
+     "uri": "https://www.w3.org/TR/WCAG22/"
+    },
+    {
+     "annot_index": 1,
+     "contents": null,
+     "dest": null,
+     "dest_resolves": null,
+     "existing_struct_parent": null,
+     "generated": false,
+     "id": "p6-a1",
+     "nav_kind": null,
+     "objgen": [
+      74,
+      0
+     ],
+     "page": 6,
+     "rect": {
+      "x0": 60.0,
+      "x1": 244.3711,
+      "y0": 606.8898,
+      "y1": 626.8898
+     },
+     "rect_user": {
+      "x0": 60.0,
+      "x1": 244.3711,
+      "y0": 606.8898,
+      "y1": 626.8898
+     },
+     "removed": false,
+     "subtype": "Link",
+     "target_element_id": null,
+     "target_page": null,
+     "target_xy": null,
+     "uri": "https://pdfa.org/"
+    },
+    {
+     "annot_index": 2,
+     "contents": null,
+     "dest": null,
+     "dest_resolves": null,
+     "existing_struct_parent": null,
+     "generated": false,
+     "id": "p6-a2",
+     "nav_kind": null,
+     "objgen": [
+      75,
+      0
+     ],
+     "page": 6,
+     "rect": {
+      "x0": 60.0,
+      "x1": 119.8691,
+      "y0": 563.8898,
+      "y1": 583.8898
+     },
+     "rect_user": {
+      "x0": 60.0,
+      "x1": 119.8691,
+      "y0": 563.8898,
+      "y1": 583.8898
+     },
+     "removed": false,
+     "subtype": "Link",
+     "target_element_id": null,
+     "target_page": null,
+     "target_xy": null,
+     "uri": "https://www.w3.org/TR/WCAG22/"
+    },
+    {
+     "annot_index": 3,
+     "contents": null,
+     "dest": null,
+     "dest_resolves": null,
+     "existing_struct_parent": null,
+     "generated": false,
+     "id": "p6-a3",
+     "nav_kind": null,
+     "objgen": [
+      76,
+      0
+     ],
+     "page": 6,
+     "rect": {
+      "x0": 60.0,
+      "x1": 268.6338,
+      "y0": 520.8898,
+      "y1": 540.8898
+     },
+     "rect_user": {
+      "x0": 60.0,
+      "x1": 268.6338,
+      "y0": 520.8898,
+      "y1": 540.8898
+     },
+     "removed": false,
+     "subtype": "Link",
+     "target_element_id": null,
+     "target_page": null,
+     "target_xy": null,
+     "uri": "mailto:example@example.org"
+    },
+    {
+     "annot_index": 4,
+     "contents": null,
+     "dest": "pikepdf.Array([ <Pdf.pages.from_objgen(26,0)>, \"/Fit\" ])",
+     "dest_resolves": true,
+     "existing_struct_parent": null,
+     "generated": false,
+     "id": "p6-a4",
+     "nav_kind": null,
+     "objgen": [
+      77,
+      0
+     ],
+     "page": 6,
+     "rect": {
+      "x0": 60.0,
+      "x1": 311.7109,
+      "y0": 477.8898,
+      "y1": 497.8898
+     },
+     "rect_user": {
+      "x0": 60.0,
+      "x1": 311.7109,
+      "y0": 477.8898,
+      "y1": 497.8898
+     },
+     "removed": false,
+     "subtype": "Link",
+     "target_element_id": null,
+     "target_page": null,
+     "target_xy": null,
+     "uri": null
+    }
+   ],
+   "content_digest": "91e7746b1098774e8520b1d7800a3bfece77944bf3a8af4a6c83c3119576dbfc",
+   "content_op_count": 273,
+   "cropbox": null,
+   "existing_struct_parents": null,
+   "features": {
+    "char_count": 1087,
+    "column_count": 1,
+    "has_existing_mcids": false,
+    "image_count": 0,
+    "image_coverage": 0.0,
+    "invisible_text_chars": 0,
+    "is_scanned": false,
+    "needs_ocr": false,
+    "path_count": 9,
+    "ruling_line_count": 0,
+    "table_candidates": 0,
+    "text_op_count": 26,
+    "unmapped_unicode_chars": 0
+   },
+   "graphics": [],
+   "height": 841.8898,
+   "index": 6,
+   "layout_rotation": 0,
+   "lines": [],
+   "mediabox": [
+    0.0,
+    0.0,
+    595.2756,
+    841.8898
+   ],
+   "regions": [],
+   "rotation": 0,
+   "spans": [],
+   "tabs": null,
+   "width": 595.2756
+  },
+  {
+   "annotations": [
+    {
+     "annot_index": 0,
+     "contents": null,
+     "dest": null,
+     "dest_resolves": null,
+     "existing_struct_parent": null,
+     "generated": false,
+     "id": "p7-a0",
+     "nav_kind": null,
+     "objgen": [
+      78,
+      0
+     ],
+     "page": 7,
+     "rect": {
+      "x0": 245.0,
+      "x1": 525.0,
+      "y0": 672.8898,
+      "y1": 696.8898
+     },
+     "rect_user": {
+      "x0": 245.0,
+      "x1": 525.0,
+      "y0": 672.8898,
+      "y1": 696.8898
+     },
+     "removed": false,
+     "subtype": "Widget",
+     "target_element_id": null,
+     "target_page": null,
+     "target_xy": null,
+     "uri": null
+    },
+    {
+     "annot_index": 1,
+     "contents": null,
+     "dest": null,
+     "dest_resolves": null,
+     "existing_struct_parent": null,
+     "generated": false,
+     "id": "p7-a1",
+     "nav_kind": null,
+     "objgen": [
+      82,
+      0
+     ],
+     "page": 7,
+     "rect": {
+      "x0": 245.0,
+      "x1": 525.0,
+      "y0": 623.8898,
+      "y1": 647.8898
+     },
+     "rect_user": {
+      "x0": 245.0,
+      "x1": 525.0,
+      "y0": 623.8898,
+      "y1": 647.8898
+     },
+     "removed": false,
+     "subtype": "Widget",
+     "target_element_id": null,
+     "target_page": null,
+     "target_xy": null,
+     "uri": null
+    },
+    {
+     "annot_index": 2,
+     "contents": null,
+     "dest": null,
+     "dest_resolves": null,
+     "existing_struct_parent": null,
+     "generated": false,
+     "id": "p7-a2",
+     "nav_kind": null,
+     "objgen": [
+      85,
+      0
+     ],
+     "page": 7,
+     "rect": {
+      "x0": 245.0,
+      "x1": 525.0,
+      "y0": 571.8898,
+      "y1": 596.8898
+     },
+     "rect_user": {
+      "x0": 245.0,
+      "x1": 525.0,
+      "y0": 571.8898,
+      "y1": 596.8898
+     },
+     "removed": false,
+     "subtype": "Widget",
+     "target_element_id": null,
+     "target_page": null,
+     "target_xy": null,
+     "uri": null
+    },
+    {
+     "annot_index": 3,
+     "contents": null,
+     "dest": null,
+     "dest_resolves": null,
+     "existing_struct_parent": null,
+     "generated": false,
+     "id": "p7-a3",
+     "nav_kind": null,
+     "objgen": [
+      88,
+      0
+     ],
+     "page": 7,
+     "rect": {
+      "x0": 245.0,
+      "x1": 261.0,
+      "y0": 519.8898,
+      "y1": 535.8898
+     },
+     "rect_user": {
+      "x0": 245.0,
+      "x1": 261.0,
+      "y0": 519.8898,
+      "y1": 535.8898
+     },
+     "removed": false,
+     "subtype": "Widget",
+     "target_element_id": null,
+     "target_page": null,
+     "target_xy": null,
+     "uri": null
+    },
+    {
+     "annot_index": 4,
+     "contents": null,
+     "dest": null,
+     "dest_resolves": null,
+     "existing_struct_parent": null,
+     "generated": false,
+     "id": "p7-a4",
+     "nav_kind": null,
+     "objgen": [
+      96,
+      0
+     ],
+     "page": 7,
+     "rect": {
+      "x0": 382.0,
+      "x1": 398.0,
+      "y0": 519.8898,
+      "y1": 535.8898
+     },
+     "rect_user": {
+      "x0": 382.0,
+      "x1": 398.0,
+      "y0": 519.8898,
+      "y1": 535.8898
+     },
+     "removed": false,
+     "subtype": "Widget",
+     "target_element_id": null,
+     "target_page": null,
+     "target_xy": null,
+     "uri": null
+    },
+    {
+     "annot_index": 5,
+     "contents": null,
+     "dest": null,
+     "dest_resolves": null,
+     "existing_struct_parent": null,
+     "generated": false,
+     "id": "p7-a5",
+     "nav_kind": null,
+     "objgen": [
+      97,
+      0
+     ],
+     "page": 7,
+     "rect": {
+      "x0": 245.0,
+      "x1": 262.0,
+      "y0": 469.8898,
+      "y1": 486.8898
+     },
+     "rect_user": {
+      "x0": 245.0,
+      "x1": 262.0,
+      "y0": 469.8898,
+      "y1": 486.8898
+     },
+     "removed": false,
+     "subtype": "Widget",
+     "target_element_id": null,
+     "target_page": null,
+     "target_xy": null,
+     "uri": null
+    },
+    {
+     "annot_index": 6,
+     "contents": null,
+     "dest": null,
+     "dest_resolves": null,
+     "existing_struct_parent": null,
+     "generated": false,
+     "id": "p7-a6",
+     "nav_kind": null,
+     "objgen": [
+      104,
+      0
+     ],
+     "page": 7,
+     "rect": {
+      "x0": 327.0,
+      "x1": 344.0,
+      "y0": 469.8898,
+      "y1": 486.8898
+     },
+     "rect_user": {
+      "x0": 327.0,
+      "x1": 344.0,
+      "y0": 469.8898,
+      "y1": 486.8898
+     },
+     "removed": false,
+     "subtype": "Widget",
+     "target_element_id": null,
+     "target_page": null,
+     "target_xy": null,
+     "uri": null
+    },
+    {
+     "annot_index": 7,
+     "contents": null,
+     "dest": null,
+     "dest_resolves": null,
+     "existing_struct_parent": null,
+     "generated": false,
+     "id": "p7-a7",
+     "nav_kind": null,
+     "objgen": [
+      105,
+      0
+     ],
+     "page": 7,
+     "rect": {
+      "x0": 245.0,
+      "x1": 525.0,
+      "y0": 339.8898,
+      "y1": 438.8898
+     },
+     "rect_user": {
+      "x0": 245.0,
+      "x1": 525.0,
+      "y0": 339.8898,
+      "y1": 438.8898
+     },
+     "removed": false,
+     "subtype": "Widget",
+     "target_element_id": null,
+     "target_page": null,
+     "target_xy": null,
+     "uri": null
+    }
+   ],
+   "content_digest": "674ae89ce08fc61fddc1ea17f1554474bc597f3c9195e3e89da6859b26d6b869",
+   "content_op_count": 256,
+   "cropbox": null,
+   "existing_struct_parents": null,
+   "features": {
+    "char_count": 771,
+    "column_count": 1,
+    "has_existing_mcids": false,
+    "image_count": 0,
+    "image_coverage": 0.0,
+    "invisible_text_chars": 0,
+    "is_scanned": false,
+    "needs_ocr": false,
+    "path_count": 10,
+    "ruling_line_count": 0,
+    "table_candidates": 0,
+    "text_op_count": 21,
+    "unmapped_unicode_chars": 0
+   },
+   "graphics": [],
+   "height": 841.8898,
+   "index": 7,
+   "layout_rotation": 0,
+   "lines": [],
+   "mediabox": [
+    0.0,
+    0.0,
+    595.2756,
+    841.8898
+   ],
+   "regions": [],
+   "rotation": 0,
+   "spans": [],
+   "tabs": null,
+   "width": 595.2756
+  },
+  {
+   "annotations": [],
+   "content_digest": "debc13d5fe08a69f786a08474836a91cb6e1efe96864a4cbc19230074563abd7",
+   "content_op_count": 247,
+   "cropbox": null,
+   "existing_struct_parents": null,
+   "features": {
+    "char_count": 737,
+    "column_count": 1,
+    "has_existing_mcids": false,
+    "image_count": 0,
+    "image_coverage": 0.0,
+    "invisible_text_chars": 0,
+    "is_scanned": false,
+    "needs_ocr": false,
+    "path_count": 10,
+    "ruling_line_count": 0,
+    "table_candidates": 0,
+    "text_op_count": 20,
+    "unmapped_unicode_chars": 0
+   },
+   "graphics": [],
+   "height": 841.8898,
+   "index": 8,
+   "layout_rotation": 0,
+   "lines": [],
+   "mediabox": [
+    0.0,
+    0.0,
+    595.2756,
+    841.8898
+   ],
+   "regions": [],
+   "rotation": 0,
+   "spans": [],
+   "tabs": null,
+   "width": 595.2756
+  },
+  {
+   "annotations": [],
+   "content_digest": "bc39230cde5361f18c4a79f674e650184836ab41ed48826126fd2f1d103e3d68",
+   "content_op_count": 404,
+   "cropbox": null,
+   "existing_struct_parents": null,
+   "features": {
+    "char_count": 831,
+    "column_count": 1,
+    "has_existing_mcids": false,
+    "image_count": 0,
+    "image_coverage": 0.0,
+    "invisible_text_chars": 0,
+    "is_scanned": false,
+    "needs_ocr": false,
+    "path_count": 10,
+    "ruling_line_count": 0,
+    "table_candidates": 0,
+    "text_op_count": 43,
+    "unmapped_unicode_chars": 0
+   },
+   "graphics": [],
+   "height": 595.2756,
+   "index": 9,
+   "layout_rotation": 0,
+   "lines": [],
+   "mediabox": [
+    0.0,
+    0.0,
+    841.8898,
+    595.2756
+   ],
+   "regions": [],
+   "rotation": 0,
+   "spans": [],
+   "tabs": null,
+   "width": 841.8898
+  },
+  {
+   "annotations": [],
+   "content_digest": "6432eaa93d58600f0bc4eaf0eb5285590cdaa90224a14dba6ff115f8800569c6",
+   "content_op_count": 947,
+   "cropbox": null,
+   "existing_struct_parents": null,
+   "features": {
+    "char_count": 1628,
+    "column_count": 1,
+    "has_existing_mcids": false,
+    "image_count": 0,
+    "image_coverage": 0.0,
+    "invisible_text_chars": 0,
+    "is_scanned": false,
+    "needs_ocr": false,
+    "path_count": 32,
+    "ruling_line_count": 0,
+    "table_candidates": 0,
+    "text_op_count": 94,
+    "unmapped_unicode_chars": 0
+   },
+   "graphics": [],
+   "height": 841.8898,
+   "index": 10,
+   "layout_rotation": 0,
+   "lines": [],
+   "mediabox": [
+    0.0,
+    0.0,
+    595.2756,
+    841.8898
+   ],
+   "regions": [],
+   "rotation": 0,
+   "spans": [],
+   "tabs": null,
+   "width": 595.2756
+  },
+  {
+   "annotations": [],
+   "content_digest": "3c30e38676b636d9d0ee8d9c34f371094d483fe359514c889e5452d5f0e59649",
+   "content_op_count": 598,
+   "cropbox": null,
+   "existing_struct_parents": null,
+   "features": {
+    "char_count": 1431,
+    "column_count": 1,
+    "has_existing_mcids": false,
+    "image_count": 0,
+    "image_coverage": 0.0,
+    "invisible_text_chars": 0,
+    "is_scanned": false,
+    "needs_ocr": false,
+    "path_count": 18,
+    "ruling_line_count": 0,
+    "table_candidates": 0,
+    "text_op_count": 60,
+    "unmapped_unicode_chars": 0
+   },
+   "graphics": [],
+   "height": 841.8898,
+   "index": 11,
+   "layout_rotation": 0,
+   "lines": [],
+   "mediabox": [
+    0.0,
+    0.0,
+    595.2756,
+    841.8898
+   ],
+   "regions": [],
+   "rotation": 0,
+   "spans": [],
+   "tabs": null,
+   "width": 595.2756
+  },
+  {
+   "annotations": [],
+   "content_digest": null,
+   "content_op_count": 9,
+   "cropbox": null,
+   "existing_struct_parents": null,
+   "features": {
+    "char_count": 0,
+    "column_count": 1,
+    "has_existing_mcids": false,
+    "image_count": 1,
+    "image_coverage": 1.0,
+    "invisible_text_chars": 397,
+    "is_scanned": true,
+    "needs_ocr": false,
+    "path_count": 0,
+    "ruling_line_count": 0,
+    "table_candidates": 0,
+    "text_op_count": 0,
+    "unmapped_unicode_chars": 0
+   },
+   "graphics": [],
+   "height": 841.8898,
+   "index": 12,
+   "layout_rotation": 0,
+   "lines": [],
+   "mediabox": [
+    0.0,
+    0.0,
+    595.2756,
+    841.8898
+   ],
+   "regions": [],
+   "rotation": 0,
+   "spans": [],
+   "tabs": null,
+   "width": 595.2756
+  }
+ ],
+ "profile": {
+  "already_tagged": false,
+  "born_digital_pages": 12,
+  "category": "mixed",
+  "complexity": "simple",
+  "empty_pages": 0,
+  "existing_tags_usable": false,
+  "figure_candidate_count": 0,
+  "multi_column_pages": 0,
+  "notes": [],
+  "scanned_pages": 1,
+  "table_candidate_count": 0
+ },
+ "root_id": null,
+ "schema_version": "1.3.0",
+ "source": {
+  "creator": "",
+  "encrypted": false,
+  "filename": "GPT.pdf",
+  "page_count": 13,
+  "pdf_version": "1.4",
+  "producer": "pypdf",
+  "sha256": "1dc84756cd2e8d8971c6e0bd40f128f59e7cdce094612618d9fe79e3419564e2",
+  "size_bytes": 366617,
+  "working_pdf_note": "invisible OCR text layer added by rapidocr 3.10.0 PP-OCRv6 tiny (deu+eng, 300 dpi)",
+  "working_pdf_sha256": "0f770b7073c60fa84172eea30325bdc31773b7295f90d5631e2fa1a1153a82e5"
+ },
+ "stage_state": {
+  "ocr.mean_confidence": {
+   "12": 98.74
+  },
+  "parse.untagged_text_glyphs": 12202,
+  "working_pdf": "/Users/talhayilmaz/Documents/Accessibility_Project/experiments/ai_error_fixes_v1/home/storage/runs/run-9a437c340f0b/working_ocr.pdf"
+ },
+ "tagging": {
+  "has_struct_tree": false,
+  "marked": false,
+  "mcid_count": 0,
+  "parent_tree_ok": null,
+  "problems": [],
+  "role_map": {},
+  "roles_used": {},
+  "struct_elem_count": 0,
+  "suspects": false,
+  "usable": false
+ }
+}

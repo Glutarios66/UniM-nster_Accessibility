@@ -1,5 +1,3 @@
-"""Mutationstests: gezielt verschlechterte Varianten getaggter PDFs und Prüfung der Erkennung/Monotonie."""
-
 from __future__ import annotations
 
 import csv
@@ -89,7 +87,7 @@ def m_tree_reversed(pdf):
         raise NotApplicableMutation("kein Container mit ≥ 4 Kindern")
     best = max(cands, key=lambda e: len(e.K))
     best.K = pikepdf.Array(list(reversed(list(best.K))))
-    for e in cands:  # also reverse nested sections to disturb order thoroughly
+    for e in cands:
         if e is not best and len(e.K) >= 4:
             e.K = pikepdf.Array(list(reversed(list(e.K))))
 
@@ -272,7 +270,7 @@ def m_spaces_as_kerning(pdf):
                             if c:
                                 arr.append(pikepdf.String(c))
                             if i < len(chunks) - 1:
-                                arr.append(-278)  # width of the removed space (1/1000 em)
+                                arr.append(-278)
                                 n += 1
                     else:
                         arr.append(it)

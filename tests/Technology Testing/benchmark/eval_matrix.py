@@ -1,8 +1,3 @@
-"""pdfeval (deterministisch) und Referenzmetriken für alle Läufe; semantisch nur für die im Aufruf genannten Konfigurationen.
-
-uv run python eval_matrix.py [--semantic REGEX] [--only REGEX] [--docs REGEX]
-Schreibt je Lauf eval/remediated.report.json, eval_sem/…, reference.json. Für das Original: var/bench/runs/c_original/<doc>/
-"""
 from __future__ import annotations
 
 import argparse, glob, json, os, re, shutil, subprocess, time

@@ -1,4 +1,3 @@
-"""Credits spent so far by the technology-test runs (higher of the two uniGPT figures) -> remaining budget."""
 import glob, json, sys
 runs, cap, per_run = sys.argv[1], float(sys.argv[2]), float(sys.argv[3])
 spent = 0.0

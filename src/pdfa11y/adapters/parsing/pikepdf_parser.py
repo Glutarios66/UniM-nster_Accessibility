@@ -1,5 +1,3 @@
-"""Stage 1 - PDF parsing (pikepdf + grounded pdfminer pass for page features)."""
-
 from __future__ import annotations
 
 import hashlib
@@ -27,23 +25,21 @@ def sha256_file(path: Path) -> str:
 
 
 class ParseParams(AdapterParams):
-    scanned_image_coverage: float = 0.5  # page counts as scanned if images cover >= this and no visible text
+    scanned_image_coverage: float = 0.5
     min_visible_chars: int = 10
     read_existing_structure: bool = True
-    math_glyph_unicode: bool = True  # D75: correct ToUnicode of TeX math fonts by glyph shape
+    math_glyph_unicode: bool = True
 
 
 class PikePDFParser(StageAdapter):
     name = "pikepdf_parser"
     stage = Stage.PARSE
-    version = "1.1"  # 1.1: ToUnicode of TeX math fonts by glyph shape (D75)
+    version = "1.2"
     description = "Parses metadata, fonts, annotations, page features, existing structure tree."
     Params = ParseParams
 
     def run(self, ir, ctx, params: ParseParams) -> StageResult:  # type: ignore[override]
         src = ctx.working_pdf
-        # D75: TeX math fonts whose glyph names and ToUnicode are wrong are corrected by glyph shape before any text
-        # is read, so the IR, ActualTexts and the output agree
         math_fixes: list = []
         if params.math_glyph_unicode:
             try:
@@ -52,9 +48,10 @@ class PikePDFParser(StageAdapter):
                 math_fixes = repair_file(src, dst)
                 if math_fixes:
                     ctx.working_pdf = src = dst
-            except Exception as exc:  # noqa: BLE001 - a failed repair leaves the file as it is
+            except Exception as exc:  # noqa: BLE001
                 math_fixes = [{"error": f"{type(exc).__name__}: {exc}"[:200]}]
         with pikepdf.open(src) as pdf:
+            source_has_structure = "/StructTreeRoot" in pdf.Root
             sha = sha256_file(ctx.source_pdf)
             info = SourceInfo(
                 filename=ctx.shared.get("source_filename", ctx.source_pdf.name),
@@ -103,6 +100,24 @@ class PikePDFParser(StageAdapter):
             f.has_existing_mcids = any(g.existing_mcid is not None for g in prims.glyphs)
             f.is_scanned = f.image_coverage >= params.scanned_image_coverage and f.char_count < params.min_visible_chars
             f.needs_ocr = f.is_scanned and f.invisible_text_chars < params.min_visible_chars
+            if f.is_scanned and f.invisible_text_chars >= params.min_visible_chars:
+                from pdfa11y.adapters.ocr.quality import corrupt_text_ratio
+                bad, ratio = corrupt_text_ratio(g.text for g in invisible)
+                if bad >= 3 and ratio >= 0.2:
+                    safe = (not source_has_structure and not doc.tagging.has_struct_tree
+                            and not doc.tagging.marked and not page.rotation
+                            and all(g.render_mode == 3 and not g.in_form and g.existing_mcid is None
+                                    for g in prims.glyphs))
+                    doc.add_issue("parse.ocr_layer_suspect", "Existing OCR has corrupt character encoding; " +
+                                  ("scheduled for replacement" if safe else "manual review required"),
+                                  Severity.WARNING, stage="parse", page=prims.index)
+                    doc.add_decision(stage="parse", rule="ocr.existing_encoding", outcome="retry" if safe else "review",
+                                     reason="at least three corrupt glyphs and at least 20% corrupt encoding",
+                                     features={"page": prims.index, "bad_glyphs": bad, "bad_ratio": round(ratio, 4)})
+                    if safe:
+                        f.needs_ocr = True
+                        doc.stage_state.setdefault("ocr.replace_ops", {})[str(prims.index)] = sorted(
+                            {g.op_index for g in prims.glyphs})
             page.content_op_count = prims.op_count
             page.content_digest = prims.content_digest
             untagged_text[prims.index] = sum(1 for g in visible if g.existing_mcid is None and not g.in_artifact)
@@ -251,8 +266,6 @@ def _read_page(page: pikepdf.Page, i: int) -> PageIR:
 
 
 def _check_destinations(pdf: pikepdf.Pdf, doc, page_index: dict) -> None:
-    """D67: does the internal destination of each link lead to a page of this document? Excerpts of books keep links
-    to named destinations of the full book ("Ch04.indd:Anchor 45:170") that the excerpt does not contain."""
     dests = pdf.Root.get("/Dests")
     names = pdf.Root.get("/Names")
     tree = None
@@ -277,7 +290,7 @@ def _check_destinations(pdf: pikepdf.Pdf, doc, page_index: dict) -> None:
         first = d[0]
         if isinstance(first, pikepdf.Dictionary) and first.is_indirect:
             return first.objgen in page_index
-        return isinstance(first, int) and 0 <= int(first) < len(pdf.pages)  # remote-style page number
+        return isinstance(first, int) and 0 <= int(first) < len(pdf.pages)
 
     for i, page in enumerate(pdf.pages):
         annots = page.obj.get("/Annots") or []

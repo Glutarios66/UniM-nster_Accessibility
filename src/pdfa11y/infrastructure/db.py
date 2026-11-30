@@ -1,5 +1,3 @@
-"""Durable job/run tracking (SQLAlchemy 2.0; SQLite by default, PostgreSQL via URL)."""
-
 from __future__ import annotations
 
 import json
@@ -34,7 +32,7 @@ class Document(Base):
 class Job(Base):
     __tablename__ = "jobs"
     id: Mapped[str] = mapped_column(String(40), primary_key=True)
-    kind: Mapped[str] = mapped_column(String(20))  # remediate|batch|compare|evaluate|rerun|experiment
+    kind: Mapped[str] = mapped_column(String(20))
     params: Mapped[dict[str, Any]] = mapped_column(default=dict)
     created: Mapped[datetime] = mapped_column(default=now)
     label: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
@@ -98,10 +96,10 @@ class ApiKey(Base):
     id: Mapped[str] = mapped_column(String(40), primary_key=True)
     name: Mapped[str] = mapped_column(String(200))
     key_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
-    prefix: Mapped[str] = mapped_column(String(20))  # first characters, for recognising a key in lists/logs
+    prefix: Mapped[str] = mapped_column(String(20))
     admin: Mapped[bool] = mapped_column(default=False)
-    allow_ai: Mapped[bool] = mapped_column(default=True)  # GenAI by default since 2026-11-19 (D49)
-    pipelines: Mapped[list[Any]] = mapped_column(default=list)  # allowed pipelines; empty = DEFAULT_PIPELINES
+    allow_ai: Mapped[bool] = mapped_column(default=True)
+    pipelines: Mapped[list[Any]] = mapped_column(default=list)
     runs_per_day: Mapped[int] = mapped_column(Integer, default=50)
     max_pages: Mapped[int] = mapped_column(Integer, default=100)
     requests_per_minute: Mapped[int] = mapped_column(Integer, default=60)
@@ -117,11 +115,9 @@ class KeyGrant(Base):
     __table_args__ = (UniqueConstraint("key_id", "kind", "object_id"),)
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     key_id: Mapped[str] = mapped_column(ForeignKey("api_keys.id"), index=True)
-    kind: Mapped[str] = mapped_column(String(10))  # document | job
+    kind: Mapped[str] = mapped_column(String(10))
     object_id: Mapped[str] = mapped_column(String(40), index=True)
     created: Mapped[datetime] = mapped_column(default=now)
-    # D70: the file name under which *this* key uploaded the document. Documents are shared by content; the stored
-    # Document.filename is the first uploader's and must not be shown to, or used in the runs of, another key.
     label: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
 
 
@@ -131,7 +127,7 @@ class Database:
         self.engine = create_engine(url, connect_args=connect_args, json_serializer=lambda o: json.dumps(o, default=str))
         if url.startswith("sqlite"):
             @event.listens_for(self.engine, "connect")
-            def _pragma(dbapi_conn, _):  # pragma: no cover - trivial
+            def _pragma(dbapi_conn, _):  # pragma: no cover
                 cur = dbapi_conn.cursor()
                 cur.execute("PRAGMA journal_mode=WAL")
                 cur.execute("PRAGMA foreign_keys=ON")
@@ -141,8 +137,6 @@ class Database:
         self.Session = sessionmaker(self.engine, expire_on_commit=False)
 
     def _add_missing_columns(self) -> None:
-        """create_all() creates tables but never adds columns to existing ones: add the nullable columns introduced
-        later (D70 key_grants.label) to databases created before."""
         from sqlalchemy import inspect, text
         insp = inspect(self.engine)
         if "key_grants" in insp.get_table_names() and \

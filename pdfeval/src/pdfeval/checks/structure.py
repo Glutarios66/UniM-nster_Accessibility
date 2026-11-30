@@ -1,5 +1,3 @@
-"""Strukturprüfungen direkt auf den PDF-Objekten (PER-03, PER-06, PER-07, PER-09, PER-10, PER-20)."""
-
 from __future__ import annotations
 
 import re
@@ -62,8 +60,7 @@ def structure_types_valid(ctx: CheckContext, rule) -> list[Finding]:
 def mcid_parenttree_integrity(ctx: CheckContext, rule) -> list[Finding]:
     f = ctx.facts
     has_mcids = any(s.mcid is not None for p in f.pages for s in p.mcseqs)
-    # Auch ohne erreichbare Elemente prüfen, wenn Inhalt MCIDs trägt oder ein ParentTree existiert:
-    # sonst bliebe ein vom Root abgehängter Baum (StructTreeRoot ohne /K) unentdeckt.
+    # auch ohne erreichbare Elemente prüfen, wenn MCIDs oder ein ParentTree existieren (abgehängter Baum)
     if not f.has_struct_tree or (not f.elems and not has_mcids and not f.parent_tree):
         return [Finding("not_applicable", "Kein Structure Tree vorhanden (siehe PER-06-D1).", M)]
     owners = ctx.mcid_owner()
@@ -136,7 +133,7 @@ def struct_tree_wellformed(ctx: CheckContext, rule) -> list[Finding]:
                            "Einziges Wurzelkind ist Document" if ok_root else
                            f"Wurzel hat {len(roots)} Kinder: {[ctx.role(r) for r in roots][:5]} (erwartet: genau ein Document)",
                            M, obj="/StructTreeRoot /K"))
-    else:  # ISO 14289-1 verlangt kein Document-Wurzelelement (erst ISO 14289-2 8.2.5.2)
+    else:
         out.append(Finding("not_applicable", f"Wurzel hat {len(roots)} Kinder: {[ctx.role(r) for r in roots][:5]} – "
                            "PDF/UA-1 verlangt kein einziges Document-Wurzelelement", M, obj="/StructTreeRoot /K"))
     bad_parent = [e for e in f.elems if not e.parent_ok]
@@ -167,7 +164,7 @@ def content_tagged_or_artifact(ctx: CheckContext, rule) -> list[Finding]:
             continue
         untagged = [x for x in paints if x.mcid is None and not x.artifact]
         untagged_inv = [g for g in invisible if g.mcid is None and not g.artifact]
-        # Marked Content mit MCID, aber ohne erreichbares Strukturelement, ist kein „echter“ Inhalt (ISO 14289-2 8.2.2)
+        # MCID ohne erreichbares Strukturelement ist kein echter Inhalt (ISO 14289-2 8.2.2)
         orphan = [x for x in paints if x.mcid is not None and not x.artifact and (p.index, x.mcid) not in owners]
         kinds = Counter(x.kind for x in untagged)
         n = len(untagged) + len(untagged_inv)
@@ -210,7 +207,7 @@ def artifact_properties_valid(ctx: CheckContext, rule) -> list[Finding]:
     excluded = ("Header", "Footer", "Watermark", "PageNum", "Bates", "LineNum")
     for p in ctx.facts.pages:
         visible = [g for g in p.glyphs if g.render_mode not in (3, 7)]
-        tpaints = [x for x in p.paints if x.kind == "text"]  # 1:1 with visible glyphs (same order)
+        tpaints = [x for x in p.paints if x.kind == "text"]
         hidden = [g for g, x in zip(visible, tpaints) if x.artifact and g.text.isalpha()
                   and 0.1 * p.height < (g.bbox[1] + g.bbox[3]) / 2 < 0.9 * p.height
                   and (x.artifact_props or {}).get("Subtype") not in excluded]
@@ -283,9 +280,6 @@ def paragraphs_present(ctx: CheckContext, rule) -> list[Finding]:
     if nt:
         return nt
     f = ctx.facts
-    # v1.1.0 (ADR-0026): Text in Elementen, die keinen Absatz brauchen (Inhaltsverzeichnis, Liste, Tabelle,
-    # Überschrift, Abbildung, Formel), zählt nicht als Fließtext – ein reines Inhaltsverzeichnis (01030000000018,
-    # korrekt TOC/TOCI) hat zu Recht kein P
     no_p = {"TOC", "TOCI", "L", "LI", "Lbl", "LBody", "Table", "TR", "TH", "TD", "THead", "TBody", "TFoot", "H", "H1",
             "H2", "H3", "H4", "H5", "H6", "Title", "Figure", "Formula", "Caption"}
     owner_ok: dict = {}
@@ -350,9 +344,6 @@ ALPHA_WORD = re.compile(r"[^\W\d_]{2,}")
 
 
 def running_text(t: str, min_sentences: int = 2, min_words: int = 5) -> bool:
-    """PER-20-D1 1.1.0: Fließtext = mindestens zwei Sätze (je >= 5 Wörter aus Buchstaben, Satzzeichen am Ende).
-    Diagrammbeschriftungen (Achsenwerte, Legende, Kategorien) haben keine Sätze; für Diagramme, Karten und
-    Schaubilder gilt die Ausnahme von WCAG 1.4.10 (zweidimensionales Layout)."""
     parts = SENTENCE_END.split(t.strip())
     n = sum(1 for p in parts if p.rstrip()[-1:] in ".!?" and len(ALPHA_WORD.findall(p)) >= min_words)
     return n >= min_sentences
@@ -399,14 +390,13 @@ def structure_order_plausible(ctx: CheckContext, rule) -> list[Finding]:
     return out
 
 
-# --- ADR-0017: one block element must not interleave two text columns -----------------------------------------------
 BLOCK_ROLES = {"P", "H", "H1", "H2", "H3", "H4", "H5", "H6", "LBody", "Lbl", "Caption", "BlockQuote", "Note", "TOCI"}
 
 
 def _own_glyphs(ctx: CheckContext, idx: int) -> dict[int, list]:
     """Visible glyphs of an element and its inline descendants, per page, in *structure* order: the order of the
     marked-content references in the tree (what a screen reader reads), and content order inside one MCID."""
-    order: dict[int, dict[int, int]] = defaultdict(dict)  # page -> mcid -> position in the tree
+    order: dict[int, dict[int, int]] = defaultdict(dict)
 
     def rec(i: int, depth: int) -> None:
         if depth > 50:
@@ -443,9 +433,8 @@ def _words(row: list, em: float) -> int:
 
 
 def interleaved_columns(glyphs: list) -> tuple[int, int] | None:
-    """(switches, rows) when the glyphs of one block form two columns of running text side by side, separated by an
-    empty vertical stripe; switches = how often the content order changes side. None when there are no such columns.
-    Running text: >= 3 rows per side, >= 2 rows at the same height on both sides, median >= 4 words per row."""
+    """(switches, rows) if the glyphs of one block form two side-by-side text columns (>= 3 rows per side, >= 2 at
+    equal height, median >= 4 words per row); switches = how often content order changes side. Else None."""
     if len(glyphs) < 20:
         return None
     em = sorted(g.size for g in glyphs)[len(glyphs) // 2] or 10.0
@@ -494,7 +483,7 @@ def blocks_not_interleaved(ctx: CheckContext, rule) -> list[Finding]:
                 continue
             switches, rows = r
             text = "".join(g.text for g in gl)[:80]
-            ok = switches <= 2   # reading one column, then the other (or back once)
+            ok = switches <= 2
             out.append(Finding("pass" if ok else "fail",
                                f"{ctx.role(e)} über zwei Textspalten: {switches} Seitenwechsel in der Strukturreihenfolge "
                                f"({rows} Zeilen){'' if ok else ' - die Spalten sind zeilenweise verschränkt'}",

@@ -1,21 +1,3 @@
-"""Typed, versioned Intermediate Representation (IR) of a PDF document.
-
-The IR is the contract between all stages.  It deliberately keeps *grounding*
-information: every semantic element references concrete PDF content (text spans
-that map to content-stream operator indices and character ranges, graphic
-objects that map to operator ranges, annotations that map to object numbers).
-The writer uses only these references to produce marked content; it never
-re-derives content from text.
-
-Coordinate conventions
-----------------------
-* ``bbox``: PDF user space *after* applying page rotation and moving the
-  MediaBox origin to (0, 0) (this is pdfminer's page space).  Origin bottom-left,
-  unit = 1/72 inch.
-* ``nbox``: normalised [0, 1] coordinates relative to the page, origin top-left
-  (convenient for rendered images / VLM predictions).
-"""
-
 from __future__ import annotations
 
 import enum
@@ -24,7 +6,7 @@ from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
-IR_SCHEMA_VERSION = "1.3.0"  # 1.1: generated navigation annotations, Reference role; 1.2: TextSpan.space_char_*; 1.3: Annotation.dest_resolves/removed (D67)
+IR_SCHEMA_VERSION = "1.3.0"
 
 
 def utcnow() -> str:
@@ -125,7 +107,7 @@ class Role(str, enum.Enum):
     TOC = "TOC"
     TOCI = "TOCI"
     REFERENCE = "Reference"
-    ARTIFACT = "Artifact"  # pseudo-role: content marked as artifact, not a struct element
+    ARTIFACT = "Artifact"
 
     @classmethod
     def heading(cls, level: int) -> "Role":
@@ -158,7 +140,7 @@ class Provenance(_Model):
     stage: str
     adapter: str
     adapter_version: str = "1"
-    method: str = ""  # e.g. "rule:font-size-cluster", "llm:anthropic/claude-..."
+    method: str = ""
     model: Optional[str] = None
     prompt_hash: Optional[str] = None
     timestamp: str = Field(default_factory=utcnow)
@@ -166,14 +148,12 @@ class Provenance(_Model):
 
 
 class Evidence(_Model):
-    kind: str  # e.g. "font_size_ratio", "caption_regex", "llm_rationale"
+    kind: str
     value: Any = None
     detail: Optional[str] = None
 
 
-# ---------------------------------------------------------------------------
 # Low-level grounded primitives (output of layout extraction)
-# ---------------------------------------------------------------------------
 
 
 class TextSpan(_Model):
@@ -197,17 +177,16 @@ class TextSpan(_Model):
     bold: bool = False
     italic: bool = False
     color: Optional[str] = None
-    fill_override: Optional[str] = None  # D34: new fill colour "r,g,b" for low contrast (writer sets and restores it)
-    splittable: bool = True  # False when the op cannot be split at glyph level
+    fill_override: Optional[str] = None
+    splittable: bool = True
     in_form_xobject: bool = False
     existing_mcid: Optional[int] = None
-    invisible: bool = False  # text render mode 3 (e.g. OCR layer)
-    unicode_ok: bool = True  # False if glyphs lacked a Unicode mapping
-    space_after: bool = False  # a word break follows: a whitespace glyph, or a gap that split the operator's glyphs
-    # D52: a whitespace *character* follows / precedes inside the same text operator (None = not recorded, IR before D52)
+    invisible: bool = False
+    unicode_ok: bool = True
+    space_after: bool = False
     space_char_after: Optional[bool] = None
     space_char_before: Optional[bool] = None
-    source_artifact: bool = False  # every glyph was inside an /Artifact marked-content sequence of the source
+    source_artifact: bool = False
 
 
 class Line(_Model):
@@ -226,21 +205,21 @@ class GraphicKind(str, enum.Enum):
     INLINE_IMAGE = "inline_image"
     PATH = "path"
     SHADING = "shading"
-    FORM = "form"  # form XObject without text
+    FORM = "form"
 
 
 class GraphicObject(_Model):
     id: str
     page: int
     kind: GraphicKind
-    op_start: int  # first operator of the unit (path construction start / Do / sh)
-    op_end: int  # painting operator (inclusive)
+    op_start: int
+    op_end: int
     bbox: BBox
     nbox: Optional[BBox] = None
     xobject_name: Optional[str] = None
     image_width: Optional[int] = None
     image_height: Optional[int] = None
-    image_digest: Optional[str] = None  # hash of image stream (for repetition detection)
+    image_digest: Optional[str] = None
     stroke: bool = False
     fill: bool = False
     is_line: bool = False
@@ -254,21 +233,19 @@ class Annotation(_Model):
     subtype: str
     rect: BBox
     objgen: Optional[tuple[int, int]] = None
-    annot_index: int  # index in the page /Annots array
-    rect_user: Optional[BBox] = None  # rectangle in default user space (unrotated)
+    annot_index: int
+    rect_user: Optional[BBox] = None
     uri: Optional[str] = None
     dest: Optional[str] = None
     contents: Optional[str] = None
     existing_struct_parent: Optional[int] = None
     # navigation links created by the pipeline (not present in the input PDF); materialised by the writer
     generated: bool = False
-    nav_kind: Optional[str] = None  # "heading" | "figure" | "table" | "toc" | "url" | "email"
+    nav_kind: Optional[str] = None
     target_element_id: Optional[str] = None
     target_page: Optional[int] = None
-    target_xy: Optional[tuple[float, float]] = None  # default user space (left, top) on target_page
-    # D67: internal destination (/Dest or GoTo /D) found in this document? None = no internal destination
+    target_xy: Optional[tuple[float, float]] = None
     dest_resolves: Optional[bool] = None
-    # D67: dead link removed by the navigation stage; the writer drops it from /Annots (its text stays)
     removed: bool = False
 
 
@@ -284,7 +261,7 @@ class PageFeatures(_Model):
     text_op_count: int = 0
     char_count: int = 0
     image_count: int = 0
-    image_coverage: float = 0.0  # fraction of page area covered by images
+    image_coverage: float = 0.0
     path_count: int = 0
     invisible_text_chars: int = 0
     unmapped_unicode_chars: int = 0
@@ -297,14 +274,14 @@ class PageFeatures(_Model):
 
 
 class PageIR(_Model):
-    index: int  # 0-based
+    index: int
     width: float
     height: float
     rotation: int = 0
     mediabox: tuple[float, float, float, float]
     cropbox: Optional[tuple[float, float, float, float]] = None
     content_op_count: int = 0
-    content_digest: Optional[str] = None  # hash of parsed op stream (alignment guard)
+    content_digest: Optional[str] = None
     features: PageFeatures = Field(default_factory=PageFeatures)
     spans: list[TextSpan] = Field(default_factory=list)
     lines: list[Line] = Field(default_factory=list)
@@ -313,12 +290,10 @@ class PageIR(_Model):
     regions: list[Region] = Field(default_factory=list)
     existing_struct_parents: Optional[int] = None
     tabs: Optional[str] = None
-    layout_rotation: int = 0  # page rotation included in span/graphic coordinates (0 = unrotated user space)
+    layout_rotation: int = 0
 
 
-# ---------------------------------------------------------------------------
 # Semantic structure
-# ---------------------------------------------------------------------------
 
 
 class ContentRef(_Model):
@@ -327,7 +302,7 @@ class ContentRef(_Model):
     kind: Literal["span", "graphic", "annotation"]
     ref_id: str
     page: int
-    seq: int = 0  # global reading sequence index (assigned by structure analysis)
+    seq: int = 0
 
 
 class TableCellInfo(_Model):
@@ -360,7 +335,7 @@ class Element(_Model):
     children: list[str] = Field(default_factory=list)
     content: list[ContentRef] = Field(default_factory=list)
     pages: list[int] = Field(default_factory=list)
-    bbox: Optional[BBox] = None  # bbox on first page
+    bbox: Optional[BBox] = None
     text: str = ""
     reading_order: Optional[int] = None
     region_id: Optional[str] = None
@@ -373,9 +348,9 @@ class Element(_Model):
     heading_level: Optional[int] = None
     list_info: Optional[ListInfo] = None
     table_cell: Optional[TableCellInfo] = None
-    table_shape: Optional[tuple[int, int]] = None  # (rows, cols) for Table elements
-    caption_id: Optional[str] = None  # for Figure/Table: associated Caption element
-    caption_for: Optional[str] = None  # for Caption: the Figure/Table it describes
+    table_shape: Optional[tuple[int, int]] = None
+    caption_id: Optional[str] = None
+    caption_for: Optional[str] = None
     artifact: Optional[ArtifactInfo] = None
     decorative: bool = False
     # quality / provenance
@@ -442,7 +417,7 @@ class SourceInfo(_Model):
     encrypted: bool = False
     producer: Optional[str] = None
     creator: Optional[str] = None
-    working_pdf_sha256: Optional[str] = None  # differs from sha256 if text recovery altered PDF
+    working_pdf_sha256: Optional[str] = None
     working_pdf_note: Optional[str] = None
 
 
@@ -509,8 +484,7 @@ class DocumentIR(_Model):
     fonts: list[FontInfo] = Field(default_factory=list)
     profile: DocumentProfile = Field(default_factory=DocumentProfile)
     pages: list[PageIR] = Field(default_factory=list)
-    # Semantic structure: flat element table + root id. The *original* (pre-existing)
-    # structure is preserved separately from the *proposed* one.
+    # flat element table + root id; the original structure is kept apart from the proposed one
     root_id: Optional[str] = None
     elements: dict[str, Element] = Field(default_factory=dict)
     original_root_id: Optional[str] = None
@@ -520,7 +494,7 @@ class DocumentIR(_Model):
     history: list[Transformation] = Field(default_factory=list)
     stage_state: dict[str, Any] = Field(default_factory=dict)
 
-    # ---- helpers -------------------------------------------------------
+    # helpers
     def span_index(self) -> dict[str, TextSpan]:
         return {s.id: s for p in self.pages for s in p.spans}
 

@@ -1,5 +1,3 @@
-"""Navigationsprofil: Zählung, Schutzregeln (anderes Dokument, Bereiche), Linkziele korrekt/falsch."""
-
 from __future__ import annotations
 
 from pathlib import Path
@@ -61,7 +59,7 @@ def test_linked_correct_and_wrong_target(tmp_path):
     p = build(SPEC, tmp_path / "nav.pdf")
     n0, f = _profile(p)
     pages = f.n_pages
-    ok = _add_link(p, tmp_path / "ok.pdf", "Abbildung", 0, 0)          # Abbildung 1 steht auf derselben Seite
+    ok = _add_link(p, tmp_path / "ok.pdf", "Abbildung", 0, 0)
     n1, _ = _profile(ok)
     assert n1["cross_references"]["linked"] == 1 and n1["cross_references"]["correct_target"] == 1
     if pages > 1:
@@ -76,7 +74,7 @@ def test_navigation_is_not_part_of_scores(tmp_path):
     rep = evaluate(p, use_verapdf=False)
     assert rep.navigation["informative"] is True
     ids = {q.id for q in rep.requirements}
-    assert len(ids) == 43  # Navigationsprofil fügt keine Anforderung hinzu
+    assert len(ids) == 43
 
 
 def test_same_url_normalisation():

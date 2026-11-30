@@ -1,5 +1,3 @@
-"""Declarative, validated pipeline configuration (YAML)."""
-
 from __future__ import annotations
 
 import hashlib
@@ -22,10 +20,10 @@ class StepConfig(BaseModel):
     adapter: str
     params: dict[str, Any] = Field(default_factory=dict)
     when: str = "always"
-    optional: bool = False  # unavailable capability -> step recorded as unavailable, run continues
-    fallback: list[str] = Field(default_factory=list)  # alternative adapters (same stage), tried in order
+    optional: bool = False
+    fallback: list[str] = Field(default_factory=list)
     timeout_s: Optional[int] = None
-    cache: Optional[bool] = None  # override pipeline cache policy for this step
+    cache: Optional[bool] = None
 
     @model_validator(mode="after")
     def _check_when(self) -> "StepConfig":
@@ -36,15 +34,11 @@ class StepConfig(BaseModel):
 
 class RouterConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    routes: dict[str, str]  # route name -> pipeline name
+    routes: dict[str, str]
     uncaptioned_figures_min: int = 1
-    formula_chars_min: int = 20  # characters in math fonts
+    formula_chars_min: int = 20
     prefer_genai: bool = True
-    # D56: captioned figures get VLM alt text through the route "figures" (baseline + GenAI for figures only);
-    # without the route or this switch they keep the caption as provisional alt text (R4)
     captioned_figures_genai: bool = True
-    # D66: documents routed by R3/R4 take the route "baseline_title" (baseline + GenAI title step) when an LLM is
-    # available; the step itself only acts when no usable title exists
     title_genai: bool = True
 
 
@@ -60,7 +54,7 @@ class PipelineConfig(BaseModel):
     version: str = "1"
     description: str = ""
     kind: Literal["standard", "auto"] = "standard"
-    strategy: str = ""  # human label: deterministic|hybrid|image_first|preserve|auto
+    strategy: str = ""
     steps: list[StepConfig]
     router: Optional[RouterConfig] = None
     cache: CacheConfig = Field(default_factory=CacheConfig)
@@ -112,16 +106,14 @@ def load_pipeline(name_or_path: str, extra_dirs: Optional[list[Path]] = None) ->
 
 
 OCR_ENGINES = ("rapidocr", "paddleocr", "easyocr", "tesseract_ocr")
-_OCR_ONLY_PARAMS = {"rapidocr": {"model_size"}}  # parameters only one engine accepts
+_OCR_ONLY_PARAMS = {"rapidocr": {"model_size"}}
 
 
 def apply_ocr_engine(cfg: PipelineConfig, engine: Optional[str] = None) -> PipelineConfig:
-    """Put the configured OCR engine (PDFA11Y_OCR_ENGINE) first in every default OCR chain of ``cfg``.
+    """Put PDFA11Y_OCR_ENGINE first in every default OCR chain (``text_recovery`` steps with >= 2 engines).
 
-    Only ``text_recovery`` steps whose candidates contain at least two OCR engines are changed (the chains of
-    baseline, hybrid and auto); single-engine comparison pipelines such as ``paddleocr`` or ``rapidocr`` stay as they
-    are. The other candidates keep their order as fallbacks; parameters the new first engine does not accept are
-    dropped. The change is part of the pipeline configuration and therefore of its hash.
+    Single-engine comparison pipelines stay unchanged; the other engines remain as fallbacks, and parameters the new
+    first engine does not accept are dropped. The change is part of the pipeline hash.
     """
     if engine is None:
         from pdfa11y.infrastructure.settings import get_settings

@@ -1,0 +1,1853 @@
+{
+ "report": {
+  "buildInformation": {
+   "releaseDetails": [
+    {
+     "id": "core",
+     "version": "1.30.2",
+     "buildDate": 1780476120000
+    },
+    {
+     "id": "validation-model",
+     "version": "1.30.2",
+     "buildDate": 1780476360000
+    },
+    {
+     "id": "apps",
+     "version": "1.30.0",
+     "buildDate": 1780487220000
+    }
+   ]
+  },
+  "jobs": [
+   {
+    "itemDetails": {
+     "name": "/Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/home/storage/runs/run-f7c2294e89e9/output.pdf",
+     "size": 193968
+    },
+    "validationResult": [
+     {
+      "details": {
+       "passedRules": 106,
+       "failedRules": 0,
+       "passedChecks": 10316,
+       "failedChecks": 0,
+       "tags": [
+        "annotation",
+        "note",
+        "metadata",
+        "figure",
+        "alt-text",
+        "heading",
+        "toc",
+        "list",
+        "structure",
+        "artifact",
+        "syntax",
+        "text",
+        "page",
+        "lang",
+        "table",
+        "font"
+       ],
+       "ruleSummaries": [
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.18.5",
+         "testNumber": 1,
+         "status": "passed",
+         "passedChecks": 13,
+         "failedChecks": 0,
+         "tags": [
+          "annotation"
+         ],
+         "description": "Links shall be tagged according to ISO 32000-1:2008, 14.8.4.4.2, Link Element",
+         "object": "PDLinkAnnot",
+         "test": "structParentStandardType == 'Link' || isOutsideCropBox == true || (F & 2) == 2",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.2",
+         "testNumber": 5,
+         "status": "passed",
+         "passedChecks": 0,
+         "failedChecks": 0,
+         "tags": [
+          "structure",
+          "table"
+         ],
+         "description": "THead element should be contained in Table element",
+         "object": "SETHead",
+         "test": "parentStandardType == 'Table'",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.9",
+         "testNumber": 1,
+         "status": "passed",
+         "passedChecks": 0,
+         "failedChecks": 0,
+         "tags": [
+          "note",
+          "structure"
+         ],
+         "description": "Note tag shall have ID entry",
+         "object": "SENote",
+         "test": "noteID != null && noteID != ''",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.2",
+         "testNumber": 4,
+         "status": "passed",
+         "passedChecks": 9,
+         "failedChecks": 0,
+         "tags": [
+          "structure",
+          "table"
+         ],
+         "description": "TR element should be contained in Table, THead, TBody or TFoot element",
+         "object": "SETR",
+         "test": "/^(Table|THead|TBody|TFoot)$/.test(parentStandardType)",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.21.4.2",
+         "testNumber": 1,
+         "status": "passed",
+         "passedChecks": 0,
+         "failedChecks": 0,
+         "tags": [
+          "font"
+         ],
+         "description": "If the FontDescriptor dictionary of an embedded Type 1 font contains a CharSet string, then it shall list the character names of all glyphs present in the font program, regardless of whether a glyph in the font is referenced or used by the PDF or not",
+         "object": "PDType1Font",
+         "test": "containsFontFile == false || fontName.search(/[A-Z]{6}\\+/) != 0 || CharSet == null || charSetListsAllGlyphs == true",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.2",
+         "testNumber": 24,
+         "status": "passed",
+         "passedChecks": 13,
+         "failedChecks": 0,
+         "tags": [
+          "annotation",
+          "lang",
+          "structure"
+         ],
+         "description": "Natural language in the Contents entry for annotations shall be determined",
+         "object": "PDAnnot",
+         "test": "Contents == null || containsLang == true || gContainsCatalogLang == true",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.4.2",
+         "testNumber": 1,
+         "status": "passed",
+         "passedChecks": 4,
+         "failedChecks": 0,
+         "tags": [
+          "heading",
+          "structure"
+         ],
+         "description": "For documents that are not strongly structured, as described in ISO 32000-1:2008, 14.8.4.3.5, heading tags shall be used as follows: (*) If any heading tags are used, H1 shall be the first. (*) A document may use more than one instance of any specific tag level. For example, a tag level may be repeated if document content requires it. (*) If document semantics require a descending sequence of headers, such a sequence shall proceed in strict numerical order and shall not skip an intervening heading level. (*) A document may increment its heading sequence without restarting at H1 if document semantics require it",
+         "object": "SEHn",
+         "test": "hasCorrectNestingLevel == true",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.5",
+         "testNumber": 2,
+         "status": "passed",
+         "passedChecks": 12,
+         "failedChecks": 0,
+         "tags": [
+          "structure",
+          "table"
+         ],
+         "description": "If the table's structure is not determinable via Headers and IDs, then structure elements of type TH shall have a Scope attribute",
+         "object": "SETD",
+         "test": "hasConnectedHeader != false || unknownHeaders == ''",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.2",
+         "testNumber": 16,
+         "status": "passed",
+         "passedChecks": 3,
+         "failedChecks": 0,
+         "tags": [
+          "structure",
+          "table"
+         ],
+         "description": "Table element may contain a Caption element as its first or last kid",
+         "object": "SETable",
+         "test": "kidsStandardTypes.indexOf('&Caption&') < 0",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "5",
+         "testNumber": 5,
+         "status": "passed",
+         "passedChecks": 1,
+         "failedChecks": 0,
+         "tags": [
+          "metadata"
+         ],
+         "description": "Property \"corr\" of the PDF/UA Identification Schema shall have namespace prefix \"pdfuaid\"",
+         "object": "PDFUAIdentification",
+         "test": "corrPrefix == null || corrPrefix == \"pdfuaid\"",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.1",
+         "testNumber": 1,
+         "status": "passed",
+         "passedChecks": 480,
+         "failedChecks": 0,
+         "tags": [
+          "artifact"
+         ],
+         "description": "Content marked as Artifact should not be present inside tagged content",
+         "object": "SEMarkedContent",
+         "test": "tag != 'Artifact' || isTaggedContent == false",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.2",
+         "testNumber": 38,
+         "status": "passed",
+         "passedChecks": 0,
+         "failedChecks": 0,
+         "tags": [
+          "structure",
+          "table"
+         ],
+         "description": "TFoot element may contain only TR elements",
+         "object": "SETFoot",
+         "test": "kidsStandardTypes.split('&').filter(elem => elem != 'TR').length == 0 || kidsStandardTypes == ''",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.2",
+         "testNumber": 13,
+         "status": "passed",
+         "passedChecks": 3,
+         "failedChecks": 0,
+         "tags": [
+          "structure",
+          "table"
+         ],
+         "description": "If Table element contains TFoot kid, Table element should contain one or more TBody kids",
+         "object": "SETable",
+         "test": "kidsStandardTypes.split('&').filter(elem => elem == 'TFoot').length == 0 || kidsStandardTypes.split('&').filter(elem => elem == 'TBody').length > 0",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.18.6.2",
+         "testNumber": 1,
+         "status": "passed",
+         "passedChecks": 0,
+         "failedChecks": 0,
+         "tags": [
+          "syntax"
+         ],
+         "description": "In the media clip data dictionary, the optional CT key (ISO 32000-1:2008, 13.2.4.2, Table 274) is required",
+         "object": "PDMediaClip",
+         "test": "CT != null",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.16",
+         "testNumber": 1,
+         "status": "passed",
+         "passedChecks": 0,
+         "failedChecks": 0,
+         "tags": [
+          "syntax"
+         ],
+         "description": "An encrypted conforming file shall contain a P key in its encryption dictionary (ISO 32000-1:2008, 7.6.3.2, Table 21). The 10th bit position of the P key shall be true",
+         "object": "PDEncryption",
+         "test": "P != null && (P & 512) == 512",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.5",
+         "testNumber": 1,
+         "status": "passed",
+         "passedChecks": 12,
+         "failedChecks": 0,
+         "tags": [
+          "structure",
+          "table"
+         ],
+         "description": "If the table's structure is not determinable via Headers and IDs, then structure elements of type TH shall have a Scope attribute",
+         "object": "SETD",
+         "test": "hasConnectedHeader != false || unknownHeaders != ''",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.20",
+         "testNumber": 1,
+         "status": "passed",
+         "passedChecks": 0,
+         "failedChecks": 0,
+         "tags": [
+          "syntax"
+         ],
+         "description": "A conforming file shall not contain any reference XObjects",
+         "object": "PDXForm",
+         "test": "containsRef == false",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.2",
+         "testNumber": 26,
+         "status": "passed",
+         "passedChecks": 8,
+         "failedChecks": 0,
+         "tags": [
+          "toc",
+          "structure"
+         ],
+         "description": "TOCI element should be contained in TOC element",
+         "object": "SETOCI",
+         "test": "parentStandardType == 'TOC'",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.2",
+         "testNumber": 6,
+         "status": "passed",
+         "passedChecks": 0,
+         "failedChecks": 0,
+         "tags": [
+          "structure",
+          "table"
+         ],
+         "description": "TBody element should be contained in Table element",
+         "object": "SETBody",
+         "test": "parentStandardType == 'Table'",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.2",
+         "testNumber": 32,
+         "status": "passed",
+         "passedChecks": 480,
+         "failedChecks": 0,
+         "tags": [
+          "alt-text",
+          "lang"
+         ],
+         "description": "Natural language for text in E attribute in Span Marked Content shall be determined",
+         "object": "SEMarkedContent",
+         "test": "tag != 'Span' || E == null || Lang != null || inheritedLang != null || gContainsCatalogLang == true",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.1",
+         "testNumber": 8,
+         "status": "passed",
+         "passedChecks": 1,
+         "failedChecks": 0,
+         "tags": [
+          "metadata"
+         ],
+         "description": "The Catalog dictionary of a conforming file shall contain the Metadata key whose value is a metadata stream as defined in ISO 32000-1:2008, 14.3.2. The metadata stream dictionary shall contain entry Type with value /Metadata and entry Subtype with value /XML",
+         "object": "PDDocument",
+         "test": "containsMetadata == true",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.18.5",
+         "testNumber": 2,
+         "status": "passed",
+         "passedChecks": 13,
+         "failedChecks": 0,
+         "tags": [
+          "annotation",
+          "alt-text",
+          "structure"
+         ],
+         "description": "Links shall contain an alternate description via their Contents key as described in ISO 32000-1:2008, 14.9.3",
+         "object": "PDLinkAnnot",
+         "test": "(Contents != null && Contents != '') || isOutsideCropBox == true || (F & 2) == 2",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.2",
+         "testNumber": 22,
+         "status": "passed",
+         "passedChecks": 69,
+         "failedChecks": 0,
+         "tags": [
+          "lang",
+          "structure"
+         ],
+         "description": "Natural language for text in Alt attribute shall be determined",
+         "object": "PDStructElem",
+         "test": "Alt == null || containsLang == true || parentLang != null || gContainsCatalogLang == true",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.21.6",
+         "testNumber": 1,
+         "status": "passed",
+         "passedChecks": 5,
+         "failedChecks": 0,
+         "tags": [
+          "font"
+         ],
+         "description": "For all non-symbolic TrueType fonts used for rendering, the embedded TrueType font program shall contain one or several non-symbolic cmap entries such that all necessary glyph lookups can be carried out",
+         "object": "TrueTypeFontProgram",
+         "test": "isSymbolic == true || (cmap30Present == true ? nrCmaps > 1 : nrCmaps > 0)",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.1",
+         "testNumber": 2,
+         "status": "passed",
+         "passedChecks": 480,
+         "failedChecks": 0,
+         "tags": [
+          "artifact"
+         ],
+         "description": "Tagged content should not be present inside content marked as Artifact",
+         "object": "SEMarkedContent",
+         "test": "isTaggedContent == false || parentsTags.contains('Artifact') == false",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.2",
+         "testNumber": 39,
+         "status": "passed",
+         "passedChecks": 3,
+         "failedChecks": 0,
+         "tags": [
+          "structure",
+          "table"
+         ],
+         "description": "Table element may contain only one Caption element",
+         "object": "SETable",
+         "test": "kidsStandardTypes.split('&').filter(elem => elem == 'Caption').length < 2",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.1",
+         "testNumber": 5,
+         "status": "passed",
+         "passedChecks": 0,
+         "failedChecks": 0,
+         "tags": [
+          "structure"
+         ],
+         "description": "All non-standard structure types shall be mapped to the nearest functionally equivalent standard type, as defined in ISO 32000-1:2008, 14.8.4, in the role map dictionary of the structure tree root. This mapping may be indirect; within the role map a non-standard type can map directly to another non-standard type, but eventually the mapping shall terminate at a standard type",
+         "object": "SENonStandard",
+         "test": "isNotMappedToStandardType == false",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.2",
+         "testNumber": 31,
+         "status": "passed",
+         "passedChecks": 480,
+         "failedChecks": 0,
+         "tags": [
+          "alt-text",
+          "lang"
+         ],
+         "description": "Natural language for text in Alt attribute in Span Marked Content shall be determined",
+         "object": "SEMarkedContent",
+         "test": "tag != 'Span' || Alt == null || Lang != null || inheritedLang != null || gContainsCatalogLang == true",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.10",
+         "testNumber": 2,
+         "status": "passed",
+         "passedChecks": 0,
+         "failedChecks": 0,
+         "tags": [
+          "syntax"
+         ],
+         "description": "The AS key shall not appear in any optional content configuration dictionary",
+         "object": "PDOCConfig",
+         "test": "AS == null",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.21.7",
+         "testNumber": 1,
+         "status": "passed",
+         "passedChecks": 1207,
+         "failedChecks": 0,
+         "tags": [
+          "font"
+         ],
+         "description": "The Font dictionary of all fonts shall define the map of all used character codes to Unicode values, either via a ToUnicode entry, or other mechanisms as defined in ISO 14289-1, 7.21.7",
+         "object": "Glyph",
+         "test": "toUnicode != null",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "5",
+         "testNumber": 3,
+         "status": "passed",
+         "passedChecks": 1,
+         "failedChecks": 0,
+         "tags": [
+          "metadata"
+         ],
+         "description": "Property \"part\" of the PDF/UA Identification Schema shall have namespace prefix \"pdfuaid\"",
+         "object": "PDFUAIdentification",
+         "test": "partPrefix == null || partPrefix == \"pdfuaid\"",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.4.4",
+         "testNumber": 1,
+         "status": "passed",
+         "passedChecks": 70,
+         "failedChecks": 0,
+         "tags": [
+          "heading",
+          "structure"
+         ],
+         "description": "Each node in the tag tree shall contain at most one child H tag",
+         "object": "PDStructElem",
+         "test": "kidsStandardTypes.split('&').filter(elem => elem == 'H').length <= 1",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.15",
+         "testNumber": 1,
+         "status": "passed",
+         "passedChecks": 0,
+         "failedChecks": 0,
+         "tags": [
+          "syntax"
+         ],
+         "description": "Dynamic XFA forms shall not be used",
+         "object": "PDAcroForm",
+         "test": "dynamicRender != 'required'",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.2",
+         "testNumber": 40,
+         "status": "passed",
+         "passedChecks": 0,
+         "failedChecks": 0,
+         "tags": [
+          "list",
+          "structure"
+         ],
+         "description": "L element may contain a Caption element only as its first kid",
+         "object": "SEL",
+         "test": "kidsStandardTypes == '' || kidsStandardTypes.split('&').slice(1).findIndex(elem => elem == 'Caption') < 0",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.4.4",
+         "testNumber": 3,
+         "status": "passed",
+         "passedChecks": 0,
+         "failedChecks": 0,
+         "tags": [
+          "heading",
+          "structure"
+         ],
+         "description": "All documents shall be either strongly or weakly structured, but not both",
+         "object": "SEHn",
+         "test": "usesH == false",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.2",
+         "testNumber": 27,
+         "status": "passed",
+         "passedChecks": 1,
+         "failedChecks": 0,
+         "tags": [
+          "toc",
+          "structure"
+         ],
+         "description": "TOC element may contain only TOC, TOCI and Caption elements",
+         "object": "SETOC",
+         "test": "kidsStandardTypes.split('&').filter(elem => elem != 'TOC' && elem != 'TOCI' && elem != 'Caption').length == 0 || kidsStandardTypes == ''",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.2",
+         "testNumber": 36,
+         "status": "passed",
+         "passedChecks": 0,
+         "failedChecks": 0,
+         "tags": [
+          "structure",
+          "table"
+         ],
+         "description": "THead element may contain only TR elements",
+         "object": "SETHead",
+         "test": "kidsStandardTypes.split('&').filter(elem => elem != 'TR').length == 0 || kidsStandardTypes == ''",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.21.4.1",
+         "testNumber": 1,
+         "status": "passed",
+         "passedChecks": 9,
+         "failedChecks": 0,
+         "tags": [
+          "font"
+         ],
+         "description": "The font programs for all fonts used for rendering within a conforming file shall be embedded within that file, as defined in ISO 32000-1:2008, 9.9",
+         "object": "PDFont",
+         "test": "Subtype == \"Type3\" || Subtype == \"Type0\" || renderingMode == 3 || containsFontFile == true",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.4.4",
+         "testNumber": 2,
+         "status": "passed",
+         "passedChecks": 0,
+         "failedChecks": 0,
+         "tags": [
+          "heading",
+          "structure"
+         ],
+         "description": "All documents shall be either strongly or weakly structured, but not both",
+         "object": "SEH",
+         "test": "usesHn == false",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.2",
+         "testNumber": 10,
+         "status": "passed",
+         "passedChecks": 9,
+         "failedChecks": 0,
+         "tags": [
+          "structure",
+          "table"
+         ],
+         "description": "TR element may contain only TH and TD elements",
+         "object": "SETR",
+         "test": "/^(TH|TD)(&(TH|TD))*$/.test(kidsStandardTypes) || kidsStandardTypes == ''",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "5",
+         "testNumber": 2,
+         "status": "passed",
+         "passedChecks": 1,
+         "failedChecks": 0,
+         "tags": [
+          "metadata"
+         ],
+         "description": "The value of \"pdfuaid:part\" shall be the part number of the International Standard to which the file conforms",
+         "object": "PDFUAIdentification",
+         "test": "part == 1",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "6.1",
+         "testNumber": 1,
+         "status": "passed",
+         "passedChecks": 1,
+         "failedChecks": 0,
+         "tags": [
+          "syntax"
+         ],
+         "description": "The file header shall consist of \"%PDF-1.n\" followed by a single EOL marker, where 'n' is a single digit number between 0 (30h) and 7 (37h)",
+         "object": "CosDocument",
+         "test": "/^%PDF-1\\.[0-7]$/.test(header)",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.18.1",
+         "testNumber": 1,
+         "status": "passed",
+         "passedChecks": 13,
+         "failedChecks": 0,
+         "tags": [
+          "annotation"
+         ],
+         "description": "An annotation, excluding annotations of subtype Widget, PrinterMark or Link, shall be nested within an Annot tag",
+         "object": "PDAnnot",
+         "test": "Subtype == 'Widget' || Subtype == 'PrinterMark' || Subtype == 'Link' || isOutsideCropBox == true || (F & 2) == 2 || structParentStandardType == 'Annot'",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.2",
+         "testNumber": 11,
+         "status": "passed",
+         "passedChecks": 3,
+         "failedChecks": 0,
+         "tags": [
+          "structure",
+          "table"
+         ],
+         "description": "Table element should contain zero or one THead kid",
+         "object": "SETable",
+         "test": "kidsStandardTypes.split('&').filter(elem => elem == 'THead').length <= 1",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.21.4.1",
+         "testNumber": 2,
+         "status": "passed",
+         "passedChecks": 1207,
+         "failedChecks": 0,
+         "tags": [
+          "font"
+         ],
+         "description": "Embedded fonts shall define all glyphs referenced for rendering within the conforming file. A font referenced solely in text rendering mode 3 is not rendered and is thus exempt from the requirements that impact the visual representation of the glyphs of a font. In all cases for TrueType fonts that are to be rendered, character codes shall be able to be mapped to glyphs according to ISO 32000-1:2008, 9.6.6.4 without the use of a non-standard mapping chosen by the conforming processor",
+         "object": "Glyph",
+         "test": "renderingMode == 3 || isGlyphPresent == null || isGlyphPresent == true",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.2",
+         "testNumber": 15,
+         "status": "passed",
+         "passedChecks": 25,
+         "failedChecks": 0,
+         "tags": [
+          "structure",
+          "table"
+         ],
+         "description": "A table cell shall not have intersection with other cells",
+         "object": "SETableCell",
+         "test": "hasIntersection != true",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "6.2",
+         "testNumber": 1,
+         "status": "passed",
+         "passedChecks": 1,
+         "failedChecks": 0,
+         "tags": [
+          "syntax"
+         ],
+         "description": "The document catalog dictionary shall include a MarkInfo dictionary containing an entry, Marked, whose value shall be true",
+         "object": "CosDocument",
+         "test": "Marked == true",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.18.8",
+         "testNumber": 1,
+         "status": "passed",
+         "passedChecks": 0,
+         "failedChecks": 0,
+         "tags": [
+          "annotation"
+         ],
+         "description": "PrinterMark annotations, if present, shall be considered Incidental Artifacts, as if they are hidden page elements as defined in ISO 32000-1:2008, 14.8.2.2.3",
+         "object": "PDPrinterMarkAnnot",
+         "test": "structParentType == null || isOutsideCropBox == true || (F & 2) == 2",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.18.1",
+         "testNumber": 3,
+         "status": "passed",
+         "passedChecks": 0,
+         "failedChecks": 0,
+         "tags": [
+          "annotation",
+          "alt-text"
+         ],
+         "description": "A form field shall have a TU key present or all its Widget annotations shall have alternative descriptions (in the form of an Alt entry in the enclosing structure elements)",
+         "object": "PDWidgetAnnot",
+         "test": "isOutsideCropBox == true || (F & 2) == 2 || (TU != null && TU != '') || (Alt != null && Alt != '')",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.1",
+         "testNumber": 12,
+         "status": "passed",
+         "passedChecks": 69,
+         "failedChecks": 0,
+         "tags": [
+          "structure"
+         ],
+         "description": "A structure element dictionary shall contain the P (parent) entry according to ISO 32000-1:2008, 14.7.2, Table 355",
+         "object": "PDStructElem",
+         "test": "containsParent == true",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.21.3.3",
+         "testNumber": 1,
+         "status": "passed",
+         "passedChecks": 2,
+         "failedChecks": 0,
+         "tags": [
+          "font"
+         ],
+         "description": "All CMaps used within a PDF/UA file, except those listed in ISO 32000-1:2008, 9.7.5.2, Table 118, shall be embedded in that file as described in ISO 32000-1:2008, 9.7.5",
+         "object": "PDCMap",
+         "test": "CMapName == \"Identity-H\" || CMapName == \"Identity-V\" || CMapName == \"GB-EUC-H\" || CMapName == \"GB-EUC-V\" || CMapName == \"GBpc-EUC-H\" || CMapName == \"GBpc-EUC-V\" || CMapName == \"GBK-EUC-H\" || CMapName == \"GBK-EUC-V\" || CMapName == \"GBKp-EUC-H\" || CMapName == \"GBKp-EUC-V\" || CMapName == \"GBK2K-H\" || CMapName == \"GBK2K-V\" || CMapName == \"UniGB-UCS2-H\" || CMapName == \"UniGB-UCS2-V\" || CMapName == \"UniGB-UTF16-H\" || CMapName == \"UniGB-UTF16-V\" || CMapName == \"B5pc-H\" || CMapName == \"B5pc-V\" || CMapName == \"HKscs-B5-H\" || CMapName == \"HKscs-B5-V\" || CMapName == \"ETen-B5-H\" || CMapName == \"ETen-B5-V\" || CMapName == \"ETenms-B5-H\" || CMapName == \"ETenms-B5-V\" || CMapName == \"CNS-EUC-H\" || CMapName == \"CNS-EUC-V\" || CMapName == \"UniCNS-UCS2-H\" || CMapName == \"UniCNS-UCS2-V\" || CMapName == \"UniCNS-UTF16-H\" || CMapName == \"UniCNS-UTF16-V\" || CMapName == \"83pv-RKSJ-H\" || CMapName == \"90ms-RKSJ-H\" || CMapName == \"90ms-RKSJ-V\" || CMapName == \"90msp-RKSJ-H\" || CMapName == \"90msp-RKSJ-V\" || CMapName == \"90pv-RKSJ-H\" || CMapName == \"Add-RKSJ-H\" || CMapName == \"Add-RKSJ-V\" || CMapName == \"EUC-H\" || CMapName == \"EUC-V\" || CMapName == \"Ext-RKSJ-H\" || CMapName == \"Ext-RKSJ-V\" || CMapName == \"H\" || CMapName == \"V\" || CMapName == \"UniJIS-UCS2-H\" || CMapName == \"UniJIS-UCS2-V\" || CMapName == \"UniJIS-UCS2-HW-H\" || CMapName == \"UniJIS-UCS2-HW-V\" || CMapName == \"UniJIS-UTF16-H\" || CMapName == \"UniJIS-UTF16-V\" || CMapName == \"KSC-EUC-H\" || CMapName == \"KSC-EUC-V\" || CMapName == \"KSCms-UHC-H\" || CMapName == \"KSCms-UHC-V\" || CMapName == \"KSCms-UHC-HW-H\" || CMapName == \"KSCms-UHC-HW-V\" || CMapName == \"KSCpc-EUC-H\" || CMapName == \"UniKS-UCS2-H\" || CMapName == \"UniKS-UCS2-V\" || CMapName == \"UniKS-UTF16-H\" || CMapName == \"UniKS-UTF16-V\" || containsEmbeddedFile == true",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.9",
+         "testNumber": 2,
+         "status": "passed",
+         "passedChecks": 0,
+         "failedChecks": 0,
+         "tags": [
+          "note",
+          "structure"
+         ],
+         "description": "Each Note tag shall have unique ID key",
+         "object": "SENote",
+         "test": "hasDuplicateNoteID == false",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.1",
+         "testNumber": 6,
+         "status": "passed",
+         "passedChecks": 69,
+         "failedChecks": 0,
+         "tags": [
+          "structure"
+         ],
+         "description": "A circular mapping shall not exist",
+         "object": "PDStructElem",
+         "test": "circularMappingExist != true",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.2",
+         "testNumber": 33,
+         "status": "passed",
+         "passedChecks": 0,
+         "failedChecks": 0,
+         "tags": [
+          "metadata",
+          "lang"
+         ],
+         "description": "Natural language for document metadata shall be determined",
+         "object": "XMPLangAlt",
+         "test": "xDefault == false || gContainsCatalogLang == true",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.2",
+         "testNumber": 29,
+         "status": "passed",
+         "passedChecks": 0,
+         "failedChecks": 0,
+         "tags": [
+          "lang"
+         ],
+         "description": "If the Lang entry is present in the document's Catalog dictionary or in a structure element dictionary or property list, its value shall be a language identifier as described in ISO 32000-1:2008, 14.9.2. A language identifier shall be a Language-Tag as defined in RFC 3066, Tags for the Identification of Languages",
+         "object": "CosLang",
+         "test": "/^[a-zA-Z]{1,8}(-[a-zA-Z0-9]{1,8})*$/.test(unicodeValue)",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.21.3.3",
+         "testNumber": 3,
+         "status": "passed",
+         "passedChecks": 0,
+         "failedChecks": 0,
+         "tags": [
+          "font"
+         ],
+         "description": "A CMap shall not reference any other CMap except those listed in ISO 32000-1:2008, 9.7.5.2, Table 118",
+         "object": "PDReferencedCMap",
+         "test": "CMapName == \"Identity-H\" || CMapName == \"Identity-V\" || CMapName == \"GB-EUC-H\" || CMapName == \"GB-EUC-V\" || CMapName == \"GBpc-EUC-H\" || CMapName == \"GBpc-EUC-V\" || CMapName == \"GBK-EUC-H\" || CMapName == \"GBK-EUC-V\" || CMapName == \"GBKp-EUC-H\" || CMapName == \"GBKp-EUC-V\" || CMapName == \"GBK2K-H\" || CMapName == \"GBK2K-V\" || CMapName == \"UniGB-UCS2-H\" || CMapName == \"UniGB-UCS2-V\" || CMapName == \"UniGB-UTF16-H\" || CMapName == \"UniGB-UTF16-V\" || CMapName == \"B5pc-H\" || CMapName == \"B5pc-V\" || CMapName == \"HKscs-B5-H\" || CMapName == \"HKscs-B5-V\" || CMapName == \"ETen-B5-H\" || CMapName == \"ETen-B5-V\" || CMapName == \"ETenms-B5-H\" || CMapName == \"ETenms-B5-V\" || CMapName == \"CNS-EUC-H\" || CMapName == \"CNS-EUC-V\" || CMapName == \"UniCNS-UCS2-H\" || CMapName == \"UniCNS-UCS2-V\" || CMapName == \"UniCNS-UTF16-H\" || CMapName == \"UniCNS-UTF16-V\" || CMapName == \"83pv-RKSJ-H\" || CMapName == \"90ms-RKSJ-H\" || CMapName == \"90ms-RKSJ-V\" || CMapName == \"90msp-RKSJ-H\" || CMapName == \"90msp-RKSJ-V\" || CMapName == \"90pv-RKSJ-H\" || CMapName == \"Add-RKSJ-H\" || CMapName == \"Add-RKSJ-V\" || CMapName == \"EUC-H\" || CMapName == \"EUC-V\" || CMapName == \"Ext-RKSJ-H\" || CMapName == \"Ext-RKSJ-V\" || CMapName == \"H\" || CMapName == \"V\" || CMapName == \"UniJIS-UCS2-H\" || CMapName == \"UniJIS-UCS2-V\" || CMapName == \"UniJIS-UCS2-HW-H\" || CMapName == \"UniJIS-UCS2-HW-V\" || CMapName == \"UniJIS-UTF16-H\" || CMapName == \"UniJIS-UTF16-V\" || CMapName == \"KSC-EUC-H\" || CMapName == \"KSC-EUC-V\" || CMapName == \"KSCms-UHC-H\" || CMapName == \"KSCms-UHC-V\" || CMapName == \"KSCms-UHC-HW-H\" || CMapName == \"KSCms-UHC-HW-V\" || CMapName == \"KSCpc-EUC-H\" || CMapName == \"UniKS-UCS2-H\" || CMapName == \"UniKS-UCS2-V\" || CMapName == \"UniKS-UTF16-H\" || CMapName == \"UniKS-UTF16-V\"",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.2",
+         "testNumber": 41,
+         "status": "passed",
+         "passedChecks": 3,
+         "failedChecks": 0,
+         "tags": [
+          "structure",
+          "table"
+         ],
+         "description": "Table columns shall have the same number of rows (taking into account row spans)",
+         "object": "SETable",
+         "test": "numberOfColumnWithWrongRowSpan == null",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.2",
+         "testNumber": 9,
+         "status": "passed",
+         "passedChecks": 12,
+         "failedChecks": 0,
+         "tags": [
+          "structure",
+          "table"
+         ],
+         "description": "TD element should be contained in TR element",
+         "object": "SETD",
+         "test": "parentStandardType == 'TR'",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.2",
+         "testNumber": 8,
+         "status": "passed",
+         "passedChecks": 13,
+         "failedChecks": 0,
+         "tags": [
+          "structure",
+          "table"
+         ],
+         "description": "TH element should be contained in TR element",
+         "object": "SETH",
+         "test": "parentStandardType == 'TR'",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.2",
+         "testNumber": 14,
+         "status": "passed",
+         "passedChecks": 3,
+         "failedChecks": 0,
+         "tags": [
+          "structure",
+          "table"
+         ],
+         "description": "If Table element contains THead kid, Table element should contain one or more TBody kids",
+         "object": "SETable",
+         "test": "kidsStandardTypes.split('&').filter(elem => elem == 'THead').length == 0 || kidsStandardTypes.split('&').filter(elem => elem == 'TBody').length > 0",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.10",
+         "testNumber": 1,
+         "status": "passed",
+         "passedChecks": 0,
+         "failedChecks": 0,
+         "tags": [
+          "syntax"
+         ],
+         "description": "Each optional content configuration dictionary that forms the value of the D key, or that is an element in the array that forms the value of the Configs key in the OCProperties dictionary, shall contain the Name key",
+         "object": "PDOCConfig",
+         "test": "Name != null && Name.length() > 0",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.21.6",
+         "testNumber": 3,
+         "status": "passed",
+         "passedChecks": 5,
+         "failedChecks": 0,
+         "tags": [
+          "font"
+         ],
+         "description": "Symbolic TrueType fonts shall not contain an Encoding entry in the font dictionary",
+         "object": "PDTrueTypeFont",
+         "test": "isSymbolic == false || Encoding == null",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.2",
+         "testNumber": 18,
+         "status": "passed",
+         "passedChecks": 0,
+         "failedChecks": 0,
+         "tags": [
+          "list",
+          "structure"
+         ],
+         "description": "LBody element should be contained in LI element",
+         "object": "SELBody",
+         "test": "parentStandardType == 'LI'",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.2",
+         "testNumber": 2,
+         "status": "passed",
+         "passedChecks": 11,
+         "failedChecks": 0,
+         "tags": [
+          "lang"
+         ],
+         "description": "Natural language in the Outline entries shall be determined",
+         "object": "PDOutline",
+         "test": "gContainsCatalogLang == true",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.21.3.2",
+         "testNumber": 1,
+         "status": "passed",
+         "passedChecks": 2,
+         "failedChecks": 0,
+         "tags": [
+          "font"
+         ],
+         "description": "ISO 32000-1:2008, 9.7.4, Table 117 requires that all embedded Type 2 CIDFonts in the CIDFont dictionary shall contain a CIDToGIDMap entry that shall be a stream mapping from CIDs to glyph indices or the name Identity, as described in ISO 32000-1:2008, 9.7.4, Table 117",
+         "object": "PDCIDFont",
+         "test": "Subtype != \"CIDFontType2\" || CIDToGIDMap != null || containsFontFile == false",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.21.6",
+         "testNumber": 4,
+         "status": "passed",
+         "passedChecks": 5,
+         "failedChecks": 0,
+         "tags": [
+          "font"
+         ],
+         "description": "The 'cmap' table in the embedded font program for a symbolic TrueType font shall contain either exactly one encoding or it shall contain, at least, the Microsoft Symbol (3,0 - Platform ID=3, Encoding ID=0) encoding",
+         "object": "TrueTypeFontProgram",
+         "test": "isSymbolic == false || nrCmaps == 1 || cmap30Present == true",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.21.7",
+         "testNumber": 2,
+         "status": "passed",
+         "passedChecks": 1207,
+         "failedChecks": 0,
+         "tags": [
+          "font"
+         ],
+         "description": "The Unicode values specified in the ToUnicode CMap shall all be greater than zero (0), but not equal to either U+FEFF or U+FFFE",
+         "object": "Glyph",
+         "test": "toUnicode == null || (toUnicode.indexOf(\"\\u0000\") == -1 && toUnicode.indexOf(\"\\uFFFE\") == -1 && toUnicode.indexOf(\"\\uFEFF\") == -1)",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.21.4.2",
+         "testNumber": 2,
+         "status": "passed",
+         "passedChecks": 2,
+         "failedChecks": 0,
+         "tags": [
+          "font"
+         ],
+         "description": "If the FontDescriptor dictionary of an embedded CID font contains a CIDSet stream, then it shall identify all CIDs which are present in the font program, regardless of whether a CID in the font is referenced or used by the PDF or not",
+         "object": "PDCIDFont",
+         "test": "containsFontFile == false || fontName.search(/[A-Z]{6}\\+/) != 0 || containsCIDSet == false || cidSetListsAllGlyphs == true",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.21.6",
+         "testNumber": 2,
+         "status": "passed",
+         "passedChecks": 5,
+         "failedChecks": 0,
+         "tags": [
+          "font"
+         ],
+         "description": "All non-symbolic TrueType fonts shall have either MacRomanEncoding or WinAnsiEncoding as the value for the Encoding key in the Font dictionary or as the value for the BaseEncoding key in the dictionary which is the value of the Encoding key in the Font dictionary. In addition, no non-symbolic TrueType font shall define a Differences array unless all of the glyph names in the Differences array are listed in the Adobe Glyph List and, if the font program is embedded, it shall contain at least the Microsoft Unicode (3,1 \u2013 Platform ID = 3, Encoding ID = 1) encoding in the 'cmap' table",
+         "object": "PDTrueTypeFont",
+         "test": "isSymbolic == true || ((Encoding == \"MacRomanEncoding\" || Encoding == \"WinAnsiEncoding\") && (containsDifferences == false || differencesAreUnicodeCompliant == true))",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.11",
+         "testNumber": 1,
+         "status": "passed",
+         "passedChecks": 0,
+         "failedChecks": 0,
+         "tags": [
+          "syntax"
+         ],
+         "description": "The file specification dictionary for an embedded file shall contain the non-empty F and UF keys",
+         "object": "CosFileSpecification",
+         "test": "containsEF == false || (F != null && F != '' && UF != null && UF != '')",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.2",
+         "testNumber": 37,
+         "status": "passed",
+         "passedChecks": 0,
+         "failedChecks": 0,
+         "tags": [
+          "structure",
+          "table"
+         ],
+         "description": "TBody element may contain only TR elements",
+         "object": "SETBody",
+         "test": "kidsStandardTypes.split('&').filter(elem => elem != 'TR').length == 0 || kidsStandardTypes == ''",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.1",
+         "testNumber": 4,
+         "status": "passed",
+         "passedChecks": 1,
+         "failedChecks": 0,
+         "tags": [
+          "syntax"
+         ],
+         "description": "Files shall have a Suspects value of false(ISO 32000-1:2008, Table 321)",
+         "object": "CosDocument",
+         "test": "Suspects != true",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "5",
+         "testNumber": 4,
+         "status": "passed",
+         "passedChecks": 1,
+         "failedChecks": 0,
+         "tags": [
+          "metadata"
+         ],
+         "description": "Property \"amd\" of the PDF/UA Identification Schema shall have namespace prefix \"pdfuaid\"",
+         "object": "PDFUAIdentification",
+         "test": "amdPrefix == null || amdPrefix == \"pdfuaid\"",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.7",
+         "testNumber": 1,
+         "status": "passed",
+         "passedChecks": 0,
+         "failedChecks": 0,
+         "tags": [
+          "alt-text",
+          "structure"
+         ],
+         "description": "All mathematical expressions shall be enclosed within a Formula tag as detailed in ISO 32000-1:2008, 14.8.4.5 and shall have Alt or ActualText attributes",
+         "object": "SEFormula",
+         "test": "(Alt != null && Alt != '') || ActualText != null",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.18.4",
+         "testNumber": 2,
+         "status": "passed",
+         "passedChecks": 0,
+         "failedChecks": 0,
+         "tags": [
+          "structure"
+         ],
+         "description": "If the Form element omits a Role attribute (Table 348), it shall have only one child: an object reference (14.7.4.3) identifying the widget annotation per ISO 32000-1:2008, 14.8.4.5, Table 340",
+         "object": "SEForm",
+         "test": "roleAttribute != null || hasOneInteractiveChild == true",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.2",
+         "testNumber": 20,
+         "status": "passed",
+         "passedChecks": 0,
+         "failedChecks": 0,
+         "tags": [
+          "list",
+          "structure"
+         ],
+         "description": "LI element may contain only Lbl and LBody elements",
+         "object": "SELI",
+         "test": "/^(Lbl|LBody)(&(Lbl|LBody))*$/.test(kidsStandardTypes) || kidsStandardTypes == ''",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.21.8",
+         "testNumber": 1,
+         "status": "passed",
+         "passedChecks": 1207,
+         "failedChecks": 0,
+         "tags": [
+          "font"
+         ],
+         "description": "A PDF/UA compliant document shall not contain a reference to the .notdef glyph from any of the text showing operators, regardless of text rendering mode, in any content stream",
+         "object": "Glyph",
+         "test": "name != \".notdef\"",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.21.3.1",
+         "testNumber": 1,
+         "status": "passed",
+         "passedChecks": 2,
+         "failedChecks": 0,
+         "tags": [
+          "font"
+         ],
+         "description": "For any given composite (Type 0) font within a conforming file, the CIDSystemInfo entry in its CIDFont dictionary and its Encoding dictionary shall have the following relationship: - If the Encoding key in the Type 0 font dictionary is Identity-H or Identity-V, any values of Registry, Ordering, and Supplement may be used in the CIDSystemInfo entry of the CIDFont. - Otherwise, the corresponding Registry and Ordering strings in both CIDSystemInfo dictionaries shall be identical, and the value of the Supplement key in the CIDSystemInfo dictionary of the CIDFont shall be less than or equal to the Supplement key in the CIDSystemInfo dictionary of the CMap",
+         "object": "PDType0Font",
+         "test": "cmapName == \"Identity-H\" || cmapName == \"Identity-V\" || (CIDFontOrdering != null && CIDFontOrdering == CMapOrdering && CIDFontRegistry != null && CIDFontRegistry == CMapRegistry && CIDFontSupplement != null && CMapSupplement != null && CIDFontSupplement <= CMapSupplement)",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.2",
+         "testNumber": 12,
+         "status": "passed",
+         "passedChecks": 3,
+         "failedChecks": 0,
+         "tags": [
+          "structure",
+          "table"
+         ],
+         "description": "Table element should contain zero or one TFoot kid",
+         "object": "SETable",
+         "test": "kidsStandardTypes.split('&').filter(elem => elem == 'TFoot').length <= 1",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.21.5",
+         "testNumber": 1,
+         "status": "passed",
+         "passedChecks": 1207,
+         "failedChecks": 0,
+         "tags": [
+          "font"
+         ],
+         "description": "For every font embedded in a conforming file and used for rendering, the glyph width information in the font dictionary and in the embedded font program shall be consistent",
+         "object": "Glyph",
+         "test": "renderingMode == 3 || widthFromFontProgram == null || widthFromDictionary == null || Math.abs(widthFromFontProgram - widthFromDictionary) <= 1",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.18.3",
+         "testNumber": 1,
+         "status": "passed",
+         "passedChecks": 3,
+         "failedChecks": 0,
+         "tags": [
+          "page"
+         ],
+         "description": "Every page on which there is an annotation shall contain in its page dictionary the key Tabs, and its value shall be S",
+         "object": "PDPage",
+         "test": "containsAnnotations == false || Tabs == 'S'",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.2",
+         "testNumber": 25,
+         "status": "passed",
+         "passedChecks": 0,
+         "failedChecks": 0,
+         "tags": [
+          "lang",
+          "structure"
+         ],
+         "description": "Natural language in the TU key for form fields shall be determined",
+         "object": "PDFormField",
+         "test": "TU == null || containsLang == true || gContainsCatalogLang == true",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.18.6.2",
+         "testNumber": 2,
+         "status": "passed",
+         "passedChecks": 0,
+         "failedChecks": 0,
+         "tags": [
+          "alt-text"
+         ],
+         "description": "In the media clip data dictionary, the optional Alt key (ISO 32000-1:2008, 13.2.4.2, Table 274) is required",
+         "object": "PDMediaClip",
+         "test": "hasCorrectAlt == true",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.2",
+         "testNumber": 7,
+         "status": "passed",
+         "passedChecks": 0,
+         "failedChecks": 0,
+         "tags": [
+          "structure",
+          "table"
+         ],
+         "description": "TFoot element should be contained in Table element",
+         "object": "SETFoot",
+         "test": "parentStandardType == 'Table'",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "5",
+         "testNumber": 1,
+         "status": "passed",
+         "passedChecks": 1,
+         "failedChecks": 0,
+         "tags": [
+          "metadata"
+         ],
+         "description": "The PDF/UA version and conformance level of a file shall be specified using the PDF/UA Identification extension schema",
+         "object": "MainXMPPackage",
+         "test": "containsPDFUAIdentification == true",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.21.3.3",
+         "testNumber": 2,
+         "status": "passed",
+         "passedChecks": 0,
+         "failedChecks": 0,
+         "tags": [
+          "font"
+         ],
+         "description": "For those CMaps that are embedded, the integer value of the WMode entry in the CMap dictionary shall be identical to the WMode value in the embedded CMap stream",
+         "object": "CMapFile",
+         "test": "WMode == dictWMode",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.2",
+         "testNumber": 3,
+         "status": "passed",
+         "passedChecks": 3,
+         "failedChecks": 0,
+         "tags": [
+          "structure",
+          "table"
+         ],
+         "description": "Table element may contain only TR, THead, TBody, TFoot and Caption elements",
+         "object": "SETable",
+         "test": "kidsStandardTypes.split('&').filter(elem => elem != 'TR' && elem != 'THead' && elem != 'TBody' && elem != 'TFoot' && elem != 'Caption').length == 0 || kidsStandardTypes == ''",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.18.1",
+         "testNumber": 2,
+         "status": "passed",
+         "passedChecks": 13,
+         "failedChecks": 0,
+         "tags": [
+          "annotation",
+          "alt-text"
+         ],
+         "description": "An annotation (except Widget annotations or hidden annotations, or those having rectangle outside the crop-box) shall have either Contents key or an Alt entry in the enclosing structure element",
+         "object": "PDAnnot",
+         "test": "Subtype == 'Widget' || isOutsideCropBox == true || (F & 2) == 2 || (Contents != null && Contents != '') || (Alt != null && Alt != '')",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.18.4",
+         "testNumber": 1,
+         "status": "passed",
+         "passedChecks": 0,
+         "failedChecks": 0,
+         "tags": [
+          "annotation"
+         ],
+         "description": "A Widget annotation shall be nested within a Form tag per ISO 32000-1:2008, 14.8.4.5, Table 340",
+         "object": "PDWidgetAnnot",
+         "test": "structParentStandardType == 'Form' || isOutsideCropBox == true || (F & 2) == 2",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.18.2",
+         "testNumber": 1,
+         "status": "passed",
+         "passedChecks": 0,
+         "failedChecks": 0,
+         "tags": [
+          "annotation"
+         ],
+         "description": "Annotations of subtype TrapNet shall not be permitted",
+         "object": "PDTrapNetAnnot",
+         "test": "isOutsideCropBox == true || (F & 2) == 2",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.2",
+         "testNumber": 34,
+         "status": "passed",
+         "passedChecks": 337,
+         "failedChecks": 0,
+         "tags": [
+          "text",
+          "lang"
+         ],
+         "description": "Natural language for text in page content shall be determined",
+         "object": "SETextItem",
+         "test": "gContainsCatalogLang == true || Lang != null",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.1",
+         "testNumber": 9,
+         "status": "passed",
+         "passedChecks": 1,
+         "failedChecks": 0,
+         "tags": [
+          "metadata"
+         ],
+         "description": "The Metadata stream in the document's catalog dictionary shall contain a dc:title entry, where dc is the recommended prefix for the Dublin Core metadata schema as defined in the XMP specification, which clearly identifies the document",
+         "object": "MainXMPPackage",
+         "test": "dc_title != null",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.2",
+         "testNumber": 30,
+         "status": "passed",
+         "passedChecks": 480,
+         "failedChecks": 0,
+         "tags": [
+          "alt-text",
+          "lang"
+         ],
+         "description": "Natural language for text in ActualText attribute in Span Marked Content shall be determined",
+         "object": "SEMarkedContent",
+         "test": "tag != 'Span' || ActualText == null || Lang != null || inheritedLang != null || gContainsCatalogLang == true",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.2",
+         "testNumber": 42,
+         "status": "passed",
+         "passedChecks": 3,
+         "failedChecks": 0,
+         "tags": [
+          "structure",
+          "table"
+         ],
+         "description": "Table rows shall have the same number of columns (taking into account column spans)",
+         "object": "SETable",
+         "test": "numberOfRowWithWrongColumnSpan == null || wrongColumnSpan != null",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.3",
+         "testNumber": 1,
+         "status": "passed",
+         "passedChecks": 1,
+         "failedChecks": 0,
+         "tags": [
+          "figure",
+          "alt-text",
+          "structure"
+         ],
+         "description": "Figure tags shall include an alternative representation or replacement text that represents the contents marked with the Figure tag as noted in ISO 32000-1:2008, 14.7.2, Table 323",
+         "object": "SEFigure",
+         "test": "(Alt != null && Alt != '') || ActualText != null",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.1",
+         "testNumber": 10,
+         "status": "passed",
+         "passedChecks": 1,
+         "failedChecks": 0,
+         "tags": [
+          "syntax"
+         ],
+         "description": "The document catalog dictionary shall include a ViewerPreferences dictionary containing a DisplayDocTitle key, whose value shall be true",
+         "object": "CosDocument",
+         "test": "DisplayDocTitle == true",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.2",
+         "testNumber": 23,
+         "status": "passed",
+         "passedChecks": 69,
+         "failedChecks": 0,
+         "tags": [
+          "lang",
+          "structure"
+         ],
+         "description": "Natural language for text in E attribute shall be determined",
+         "object": "PDStructElem",
+         "test": "E == null || containsLang == true || parentLang != null || gContainsCatalogLang == true",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.1",
+         "testNumber": 3,
+         "status": "passed",
+         "passedChecks": 480,
+         "failedChecks": 0,
+         "tags": [
+          "artifact"
+         ],
+         "description": "Content shall be marked as Artifact or tagged as real content",
+         "object": "SESimpleContentItem",
+         "test": "isTaggedContent == true || parentsTags.contains('Artifact') == true",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.2",
+         "testNumber": 21,
+         "status": "passed",
+         "passedChecks": 69,
+         "failedChecks": 0,
+         "tags": [
+          "lang",
+          "structure"
+         ],
+         "description": "Natural language for text in ActualText attribute shall be determined",
+         "object": "PDStructElem",
+         "test": "ActualText == null || containsLang == true || parentLang != null || gContainsCatalogLang == true",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.2",
+         "testNumber": 17,
+         "status": "passed",
+         "passedChecks": 0,
+         "failedChecks": 0,
+         "tags": [
+          "list",
+          "structure"
+         ],
+         "description": "LI element should be contained in L element",
+         "object": "SELI",
+         "test": "parentStandardType == 'L'",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.1",
+         "testNumber": 11,
+         "status": "passed",
+         "passedChecks": 1,
+         "failedChecks": 0,
+         "tags": [
+          "structure"
+         ],
+         "description": "The logical structure of the conforming file shall be described by a structure hierarchy rooted in the StructTreeRoot entry of the document catalog dictionary, as described in ISO 32000-1:2008, 14.7",
+         "object": "PDDocument",
+         "test": "containsStructTreeRoot == true",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.2",
+         "testNumber": 19,
+         "status": "passed",
+         "passedChecks": 0,
+         "failedChecks": 0,
+         "tags": [
+          "list",
+          "structure"
+         ],
+         "description": "L element may contain only L, LI and Caption elements",
+         "object": "SEL",
+         "test": "kidsStandardTypes.split('&').filter(elem => elem != 'L' && elem != 'LI' && elem != 'Caption').length == 0 || kidsStandardTypes == ''",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.20",
+         "testNumber": 2,
+         "status": "passed",
+         "passedChecks": 0,
+         "failedChecks": 0,
+         "tags": [
+          "syntax"
+         ],
+         "description": "The content of Form XObjects shall be incorporated into structure elements according to ISO 32000-1:2008, 14.7.2",
+         "object": "PDXForm",
+         "test": "isUniqueSemanticParent == true",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.1",
+         "testNumber": 7,
+         "status": "passed",
+         "passedChecks": 69,
+         "failedChecks": 0,
+         "tags": [
+          "structure"
+         ],
+         "description": "Standard tags defined in ISO 32000-1:2008, 14.8.4, shall not be remapped",
+         "object": "PDStructElem",
+         "test": "remappedStandardType == null",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.2",
+         "testNumber": 43,
+         "status": "passed",
+         "passedChecks": 3,
+         "failedChecks": 0,
+         "tags": [
+          "structure",
+          "table"
+         ],
+         "description": "Table rows shall have the same number of columns (taking into account column spans)",
+         "object": "SETable",
+         "test": "numberOfRowWithWrongColumnSpan == null || wrongColumnSpan == null",
+         "checks": []
+        },
+        {
+         "ruleStatus": "PASSED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.2",
+         "testNumber": 28,
+         "status": "passed",
+         "passedChecks": 1,
+         "failedChecks": 0,
+         "tags": [
+          "toc",
+          "structure"
+         ],
+         "description": "TOC element may contain a Caption element only as its first kid",
+         "object": "SETOC",
+         "test": "kidsStandardTypes == '' || kidsStandardTypes.split('&').slice(1).findIndex(elem => elem == 'Caption') < 0",
+         "checks": []
+        }
+       ]
+      },
+      "jobEndStatus": "normal",
+      "profileName": "PDF/UA-1 validation profile",
+      "statement": "PDF file is compliant with Validation Profile requirements.",
+      "compliant": true
+     }
+    ],
+    "processingTime": {
+     "start": 1795456238740,
+     "finish": 1795456239193,
+     "difference": 453,
+     "duration": "00:00:00.453"
+    }
+   }
+  ],
+  "batchSummary": {
+   "duration": {
+    "start": 1795456238696,
+    "finish": 1795456239297,
+    "difference": 601,
+    "duration": "00:00:00.601"
+   },
+   "totalJobs": 1,
+   "outOfMemory": 0,
+   "veraExceptions": 0,
+   "failedEncryptedJobs": 0,
+   "failedParsingJobs": 0,
+   "validationSummary": {
+    "nonCompliantPdfaCount": 0,
+    "compliantPdfaCount": 1,
+    "failedJobCount": 0,
+    "totalJobCount": 1,
+    "successfulJobCount": 1
+   },
+   "featuresSummary": {
+    "failedJobCount": 0,
+    "totalJobCount": 0,
+    "successfulJobCount": 0
+   },
+   "repairSummary": {
+    "failedJobCount": 0,
+    "totalJobCount": 0,
+    "successfulJobCount": 0
+   },
+   "multiJob": false
+  }
+ }
+}

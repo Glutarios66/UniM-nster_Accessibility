@@ -1,0 +1,593 @@
+[
+ {
+  "time": "2026-11-23T19:19:45+00:00",
+  "role": "llm",
+  "stage": "structure",
+  "purpose": "structure_refine",
+  "provider": "unigpt",
+  "model": "gemma-4-31B-it",
+  "prompt_version": "refine-1.0",
+  "prompt_hash": "b8d7d5ac7083af80",
+  "content_hash": "e2bbcd070e6ddde2",
+  "images": 0,
+  "status": "ok",
+  "latency_s": 51.681,
+  "usage": {
+   "input_tokens": 18367,
+   "output_tokens": 4400,
+   "reasoning_tokens": null,
+   "credits": 0.0023570300000000004,
+   "unigpt_reported_cost": 0.0093787
+  },
+  "cost_usd": null,
+  "params": {
+   "temperature": 0.0,
+   "max_tokens": 8000,
+   "response_format": "json_object"
+  },
+  "request_id": "chatcmpl-03a475ac-7582-96ac-8240-696090b4d9d9",
+  "served_by": "gemma-4-31B-it",
+  "stop_reason": "stop",
+  "attempts": 2,
+  "validation_error": "schema validation failed: blocks: list_type; page_orders: list_type"
+ },
+ {
+  "time": "2026-11-23T19:19:45+00:00",
+  "role": "llm",
+  "stage": "structure",
+  "purpose": "structure_refine",
+  "provider": "unigpt",
+  "model": "gemma-4-31B-it",
+  "prompt_version": "refine-1.0",
+  "prompt_hash": "b8d7d5ac7083af80",
+  "content_hash": "96811183718603bb",
+  "images": 0,
+  "status": "ok",
+  "latency_s": 57.049,
+  "usage": {
+   "input_tokens": 18530,
+   "output_tokens": 4969,
+   "reasoning_tokens": null,
+   "credits": 0.0024627399999999997,
+   "unigpt_reported_cost": 0.01013
+  },
+  "cost_usd": null,
+  "params": {
+   "temperature": 0.0,
+   "max_tokens": 8000,
+   "response_format": "json_object"
+  },
+  "request_id": "chatcmpl-7300eabe-78e3-9b65-b069-077ee8b1aa11",
+  "served_by": "gemma-4-31B-it",
+  "stop_reason": "stop",
+  "attempts": 2,
+  "validation_error": "schema validation failed: blocks: list_type; page_orders: list_type"
+ },
+ {
+  "time": "2026-11-23T19:21:38+00:00",
+  "role": "vlm",
+  "stage": "enrich",
+  "purpose": "alt_text",
+  "provider": "unigpt",
+  "model": "gemma-4-31B-it",
+  "prompt_version": "alt-1.1",
+  "prompt_hash": "dfedf72e5b123356",
+  "content_hash": "7dfec4dee1c231f8",
+  "images": 2,
+  "status": "ok",
+  "latency_s": 2.095,
+  "usage": {
+   "input_tokens": 994,
+   "output_tokens": 72,
+   "reasoning_tokens": null,
+   "credits": 0.00010098,
+   "unigpt_reported_cost": 0.000569
+  },
+  "cost_usd": null,
+  "params": {
+   "temperature": 0.0,
+   "max_tokens": 2000,
+   "response_format": "json_object"
+  },
+  "request_id": "chatcmpl-8e4b0f8c-447d-95f6-a859-13e489b446ef",
+  "served_by": "gemma-4-31B-it",
+  "stop_reason": "stop",
+  "attempts": 1
+ },
+ {
+  "time": "2026-11-23T19:21:38+00:00",
+  "role": "vlm",
+  "stage": "enrich",
+  "purpose": "alt_text",
+  "provider": "unigpt",
+  "model": "gemma-4-31B-it",
+  "prompt_version": "alt-1.1",
+  "prompt_hash": "dfedf72e5b123356",
+  "content_hash": "70b15bc06ea27117",
+  "images": 2,
+  "status": "ok",
+  "latency_s": 2.658,
+  "usage": {
+   "input_tokens": 1139,
+   "output_tokens": 117,
+   "reasoning_tokens": null,
+   "credits": 0.00012123,
+   "unigpt_reported_cost": 0.0005713
+  },
+  "cost_usd": null,
+  "params": {
+   "temperature": 0.0,
+   "max_tokens": 2000,
+   "response_format": "json_object"
+  },
+  "request_id": "chatcmpl-3e94aa64-35f9-9674-a02a-6726e44a8334",
+  "served_by": "gemma-4-31B-it",
+  "stop_reason": "stop",
+  "attempts": 1
+ },
+ {
+  "time": "2026-11-23T19:21:40+00:00",
+  "role": "vlm",
+  "stage": "enrich",
+  "purpose": "alt_text",
+  "provider": "unigpt",
+  "model": "gemma-4-31B-it",
+  "prompt_version": "alt-1.1",
+  "prompt_hash": "dfedf72e5b123356",
+  "content_hash": "cdb6786b1de63051",
+  "images": 2,
+  "status": "ok",
+  "latency_s": 3.092,
+  "usage": {
+   "input_tokens": 1169,
+   "output_tokens": 150,
+   "reasoning_tokens": null,
+   "credits": 0.00012921,
+   "unigpt_reported_cost": 0.0006192999999999999
+  },
+  "cost_usd": null,
+  "params": {
+   "temperature": 0.0,
+   "max_tokens": 2000,
+   "response_format": "json_object"
+  },
+  "request_id": "chatcmpl-016b2f3f-cbd0-9ee0-880b-add5adcc9cfe",
+  "served_by": "gemma-4-31B-it",
+  "stop_reason": "stop",
+  "attempts": 1
+ },
+ {
+  "time": "2026-11-23T19:21:45+00:00",
+  "role": "vlm",
+  "stage": "enrich",
+  "purpose": "longdesc_kind",
+  "provider": "unigpt",
+  "model": "gemma-4-31B-it",
+  "prompt_version": "longdesc-1.2",
+  "prompt_hash": "827c30bedd7442be",
+  "content_hash": "643561421f3daf6e",
+  "images": 1,
+  "status": "ok",
+  "latency_s": 1.234,
+  "usage": {
+   "input_tokens": 639,
+   "output_tokens": 18,
+   "reasoning_tokens": null,
+   "credits": 6.039e-05,
+   "unigpt_reported_cost": 0.00033749999999999996
+  },
+  "cost_usd": null,
+  "params": {
+   "temperature": 0.0,
+   "max_tokens": 4000,
+   "response_format": "json_object"
+  },
+  "request_id": "chatcmpl-9570ab42-f618-9ff8-83a7-b1d337da514b",
+  "served_by": "gemma-4-31B-it",
+  "stop_reason": "stop",
+  "attempts": 1
+ },
+ {
+  "time": "2026-11-23T19:21:46+00:00",
+  "role": "vlm",
+  "stage": "enrich",
+  "purpose": "longdesc_read",
+  "provider": "unigpt",
+  "model": "gemma-4-31B-it",
+  "prompt_version": "longdesc-1.2",
+  "prompt_hash": "db1b955b45f522ea",
+  "content_hash": "157261ad2920df88",
+  "images": 1,
+  "status": "ok",
+  "latency_s": 4.928,
+  "usage": {
+   "input_tokens": 697,
+   "output_tokens": 448,
+   "reasoning_tokens": null,
+   "credits": 0.00013441,
+   "unigpt_reported_cost": 0.0007964999999999999
+  },
+  "cost_usd": null,
+  "params": {
+   "temperature": 0.0,
+   "max_tokens": 4000,
+   "response_format": "json_object"
+  },
+  "request_id": "chatcmpl-e2f7300d-5506-937d-9cf4-d5dec4c9fbef",
+  "served_by": "gemma-4-31B-it",
+  "stop_reason": "stop",
+  "attempts": 1
+ },
+ {
+  "time": "2026-11-23T19:21:51+00:00",
+  "role": "vlm",
+  "stage": "enrich",
+  "purpose": "longdesc_read",
+  "provider": "unigpt",
+  "model": "gemma-4-31B-it",
+  "prompt_version": "longdesc-1.2",
+  "prompt_hash": "db1b955b45f522ea",
+  "content_hash": "30ca4389d42f486e",
+  "images": 1,
+  "status": "ok",
+  "latency_s": 4.91,
+  "usage": {
+   "input_tokens": 697,
+   "output_tokens": 466,
+   "reasoning_tokens": null,
+   "credits": 0.00013729,
+   "unigpt_reported_cost": 0.0006705
+  },
+  "cost_usd": null,
+  "params": {
+   "temperature": 0.0,
+   "max_tokens": 4000,
+   "response_format": "json_object"
+  },
+  "request_id": "chatcmpl-92629a52-17c1-997f-ab51-c5efd10c03f8",
+  "served_by": "gemma-4-31B-it",
+  "stop_reason": "stop",
+  "attempts": 1
+ },
+ {
+  "time": "2026-11-23T19:21:56+00:00",
+  "role": "vlm",
+  "stage": "enrich",
+  "purpose": "longdesc_read",
+  "provider": "unigpt",
+  "model": "gemma-4-31B-it",
+  "prompt_version": "longdesc-1.2",
+  "prompt_hash": "db1b955b45f522ea",
+  "content_hash": "5daa2ae37a6b3971",
+  "images": 1,
+  "status": "ok",
+  "latency_s": 4.619,
+  "usage": {
+   "input_tokens": 697,
+   "output_tokens": 432,
+   "reasoning_tokens": null,
+   "credits": 0.00013185,
+   "unigpt_reported_cost": 0.0006365
+  },
+  "cost_usd": null,
+  "params": {
+   "temperature": 0.0,
+   "max_tokens": 4000,
+   "response_format": "json_object"
+  },
+  "request_id": "chatcmpl-44cbe707-bac1-900d-8dd5-e6ef238a6101",
+  "served_by": "gemma-4-31B-it",
+  "stop_reason": "stop",
+  "attempts": 1
+ },
+ {
+  "time": "2026-11-23T19:22:01+00:00",
+  "role": "vlm",
+  "stage": "enrich",
+  "purpose": "longdesc_read",
+  "provider": "unigpt",
+  "model": "gemma-4-31B-it",
+  "prompt_version": "longdesc-1.2",
+  "prompt_hash": "db1b955b45f522ea",
+  "content_hash": "e43b800af6b988d4",
+  "images": 1,
+  "status": "ok",
+  "latency_s": 3.827,
+  "usage": {
+   "input_tokens": 697,
+   "output_tokens": 376,
+   "reasoning_tokens": null,
+   "credits": 0.00012289,
+   "unigpt_reported_cost": 0.0005805
+  },
+  "cost_usd": null,
+  "params": {
+   "temperature": 0.0,
+   "max_tokens": 4000,
+   "response_format": "json_object"
+  },
+  "request_id": "chatcmpl-c5ca76ea-b14d-9e96-9e82-0509971fd249",
+  "served_by": "gemma-4-31B-it",
+  "stop_reason": "stop",
+  "attempts": 1
+ },
+ {
+  "time": "2026-11-23T19:22:05+00:00",
+  "role": "vlm",
+  "stage": "enrich",
+  "purpose": "longdesc_read",
+  "provider": "unigpt",
+  "model": "gemma-4-31B-it",
+  "prompt_version": "longdesc-1.2",
+  "prompt_hash": "db1b955b45f522ea",
+  "content_hash": "5477c191ac4423f0",
+  "images": 1,
+  "status": "ok",
+  "latency_s": 3.581,
+  "usage": {
+   "input_tokens": 699,
+   "output_tokens": 304,
+   "reasoning_tokens": null,
+   "credits": 0.00011155,
+   "unigpt_reported_cost": 0.0005095
+  },
+  "cost_usd": null,
+  "params": {
+   "temperature": 0.0,
+   "max_tokens": 4000,
+   "response_format": "json_object"
+  },
+  "request_id": "chatcmpl-6ef88b31-1b52-9875-9729-5df8af0f1ee8",
+  "served_by": "gemma-4-31B-it",
+  "stop_reason": "stop",
+  "attempts": 1
+ },
+ {
+  "time": "2026-11-23T19:22:08+00:00",
+  "role": "vlm",
+  "stage": "enrich",
+  "purpose": "longdesc_read",
+  "provider": "unigpt",
+  "model": "gemma-4-31B-it",
+  "prompt_version": "longdesc-1.2",
+  "prompt_hash": "db1b955b45f522ea",
+  "content_hash": "bbe8b7ecafae3324",
+  "images": 1,
+  "status": "ok",
+  "latency_s": 3.235,
+  "usage": {
+   "input_tokens": 699,
+   "output_tokens": 300,
+   "reasoning_tokens": null,
+   "credits": 0.00011091,
+   "unigpt_reported_cost": 0.0005055
+  },
+  "cost_usd": null,
+  "params": {
+   "temperature": 0.0,
+   "max_tokens": 4000,
+   "response_format": "json_object"
+  },
+  "request_id": "chatcmpl-897ddb4c-3ce4-906a-b1b9-2b6798d73f76",
+  "served_by": "gemma-4-31B-it",
+  "stop_reason": "stop",
+  "attempts": 1
+ },
+ {
+  "time": "2026-11-23T19:22:12+00:00",
+  "role": "vlm",
+  "stage": "enrich",
+  "purpose": "longdesc_read",
+  "provider": "unigpt",
+  "model": "gemma-4-31B-it",
+  "prompt_version": "longdesc-1.2",
+  "prompt_hash": "db1b955b45f522ea",
+  "content_hash": "a92918368b608ff7",
+  "images": 1,
+  "status": "ok",
+  "latency_s": 4.141,
+  "usage": {
+   "input_tokens": 699,
+   "output_tokens": 387,
+   "reasoning_tokens": null,
+   "credits": 0.00012483,
+   "unigpt_reported_cost": 0.0005924999999999999
+  },
+  "cost_usd": null,
+  "params": {
+   "temperature": 0.0,
+   "max_tokens": 4000,
+   "response_format": "json_object"
+  },
+  "request_id": "chatcmpl-fb807e19-bf17-96c9-954e-98c57374fb30",
+  "served_by": "gemma-4-31B-it",
+  "stop_reason": "stop",
+  "attempts": 1
+ },
+ {
+  "time": "2026-11-23T19:22:16+00:00",
+  "role": "vlm",
+  "stage": "enrich",
+  "purpose": "longdesc_read",
+  "provider": "unigpt",
+  "model": "gemma-4-31B-it",
+  "prompt_version": "longdesc-1.2",
+  "prompt_hash": "db1b955b45f522ea",
+  "content_hash": "bfa9bcdcae3657b4",
+  "images": 1,
+  "status": "ok",
+  "latency_s": 3.327,
+  "usage": {
+   "input_tokens": 699,
+   "output_tokens": 293,
+   "reasoning_tokens": null,
+   "credits": 0.00010979,
+   "unigpt_reported_cost": 0.0004985
+  },
+  "cost_usd": null,
+  "params": {
+   "temperature": 0.0,
+   "max_tokens": 4000,
+   "response_format": "json_object"
+  },
+  "request_id": "chatcmpl-13f936a4-ceeb-9dca-9a61-4d655424d568",
+  "served_by": "gemma-4-31B-it",
+  "stop_reason": "stop",
+  "attempts": 1
+ },
+ {
+  "time": "2026-11-23T19:22:19+00:00",
+  "role": "vlm",
+  "stage": "enrich",
+  "purpose": "longdesc_read",
+  "provider": "unigpt",
+  "model": "gemma-4-31B-it",
+  "prompt_version": "longdesc-1.2",
+  "prompt_hash": "db1b955b45f522ea",
+  "content_hash": "8197a60990d6d1a2",
+  "images": 1,
+  "status": "ok",
+  "latency_s": 3.3,
+  "usage": {
+   "input_tokens": 699,
+   "output_tokens": 305,
+   "reasoning_tokens": null,
+   "credits": 0.00011171,
+   "unigpt_reported_cost": 0.0005105
+  },
+  "cost_usd": null,
+  "params": {
+   "temperature": 0.0,
+   "max_tokens": 4000,
+   "response_format": "json_object"
+  },
+  "request_id": "chatcmpl-8885d0bd-9953-9aae-b4e8-f1816c4c809a",
+  "served_by": "gemma-4-31B-it",
+  "stop_reason": "stop",
+  "attempts": 1
+ },
+ {
+  "time": "2026-11-23T19:22:22+00:00",
+  "role": "vlm",
+  "stage": "enrich",
+  "purpose": "longdesc_read",
+  "provider": "unigpt",
+  "model": "gemma-4-31B-it",
+  "prompt_version": "longdesc-1.2",
+  "prompt_hash": "db1b955b45f522ea",
+  "content_hash": "0a49807ae72638eb",
+  "images": 1,
+  "status": "ok",
+  "latency_s": 2.281,
+  "usage": {
+   "input_tokens": 699,
+   "output_tokens": 179,
+   "reasoning_tokens": null,
+   "credits": 9.155e-05,
+   "unigpt_reported_cost": 0.00038449999999999997
+  },
+  "cost_usd": null,
+  "params": {
+   "temperature": 0.0,
+   "max_tokens": 4000,
+   "response_format": "json_object"
+  },
+  "request_id": "chatcmpl-8a137ba1-5e28-90b9-8333-e1731e516f0a",
+  "served_by": "gemma-4-31B-it",
+  "stop_reason": "stop",
+  "attempts": 1
+ },
+ {
+  "time": "2026-11-23T19:22:25+00:00",
+  "role": "vlm",
+  "stage": "enrich",
+  "purpose": "longdesc_kind",
+  "provider": "unigpt",
+  "model": "gemma-4-31B-it",
+  "prompt_version": "longdesc-1.2",
+  "prompt_hash": "827c30bedd7442be",
+  "content_hash": "64f4d56a49fc6f8e",
+  "images": 1,
+  "status": "ok",
+  "latency_s": 1.105,
+  "usage": {
+   "input_tokens": 663,
+   "output_tokens": 16,
+   "reasoning_tokens": null,
+   "credits": 6.223e-05,
+   "unigpt_reported_cost": 0.0002467
+  },
+  "cost_usd": null,
+  "params": {
+   "temperature": 0.0,
+   "max_tokens": 4000,
+   "response_format": "json_object"
+  },
+  "request_id": "chatcmpl-ccf123f9-c3b5-9eae-acb1-7a18e714c152",
+  "served_by": "gemma-4-31B-it",
+  "stop_reason": "stop",
+  "attempts": 1
+ },
+ {
+  "time": "2026-11-23T19:22:26+00:00",
+  "role": "vlm",
+  "stage": "enrich",
+  "purpose": "longdesc_read",
+  "provider": "unigpt",
+  "model": "gemma-4-31B-it",
+  "prompt_version": "longdesc-1.2",
+  "prompt_hash": "4b6484d1b0ecc767",
+  "content_hash": "64f4d56a49fc6f8e",
+  "images": 1,
+  "status": "ok",
+  "latency_s": 4.999,
+  "usage": {
+   "input_tokens": 688,
+   "output_tokens": 471,
+   "reasoning_tokens": null,
+   "credits": 0.00013728,
+   "unigpt_reported_cost": 0.000815
+  },
+  "cost_usd": null,
+  "params": {
+   "temperature": 0.0,
+   "max_tokens": 4000,
+   "response_format": "json_object"
+  },
+  "request_id": "chatcmpl-6e15a086-0779-9b72-8e3f-15b4ff0c58c8",
+  "served_by": "gemma-4-31B-it",
+  "stop_reason": "stop",
+  "attempts": 1
+ },
+ {
+  "time": "2026-11-23T19:22:31+00:00",
+  "role": "vlm",
+  "stage": "enrich",
+  "purpose": "longdesc_read",
+  "provider": "unigpt",
+  "model": "gemma-4-31B-it",
+  "prompt_version": "longdesc-1.2",
+  "prompt_hash": "4b6484d1b0ecc767",
+  "content_hash": "d97da3675dba4dd2",
+  "images": 1,
+  "status": "ok",
+  "latency_s": 4.945,
+  "usage": {
+   "input_tokens": 688,
+   "output_tokens": 460,
+   "reasoning_tokens": null,
+   "credits": 0.00013552,
+   "unigpt_reported_cost": 0.0006456
+  },
+  "cost_usd": null,
+  "params": {
+   "temperature": 0.0,
+   "max_tokens": 4000,
+   "response_format": "json_object"
+  },
+  "request_id": "chatcmpl-b83d02c5-ef90-95f1-8817-ace997c05be2",
+  "served_by": "gemma-4-31B-it",
+  "stop_reason": "stop",
+  "attempts": 1
+ }
+]

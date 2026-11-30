@@ -1,11 +1,3 @@
-"""Structure tree construction by OpenDataLoader (``format=tagged-pdf``, Apache-2.0) as an alternative writer.
-
-OpenDataLoader tags the *input* PDF itself (its own layout analysis; the pdfa11y IR is not used). With
-``postprocess: pdfa11y`` the document-level steps and the deterministic PDF/UA repairs of pdfa11y (ua_fixups,
-language, title, DisplayDocTitle, Tabs) are applied on top - this isolates the tagging itself from the
-document-level settings when comparing writers. The conformance gate and the validators run as usual.
-"""
-
 from __future__ import annotations
 
 import shutil

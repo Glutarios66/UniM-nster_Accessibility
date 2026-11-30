@@ -1,9 +1,3 @@
-"""Collect T6 (structure), T7 (alt text) and T8 (validation) metrics from the pipeline runs in $RUNS.
-
-python3 bench_collect.py <RUNS>  ->  results/T6_structure.json, results/T7_alt_text.json, results/T8_validation.json
-Only the standard library is needed.
-"""
-
 from __future__ import annotations
 
 import collections

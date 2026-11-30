@@ -8,8 +8,8 @@ T="tests/Technology Testing"
 RUNS="${RUNS:?set RUNS to a scratch directory}"
 set -a; . ./.env; set +a
 export PDFA11Y_ALLOW_EXTERNAL_AI=true PDFA11Y_LLM_PROVIDER=unigpt PDFA11Y_VLM_PROVIDER=unigpt
-TOTAL_CAP=1.5                              # all repair runs together (uniGPT credits, higher of the two figures)
-PER_RUN=0.30                               # one run
+TOTAL_CAP=1.5
+PER_RUN=0.30
 declare -a CONFIGS=(
   "S1_existing_tags|S1_existing_tags|-"
   "S2_rule_based|S2_rule_based|-"

@@ -1,0 +1,473 @@
+{
+ "schema_version": "1.0",
+ "run_id": "run-4ad3d88921e8",
+ "document": "gesamtmitdb2518.pdf",
+ "status": "partial",
+ "requested_pipeline": "/Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/current.yaml",
+ "selected_pipeline": "/Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/current.yaml",
+ "selection": {
+  "mode": "explicit",
+  "rule": null,
+  "reason": "pipeline chosen by the caller",
+  "fallback_from": null
+ },
+ "document_characteristics": {},
+ "technologies": [
+  {
+   "stage": "parse",
+   "label": "PDF parsing",
+   "technology": "pikepdf_parser",
+   "status": "ok",
+   "duration_s": 0.089,
+   "params": {
+    "scanned_image_coverage": 0.5,
+    "min_visible_chars": 10,
+    "read_existing_structure": true,
+    "math_glyph_unicode": true
+   },
+   "fallback_from": null,
+   "note": "4 pages, PDF 1.7, tagged=True, scanned_pages=0, category=born_digital"
+  },
+  {
+   "stage": "text_recovery",
+   "label": "Text recovery (OCR)",
+   "technology": "rapidocr",
+   "status": "skipped",
+   "duration_s": 0.0,
+   "params": {
+    "dpi": 300,
+    "lang": "deu+eng",
+    "model_size": "tiny"
+   },
+   "fallback_from": null,
+   "note": "condition 'needs_ocr' false (pages needing OCR: [])"
+  },
+  {
+   "stage": "layout",
+   "label": "Layout & feature extraction",
+   "technology": "pdfminer_grounded",
+   "status": "ok",
+   "duration_s": 0.107,
+   "params": {
+    "word_gap_em": 0.18,
+    "col_gap_em": 1.2,
+    "narrow_col_gap_em": 0.6,
+    "line_overlap": 0.5,
+    "include_invisible_text": true
+   },
+   "fallback_from": null,
+   "note": "789 spans, 90 lines, 5 graphics"
+  },
+  {
+   "stage": "structure",
+   "label": "Document structure analysis",
+   "technology": "llm_refine",
+   "status": "ok",
+   "duration_s": 5.145,
+   "params": {
+    "base": {
+     "margin_ratio": 0.07,
+     "heading_size_ratio": 1.12,
+     "max_heading_lines": 3,
+     "max_heading_chars": 160,
+     "min_figure_area_ratio": 0.004,
+     "detect_tables": true,
+     "offpage_artifacts": true,
+     "running_line_artifacts": true,
+     "vector_glyph_runs": true,
+     "chart_table_filter": true,
+     "footnotes": true,
+     "superior_digit_marks": true,
+     "footnote_continuations": true,
+     "sections": false,
+     "merge_continuations": true,
+     "vector_figure_min_paths": 4,
+     "vector_figure_min_area": 2500.0,
+     "vector_logo_candidates": true,
+     "toc_linked_entries": true,
+     "vector_logo_min_ops": 16
+    },
+    "min_role_confidence": 0.7,
+    "min_order_confidence": 0.7,
+    "max_blocks_per_call": 120,
+    "answer": "full",
+    "sections": true,
+    "refine_reading_order": true
+   },
+   "fallback_from": null,
+   "note": "blocks_sent=21, role_changes=11, role_rejected_low_conf=0, unknown_ids=0, pages_reordered=0, orders_rejected=1, levels_normalised=0"
+  },
+  {
+   "stage": "structure",
+   "label": "Document structure analysis",
+   "technology": "tableformer_tables",
+   "status": "skipped",
+   "duration_s": 0.0,
+   "params": {
+    "min_confidence": 0.7,
+    "min_rule_coverage": 0.6,
+    "caption_distance_pt": 40.0,
+    "segment_gap": 1.2,
+    "use_image": false,
+    "replace_existing": true,
+    "max_pages": 60,
+    "cue_first": true,
+    "cue_band_tolerance_pt": 14.0,
+    "min_ocr_share": 0.5,
+    "min_rows": 2,
+    "min_cols": 2,
+    "min_filled_cells": 4,
+    "timeout_s": 1200
+   },
+   "fallback_from": null,
+   "note": "no OCR pages"
+  },
+  {
+   "stage": "structure",
+   "label": "Document structure analysis",
+   "technology": "genai_tables",
+   "status": "ok",
+   "duration_s": 0.002,
+   "params": {
+    "min_confidence": 0.7,
+    "min_rule_coverage": 0.6,
+    "caption_distance_pt": 40.0,
+    "segment_gap": 1.2,
+    "use_image": false,
+    "replace_existing": true,
+    "max_pages": 60,
+    "cue_first": true,
+    "cue_band_tolerance_pt": 14.0
+   },
+   "fallback_from": null,
+   "note": "candidate_pages=0"
+  },
+  {
+   "stage": "enrich",
+   "label": "Semantic tagging & enrichment",
+   "technology": "rule_semantics",
+   "status": "ok",
+   "duration_s": 0.052,
+   "params": {
+    "default_lang": null,
+    "min_lang_confidence": 0.35,
+    "element_lang_min_words": 25,
+    "lang_detector": "lingua",
+    "element_lang_min_words_lingua": 6,
+    "element_lang_min_conf_lingua": 0.9,
+    "correct_catalog_lang": true,
+    "catalog_lang_min_conf": 0.9,
+    "catalog_lang_min_words": 50,
+    "split_mixed_languages": true,
+    "line_lang_min_words": 4,
+    "alt_text_fallback": "caption",
+    "title_from_heading": true,
+    "title_from_running_text": true,
+    "decorative_max_area_ratio": 0.0015
+   },
+   "fallback_from": null,
+   "note": "lang=de (detected:lingua), title_source=layout:cover-display-text, alt_from_caption=0, alt_missing=1"
+  },
+  {
+   "stage": "enrich",
+   "label": "Semantic tagging & enrichment",
+   "technology": "genai_title",
+   "status": "ok",
+   "duration_s": 1.079,
+   "params": {
+    "max_chars": 3000,
+    "max_words": 12,
+    "min_grounding": 0.6,
+    "min_confidence": 0.5,
+    "sources": [
+     "filename"
+    ],
+    "replace_generic": true,
+    "refine_sources": [
+     "layout:cover-display-text",
+     "layout:running-header-footer"
+    ],
+    "refine_max_words": 4,
+    "refine_max_title_words": 16
+   },
+   "fallback_from": null,
+   "note": "title set: 'Amtliche Bekanntmachungen: Richtlinie f\u00fcr die Vergabe von No' (grounding 1.00)"
+  },
+  {
+   "stage": "enrich",
+   "label": "Semantic tagging & enrichment",
+   "technology": "contrast_repair",
+   "status": "ok",
+   "duration_s": 1.123,
+   "params": {
+    "normal_ratio": 4.5,
+    "large_ratio": 3.0,
+    "large_pt": 18.0,
+    "large_bold_pt": 14.0,
+    "margin": 0.3,
+    "min_uniform_share": 0.6,
+    "render_px": 1800,
+    "pad_pt": 2.0
+   },
+   "fallback_from": null,
+   "note": "no low-contrast text"
+  },
+  {
+   "stage": "enrich",
+   "label": "Semantic tagging & enrichment",
+   "technology": "formula_recognition",
+   "status": "skipped",
+   "duration_s": 5.08,
+   "params": {
+    "detector": "pp_doclayout",
+    "recognizer": "vlm",
+    "cross_check": false,
+    "speech": "auto",
+    "min_overlap": 0.6,
+    "attach_labels": true,
+    "inline": true,
+    "inline_min_conf": 0.75,
+    "inline_tolerant": true,
+    "max_formulas": 200,
+    "layout_conf": 0.5,
+    "dpi": 300,
+    "timeout_s": 1800,
+    "candidate_pages_only": true,
+    "photo_white_min": 0.5,
+    "skip_arrow_only": true
+   },
+   "fallback_from": null,
+   "note": "no formula matched (0 detected boxes)"
+  },
+  {
+   "stage": "enrich",
+   "label": "Semantic tagging & enrichment",
+   "technology": "genai_alt_text",
+   "status": "ok",
+   "duration_s": 1.144,
+   "params": {
+    "replace_caption_alt": true,
+    "overwrite_existing": false,
+    "min_confidence": 0.5,
+    "decorative_min_confidence": 0.85,
+    "candidate_min_confidence": 0.7,
+    "max_figures": 300,
+    "render_px": 1600,
+    "check_language": true
+   },
+   "fallback_from": null,
+   "note": "figures=1, requested=1, alt_set=1, decorative=0, rejected=0, errors=0"
+  },
+  {
+   "stage": "enrich",
+   "label": "Semantic tagging & enrichment",
+   "technology": "genai_long_description",
+   "status": "ok",
+   "duration_s": 0.0,
+   "params": {
+    "min_kind_confidence": 0.6,
+    "min_facts": 3,
+    "max_figures": 20,
+    "min_page_share": 0.08,
+    "strips": [
+     4,
+     6
+    ],
+    "render_px": 2400,
+    "max_chars": 4000,
+    "extend_author_alt": true
+   },
+   "fallback_from": null,
+   "note": "candidates=0"
+  },
+  {
+   "stage": "enrich",
+   "label": "Semantic tagging & enrichment",
+   "technology": "navigation_links",
+   "status": "ok",
+   "duration_s": 0.002,
+   "params": {
+    "cross_references": true,
+    "toc": true,
+    "urls": true,
+    "max_existing_overlap": 0.3,
+    "url_slug_hyphen": true,
+    "url_same_line": true,
+    "dead_links": true
+   },
+   "fallback_from": null,
+   "note": "links=0 (refs: heading=0, figure=0, table=0; toc=0, url=0, email=0); existing_toc_links_checked=0, unresolved=0, ambiguous=0, external=0, range=0, already_linked=0, mode=rebuild"
+  },
+  {
+   "stage": "enrich",
+   "label": "Semantic tagging & enrichment",
+   "technology": "strikethrough",
+   "status": "skipped",
+   "duration_s": 0.043,
+   "params": {
+    "dpi": 150.0,
+    "dark_level": 140,
+    "max_gap_pt": 1.5,
+    "band": [
+     0.3,
+     0.75
+    ],
+    "min_run_lines": 8.0,
+    "min_segment_lines": 3.0,
+    "min_word_cover": 0.6,
+    "min_word_gap_pt": 1.0,
+    "max_edge_dark": 0.2,
+    "min_line_px": 5,
+    "announce": true
+   },
+   "fallback_from": null,
+   "note": "no struck-out text"
+  },
+  {
+   "stage": "enrich",
+   "label": "Semantic tagging & enrichment",
+   "technology": "word_spaces",
+   "status": "ok",
+   "duration_s": 0.002,
+   "params": {
+    "min_gap_em": 0.12,
+    "max_gap_em": 3.0,
+    "max_chars": 5000,
+    "segments": true
+   },
+   "fallback_from": null,
+   "note": "elements_checked=40, actual_text_set=20, gaps_repaired=41, skipped_wide_gap=2, skipped_nested=1"
+  },
+  {
+   "stage": "write",
+   "label": "Structure tree construction",
+   "technology": "pikepdf_struct_writer",
+   "status": "partial",
+   "duration_s": 0.189,
+   "params": {
+    "mode": "rebuild",
+    "target": "auto",
+    "set_display_doc_title": true,
+    "drop_cidsets": true,
+    "set_tabs_order": true,
+    "figure_bbox": true,
+    "write_mapping_report": true,
+    "generate_bookmarks": true,
+    "ua_fixups": true,
+    "footnotes": true
+   },
+   "fallback_from": null,
+   "note": "mode=rebuild, struct_elems=97, mcids=258, split_ops=0, conflicts=0"
+  },
+  {
+   "stage": "write",
+   "label": "Structure tree construction",
+   "technology": "conformance_gate",
+   "status": "ok",
+   "duration_s": 2.382,
+   "params": {
+    "claim": "evidence_gated",
+    "profile": "auto"
+   },
+   "fallback_from": null,
+   "note": "PDF/UA-1 identification ADDED: veraPDF 1.30.0 ua1: 0 failed rules for the identified file. Covers machine-checkable rules only (not alt-text quality or reading order)."
+  },
+  {
+   "stage": "validate",
+   "label": "Validation",
+   "technology": "structural_checks",
+   "status": "ok",
+   "duration_s": 0.017,
+   "params": {},
+   "fallback_from": null,
+   "note": "15 checks, 0 failed"
+  },
+  {
+   "stage": "validate",
+   "label": "Validation",
+   "technology": "verapdf",
+   "status": "ok",
+   "duration_s": 0.003,
+   "params": {
+    "profile": "auto",
+    "timeout_s": 600,
+    "max_failures_displayed": 20,
+    "reuse_gate_run": true
+   },
+   "fallback_from": null,
+   "note": "profile=ua1 compliant=True failed_rules=0 (gate run reused)"
+  },
+  {
+   "stage": "validate",
+   "label": "Validation",
+   "technology": "ground_truth",
+   "status": "skipped",
+   "duration_s": 0.0,
+   "params": {
+    "required": false
+   },
+   "fallback_from": null,
+   "note": "no ground truth available"
+  }
+ ],
+ "decisions": [
+  {
+   "stage": "structure",
+   "rule": "llm.order.reject",
+   "outcome": "kept_rule_order",
+   "reason": "proposed order is not a permutation of the page's blocks"
+  },
+  {
+   "stage": "write",
+   "rule": "writer.ua_fixups",
+   "outcome": "applied",
+   "reason": "deterministic PDF/UA-1 repairs on the written file (see ua_fixups.py)"
+  },
+  {
+   "stage": "write",
+   "rule": "writer.outline_replaced",
+   "outcome": "10 heading bookmarks",
+   "reason": "only 0 of 2 existing bookmarks are found on their target pages (< 50%); outline rebuilt from headings"
+  }
+ ],
+ "fallbacks": [],
+ "genai": {
+  "used": true,
+  "calls": 3,
+  "external_transmission_allowed": true,
+  "credits": 0.000865,
+  "models": [
+   "gemma-4-31B-it"
+  ]
+ },
+ "outcome": {
+  "verapdf_profile": "ua1",
+  "verapdf_compliant": true,
+  "verapdf_failed_rules": 0,
+  "pdfua_identifier_set": true,
+  "needs_review_elements": 0
+ },
+ "independent_evaluation": {
+  "ran": true,
+  "duration_s": 12.0,
+  "T": 0.9831,
+  "S": null,
+  "Q": null,
+  "q_status": "not_computable",
+  "conformance_status": "baseline_incomplete",
+  "headline_status": "baseline_incomplete",
+  "integrity": "passed",
+  "requirements": {
+   "inconclusive": 18,
+   "not_applicable": 16,
+   "pass": 8,
+   "fail": 1
+  },
+  "failing": [
+   "UND-04"
+  ],
+  "validator_failed_rules": 1,
+  "semantic": "not run (deterministic part only, D40)",
+  "report_schema_version": "1.4.0"
+ }
+}

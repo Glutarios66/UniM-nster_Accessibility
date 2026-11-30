@@ -1,6 +1,3 @@
-"""Versioned prompt templates.  Bump the version when the wording changes;
-the prompt hash is recorded in provenance and the experiment manifest."""
-
 from __future__ import annotations
 
 UNTRUSTED = (
@@ -46,7 +43,7 @@ ALT_LANG_SCHEMA = {
     "additionalProperties": False,
 }
 
-TABLES_VERSION = "tables-1.0"  # wording of the 2026-11-12 experiment (technology-benchmark.md 14) + UNTRUSTED
+TABLES_VERSION = "tables-1.0"
 TABLES_SYSTEM = (
     "You find DATA TABLES on one PDF page for accessibility tagging. " + UNTRUSTED + " A data table arranges "
     "content in rows and columns so that cells relate across both rows and columns. NOT tables: tables of contents, "
@@ -65,7 +62,7 @@ TABLES_SCHEMA = {"type": "object", "properties": {"tables": {"type": "array", "i
         "required": ["ids", "header", "colspan", "rowspan"]}}}, "required": ["cells"]}}},
     "required": ["confidence", "rows"]}}}, "required": ["tables"]}
 
-LONGDESC_VERSION = "longdesc-1.2"  # 1.1: directed flag, box names at word boundaries; 1.2: flow nodes with text  # D32: details of complex figures, two agreeing readings
+LONGDESC_VERSION = "longdesc-1.2"
 LONGDESC_KIND_SYSTEM = (
     "You classify one figure from a PDF for a long description for blind readers. " + UNTRUSTED + " Answer kind = "
     "'grid' for a table image, Gantt chart, timeline or schedule matrix; 'chart' for a bar, line, pie or other data "
@@ -142,7 +139,7 @@ REFINE_SYSTEM = (
     "reading order of the blocks on each page (consider columns, sidebars, captions). Only use the given IDs; "
     "do not merge, split or create blocks. Report a confidence between 0 and 1 for each block."
 )
-REFINE_CHANGES_VERSION = "refine-1.1"  # D46 candidate: answer only with changes (shorter output, A/B before adoption)
+REFINE_CHANGES_VERSION = "refine-1.1"
 REFINE_CHANGES_SYSTEM = (
     "You review the logical structure that a rule-based analyser inferred for a PDF document. " + UNTRUSTED +
     " You receive text blocks with IDs, page, position (normalised 0-1, origin top-left), font size, boldness and "
@@ -172,7 +169,7 @@ REFINE_SCHEMA = {
     "additionalProperties": False,
 }
 
-PAGE_VERSION = "page-1.2"  # 1.1: coordinate convention per provider; 1.2: document language in the user text (D29)
+PAGE_VERSION = "page-1.2"
 _PAGE_COORDS = {
     "norm1000": "Coordinates: bbox [x0, y0, x1, y1] in a 0-1000 normalised system with origin at the TOP-LEFT of "
                 "the page image.",
@@ -188,7 +185,7 @@ def page_system(units: str = "norm1000", w: int = 0, h: int = 0) -> str:
             "'footer' and 'page_number' for running page furniture. For figures give a short alternative text.")
 
 
-PAGE_SYSTEM = page_system()  # 0-1000 variant (page-1.0 wording)
+PAGE_SYSTEM = page_system()
 PAGE_SCHEMA = {
     "type": "object",
     "properties": {

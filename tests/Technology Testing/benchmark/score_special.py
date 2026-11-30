@@ -1,7 +1,3 @@
-"""Fachmetriken: OCR gegen den Text der Digitalfassung, Formeln gegen die T9-Referenz.
-
-uv run python score_special.py  ->  results/ocr.json, results/formula.json
-"""
 from __future__ import annotations
 
 import collections, json, re, sys

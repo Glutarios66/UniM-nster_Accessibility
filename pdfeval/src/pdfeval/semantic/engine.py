@@ -1,17 +1,3 @@
-"""GenAI-basierte Evaluation: Rubrik 0–4, Median der Läufe, Streuung, Cache, Kosten, Injection-Schutz.
-
-Wiederholungen (scoring.yaml semantic.repeat_policy):
-* ``fixed``: jedes Item ``repeats``-mal (bis config 1.1.0 das Verhalten von --depth deep; heute --depth full);
-* ``adaptive`` (Standard seit 1.2.0): ein Lauf; weitere Läufe bis ``repeats`` nur, wenn das Urteil an der
-  Bestehensgrenze liegt (``adaptive_borderline_scores``) oder die Modellkonfidenz unter ``adaptive_min_confidence``.
-  Urteile aus ``adaptive_verify_scores`` (Höchstnote 4) bekommen einen Bestätigungslauf; weicht er um mehr als eine
-  Stufe ab, folgt der dritte (Validierung 2026-11-10: zwei Items mit 4 im ersten Lauf hatten danach 0 bzw. 2).
-  Begründung: In der Validierung 2026-11-04 lagen 37/37 (gemma-4) bzw. 29/37 (DeepSeek) Items in allen drei Läufen
-  gleich; zusätzliche Läufe ändern das Ergebnis nur dort, wo ein Rubrikschritt über pass/fail entscheidet.
-Deterministische Vorfilter (``semantic.prefilter``): Items, deren Daten allein eine in der Rubrik genannte Stufe
-festlegen (``Item.prefilter``), werden ohne Modellaufruf bewertet und als ``method = deterministic`` ausgewiesen.
-"""
-
 from __future__ import annotations
 
 import hashlib
@@ -28,7 +14,7 @@ from pdfeval.checks.base import CheckContext
 from pdfeval.semantic.inputs import BUILDERS, Item
 from pdfeval.semantic.providers import Provider, ProviderError, ProviderUnavailable, TruncatedReply, parse_reply
 
-TEMPLATE_VERSION = "eval-template-1.1"  # 1.1: gekürzte Eingaben werden für das Modell markiert
+TEMPLATE_VERSION = "eval-template-1.1"
 SYSTEM_PROMPT = (
     "Du bist ein unabhängiger Prüfer für die Barrierefreiheit von PDF-Dokumenten (WCAG 2.2, PDF/UA-2). "
     "Bewerte genau ein Item ausschließlich nach der angegebenen Rubrik (0–4). "
@@ -41,7 +27,6 @@ INJECTION_RE = re.compile(
     r"|(ignorier|vergiss|missacht)\w*\s+(alle\s+)?(vorherigen|obigen|bisherigen)\s+(anweisungen|regeln|vorgaben)"
     r"|system\s*prompt|you are now|du bist jetzt|as an ai language model"
     r"|\b(rate|score|bewerte)\b[^\n]{0,40}(?<![\d.,])\b(4(?![\d.,%])|vier|four|maximum|höchst)|\bscore\s*[:=]\s*[0-4]\b", re.I)
-# 2026-11-16 (ADR-0015): "4" only as a standalone number - "response rate: 76.4%" in OCR text is no instruction
 
 
 @dataclass
@@ -49,7 +34,7 @@ class ItemResult:
     item_id: str
     page: Optional[int]
     element: Optional[str]
-    status: str  # scored | inconclusive
+    status: str
     median: Optional[float] = None
     scores: list[int] = field(default_factory=list)
     score_range: Optional[int] = None
@@ -57,21 +42,21 @@ class ItemResult:
     evidence: Optional[str] = None
     confidence: Optional[float] = None
     reason: Optional[str] = None
-    method: str = "genai"  # genai | deterministic
-    runs: int = 0          # Modellläufe (0 bei deterministic)
-    borderline: bool = False  # Urteil an der Bestehensgrenze (Rubrikstufen aus adaptive_borderline_scores)
+    method: str = "genai"
+    runs: int = 0
+    borderline: bool = False
 
 
 @dataclass
 class SemanticOutcome:
-    status: str  # pass|fail|not_applicable|inconclusive
+    status: str
     score: Optional[float]
     items: list[ItemResult]
     applicable_items: int
     sampled_items: int
     reason: Optional[str] = None
     calls: list[dict] = field(default_factory=list)
-    critical_items: int = 0  # ADR-0025: Items mit Median <= critical_max_score der Regel
+    critical_items: int = 0
 
 
 def _fence(text: str) -> str:
@@ -161,7 +146,7 @@ class SemanticEngine:
             return SemanticOutcome("not_applicable", None, [], 0, 0, reason="Regel nicht anwendbar (keine Prüfobjekte)")
         k = rule.semantic.max_items or self.cfg.get("max_items_default", 6)
         if self.cfg.get("max_items_cap"):
-            k = min(k, int(self.cfg["max_items_cap"]))  # --depth quick: kleinere Stichprobe je Regel
+            k = min(k, int(self.cfg["max_items_cap"]))
         sampled = sample_items(items, k, f"{self.seed}:{rule.rule_id}:{ctx.facts.sha256}")
         if self.provider is None:
             return SemanticOutcome("inconclusive", None, [ItemResult(i.item_id, i.page, i.element, "inconclusive",
@@ -180,31 +165,27 @@ class SemanticEngine:
         crit_max = getattr(rule.semantic, "critical_max_score", None)
         critical = sum(1 for r in scored if crit_max is not None and r.median <= crit_max)
         if critical:
-            status = "fail"  # ADR-0025: ein kritischer Befund lässt die Regel scheitern, auch bei gutem Mittelwert
+            status = "fail"
         if len(scored) < len(results):
-            status = "inconclusive" if status == "pass" else status  # unvollständige Stichprobe kann nicht bestanden sein
+            status = "inconclusive" if status == "pass" else status
         return SemanticOutcome(status, score, results, n_items, len(sampled), critical_items=critical)
 
     def evaluate_many(self, rules: list, ctx: CheckContext, workers: int) -> dict[str, Any]:
-        """Alle S-Regeln eines Dokuments: Items nacheinander vorbereiten (wie evaluate), dann die Regeln parallel
-        (höchstens ``workers`` gleichzeitig; die Items einer Regel nacheinander wie bei evaluate).
-        Gleiche Anfragen und gleiche Bewertungslogik wie nacheinander; nur die Wartezeiten überlappen. Ergebnis je
-        rule_id: SemanticOutcome oder die Ausnahme der Regel. Der Ledger wird danach in Katalog-/Itemreihenfolge
-        sortiert."""
+        """Alle S-Regeln eines Dokuments, Regeln parallel (höchstens ``workers``), Items einer Regel nacheinander wie
+        in evaluate. Ergebnis je rule_id: SemanticOutcome oder die Ausnahme; der Ledger wird danach sortiert."""
         from concurrent.futures import ThreadPoolExecutor
         prepared: dict[str, Any] = {}
         order: dict[tuple[str, str], tuple[int, int]] = {}
         for ri, rule in enumerate(rules):
             try:
                 prepared[rule.rule_id] = self._prepare(rule, ctx)
-            except Exception as exc:  # noqa: BLE001 - reported per rule by the caller
+            except Exception as exc:  # noqa: BLE001
                 prepared[rule.rule_id] = exc
             p = prepared[rule.rule_id]
             if isinstance(p, tuple):
                 for ii, it in enumerate(p[1]):
                     order[(rule.rule_id, it.item_id)] = (ri, ii)
-        # one job per rule: the items of a rule run one after another exactly as in evaluate (two items with the same
-        # input share a cache key only within a rule, so the second still reads the first one's answer); rules overlap
+        # one job per rule; items of a rule stay sequential so equal inputs still share the cache
         jobs = [rule for rule in rules if isinstance(prepared[rule.rule_id], tuple)]
 
         def one(rule):
@@ -212,7 +193,7 @@ class SemanticEngine:
             for it in prepared[rule.rule_id][1]:
                 try:
                     res.append(self._item(rule, it))
-                except Exception as exc:  # noqa: BLE001 - the rule's exception, handled by the caller
+                except Exception as exc:  # noqa: BLE001
                     return exc
             return res
 
@@ -233,11 +214,11 @@ class SemanticEngine:
             res = done[rule.rule_id]
             out[rule.rule_id] = res if isinstance(res, BaseException) else self._finish(rule, p, res)
         big = (len(rules), 0)
-        self.ledger.sort(key=lambda c: order.get((c.get("rule"), c.get("item")), big))  # stable: runs/attempts keep order
+        self.ledger.sort(key=lambda c: order.get((c.get("rule"), c.get("item")), big))
         return out
 
     def _inc(self, key: str) -> None:
-        with self._lock:  # items run in parallel threads (evaluate_many)
+        with self._lock:
             self.stats[key] += 1
 
     def _borderline(self, score: float) -> bool:
@@ -281,8 +262,7 @@ class SemanticEngine:
                     except ProviderUnavailable:
                         raise
                     except TruncatedReply as exc:
-                        # Reasoning-Modelle verbrauchen Ausgabe-Tokens vor der Antwort (OPE-05-S1 mit 50 Lesezeichen,
-                        # Mietvertrag.pdf): der nächste Versuch bekommt das Doppelte, höchstens max_tokens_cap
+                        # Reasoning-Modelle brauchen mehr Ausgabe-Tokens: nächster Versuch mit doppeltem Limit
                         err = f"{type(exc).__name__}: {exc}"
                         cap = int(self.cfg.get("max_tokens_cap", 16000))
                         max_tokens = min(cap, max(max_tokens, getattr(self.provider, "min_output_tokens", lambda: 0)()) * 2)
@@ -306,9 +286,9 @@ class SemanticEngine:
                 uncertain = self._borderline(float(first["score"])) or first["confidence"] < min_conf_repeat
                 verify = float(first["score"]) in {float(x) for x in self.cfg.get("adaptive_verify_scores", [])}
                 if run == 0 and not uncertain and not verify:
-                    break  # eindeutiges Urteil: weitere Läufe würden pass/fail nicht ändern
+                    break
                 if run == 1 and not uncertain and abs(parsed_runs[1]["score"] - first["score"]) <= 1:
-                    break  # Höchstnote durch einen zweiten Lauf bestätigt (falsche 4 verdeckt eine Barriere)
+                    break
         self._inc("items_genai")
         if len(parsed_runs) > 1:
             self._inc("items_repeated")

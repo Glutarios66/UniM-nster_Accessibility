@@ -1,0 +1,1517 @@
+{
+ "report_version": "1.1",
+ "created": "2026-11-23T17:53:52+00:00",
+ "pdf": "output.pdf",
+ "pdf_sha256": "ed13e7ec550d168c0c6ea950ea8b8cff5f626b266b232c90538c1784faad484d",
+ "methods": {
+  "structural": {
+   "ran": true,
+   "version": "1.0",
+   "duration_s": 0.202,
+   "target": "output.pdf"
+  },
+  "verapdf": {
+   "ran": true,
+   "profile": "ua1",
+   "profile_reason": "PDF 1.7 document -> ISO 14289-1 (PDF/UA-1)",
+   "compliant": true,
+   "passed_rules": 106,
+   "failed_rules": 0,
+   "failed_checks": 0,
+   "error": null,
+   "version": "1.30.0",
+   "clauses": {
+    "7.4": {
+     "rules": 4,
+     "passed_checks": 0,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.2": {
+     "rules": 41,
+     "passed_checks": 1509,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.1": {
+     "rules": 12,
+     "passed_checks": 1129,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.18": {
+     "rules": 12,
+     "passed_checks": 55,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.21": {
+     "rules": 17,
+     "passed_checks": 7306,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.10": {
+     "rules": 2,
+     "passed_checks": 0,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.20": {
+     "rules": 2,
+     "passed_checks": 0,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "5": {
+     "rules": 5,
+     "passed_checks": 0,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.9": {
+     "rules": 2,
+     "passed_checks": 0,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.7": {
+     "rules": 1,
+     "passed_checks": 0,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.5": {
+     "rules": 2,
+     "passed_checks": 0,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "6.2": {
+     "rules": 1,
+     "passed_checks": 1,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "6.1": {
+     "rules": 1,
+     "passed_checks": 1,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.11": {
+     "rules": 1,
+     "passed_checks": 0,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.3": {
+     "rules": 1,
+     "passed_checks": 0,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.15": {
+     "rules": 1,
+     "passed_checks": 0,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.16": {
+     "rules": 1,
+     "passed_checks": 0,
+     "failed_checks": 0,
+     "failed_rules": 0
+    }
+   },
+   "failures": [],
+   "duration_s": 2.306,
+   "reused_from": "conformance_gate (same SHA-256, profile and veraPDF version)"
+  },
+  "ground_truth": {
+   "ran": false,
+   "reason": "no ground truth for this document"
+  }
+ },
+ "checks": [
+  {
+   "check_id": "S01",
+   "title": "Structure tree present and document marked",
+   "requirement_ids": [
+    "PER-06",
+    "ROB-01"
+   ],
+   "method": "structural:pikepdf",
+   "status": "pass",
+   "severity": "error",
+   "applicable": true,
+   "measured": {
+    "struct_elems": 584,
+    "marked": true,
+    "suspects": false
+   },
+   "evidence": [],
+   "confidence": 1.0,
+   "failure_kind": null,
+   "score": null
+  },
+  {
+   "check_id": "S02",
+   "title": "Structure types are standard or role-mapped",
+   "requirement_ids": [
+    "ROB-02"
+   ],
+   "method": "structural:pikepdf",
+   "status": "pass",
+   "severity": "error",
+   "applicable": true,
+   "measured": {
+    "roles": {
+     "Document": 1,
+     "Sect": 32,
+     "H1": 1,
+     "H2": 2,
+     "Figure": 3,
+     "P": 201,
+     "Link": 119,
+     "H3": 11,
+     "H4": 6,
+     "TOC": 1,
+     "TOCI": 21,
+     "Note": 2,
+     "Lbl": 49,
+     "Div": 2,
+     "Caption": 3,
+     "H5": 7,
+     "Span": 17,
+     "H6": 2,
+     "L": 10,
+     "LI": 47,
+     "LBody": 47
+    }
+   },
+   "evidence": [],
+   "confidence": 1.0,
+   "failure_kind": null,
+   "score": null
+  },
+  {
+   "check_id": "S03",
+   "title": "Marked content, structure and ParentTree are consistent",
+   "requirement_ids": [
+    "ROB-03"
+   ],
+   "method": "structural:pikepdf",
+   "status": "pass",
+   "severity": "error",
+   "applicable": true,
+   "measured": {
+    "content_mcids": 3820,
+    "tree_mcids": 3820,
+    "orphan_content_mcids": 0,
+    "dangling_tree_mcids": 0,
+    "duplicate_content_mcids": 0,
+    "mcids_with_multiple_owners": 0,
+    "parent_tree_mismatches": 0,
+    "parent_tree_checked": 3820,
+    "objr_mismatches": 0,
+    "nested_mcid": 0,
+    "unbalanced_mc": 0,
+    "tree_problems": []
+   },
+   "evidence": [],
+   "confidence": 1.0,
+   "failure_kind": null,
+   "score": null
+  },
+  {
+   "check_id": "S04",
+   "title": "All content is tagged or marked as artifact",
+   "requirement_ids": [
+    "PER-03",
+    "PER-06"
+   ],
+   "method": "structural:pikepdf",
+   "status": "pass",
+   "severity": "error",
+   "applicable": true,
+   "measured": {
+    "paint_ops": 4793,
+    "tagged": 3820,
+    "artifact": 973,
+    "untagged": 0,
+    "untagged_text_ops": 0,
+    "artifact_inside_tagged": 0,
+    "pages_with_untagged": [],
+    "artifact_text_ops": 876,
+    "artifact_text_ratio": 0.187
+   },
+   "evidence": [],
+   "confidence": 1.0,
+   "failure_kind": null,
+   "score": null
+  },
+  {
+   "check_id": "S05",
+   "title": "Figures have alternative text",
+   "requirement_ids": [
+    "PER-01",
+    "PER-02"
+   ],
+   "method": "structural:pikepdf",
+   "status": "pass",
+   "severity": "error",
+   "applicable": true,
+   "measured": {
+    "figures": 3,
+    "missing_alt": 0,
+    "placeholder_alt": []
+   },
+   "evidence": [],
+   "confidence": 1.0,
+   "failure_kind": null,
+   "score": null
+  },
+  {
+   "check_id": "S06",
+   "title": "Headings are tagged with a consistent hierarchy",
+   "requirement_ids": [
+    "PER-08",
+    "OPE-06"
+   ],
+   "method": "structural:pikepdf",
+   "status": "pass",
+   "severity": "error",
+   "applicable": true,
+   "measured": {
+    "headings": 29,
+    "levels": {
+     "1": 1,
+     "2": 2,
+     "3": 11,
+     "4": 6,
+     "5": 7,
+     "6": 2
+    },
+    "skipped_levels": [],
+    "first_level": 1,
+    "generic_H": 0
+   },
+   "evidence": [],
+   "confidence": 1.0,
+   "failure_kind": null,
+   "score": null
+  },
+  {
+   "check_id": "S07",
+   "title": "Paragraphs and grouping elements",
+   "requirement_ids": [
+    "PER-07",
+    "PER-10"
+   ],
+   "method": "structural:pikepdf",
+   "status": "pass",
+   "severity": "warning",
+   "applicable": true,
+   "measured": {
+    "paragraphs": 201,
+    "empty_elements": 0,
+    "grouping_elements": 34
+   },
+   "evidence": [],
+   "confidence": 1.0,
+   "failure_kind": null,
+   "score": null
+  },
+  {
+   "check_id": "S08",
+   "title": "Lists are well-formed (L > LI > Lbl/LBody)",
+   "requirement_ids": [
+    "PER-11"
+   ],
+   "method": "structural:pikepdf",
+   "status": "pass",
+   "severity": "error",
+   "applicable": true,
+   "measured": {
+    "lists": 10,
+    "malformed": []
+   },
+   "evidence": [],
+   "confidence": 1.0,
+   "failure_kind": null,
+   "score": null
+  },
+  {
+   "check_id": "S09",
+   "title": "Tables have rows, cells and headers",
+   "requirement_ids": [
+    "PER-13"
+   ],
+   "method": "structural:pikepdf",
+   "status": "not_applicable",
+   "severity": "error",
+   "applicable": false,
+   "measured": {},
+   "evidence": [
+    "no Table elements"
+   ],
+   "confidence": 1.0,
+   "failure_kind": null,
+   "score": null
+  },
+  {
+   "check_id": "S10",
+   "title": "Links/annotations are tagged with alternate descriptions",
+   "requirement_ids": [
+    "OPE-07",
+    "OPE-05"
+   ],
+   "method": "structural:pikepdf",
+   "status": "pass",
+   "severity": "error",
+   "applicable": true,
+   "measured": {
+    "annotations": 119,
+    "links": 119,
+    "untagged": 0,
+    "link_not_in_Link_element": 0,
+    "links_without_contents": 0,
+    "pages_without_Tabs_S": []
+   },
+   "evidence": [],
+   "confidence": 1.0,
+   "failure_kind": null,
+   "score": null
+  },
+  {
+   "check_id": "S11",
+   "title": "Document language is specified",
+   "requirement_ids": [
+    "UND-01"
+   ],
+   "method": "structural:pikepdf",
+   "status": "pass",
+   "severity": "error",
+   "applicable": true,
+   "measured": {
+    "lang": "de-DE"
+   },
+   "evidence": [],
+   "confidence": 1.0,
+   "failure_kind": null,
+   "score": null
+  },
+  {
+   "check_id": "S12",
+   "title": "Title in metadata and displayed",
+   "requirement_ids": [
+    "OPE-04"
+   ],
+   "method": "structural:pikepdf",
+   "status": "pass",
+   "severity": "error",
+   "applicable": true,
+   "measured": {
+    "xmp_title": "Abschlussbericht zum BMG-geförderten Forschungsvorhaben",
+    "display_doc_title": true,
+    "info_title": "Abschlussbericht zum BMG-geförderten Forschungsvorhaben"
+   },
+   "evidence": [],
+   "confidence": 1.0,
+   "failure_kind": null,
+   "score": null
+  },
+  {
+   "check_id": "S13",
+   "title": "Fonts embedded and text Unicode-mappable",
+   "requirement_ids": [
+    "PER-19",
+    "ROB-04"
+   ],
+   "method": "structural:pikepdf",
+   "status": "pass",
+   "severity": "warning",
+   "applicable": true,
+   "measured": {
+    "fonts": 12,
+    "not_embedded": [],
+    "without_unicode_map": []
+   },
+   "evidence": [],
+   "confidence": 1.0,
+   "failure_kind": null,
+   "score": null
+  },
+  {
+   "check_id": "S14",
+   "title": "Navigation aids (bookmarks) for multi-page documents",
+   "requirement_ids": [
+    "OPE-05"
+   ],
+   "method": "structural:pikepdf",
+   "status": "pass",
+   "severity": "warning",
+   "applicable": true,
+   "measured": {
+    "outlines": true,
+    "pages": 47
+   },
+   "evidence": [],
+   "confidence": 1.0,
+   "failure_kind": null,
+   "score": null
+  },
+  {
+   "check_id": "S15",
+   "title": "Pages with images carry real text (OCR where needed)",
+   "requirement_ids": [
+    "PER-19"
+   ],
+   "method": "structural:pikepdf",
+   "status": "pass",
+   "severity": "error",
+   "applicable": true,
+   "measured": {
+    "image_only_pages": []
+   },
+   "evidence": [],
+   "confidence": 1.0,
+   "failure_kind": null,
+   "score": null
+  },
+  {
+   "check_id": "V00",
+   "title": "veraPDF ua1 overall",
+   "requirement_ids": [
+    "ROB-05"
+   ],
+   "method": "verapdf:ua1",
+   "status": "pass",
+   "severity": "error",
+   "applicable": true,
+   "measured": {
+    "passed_rules": 106,
+    "failed_rules": 0,
+    "failed_checks": 0,
+    "version": "1.30.0"
+   },
+   "evidence": [
+    "PDF 1.7 document -> ISO 14289-1 (PDF/UA-1)"
+   ],
+   "confidence": 1.0,
+   "failure_kind": null,
+   "score": null
+  },
+  {
+   "check_id": "V-5",
+   "title": "veraPDF clause 5: 5 rules, no failures",
+   "requirement_ids": [
+    "ROB-05"
+   ],
+   "method": "verapdf:ua1",
+   "status": "not_applicable",
+   "severity": "error",
+   "applicable": false,
+   "measured": {
+    "rules": 5,
+    "passed_checks": 0,
+    "failed_checks": 0,
+    "failed_rules": 0
+   },
+   "evidence": [
+    "no objects of this clause were present"
+   ],
+   "confidence": 1.0,
+   "failure_kind": null,
+   "score": null
+  },
+  {
+   "check_id": "V-6.1",
+   "title": "veraPDF clause 6.1: 1 rules, no failures",
+   "requirement_ids": [
+    "ROB-02"
+   ],
+   "method": "verapdf:ua1",
+   "status": "pass",
+   "severity": "error",
+   "applicable": true,
+   "measured": {
+    "rules": 1,
+    "passed_checks": 1,
+    "failed_checks": 0,
+    "failed_rules": 0
+   },
+   "evidence": [],
+   "confidence": 1.0,
+   "failure_kind": null,
+   "score": null
+  },
+  {
+   "check_id": "V-6.2",
+   "title": "veraPDF clause 6.2: 1 rules, no failures",
+   "requirement_ids": [
+    "ROB-05"
+   ],
+   "method": "verapdf:ua1",
+   "status": "pass",
+   "severity": "error",
+   "applicable": true,
+   "measured": {
+    "rules": 1,
+    "passed_checks": 1,
+    "failed_checks": 0,
+    "failed_rules": 0
+   },
+   "evidence": [],
+   "confidence": 1.0,
+   "failure_kind": null,
+   "score": null
+  },
+  {
+   "check_id": "V-7.1",
+   "title": "veraPDF clause 7.1: 12 rules, no failures",
+   "requirement_ids": [
+    "PER-03",
+    "PER-06",
+    "ROB-01",
+    "ROB-02",
+    "OPE-04"
+   ],
+   "method": "verapdf:ua1",
+   "status": "pass",
+   "severity": "error",
+   "applicable": true,
+   "measured": {
+    "rules": 12,
+    "passed_checks": 1129,
+    "failed_checks": 0,
+    "failed_rules": 0
+   },
+   "evidence": [],
+   "confidence": 1.0,
+   "failure_kind": null,
+   "score": null
+  },
+  {
+   "check_id": "V-7.10",
+   "title": "veraPDF clause 7.10: 2 rules, no failures",
+   "requirement_ids": [
+    "ROB-02"
+   ],
+   "method": "verapdf:ua1",
+   "status": "not_applicable",
+   "severity": "error",
+   "applicable": false,
+   "measured": {
+    "rules": 2,
+    "passed_checks": 0,
+    "failed_checks": 0,
+    "failed_rules": 0
+   },
+   "evidence": [
+    "no objects of this clause were present"
+   ],
+   "confidence": 1.0,
+   "failure_kind": null,
+   "score": null
+  },
+  {
+   "check_id": "V-7.11",
+   "title": "veraPDF clause 7.11: 1 rules, no failures",
+   "requirement_ids": [
+    "ROB-02"
+   ],
+   "method": "verapdf:ua1",
+   "status": "not_applicable",
+   "severity": "error",
+   "applicable": false,
+   "measured": {
+    "rules": 1,
+    "passed_checks": 0,
+    "failed_checks": 0,
+    "failed_rules": 0
+   },
+   "evidence": [
+    "no objects of this clause were present"
+   ],
+   "confidence": 1.0,
+   "failure_kind": null,
+   "score": null
+  },
+  {
+   "check_id": "V-7.15",
+   "title": "veraPDF clause 7.15: 1 rules, no failures",
+   "requirement_ids": [
+    "ROB-02"
+   ],
+   "method": "verapdf:ua1",
+   "status": "not_applicable",
+   "severity": "error",
+   "applicable": false,
+   "measured": {
+    "rules": 1,
+    "passed_checks": 0,
+    "failed_checks": 0,
+    "failed_rules": 0
+   },
+   "evidence": [
+    "no objects of this clause were present"
+   ],
+   "confidence": 1.0,
+   "failure_kind": null,
+   "score": null
+  },
+  {
+   "check_id": "V-7.16",
+   "title": "veraPDF clause 7.16: 1 rules, no failures",
+   "requirement_ids": [
+    "ROB-06"
+   ],
+   "method": "verapdf:ua1",
+   "status": "not_applicable",
+   "severity": "error",
+   "applicable": false,
+   "measured": {
+    "rules": 1,
+    "passed_checks": 0,
+    "failed_checks": 0,
+    "failed_rules": 0
+   },
+   "evidence": [
+    "no objects of this clause were present"
+   ],
+   "confidence": 1.0,
+   "failure_kind": null,
+   "score": null
+  },
+  {
+   "check_id": "V-7.18",
+   "title": "veraPDF clause 7.18: 12 rules, no failures",
+   "requirement_ids": [
+    "OPE-07",
+    "OPE-05"
+   ],
+   "method": "verapdf:ua1",
+   "status": "pass",
+   "severity": "error",
+   "applicable": true,
+   "measured": {
+    "rules": 12,
+    "passed_checks": 55,
+    "failed_checks": 0,
+    "failed_rules": 0
+   },
+   "evidence": [],
+   "confidence": 1.0,
+   "failure_kind": null,
+   "score": null
+  },
+  {
+   "check_id": "V-7.2",
+   "title": "veraPDF clause 7.2: 41 rules, no failures",
+   "requirement_ids": [
+    "UND-01",
+    "PER-19"
+   ],
+   "method": "verapdf:ua1",
+   "status": "pass",
+   "severity": "error",
+   "applicable": true,
+   "measured": {
+    "rules": 41,
+    "passed_checks": 1509,
+    "failed_checks": 0,
+    "failed_rules": 0
+   },
+   "evidence": [],
+   "confidence": 1.0,
+   "failure_kind": null,
+   "score": null
+  },
+  {
+   "check_id": "V-7.20",
+   "title": "veraPDF clause 7.20: 2 rules, no failures",
+   "requirement_ids": [
+    "ROB-02"
+   ],
+   "method": "verapdf:ua1",
+   "status": "not_applicable",
+   "severity": "error",
+   "applicable": false,
+   "measured": {
+    "rules": 2,
+    "passed_checks": 0,
+    "failed_checks": 0,
+    "failed_rules": 0
+   },
+   "evidence": [
+    "no objects of this clause were present"
+   ],
+   "confidence": 1.0,
+   "failure_kind": null,
+   "score": null
+  },
+  {
+   "check_id": "V-7.21",
+   "title": "veraPDF clause 7.21: 17 rules, no failures",
+   "requirement_ids": [
+    "PER-19",
+    "ROB-04"
+   ],
+   "method": "verapdf:ua1",
+   "status": "pass",
+   "severity": "error",
+   "applicable": true,
+   "measured": {
+    "rules": 17,
+    "passed_checks": 7306,
+    "failed_checks": 0,
+    "failed_rules": 0
+   },
+   "evidence": [],
+   "confidence": 1.0,
+   "failure_kind": null,
+   "score": null
+  },
+  {
+   "check_id": "V-7.3",
+   "title": "veraPDF clause 7.3: 1 rules, no failures",
+   "requirement_ids": [
+    "PER-01",
+    "PER-02"
+   ],
+   "method": "verapdf:ua1",
+   "status": "not_applicable",
+   "severity": "error",
+   "applicable": false,
+   "measured": {
+    "rules": 1,
+    "passed_checks": 0,
+    "failed_checks": 0,
+    "failed_rules": 0
+   },
+   "evidence": [
+    "no objects of this clause were present"
+   ],
+   "confidence": 1.0,
+   "failure_kind": null,
+   "score": null
+  },
+  {
+   "check_id": "V-7.4",
+   "title": "veraPDF clause 7.4: 4 rules, no failures",
+   "requirement_ids": [
+    "PER-08",
+    "OPE-06"
+   ],
+   "method": "verapdf:ua1",
+   "status": "not_applicable",
+   "severity": "error",
+   "applicable": false,
+   "measured": {
+    "rules": 4,
+    "passed_checks": 0,
+    "failed_checks": 0,
+    "failed_rules": 0
+   },
+   "evidence": [
+    "no objects of this clause were present"
+   ],
+   "confidence": 1.0,
+   "failure_kind": null,
+   "score": null
+  },
+  {
+   "check_id": "V-7.5",
+   "title": "veraPDF clause 7.5: 2 rules, no failures",
+   "requirement_ids": [
+    "PER-13"
+   ],
+   "method": "verapdf:ua1",
+   "status": "not_applicable",
+   "severity": "error",
+   "applicable": false,
+   "measured": {
+    "rules": 2,
+    "passed_checks": 0,
+    "failed_checks": 0,
+    "failed_rules": 0
+   },
+   "evidence": [
+    "no objects of this clause were present"
+   ],
+   "confidence": 1.0,
+   "failure_kind": null,
+   "score": null
+  },
+  {
+   "check_id": "V-7.7",
+   "title": "veraPDF clause 7.7: 1 rules, no failures",
+   "requirement_ids": [
+    "PER-20"
+   ],
+   "method": "verapdf:ua1",
+   "status": "not_applicable",
+   "severity": "error",
+   "applicable": false,
+   "measured": {
+    "rules": 1,
+    "passed_checks": 0,
+    "failed_checks": 0,
+    "failed_rules": 0
+   },
+   "evidence": [
+    "no objects of this clause were present"
+   ],
+   "confidence": 1.0,
+   "failure_kind": null,
+   "score": null
+  },
+  {
+   "check_id": "V-7.9",
+   "title": "veraPDF clause 7.9: 2 rules, no failures",
+   "requirement_ids": [
+    "PER-06"
+   ],
+   "method": "verapdf:ua1",
+   "status": "not_applicable",
+   "severity": "error",
+   "applicable": false,
+   "measured": {
+    "rules": 2,
+    "passed_checks": 0,
+    "failed_checks": 0,
+    "failed_rules": 0
+   },
+   "evidence": [
+    "no objects of this clause were present"
+   ],
+   "confidence": 1.0,
+   "failure_kind": null,
+   "score": null
+  }
+ ],
+ "requirements": [
+  {
+   "id": "PER-01",
+   "title": "Informative figures are identified as Figure elements",
+   "priority": "high",
+   "implementation": "partial",
+   "applicable": true,
+   "status": "pass",
+   "methods": [
+    "structural:pikepdf",
+    "verapdf:ua1"
+   ],
+   "check_ids": [
+    "S05",
+    "V-7.3"
+   ],
+   "evidence": [
+    "no objects of this clause were present"
+   ],
+   "confidence": 1.0,
+   "conflicts": []
+  },
+  {
+   "id": "PER-02",
+   "title": "Figures have meaningful, equivalent alternative text",
+   "priority": "high",
+   "implementation": "partial",
+   "applicable": true,
+   "status": "pass",
+   "methods": [
+    "structural:pikepdf",
+    "verapdf:ua1"
+   ],
+   "check_ids": [
+    "S05",
+    "V-7.3"
+   ],
+   "evidence": [
+    "no objects of this clause were present"
+   ],
+   "confidence": 1.0,
+   "conflicts": []
+  },
+  {
+   "id": "PER-03",
+   "title": "Decorative and pagination content is marked as artifact",
+   "priority": "high",
+   "implementation": "implemented",
+   "applicable": true,
+   "status": "pass",
+   "methods": [
+    "structural:pikepdf",
+    "verapdf:ua1"
+   ],
+   "check_ids": [
+    "S04",
+    "V-7.1"
+   ],
+   "evidence": [],
+   "confidence": 1.0,
+   "conflicts": []
+  },
+  {
+   "id": "PER-06",
+   "title": "All real content is tagged in a logical structure tree",
+   "priority": "high",
+   "implementation": "implemented",
+   "applicable": true,
+   "status": "pass",
+   "methods": [
+    "structural:pikepdf",
+    "verapdf:ua1"
+   ],
+   "check_ids": [
+    "S01",
+    "S04",
+    "V-7.1",
+    "V-7.9"
+   ],
+   "evidence": [
+    "no objects of this clause were present"
+   ],
+   "confidence": 1.0,
+   "conflicts": []
+  },
+  {
+   "id": "PER-07",
+   "title": "Related content is grouped (sections, figure/caption groups)",
+   "priority": "medium",
+   "implementation": "partial",
+   "applicable": true,
+   "status": "pass",
+   "methods": [
+    "structural:pikepdf"
+   ],
+   "check_ids": [
+    "S07"
+   ],
+   "evidence": [],
+   "confidence": 1.0,
+   "conflicts": []
+  },
+  {
+   "id": "PER-08",
+   "title": "Headings are tagged with correct levels",
+   "priority": "high",
+   "implementation": "implemented",
+   "applicable": true,
+   "status": "pass",
+   "methods": [
+    "structural:pikepdf",
+    "verapdf:ua1"
+   ],
+   "check_ids": [
+    "S06",
+    "V-7.4"
+   ],
+   "evidence": [
+    "no objects of this clause were present"
+   ],
+   "confidence": 1.0,
+   "conflicts": []
+  },
+  {
+   "id": "PER-09",
+   "title": "Logical reading order matches the intended order",
+   "priority": "high",
+   "implementation": "partial",
+   "applicable": null,
+   "status": "not_tested",
+   "methods": [],
+   "check_ids": [],
+   "evidence": [],
+   "confidence": 0.0,
+   "conflicts": []
+  },
+  {
+   "id": "PER-10",
+   "title": "Paragraphs are tagged as P",
+   "priority": "medium",
+   "implementation": "implemented",
+   "applicable": true,
+   "status": "pass",
+   "methods": [
+    "structural:pikepdf"
+   ],
+   "check_ids": [
+    "S07"
+   ],
+   "evidence": [],
+   "confidence": 1.0,
+   "conflicts": []
+  },
+  {
+   "id": "PER-11",
+   "title": "Lists use L/LI/Lbl/LBody",
+   "priority": "medium",
+   "implementation": "implemented",
+   "applicable": true,
+   "status": "pass",
+   "methods": [
+    "structural:pikepdf"
+   ],
+   "check_ids": [
+    "S08"
+   ],
+   "evidence": [],
+   "confidence": 1.0,
+   "conflicts": []
+  },
+  {
+   "id": "PER-13",
+   "title": "Data tables use Table/TR/TH/TD with header associations",
+   "priority": "high",
+   "implementation": "partial",
+   "applicable": false,
+   "status": "not_applicable",
+   "methods": [
+    "structural:pikepdf",
+    "verapdf:ua1"
+   ],
+   "check_ids": [
+    "S09",
+    "V-7.5"
+   ],
+   "evidence": [
+    "no Table elements",
+    "no objects of this clause were present"
+   ],
+   "confidence": 1.0,
+   "conflicts": []
+  },
+  {
+   "id": "PER-19",
+   "title": "Text is real, Unicode-mappable text (OCR for scanned pages)",
+   "priority": "high",
+   "implementation": "partial",
+   "applicable": true,
+   "status": "pass",
+   "methods": [
+    "structural:pikepdf",
+    "verapdf:ua1"
+   ],
+   "check_ids": [
+    "S13",
+    "S15",
+    "V-7.2",
+    "V-7.21"
+   ],
+   "evidence": [],
+   "confidence": 1.0,
+   "conflicts": []
+  },
+  {
+   "id": "PER-20",
+   "title": "Mathematical formulas are tagged with alternative text",
+   "priority": "low",
+   "implementation": "unsupported",
+   "applicable": false,
+   "status": "not_applicable",
+   "methods": [
+    "verapdf:ua1"
+   ],
+   "check_ids": [
+    "V-7.7"
+   ],
+   "evidence": [
+    "no objects of this clause were present"
+   ],
+   "confidence": 1.0,
+   "conflicts": []
+  },
+  {
+   "id": "OPE-04",
+   "title": "Document title is set and displayed",
+   "priority": "high",
+   "implementation": "implemented",
+   "applicable": true,
+   "status": "pass",
+   "methods": [
+    "structural:pikepdf",
+    "verapdf:ua1"
+   ],
+   "check_ids": [
+    "S12",
+    "V-7.1"
+   ],
+   "evidence": [],
+   "confidence": 1.0,
+   "conflicts": []
+  },
+  {
+   "id": "OPE-05",
+   "title": "Navigation aids (bookmarks, tab order) are available",
+   "priority": "medium",
+   "implementation": "implemented",
+   "applicable": true,
+   "status": "pass",
+   "methods": [
+    "structural:pikepdf",
+    "verapdf:ua1"
+   ],
+   "check_ids": [
+    "S10",
+    "S14",
+    "V-7.18"
+   ],
+   "evidence": [],
+   "confidence": 1.0,
+   "conflicts": []
+  },
+  {
+   "id": "OPE-06",
+   "title": "Headings support navigation",
+   "priority": "medium",
+   "implementation": "implemented",
+   "applicable": true,
+   "status": "pass",
+   "methods": [
+    "structural:pikepdf",
+    "verapdf:ua1"
+   ],
+   "check_ids": [
+    "S06",
+    "V-7.4"
+   ],
+   "evidence": [
+    "no objects of this clause were present"
+   ],
+   "confidence": 1.0,
+   "conflicts": []
+  },
+  {
+   "id": "OPE-07",
+   "title": "Links are tagged and have descriptions",
+   "priority": "medium",
+   "implementation": "implemented",
+   "applicable": true,
+   "status": "pass",
+   "methods": [
+    "structural:pikepdf",
+    "verapdf:ua1"
+   ],
+   "check_ids": [
+    "S10",
+    "V-7.18"
+   ],
+   "evidence": [],
+   "confidence": 1.0,
+   "conflicts": []
+  },
+  {
+   "id": "UND-01",
+   "title": "Natural language of the document (and changes) is specified",
+   "priority": "high",
+   "implementation": "implemented",
+   "applicable": true,
+   "status": "pass",
+   "methods": [
+    "structural:pikepdf",
+    "verapdf:ua1"
+   ],
+   "check_ids": [
+    "S11",
+    "V-7.2"
+   ],
+   "evidence": [],
+   "confidence": 1.0,
+   "conflicts": []
+  },
+  {
+   "id": "ROB-01",
+   "title": "Document is marked as tagged (MarkInfo)",
+   "priority": "high",
+   "implementation": "implemented",
+   "applicable": true,
+   "status": "pass",
+   "methods": [
+    "structural:pikepdf",
+    "verapdf:ua1"
+   ],
+   "check_ids": [
+    "S01",
+    "V-7.1"
+   ],
+   "evidence": [],
+   "confidence": 1.0,
+   "conflicts": []
+  },
+  {
+   "id": "ROB-02",
+   "title": "Structure types are standard or role-mapped; syntax is valid",
+   "priority": "high",
+   "implementation": "implemented",
+   "applicable": true,
+   "status": "pass",
+   "methods": [
+    "structural:pikepdf",
+    "verapdf:ua1"
+   ],
+   "check_ids": [
+    "S02",
+    "V-6.1",
+    "V-7.1",
+    "V-7.10",
+    "V-7.11",
+    "V-7.15",
+    "V-7.20"
+   ],
+   "evidence": [
+    "no objects of this clause were present",
+    "no objects of this clause were present",
+    "no objects of this clause were present",
+    "no objects of this clause were present"
+   ],
+   "confidence": 1.0,
+   "conflicts": []
+  },
+  {
+   "id": "ROB-03",
+   "title": "Tag-tree integrity (MCID / ParentTree / OBJR round trip)",
+   "priority": "high",
+   "implementation": "implemented",
+   "applicable": true,
+   "status": "pass",
+   "methods": [
+    "structural:pikepdf"
+   ],
+   "check_ids": [
+    "S03"
+   ],
+   "evidence": [],
+   "confidence": 1.0,
+   "conflicts": []
+  },
+  {
+   "id": "ROB-04",
+   "title": "Fonts are embedded",
+   "priority": "medium",
+   "implementation": "partial",
+   "applicable": true,
+   "status": "pass",
+   "methods": [
+    "structural:pikepdf",
+    "verapdf:ua1"
+   ],
+   "check_ids": [
+    "S13",
+    "V-7.21"
+   ],
+   "evidence": [],
+   "confidence": 1.0,
+   "conflicts": []
+  },
+  {
+   "id": "ROB-05",
+   "title": "Conformance identification only when validated",
+   "priority": "medium",
+   "implementation": "implemented",
+   "applicable": true,
+   "status": "pass",
+   "methods": [
+    "verapdf:ua1"
+   ],
+   "check_ids": [
+    "V00",
+    "V-5",
+    "V-6.2"
+   ],
+   "evidence": [
+    "PDF 1.7 document -> ISO 14289-1 (PDF/UA-1)",
+    "no objects of this clause were present"
+   ],
+   "confidence": 1.0,
+   "conflicts": []
+  },
+  {
+   "id": "ROB-06",
+   "title": "Security settings permit assistive technology access",
+   "priority": "low",
+   "implementation": "partial",
+   "applicable": false,
+   "status": "not_applicable",
+   "methods": [
+    "verapdf:ua1"
+   ],
+   "check_ids": [
+    "V-7.16"
+   ],
+   "evidence": [
+    "no objects of this clause were present"
+   ],
+   "confidence": 1.0,
+   "conflicts": []
+  }
+ ],
+ "metrics": {
+  "requirements_total": 23,
+  "requirements_pass": 19,
+  "requirements_fail": 0,
+  "requirements_warning": 0,
+  "requirements_not_applicable": 3,
+  "requirements_not_tested": 1,
+  "requirements_unsupported": 0,
+  "requirements_with_conflicts": 0,
+  "structural_checks_pass_rate": 1.0,
+  "technical_check_pass_rate": 1.0,
+  "verapdf_ran": true,
+  "verapdf_profile": "ua1",
+  "verapdf_compliant": true,
+  "verapdf_failed_rules": 0,
+  "verapdf_failed_checks": 0,
+  "critical_failures": 0,
+  "experimental_wcag3_inspired_score": 100.0,
+  "experimental_score_note": "research metric over tested requirements only; not a WCAG 3 Bronze/Silver/Gold rating",
+  "timing_s": {
+   "00_parse_pikepdf_parser": 0.939,
+   "01_text_recovery_rapidocr": 0.0,
+   "02_layout_pdfminer_grounded": 1.531,
+   "03_structure_llm_refine": 58.037,
+   "04_structure_tableformer_tables": 0.004,
+   "05_structure_genai_tables": 0.038,
+   "06_enrich_rule_semantics": 0.774,
+   "07_enrich_genai_title": 0.0,
+   "08_enrich_contrast_repair": 23.913,
+   "09_enrich_formula_recognition": 7.21,
+   "10_enrich_genai_alt_text": 6.17,
+   "11_enrich_genai_long_description": 51.829,
+   "12_enrich_navigation_links": 0.05,
+   "13_enrich_strikethrough": 0.799,
+   "14_enrich_word_spaces": 0.058,
+   "15_write_pikepdf_struct_writer": 2.184,
+   "16_write_conformance_gate": 3.841,
+   "17_validate_structural_checks": 0.202,
+   "18_validate_verapdf": 0.009,
+   "19_validate_ground_truth": 0.0
+  }
+ },
+ "conformance_claim": {
+  "claimed": true,
+  "policy": "evidence_gated",
+  "profile": "ua1",
+  "part": "1",
+  "candidate_validation": {
+   "ran": true,
+   "profile": "ua1",
+   "profile_reason": "explicitly requested",
+   "compliant": true,
+   "passed_rules": 106,
+   "failed_rules": 0,
+   "failed_checks": 0,
+   "error": null,
+   "version": "1.30.0",
+   "clauses": {
+    "7.4": {
+     "rules": 4,
+     "passed_checks": 0,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.2": {
+     "rules": 41,
+     "passed_checks": 1509,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.1": {
+     "rules": 12,
+     "passed_checks": 1129,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.18": {
+     "rules": 12,
+     "passed_checks": 55,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.21": {
+     "rules": 17,
+     "passed_checks": 7306,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.10": {
+     "rules": 2,
+     "passed_checks": 0,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.20": {
+     "rules": 2,
+     "passed_checks": 0,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "5": {
+     "rules": 5,
+     "passed_checks": 0,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.9": {
+     "rules": 2,
+     "passed_checks": 0,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.7": {
+     "rules": 1,
+     "passed_checks": 0,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.5": {
+     "rules": 2,
+     "passed_checks": 0,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "6.2": {
+     "rules": 1,
+     "passed_checks": 1,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "6.1": {
+     "rules": 1,
+     "passed_checks": 1,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.11": {
+     "rules": 1,
+     "passed_checks": 0,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.3": {
+     "rules": 1,
+     "passed_checks": 0,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.15": {
+     "rules": 1,
+     "passed_checks": 0,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.16": {
+     "rules": 1,
+     "passed_checks": 0,
+     "failed_checks": 0,
+     "failed_rules": 0
+    }
+   },
+   "failures": []
+  },
+  "reason": "veraPDF 1.30.0 ua1: 0 failed rules for the identified file. Covers machine-checkable rules only (not alt-text quality or reading order)."
+ },
+ "disclaimer": "Technical checks verify machine-checkable structure only. veraPDF results cover the machine-verifiable subset of the selected profile and do not establish semantic correctness (e.g. alt-text quality, reading order); the independent pdfeval evaluation of the run (deterministic part) is in the run's pdfeval report. The experimental score is a research metric inspired by WCAG 3 and is NOT a WCAG 3 conformance level."
+}

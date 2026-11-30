@@ -1,4 +1,4 @@
-# Local pdfa11y API in the Ubuntu container (D41). Windows: inside WSL 2 (Ubuntu), macOS and Linux: directly.
+# Local pdfa11y API in the Ubuntu container. Windows: inside WSL 2 (Ubuntu), macOS and Linux: directly.
 #   docker compose up --build -d     -> http://127.0.0.1:8000 (OpenAPI docs: /docs)
 #   docker compose logs -f
 #   docker compose down               (data stays in the volume pdfa11y-data)
@@ -16,14 +16,14 @@ services:
         required: false
     environment:
       PDFA11Y_HOME: /data
-      PDFA11Y_API_AUTH: "off"          # local use only; never on a host reachable from the network
+      PDFA11Y_API_AUTH: "off"
       PDFA11Y_EMBEDDED_WORKER: "true"
-      PDFA11Y_WORKER_CONCURRENCY: "1"  # PaddleOCR needs up to ~13 GB RAM per run
+      PDFA11Y_WORKER_CONCURRENCY: "1"
       PDFA11Y_AUTO_OUT: "off"
       PDFA11Y_VERAPDF_BIN: /opt/verapdf/verapdf
     volumes:
       - pdfa11y-data:/data
-      - ./work:/work                   # exchange folder for CLI runs (docker compose run ... pdfa11y batch /work/in)
+      - ./work:/work
     restart: unless-stopped
 volumes:
   pdfa11y-data: {}

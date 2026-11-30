@@ -1,5 +1,3 @@
-"""Validation rules for the IR (structural invariants, not accessibility checks)."""
-
 from __future__ import annotations
 
 from collections import Counter
@@ -34,7 +32,7 @@ def validate_ir(doc: DocumentIR, tolerance: float = 2.0) -> IRValidationResult:
     if doc.source.page_count != n_pages and n_pages:
         res.errors.append(f"source.page_count={doc.source.page_count} but {n_pages} pages in IR")
 
-    # --- unique ids across primitives -----------------------------------
+    # unique ids across primitives
     ids: Counter[str] = Counter()
     for p in doc.pages:
         if not (0 <= p.index < max(n_pages, 1)):
@@ -64,7 +62,7 @@ def validate_ir(doc: DocumentIR, tolerance: float = 2.0) -> IRValidationResult:
         if eid in ids:
             res.errors.append(f"element id {eid} collides with primitive id")
 
-    # --- element tree ----------------------------------------------------
+    # element tree
     _validate_tree(doc, res, original=False)
     if doc.original_elements:
         _validate_tree(doc, res, original=True)
@@ -126,7 +124,7 @@ def _validate_tree(doc: DocumentIR, res: IRValidationResult, original: bool) -> 
         res.errors.append(f"{label}: {len(unreachable)} unreachable elements, e.g. {sorted(unreachable)[:3]}")
 
     if original:
-        return  # original structure may reference MCIDs rather than spans
+        return
 
     # content refs resolve and are exclusive
     owner: dict[str, str] = {}

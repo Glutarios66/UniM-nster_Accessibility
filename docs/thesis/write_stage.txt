@@ -1,0 +1,108 @@
+% Abschnitt "Structure Tree Construction" (4.2.5), inkl. Reparaturen und Conformance Gate. Stand des Codes:
+% 2026-11-25 (adapters/writer/pikepdf_writer.py, content_tagger.py, ua_fixups.py, tounicode.py, footnotes.py, ua2.py,
+% outline_titles.py; adapters/validation/stage_adapters.py::ConformanceGate; D3, D4, D30, D34, D36, D38, D39, D55, D61,
+% D63, D67, D74). Verweist auf Abbildungen 05 (fig:write), 05b (fig:write-example) und 06 (fig:repairs).
+
+\subsubsection{Structure Tree Construction}
+
+Up to this point, every result of the framework exists only in the intermediate representation: the structure tree,
+the reading order, the alternative texts, the languages, the links. The construction stage turns this description
+into a tagged PDF (Figure~\ref{fig:write}). It is carried out by the adapter \texttt{pikepdf\_struct\_writer}, the
+writer, and it is the only component that writes accessibility information into the PDF. The two earlier changes,
+the repair of TeX math fonts during parsing and the OCR text layer, only prepare the working copy so that its text
+can be read; the tags, attributes and metadata are all written here. Its input is the enriched IR and the
+current working copy of the PDF.
+
+\paragraph{Writer modes.} The writer works in one of three modes. In \texttt{rebuild}, used by the pipelines that
+build a new structure, the existing tags are removed and replaced by the tree of the IR. In \texttt{preserve}, the
+existing tree is kept and only checked changes are applied to its elements. In \texttt{metadata}, used by
+\texttt{fix\_metadata}, only the document-level properties are changed and content and structure stay untouched. The
+setting \texttt{auto} chooses \texttt{preserve} when the existing tags are usable and at least 90\,\% of the elements
+come from the existing tree, and \texttt{rebuild} otherwise. In every mode except \texttt{metadata}, the links found
+during enrichment are first added to the pages as link annotations without border and without visible appearance, and
+links that the navigation step marked as dead are removed (D67).
+
+\paragraph{Rebuilding the tags.} In the \texttt{rebuild} mode, the writer proceeds in seven steps.
+\begin{enumerate}
+  \item \textbf{Remove the existing structure.} The old structure tree and the marked-content sequences that belong
+        to it are removed from the working copy.
+  \item \textbf{Collect claims.} For every page and every operator in its content stream, the writer collects which
+        structure element ``claims'' it, based only on the content references in the IR. These references are the
+        sole basis for tagging; the writer never guesses which content belongs to which element.
+  \item \textbf{Verify grounding.} Before anything is written, the writer reads the content stream again and checks
+        that it still matches the state the layout stage saw. If the digest of a page differs from the
+        \texttt{content\_digest} in the IR, the writer stops with a \texttt{GroundingError} and writes nothing. This
+        prevents tags from being placed on content that has changed in the meantime.
+  \item \textbf{Rewrite the content streams.} The content of each page is now wrapped into marked-content sequences
+        (\texttt{BDC} \ldots{} \texttt{EMC}). Every painting operator ends up in exactly one sequence: either one
+        with an MCID that belongs to a structure element, or one marked as \texttt{/Artifact}. A sequence never
+        crosses the boundaries of graphics states, text objects or existing marked content, and never starts inside
+        a path (D4). When a single text operator contains words of two different elements, for example the end of a
+        heading and the beginning of a paragraph, the writer splits it at the glyph level, so that each part can be
+        tagged correctly (D3). At this point the writer also applies the colour changes of the contrast repair: it
+        sets the new colour just before the affected text operator and restores the original colour after it (D34).
+  \item \textbf{Create the structure elements.} The elements are written in the order of the IR, which is the
+        reading order. Each element receives its attributes: alternative texts (\texttt{/Alt}), replacement texts
+        (\texttt{/ActualText}, for example with restored word spaces), languages (\texttt{/Lang}), the bounding box
+        of figures, table attributes such as header scope, spanning cells and header references, the numbering type
+        of lists and, for struck-out text, the attribute \texttt{TextDecorationType /LineThrough} (D74).
+  \item \textbf{Build the ParentTree.} The writer creates the ParentTree, which maps every MCID on every page back to
+        its element, and object references (\texttt{OBJR}) that connect link annotations and other annotations to
+        their tags. Only with this two-way link can assistive technology find the tag for a piece of content and the
+        content for a tag.
+  \item \textbf{Tag the remaining annotations.} Annotations that are not links are tagged as \texttt{Annot}, form
+        fields as \texttt{Form}.
+\end{enumerate}
+Figure~\ref{fig:write-example} shows this transformation for a small page: the content stream before and after
+tagging, the structure elements and the ParentTree that links them.
+
+\paragraph{Preserving the tags.} In the \texttt{preserve} mode, the existing tree stays. The writer only applies
+changes that were checked against the content: a more specific role (with a confidence of at least 0.7), new or
+corrected \texttt{/Alt}, \texttt{/ActualText} and \texttt{/Lang} values and the bounding box of figures. Elements that
+the structure analysis identified as decoration become artifacts, untagged annotations are tagged, untagged graphics
+become artifacts, and untagged text is reported but not changed.
+
+\paragraph{Document level.} In all modes, the writer finally sets the properties of the document as a whole: the flag
+\texttt{MarkInfo} that declares the file as tagged, the document language, the title in the XMP metadata and in the
+document information dictionary, the viewer setting \texttt{DisplayDocTitle}, and the tab order \texttt{/Tabs /S} on
+pages with annotations, so that keyboard navigation follows the structure (D36). Bookmarks are generated from the
+headings when the file has none, or when fewer than half of its existing bookmarks lead to the page they name (D38);
+their titles are rebuilt from the text of the heading (D39). An incomplete \texttt{/CIDSet} is removed, and a PDF/UA
+identifier that the file claims without proof is removed as well.
+
+\paragraph{Accessibility repairs.} Writing the tags is not enough for a file to pass the PDF/UA checks. Many documents
+contain technical defects that have nothing to do with structure, for example fonts that are not embedded. Within the
+same write step, the writer therefore applies a series of deterministic repairs to the written file
+(Figure~\ref{fig:repairs}). Each repair targets one rule of veraPDF or the Matterhorn Protocol, changes nothing visible
+and is counted in the write report:
+\begin{itemize}
+  \item \textbf{Structure} (\texttt{ua\_fixups.py}): list items whose content lies outside \texttt{LBody}, incomplete
+        table rows, missing scope of header cells, skipped heading levels, the position of captions and a single
+        \texttt{Document} root. In the \texttt{preserve} mode, \texttt{footnotes.py} adds the label of each footnote
+        and the link between the reference mark and the note.
+  \item \textbf{Objects and fonts:} missing descriptions of annotations, names of optional content, references to
+        undefined glyphs, and font programs that are not embedded. A missing font is embedded from a subset of the
+        same family or from an installed font with the same name, but only if all widths match. Non-embedded
+        standard fonts such as Helvetica or Times are replaced by a subset of the metrically identical Liberation
+        fonts, again only if every glyph keeps its width (D30); fonts that share one font descriptor first get their
+        own copy, so that each receives its own subset (D61).
+  \item \textbf{Unicode mappings} (\texttt{tounicode.py}): fonts without a ToUnicode map receive one, built from the
+        font's own tables and glyph names; incomplete maps of Type~1 and CFF fonts are completed (D63), and symbol
+        fonts such as Wingdings are mapped to real Unicode characters. The TeX math fonts have already been corrected
+        during parsing.
+  \item \textbf{PDF/UA-2} (\texttt{ua2.py}, only for PDF~2.0 input): namespaces, the resolution of role maps, footnotes
+        as \texttt{FENote}, structure destinations and MathML attached to formulas.
+\end{itemize}
+Before the file is saved, the writer checks that marked content is balanced and never lies inside a path; a violation
+marks the stage as partial. The result is saved as \texttt{output.pdf}, together with \texttt{write\_mapping.json},
+which lists for every element its role, MCIDs and PDF object as well as the counters of all repairs. These repairs
+explain most of the step from a tagged to a validator-compliant file for documents exported from office software, but
+they do not establish that the semantics of the tags are correct.
+
+\paragraph{Conformance gate.} A file may only claim to conform to PDF/UA if this is proven. The separate step
+\texttt{conformance\_gate} therefore adds the PDF/UA identifier (\texttt{pdfuaid:part} 1 for PDF~1.x, 2 for PDF~2.0)
+not to the output itself but to a copy of it, and validates this copy with veraPDF. Only if veraPDF reports no failed
+rule does the copy replace \texttt{output.pdf}; otherwise it is deleted, the output carries no claim, and the rules
+that blocked it are listed. The same happens when veraPDF is not available. The claim thus covers only the
+machine-checkable rules of the standard. Whether alternative texts are meaningful or the reading order makes sense is
+not part of it and is assessed by the evaluation framework.

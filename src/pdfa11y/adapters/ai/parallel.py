@@ -1,14 +1,3 @@
-"""Bounded parallel GenAI requests for one stage (E2).
-
-Only the network calls run in threads. Adapters prepare all requests in the main thread in document order and apply
-the results in the same order, so the IR is never touched concurrently. ``PDFA11Y_AI_CONCURRENCY`` (default 2, 1 =
-strictly sequential as before): uniGPT allows 4 parallel requests per key and the API runs 2 workers by default.
-Once a call raises one of ``stop_on`` (budget reached, provider unavailable), requests not started yet are cancelled,
-as the sequential loop would not have sent them. Requests already in flight finish, so the budget cap can be
-overshot by at most ``concurrency - 1`` calls; a request a worker picks up before the cancellation runs through
-``AIGateway.call``, which checks the budget again and raises without sending.
-"""
-
 from __future__ import annotations
 
 import os
@@ -37,7 +26,7 @@ def call_all(fn: Callable[[Any], Any], items: Sequence[Any], stop_on: tuple[type
         for i, it in enumerate(items):
             try:
                 out[i] = fn(it)
-            except Exception as exc:  # noqa: BLE001 - handed back to the caller in order
+            except Exception as exc:  # noqa: BLE001
                 out[i] = exc
                 if isinstance(exc, stop_on):
                     break

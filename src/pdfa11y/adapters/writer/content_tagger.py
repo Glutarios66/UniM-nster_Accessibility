@@ -1,18 +1,3 @@
-"""Rewrite one page content stream so that grounded content becomes marked content.
-
-Invariants enforced here (checked again by the independent structural checker):
-
-* every painting operator (text showing, path painting, XObject, inline image,
-  shading) ends up inside exactly one marked-content sequence that is either a
-  structure MCID or an /Artifact;
-* marked-content sequences never straddle q/Q, BT/ET or pre-existing BMC/BDC/EMC
-  boundaries, never start inside a path object;
-* text-showing operators shared by several owners are split at glyph level
-  (Tj/TJ/'/" with simple or Identity-H/V fonts) - this does not change rendering
-  because text-space advances are cumulative.  Unsplittable cases fall back to
-  the majority owner and are reported.
-"""
-
 from __future__ import annotations
 
 from collections import Counter
@@ -29,9 +14,9 @@ PAINT_OPS = TEXT_SHOW_OPS | PATH_PAINT_OPS | {"Do", "sh", INLINE_IMAGE_OP}
 
 @dataclass(frozen=True)
 class Owner:
-    kind: str  # "S" structure element | "A" artifact
+    kind: str
     eid: str
-    tag: str  # BDC tag: role name for S, "Artifact" for A
+    tag: str
     art_type: Optional[str] = None
     art_subtype: Optional[str] = None
 
@@ -105,7 +90,7 @@ def tag_page(
     next_mcid = 0
     cur: Optional[Owner] = None
     cur_frag: Optional[Fragment] = None
-    orig_stack: list[bool] = []  # True if the original MC was stripped
+    orig_stack: list[bool] = []
 
     def close() -> None:
         nonlocal cur, cur_frag
@@ -176,7 +161,7 @@ def tag_page(
             continue
         if name in TEXT_SHOW_OPS:
             claims = text_claims.get(i, [])
-            recolor = (color_overrides or {}).get(i)  # D34: (set ops, restore ops) around this operator
+            recolor = (color_overrides or {}).get(i)
             if recolor:
                 out.extend(recolor[0])
             if not claims:
@@ -215,7 +200,7 @@ def tag_page(
             i += 1
             continue
         if name in PAINT_OPS and name not in ("n",):
-            claims = text_claims.get(i)  # Do of a form XObject containing text
+            claims = text_claims.get(i)
             if claims:
                 major = Counter()
                 for c in claims:
@@ -271,7 +256,7 @@ def _split_text_op(op, name: str, claims: list[TextClaim], cm: OpCharMap):
     by_seq: dict[int, list[tuple[int, int, int]]] = {}
     for gi, (si, off, ln) in enumerate(cm.glyphs):
         by_seq.setdefault(si, []).append((gi, off, ln))
-    pieces: list[tuple[list, Owner, int]] = []  # (elements, owner, seq)
+    pieces: list[tuple[list, Owner, int]] = []
 
     def push(elem, owner: Owner, seq: int) -> None:
         if pieces and pieces[-1][1] == owner:
@@ -303,7 +288,7 @@ def _split_text_op(op, name: str, claims: list[TextClaim], cm: OpCharMap):
             push(pikepdf.String(data[start:]), run_owner, run_seq)
             cur_owner = run_owner
         else:
-            push(elem, cur_owner, 10**9)  # kerning number: stays with current piece
+            push(elem, cur_owner, 10**9)
     out = []
     for idx, (elems, owner, seq) in enumerate(pieces):
         if name == "TJ":

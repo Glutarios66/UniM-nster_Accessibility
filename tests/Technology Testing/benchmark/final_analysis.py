@@ -1,8 +1,3 @@
-"""Endauswertung nach PROTOCOL.md: Vorher/Nachher auf dev, Hauptvergleich (Holdout und dev+Holdout), Router-Oracle/Regret,
-Kontrolle "keine Verschlechterung", Varianten, erweiterter Satz ohne KI, Nutzung von llm_refine, Kosten.
-
-uv run --with scipy --with pyyaml python final_analysis.py  ->  results/final.json
-"""
 from __future__ import annotations
 
 import json, statistics as st

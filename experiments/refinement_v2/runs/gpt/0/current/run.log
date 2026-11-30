@@ -1,0 +1,47 @@
+2026-11-23 19:13:27,170 WARNING fontTools.subset: FFTM NOT subset; don't know how to subset; dropped
+run run-16e1e2bd1861  status=partial  pipeline=/Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/current.yaml  (138.097s)
+  selected pipeline: /Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/current.yaml (explicit)
+  technologies:
+    PDF parsing                     pikepdf_parser
+    Text recovery (OCR)             rapidocr
+    Layout & feature extraction     pdfminer_grounded
+    Document structure analysis     llm_refine
+    Document structure analysis     tableformer_tables
+    Document structure analysis     genai_tables
+    Semantic tagging & enrichment   rule_semantics
+    Semantic tagging & enrichment   contrast_repair
+    Semantic tagging & enrichment   formula_recognition
+    Semantic tagging & enrichment   genai_alt_text
+    Semantic tagging & enrichment   genai_long_description
+    Semantic tagging & enrichment   navigation_links
+    Semantic tagging & enrichment   word_spaces
+    Structure tree construction     pikepdf_struct_writer
+    Structure tree construction     conformance_gate
+    Validation                      structural_checks
+    Validation                      verapdf
+  GenAI: used, 27 calls, gemma-4-31B-it, 0.0290 credits (external transmission allowed: True)
+  [         ok] parse         pikepdf_parser            0.15s  13 pages, PDF 1.4, tagged=False, scanned_pages=1, category=mixed
+  [         ok] text_recovery rapidocr                 10.22s  rapidocr: OCR on 1 pages, 23 words; skipped []
+  [         ok] layout        pdfminer_grounded         0.22s  2190 spans, 437 lines, 199 graphics
+  [         ok] structure     llm_refine               48.79s  blocks_sent=158, role_changes=26, role_rejected_low_conf=0, unknown_ids=0, pages_reordered=0, orders_rejected=
+  [         ok] structure     tableformer_tables       13.98s  accepted=1, detected=1, ocr_pages=1, seconds=14.0
+  [    partial] structure     genai_tables             30.60s  accepted=5, candidate_pages=10, page_errors=1, pages_sent=9, proposals=7, replaced=2
+  [         ok] enrich        rule_semantics            0.18s  lang=en (detected:lingua), title_source=docinfo, alt_from_caption=2, alt_missing=6
+  [    skipped] enrich        genai_title               0.00s  title from docinfo; nothing to do
+  [         ok] enrich        contrast_repair           2.98s  pages_changed=2, text_groups_repaired=3
+  [         ok] enrich        formula_recognition      13.78s  boxes=7, formulas=6, unmatched_boxes=1, vlm=6, local=0, agree=0, disagree=0, not_formula=0, mathml=6, labels=5
+  [         ok] enrich        genai_alt_text            3.90s  figures=3, requested=3, alt_set=2, decorative=1, rejected=0, errors=0
+  [         ok] enrich        genai_long_description    6.34s  added_chart=1, added_flow=1, candidates=2
+  [         ok] enrich        navigation_links          0.01s  links=0 (refs: heading=0, figure=0, table=0; toc=0, url=0, email=0); existing_toc_links_checked=0, unresolved=
+  [    skipped] enrich        strikethrough             0.15s  no struck-out text
+  [         ok] enrich        word_spaces               0.00s  elements_checked=182, skipped_order=2
+  [         ok] write         pikepdf_struct_writer     0.42s  mode=rebuild, struct_elems=553, mcids=483, split_ops=3, conflicts=0
+  [         ok] write         conformance_gate          2.59s  PDF/UA-1 identification ADDED: veraPDF 1.30.0 ua1: 0 failed rules for the identified file. Covers machine-chec
+  [         ok] validate      structural_checks         0.04s  15 checks, 0 failed
+  [         ok] validate      verapdf                   0.00s  profile=ua1 compliant=True failed_rules=0 (gate run reused)
+  [    skipped] validate      ground_truth              0.00s  no ground truth available
+  requirements: pass=20 fail=0 warning=0 not_tested=1 unsupported=0 n/a=2
+  veraPDF: ran=True profile=ua1 compliant=True failed_rules=0   PDF/UA identification added: True
+  experimental WCAG3-inspired score (research metric, not a conformance level): 100.0
+  pdfeval (independent, deterministic part only): T=0.954 status=baseline_not_met integrity=passed failing=PER-08,UND-04,UND-09 (17.7s)
+  outputs copied to /Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/runs/gpt/0/current

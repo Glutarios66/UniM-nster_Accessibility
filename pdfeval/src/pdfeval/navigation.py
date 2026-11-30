@@ -1,17 +1,3 @@
-"""Navigationsprofil (informativ, nicht Teil von T/S/Q).
-
-Misst Navigationshilfen, die über die 43 Anforderungen hinaus auch sehenden Lesenden helfen:
-- **Querverweise** im Fließtext („Kapitel 3.2“, „Kap.9“, „Abbildung 4“, „Tabelle 2“, „Section 2“):
-  erkannt, auflösbar (eindeutiges Ziel im Dokument), verlinkt, Link zeigt auf die Zielseite;
-- **URLs und E-Mail-Adressen** im Text: erkannt, verlinkt;
-- **Inhaltsverzeichnis-Einträge** (Punktführer + Seitenzahl): erkannt, verlinkt;
-- **Lesezeichen:** vorhanden, Anzahl.
-
-Eigenständige Implementierung (keine Code-Teilung mit einem Remediation-System, ADR-0001). Präzision
-geht vor: Verweise mit Kontext „des/der/of“ („Kap. 7 des Antrags“) oder Aufzählungen mit fehlender
-Nummer gelten als *nicht auflösbar* (vermutlich anderes Dokument) und werden nicht als Lücke gezählt.
-"""
-
 from __future__ import annotations
 
 import re
@@ -93,7 +79,7 @@ def _covered(bb, links) -> Optional[Any]:
 
 
 def _visible_url(words: list[Word], i: int) -> tuple[list[str], int, int]:
-    """Sichtbare URL inkl. Zeilenumbruch. Liefert mögliche Lesarten: Bei „…-“ am Zeilenende sind beide Varianten
+    """Sichtbare URL inkl. Zeilenumbruch. Liefert mögliche Lesarten: Bei „...-“ am Zeilenende sind beide Varianten
     zulässig (Bindestrich gehört zur URL oder ist Silbentrennung); nach „.“ und „/“ wird angefügt."""
     raw = [words[i].text.strip().lstrip(LEAD)]
     j = i + 1
@@ -123,7 +109,7 @@ def _same_url(target: str, visible: str) -> bool:
         from urllib.parse import unquote
         u = unquote(u or "").strip().lower()
         if u.startswith("mailto:"):
-            u = u.split("?", 1)[0].strip()  # Betreff/CC sind kein Teil der Adresse
+            u = u.split("?", 1)[0].strip()
         u = re.sub(r"^https?://", "", u)
         u = re.sub(r"^www\.", "", u)
         return u.rstrip("/")
@@ -141,7 +127,7 @@ def navigation_profile(facts: DocumentFacts, role_of) -> dict[str, Any]:
     """role_of(elem) -> effective standard role (CheckContext.role)."""
     pages = facts.pages
     body = statistics.median([l.size for p in pages for l in p.lines if len(l.text) > 40] or [10.0])
-    # --- targets ------------------------------------------------------------------------------------
+    # targets
     head_pairs: list[tuple[str, int]] = []
     title_pairs: list[tuple[str, int]] = []
     for i in facts.doc_order():
@@ -154,7 +140,7 @@ def navigation_profile(facts: DocumentFacts, role_of) -> dict[str, Any]:
                 head_pairs.append((m.group(1), pg))
             if _norm(t):
                 title_pairs.append((_norm(t), pg))
-    if not head_pairs:  # ungetaggt: visuelle Überschriften (größer oder fett, kurz, nummeriert)
+    if not head_pairs:
         for p in pages:
             for l in p.lines:
                 if len(l.text) < 120 and (l.size >= 1.15 * body or l.bold) and (m := HEAD_NUM.match(l.text)):
@@ -204,7 +190,7 @@ def navigation_profile(facts: DocumentFacts, role_of) -> dict[str, Any]:
             kind, num, span, j = None, None, [w], i + 1
             rng = re.match(r"^(kap\.|kapitel|abb\.|abbildung|tab\.|tabelle|abschn\.|abschnitt)\s*\d{1,3}(?:\.\d{1,3})*\s*[-–—]\s*\d",
                            core, re.I)
-            if rng:  # „Kap.6-7“: Bereich ohne Einzelziel -> erkannt, nicht auflösbar
+            if rng:
                 xr["detected"] += 1
                 xr["not_resolvable"] += 1
                 i += 1
@@ -224,7 +210,7 @@ def navigation_profile(facts: DocumentFacts, role_of) -> dict[str, Any]:
                     j += 1
                 is_caption = (p.index, round(w.bbox[1], 1)) in caption_lines and i == 0
                 if (p.index, round(w.bbox[1], 1)) in caption_lines and re.search(r"[:.\-–—]$", span[-1].text):
-                    i = j  # „Abbildung 1:“ am Anfang der Bildunterschrift ist das Ziel selbst
+                    i = j
                     continue
                 xr["detected"] += 1
                 nxt = words[j].text.strip().lower() if j < len(words) else ""

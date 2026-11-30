@@ -5,8 +5,7 @@
 #
 #   BUDGET=20 PERIOD=30d ./create_key.sh          # Beispielwerte; Budget nach Kontingent wählen
 #
-# Hinweis Einheiten: uniGPT meldet seine Kosten selbst (1,0 je 1 Mio. Tokens, Live-Test 2026-11-04); das Budget zählt
-# diese Zahl (deploy/litellm/README.md, "Kosten bei uniGPT").
+# Einheiten: uniGPT meldet seine Kosten selbst (1,0 je 1 Mio. Tokens); das Budget zählt diese Zahl (deploy/litellm/README.md, "Kosten bei uniGPT").
 set -euo pipefail
 
 LITELLM_ENV="${LITELLM_ENV:-/etc/pdfa11y/litellm.env}"
@@ -15,7 +14,7 @@ URL="${LITELLM_ADMIN_URL:-http://127.0.0.1:4000}"
 MODELS="${MODELS:-unigpt/gemma-4-31B-it,unigpt/DeepSeek-V4-Flash}"
 BUDGET="${BUDGET:?BUDGET (Credits je Zeitraum) angeben, z. B. BUDGET=20}"
 PERIOD="${PERIOD:-30d}"
-RPM="${RPM:-}"                                   # optional: Anfragen je Minute für den Schlüssel
+RPM="${RPM:-}"
 
 set -a; . "$LITELLM_ENV"; set +a
 : "${LITELLM_MASTER_KEY:?LITELLM_MASTER_KEY fehlt in $LITELLM_ENV}"

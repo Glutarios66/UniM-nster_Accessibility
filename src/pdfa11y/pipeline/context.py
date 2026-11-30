@@ -1,5 +1,3 @@
-"""Execution context passed to every stage adapter."""
-
 from __future__ import annotations
 
 import logging
@@ -15,14 +13,14 @@ if TYPE_CHECKING:  # pragma: no cover
 @dataclass
 class StageContext:
     run_id: str
-    work_dir: Path  # run-specific output directory (versioned, never the source dir)
-    source_pdf: Path  # immutable original input
+    work_dir: Path
+    source_pdf: Path
     settings: "Settings"
-    working_pdf: Optional[Path] = None  # PDF the layout/writer stages operate on
-    output_pdf: Optional[Path] = None  # produced by the write stage
+    working_pdf: Optional[Path] = None
+    output_pdf: Optional[Path] = None
     ai: Optional["AIGateway"] = None
     logger: logging.Logger = field(default_factory=lambda: logging.getLogger("pdfa11y.run"))
-    shared: dict[str, Any] = field(default_factory=dict)  # cross-stage outputs (e.g. validation reports)
+    shared: dict[str, Any] = field(default_factory=dict)
     pipeline_name: str = ""
 
     def __post_init__(self) -> None:

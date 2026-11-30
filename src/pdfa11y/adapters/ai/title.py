@@ -1,19 +1,3 @@
-"""D65/D66: a descriptive document title from the first page's text when no usable title exists.
-
-Excerpts of books often have no metadata title, no heading and a running head that names only the authors
-("74 Baird") or is too short ("Chuj Country 19"). The rule-based chain (rule_semantics) then falls back to the file
-name. This step asks the LLM for a short title built from the page's own words and accepts it only if most of its
-content words occur in the page text (no invented topics). It runs only where the file name would be the title.
-
-D66 widens the scope in two steps, both grounded the same way:
-* ``replace``: the title is only a section or page label ("Contents", "12 Conclusion", a drop cap "T"; see
-  ``rule_semantics.generic_title``), so it is treated like a file name;
-* ``refine``: a short title (at most ``refine_max_words`` words) taken from display type on page 1 or from a running
-  head may be only the name of a series or periodical ("AMTLICHE BEKANNTMACHUNGEN", "wissen – leben") or a
-  metaphor. The model sees the candidate and either keeps it (``keep``) or returns a title that names the subject,
-  normally the candidate followed by the subject. Metadata titles set by the author are never touched.
-"""
-
 from __future__ import annotations
 
 import re
@@ -29,7 +13,7 @@ from pdfa11y.ir.models import DocumentIR, Evidence, Severity
 from pdfa11y.ports.stage import AdapterParams, Stage, StageAdapter, StageResult, StageStatus
 
 TITLE_VERSION = "title-1.0"
-GENERIC_VERSION = "title-1.1"  # D66: same system prompt plus a hint that the page's label alone is no title
+GENERIC_VERSION = "title-1.1"
 TITLE_SYSTEM = (
     "You write the document title for an accessible PDF: a short, specific title that names the topic of the text, "
     "as a screen-reader user would want to hear it when the document opens. " + P.UNTRUSTED + " Build the title from "
@@ -76,15 +60,15 @@ class RefineOut(TitleOut):
 
 
 class TitleParams(AdapterParams):
-    max_chars: int = 3000          # text of the first page sent to the model
+    max_chars: int = 3000
     max_words: int = 12
-    min_grounding: float = 0.6     # share of the title's content words that must occur in the page text
+    min_grounding: float = 0.6
     min_confidence: float = 0.5
-    sources: list[str] = Field(default_factory=lambda: ["filename"])  # title sources that may be replaced
-    replace_generic: bool = True       # D66: a section/page label ("Contents", "12 Conclusion") counts as no title
+    sources: list[str] = Field(default_factory=lambda: ["filename"])
+    replace_generic: bool = True
     refine_sources: list[str] = Field(default_factory=lambda: ["layout:cover-display-text",
                                                                "layout:running-header-footer"])
-    refine_max_words: int = 4          # D66: only short candidates may be a series name or a metaphor
+    refine_max_words: int = 4
     refine_max_title_words: int = 16
 
 
@@ -151,7 +135,6 @@ class GenAITitle(StageAdapter):
         if mode == "replace":
             hint = ""
             if src not in params.sources:
-                # D66: the page is labelled only "Contents", "12 Conclusion", ...: that label alone is rejected
                 hint = (f"The page is labelled {P.fence(cur)}; such a label alone is not a title. Name the subject "
                         "the page covers (for a table of contents: the topic its entries share).\n")
             user = (f"Document language: {md.lang or 'unknown'} (write the title in this language)\n" + hint +

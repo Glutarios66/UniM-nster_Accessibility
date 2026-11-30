@@ -1,32 +1,3 @@
-"""Stage 4b - Navigation enhancement (deterministic, no AI).
-
-Adds *invisible* navigation links that the source document lacks, without touching
-page content (the writer creates Link annotations with ``/Border [0 0 0]`` and no
-appearance stream, so the rendered pages stay pixel-identical):
-
-* **internal cross-references** - "Kapitel 3.2", "Abschnitt 2", "Abbildung 4",
-  "Abb. 4", "Tabelle 2", "Figure 3", "Table 1", "Section 2.1" ... -> the numbered
-  heading / the figure or table whose caption carries that number;
-* **table-of-contents entries** - TOC lines (TOCI, or lines with dot leaders and a
-  trailing page number) -> the heading with the same number or title;
-* **URLs and e-mail addresses** written as plain text -> URI / mailto links.
-
-TOC entries that the source already links are not linked again. The existing link is marked with the heading it
-belongs to (``nav_kind = "toc_existing"``); the writer checks its destination and corrects it when it misses the
-heading (other page, whole page, or not just above the heading; see ``pikepdf_writer._retarget_toc_links``).
-
-Precision before recall: a link is only created when the target is *unique*
-(exactly one heading with that number, exactly one caption "Abbildung 4"), the
-reference does not point into itself, the text is not already covered by an
-existing link, and the page is unrotated.  Every skipped candidate is counted and
-unresolved references are reported, so the decision is auditable.
-
-In *rebuild* mode the reference words are moved into a new ``Link`` element
-(``Reference > Link`` inside ``TOCI``, as ISO 32005 requires).  In *preserve*
-mode the existing tree is kept; the writer nests a ``Link`` (OBJR) into the
-existing element that owns the text.
-"""
-
 from __future__ import annotations
 
 import re
@@ -51,8 +22,6 @@ CAPTION_RE = {
     "figure": re.compile(r"^\s*(?:abbildung|abb\.|figure|fig\.|grafik)\s*(\d{1,3}(?:\.\d{1,3})*)\s*[:.\-–—]", re.I),
     "table": re.compile(r"^\s*(?:tabelle|tab\.|table)\s*(\d{1,3}(?:\.\d{1,3})*)\s*[:.\-–—]", re.I),
 }
-# D67: an element the structure stage already tagged as Caption names its figure/table by the number alone
-# ("FIGURE 4.10 James Gillray, ..."); for paragraphs the punctuation after the number stays required
 CAPTION_ROLE_RE = {
     "figure": re.compile(r"^\s*(?:abbildung|abb\.|figure|fig\.|grafik)\s*(\d{1,3}(?:\.\d{1,3})*)(?=[\s:.\-–—]|$)", re.I),
     "table": re.compile(r"^\s*(?:tabelle|tab\.|table)\s*(\d{1,3}(?:\.\d{1,3})*)(?=[\s:.\-–—]|$)", re.I),
@@ -62,8 +31,7 @@ EMAIL_RE = re.compile(r"^[\w.+-]+@[\w-]+(?:\.[\w-]+)+$")
 # dot leaders "...." or spaced ". . . ." (LaTeX \dotfill / tocloft)
 TOC_LEADER = r"(?:\.\s?){3,}"
 TOC_LINE_RE = re.compile(r"^\s*(?:(\d{1,3}(?:\.\d{1,3})*)\.?\s+)?(.+?)\s*(?:" + TOC_LEADER + r"|…+|\s{2,}|\t)\s*([0-9ivxlcdm]{1,6})\s*$", re.I)
-# TOCI entries with the page number first ("11 Die Universität Münster kurz vorgestellt"); the number is a page
-# number, not a section number, so the heading is matched by title only
+# TOCI entries with the page number first: matched by title only
 TOC_LEAD_ENTRY_RE = re.compile(r"^\s*[0-9ivxlcdm]{1,4}\s+(.+?)\s*$", re.I)
 SOURCE_ROLES = {Role.P, Role.LBODY, Role.LI, Role.TD, Role.TH, Role.TOCI, Role.SPAN, Role.NOTE, Role.QUOTE,
                 Role.CAPTION}
@@ -75,11 +43,9 @@ class NavigationParams(AdapterParams):
     cross_references: bool = True
     toc: bool = True
     urls: bool = True
-    max_existing_overlap: float = 0.3  # skip when an existing link covers this share of the candidate
-    url_slug_hyphen: bool = True  # join URLs broken at a hyphen inside slug paths (_slug_hyphen)
-    url_same_line: bool = True  # join a URL split into touching runs on one line (2026-11-20)
-    # D67: an existing link whose internal destination is not in this document (excerpt of a book) is led to the
-    # figure/table/section it names if that exists here, otherwise removed (its text stays, without a Link tag)
+    max_existing_overlap: float = 0.3
+    url_slug_hyphen: bool = True
+    url_same_line: bool = True
     dead_links: bool = True
 
 
@@ -107,7 +73,7 @@ def _norm(t: str) -> str:
 GLUED_RE = re.compile(r"^(kap\.|kapitel|abb\.|abbildung|tab\.|tabelle|abschn\.|abschnitt|fig\.|sec\.|sect\.|ch\.|chap\.)"
                       r"(\d{1,3}(?:\.\d{1,3})*)\.?([,;:)\]»“\"'!?]*)$", re.I)
 FRAG_RE = re.compile(r"^\d{1,2}\.?[,;:)\]]*$")
-EXTERNAL_NEXT = {"des", "der", "of"}  # "Kapitel 7 des Antrags", "Section 3 of the Act" -> another document
+EXTERNAL_NEXT = {"des", "der", "of"}
 ENUM_WORDS = {"und", "and", "bzw.", "oder", "or", "sowie", ",", "&"}
 
 
@@ -141,7 +107,7 @@ def _parse_reference(toks: list[TextSpan], i: int):
         frag = toks[j].text.strip()
         digits = re.match(r"^\d+", frag).group(0)
         num = num + digits
-        trail = frag[len(digits):]  # a trailing "." or "," ends the number
+        trail = frag[len(digits):]
         used.append(toks[j])
         j += 1
     return kind, num, used, j, word
@@ -173,8 +139,6 @@ def _enumerated_numbers(toks: list[TextSpan], j: int) -> list[str]:
 
 
 def _dead_link_target(pre: list[TextSpan], ltoks: list[TextSpan], targets: dict[str, dict[str, Element]]):
-    """D67: (kind, number, target) for the text of a dead link, read together with up to four preceding words:
-    "fig. 4.3" in the link, or "4.10" after "figs. 4.9 and"."""
     if not ltoks:
         return None
     window = pre + ltoks
@@ -198,8 +162,8 @@ def _dead_link_target(pre: list[TextSpan], ltoks: list[TextSpan], targets: dict[
     return None
 
 
-URL_CONT_RE = re.compile(r"^[a-z0-9][a-z0-9\-._~%?#=&+:/]*$")  # ASCII URL characters, lowercase start
-CONT_TLD_RE = re.compile(r"^[a-z]{2,6}(?:/[a-z0-9\-._~%?#=&+:/]*)?$")  # after "….": "de/event/4505/"
+URL_CONT_RE = re.compile(r"^[a-z0-9][a-z0-9\-._~%?#=&+:/]*$")
+CONT_TLD_RE = re.compile(r"^[a-z]{2,6}(?:/[a-z0-9\-._~%?#=&+:/]*)?$")
 PROSE = {"und", "oder", "sowie", "bzw", "auf", "unter", "über", "in", "im", "an", "am", "zu", "zum", "zur", "mit", "von",
          "the", "and", "or", "for", "to", "of", "at", "on", "via", "bei", "per", "ist", "sind", "wird", "werden"}
 
@@ -211,8 +175,8 @@ def _slug_hyphen(raw: str, cont: str) -> bool:
     """A line-end hyphen inside a slug path is part of the URL: the segment before the break already has two
     hyphen-joined words and the continuation consists of hyphen-joined words as well."""
     if "/" not in raw.split("//", 1)[-1]:
-        return False  # no path: a hyphen in a host name is not decided here
-    seg = raw.rsplit("/", 1)[-1][:-1]  # last path segment without the line-end hyphen
+        return False
+    seg = raw.rsplit("/", 1)[-1][:-1]
     words = seg.split("-")
     first = cont.strip("/").split("/", 1)[0].split("-")
     return (len(words) >= 3 and all(SLUG_WORD.match(w) for w in words)
@@ -223,12 +187,10 @@ def _join_wrapped_url(toks: list[TextSpan], i: int, slug: bool = True,
                       same_line: bool = True) -> tuple[list[TextSpan], str, int, bool]:
     """Join a URL broken at a line end. Returns (tokens, url, next_index, ambiguous).
 
-    * '…' + '.' at the line end + TLD-like start ('de/…')        -> joined (the dot belongs to the URL)
-    * '…/' + lowercase ASCII path that is not a prose word         -> joined
-    * '…-' + continuation                                          -> ambiguous: real hyphen ('behinderte-und-') or
-      typographic hyphenation ('meldeangelegen-heiten') cannot be told apart without fetching -> not linked,
-      except for slug paths (``_slug_hyphen``): the broken path segment already joins >= 2 words with hyphens and
-      the continuation does too ('referat-fuer-behinderte-und-' + 'chronisch-kranke-studierende') -> joined
+    * '...' + '.' at the line end + TLD-like start   -> joined
+    * '.../' + lowercase path that is no prose word  -> joined
+    * '...-' + continuation                          -> ambiguous (hyphen or hyphenation), not linked, except
+      slug paths where both parts already join words with hyphens (``_slug_hyphen``)
     """
     raw = toks[i].text.strip().lstrip(LEAD_PUNCT)
     used, j = [toks[i]], i + 1
@@ -237,12 +199,11 @@ def _join_wrapped_url(toks: list[TextSpan], i: int, slug: bool = True,
         prev = used[-1]
         new_line = abs(toks[j].bbox.cy - prev.bbox.cy) >= 0.5 * max(prev.font_size, 1) or toks[j].page != prev.page
         if not new_line:
-            # same line: a run that touches the URL without a space or word gap is part of it (the source split the
-            # URL into two text operators, e.g. "http://dx.doi.org/10." + "5772/intechopen.90696"; 2026-11-20)
+            # same line: a run touching the URL without a gap is part of it (URL split into two text operators)
             gap = toks[j].bbox.x0 - prev.bbox.x1
             glued = (gap <= 0.12 * max(prev.font_size, 1) and not prev.space_after and not prev.space_char_after
                      and not toks[j].space_char_before and nxt and not any(ch.isspace() for ch in toks[j].text))
-            core = nxt.rstrip(TRAIL_PUNCT)  # a run of punctuation alone ("." "," after the URL) is not part of it
+            core = nxt.rstrip(TRAIL_PUNCT)
             if same_line and glued and core and URL_CONT_RE.match(core):
                 raw += nxt
                 used.append(toks[j])
@@ -258,7 +219,7 @@ def _join_wrapped_url(toks: list[TextSpan], i: int, slug: bool = True,
         if raw.endswith(".") and CONT_TLD_RE.match(core):
             raw += nxt
         elif raw.endswith("/") and URL_CONT_RE.match(core) and re.search(r"[a-z]", core) and \
-                core.lower().strip("/") not in PROSE:  # "…/4505/" + "11" (a date) is not a continuation
+                core.lower().strip("/") not in PROSE:
             raw += nxt
         else:
             break
@@ -299,7 +260,7 @@ class NavigationLinks(StageAdapter):
                             "dead_link_retargeted", "dead_link_removed")}
         lang_de = (ir.metadata.lang or "").lower().startswith("de")
 
-        # ---- targets (unique only) -------------------------------------------------
+        # targets (unique only)
         def unique(pairs: list[tuple[str, Element]]) -> tuple[dict[str, Element], set[str]]:
             seen: dict[str, list[Element]] = {}
             for k, e in pairs:
@@ -419,7 +380,7 @@ class NavigationLinks(StageAdapter):
                                evidence=[Evidence(kind=f"nav_{kind}", value=uri or (target.id if target else None),
                                                   detail=desc[:200])])
                 holder = src
-                if src.role == Role.TOCI:  # ISO 32005: TOCI > Reference > Link
+                if src.role == Role.TOCI:
                     holder = Element(id=f"navref{counter}", role=Role.REFERENCE, parent_id=src.id,
                                      pages=link.pages, bbox=link.bbox, text=link.text, source_adapter=self.name,
                                      provenance=[self.prov("rule:toci-reference")])
@@ -430,7 +391,7 @@ class NavigationLinks(StageAdapter):
                 holder.children.append(link.id)
             return True
 
-        # ---- TOC entries whose existing links the structure stage already placed under the TOCI ---------------
+        # TOC entries whose existing links the structure stage already placed under the TOCI
         if params.toc:
             annots = {a.id: a for pg in ir.pages for a in pg.annotations}
             for el in [e for e in ir.elements.values() if e.role == Role.TOCI and e.text]:
@@ -459,7 +420,6 @@ class NavigationLinks(StageAdapter):
                     c["toc_existing_checked"] += 1
                     used.update(r.ref_id for r in el.content if r.kind == "span")
 
-        # ---- footnote marks -> their Note (D55; the structure stage recorded the mark) -------------------------
         if mode == "rebuild":
             owner_of = {r.ref_id: e for e in ir.elements.values() if e.role in SOURCE_ROLES and e.role != Role.NOTE
                         for r in e.content if r.kind == "span"}
@@ -468,8 +428,6 @@ class NavigationLinks(StageAdapter):
                 mark = spans_by_id.get(note.attributes["footnote_mark"])
                 src = owner_of.get(note.attributes["footnote_mark"])
                 if mark is not None and src is None:
-                    # D63: the source already links the mark (publisher's footnote link, 01030000000001.pdf): keep
-                    # that Link and connect it with the Note by /Ref in both directions
                     link = next((e for e in ir.elements.values() if e.role == Role.LINK
                                  and any(r.ref_id == mark.id for r in e.content)), None)
                     if link is not None:
@@ -492,11 +450,10 @@ class NavigationLinks(StageAdapter):
                 if make_link(src, [mark], "footnote", target=note, num=note.attributes.get("footnote_number")):
                     link = next((e for e in ir.elements.values() if e.role == Role.LINK
                                  and any(r.ref_id == mark.id for r in e.content)), None)
-                    if link is not None:  # the writer sets /Ref in both directions (PDF/UA-2 8.2.5.14)
+                    if link is not None:
                         link.attributes["ref_ids"] = [note.id]
                         note.attributes.setdefault("ref_ids", []).append(link.id)
 
-        # ---- D67: existing links whose internal destination is not in this document ------------------------
         if mode == "rebuild" and params.dead_links:
             annots_by_id = {a.id: a for pg in ir.pages for a in pg.annotations}
             for link in [e for e in ir.elements.values() if e.role == Role.LINK and e.source_adapter != self.name]:
@@ -540,7 +497,7 @@ class NavigationLinks(StageAdapter):
                                 features={"link": link.id, "text": link.text[:80], "annotations": [a.id for a in al],
                                           "dest": al[0].dest})
 
-        # ---- scan source elements ---------------------------------------------------
+        # scan source elements
         for el in list(ir.elements.values()):
             if el.role not in SOURCE_ROLES or not el.content:
                 continue
@@ -548,8 +505,7 @@ class NavigationLinks(StageAdapter):
                     if r.kind == "span" and r.ref_id in spans and not spans[r.ref_id].invisible]
             if not toks:
                 continue
-            # (1) TOC entries, line by line (structure analysis may merge several entries into one P):
-            #     each entry line becomes one link to the heading with the same number or title
+            # (1) TOC entries line by line: each becomes one link to the heading with the same number or title
             if params.toc and el.id not in caption_ids:
                 toc_hit = False
                 for line in _lines(toks):
@@ -562,7 +518,7 @@ class NavigationLinks(StageAdapter):
                     t = t or head_by_title.get(_norm(title))
                     if t is not None and t.id != el.id and not any(s.id in used for s in line):
                         if mark_existing_toc_link(line, t):
-                            toc_hit = True  # the TOC entry is handled; no cross-reference scan of it
+                            toc_hit = True
                             continue
                         toc_hit = make_link(el, line, "toc", target=t) or toc_hit
                 if toc_hit:
@@ -579,9 +535,9 @@ class NavigationLinks(StageAdapter):
                     if _range_context(toks, j):
                         c["range_reference"] += 1
                     elif _external_context(toks, j):
-                        c["external_reference"] += 1  # "Kap. 7 des Antrags"
+                        c["external_reference"] += 1
                     elif extra and any(n not in targets[kind] for n in extra):
-                        c["external_reference"] += 1  # "Kap. 7 und 12" (no 12 here)
+                        c["external_reference"] += 1
                     else:
                         t = targets[kind].get(num)
                         if t is None:

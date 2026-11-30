@@ -1,0 +1,44 @@
+run run-f97140f34ead  status=partial  pipeline=/Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/without_llm.yaml  (11.442s)
+  selected pipeline: /Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/without_llm.yaml (explicit)
+  technologies:
+    PDF parsing                     pikepdf_parser
+    Layout & feature extraction     pdfminer_grounded
+    Document structure analysis     rule_based
+    Document structure analysis     genai_tables
+    Semantic tagging & enrichment   rule_semantics
+    Semantic tagging & enrichment   genai_title
+    Semantic tagging & enrichment   contrast_repair
+    Semantic tagging & enrichment   genai_alt_text
+    Semantic tagging & enrichment   genai_long_description
+    Semantic tagging & enrichment   navigation_links
+    Semantic tagging & enrichment   word_spaces
+    Structure tree construction     pikepdf_struct_writer
+    Structure tree construction     conformance_gate
+    Validation                      structural_checks
+    Validation                      verapdf
+  GenAI: used, 2 calls, gemma-4-31B-it, 0.0002 credits (external transmission allowed: True)
+  [         ok] parse         pikepdf_parser            0.09s  4 pages, PDF 1.7, tagged=True, scanned_pages=0, category=born_digital
+  [    skipped] text_recovery rapidocr                  0.00s  condition 'needs_ocr' false (pages needing OCR: [])
+  [         ok] layout        pdfminer_grounded         0.10s  789 spans, 90 lines, 5 graphics
+  [         ok] structure     rule_based                0.04s  Artifact=6, Document=1, Figure=1, H1=1, H2=2, H3=2, H4=2, H5=1, H6=5, L=6, LBody=19, LI=19, Lbl=19, Link=1, P=
+  [    skipped] structure     tableformer_tables        0.00s  no OCR pages
+  [         ok] structure     genai_tables              0.23s  candidate_pages=0
+  [         ok] enrich        rule_semantics            0.05s  lang=de (detected:lingua), title_source=layout:cover-display-text, alt_from_caption=0, alt_missing=1
+  [         ok] enrich        genai_title               0.68s  title set: 'Amtliche Bekanntmachungen: Richtlinie für die Vergabe von No' (grounding 1.00)
+  [         ok] enrich        contrast_repair           1.12s  no low-contrast text
+  [    skipped] enrich        formula_recognition       4.16s  no formula matched (0 detected boxes)
+  [         ok] enrich        genai_alt_text            1.16s  figures=1, requested=1, alt_set=1, decorative=0, rejected=0, errors=0
+  [         ok] enrich        genai_long_description    0.00s  candidates=0
+  [         ok] enrich        navigation_links          0.00s  links=0 (refs: heading=0, figure=0, table=0; toc=0, url=0, email=0); existing_toc_links_checked=0, unresolved=
+  [    skipped] enrich        strikethrough             0.04s  no struck-out text
+  [         ok] enrich        word_spaces               0.00s  elements_checked=40, actual_text_set=20, gaps_repaired=41, skipped_wide_gap=2, skipped_nested=1
+  [    partial] write         pikepdf_struct_writer     0.19s  mode=rebuild, struct_elems=100, mcids=258, split_ops=0, conflicts=0
+  [         ok] write         conformance_gate          2.29s  PDF/UA-1 identification ADDED: veraPDF 1.30.0 ua1: 0 failed rules for the identified file. Covers machine-chec
+  [         ok] validate      structural_checks         0.02s  15 checks, 0 failed
+  [         ok] validate      verapdf                   0.00s  profile=ua1 compliant=True failed_rules=0 (gate run reused)
+  [    skipped] validate      ground_truth              0.00s  no ground truth available
+  requirements: pass=19 fail=0 warning=0 not_tested=1 unsupported=0 n/a=3
+  veraPDF: ran=True profile=ua1 compliant=True failed_rules=0   PDF/UA identification added: True
+  experimental WCAG3-inspired score (research metric, not a conformance level): 100.0
+  pdfeval (independent, deterministic part only): T=0.9831 status=baseline_incomplete integrity=passed failing=UND-04 (11.8s)
+  outputs copied to /Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/runs/db2518/0/without_llm

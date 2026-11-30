@@ -1,10 +1,3 @@
-"""Einmalige, vollständige Faktenextraktion aus einem beliebigen PDF.
-
-Alle Regeln arbeiten auf diesen Fakten ("test input").  Die Extraktion ist
-deterministisch: gleiche Datei -> gleiche Fakten (keine Zeitstempel, stabile
-Sortierung).
-"""
-
 from __future__ import annotations
 
 import hashlib
@@ -51,9 +44,7 @@ def text_of(obj: Any) -> Optional[str]:
             return None
 
 
-# ---------------------------------------------------------------------------
 # data classes
-# ---------------------------------------------------------------------------
 
 
 @dataclass
@@ -70,13 +61,13 @@ class Glyph:
     in_form: bool
     upright: bool
     seq: int
-    rotated: bool = False  # Grundlinie > ~3° gegen die Horizontale gedreht (aus der Textmatrix)
+    rotated: bool = False
 
 
 @dataclass
 class Paint:
     page: int
-    kind: str  # text|path|image
+    kind: str
     bbox: tuple[float, float, float, float]
     mcid: Optional[int]
     artifact: bool
@@ -116,13 +107,13 @@ class StructElem:
     idx: int
     objgen: Optional[tuple[int, int]]
     raw_role: str
-    role: Optional[str]  # resolved standard role
+    role: Optional[str]
     ns: Optional[str]
     role_error: Optional[str]
     parent: Optional[int]
     parent_ok: bool
     children: list[int] = field(default_factory=list)
-    kids: list[tuple] = field(default_factory=list)  # ("elem", idx) | ("mcid", page, mcid) | ("objr", objgen) | ("mcr_stream", ...)
+    kids: list[tuple] = field(default_factory=list)
     page: Optional[int] = None
     alt: Optional[str] = None
     actual_text: Optional[str] = None
@@ -161,7 +152,7 @@ class FormField:
     value: Optional[str]
     options: int
     aa: dict[str, dict]
-    widgets: list[tuple[int, int]]  # (page, annot index)
+    widgets: list[tuple[int, int]]
     widget_objgens: list[tuple[int, int]]
     appearance_states: list[str]
     as_state: Optional[str]
@@ -214,7 +205,7 @@ class PageFacts:
     warnings: list[str] = field(default_factory=list)
     # visible page area (CropBox within the MediaBox) in pdfminer coordinates; glyphs drawn outside it are not shown
     visible: Optional[tuple[float, float, float, float]] = None
-    offpage_artifact_glyphs: int = 0  # artifact glyphs outside the visible area, left out of glyphs/paints/lines (ADR-0021)
+    offpage_artifact_glyphs: int = 0
 
     def mcid_text(self) -> dict[int, str]:
         out: dict[int, str] = {}
@@ -357,9 +348,7 @@ class DocumentFacts:
         return "\n".join(out)
 
 
-# ---------------------------------------------------------------------------
 # pdfminer pass (glyphs, paints, marked content)
-# ---------------------------------------------------------------------------
 
 
 def _rgb(cs_name: Optional[str], ncomp: int, color: Any) -> Optional[tuple[float, float, float]]:
@@ -439,8 +428,6 @@ class _Device(PDFPageAggregator):
             vis = self.pf.visible
             if art and vis is not None and not (vis[0] - 1 <= (bb[0] + bb[2]) / 2 <= vis[2] + 1
                                                 and vis[1] - 1 <= (bb[1] + bb[3]) / 2 <= vis[3] + 1):
-                # ADR-0021: an artifact glyph outside the visible page area is neither shown nor read (ISO 32000-1
-                # 14.11.2: content outside the crop box is not displayed); it is left out like absent content
                 self.pf.offpage_artifact_glyphs += 1
                 return adv
             self.pf.glyphs.append(Glyph(self.pf.index, item.get_text(), bb, item.fontname or "", round(float(item.size), 2),
@@ -535,9 +522,7 @@ def _page_props(page: pikepdf.Page) -> dict:
     return out
 
 
-# ---------------------------------------------------------------------------
 # pikepdf pass (objects)
-# ---------------------------------------------------------------------------
 
 
 def _number_tree(node, depth=0) -> dict[int, Any]:
@@ -857,7 +842,7 @@ def extract(path: Path) -> DocumentFacts:
             interp = _Interp(rsrc, dev)
             try:
                 interp.process_page(mpage)
-            except Exception as exc:  # recorded, page facts remain partial
+            except Exception as exc:
                 pf.warnings.append(f"content interpretation error: {type(exc).__name__}: {exc}")
                 facts.errors.append(f"page {i}: content interpretation error {type(exc).__name__}")
             pf.lines = _lines(pf)
@@ -872,8 +857,8 @@ def extract(path: Path) -> DocumentFacts:
 
 
 def _visible_area(page: pikepdf.Page, mb: list[float], rot: int, w: float, h: float) -> tuple[float, float, float, float]:
-    """CropBox clipped to the MediaBox, in pdfminer's coordinates (origin at the MediaBox corner). For rotated pages
-    with a CropBox smaller than the MediaBox the whole page is taken (conservative: nothing is left out)."""
+    """CropBox clipped to the MediaBox in pdfminer coordinates; rotated pages with a smaller CropBox use the whole
+    page."""
     full = (0.0, 0.0, w, h)
     try:
         cb = [float(v) for v in page.obj.get("/CropBox", page.mediabox)]

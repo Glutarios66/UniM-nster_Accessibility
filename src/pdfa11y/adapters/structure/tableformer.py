@@ -1,18 +1,3 @@
-"""D72: table structure on OCR pages with TableFormer (IBM, MIT; through Docling, isolated environment, no GenAI).
-
-On a scanned page the ruling lines of a table are part of the image, so the rule-based detector (pdfplumber lines)
-finds nothing and the table ends up as one paragraph (Mietvertrag.pdf p. 33: "Verbrauchserfassung - Heizung und
-Warmwasser", 6 x 9 cells). Here Docling's layout model finds the tables of the OCR pages and TableFormer (accurate
-mode) their cells, with row/column spans and column/row header flags. Nothing of its text is used: every OCR text
-segment of pdfa11y (``tables.page_segments``) goes to the cell whose box holds its centre (or overlaps it most), and
-the table is built by the same checked code as the GenAI tables (D31): rows top to bottom, cells left to right, owners
-paragraphs/lists/headings, a drawn cue (a scanned page is one). Pages: those whose text is mostly an OCR layer
-(invisible text); born-digital pages keep the rule-based and GenAI table steps.
-
-Measured on Mietvertrag.pdf (34 scanned pages, macOS arm64): 12 s for all pages, 5 tables (p. 6, 7 twice, 11, 33);
-the ruled form of p. 27 was not taken for a table.
-"""
-
 from __future__ import annotations
 
 import time
@@ -31,10 +16,10 @@ HEADING_ROLES = {Role.H1, Role.H2, Role.H3, Role.H4, Role.H5, Role.H6}
 
 
 class TableFormerParams(GenAITablesParams):
-    min_ocr_share: float = 0.5   # a page counts as OCR page if at least this share of its text spans is invisible
+    min_ocr_share: float = 0.5
     min_rows: int = 2
     min_cols: int = 2
-    min_filled_cells: int = 4    # cells that receive text
+    min_filled_cells: int = 4
     timeout_s: int = 1200
 
 
@@ -74,9 +59,8 @@ def rows_from_tableformer(t: dict, segs: list[Segment]) -> tuple[list[list[CellO
     by_row: dict[int, list[dict]] = defaultdict(list)
     for c in t["cells"]:
         by_row[c["r"]].append(c)
-    # header cells by whole rows/columns: TableFormer flags single amounts ("670,00 Euro") as headers now and then.
-    # Column headers: the leading rows in which every cell is flagged; row headers: the first column when most of
-    # its cells below those rows are flagged
+    # headers by whole rows/columns (TableFormer sometimes flags single amounts): leading rows with every cell
+    # flagged are column headers, the first column is a row header if most of its cells are flagged
     head_rows = 0
     while head_rows < t["rows"] - 1 and by_row.get(head_rows) and all(c["col_header"] for c in by_row[head_rows]):
         head_rows += 1
@@ -114,9 +98,9 @@ class TableFormerTables(GenAITables):
     uses_genai = False
     deterministic = True
     Params = TableFormerParams
-    owner_roles = OWNER_ROLES | HEADING_ROLES  # a table's header bar on a scan is often taken for a heading
+    owner_roles = OWNER_ROLES | HEADING_ROLES
     table_source = "tableformer"
-    check_geometry = False  # the cell grid comes from the model
+    check_geometry = False
 
     def run(self, ir: Optional[DocumentIR], ctx, params: TableFormerParams) -> StageResult:  # type: ignore[override]
         assert ir is not None

@@ -1,23 +1,3 @@
-"""GenAI table structure (hybrid): an LLM groups the text segments of a page into table cells (D31).
-
-The rule-based detector only finds tables whose cells are drawn with lines in both directions (pdfplumber
-``lines``). Here the LLM receives the page's text segments (words of a line, split at large gaps) with IDs and
-positions and answers with tables whose cells list segment IDs; it cannot introduce text. A proposal becomes a Table
-only if every check below passes; otherwise the structure stays as the rules left it.
-
-* IDs exist and are used once; >= 2 rows and >= 2 columns; confidence >= ``min_confidence``; at least one data cell
-  (not every cell a header).
-* Geometry: rows run top to bottom, cells of a row left to right without horizontal overlap.
-* Owners: all segments belong to paragraphs or list parts (P, Span, LI, Lbl, LBody), never to headings, links,
-  captions, figures or artifacts - or all of them to one existing Table (see below).
-* A drawn cue: a ruling line or fill that spans >= ``min_rule_coverage`` of the table width inside it, or a
-  caption "Table/Tabelle N" next to it, or the table lies in a raster image (scanned page). In the experiment of
-  2026-11-12 (technology-benchmark.md 14) this kept all 5 reference tables of GPT.pdf and removed the one false
-  positive (a two-column link list without lines).
-* An existing (rule) table is restructured only if the proposal covers exactly its text and has the same number of
-  rows, and every header position of the rule version stays a header: then only header cells and merged cells change.
-"""
-
 from __future__ import annotations
 
 import re
@@ -63,14 +43,12 @@ class PageTablesOut(BaseModel):
 
 class GenAITablesParams(AdapterParams):
     min_confidence: float = 0.7
-    min_rule_coverage: float = 0.6  # a drawn line/fill must span >= 60 % of the table width
+    min_rule_coverage: float = 0.6
     caption_distance_pt: float = 40.0
-    segment_gap: float = 1.2  # split a line into segments at gaps > 1.2 x font size
-    use_image: bool = False  # the experiment found the page image unnecessary for gemma-4 (TB 14)
+    segment_gap: float = 1.2
+    use_image: bool = False
     replace_existing: bool = True
     max_pages: int = 60
-    # cue first (2026-11-13, L-OPS-09): a side-by-side page is sent only if a ruling line or fill spans >= 60 % of
-    # one of its side-by-side text bands within this vertical distance; the cue check after the call is unchanged
     cue_first: bool = True
     cue_band_tolerance_pt: float = 14.0
 
@@ -128,10 +106,6 @@ def _band_has_cue(page, bands: list[list[Segment]], coverage: float, tol: float)
 
 def _candidate_pages(ir: DocumentIR, gap: float, params: Optional["GenAITablesParams"] = None,
                      counts: Optional[dict] = None) -> list[int]:
-    """Pages worth a call: an existing Table, a table caption, a scanned page with an OCR text layer (OCR lines
-    rarely span several cells), or >= 3 heights at which >= 2 text segments stand side by side (whether the layout
-    stage built one line or several there). With ``cue_first`` the last kind is sent only if a drawn cue lies at one
-    of those heights: without one, any proposal would be rejected after the call anyway (L-OPS-09)."""
     out = []
     table_pages = {p for e in ir.elements.values() if e.role == Role.TABLE for p in _el_pages(ir, e)}
     for p in ir.pages:
@@ -203,8 +177,6 @@ class GenAITables(StageAdapter):
         counts: dict[str, int] = defaultdict(int)
         pages = _candidate_pages(ir, params.segment_gap, params, counts)[: params.max_pages]
         counts["candidate_pages"] = len(pages)
-        # Requests are built from the page text and image only, which _apply never changes, so all of them are
-        # prepared first, sent in parallel (PDFA11Y_AI_CONCURRENCY) and applied in page order (D45).
         prepared: list[tuple[int, list[Segment], AIRequest]] = []
         for pi in pages:
             segs = page_segments(ir, pi, params.segment_gap)
@@ -221,7 +193,7 @@ class GenAITables(StageAdapter):
                             max_tokens=8000, prompt_version=P.TABLES_VERSION)
             prepared.append((pi, segs, req))
         if prepared:
-            gw.provider("llm")  # resolve the provider once, before any thread uses it
+            gw.provider("llm")
         results = call_all(lambda r: gw.call("llm", r, PageTablesOut, stage="structure"),
                            [r for _, _, r in prepared], stop_on=(AIUnavailable, AIBudgetExceeded))
         for (pi, segs, req), res in zip(prepared, results):
@@ -231,7 +203,7 @@ class GenAITables(StageAdapter):
                 ir.add_issue("structure.genai_budget_reached", f"{res}; table structure stopped at page {pi + 1}",
                              Severity.WARNING, stage="structure", requirement_ids=["PER-13"])
                 break
-            if isinstance(res, NotSent):  # cannot precede a stop result; kept as a guard
+            if isinstance(res, NotSent):
                 break
             if isinstance(res, AIError):
                 counts["page_errors"] += 1
@@ -257,16 +229,12 @@ class GenAITables(StageAdapter):
         return StageResult(ir=ir, status=status, counts=c, usage=_usage(gw, start),
                            summary=", ".join(f"{k}={v}" for k, v in sorted(c.items())))
 
-    # ------------------------------------------------------------------------------------------------------------
-    owner_roles = OWNER_ROLES  # roles whose text may become table cells
+    owner_roles = OWNER_ROLES
     table_source = "genai"
     check_geometry = True
 
     @staticmethod
     def _normalise(rows: list[list[CellOut]], by_id: dict) -> tuple[list[list[CellOut]], Optional[str], int]:
-        """D72: a segment repeated in the next cell of the same row is one cell spanning both columns (a header over
-        two columns, "Energieverbrauchskennwert" on Mietvertrag.pdf p. 33, rejected the whole table before); a segment
-        repeated elsewhere stays in its first cell. Unknown ids are dropped when they are at most 10 % of all ids."""
         ids = [i for row in rows for c in row for i in c.ids]
         unknown = [i for i in ids if i not in by_id]
         if ids and len(unknown) > 0.1 * len(ids):
@@ -307,8 +275,7 @@ class GenAITables(StageAdapter):
         if not any(cell.ids and not cell.header for _, _, cell in placed):
             return "rejected", "no data cell (every cell marked as header)"
         bbox = BBox.union_all([by_id[i].bbox for i in used])
-        # geometry: rows top to bottom, cells left to right (a model that predicts the cell grid itself, TableFormer,
-        # skips this check: text running over several header cells would fail it)
+        # geometry check (skipped for TableFormer, which predicts the grid itself)
         centers = [] if self.check_geometry else None
         for r, row in enumerate(rows if centers is not None else []):
             boxes = [BBox.union_all([by_id[i].bbox for i in c.ids]) for c in row if c.ids and c.rowspan <= 1]
@@ -327,7 +294,7 @@ class GenAITables(StageAdapter):
                     owner[ref.ref_id] = el
         tables = {self._table_of(ir, el) for el in owner.values()}
         tables.discard(None)
-        if tables:  # existing table: restructure only
+        if tables:
             if len(tables) > 1 or any(el.role not in (Role.TH, Role.TD) for el in owner.values()):
                 return "rejected", "overlaps an existing table only partly"
             if not params.replace_existing:
@@ -370,7 +337,6 @@ class GenAITables(StageAdapter):
                 return "table caption"
         return None
 
-    # ------------------------------------------------------------------------------------------------------------
     def _new_id(self, ir: DocumentIR) -> str:
         n = len(ir.elements)
         while f"gt{n}" in ir.elements:

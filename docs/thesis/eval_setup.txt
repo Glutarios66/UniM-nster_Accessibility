@@ -1,0 +1,184 @@
+% Abschnitt 5.1 "Evaluation Setup" mit 5.1.1 Test Dataset, 5.1.2 Evaluation Metrics, 5.1.3 Procedure.
+% Quellen: tests/Technology Testing/benchmark/final_eval.py (Konfigurationen, Reihenfolge, Budget), results/e25_final/
+% (environment.json, summary.json, runs.csv), corpus statistics computed with pikepdf/pypdfium2 on 2026-11-26,
+% PROTOCOL.md (Vergleichsregel, Statistik), docs/evaluation.md.
+% Platzhalter [[...]] werden nach Abschluss von E25 ersetzt.
+
+\section{Evaluation Setup}
+\label{sec:ev-setup}
+
+\subsection{Test Dataset}
+\label{sec:ev-dataset}
+
+The evaluation uses 44 documents (Table~\ref{tab:ev-dataset}). Fourteen of them are the \emph{main documents} that
+accompanied the whole project: two university brochures, a university magazine, an information sheet on
+plagiarism, four official notices (\emph{Amtliche Bekanntmachungen}), a project report, an international code list, a
+synthetic test document with formulas, tables, forms and a scanned page, and three small example files. They have 213 pages in total, between
+1 and 47 per document. Eleven of them already carry a structure tree, but most of these trees are partial, empty or
+detached from the page content; six documents contain pages without a text layer. The other 30 documents are
+\emph{excerpts}: single pages taken from longer publications, many of them with two columns, footnotes, figures with
+captions or formulas. They come from a collection of 200 such pages in the project repository
+(\texttt{opendataloader\_pdfs}, file names \texttt{0103\ldots}); where these pages were originally published is not
+documented. None of them is tagged.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}lrrX@{}}
+    \toprule
+    Part & Files & Pages & Use \\
+    \midrule
+    Main documents & 14 & 213 & All comparisons; 11 with an existing structure tree, 6 with pages without a text layer \\
+    Excerpts & 30 & 30 & Pipeline comparison; one page each, untagged, PDF 1.4--1.7 \\
+    Third-party references & 4 & 52 & Tagged versions of four main documents made by a third party; reference for
+      roles, headings and reading order, and controls for the preservation of good tags \\
+    Variants & 6 & 33 & Two main documents rendered as clean and noisy scans (300\,dpi) and two converted to PDF~2.0;
+      the text of the digital version is known \\
+    \bottomrule
+  \end{tabularx}
+  \caption[Test dataset]{Test dataset of the final measurement. The 44 main documents and excerpts are the corpus of
+    every comparison; references and variants answer specific questions.}
+  \label{tab:ev-dataset}
+\end{table}
+
+Two further groups answer specific questions. For four main documents a version tagged by a third party exists. These
+versions serve as a structural reference, and they are also processed themselves to check that good existing tags are
+not destroyed. Six \emph{variants} were derived from two main documents: page renderings at 300\,dpi with and without
+added noise, rotation and compression, and copies converted to PDF~2.0. They are rendered images, not paper scans.
+
+The dataset has two properties that limit what the results can show. First, it is an opportunistic collection, not a
+random sample of university documents. Second, and more important, development and evaluation were not separated. The
+pipelines were refined on these documents until the end of the project: several of the rules described in Chapter~4
+were introduced because one of these documents failed. An earlier benchmark (7--8~November~2026) kept eight documents
+aside as a holdout set, but this separation was not maintained in the later refinements. The results therefore describe
+how well the artifacts handle the kind of documents they were developed on. How they perform on unseen documents was
+not evaluated.
+
+All 44 documents and their variants were processed with the university's model service uniGPT with the consent of
+the author, given on 4~November~2026 for the main documents and on 26~November~2026 for the excerpts. No other external
+service received document content.
+
+\subsection{Evaluation Metrics}
+\label{sec:ev-metrics}
+
+Table~\ref{tab:ev-metrics} lists the metrics. They fall into three groups, ordered by their independence from the
+author's own code.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}lXl@{}}
+    \toprule
+    Metric & Definition & Source \\
+    \midrule
+    \multicolumn{3}{@{}l}{\emph{Independent of both artifacts}} \\
+    veraPDF compliance & Output passes all machine-checkable rules of PDF/UA-1 (PDF~1.x) or PDF/UA-2 (PDF~2.0);
+      number of failed rules & veraPDF 1.30.0 \\
+    Reference metrics & Role macro-F1, heading F1 and reading order (similarity of the word sequence of the
+      structure tree) against the third-party tagged version & \texttt{score\_reference.py} \\
+    OCR word F1 & Word F1 and umlaut recall of the text layer of a scan variant against the digital original &
+      text of the digital version \\
+    \midrule
+    \multicolumn{3}{@{}l}{\emph{Measured with the evaluation artifact}} \\
+    $T$, $S$, $Q$ & Technical score, semantic score and quality score $Q = 0.5\,T + 0.5\,S$, capped at 0.40 by a
+      failing blocker requirement or a failed integrity check (Section~\ref{sec:scoring}) & \texttt{pdfeval} 1.0.0 \\
+    Status & Conformance status over the 28 core requirements, from \emph{not met} to \emph{met plus}; per requirement
+      the assessment \emph{met}, \emph{minor} or \emph{not met} & \texttt{pdfeval} \\
+    Integrity & No visible word lost and no page image changed beyond the tolerance, compared with the original &
+      \texttt{pdfeval} \\
+    \midrule
+    \multicolumn{3}{@{}l}{\emph{Cost}} \\
+    Runtime, memory & Wall time of a run; peak resident memory of the run process & \texttt{/usr/bin/time} \\
+    Stage time & Duration of each processing step & run manifest \\
+    Model use & Calls, output tokens and credits of uniGPT; credits are counted as the higher of the two figures that
+      uniGPT reports, as in the budget checks of both artifacts & run manifest, report \\
+    \bottomrule
+  \end{tabularx}
+  \caption[Evaluation metrics]{Evaluation metrics of the final measurement.}
+  \label{tab:ev-metrics}
+\end{table}
+
+\texttt{pdfeval} was used with catalogue~2.2.0, scoring configuration~1.6.0 and \texttt{DeepSeek-V4-Flash} as the
+semantic judge at depth \texttt{quick}, that is, one judgement per sampled item. The remediation generated content with
+\texttt{gemma-4-31B-it}, so judge and generator were different models.
+
+\paragraph{Comparing two configurations.} Two configurations are compared document by document with the rule of the
+benchmark protocol (\texttt{tests/Technology Testing/benchmark/PROTOCOL.md}), which applies its criteria in a fixed
+order: (1)~the run succeeds and the integrity check passes; (2)~the output is veraPDF-compliant; (3)~fewer failed
+veraPDF rules; (4)~higher $Q$, with differences below 0.005 counted as equal; (5)~a higher reference score; (6)~lower
+cost. The order puts hard failures before small score differences, so that a configuration cannot make up for a failed
+validation with a slightly better semantic score. In addition, wins and losses in $Q$ alone are counted with a
+tolerance of 0.02. This is about the spread of a single evaluation of the same document (Section~\ref{sec:ev-semantic}),
+so smaller differences on one document are not interpreted.
+
+\paragraph{Statistics.} Mean differences over documents are given with a 95\,\% bootstrap confidence interval
+(10\,000 resamples, seed 20261107) and tested with the exact Wilcoxon signed-rank test. With fewer than ten documents,
+only descriptive values are reported. Because the dataset is small and not a random sample, a significant test result
+means that a difference is consistent in direction across these documents; it does not estimate its size on other
+documents.
+
+\subsection{Procedure}
+\label{sec:ev-procedure}
+
+Table~\ref{tab:ev-configs} lists the configurations. The five pipelines of the remediation artifact build on each other:
+\texttt{baseline\_title} adds a generated title to \texttt{baseline}, \texttt{figures} adds generated alternative texts,
+and \texttt{hybrid} adds the LLM refinement of the structure, LLM table structure and formula recognition by a vision
+model. Comparing neighbouring pipelines therefore shows the effect of each group of GenAI tasks. \texttt{preserve} keeps
+an existing structure tree, and \texttt{auto} chooses one of the five for each document. Within \texttt{hybrid}, three
+ablations replace one GenAI task at a time with its rule-based or local counterpart.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}lXr@{}}
+    \toprule
+    Configuration & Description & Documents \\
+    \midrule
+    \texttt{baseline} & Rule-based structure, local OCR and formula recognition, no GenAI & 44 \\
+    \texttt{baseline\_title} & \texttt{baseline} + generated title where no usable title exists & 44 \\
+    \texttt{figures} & \texttt{baseline\_title} + generated alternative texts and long descriptions & 44 \\
+    \texttt{hybrid} & \texttt{figures} + LLM structure refinement, LLM tables, VLM formulas & 44 \\
+    \texttt{preserve} & Existing tags kept and repaired; refuses documents without usable tags & 44 \\
+    \texttt{auto} & Router chooses one of the five pipelines & 44 \\
+    \midrule
+    Five external tools & OpenDataLoader PDF writing the tagged PDF itself; OpenDataLoader, Docling, PaddleOCR layout
+      and DocLayout-YOLO providing the structure, written by the remediation artifact & 14 \\
+    \texttt{hybrid} with \texttt{gemma-3-27b-it} & Same pipeline with another generator model & 14 \\
+    Ablations of \texttt{hybrid} & Rule-based structure instead of LLM refinement; no LLM tables; local instead of VLM
+      formula recognition & [[ABL_DOCS]] \\
+    \texttt{auto} on variants and references & Scans, PDF~2.0 copies and the four third-party references & 10 \\
+    \bottomrule
+  \end{tabularx}
+  \caption[Configurations of the final measurement]{Configurations of the final measurement. External tools, the second
+    model and the ablation of the structure refinement were run on the 14 main documents; the table and formula
+    ablations on the documents where \texttt{hybrid} used these tasks.}
+  \label{tab:ev-configs}
+\end{table}
+
+Every configuration was run once per document, and every output was evaluated once, together with its original for
+the integrity check. The remediation runs were executed one after another with the stage cache switched off, so that
+runtimes can be compared. The evaluations ran in two parallel processes beside them. Outputs that were identical in
+content to an output of the same document that had already been evaluated (for example \texttt{figures} on a document
+without figures, which produces the same file as \texttt{baseline\_title}) reused that evaluation instead of being
+judged again. Identical outputs thus received identical scores; [[DEDUP]] of [[EVALS]] evaluations were reused in this
+way.
+
+Three conditions of the measurement need to be stated. First, the model service was slower than usual during part of
+the measurement: on the evening of 26~November, \texttt{gemma-4-31B-it} needed 60 to 250\,s per 1\,000 output tokens,
+against about 9\,s in earlier measurements. A short test request without document content was therefore sent before
+each GenAI run, and the run was postponed while the service needed more than 40\,s per 1\,000 tokens. The time limit of
+a single model request was raised from 120\,s to 900\,s for the measurement; one run that had failed under the lower
+limit was repeated. During the GenAI runs, the median of these test requests was 32\,s per 1\,000 tokens, about
+three times the usual value, so that the runtimes of GenAI steps are reported with this reservation
+(Section~\ref{sec:ev-cost}). In addition, \texttt{gemma-3-27b-it}, which was planned as a second generator and as a
+second judge, could not be reached during the whole measurement (HTTP~503); these two comparisons were dropped and are
+replaced by earlier results. Second, the budget for model use was fixed in advance at 10 credits, 2.2 for the
+remediation and 7.8 for the evaluation; [[BUDGET_NOTE]] Third, the measurement found one defect in the final code:
+on the synthetic test document, the table step for scanned pages leaves an empty section on page~13, which counts as a
+failure of a blocker requirement. For this document, the \texttt{baseline} output of 21~November~2026 was evaluated in
+the same way and used instead. It was produced by an earlier state of the code, which did not yet contain the table
+step and used PaddleOCR instead of RapidOCR for the scanned page; both values are kept in the result files, and the
+defect is listed among the limitations.
+
+All runs used the code of 26~November~2026 (commit \texttt{f1d78cc} with the changes documented up to D77), veraPDF
+1.30.0 and the author's laptop (Apple M3 Pro, 11 cores, 18\,GB memory, macOS 26.6). [[TOTALS]]

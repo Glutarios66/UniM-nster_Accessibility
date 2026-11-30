@@ -1,25 +1,3 @@
-"""Long descriptions for complex figures (D32): only facts on which two independent VLM readings agree.
-
-A short alt text says what a figure is; a Gantt chart, a data chart or a flowchart also carries details (periods,
-values, steps) that a blind reader cannot get from it. This step adds those details to the Figure's /Alt:
-
-1. **Kind** (one VLM call on the figure crop): ``grid`` (table image, Gantt chart, timeline matrix), ``chart``
-   (bar/line/pie values), ``flow`` (flowchart, process or relation diagram) or ``simple`` (photo, logo, icon,
-   illustration the short alt covers). ``simple`` or low confidence: nothing changes.
-2. **Two readings** of the facts with different framings, so that misreadings rarely coincide:
-   * grid: the figure cut into 4 and into 6 horizontal strips, the header rows repeated on top of every strip (the
-     VLM behind uniGPT sees each image at about 256 tokens; a whole Gantt chart is unreadable at that resolution);
-   * chart, flow: the crop with a small and with a larger margin.
-3. **Agreement:** a fact is kept only if both readings contain it (normalised text, numbers within 1 %). If the
-   figure has a text layer, its labels must also occur in that text.
-4. The description is composed by the code from the agreed facts (no free model text), in the document language,
-   and appended to the existing alt text; facts that did not agree are left out and the text says so.
-
-Measured before implementation (Abschlussbericht PerEpi p. 9, gemma-4-31B-it, one run each): whole image 0 of 23
-periods correct; 4 strips 18 correct + 1 invented row; 6 strips 17 correct; agreement of the two strip readings 16
-facts, all correct, none wrong (development-log 2026-11-13).
-"""
-
 from __future__ import annotations
 
 import io
@@ -55,7 +33,7 @@ def tidy(text: str) -> str:
 
 class KindOut(BaseModel):
     kind: str = "simple"
-    header_bottom: int = 0  # grid: y (0-1000 of the image height) where the header rows end
+    header_bottom: int = 0
     confidence: float = Field(ge=0, le=1, default=0.5)
 
 
@@ -104,11 +82,11 @@ class LongDescParams(AdapterParams):
     min_kind_confidence: float = 0.6
     min_facts: int = 3
     max_figures: int = 20
-    min_page_share: float = 0.08  # figures without a complex hint are considered from this share of the page area
+    min_page_share: float = 0.08
     strips: tuple[int, int] = (4, 6)
     render_px: int = 2400
     max_chars: int = 4000
-    extend_author_alt: bool = True  # preserve: append the details to an author's alt text (the author text stays)
+    extend_author_alt: bool = True
 
 
 def figure_box(ir: DocumentIR, el: Element) -> Optional[BBox]:
@@ -173,7 +151,7 @@ def strips(crop_png: bytes, n: int, header_bottom: int) -> list[bytes]:
     return out
 
 
-# --- agreement ------------------------------------------------------------------------------------------------
+# agreement
 
 def agree_grid(a: list[GridRow], b: list[GridRow]) -> tuple[list[tuple[str, list[GridField]]], int]:
     """Rows present in both readings with the fields whose values agree; also the number of facts dropped."""
@@ -211,12 +189,12 @@ def agree_flow(a: list[FlowEdge], b: list[FlowEdge]) -> tuple[list[FlowEdge], in
     kept = []
     for e in a:
         m = next((f for f in b if same(e.source, f.source) and same(e.target, f.target)), None)
-        if m is not None:  # direction only if both readings saw an arrow
+        if m is not None:
             kept.append(e.model_copy(update={"directed": e.directed and m.directed}))
     return kept, len(a) - len(kept)
 
 
-# --- the stage ------------------------------------------------------------------------------------------------
+# the stage
 
 class GenAILongDescription(StageAdapter):
     name = "genai_long_description"
@@ -319,7 +297,6 @@ class GenAILongDescription(StageAdapter):
         return StageResult(ir=ir, status=status, counts=c, usage=_usage(gw, start),
                            summary=", ".join(f"{k}={v}" for k, v in sorted(c.items())))
 
-    # ------------------------------------------------------------------------------------------------------------
     def _candidates(self, ir: DocumentIR, params: LongDescParams):
         for el in ir.elements.values():
             if el.role != Role.FIGURE or not el.alt or not el.pages or el.decorative:
@@ -355,7 +332,7 @@ class GenAILongDescription(StageAdapter):
             out = self._one(gw, P.LONGDESC_GRID_SYSTEM, P.LONGDESC_GRID_SCHEMA, GridOut,
                             context + f"\nStrip {k + 1} of {len(imgs)}.", img)
             for r in out.rows:
-                if r.label and not any(same(r.label, x.label) for x in rows):  # overlapping strips repeat a row
+                if r.label and not any(same(r.label, x.label) for x in rows):
                     rows.append(r)
         return rows
 
@@ -404,7 +381,7 @@ class GenAILongDescription(StageAdapter):
                     name, text = n.name.strip(), " ".join(n.text.split())
                     if not text or same(text, name):
                         return name.rstrip(" .;")
-                    if norm(text).startswith(norm(name)):  # the box text repeats its title
+                    if norm(text).startswith(norm(name)):
                         return text.rstrip(" .;")
                     return f"{name}: {text}".rstrip(" .;")
                 parts.append(heads[0] + " " + "; ".join(node(n) for n in nodes) + ".")

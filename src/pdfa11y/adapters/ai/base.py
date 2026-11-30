@@ -1,5 +1,3 @@
-"""Provider-independent ports for text LLMs and vision-language models."""
-
 from __future__ import annotations
 
 import abc
@@ -26,7 +24,16 @@ class AIRefusal(AIError):
 
 
 class AIOutputInvalid(AIError):
-    """Model output did not satisfy the JSON schema / grounding constraints."""
+    """Model output did not satisfy the JSON schema / grounding constraints.
+
+    A received but invalid response still consumes tokens and money. Keep its
+    metadata for the gateway; raw content is never copied into the call ledger.
+    """
+
+    def __init__(self, message: str, *, response: Optional[AIResponse] = None, retryable: bool = True):
+        super().__init__(message)
+        self.response = response
+        self.retryable = retryable
 
 
 @dataclass
@@ -38,10 +45,10 @@ class AIImage:
 
 @dataclass
 class AIRequest:
-    purpose: str  # e.g. "alt_text", "structure_refine", "page_structure", "semantic_eval"
+    purpose: str
     system: str
     user_text: str
-    schema: dict[str, Any]  # JSON schema of the expected object
+    schema: dict[str, Any]
     images: list[AIImage] = field(default_factory=list)
     max_tokens: int = 4000
     prompt_version: str = "1"
@@ -75,10 +82,9 @@ class AIResponse:
 
 class AIProvider(abc.ABC):
     name: str = "abstract"
-    local: bool = False  # True when no document data leaves the machine
-    # Coordinate convention the model follows reliably for image bounding boxes: "norm1000" (0-1000 of the image,
-    # origin top-left) or "pixels" (pixel coordinates of the image as sent). Live check 2026-11-08: Claude returned
-    # pixels although 0-1000 was requested; gpt-5.5, gemini-3.5-flash and gemma-4 followed 0-1000.
+    local: bool = False
+    # coordinate convention the model follows for image boxes: "norm1000" (0-1000, origin top-left) or "pixels"
+    # (Claude answers in pixels even when asked for 0-1000)
     bbox_units: str = "norm1000"
 
     def __init__(self, model: str, timeout_s: float = 120.0, max_retries: int = 3, **opts: Any):

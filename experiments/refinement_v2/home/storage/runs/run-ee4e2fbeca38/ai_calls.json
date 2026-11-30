@@ -1,0 +1,95 @@
+[
+ {
+  "time": "2026-11-23T17:49:14+00:00",
+  "role": "llm",
+  "stage": "structure",
+  "purpose": "structure_refine",
+  "provider": "unigpt",
+  "model": "gemma-4-31B-it",
+  "prompt_version": "refine-1.0",
+  "prompt_hash": "b8d7d5ac7083af80",
+  "content_hash": "ce3ec9df242e0211",
+  "images": 0,
+  "status": "ok",
+  "latency_s": 4.57,
+  "usage": {
+   "input_tokens": 1425,
+   "output_tokens": 509,
+   "reasoning_tokens": null,
+   "credits": 0.00020969,
+   "unigpt_reported_cost": 0.0006023000000000001
+  },
+  "cost_usd": null,
+  "params": {
+   "temperature": 0.0,
+   "max_tokens": 8000,
+   "response_format": "json_object"
+  },
+  "request_id": "chatcmpl-7251172d-b1b7-9ca7-ab85-404e2d4d7534",
+  "served_by": "gemma-4-31B-it",
+  "stop_reason": "stop",
+  "attempts": 1
+ },
+ {
+  "time": "2026-11-23T17:49:19+00:00",
+  "role": "llm",
+  "stage": "structure",
+  "purpose": "table_structure",
+  "provider": "unigpt",
+  "model": "gemma-4-31B-it",
+  "prompt_version": "tables-1.0",
+  "prompt_hash": "6d1efaa7673e2e4e",
+  "content_hash": "1867dd87655a0cd6",
+  "images": 0,
+  "status": "ok",
+  "latency_s": 5.473,
+  "usage": {
+   "input_tokens": 1704,
+   "output_tokens": 620,
+   "reasoning_tokens": null,
+   "credits": 0.00025256,
+   "unigpt_reported_cost": 0.0007232
+  },
+  "cost_usd": null,
+  "params": {
+   "temperature": 0.0,
+   "max_tokens": 8000,
+   "response_format": "json_object"
+  },
+  "request_id": "chatcmpl-264e983b-ac11-9bb1-8634-27f14bf3f291",
+  "served_by": "gemma-4-31B-it",
+  "stop_reason": "stop",
+  "attempts": 1
+ },
+ {
+  "time": "2026-11-23T17:49:31+00:00",
+  "role": "vlm",
+  "stage": "enrich",
+  "purpose": "alt_text",
+  "provider": "unigpt",
+  "model": "gemma-4-31B-it",
+  "prompt_version": "alt-1.1",
+  "prompt_hash": "dfedf72e5b123356",
+  "content_hash": "98294b656ef0a28b",
+  "images": 2,
+  "status": "ok",
+  "latency_s": 1.933,
+  "usage": {
+   "input_tokens": 963,
+   "output_tokens": 85,
+   "reasoning_tokens": null,
+   "credits": 0.00010027,
+   "unigpt_reported_cost": 0.0001633
+  },
+  "cost_usd": null,
+  "params": {
+   "temperature": 0.0,
+   "max_tokens": 2000,
+   "response_format": "json_object"
+  },
+  "request_id": "chatcmpl-d28cf68f-4bad-993d-bbc5-bcea6ff40e9b",
+  "served_by": "gemma-4-31B-it",
+  "stop_reason": "stop",
+  "attempts": 1
+ }
+]

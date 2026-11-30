@@ -1,5 +1,3 @@
-"""Interaktion, Navigation, Metadaten (PER-16 Formulare, PER-21, OPE-01–OPE-10, UND-07–UND-10, ROB-01, ROB-02)."""
-
 from __future__ import annotations
 
 import math
@@ -9,7 +7,7 @@ from pdfeval.checks.base import CheckContext, Finding, check, overlap
 
 M = "structural:pikepdf"
 M_JS = "static:script-analysis"
-HIDDEN_FLAGS = 0b100010  # Hidden (2) | NoView (32)
+HIDDEN_FLAGS = 0b100010
 PLACEHOLDER_TITLE = re.compile(r"^\s*(\(?anonymous\)?|untitled|unbenannt|ohne titel|document\d*|dokument\d*|title|titel|"
                                r"microsoft (word|powerpoint|excel) - .*|.*\.(docx?|pptx?|xlsx?|tex|indd|pdf|odt)|[0-9a-f]{16,})\s*$", re.I)
 
@@ -105,8 +103,6 @@ def title_not_placeholder(ctx: CheckContext, rule) -> list[Finding]:
     if PLACEHOLDER_TITLE.match(t):
         return [Finding("fail", f"Titel {t!r} ist ein Platzhalter", M)]
     if t.lower() == stem:
-        # v1.1.0 (ADR-0024): ein Dateiname, der nach dem Inhalt benannt ist ("Mietvertrag.pdf"), macht den richtigen
-        # Titel nicht zum Platzhalter: gleicht der Titel der sichtbaren Hauptüberschrift von S. 1, besteht er
         head = _main_heading(ctx)
         if head and _plain(head) == _plain(t):
             return [Finding("pass", f"Titel {t!r} entspricht dem Dateinamen und der sichtbaren Hauptüberschrift von "
@@ -353,8 +349,6 @@ def error_identification(ctx: CheckContext, rule) -> list[Finding]:
     req_re = re.compile(r"pflicht|required|erforderlich|obligatorisch|\*", re.I)
     for f in ctx.facts.fields:
         if f.flags & 2:
-            # 1.1.0: the required flag is exposed to AT; the label must make it perceivable, in /TU or visibly in the
-            # field's row. A visible "optional" contradicts the flag.
             row = _row_text(ctx, f)
             if req_re.search(f.tu or ""):
                 out.append(Finding("pass", "Pflichtfeld mit Hinweis im Label (/TU)", M, obj=f"Feld {f.name}", evidence=f.tu))
@@ -401,7 +395,7 @@ def widget_name_role_value(ctx: CheckContext, rule) -> list[Finding]:
         ok, _ = _field_label(ctx, f)
         if not ok:
             probs.append("kein zugänglicher Name")
-        if f.ft == "Btn" and not f.flags & 65536:  # checkbox / radio
+        if f.ft == "Btn" and not f.flags & 65536:
             if f.appearance_states and f.as_state and f.as_state not in f.appearance_states:
                 probs.append(f"Zustand /AS {f.as_state} ohne Erscheinungsbild")
             if f.appearance_states and f.as_state is None:

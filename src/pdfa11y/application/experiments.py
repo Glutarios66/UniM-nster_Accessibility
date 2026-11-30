@@ -1,18 +1,3 @@
-"""Experiment matrix: documents x pipelines x repeats -> comparable CSV/JSON + manifest.
-
-Spec (YAML)::
-
-    name: pilot-comparison
-    dataset:
-      manifest: fixtures/manifest.json   # ground truth + split labels
-      split: pilot                       # pilot | eval (held-out) | all
-      # or: files: [a.pdf, b.pdf]
-    pipelines: [baseline, auto, hybrid, image_first]
-    repeats: 1                           # >1 exposes variance of non-deterministic (AI) runs
-    concurrency: 2
-    options: {no_cache: false}
-"""
-
 from __future__ import annotations
 
 import csv

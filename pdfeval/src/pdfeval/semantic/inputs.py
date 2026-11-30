@@ -1,5 +1,3 @@
-"""Testeingaben je semantischer Aufgabe: nur die für die Regel nötigen Daten (Ausschnitt, Kontext, Tag, Text)."""
-
 from __future__ import annotations
 
 import re
@@ -18,16 +16,15 @@ class Item:
     item_id: str
     page: Optional[int]
     element: Optional[str]
-    data: str  # untrusted PDF-derived text (fenced in the prompt)
+    data: str
     images: list[bytes] = field(default_factory=list)
-    context_note: str = ""  # trusted description of what the data is
-    # deterministic verdict (rubric score, reason) when the data alone decides the item; set only where the rubric
-    # names the case explicitly, so no model call is needed (scoring.yaml semantic.prefilter)
+    context_note: str = ""
+    # fixed verdict (score, reason) when the data alone decides the item (scoring.yaml semantic.prefilter)
     prefilter: Optional[tuple[int, str]] = None
 
 
 # a heading that is only a number ("3.2", "IV.", "1)"): rubric OPE-06-S1 level 0 names exactly this case
-NUMBER_ONLY = re.compile(r"^\s*(?:(?:\d+[.)]?|(?:[IVXLC]{1,5}|[ivxlc]{1,5})[.)])\s*)+$")  # roman only with "." or ")"
+NUMBER_ONLY = re.compile(r"^\s*(?:(?:\d+[.)]?|(?:[IVXLC]{1,5}|[ivxlc]{1,5})[.)])\s*)+$")
 PLACEHOLDER_ALT_REASON = ("deterministisch: Platzhalter-Alternativtext (leer, Dateiname, 'Bild' o. Ä.) = Rubrikstufe 0, "
                           "ohne Modellaufruf")
 
@@ -142,7 +139,7 @@ def decorative_classification(ctx, params) -> list[Item]:
         area = p.width * p.height
         for k, x in enumerate(p.paints):
             if x.kind == "image" and x.artifact and (x.bbox[2] - x.bbox[0]) * (x.bbox[3] - x.bbox[1]) > 0.002 * area:
-                ocr = _ocr_text_over(ctx, p, x.bbox)  # 1.1.0: scanned page whose text is a tagged OCR layer
+                ocr = _ocr_text_over(ctx, p, x.bbox)
                 data = "Aktuelle Einstufung: Artefakt (dekorativ, für AT verborgen)"
                 note = "Bild: als Artefakt markiertes Bild."
                 if ocr:
@@ -191,10 +188,9 @@ OUTLINE_GROUPS = ("Document", "Part", "Art", "Sect", "Div", "Aside", "DocumentFr
 OUTLINE_HEADINGS = ("H", "H1", "H2", "H3", "H4", "H5", "H6", "Title")
 # shown with their text start, not expanded: a list, table or figure is one block of the grouping
 OUTLINE_SUMMARIZED = ("L", "Table", "Figure", "TOC")
-# content blocks (since PER-07-S1 1.1.0): without them the model saw only containers and judged paragraphs as missing
-# (01030000000066: Document > P · L · P · Div/Sect/Figure · P · Note · Note · P was shown as "Document > L > Div > Sect > Figure")
+# content blocks (PER-07-S1 1.1.0): without them the model saw only containers
 OUTLINE_BLOCKS = ("P", "BlockQuote", "Note", "Caption", "Code", "Formula", "Form", "Index", "Bibliography", "Lbl")
-OUTLINE_RUN_MAX = 3  # a longer run of sibling blocks with the same role is shortened to its first two and a count
+OUTLINE_RUN_MAX = 3
 
 
 def _outline(ctx: CheckContext, max_lines: int = 120) -> str:
@@ -233,7 +229,7 @@ def _outline(ctx: CheckContext, max_lines: int = 120) -> str:
         if shown:
             emit("  " * d + label(i, r))
         if r in OUTLINE_SUMMARIZED or (r in OUTLINE_BLOCKS and r != "BlockQuote"):
-            return  # the content of a list, table, figure or paragraph is not part of the grouping
+            return
         kids(e.children, d + 1 if shown else d)
 
     def kids(children: list[int], d: int) -> None:
@@ -281,15 +277,10 @@ def _pages_with(ctx: CheckContext, roles: set[str]) -> dict[int, list[int]]:
     return out
 
 
-# ADR-0026: PER-08-S1 1.3.0 / PER-10-S1 1.1.0 – Inhaltsverzeichnis-Seiten (01030000000016: Einträge als fehlende
-# Überschriften und fehlende Absätze bewertet)
 TOC_HINT = ("Ein Inhaltsverzeichnis (Kapiteltitel mit Seitenzahlen) gliedert nicht diese Seite: seine Einträge sind keine Überschriften und keine Absätze und fehlen nicht, wenn sie nicht als Überschrift oder P getaggt sind.")
 
 
 def _column_bounds(p) -> list[tuple[float, float]]:
-    """ADR-0026: Spalten des Satzspiegels einer Seite aus den Textzeilen (Zeilen unter 60 % der Seitenbreite): eine
-    Lücke von mindestens 6 pt, die keine dieser Zeilen überdeckt, trennt zwei Spalten. Weniger als 6 Zeilen: eine
-    Spalte."""
     W = p.width
     lines = [l for l in p.lines if l.text.strip() and l.artifact_ratio <= 0.5 and (l.bbox[2] - l.bbox[0]) < 0.6 * W]
     if len(lines) < 6 or W <= 0:
@@ -320,8 +311,7 @@ def heading_levels(ctx, params) -> list[Item]:
     hroles = {"H1", "H2", "H3", "H4", "H5", "H6", "H", "Title"}
     pages = _pages_with(ctx, hroles)
     for pi, idxs in sorted(pages.items()):
-        # Kontext: die letzte Überschrift jeder Ebene vor dieser Seite – sonst fehlt z. B. „2 Results“ (S. 1)
-        # für „2.1 Procedure“ (S. 2), und das Modell bemängelt eine fehlende Elternebene (erster uniGPT-Lauf).
+        # Kontext: letzte Überschrift jeder Ebene vor dieser Seite, damit keine Elternebene als fehlend gilt
         last: dict[str, str] = {}
         for qi, qidxs in sorted(pages.items()):
             if qi >= pi:
@@ -410,14 +400,13 @@ def table_headers(ctx, params) -> list[Item]:
 
 TABLE_CAPTION = re.compile(r"^\s*(table|tab\.?|tabelle)\s*\d+", re.I)
 LIST_MARKER = re.compile(r"^(?:[•·▪◦\-–*]|\(?[0-9]{1,3}[.)]?|\(?[a-zA-Z][.)]|[ivxIVX]{1,4}[.)])$")
-GRID_SHORT_SEGMENT = 30  # characters
+GRID_SHORT_SEGMENT = 30
 PAGES_PER_ITEM = 4
 
 
 def _grid_bands(ctx: CheckContext, page) -> list[str]:
-    """Text bands of a page in which >= 2 text segments stand side by side (gap > 1.2 x font size) outside any
-    Table element: the visible signature of a table whose cells are not tagged. Invisible OCR text counts, artifacts
-    do not. Own method of pdfeval (glyph geometry + structure tree); it only selects pages for the model."""
+    """Text bands with >= 2 segments side by side (gap > 1.2 x font size) outside any Table: untagged table cells.
+    OCR text counts, artifacts do not. Only selects pages for the model."""
     glyphs = []
     for g in page.glyphs:
         if not g.text.strip() or g.artifact:
@@ -447,7 +436,7 @@ def _grid_bands(ctx: CheckContext, page) -> list[str]:
         texts = ["".join((" " if k and sg[k].bbox[0] - sg[k - 1].bbox[2] > 0.15 * max(sg[k].size, 1.0) else "") + x.text
                          for k, x in enumerate(sg)).strip() for sg in segs]
         if texts and LIST_MARKER.match(texts[0]):
-            texts = texts[1:]  # "1." / "•" before an item is no column
+            texts = texts[1:]
         # two columns of running text are no grid: at least one short segment (a cell, a number, a label)
         if len(texts) >= 2 and min(len(t) for t in texts) <= GRID_SHORT_SEGMENT:
             out.append(" | ".join(texts))
@@ -456,9 +445,8 @@ def _grid_bands(ctx: CheckContext, page) -> list[str]:
 
 @builder("tables_tagged")
 def tables_tagged(ctx, params) -> list[Item]:
-    """Pages that show table-like text outside Table elements (>= 3 bands) or a table caption: are all visible data
-    tables tagged? Pages are ranked by the number of such bands and bundled, PAGES_PER_ITEM per item, so that the
-    small quick sample still sees the most suspicious pages. Grids that are fully tagged are left to PER-13-S1."""
+    """Pages with table-like text outside Table elements (>= 3 bands) or a table caption, ranked by band count and
+    bundled PAGES_PER_ITEM per item. Fully tagged grids are left to PER-13-S1."""
     tables_on: dict[int, list] = {}
     for t in ctx.elems_with_role("Table"):
         pages = ctx.facts.elem_pages(t.idx)
@@ -578,9 +566,8 @@ def color_meaning(ctx, params) -> list[Item]:
 
 
 def _figures_on_page(ctx: CheckContext, page) -> list[str]:
-    """Getaggte Abbildungen und Formeln einer Seite mit Lage (Prozent der Seite, von oben links) und Alt-Anfang
-    (PER-19-S1 1.1.0; Formeln seit 1.2.0: eine aus Pfaden gezeichnete Gleichung hat keinen extrahierbaren Text, ihre
-    Wiedergabe ist der Alt/MathML des Formula-Elements)."""
+    """Getaggte Abbildungen und Formeln einer Seite mit Lage (Prozent der Seite) und Alt-Anfang (PER-19-S1;
+    Formeln seit 1.2.0)."""
     out = []
     for i, e in enumerate(ctx.facts.elems):
         role = ctx.role(e)
@@ -600,8 +587,6 @@ def _figures_on_page(ctx: CheckContext, page) -> list[str]:
 
 
 def _struck_marked(ctx, page: int, line) -> bool:
-    """ADR-0025: der überwiegende Teil der Zeichen der Zeile (gewichtet über die Textlänge ihrer MCIDs) gehört zu einem
-    Strukturelement, das selbst oder über einen Vorfahren das Layout-Attribut TextDecorationType LineThrough trägt."""
     mcids = sorted({m for m in line.mcids if m is not None})
     if not mcids:
         return False
@@ -621,12 +606,10 @@ def _struck_marked(ctx, page: int, line) -> bool:
 
 
 def _page_text_marked(ctx, p) -> str:
-    """Text der Seite; im Bild durchgestrichene Zeilen (eigene Erkennung, ADR-0023) mit Vermerk, ob das PDF sie als
-    gestrichen auszeichnet (ADR-0025)."""
     try:
         from pdfeval.checks.text import _struck_lines
         struck = _struck_lines(ctx, p.index)
-    except Exception:  # noqa: BLE001 - ohne Erkennung bleibt der Text unmarkiert
+    except Exception:  # noqa: BLE001
         struck = set()
     out = []
     for i, l in enumerate(p.lines):
@@ -737,8 +720,6 @@ def _locate(t: str, link_text: str, line: str) -> int:
 
 
 def _link_context(ctx, own, link_text: str, width: int = 250, line: str = "") -> str:
-    """ADR-0022: text of the nearest block element above the Link (P, LBody, TD, Note, ...), clipped to +-``width``
-    characters around the link text - the programmatically determined link context of WCAG 2.2 SC 2.4.4."""
     if own is None:
         return "(keiner)"
     i = ctx.facts.elems[own].parent

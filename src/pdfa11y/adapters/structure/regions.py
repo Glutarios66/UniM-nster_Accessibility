@@ -1,16 +1,3 @@
-"""Region-based structure: layout regions from an external detector -> grounded IR elements.
-
-Shared by every detector that returns typed page regions (VLM page structure, Docling, OpenDataLoader,
-DocLayout-YOLO). A detector only delivers ``Region`` objects (role, bbox in PDF user space, reading order,
-optional level and text). This module
-
-* claims the pdfa11y text lines whose centre lies in a region (the lines are grounded in content-stream operators,
-  so nothing the detector says can invent text; region text is only used to *check* the match),
-* attaches figures to the graphics they cover, tables to the deterministic cell extractor,
-* keeps every unclaimed line (low-confidence P, flagged) - text is never dropped,
-* falls back to the rule-based structure for a page the detector could not process (``None`` instead of a list).
-"""
-
 from __future__ import annotations
 
 import copy
@@ -32,23 +19,23 @@ ROLES = ("title", "heading", "paragraph", "list_item", "caption", "figure", "tab
 
 @dataclass
 class Region:
-    role: str                      # one of ROLES
-    bbox: BBox                     # PDF user space (origin bottom-left, points)
-    level: int = 0                 # heading level when known
-    text: str = ""                 # text the detector saw (only used to check the match)
+    role: str
+    bbox: BBox
+    level: int = 0
+    text: str = ""
     confidence: float = 0.5
-    alt: str = ""                  # figure description, if the detector produced one
-    group: Optional[str] = None    # list id: consecutive list items with the same group form one list
+    alt: str = ""
+    group: Optional[str] = None
 
 
 @dataclass
 class RegionParams:
-    require_text_match: bool = True   # False for geometry-only detectors (no text output)
+    require_text_match: bool = True
     min_text_similarity: float = 0.55
-    pad: float = 3.0                  # points added around each region
+    pad: float = 3.0
     use_rule_tables: bool = True
     adapter: str = "regions"
-    decision_prefix: str = ""         # prefix of the decision rules (default: adapter name)
+    decision_prefix: str = ""
     stats: dict = field(default_factory=dict)
 
 
@@ -118,8 +105,8 @@ class _RuleReference:
 
 
 def attach_links(ir: DocumentIR, root: Element, adapter: str, prov: Provenance, seq: list[int]) -> int:
-    """Link annotations -> Link elements (same rule as rule_based.attach_links): inside the one element that owns
-    the covered text, otherwise standalone under the root. Without this, links end up as /Annot (PDF/UA-1 7.18.5)."""
+    """Link annotations -> Link elements inside the element owning the covered text, else under the root
+    (as rule_based.attach_links)."""
     spans = ir.span_index()
     owner: dict[str, Element] = {}
     for el in ir.elements.values():
@@ -179,7 +166,7 @@ def build_from_regions(ir: DocumentIR, ctx, regions: dict[int, Optional[list[Reg
             ref[0] = _RuleReference(ir_snapshot, ctx)
         return ref[0]
 
-    ir_snapshot = copy.deepcopy(ir)  # pages/spans only (elements are rebuilt here)
+    ir_snapshot = copy.deepcopy(ir)
 
     def new(role: Role, parent: Element, **kw) -> Element:
         n[0] += 1
@@ -188,7 +175,7 @@ def build_from_regions(ir: DocumentIR, ctx, regions: dict[int, Optional[list[Reg
         parent.children.append(el.id)
         return el
 
-    owned: set[str] = set()  # spans already given to an element (each span has exactly one owner)
+    owned: set[str] = set()
 
     def attach(el: Element, span_ids: list[str]) -> None:
         for sid in span_ids:
@@ -250,8 +237,7 @@ def build_from_regions(ir: DocumentIR, ctx, regions: dict[int, Optional[list[Reg
                     claimed[ln.id] = ri
                     region_lines[ri].append(ln.id)
         lines_by_id = {ln.id: ln for ln in page.lines}
-        # tables first: a matched rule table owns all of its cell spans, also those outside the detector's box
-        # (the match needs only >= 50 % overlap); no other region may claim them, otherwise content has two owners
+        # tables first: a matched rule table owns all its cell spans, so no other region can claim them
         table_of: dict[int, str] = {}
         table_spans: set[str] = set()
         if params.use_rule_tables:
@@ -264,20 +250,18 @@ def build_from_regions(ir: DocumentIR, ctx, regions: dict[int, Optional[list[Reg
                 tsp = {c.ref_id for d in _subtree(rules().ir, tid) for c in rules().ir.elements[d].content
                        if c.kind == "span"}
                 if tsp & table_spans:
-                    continue  # the same rule table matched twice; the first region keeps it
+                    continue
                 table_of[ri] = tid
                 table_spans |= tsp
-        # text the author marked as /Artifact inside a form XObject: a form Do is one unsplittable unit, so giving
-        # part of it to a tagged region nests an Artifact inside tagged content (PDF/UA-1 7.1-1/-2). The rule pass
-        # (rule_based.py, "rule:source-artifact-in-form") already honours the mark; take its artifacts over
-        # (regression 2026-11-08: Erstsemester, veraPDF 7.1-1/-2 in every VLM run, none in the rule runs).
+        # /Artifact text inside a form XObject cannot be split (PDF/UA-1 7.1-1/-2): take over the rule pass
+        # artifacts ("rule:source-artifact-in-form")
         if any(s.in_form_xobject and s.source_artifact for s in page.spans):
             for aid in rules().form_artifacts(page.index):
                 asp = {c.ref_id for c in rules().ir.elements[aid].content if c.kind == "span"}
                 if not asp or asp & table_spans:
                     continue
                 _graft(ir, rules().ir, aid, root, f"ra{page.index}-")
-                table_spans |= asp  # reserved like table spans: no region may claim them
+                table_spans |= asp
                 owned |= asp
                 stats["artifacts"] += 1
                 stats["form_artifacts_from_rules"] = stats.get("form_artifacts_from_rules", 0) + 1
@@ -347,13 +331,13 @@ def build_from_regions(ir: DocumentIR, ctx, regions: dict[int, Optional[list[Reg
                 attach(body, sids)
             else:
                 role = {"title": Role.H1, "heading": Role.heading(max(1, min(6, r.level or 2))),
-                        "caption": Role.CAPTION}.get(r.role, Role.P)  # formula -> P: Formula needs Alt (PDF/UA-1 7.7)
+                        "caption": Role.CAPTION}.get(r.role, Role.P)
                 if not sids:
                     continue
                 el = new(role, root, confidence=r.confidence, provenance=[prov], evidence=ev)
                 attach(el, sids)
                 if r.role == "formula":
-                    el.attributes["region_role"] = "formula"  # for formula_recognition(detector=structure)
+                    el.attributes["region_role"] = "formula"
         rest = [ln for ln in page.lines if any(sid not in owned for sid in ln.span_ids)]
         if rest:
             stats["lines_unclaimed"] += len(rest)

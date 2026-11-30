@@ -1,8 +1,3 @@
-"""OCR comparison: wall time (fresh process incl. model load), peak RSS, word F1 + umlaut recall vs digital text.
-
-usage: python bench_ocr.py WORKDIR TESTFILES_DIR CORPUS_DIR CONFIG[,CONFIG...] [--reps N]
-Writes WORKDIR/results.jsonl (one row per config x doc x rep), resumable.
-"""
 import collections, json, os, platform, re, subprocess, sys, time, unicodedata
 from pathlib import Path
 import pypdfium2 as pdfium
@@ -20,29 +15,29 @@ ENV = {
     "rapid": X + ["--with", "rapidocr", "--with", "onnxruntime", "--with", "pypdfium2", "python"],
 }
 P5 = "PP-OCRv5_server_det", "latin_PP-OCRv5_mobile_rec"
-ENGINES = {  # config -> (env, engine arg, extra env)
+ENGINES = {
     "tesseract": ("tess", "tesseract", {}),
     "easyocr": ("easy", "easyocr", {}),
     "tesseract_par4": ("tess", "tesseract-par4", {}),
-    "paddle_v6_medium": ("paddle", "paddle:PP-OCRv6_medium_det:PP-OCRv6_medium_rec", {}),  # current default
+    "paddle_v6_medium": ("paddle", "paddle:PP-OCRv6_medium_det:PP-OCRv6_medium_rec", {}),
     "paddle_v6_small": ("paddle", "paddle:PP-OCRv6_small_det:PP-OCRv6_small_rec", {}),
     "paddle_v6_tiny": ("paddle", "paddle:PP-OCRv6_tiny_det:PP-OCRv6_tiny_rec", {}),
     "paddle_v5_mobile": ("paddle", "paddle:PP-OCRv5_mobile_det:latin_PP-OCRv5_mobile_rec", {}),
     "paddle_v6_medium_det1600": ("paddle", "paddle:PP-OCRv6_medium_det:PP-OCRv6_medium_rec:1600", {}),
     "paddle_v6_small_det1600": ("paddle", "paddle:PP-OCRv6_small_det:PP-OCRv6_small_rec:1600", {}),
-    "rapidocr_v5_latin": ("rapid", "rapidocr", {}),  # RapidOCR defaults: 2000-px downscaling, text-line classifier
+    "rapidocr_v5_latin": ("rapid", "rapidocr", {}),
     "rapidocr_v5_mobile_full": ("rapid", "rapidocr:v5:mobile:full", {}),
     "rapidocr_v6_tiny": ("rapid", "rapidocr:v6:tiny", {}),
     "rapidocr_v6_tiny_full": ("rapid", "rapidocr:v6:tiny:full", {}),
     "rapidocr_v6_small_full": ("rapid", "rapidocr:v6:small:full", {}),
     "rapidocr_v6_medium_full": ("rapid", "rapidocr:v6:medium:full", {}),
 }
-DOCS = [  # id, file, pages, reference (digital original) or None
+DOCS = [
     ("scan_db2518_clean", CORPUS / "scan_db2518_clean.pdf", "all", "gesamtmitdb2518"),
     ("scan_db2518_noisy", CORPUS / "scan_db2518_noisy.pdf", "all", "gesamtmitdb2518"),
     ("scan_plagiate_clean", CORPUS / "scan_plagiate_clean.pdf", "all", "info_plagiate_prueflinge"),
     ("scan_plagiate_noisy", CORPUS / "scan_plagiate_noisy.pdf", "all", "info_plagiate_prueflinge"),
-    ("gpt_p13", None, "12", None),  # the real scanned page of GPT.pdf; time only
+    ("gpt_p13", None, "12", None),
 ]
 WORD, UML = re.compile(r"\w+", re.U), re.compile("[äöüÄÖÜß]")
 

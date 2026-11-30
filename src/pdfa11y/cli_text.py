@@ -1,12 +1,3 @@
-"""Plain-language terminal summaries for `pdfa11y process`, `fix`, `evaluate` and `batch`.
-
-The default output answers three questions for a user: what came out, what it means, and what is still open.
-Technical figures (stage list, internal requirement counts, experimental score) are printed only with ``--details``.
-The internal requirement catalogue is not shown by default because its IDs collide with the thesis catalogue used by
-pdfeval (limitations L-EVAL-04); the independent pdfeval result is shown with its requirement titles instead.
-pdfeval is not imported (independence, D40): its report is read as JSON.
-"""
-
 from __future__ import annotations
 
 from typing import Any, Optional

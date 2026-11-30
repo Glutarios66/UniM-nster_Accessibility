@@ -1,0 +1,69 @@
+% Abschnitt "Validation and Output" (4.2.5). Stand des Codes: 2026-11-25 (adapters/validation/*, application/services.py,
+% pipeline/execution_report.py; D40, D42). Verweist auf Abbildung 07 (Label fig:validate) und auf Abschnitt 4.3
+% (pdfeval). Inhalt des Laufordners an einem Lauf vom 2026-11-25 geprüft.
+
+\subsubsection{Validation and Output}
+
+The writer has produced a tagged PDF, but it has not yet been shown that this file actually works. The last stage
+therefore checks the result (Figure~\ref{fig:validate}). An important principle applies here: validation always runs
+on the written PDF, never on the intermediate representation. The checks do not trust what the framework intended to
+write; they read back what is really in the file. This stage is internal quality control within each run. The
+independent assessment of accessibility, which the comparisons in Chapter~5 rely on, is the task of the separate
+evaluation framework (Section~\ref{sec:artifact2}).
+
+\paragraph{Structural checks.} The adapter \texttt{structural\_checks} parses the output again with its own code,
+which shares nothing with the writer, so that an error of the writer cannot hide itself. It runs fifteen checks
+(S01--S15): whether a structure tree exists and the file is marked as tagged, whether all roles are valid, whether
+every MCID is linked to its structure element through the ParentTree and every annotation through an object reference,
+whether all content is either tagged or marked as an artifact, and whether the share of artifacts is plausible. It
+further checks figures for alternative texts, the heading hierarchy, paragraphs, lists, tables, links and annotations,
+the document language and title, embedded fonts, bookmarks and pages that consist only of an image without text.
+
+\paragraph{veraPDF.} The adapter \texttt{verapdf} validates the file with veraPDF, the reference validator for PDF/UA.
+The profile follows the PDF version: PDF/UA-1 for PDF~1.x and PDF/UA-2 for PDF~2.0. Every failed rule is recorded with
+its clause, the test and the number of failed checks. If the conformance gate of the previous stage has already
+validated exactly the same file, its result is reused instead of running veraPDF a second time; this happens only if
+the file hash, the profile, the veraPDF version and the failure limit are identical (D42).
+
+\paragraph{Ground truth.} When a dataset manifest with reference annotations is passed, the adapter
+\texttt{ground\_truth} compares the result with it: the headings (F1 score and order), the language and the number of
+lists, tables and figures. In normal operation no such manifest exists, and the step is skipped.
+
+\paragraph{Evaluation report.} The results of these methods are combined in \texttt{evaluation\_report.json}, using
+the framework's internal catalogue of 23 requirements. Each requirement receives one of the statuses
+\emph{pass}, \emph{fail}, \emph{warning}, \emph{not applicable}, \emph{not tested}, \emph{not run}, \emph{unsupported}
+or \emph{inconclusive}. When two methods disagree about the same requirement, the disagreement is listed as a conflict
+instead of being resolved silently. A method that cannot run, for example because veraPDF is not installed, yields
+\emph{not run} or \emph{inconclusive}, never \emph{pass}. A successful veraPDF validation covers only the
+machine-checkable rules of the standard; it says nothing about whether alternative texts are meaningful or the
+reading order makes sense.
+
+\paragraph{Independent evaluation.} The deterministic part of the evaluation framework \texttt{pdfeval} can be started
+automatically after each run, as a separate program on the output and the original (D40). It adds its technical score,
+the result of its integrity check and the list of requirements that are not met to the run. In the current
+configuration this hook is switched off, both locally and on the university server, and \texttt{pdfeval} is run on its
+own. Its semantic evaluation with a language model is never started automatically.
+
+\paragraph{Output.} Every run leaves a directory that contains not only the result but also the evidence of how it was
+produced:
+\begin{itemize}
+  \item \texttt{output.pdf}: the tagged PDF;
+  \item \texttt{ir.json} and the folder \texttt{snapshots}: the final intermediate representation and its state after
+        every step, from which a run can be repeated from any stage;
+  \item \texttt{pipeline.yaml}: the pipeline as it was actually resolved for this run, including all options;
+  \item \texttt{manifest.json}: run, pipeline and its hash, source and output hashes, the route chosen by the router,
+        every stage with its adapter and version, all decisions, the conformance claim, the use of AI, and the
+        versions of the code and the environment;
+  \item \texttt{execution\_report.json}: a readable account of the run: requested and selected pipeline with the
+        reason for the choice, document characteristics, the technology and status of each stage, decisions,
+        fallbacks and the use of generative AI;
+  \item \texttt{write\_mapping.json}: for every structure element its role, MCIDs and PDF object, and the counters of
+        all repairs;
+  \item \texttt{verapdf\_report.json} and \texttt{evaluation\_report.json}: the validation results;
+  \item \texttt{ai\_calls.json}: the ledger of all model calls with model, prompt version, token counts and costs, but
+        without document content.
+\end{itemize}
+Working copies created on the way, such as \texttt{working\_fonts.pdf}, stay in the directory as well. Together these
+files make every result traceable: for each tag in the output, it can be determined which adapter produced it, on the
+basis of which evidence, and, for generative steps, with which model and prompt. The original document itself remains
+unchanged in the content-addressed storage.

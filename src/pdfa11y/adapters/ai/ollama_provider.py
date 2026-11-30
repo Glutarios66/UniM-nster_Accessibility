@@ -1,10 +1,3 @@
-"""Local models via Ollama's native REST API (``/api/chat`` with JSON-schema ``format``).
-
-Nothing leaves the machine (provider is ``local``), so external-transmission
-consent is not required.  Vision requires a multimodal model (e.g. a Qwen-VL or
-Gemma 3 variant pulled into Ollama).
-"""
-
 from __future__ import annotations
 
 import base64

@@ -1,10 +1,3 @@
-"""REST API (FastAPI).  Uses the same application service as the CLI.
-
-Long-running work never runs in request handlers: endpoints create queued runs
-that are executed by the embedded worker pool (process-isolated) or by separate
-``pdfa11y worker`` processes sharing the database.
-"""
-
 from __future__ import annotations
 
 import json
@@ -207,8 +200,6 @@ def create_app(service: Optional[Service] = None, embedded_worker: Optional[bool
         return doc
 
     def _own_name(key: Optional[ApiKey], doc) -> str:
-        """D70: the file name this key uploaded the document under (documents are shared by content; the stored name
-        belongs to the first uploader). Without authentication (local use) the stored name."""
         if key is None:
             return doc.filename
         label = keys.grants(key, "document").get(doc.id, (None, None))[0]
@@ -256,7 +247,6 @@ def create_app(service: Optional[Service] = None, embedded_worker: Optional[bool
             raise
         if key is not None:
             keys.grant(key, "job", job.id)
-            # D70: each run uses the file name of this key's upload (title fallback, report), not the first uploader's
             names = {d: lab for d, (lab, _) in keys.grants(key, "document").items() if lab}
             for r in runs:
                 if r.document_id in names:
@@ -319,7 +309,6 @@ def create_app(service: Optional[Service] = None, embedded_worker: Optional[bool
         docs = svc.list_documents()
         if key is not None and not key.admin:
             mine = keys.grants(key, "document")
-            # D70: name and time of this key's own upload, not those of whoever uploaded the same content first
             docs = [{**d, "filename": mine[d["id"]][0] or "document.pdf", "created": mine[d["id"]][1]}
                     for d in docs if d["id"] in mine]
         return docs

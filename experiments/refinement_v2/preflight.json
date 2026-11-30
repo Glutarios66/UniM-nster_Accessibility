@@ -1,0 +1,36 @@
+{
+  "purpose": "Offline infrastructure check; not part of the paired GenAI matrix",
+  "provider": "none",
+  "status": "partial",
+  "output_dir": "/private/tmp/refinement-offline-20261123/output",
+  "verapdf_compliant": true,
+  "pdfeval": {
+    "ran": true,
+    "duration_s": 9.8,
+    "T": 0.9765,
+    "S": null,
+    "Q": null,
+    "q_status": "not_computable",
+    "conformance_status": "baseline_incomplete",
+    "headline_status": "baseline_incomplete",
+    "integrity": "passed",
+    "requirements": {
+      "inconclusive": 18,
+      "not_applicable": 15,
+      "pass": 7,
+      "fail": 3
+    },
+    "failing": [
+      "PER-08",
+      "UND-03",
+      "UND-04"
+    ],
+    "validator_failed_rules": 5,
+    "semantic": "not run (deterministic part only, D40)",
+    "report_schema_version": "1.4.0"
+  },
+  "limitation": "Optional local formula recognition blocked by sandbox access to the uv cache; no GenAI efficacy conclusion.",
+  "runner_tests": "3 passed",
+  "reference_scoring": "executed successfully",
+  "remote_matrix": "Subsequently explicitly authorized by user; all 36 runs completed. See summary.json and analysis.json."
+}

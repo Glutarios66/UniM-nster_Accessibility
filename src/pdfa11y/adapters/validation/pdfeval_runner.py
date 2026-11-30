@@ -1,19 +1,3 @@
-"""Independent evaluation after every run: the deterministic part of pdfeval (D40).
-
-pdfeval is the project's independent evaluator (separate package, it never imports pdfa11y). pdfa11y starts it as an
-external program after the pipeline, like veraPDF, on the remediated PDF with the original for the integrity check.
-Only the deterministic part runs: no ``--provider`` is passed and every ``PDFEVAL_*`` variable that could select a
-GenAI provider is removed from its environment, so no document content leaves the machine and no credits are spent.
-The working directory is the report folder, so pdfeval's own ``.env`` lookup finds no project ``.env``.
-
-The run never fails because of pdfeval: a missing installation, a timeout or an error is recorded as ``ran: false``
-with the reason.
-
-Configuration: ``PDFA11Y_PDFEVAL`` (on/off, default on), ``PDFA11Y_PDFEVAL_CMD`` (command, default
-``pdfeval/.venv/bin/pdfeval`` next to ``src/``), ``PDFA11Y_PDFEVAL_TIMEOUT_S`` (default 900); per run the option
-``pdfeval: false``.
-"""
-
 from __future__ import annotations
 
 import json

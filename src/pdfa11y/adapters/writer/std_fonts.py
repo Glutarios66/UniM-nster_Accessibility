@@ -1,22 +1,3 @@
-"""Non-embedded PDF standard fonts -> embedded Liberation subset (PDF/UA-1 7.21.4.1; design decision D30).
-
-The 14 standard fonts may stay non-embedded in plain PDF, not in PDF/UA. Their metric-compatible free substitutes
-(Liberation Sans/Serif/Mono 2.1.5, SIL OFL 1.1, ``resources/fonts``) are embedded as a TrueType subset in place of
-Helvetica, Times or Courier (and their Arial/Times New Roman/Courier New aliases). Glyph shapes change slightly; the
-positions of the text do not:
-
-* every code the document shows must map (font encoding -> glyph name -> Unicode) to a glyph of the substitute;
-* every such glyph must have the advance width of the original font within 1/1000 em: the font's own /Widths if it
-  has them, else the Adobe core metrics shipped with pdfminer.six. Liberation Sans/Serif differ from
-  Helvetica/Times for five glyphs (divide, plusminus, macron, mu, periodcentered); a document that shows one of
-  them keeps its font and the issue is reported.
-
-The font becomes a non-symbolic TrueType font with /WinAnsiEncoding as base encoding and /Differences in Adobe
-Glyph List names wherever the original encoding differs (PDF/UA-1 7.21.6), /Widths from the embedded program
-(7.21.5). A font object that is also the AcroForm default resource (/DR) is copied first, so that the viewer's
-font for newly typed form text is not replaced by a subset.
-"""
-
 from __future__ import annotations
 
 import hashlib
@@ -29,7 +10,7 @@ import pikepdf
 
 N = pikepdf.Name
 FONT_DIR = Path(__file__).resolve().parents[2] / "resources" / "fonts"
-WIDTH_TOLERANCE = 1.0  # 1/1000 em
+WIDTH_TOLERANCE = 1.0
 
 # Liberation file stem -> (Adobe core metrics name in pdfminer, BaseFont names it stands in for)
 _FAMILIES: dict[str, tuple[str, tuple[str, ...]]] = {
@@ -58,7 +39,7 @@ def substitute_for(base_font: str) -> Optional[tuple[str, str]]:
     return SUBSTITUTES.get(re.sub(r"^[A-Z]{6}\+", "", base_font.lstrip("/")))
 
 
-# --- encodings ------------------------------------------------------------------------------------------------
+# encodings
 
 def _tables() -> dict[str, dict[int, str]]:
     from pdfminer.latin_enc import ENCODING
@@ -104,7 +85,7 @@ def code_names(font) -> Optional[dict[int, str]]:
     if base is None:
         return None
     names = dict(_TABLES[base])
-    if base == "win":  # ISO 32000-1 Annex D.2 note 6: unused WinAnsi codes above octal 40 show the bullet
+    if base == "win":
         for c in range(33, 256):
             names.setdefault(c, "bullet")
     names.update(diffs)
@@ -117,7 +98,7 @@ def _unicode(name: str) -> Optional[str]:
     return u if len(u) == 1 else None
 
 
-# --- widths ---------------------------------------------------------------------------------------------------
+# widths
 
 def reference_width(font, code: int, uni: str, metrics: dict) -> Optional[float]:
     """Advance width the document was laid out with: the font's /Widths, else the Adobe core metrics."""
@@ -134,7 +115,7 @@ def _metrics(name: str) -> dict:
     return FONT_METRICS[name][1]
 
 
-# --- embedding ------------------------------------------------------------------------------------------------
+# embedding
 
 def check(font, codes: set[int]) -> tuple[Optional[str], dict]:
     """(reason it cannot be substituted or None, plan) - nothing is changed."""

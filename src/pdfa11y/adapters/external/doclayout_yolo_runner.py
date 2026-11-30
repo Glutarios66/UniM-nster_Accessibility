@@ -1,10 +1,3 @@
-"""DocLayout-YOLO page layout detection -> regions JSON (isolated environment; AGPL-3.0 tool in its own process).
-
-usage: python doclayout_yolo_runner.py IN.pdf OUT.json WEIGHTS.pt [IMGSZ] [CONF]
-The weights file must be provided by the user (it is a pickle: loading it executes code - only use a file whose
-origin you trust). Output format as docling_runner.py; regions are unordered (pdfa11y orders them by XY-cut).
-"""
-
 import json
 import sys
 from importlib.metadata import version
@@ -31,8 +24,8 @@ def main(src: str, out: str, weights: str, imgsz: int = 1024, conf: float = 0.2)
         for box, cls, cf in zip(res.boxes.xyxy.tolist(), res.boxes.cls.tolist(), res.boxes.conf.tolist()):
             name = res.names[int(cls)]
             role = ROLE.get(name, "paragraph")
-            x0, y0, x1, y1 = [v / scale for v in box]       # image pixels (origin top-left) -> points
-            if role == "abandon":                            # running headers/footers/page numbers
+            x0, y0, x1, y1 = [v / scale for v in box]
+            if role == "abandon":
                 role = "header" if (y0 + y1) / 2 < h / 2 else "footer"
             regs.append({"role": role, "bbox": [x0, h - y1, x1, h - y0], "level": 0, "text": "",
                          "confidence": round(float(cf), 3), "class": name})

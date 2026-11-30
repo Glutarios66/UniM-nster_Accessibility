@@ -1,12 +1,3 @@
-"""API keys for the public REST API: creation, lookup, grants, quotas, rate limit.
-
-* A key is ``pa11y_<43 url-safe characters>`` (256 bit). Only its SHA-256 is stored; the plain key is shown once.
-* Clients send it as ``X-API-Key: <key>`` or ``Authorization: Bearer <key>``.
-* Admin keys may do everything. Other keys see only their own documents/jobs/runs, may only use their allowed
-  pipelines (default: the deterministic ones, no GenAI), and are limited in runs per day, pages per document and
-  requests per minute.
-"""
-
 from __future__ import annotations
 
 import hashlib
@@ -23,8 +14,6 @@ from sqlalchemy import func, select
 from pdfa11y.infrastructure.db import ApiKey, Database, Job, KeyGrant, Run, now
 
 PREFIX = "pa11y_"
-# without the heavy layout models (they need more memory than a small server has); hybrid since 2026-11-19, because
-# keys get GenAI by default (D49); a key without GenAI is still refused hybrid by the GenAI check
 DEFAULT_PIPELINES = ("auto", "baseline", "hybrid", "preserve", "fix_metadata", "evaluate")
 
 
@@ -38,7 +27,7 @@ class KeyStore:
         self._lock = threading.Lock()
         self._hits: dict[str, deque] = defaultdict(deque)
 
-    # -- administration --------------------------------------------------------------------------------------------
+    # administration
     def create(self, name: str, *, admin: bool = False, allow_ai: bool = True, pipelines: Optional[list[str]] = None,
                runs_per_day: int = 50, max_pages: int = 100, requests_per_minute: int = 60,
                expires: Optional[datetime] = None) -> tuple[ApiKey, str]:
@@ -64,7 +53,7 @@ class KeyStore:
             s.commit()
             return True
 
-    # -- request handling ------------------------------------------------------------------------------------------
+    # request handling
     def lookup(self, plain: str) -> Optional[ApiKey]:
         if not plain or not plain.startswith(PREFIX):
             return None
@@ -89,7 +78,6 @@ class KeyStore:
             return True
 
     def grant(self, key: ApiKey, kind: str, object_id: str, label: Optional[str] = None) -> None:
-        """``label``: the file name of this key's upload (D70); kept from the first upload of the same content."""
         with self.db.session() as s:
             g = s.scalar(select(KeyGrant).where(KeyGrant.key_id == key.id, KeyGrant.kind == kind,
                                                 KeyGrant.object_id == object_id))

@@ -36,7 +36,7 @@ model_list:
     model_info: {supports_vision: true, data_stays_local: false, min_output_tokens: 6000, json_mode: json_object,
                  cost_unit: credits}
 
-  - model_name: unigpt/gpt-oss-120b          # sieht keine Bilder (halluziniert sie) -> supports_vision: false
+  - model_name: unigpt/gpt-oss-120b
     litellm_params:
       model: openai/gpt-oss-120b
       api_base: https://gpt.uni-muenster.de/v1
@@ -69,17 +69,17 @@ model_list:
   - model_name: ollama/qwen2.5vl:7b
     litellm_params:
       model: ollama_chat/qwen2.5vl:7b
-      api_base: os.environ/OLLAMA_API_BASE      # z. B. http://localhost:11434
+      api_base: os.environ/OLLAMA_API_BASE
       input_cost_per_token: 0
       output_cost_per_token: 0
     model_info: {supports_vision: true, data_stays_local: true, cost_unit: usd}
 
 litellm_settings:
-  drop_params: true            # Parameter, die ein Backend nicht kennt, verwerfen statt Fehler
+  drop_params: true
   request_timeout: 300
-  num_retries: 0               # Wiederholungen machen die Clients selbst (sonst doppelt)
+  num_retries: 0
 
 general_settings:
-  master_key: os.environ/LITELLM_MASTER_KEY      # nur zum Verwalten (Schlüssel anlegen), nicht in die Tools
-  database_url: os.environ/DATABASE_URL          # Postgres; ohne DB keine virtuellen Schlüssel/Budgets
-  store_prompts_in_spend_logs: false             # Dokumentinhalte NICHT in der Proxy-Datenbank speichern
+  master_key: os.environ/LITELLM_MASTER_KEY
+  database_url: os.environ/DATABASE_URL
+  store_prompts_in_spend_logs: false

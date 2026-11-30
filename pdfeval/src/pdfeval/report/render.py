@@ -1,5 +1,3 @@
-"""JSON-, HTML- und CSV-Ausgabe."""
-
 from __future__ import annotations
 
 import csv

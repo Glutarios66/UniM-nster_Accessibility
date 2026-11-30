@@ -1,0 +1,2052 @@
+{
+ "run_id": "run-826ab10b8b75",
+ "pipeline": "/Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/current.yaml",
+ "pipeline_hash": "a43eca0ded844174",
+ "status": "partial",
+ "error": null,
+ "source": {
+  "filename": "Informationen_fu_r_Erstsemester.pdf",
+  "sha256": "0b5f3516f3e72172264808782427a3142d738b092b0a435fb90c92107d122a7e",
+  "pages": 32
+ },
+ "output_pdf_sha256": "9543f543699a64804bcae529ab461c786d3088d6f6d0c148e4df01d6da4b92a8",
+ "rerun_of": null,
+ "from_stage": null,
+ "options": {
+  "no_ocr": false,
+  "no_cache": true
+ },
+ "route": null,
+ "stages": [
+  {
+   "index": 0,
+   "stage": "parse",
+   "adapter": "pikepdf_parser",
+   "adapter_version": "1.2",
+   "status": "ok",
+   "started": "2026-11-23T18:37:25+00:00",
+   "finished": "2026-11-23T18:37:26+00:00",
+   "duration_s": 0.685,
+   "summary": "32 pages, PDF 1.7, tagged=True, scanned_pages=0, category=born_digital",
+   "cache_hit": false,
+   "params": {
+    "scanned_image_coverage": 0.5,
+    "min_visible_chars": 10,
+    "read_existing_structure": true,
+    "math_glyph_unicode": true
+   },
+   "error": null,
+   "fallback_from": null,
+   "counts": {
+    "pages": 32,
+    "fonts": 27,
+    "existing_struct_elems": 1211
+   },
+   "usage": {},
+   "artifacts": {},
+   "snapshot": "/Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/home/storage/runs/run-826ab10b8b75/snapshots/00_parse_pikepdf_parser.json"
+  },
+  {
+   "index": 1,
+   "stage": "text_recovery",
+   "adapter": "rapidocr",
+   "adapter_version": "-",
+   "status": "skipped",
+   "started": "2026-11-23T18:37:26+00:00",
+   "finished": "2026-11-23T18:37:26+00:00",
+   "duration_s": 0.0,
+   "summary": "condition 'needs_ocr' false (pages needing OCR: [])",
+   "cache_hit": false,
+   "params": {
+    "dpi": 300,
+    "lang": "deu+eng",
+    "model_size": "tiny"
+   },
+   "error": null,
+   "fallback_from": null,
+   "counts": {},
+   "usage": {},
+   "artifacts": {},
+   "snapshot": null
+  },
+  {
+   "index": 2,
+   "stage": "layout",
+   "adapter": "pdfminer_grounded",
+   "adapter_version": "1.0",
+   "status": "ok",
+   "started": "2026-11-23T18:37:26+00:00",
+   "finished": "2026-11-23T18:37:27+00:00",
+   "duration_s": 0.915,
+   "summary": "7701 spans, 1323 lines, 366 graphics",
+   "cache_hit": false,
+   "params": {
+    "word_gap_em": 0.18,
+    "col_gap_em": 1.2,
+    "narrow_col_gap_em": 0.6,
+    "line_overlap": 0.5,
+    "include_invisible_text": true
+   },
+   "error": null,
+   "fallback_from": null,
+   "counts": {
+    "spans": 7701,
+    "lines": 1323,
+    "graphics": 366
+   },
+   "usage": {},
+   "artifacts": {},
+   "snapshot": "/Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/home/storage/runs/run-826ab10b8b75/snapshots/02_layout_pdfminer_grounded.json"
+  },
+  {
+   "index": 3,
+   "stage": "structure",
+   "adapter": "llm_refine",
+   "adapter_version": "1.0",
+   "status": "ok",
+   "started": "2026-11-23T18:37:27+00:00",
+   "finished": "2026-11-23T18:39:17+00:00",
+   "duration_s": 109.506,
+   "summary": "blocks_sent=376, role_changes=4, role_rejected_low_conf=0, unknown_ids=0, pages_reordered=2, orders_rejected=19, levels_normalised=3",
+   "cache_hit": false,
+   "params": {
+    "base": {
+     "margin_ratio": 0.07,
+     "heading_size_ratio": 1.12,
+     "max_heading_lines": 3,
+     "max_heading_chars": 160,
+     "min_figure_area_ratio": 0.004,
+     "detect_tables": true,
+     "offpage_artifacts": true,
+     "running_line_artifacts": true,
+     "vector_glyph_runs": true,
+     "chart_table_filter": true,
+     "footnotes": true,
+     "superior_digit_marks": true,
+     "footnote_continuations": true,
+     "sections": false,
+     "merge_continuations": true,
+     "vector_figure_min_paths": 4,
+     "vector_figure_min_area": 2500.0,
+     "vector_logo_candidates": true,
+     "toc_linked_entries": true,
+     "vector_logo_min_ops": 16
+    },
+    "min_role_confidence": 0.7,
+    "min_order_confidence": 0.7,
+    "max_blocks_per_call": 120,
+    "answer": "full",
+    "sections": true,
+    "refine_reading_order": true
+   },
+   "error": null,
+   "fallback_from": null,
+   "counts": {
+    "blocks_sent": 376,
+    "role_changes": 4,
+    "role_rejected_low_conf": 0,
+    "unknown_ids": 0,
+    "pages_reordered": 2,
+    "orders_rejected": 19,
+    "levels_normalised": 3
+   },
+   "usage": {
+    "calls": 4,
+    "ok": 4,
+    "input_tokens": 49562,
+    "output_tokens": 15381,
+    "estimated_cost_usd": 0,
+    "models": [
+     "unigpt/gemma-4-31B-it"
+    ]
+   },
+   "artifacts": {},
+   "snapshot": "/Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/home/storage/runs/run-826ab10b8b75/snapshots/03_structure_llm_refine.json"
+  },
+  {
+   "index": 4,
+   "stage": "structure",
+   "adapter": "tableformer_tables",
+   "adapter_version": "1.0",
+   "status": "skipped",
+   "started": "2026-11-23T18:39:18+00:00",
+   "finished": "2026-11-23T18:39:18+00:00",
+   "duration_s": 0.002,
+   "summary": "no OCR pages",
+   "cache_hit": false,
+   "params": {
+    "min_confidence": 0.7,
+    "min_rule_coverage": 0.6,
+    "caption_distance_pt": 40.0,
+    "segment_gap": 1.2,
+    "use_image": false,
+    "replace_existing": true,
+    "max_pages": 60,
+    "cue_first": true,
+    "cue_band_tolerance_pt": 14.0,
+    "min_ocr_share": 0.5,
+    "min_rows": 2,
+    "min_cols": 2,
+    "min_filled_cells": 4,
+    "timeout_s": 1200
+   },
+   "error": null,
+   "fallback_from": null,
+   "counts": {
+    "ocr_pages": 0
+   },
+   "usage": {},
+   "artifacts": {},
+   "snapshot": "/Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/home/storage/runs/run-826ab10b8b75/snapshots/04_structure_tableformer_tables.json"
+  },
+  {
+   "index": 5,
+   "stage": "structure",
+   "adapter": "genai_tables",
+   "adapter_version": "1.0",
+   "status": "ok",
+   "started": "2026-11-23T18:39:19+00:00",
+   "finished": "2026-11-23T18:39:20+00:00",
+   "duration_s": 0.986,
+   "summary": "candidate_pages=1, pages_sent=1, pages_skipped_no_cue=24",
+   "cache_hit": false,
+   "params": {
+    "min_confidence": 0.7,
+    "min_rule_coverage": 0.6,
+    "caption_distance_pt": 40.0,
+    "segment_gap": 1.2,
+    "use_image": false,
+    "replace_existing": true,
+    "max_pages": 60,
+    "cue_first": true,
+    "cue_band_tolerance_pt": 14.0
+   },
+   "error": null,
+   "fallback_from": null,
+   "counts": {
+    "pages_skipped_no_cue": 24,
+    "candidate_pages": 1,
+    "pages_sent": 1
+   },
+   "usage": {
+    "calls": 1,
+    "ok": 1,
+    "input_tokens": 1289,
+    "output_tokens": 6,
+    "estimated_cost_usd": 0,
+    "models": [
+     "unigpt/gemma-4-31B-it"
+    ]
+   },
+   "artifacts": {},
+   "snapshot": "/Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/home/storage/runs/run-826ab10b8b75/snapshots/05_structure_genai_tables.json"
+  },
+  {
+   "index": 6,
+   "stage": "enrich",
+   "adapter": "rule_semantics",
+   "adapter_version": "1.0",
+   "status": "ok",
+   "started": "2026-11-23T18:39:20+00:00",
+   "finished": "2026-11-23T18:39:21+00:00",
+   "duration_s": 0.319,
+   "summary": "lang=de-DE (catalog), title_source=docinfo, alt_from_caption=0, alt_missing=25",
+   "cache_hit": false,
+   "params": {
+    "default_lang": null,
+    "min_lang_confidence": 0.35,
+    "element_lang_min_words": 25,
+    "lang_detector": "lingua",
+    "element_lang_min_words_lingua": 6,
+    "element_lang_min_conf_lingua": 0.9,
+    "correct_catalog_lang": true,
+    "catalog_lang_min_conf": 0.9,
+    "catalog_lang_min_words": 50,
+    "split_mixed_languages": true,
+    "line_lang_min_words": 4,
+    "alt_text_fallback": "caption",
+    "title_from_heading": true,
+    "title_from_running_text": true,
+    "decorative_max_area_ratio": 0.0015
+   },
+   "error": null,
+   "fallback_from": null,
+   "counts": {
+    "alt_from_caption": 0,
+    "alt_missing": 25,
+    "element_lang": 0,
+    "decorative": 0
+   },
+   "usage": {},
+   "artifacts": {},
+   "snapshot": "/Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/home/storage/runs/run-826ab10b8b75/snapshots/06_enrich_rule_semantics.json"
+  },
+  {
+   "index": 7,
+   "stage": "enrich",
+   "adapter": "genai_title",
+   "adapter_version": "1.1",
+   "status": "skipped",
+   "started": "2026-11-23T18:39:21+00:00",
+   "finished": "2026-11-23T18:39:21+00:00",
+   "duration_s": 0.0,
+   "summary": "title from docinfo; nothing to do",
+   "cache_hit": false,
+   "params": {
+    "max_chars": 3000,
+    "max_words": 12,
+    "min_grounding": 0.6,
+    "min_confidence": 0.5,
+    "sources": [
+     "filename"
+    ],
+    "replace_generic": true,
+    "refine_sources": [
+     "layout:cover-display-text",
+     "layout:running-header-footer"
+    ],
+    "refine_max_words": 4,
+    "refine_max_title_words": 16
+   },
+   "error": null,
+   "fallback_from": null,
+   "counts": {
+    "requested": 0,
+    "set": 0,
+    "rejected": 0,
+    "errors": 0,
+    "kept": 0
+   },
+   "usage": {},
+   "artifacts": {},
+   "snapshot": "/Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/home/storage/runs/run-826ab10b8b75/snapshots/07_enrich_genai_title.json"
+  },
+  {
+   "index": 8,
+   "stage": "enrich",
+   "adapter": "contrast_repair",
+   "adapter_version": "1.0",
+   "status": "ok",
+   "started": "2026-11-23T18:39:22+00:00",
+   "finished": "2026-11-23T18:39:38+00:00",
+   "duration_s": 15.311,
+   "summary": "not_repairable=60, skipped_nonuniform_background=6",
+   "cache_hit": false,
+   "params": {
+    "normal_ratio": 4.5,
+    "large_ratio": 3.0,
+    "large_pt": 18.0,
+    "large_bold_pt": 14.0,
+    "margin": 0.3,
+    "min_uniform_share": 0.6,
+    "render_px": 1800,
+    "pad_pt": 2.0
+   },
+   "error": null,
+   "fallback_from": null,
+   "counts": {
+    "skipped_nonuniform_background": 6,
+    "not_repairable": 60
+   },
+   "usage": {},
+   "artifacts": {},
+   "snapshot": "/Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/home/storage/runs/run-826ab10b8b75/snapshots/08_enrich_contrast_repair.json"
+  },
+  {
+   "index": 9,
+   "stage": "enrich",
+   "adapter": "formula_recognition",
+   "adapter_version": "1.1",
+   "status": "skipped",
+   "started": "2026-11-23T18:39:39+00:00",
+   "finished": "2026-11-23T18:39:48+00:00",
+   "duration_s": 9.237,
+   "summary": "no formula matched (0 detected boxes)",
+   "cache_hit": false,
+   "params": {
+    "detector": "pp_doclayout",
+    "recognizer": "vlm",
+    "cross_check": false,
+    "speech": "auto",
+    "min_overlap": 0.6,
+    "attach_labels": true,
+    "inline": true,
+    "inline_min_conf": 0.75,
+    "inline_tolerant": true,
+    "max_formulas": 200,
+    "layout_conf": 0.5,
+    "dpi": 300,
+    "timeout_s": 1800,
+    "candidate_pages_only": true,
+    "photo_white_min": 0.5,
+    "skip_arrow_only": true
+   },
+   "error": null,
+   "fallback_from": null,
+   "counts": {
+    "boxes": 0,
+    "formulas": 0,
+    "unmatched_boxes": 0,
+    "vlm": 0,
+    "local": 0,
+    "agree": 0,
+    "disagree": 0,
+    "not_formula": 0,
+    "mathml": 0,
+    "labels": 0,
+    "vlm_errors": 0,
+    "layout_pages": 4
+   },
+   "usage": {},
+   "artifacts": {},
+   "snapshot": "/Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/home/storage/runs/run-826ab10b8b75/snapshots/09_enrich_formula_recognition.json"
+  },
+  {
+   "index": 10,
+   "stage": "enrich",
+   "adapter": "genai_alt_text",
+   "adapter_version": "1.0",
+   "status": "ok",
+   "started": "2026-11-23T18:39:49+00:00",
+   "finished": "2026-11-23T18:40:27+00:00",
+   "duration_s": 37.997,
+   "summary": "figures=25, requested=25, alt_set=24, decorative=1, rejected=0, errors=0, candidates_confirmed=1",
+   "cache_hit": false,
+   "params": {
+    "replace_caption_alt": true,
+    "overwrite_existing": false,
+    "min_confidence": 0.5,
+    "decorative_min_confidence": 0.85,
+    "candidate_min_confidence": 0.7,
+    "max_figures": 300,
+    "render_px": 1600,
+    "check_language": true
+   },
+   "error": null,
+   "fallback_from": null,
+   "counts": {
+    "figures": 25,
+    "requested": 25,
+    "alt_set": 24,
+    "decorative": 1,
+    "rejected": 0,
+    "errors": 0,
+    "candidates_confirmed": 1
+   },
+   "usage": {
+    "calls": 25,
+    "ok": 25,
+    "input_tokens": 26869,
+    "output_tokens": 2267,
+    "estimated_cost_usd": 0,
+    "models": [
+     "unigpt/gemma-4-31B-it"
+    ]
+   },
+   "artifacts": {},
+   "snapshot": "/Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/home/storage/runs/run-826ab10b8b75/snapshots/10_enrich_genai_alt_text.json"
+  },
+  {
+   "index": 11,
+   "stage": "enrich",
+   "adapter": "genai_long_description",
+   "adapter_version": "1.0",
+   "status": "ok",
+   "started": "2026-11-23T18:40:28+00:00",
+   "finished": "2026-11-23T18:40:55+00:00",
+   "duration_s": 26.929,
+   "summary": "added_flow=1, candidates=16, simple=15",
+   "cache_hit": false,
+   "params": {
+    "min_kind_confidence": 0.6,
+    "min_facts": 3,
+    "max_figures": 20,
+    "min_page_share": 0.08,
+    "strips": [
+     4,
+     6
+    ],
+    "render_px": 2400,
+    "max_chars": 4000,
+    "extend_author_alt": true
+   },
+   "error": null,
+   "fallback_from": null,
+   "counts": {
+    "candidates": 16,
+    "simple": 15,
+    "added_flow": 1
+   },
+   "usage": {
+    "calls": 18,
+    "ok": 18,
+    "input_tokens": 11305,
+    "output_tokens": 814,
+    "estimated_cost_usd": 0,
+    "models": [
+     "unigpt/gemma-4-31B-it"
+    ]
+   },
+   "artifacts": {},
+   "snapshot": "/Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/home/storage/runs/run-826ab10b8b75/snapshots/11_enrich_genai_long_description.json"
+  },
+  {
+   "index": 12,
+   "stage": "enrich",
+   "adapter": "navigation_links",
+   "adapter_version": "1.0",
+   "status": "ok",
+   "started": "2026-11-23T18:40:56+00:00",
+   "finished": "2026-11-23T18:40:56+00:00",
+   "duration_s": 0.023,
+   "summary": "links=30 (refs: heading=0, figure=0, table=0; toc=0, url=29, email=1); existing_toc_links_checked=26, unresolved=0, ambiguous=0, external=0, range=0, already_linked=0, mode=rebuild",
+   "cache_hit": false,
+   "params": {
+    "cross_references": true,
+    "toc": true,
+    "urls": true,
+    "max_existing_overlap": 0.3,
+    "url_slug_hyphen": true,
+    "url_same_line": true,
+    "dead_links": true
+   },
+   "error": null,
+   "fallback_from": null,
+   "counts": {
+    "heading": 0,
+    "figure": 0,
+    "table": 0,
+    "toc": 0,
+    "url": 29,
+    "email": 1,
+    "refs_found": 0,
+    "no_target": 0,
+    "ambiguous_target": 0,
+    "self_reference": 0,
+    "already_linked": 0,
+    "skipped_rotated": 0,
+    "annotations": 31,
+    "external_reference": 0,
+    "range_reference": 0,
+    "url_wrapped": 1,
+    "url_ambiguous_wrap": 0,
+    "toc_existing_checked": 26,
+    "footnote": 0,
+    "footnote_existing_link": 0,
+    "footnote_mark_unlinked": 0,
+    "dead_link_retargeted": 0,
+    "dead_link_removed": 0
+   },
+   "usage": {},
+   "artifacts": {},
+   "snapshot": "/Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/home/storage/runs/run-826ab10b8b75/snapshots/12_enrich_navigation_links.json"
+  },
+  {
+   "index": 13,
+   "stage": "enrich",
+   "adapter": "strikethrough",
+   "adapter_version": "1.0",
+   "status": "skipped",
+   "started": "2026-11-23T18:40:57+00:00",
+   "finished": "2026-11-23T18:40:57+00:00",
+   "duration_s": 0.337,
+   "summary": "no struck-out text",
+   "cache_hit": false,
+   "params": {
+    "dpi": 150.0,
+    "dark_level": 140,
+    "max_gap_pt": 1.5,
+    "band": [
+     0.3,
+     0.75
+    ],
+    "min_run_lines": 8.0,
+    "min_segment_lines": 3.0,
+    "min_word_cover": 0.6,
+    "min_word_gap_pt": 1.0,
+    "max_edge_dark": 0.2,
+    "min_line_px": 5,
+    "announce": true
+   },
+   "error": null,
+   "fallback_from": null,
+   "counts": {},
+   "usage": {},
+   "artifacts": {},
+   "snapshot": "/Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/home/storage/runs/run-826ab10b8b75/snapshots/13_enrich_strikethrough.json"
+  },
+  {
+   "index": 14,
+   "stage": "enrich",
+   "adapter": "word_spaces",
+   "adapter_version": "1.6",
+   "status": "ok",
+   "started": "2026-11-23T18:40:58+00:00",
+   "finished": "2026-11-23T18:40:58+00:00",
+   "duration_s": 0.025,
+   "summary": "elements_checked=306, actual_text_set=56, gaps_repaired=586, skipped_children=1, skipped_pua=2, segment_spans=24",
+   "cache_hit": false,
+   "params": {
+    "min_gap_em": 0.12,
+    "max_gap_em": 3.0,
+    "max_chars": 5000,
+    "segments": true
+   },
+   "error": null,
+   "fallback_from": null,
+   "counts": {
+    "elements_checked": 306,
+    "actual_text_set": 56,
+    "gaps_repaired": 586,
+    "skipped_children": 1,
+    "skipped_long": 0,
+    "skipped_order": 0,
+    "skipped_wide_gap": 0,
+    "skipped_vertical": 0,
+    "skipped_mismatch": 0,
+    "skipped_nested": 0,
+    "skipped_pua": 2,
+    "skipped_overprint": 0,
+    "skipped_unmapped": 0,
+    "segment_spans": 24,
+    "order_split_blocks": 0
+   },
+   "usage": {},
+   "artifacts": {},
+   "snapshot": "/Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/home/storage/runs/run-826ab10b8b75/snapshots/14_enrich_word_spaces.json"
+  },
+  {
+   "index": 15,
+   "stage": "write",
+   "adapter": "pikepdf_struct_writer",
+   "adapter_version": "1.0",
+   "status": "partial",
+   "started": "2026-11-23T18:40:58+00:00",
+   "finished": "2026-11-23T18:41:00+00:00",
+   "duration_s": 1.249,
+   "summary": "mode=rebuild, struct_elems=699, mcids=2487, split_ops=1, conflicts=0",
+   "cache_hit": false,
+   "params": {
+    "mode": "rebuild",
+    "target": "auto",
+    "set_display_doc_title": true,
+    "drop_cidsets": true,
+    "set_tabs_order": true,
+    "figure_bbox": true,
+    "write_mapping_report": true,
+    "generate_bookmarks": true,
+    "ua_fixups": true,
+    "footnotes": true
+   },
+   "error": null,
+   "fallback_from": null,
+   "counts": {
+    "existing_tree_removed": 1,
+    "dropped_empty_elements": 0,
+    "struct_elems": 699,
+    "mcids": 2487,
+    "objr": 137,
+    "generic_annotations": 0,
+    "split_ops": 1,
+    "unsplittable_conflicts": 0,
+    "default_artifact_ops": 881,
+    "default_artifact_text_ops": 881,
+    "stripped_existing_mc": 1935,
+    "toc_links_retargeted": 26,
+    "navigation_links_written": 31,
+    "structure_destinations": 26,
+    "refs_set": 0,
+    "bookmarks_added": 0,
+    "cidsets_removed": 4,
+    "outline_structure_destinations": 0,
+    "marked_content_state_errors": 0
+   },
+   "usage": {},
+   "artifacts": {
+    "output_pdf": "/Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/home/storage/runs/run-826ab10b8b75/output.pdf",
+    "write_mapping": "/Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/home/storage/runs/run-826ab10b8b75/write_mapping.json"
+   },
+   "snapshot": "/Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/home/storage/runs/run-826ab10b8b75/snapshots/15_write_pikepdf_struct_writer.json"
+  },
+  {
+   "index": 16,
+   "stage": "write",
+   "adapter": "conformance_gate",
+   "adapter_version": "1.0",
+   "status": "ok",
+   "started": "2026-11-23T18:41:00+00:00",
+   "finished": "2026-11-23T18:41:03+00:00",
+   "duration_s": 2.986,
+   "summary": "PDF/UA-1 identification ADDED: veraPDF 1.30.0 ua1: 0 failed rules for the identified file. Covers machine-checkable rules only (not alt-text quality or reading order).",
+   "cache_hit": false,
+   "params": {
+    "claim": "evidence_gated",
+    "profile": "auto"
+   },
+   "error": null,
+   "fallback_from": null,
+   "counts": {},
+   "usage": {},
+   "artifacts": {},
+   "snapshot": "/Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/home/storage/runs/run-826ab10b8b75/snapshots/16_write_conformance_gate.json"
+  },
+  {
+   "index": 17,
+   "stage": "validate",
+   "adapter": "structural_checks",
+   "adapter_version": "1.0",
+   "status": "ok",
+   "started": "2026-11-23T18:41:04+00:00",
+   "finished": "2026-11-23T18:41:04+00:00",
+   "duration_s": 0.119,
+   "summary": "15 checks, 0 failed",
+   "cache_hit": false,
+   "params": {},
+   "error": null,
+   "fallback_from": null,
+   "counts": {
+    "checks": 15,
+    "failed": 0
+   },
+   "usage": {},
+   "artifacts": {},
+   "snapshot": "/Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/home/storage/runs/run-826ab10b8b75/snapshots/17_validate_structural_checks.json"
+  },
+  {
+   "index": 18,
+   "stage": "validate",
+   "adapter": "verapdf",
+   "adapter_version": "1.0",
+   "status": "ok",
+   "started": "2026-11-23T18:41:05+00:00",
+   "finished": "2026-11-23T18:41:05+00:00",
+   "duration_s": 0.009,
+   "summary": "profile=ua1 compliant=True failed_rules=0 (gate run reused)",
+   "cache_hit": false,
+   "params": {
+    "profile": "auto",
+    "timeout_s": 600,
+    "max_failures_displayed": 20,
+    "reuse_gate_run": true
+   },
+   "error": null,
+   "fallback_from": null,
+   "counts": {
+    "failed_rules": 0,
+    "passed_rules": 106
+   },
+   "usage": {},
+   "artifacts": {
+    "verapdf_report": "/Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/home/storage/runs/run-826ab10b8b75/verapdf_report.json"
+   },
+   "snapshot": "/Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/home/storage/runs/run-826ab10b8b75/snapshots/18_validate_verapdf.json"
+  },
+  {
+   "index": 19,
+   "stage": "validate",
+   "adapter": "ground_truth",
+   "adapter_version": "1.0",
+   "status": "skipped",
+   "started": "2026-11-23T18:41:06+00:00",
+   "finished": "2026-11-23T18:41:06+00:00",
+   "duration_s": 0.0,
+   "summary": "no ground truth available",
+   "cache_hit": false,
+   "params": {
+    "required": false
+   },
+   "error": null,
+   "fallback_from": null,
+   "counts": {},
+   "usage": {},
+   "artifacts": {},
+   "snapshot": "/Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/home/storage/runs/run-826ab10b8b75/snapshots/19_validate_ground_truth.json"
+  }
+ ],
+ "metrics": {
+  "requirements_total": 23,
+  "requirements_pass": 18,
+  "requirements_fail": 0,
+  "requirements_warning": 0,
+  "requirements_not_applicable": 4,
+  "requirements_not_tested": 1,
+  "requirements_unsupported": 0,
+  "requirements_with_conflicts": 0,
+  "structural_checks_pass_rate": 1.0,
+  "technical_check_pass_rate": 1.0,
+  "verapdf_ran": true,
+  "verapdf_profile": "ua1",
+  "verapdf_compliant": true,
+  "verapdf_failed_rules": 0,
+  "verapdf_failed_checks": 0,
+  "critical_failures": 0,
+  "experimental_wcag3_inspired_score": 100.0,
+  "experimental_score_note": "research metric over tested requirements only; not a WCAG 3 Bronze/Silver/Gold rating",
+  "timing_s": {
+   "00_parse_pikepdf_parser": 0.685,
+   "01_text_recovery_rapidocr": 0.0,
+   "02_layout_pdfminer_grounded": 0.915,
+   "03_structure_llm_refine": 109.506,
+   "04_structure_tableformer_tables": 0.002,
+   "05_structure_genai_tables": 0.986,
+   "06_enrich_rule_semantics": 0.319,
+   "07_enrich_genai_title": 0.0,
+   "08_enrich_contrast_repair": 15.311,
+   "09_enrich_formula_recognition": 9.237,
+   "10_enrich_genai_alt_text": 37.997,
+   "11_enrich_genai_long_description": 26.929,
+   "12_enrich_navigation_links": 0.023,
+   "13_enrich_strikethrough": 0.337,
+   "14_enrich_word_spaces": 0.025,
+   "15_write_pikepdf_struct_writer": 1.249,
+   "16_write_conformance_gate": 2.986,
+   "17_validate_structural_checks": 0.119,
+   "18_validate_verapdf": 0.009,
+   "19_validate_ground_truth": 0.0
+  },
+  "run_duration_s": 221.15,
+  "ai": {
+   "calls": 48,
+   "ok": 48,
+   "input_tokens": 89025,
+   "output_tokens": 18468,
+   "estimated_cost_usd": 0,
+   "unigpt_credits": 0.01096713,
+   "unigpt_reported_cost": 0.0470973,
+   "proxy_cost_by_unit": {},
+   "latency_s": 260.743
+  },
+  "resources": {
+   "peak_rss_mb": 556.7,
+   "cpu_user_s": 44.55,
+   "cpu_system_s": 1.05,
+   "note": "process-level (worker subprocess per run; CLI process includes CLI overhead)"
+  },
+  "issues": {
+   "error": 26,
+   "warning": 1
+  },
+  "stage_status": {
+   "pikepdf_parser": "ok",
+   "rapidocr": "skipped",
+   "pdfminer_grounded": "ok",
+   "llm_refine": "ok",
+   "tableformer_tables": "skipped",
+   "genai_tables": "ok",
+   "rule_semantics": "ok",
+   "genai_title": "skipped",
+   "contrast_repair": "ok",
+   "formula_recognition": "skipped",
+   "genai_alt_text": "ok",
+   "genai_long_description": "ok",
+   "navigation_links": "ok",
+   "strikethrough": "skipped",
+   "word_spaces": "ok",
+   "pikepdf_struct_writer": "partial",
+   "conformance_gate": "ok",
+   "structural_checks": "ok",
+   "verapdf": "ok",
+   "ground_truth": "skipped"
+  },
+  "decisions": 56,
+  "needs_review_elements": 2,
+  "conformance_claimed": true,
+  "pdfeval": {
+   "ran": true,
+   "duration_s": 38.3,
+   "T": 0.9726,
+   "S": null,
+   "Q": null,
+   "q_status": "not_computable",
+   "conformance_status": "baseline_incomplete",
+   "headline_status": "baseline_incomplete",
+   "integrity": "passed",
+   "requirements": {
+    "inconclusive": 20,
+    "not_applicable": 14,
+    "pass": 5,
+    "fail": 4
+   },
+   "failing": [
+    "PER-08",
+    "PER-18",
+    "OPE-10",
+    "UND-04"
+   ],
+   "validator_failed_rules": 5,
+   "semantic": "not run (deterministic part only, D40)",
+   "report_schema_version": "1.4.0"
+  }
+ },
+ "decisions": [
+  {
+   "stage": "text_recovery",
+   "rule": "condition.needs_ocr",
+   "outcome": "skipped",
+   "reason": "pages needing OCR: []",
+   "features": {},
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:37:26+00:00"
+  },
+  {
+   "stage": "structure",
+   "rule": "llm.order.reject",
+   "outcome": "kept_rule_order",
+   "reason": "proposed order is not a permutation of the page's blocks",
+   "features": {
+    "page": 0,
+    "missing": [
+     "e38",
+     "e41",
+     "e42"
+    ],
+    "unknown": []
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:39:17+00:00"
+  },
+  {
+   "stage": "structure",
+   "rule": "llm.order.reject",
+   "outcome": "kept_rule_order",
+   "reason": "proposed order is not a permutation of the page's blocks",
+   "features": {
+    "page": 3,
+    "missing": [
+     "e86",
+     "e95"
+    ],
+    "unknown": []
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:39:17+00:00"
+  },
+  {
+   "stage": "structure",
+   "rule": "llm.order.reject",
+   "outcome": "kept_rule_order",
+   "reason": "proposed order is not a permutation of the page's blocks",
+   "features": {
+    "page": 4,
+    "missing": [
+     "e102",
+     "e107"
+    ],
+    "unknown": []
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:39:17+00:00"
+  },
+  {
+   "stage": "structure",
+   "rule": "llm.order.reject",
+   "outcome": "kept_rule_order",
+   "reason": "proposed order is not a permutation of the page's blocks",
+   "features": {
+    "page": 5,
+    "missing": [
+     "e116"
+    ],
+    "unknown": []
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:39:17+00:00"
+  },
+  {
+   "stage": "structure",
+   "rule": "llm.order.reject",
+   "outcome": "kept_rule_order",
+   "reason": "proposed order is not a permutation of the page's blocks",
+   "features": {
+    "page": 6,
+    "missing": [
+     "e134"
+    ],
+    "unknown": []
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:39:17+00:00"
+  },
+  {
+   "stage": "structure",
+   "rule": "llm.order.reject",
+   "outcome": "kept_rule_order",
+   "reason": "proposed order is not a permutation of the page's blocks",
+   "features": {
+    "page": 7,
+    "missing": [
+     "e139"
+    ],
+    "unknown": []
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:39:17+00:00"
+  },
+  {
+   "stage": "structure",
+   "rule": "llm.order.reject",
+   "outcome": "kept_rule_order",
+   "reason": "proposed order is not a permutation of the page's blocks",
+   "features": {
+    "page": 8,
+    "missing": [
+     "e160",
+     "e165"
+    ],
+    "unknown": []
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:39:17+00:00"
+  },
+  {
+   "stage": "structure",
+   "rule": "llm.order.reject",
+   "outcome": "kept_rule_order",
+   "reason": "proposed order is not a permutation of the page's blocks",
+   "features": {
+    "page": 10,
+    "missing": [
+     "e177"
+    ],
+    "unknown": []
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:39:17+00:00"
+  },
+  {
+   "stage": "structure",
+   "rule": "llm.order.reject",
+   "outcome": "kept_rule_order",
+   "reason": "proposed order is not a permutation of the page's blocks",
+   "features": {
+    "page": 11,
+    "missing": [
+     "e194"
+    ],
+    "unknown": []
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:39:17+00:00"
+  },
+  {
+   "stage": "structure",
+   "rule": "llm.order.reject",
+   "outcome": "kept_rule_order",
+   "reason": "proposed order is not a permutation of the page's blocks",
+   "features": {
+    "page": 12,
+    "missing": [
+     "e208",
+     "e209"
+    ],
+    "unknown": []
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:39:17+00:00"
+  },
+  {
+   "stage": "structure",
+   "rule": "llm.order.reject",
+   "outcome": "kept_rule_order",
+   "reason": "proposed order is not a permutation of the page's blocks",
+   "features": {
+    "page": 12,
+    "missing": [
+     "e202",
+     "e203",
+     "e204",
+     "e205",
+     "e206"
+    ],
+    "unknown": []
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:39:17+00:00"
+  },
+  {
+   "stage": "structure",
+   "rule": "llm.order.reject",
+   "outcome": "kept_rule_order",
+   "reason": "proposed order is not a permutation of the page's blocks",
+   "features": {
+    "page": 16,
+    "missing": [
+     "e259"
+    ],
+    "unknown": []
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:39:17+00:00"
+  },
+  {
+   "stage": "structure",
+   "rule": "llm.order.accept",
+   "outcome": "reordered",
+   "reason": "LLM reading order accepted (conf 1.0)",
+   "features": {
+    "page": 17
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:39:17+00:00"
+  },
+  {
+   "stage": "structure",
+   "rule": "llm.order.reject",
+   "outcome": "kept_rule_order",
+   "reason": "proposed order is not a permutation of the page's blocks",
+   "features": {
+    "page": 18,
+    "missing": [
+     "e547"
+    ],
+    "unknown": []
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:39:17+00:00"
+  },
+  {
+   "stage": "structure",
+   "rule": "llm.order.accept",
+   "outcome": "reordered",
+   "reason": "LLM reading order accepted (conf 1.0)",
+   "features": {
+    "page": 19
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:39:17+00:00"
+  },
+  {
+   "stage": "structure",
+   "rule": "llm.order.reject",
+   "outcome": "kept_rule_order",
+   "reason": "proposed order is not a permutation of the page's blocks",
+   "features": {
+    "page": 22,
+    "missing": [
+     "e341"
+    ],
+    "unknown": []
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:39:17+00:00"
+  },
+  {
+   "stage": "structure",
+   "rule": "llm.order.reject",
+   "outcome": "kept_rule_order",
+   "reason": "proposed order is not a permutation of the page's blocks",
+   "features": {
+    "page": 25,
+    "missing": [
+     "e379",
+     "e381",
+     "e382"
+    ],
+    "unknown": []
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:39:17+00:00"
+  },
+  {
+   "stage": "structure",
+   "rule": "llm.order.reject",
+   "outcome": "kept_rule_order",
+   "reason": "proposed order is not a permutation of the page's blocks",
+   "features": {
+    "page": 26,
+    "missing": [
+     "e386",
+     "e392"
+    ],
+    "unknown": []
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:39:17+00:00"
+  },
+  {
+   "stage": "structure",
+   "rule": "llm.order.reject",
+   "outcome": "kept_rule_order",
+   "reason": "proposed order is not a permutation of the page's blocks",
+   "features": {
+    "page": 27,
+    "missing": [
+     "e394",
+     "e396",
+     "e403"
+    ],
+    "unknown": []
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:39:17+00:00"
+  },
+  {
+   "stage": "structure",
+   "rule": "llm.order.reject",
+   "outcome": "kept_rule_order",
+   "reason": "proposed order is not a permutation of the page's blocks",
+   "features": {
+    "page": 31,
+    "missing": [
+     "e458",
+     "e459",
+     "e460",
+     "e461",
+     "e462"
+    ],
+    "unknown": []
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:39:17+00:00"
+  },
+  {
+   "stage": "structure",
+   "rule": "llm.order.reject",
+   "outcome": "kept_rule_order",
+   "reason": "proposed order is not a permutation of the page's blocks",
+   "features": {
+    "page": 31,
+    "missing": [
+     "e428",
+     "e429",
+     "e430",
+     "e431",
+     "e432"
+    ],
+    "unknown": []
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:39:17+00:00"
+  },
+  {
+   "stage": "enrich",
+   "rule": "lang.keep_existing",
+   "outcome": "de-DE",
+   "reason": "existing catalog /Lang retained",
+   "features": {
+    "detected": "de",
+    "confidence": 1.0
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:39:20+00:00"
+  },
+  {
+   "stage": "enrich",
+   "rule": "genai.long_description.add",
+   "outcome": "flow",
+   "reason": "13 facts agreed by two readings, 0 dropped",
+   "features": {
+    "element": "e116",
+    "page": 5
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:40:40+00:00"
+  },
+  {
+   "stage": "enrich",
+   "rule": "nav.links",
+   "outcome": "31 links",
+   "reason": "plain-text references, TOC entries and URLs linked only to unique targets",
+   "features": {
+    "heading": 0,
+    "figure": 0,
+    "table": 0,
+    "toc": 0,
+    "url": 29,
+    "email": 1,
+    "refs_found": 0,
+    "no_target": 0,
+    "ambiguous_target": 0,
+    "self_reference": 0,
+    "already_linked": 0,
+    "skipped_rotated": 0,
+    "annotations": 31,
+    "external_reference": 0,
+    "range_reference": 0,
+    "url_wrapped": 1,
+    "url_ambiguous_wrap": 0,
+    "toc_existing_checked": 26,
+    "footnote": 0,
+    "footnote_existing_link": 0,
+    "footnote_mark_unlinked": 0,
+    "dead_link_retargeted": 0,
+    "dead_link_removed": 0,
+    "mode": "rebuild"
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:40:56+00:00"
+  },
+  {
+   "stage": "enrich",
+   "rule": "word_spaces.segment_spans",
+   "outcome": "set",
+   "reason": "24 runs of glyphs between child elements (links, formulas) got a Span with an ActualText (glyph text plus spaces), D69",
+   "features": {},
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:40:58+00:00"
+  },
+  {
+   "stage": "enrich",
+   "rule": "word_spaces.actual_text",
+   "outcome": "set",
+   "reason": "56 text blocks with 586 word gaps that have no space character got an ActualText (glyph text plus spaces)",
+   "features": {},
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:40:58+00:00"
+  },
+  {
+   "stage": "write",
+   "rule": "writer.toc_link.retarget",
+   "outcome": "corrected",
+   "reason": "TOC link did not lead to its heading (other page, whole page or outside -2/+36 pt of the heading's top)",
+   "features": {
+    "annotation": "p2-a2",
+    "heading": "e110",
+    "old_page": 6,
+    "old_top": null,
+    "new_page": 6,
+    "new_top": 494.21,
+    "named": true
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:40:59+00:00"
+  },
+  {
+   "stage": "write",
+   "rule": "writer.toc_link.retarget",
+   "outcome": "corrected",
+   "reason": "TOC link did not lead to its heading (other page, whole page or outside -2/+36 pt of the heading's top)",
+   "features": {
+    "annotation": "p2-a3",
+    "heading": "e129",
+    "old_page": 7,
+    "old_top": null,
+    "new_page": 7,
+    "new_top": 469.17,
+    "named": true
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:40:59+00:00"
+  },
+  {
+   "stage": "write",
+   "rule": "writer.toc_link.retarget",
+   "outcome": "corrected",
+   "reason": "TOC link did not lead to its heading (other page, whole page or outside -2/+36 pt of the heading's top)",
+   "features": {
+    "annotation": "p2-a6",
+    "heading": "e148",
+    "old_page": 9,
+    "old_top": null,
+    "new_page": 9,
+    "new_top": 492.19,
+    "named": true
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:40:59+00:00"
+  },
+  {
+   "stage": "write",
+   "rule": "writer.toc_link.retarget",
+   "outcome": "corrected",
+   "reason": "TOC link did not lead to its heading (other page, whole page or outside -2/+36 pt of the heading's top)",
+   "features": {
+    "annotation": "p2-a7",
+    "heading": "e153",
+    "old_page": 9,
+    "old_top": null,
+    "new_page": 9,
+    "new_top": 258.19,
+    "named": true
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:40:59+00:00"
+  },
+  {
+   "stage": "write",
+   "rule": "writer.toc_link.retarget",
+   "outcome": "corrected",
+   "reason": "TOC link did not lead to its heading (other page, whole page or outside -2/+36 pt of the heading's top)",
+   "features": {
+    "annotation": "p2-a8",
+    "heading": "e156",
+    "old_page": 9,
+    "old_top": null,
+    "new_page": 9,
+    "new_top": 492.19,
+    "named": true
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:40:59+00:00"
+  },
+  {
+   "stage": "write",
+   "rule": "writer.toc_link.retarget",
+   "outcome": "corrected",
+   "reason": "TOC link did not lead to its heading (other page, whole page or outside -2/+36 pt of the heading's top)",
+   "features": {
+    "annotation": "p2-a9",
+    "heading": "e158",
+    "old_page": 9,
+    "old_top": null,
+    "new_page": 9,
+    "new_top": 336.19,
+    "named": true
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:40:59+00:00"
+  },
+  {
+   "stage": "write",
+   "rule": "writer.toc_link.retarget",
+   "outcome": "corrected",
+   "reason": "TOC link did not lead to its heading (other page, whole page or outside -2/+36 pt of the heading's top)",
+   "features": {
+    "annotation": "p2-a10",
+    "heading": "e163",
+    "old_page": 9,
+    "old_top": null,
+    "new_page": 9,
+    "new_top": 167.19,
+    "named": true
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:40:59+00:00"
+  },
+  {
+   "stage": "write",
+   "rule": "writer.toc_link.retarget",
+   "outcome": "corrected",
+   "reason": "TOC link did not lead to its heading (other page, whole page or outside -2/+36 pt of the heading's top)",
+   "features": {
+    "annotation": "p2-a11",
+    "heading": "e168",
+    "old_page": 10,
+    "old_top": null,
+    "new_page": 10,
+    "new_top": 310.19,
+    "named": true
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:40:59+00:00"
+  },
+  {
+   "stage": "write",
+   "rule": "writer.toc_link.retarget",
+   "outcome": "corrected",
+   "reason": "TOC link did not lead to its heading (other page, whole page or outside -2/+36 pt of the heading's top)",
+   "features": {
+    "annotation": "p2-a12",
+    "heading": "e173",
+    "old_page": 10,
+    "old_top": null,
+    "new_page": 10,
+    "new_top": 336.19,
+    "named": true
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:40:59+00:00"
+  },
+  {
+   "stage": "write",
+   "rule": "writer.toc_link.retarget",
+   "outcome": "corrected",
+   "reason": "TOC link did not lead to its heading (other page, whole page or outside -2/+36 pt of the heading's top)",
+   "features": {
+    "annotation": "p2-a13",
+    "heading": "e195",
+    "old_page": 12,
+    "old_top": null,
+    "new_page": 12,
+    "new_top": 271.19,
+    "named": true
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:40:59+00:00"
+  },
+  {
+   "stage": "write",
+   "rule": "writer.toc_link.retarget",
+   "outcome": "corrected",
+   "reason": "TOC link did not lead to its heading (other page, whole page or outside -2/+36 pt of the heading's top)",
+   "features": {
+    "annotation": "p2-a14",
+    "heading": "e198",
+    "old_page": 12,
+    "old_top": null,
+    "new_page": 12,
+    "new_top": 375.19,
+    "named": true
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:40:59+00:00"
+  },
+  {
+   "stage": "write",
+   "rule": "writer.toc_link.retarget",
+   "outcome": "corrected",
+   "reason": "TOC link did not lead to its heading (other page, whole page or outside -2/+36 pt of the heading's top)",
+   "features": {
+    "annotation": "p2-a15",
+    "heading": "e210",
+    "old_page": 14,
+    "old_top": null,
+    "new_page": 14,
+    "new_top": 250.24,
+    "named": true
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:40:59+00:00"
+  },
+  {
+   "stage": "write",
+   "rule": "writer.toc_link.retarget",
+   "outcome": "corrected",
+   "reason": "TOC link did not lead to its heading (other page, whole page or outside -2/+36 pt of the heading's top)",
+   "features": {
+    "annotation": "p2-a17",
+    "heading": "e222",
+    "old_page": 15,
+    "old_top": null,
+    "new_page": 15,
+    "new_top": 414.19,
+    "named": true
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:40:59+00:00"
+  },
+  {
+   "stage": "write",
+   "rule": "writer.toc_link.retarget",
+   "outcome": "corrected",
+   "reason": "TOC link did not lead to its heading (other page, whole page or outside -2/+36 pt of the heading's top)",
+   "features": {
+    "annotation": "p2-a18",
+    "heading": "e233",
+    "old_page": 15,
+    "old_top": null,
+    "new_page": 15,
+    "new_top": 154.19,
+    "named": true
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:40:59+00:00"
+  },
+  {
+   "stage": "write",
+   "rule": "writer.toc_link.retarget",
+   "outcome": "corrected",
+   "reason": "TOC link did not lead to its heading (other page, whole page or outside -2/+36 pt of the heading's top)",
+   "features": {
+    "annotation": "p2-a23",
+    "heading": "e253",
+    "old_page": 17,
+    "old_top": null,
+    "new_page": 17,
+    "new_top": 492.19,
+    "named": true
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:40:59+00:00"
+  },
+  {
+   "stage": "write",
+   "rule": "writer.toc_link.retarget",
+   "outcome": "corrected",
+   "reason": "TOC link did not lead to its heading (other page, whole page or outside -2/+36 pt of the heading's top)",
+   "features": {
+    "annotation": "p2-a24",
+    "heading": "e257",
+    "old_page": 17,
+    "old_top": null,
+    "new_page": 17,
+    "new_top": 349.19,
+    "named": true
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:40:59+00:00"
+  },
+  {
+   "stage": "write",
+   "rule": "writer.toc_link.retarget",
+   "outcome": "corrected",
+   "reason": "TOC link did not lead to its heading (other page, whole page or outside -2/+36 pt of the heading's top)",
+   "features": {
+    "annotation": "p2-a25",
+    "heading": "e262",
+    "old_page": 17,
+    "old_top": null,
+    "new_page": 17,
+    "new_top": 427.19,
+    "named": true
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:40:59+00:00"
+  },
+  {
+   "stage": "write",
+   "rule": "writer.toc_link.retarget",
+   "outcome": "corrected",
+   "reason": "TOC link did not lead to its heading (other page, whole page or outside -2/+36 pt of the heading's top)",
+   "features": {
+    "annotation": "p2-a26",
+    "heading": "e275",
+    "old_page": 18,
+    "old_top": null,
+    "new_page": 18,
+    "new_top": 250.24,
+    "named": true
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:40:59+00:00"
+  },
+  {
+   "stage": "write",
+   "rule": "writer.toc_link.retarget",
+   "outcome": "corrected",
+   "reason": "TOC link did not lead to its heading (other page, whole page or outside -2/+36 pt of the heading's top)",
+   "features": {
+    "annotation": "p2-a27",
+    "heading": "e273",
+    "old_page": 18,
+    "old_top": null,
+    "new_page": 18,
+    "new_top": 492.19,
+    "named": true
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:40:59+00:00"
+  },
+  {
+   "stage": "write",
+   "rule": "writer.toc_link.retarget",
+   "outcome": "corrected",
+   "reason": "TOC link did not lead to its heading (other page, whole page or outside -2/+36 pt of the heading's top)",
+   "features": {
+    "annotation": "p2-a28",
+    "heading": "e288",
+    "old_page": 19,
+    "old_top": null,
+    "new_page": 19,
+    "new_top": 336.19,
+    "named": true
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:40:59+00:00"
+  },
+  {
+   "stage": "write",
+   "rule": "writer.toc_link.retarget",
+   "outcome": "corrected",
+   "reason": "TOC link did not lead to its heading (other page, whole page or outside -2/+36 pt of the heading's top)",
+   "features": {
+    "annotation": "p2-a29",
+    "heading": "e319",
+    "old_page": 22,
+    "old_top": null,
+    "new_page": 22,
+    "new_top": 336.19,
+    "named": true
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:40:59+00:00"
+  },
+  {
+   "stage": "write",
+   "rule": "writer.toc_link.retarget",
+   "outcome": "corrected",
+   "reason": "TOC link did not lead to its heading (other page, whole page or outside -2/+36 pt of the heading's top)",
+   "features": {
+    "annotation": "p2-a30",
+    "heading": "e330",
+    "old_page": 23,
+    "old_top": null,
+    "new_page": 23,
+    "new_top": 362.19,
+    "named": true
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:40:59+00:00"
+  },
+  {
+   "stage": "write",
+   "rule": "writer.toc_link.retarget",
+   "outcome": "corrected",
+   "reason": "TOC link did not lead to its heading (other page, whole page or outside -2/+36 pt of the heading's top)",
+   "features": {
+    "annotation": "p2-a31",
+    "heading": "e339",
+    "old_page": 23,
+    "old_top": null,
+    "new_page": 23,
+    "new_top": 375.19,
+    "named": true
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:40:59+00:00"
+  },
+  {
+   "stage": "write",
+   "rule": "writer.toc_link.retarget",
+   "outcome": "corrected",
+   "reason": "TOC link did not lead to its heading (other page, whole page or outside -2/+36 pt of the heading's top)",
+   "features": {
+    "annotation": "p2-a32",
+    "heading": "e375",
+    "old_page": 26,
+    "old_top": null,
+    "new_page": 26,
+    "new_top": 492.19,
+    "named": true
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:40:59+00:00"
+  },
+  {
+   "stage": "write",
+   "rule": "writer.toc_link.retarget",
+   "outcome": "corrected",
+   "reason": "TOC link did not lead to its heading (other page, whole page or outside -2/+36 pt of the heading's top)",
+   "features": {
+    "annotation": "p2-a33",
+    "heading": "e401",
+    "old_page": 28,
+    "old_top": null,
+    "new_page": 28,
+    "new_top": 323.19,
+    "named": true
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:40:59+00:00"
+  },
+  {
+   "stage": "write",
+   "rule": "writer.toc_link.retarget",
+   "outcome": "corrected",
+   "reason": "TOC link did not lead to its heading (other page, whole page or outside -2/+36 pt of the heading's top)",
+   "features": {
+    "annotation": "p2-a34",
+    "heading": "e405",
+    "old_page": 29,
+    "old_top": null,
+    "new_page": 29,
+    "new_top": 281.24,
+    "named": true
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:40:59+00:00"
+  },
+  {
+   "stage": "write",
+   "rule": "writer.font.pua_symbols",
+   "outcome": "mapped",
+   "reason": "Private-Use values of a symbol font replaced by the Unicode character of the glyph",
+   "features": {
+    "font": "/JSCIGA+Wingdings2",
+    "codes": {
+     "85": "\u2610"
+    }
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:41:00+00:00"
+  },
+  {
+   "stage": "write",
+   "rule": "writer.ua_fixups",
+   "outcome": "applied",
+   "reason": "deterministic PDF/UA-1 repairs on the written file (see ua_fixups.py)",
+   "features": {
+    "charsets_removed": 6,
+    "notdef_glyphs_removed": 1,
+    "pua_notdef_entries_dropped": 1,
+    "pua_symbols_mapped_to_unicode": 1
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:41:00+00:00"
+  },
+  {
+   "stage": "write",
+   "rule": "writer.font.drop_cidset",
+   "outcome": "removed",
+   "reason": "CIDSet is optional and often incomplete in Office exports (PDF/UA-1 7.21.4.2); removal does not change rendering or text",
+   "features": {
+    "fonts": [
+     "/JSCIGA+Wingdings2",
+     "/JSCIGA+MetaOffcPro-Norm",
+     "/JSCIGA+MetaOffcPro-Bold",
+     "/JSCIGA+MetaOffcPro-NormIta"
+    ],
+    "pdfaid_part": null
+   },
+   "alternatives": [],
+   "fallback": false,
+   "timestamp": "2026-11-23T18:41:00+00:00"
+  }
+ ],
+ "conformance_claim": {
+  "claimed": true,
+  "policy": "evidence_gated",
+  "profile": "ua1",
+  "part": "1",
+  "candidate_validation": {
+   "ran": true,
+   "profile": "ua1",
+   "profile_reason": "explicitly requested",
+   "compliant": true,
+   "passed_rules": 106,
+   "failed_rules": 0,
+   "failed_checks": 0,
+   "error": null,
+   "version": "1.30.0",
+   "clauses": {
+    "7.4": {
+     "rules": 4,
+     "passed_checks": 0,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.2": {
+     "rules": 41,
+     "passed_checks": 1136,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.1": {
+     "rules": 12,
+     "passed_checks": 832,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.21": {
+     "rules": 17,
+     "passed_checks": 7877,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.10": {
+     "rules": 2,
+     "passed_checks": 0,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.9": {
+     "rules": 2,
+     "passed_checks": 0,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.18": {
+     "rules": 12,
+     "passed_checks": 144,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.20": {
+     "rules": 2,
+     "passed_checks": 10,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.5": {
+     "rules": 2,
+     "passed_checks": 0,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "5": {
+     "rules": 5,
+     "passed_checks": 0,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.15": {
+     "rules": 1,
+     "passed_checks": 0,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.11": {
+     "rules": 1,
+     "passed_checks": 0,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.3": {
+     "rules": 1,
+     "passed_checks": 0,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "6.1": {
+     "rules": 1,
+     "passed_checks": 1,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "6.2": {
+     "rules": 1,
+     "passed_checks": 1,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.16": {
+     "rules": 1,
+     "passed_checks": 0,
+     "failed_checks": 0,
+     "failed_rules": 0
+    },
+    "7.7": {
+     "rules": 1,
+     "passed_checks": 0,
+     "failed_checks": 0,
+     "failed_rules": 0
+    }
+   },
+   "failures": []
+  },
+  "reason": "veraPDF 1.30.0 ua1: 0 failed rules for the identified file. Covers machine-checkable rules only (not alt-text quality or reading order)."
+ },
+ "ai": {
+  "totals": {
+   "calls": 48,
+   "ok": 48,
+   "input_tokens": 89025,
+   "output_tokens": 18468,
+   "estimated_cost_usd": 0,
+   "unigpt_credits": 0.01096713,
+   "unigpt_reported_cost": 0.0470973,
+   "proxy_cost_by_unit": {},
+   "latency_s": 260.743
+  },
+  "roles": {
+   "llm": {
+    "available": true,
+    "configured": true,
+    "transmission_allowed": true,
+    "provider": "unigpt",
+    "model": "gemma-4-31B-it",
+    "local": false,
+    "detail": "uniGPT at https://gpt.uni-muenster.de/v1, model=gemma-4-31B-it, vision=True"
+   },
+   "vlm": {
+    "available": true,
+    "configured": true,
+    "transmission_allowed": true,
+    "provider": "unigpt",
+    "model": "gemma-4-31B-it",
+    "local": false,
+    "detail": "uniGPT at https://gpt.uni-muenster.de/v1, model=gemma-4-31B-it, vision=True"
+   }
+  },
+  "external_transmission_allowed": true
+ },
+ "code": {
+  "package_version": "0.1.0",
+  "source_tree_sha256": "d8a12f847c5f9793d428",
+  "git_commit": "f1d78cc08953d293609395a7ff396aa78ab28bf3"
+ },
+ "environment": {
+  "python": "3.12.15",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "machine": "arm64",
+  "dependencies": {
+   "pikepdf": "10.17.0",
+   "pdfminer.six": "20260107",
+   "pdfplumber": "0.11.10",
+   "pypdfium2": "5.14.0",
+   "pydantic": "2.14.2",
+   "fastapi": "0.162.0",
+   "sqlalchemy": "2.1.7",
+   "anthropic": "2.4.0",
+   "httpx": "0.28.1",
+   "pillow": "13.0.0",
+   "pyyaml": "6.0.3"
+  },
+  "external_tools": {
+   "verapdf": "1.30.0",
+   "tesseract": "5.5.3"
+  },
+  "verapdf_profiles": [
+   "1a",
+   "1b",
+   "2a",
+   "2b",
+   "2u",
+   "3a",
+   "3b",
+   "3u",
+   "4",
+   "4e",
+   "4f",
+   "ua1",
+   "ua2",
+   "wt1a",
+   "wt1r"
+  ]
+ },
+ "artifacts": {
+  "output_pdf": "/Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/home/storage/runs/run-826ab10b8b75/output.pdf",
+  "write_mapping": "/Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/home/storage/runs/run-826ab10b8b75/write_mapping.json",
+  "verapdf_report": "/Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/home/storage/runs/run-826ab10b8b75/verapdf_report.json",
+  "ir": "/Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/home/storage/runs/run-826ab10b8b75/ir.json",
+  "evaluation_report": "/Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/home/storage/runs/run-826ab10b8b75/evaluation_report.json",
+  "pdfeval_report": "/Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/home/storage/runs/run-826ab10b8b75/pdfeval/output.report.json",
+  "pdfeval_report_html": "/Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/home/storage/runs/run-826ab10b8b75/pdfeval/output.report.html",
+  "ai_calls": "/Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/home/storage/runs/run-826ab10b8b75/ai_calls.json"
+ }
+}

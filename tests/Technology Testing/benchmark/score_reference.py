@@ -1,12 +1,3 @@
-"""Struktur gegen fremd getaggte Referenz: Rollen-Makro-F1, Überschriften-F1, Lesereihenfolge.
-
-Beide PDFs werden mit pdfeval.facts gelesen: Wörter in der Reihenfolge des Strukturbaums (Tiefensuche), je Wort die
-Rolle des nächsten Blockelements. Rollen werden zu Klassen zusammengefasst. Ausgerichtet wird über die längsten
-gemeinsamen Wortfolgen, deshalb zählen nur Wörter, die in beiden Bäumen vorkommen; Wörter, die nur in einem Baum
-stehen, senken die Reihenfolge-Ähnlichkeit.
-
-cd pdfeval && uv run python "../tests/Technology Testing/benchmark/score_reference.py" OUTPUT.pdf REFERENCE.pdf
-"""
 from __future__ import annotations
 
 import json

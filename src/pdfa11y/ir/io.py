@@ -1,5 +1,3 @@
-"""Stable JSON export/import of the IR, with explicit schema-version migration."""
-
 from __future__ import annotations
 
 import hashlib
@@ -9,16 +7,13 @@ from typing import Any, Callable
 
 from .models import IR_SCHEMA_VERSION, DocumentIR
 
-# Migration registry: maps a *source* schema version to a function that upgrades
-# a raw JSON dict by one step and returns (new_version, new_dict).  Each schema
-# change that is not backwards compatible MUST bump IR_SCHEMA_VERSION and add a
-# migration from the previous version here.  See docs/ir.md.
+# migrations: source version -> function that upgrades a raw dict by one step, returning (new_version, new_dict).
+# Every incompatible schema change bumps IR_SCHEMA_VERSION and adds a migration here (docs/ir.md).
 Migration = Callable[[dict[str, Any]], tuple[str, dict[str, Any]]]
 MIGRATIONS: dict[str, Migration] = {}
 
 
 def _migrate_0_9_to_1_0(d: dict[str, Any]) -> tuple[str, dict[str, Any]]:
-    # 0.9 (pre-release) stored decisions under "routing"; 1.0 uses "decisions".
     if "routing" in d and "decisions" not in d:
         d["decisions"] = d.pop("routing")
     d["schema_version"] = "1.0.0"
@@ -39,8 +34,6 @@ MIGRATIONS["1.0.0"] = _migrate_1_0_to_1_1
 
 
 def _migrate_1_1_to_1_2(d: dict[str, Any]) -> tuple[str, dict[str, Any]]:
-    # 1.2 only adds the optional TextSpan fields space_char_after / space_char_before (D52); in a 1.1 document they
-    # are absent (None), and word_spaces then falls back to space_after.
     d["schema_version"] = "1.2.0"
     return "1.2.0", d
 
@@ -49,7 +42,6 @@ MIGRATIONS["1.1.0"] = _migrate_1_1_to_1_2
 
 
 def _migrate_1_2_to_1_3(d: dict[str, Any]) -> tuple[str, dict[str, Any]]:
-    # 1.3 only adds the optional Annotation fields dest_resolves (None = not checked) and removed (False), D67.
     d["schema_version"] = "1.3.0"
     return "1.3.0", d
 

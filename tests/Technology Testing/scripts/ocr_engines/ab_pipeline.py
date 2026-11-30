@@ -1,4 +1,3 @@
-"""A/B: pipelines paddleocr vs rapidocr (identical except text_recovery), no AI. Writes ab.jsonl (resumable)."""
 import collections, json, os, re, shutil, sys, time, unicodedata
 from pathlib import Path
 import pikepdf, pypdfium2 as pdfium

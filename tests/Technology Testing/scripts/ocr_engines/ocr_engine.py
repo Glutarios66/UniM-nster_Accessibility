@@ -1,9 +1,3 @@
-"""Run one OCR engine on pages of a PDF (fresh process, like the pipeline) -> JSON on stdout.
-
-usage: python ocr_engine.py ENGINE PDF PAGES DPI
-ENGINE: tesseract | tesseract-par<N> | paddle:<det>:<rec>[:<limit_side_len>] | rapidocr
-PAGES: "all" or "0,3"
-"""
 import json, os, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 
@@ -81,7 +75,7 @@ elif engine.startswith("rapidocr"):
         mt = ModelType(parts[2])
         params = {"Det.ocr_version": ver, "Det.model_type": mt, "Rec.ocr_version": ver, "Rec.model_type": mt,
                   "Rec.lang_type": LangRec.LATIN}
-        if ver == OCRVersion.PPOCRV6:  # multilingual v6 models are routed by language code; German -> "de"
+        if ver == OCRVersion.PPOCRV6:
             from enum import Enum
             De = Enum("De", {"DE": "de"}).DE
             params["Det.lang_type"] = De; params["Rec.lang_type"] = De

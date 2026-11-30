@@ -1,7 +1,3 @@
-"""Abgeleitete Korpusdokumente: gescannte Fassungen und PDF-2.0-Fassungen. Deterministisch (Seed 20261107).
-
-uv run python derive_corpus.py <AUSGABEORDNER>
-"""
 import io
 import random
 import sys

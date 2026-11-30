@@ -1,0 +1,50 @@
+% Abschnitt 4.3.1 "Design Objectives and Requirements". Stand des Codes: 2026-11-26 (pdfeval/README.md,
+% docs/adr/0001, 0002, 0005, 0006, 0010, 0013; runner.py, semantic/engine.py, semantic/providers.py).
+% Fakten geprüft: kein Import von pdfa11y; --allow-external; Ledger ohne Dokumenttext; Warnung bei gleichem
+% Erzeuger- und Bewertermodell (engine.py:118).
+
+\subsection{Design Objectives and Requirements}
+\label{sec:eval-requirements}
+
+An evaluation is only useful if its results can be trusted. Before building the framework, it was therefore defined
+which properties a trustworthy evaluation needs. Six objectives follow from the evaluation approach of Chapter~2 and
+from the role of \texttt{pdfeval} as the measuring instrument of this thesis.
+
+\paragraph{Independence.} The evaluator must not share any code with the system it evaluates. If both used the same
+function, for example to recognise headings, an error in this function would appear in the remediation and stay
+invisible in the evaluation. \texttt{pdfeval} is therefore a separate project with its own dependencies and lock file,
+and it imports nothing from the remediation framework (pdfeval ADR-0001). It reads the PDF objects itself: pikepdf for
+the structure tree, role maps, annotations, form fields and metadata, pdfminer.six for the glyphs with their
+marked-content identifiers, artifact status and colour, and pypdfium2 for page images. veraPDF and Tesseract run as
+external programs. Where the remediation framework and the evaluator need a similar function, such as detecting
+cross-references, the evaluator has its own implementation. The same principle applies to generative AI: the model that
+judges a document should not be the one that remediated it. In this project the judge is \texttt{DeepSeek-V4-Flash},
+while the remediation uses \texttt{gemma-4-31B-it}, and the evaluator warns if both are the same.
+
+\paragraph{Traceability.} Every score must lead back to the requirement, the rule and the individual finding that
+produced it, with the page, the object and the evidence. Every report also names the versions of the catalogue, the
+scoring configuration and all tools, so that a result can be reproduced and two results can be compared.
+
+\paragraph{Conservative results.} An evaluator that reports ``pass'' when it could not check something gives a false
+sense of security. A check that cannot run, because a tool is missing or an object cannot be read, therefore never
+yields a pass; it yields \emph{inconclusive}. For the same reason, the judgement of a language model never overrides a
+deterministic failure: if a figure has no alternative text, no model can rate it as well described.
+
+\paragraph{Separation of technical and semantic quality.} Validators such as veraPDF check only the rules of a standard
+that a machine can decide. Whether an alternative text describes the image or whether the reading order makes sense is
+outside their reach. The framework therefore assesses these two kinds of quality with different methods and reports
+them as separate scores. A combined score summarises both, but it never replaces them.
+
+\paragraph{Reproducibility and controlled cost.} Rules, weights and thresholds are versioned data, not values hidden in
+the code. Samples are drawn with a fixed seed, model answers are cached, and every model call is recorded with its
+tokens and cost. Evaluating the same document twice therefore gives the same result and costs nothing the second time.
+
+\paragraph{Full automation and data protection.} The evaluation runs without human intervention, so that hundreds of
+documents can be compared under the same conditions. The framework contains a template for human reference
+annotations, but human evaluation is not part of the implemented method. Because the semantic rules send parts of a
+document to a model, no content leaves the machine without explicit permission: a remote model is used only if the
+call allows it (\texttt{--allow-external}), and the cost ledger records no document text.
+
+These objectives shape the rest of the design. Independence explains why \texttt{pdfeval} is a separate program, the
+separation of quality types explains the two scores, and conservative results explain why the framework distinguishes
+four outcomes instead of two. The following sections show how they are put into practice.

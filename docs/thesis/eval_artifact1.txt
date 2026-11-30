@@ -1,0 +1,289 @@
+% Abschnitt 5.3 "Evaluation of Artifact 1: MuensterPDF Remediation" mit 5.3.1-5.3.4.
+% Quellen: Messreihe E25 (tests/Technology Testing/benchmark/results/e25_final/summary.json, runs.csv, notes.md);
+% historische Messungen mit Datum: docs/technology-benchmark.md (T7, T9b, Abschnitte 13 und 14),
+% results/T9b_formula_warm.json, e24_batch44_cat22/README.md, VM: LiteLLM-Protokoll 2026-11-14 bis 2026-11-26.
+% GPT.pdf: baseline aus der Ausgabe vom 2026-11-21 (Entscheidung des Autors), in baseline_title, figures und der
+% Ablation ohne LLM-Verfeinerung nicht enthalten (leeres Sect im Endstand, siehe 5.1.3).
+
+\section{Evaluation of Artifact 1: MuensterPDF Remediation}
+\label{sec:ev-artifact1}
+
+With the evaluation framework checked, its scores can be used to evaluate the remediation framework. This section
+compares the processing pipelines with each other (Section~\ref{sec:ev-pipelines}) and with external
+document-analysis tools (Section~\ref{sec:ev-tools}), measures what each generative AI task contributes and how the
+choice of model matters (Section~\ref{sec:ev-genai}), and reports the cost of processing
+(Section~\ref{sec:ev-cost}). Following Section~\ref{sec:ev-semantic}, differences in $Q$ below 0.02 on a single
+document are treated as ties.
+
+\subsection{Comparison of Processing Pipelines}
+\label{sec:ev-pipelines}
+
+Table~\ref{tab:ev-pipelines} shows the results of the five rebuilding pipelines and of the router \texttt{auto} on the
+44 documents.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+     & \texttt{baseline} & \texttt{baseline\_title} & \texttt{figures} & \texttt{hybrid} & \texttt{auto} \\
+    \midrule
+    Documents & 44 & 43 & 43 & 44 & 44 \\
+    veraPDF-compliant & 31 & 31 & 43 & 44 & 44 \\
+    Mean $T$ & 0.973 & 0.974 & 0.989 & 0.988 & 0.988 \\
+    Mean $S$ & 0.807 & 0.852 & 0.882 & 0.889 & 0.880 \\
+    Mean $Q$ & 0.801 & 0.817 & 0.836 & 0.840 & 0.837 \\
+    Mean $Q$ without the 8 integrity false alarms & 0.890 & 0.913 & 0.936 & 0.938 & 0.935 \\
+    \midrule
+    Core requirements not met & 35 & 24 & 12 & 15 & 15 \\
+    Core requirements met (with findings, met, met plus) & 3 & 13 & 23 & 21 & 22 \\
+    Incomplete & 6 & 6 & 8 & 8 & 7 \\
+    \midrule
+    $\Delta Q$ against \texttt{baseline} & -- & $+0.018$ & $+0.037$ & $+0.040$ & $+0.037$ \\
+    Documents better / worse / equal ($\pm 0.02$) & -- & 14 / 1 / 28 & 26 / 0 / 17 & 27 / 0 / 17 & 27 / 0 / 17 \\
+    \bottomrule
+  \end{tabular}
+  \caption[Comparison of the processing pipelines]{Comparison of the processing pipelines on the 44 documents of the
+    final measurement (one run and one evaluation each). GPT.pdf is not included in \texttt{baseline\_title} and
+    \texttt{figures} (Section~\ref{sec:ev-procedure}). \emph{Incomplete} means that too few core requirements could be
+    tested for a status. All differences against \texttt{baseline}: Wilcoxon $p < 0.001$.}
+  \label{tab:ev-pipelines}
+\end{table}
+
+\paragraph{Technical conformance.} Every pipeline that generates alternative texts produced veraPDF-compliant output
+for every document. Without generated alternative texts, 13 of the 44 outputs failed veraPDF, ten of the 14 main
+documents among them. All 13 failed the same two rules: a figure without an alternative text (PDF/UA-1 clause 7.3)
+and, as its consequence, the missing PDF/UA identification, which the artifact writes only when the output passes the
+validator. An alternative text is the one machine-checkable requirement that rules alone cannot meet when a document
+contains informative images.
+
+\paragraph{Quality and status.} Each group of GenAI tasks raised the scores. The generated title added 0.018 to the
+mean $Q$; it was used on 26 documents whose own title was missing or unusable. The generated alternative texts added
+another 0.019 and turned the remaining veraPDF failures into passes. The LLM refinement of the structure, the LLM table
+structure and the vision model for formulas, which together make up the difference between \texttt{figures} and
+\texttt{hybrid}, changed little: $\Delta Q = +0.002$ (95\,\% confidence interval $[-0.002; 0.007]$, $p = 0.42$), with 4
+documents better, 3 worse and 36 equal. Section~\ref{sec:ev-genai} separates these tasks. The status follows the same
+pattern. With \texttt{baseline}, 35 documents failed at least one core requirement; with \texttt{figures} 12 and with
+\texttt{hybrid} and \texttt{auto} 15. The core requirements that \texttt{auto} most often left unmet were the title
+(OPE-04, 5 documents), the heading hierarchy (PER-08, 5), the reading order (PER-09, 4) and the grouping into sections
+(PER-07, 3). The title failures largely come from the source files, which carry placeholder titles such as \enquote{Das
+ist ein Titel} that the remediation keeps by design. Among the supplemental requirements, the abbreviation rule
+(UND-04, 19 documents) and the summary of extended content (UND-06, 7) failed most often; both describe the text more
+than its tagging.
+
+\paragraph{Main documents and excerpts.} The main documents are harder than the excerpts. With \texttt{auto}, their
+mean $Q$ was 0.900, against 0.957 for the 22 excerpts without integrity false alarms, and 10 of the 14 main documents
+failed a core requirement, against 5 of the 30 excerpts. On the main documents, the generated title did not change the
+mean result ($\Delta Q = +0.000$), because most of them already have a usable title, whereas the alternative texts
+added 0.031.
+
+\paragraph{Routing.} The router chose \texttt{baseline\_title} for 19 documents, \texttt{figures} for 10,
+\texttt{hybrid} for 12 and \texttt{preserve} for 3. To judge these choices, the best of the five pipelines for each
+document was determined with the comparison rule of Section~\ref{sec:ev-metrics}, leaving cost aside. The router's
+choice was at least as good as this best pipeline for 30 of the 44 documents. For the others, the mean loss in $Q$ was
+small (0.007 over all documents, at most 0.041). Most misses were choices between \texttt{figures} and \texttt{hybrid}
+whose results differed by less than the noise of one evaluation. The largest losses occurred on three brochures, for
+which the router chose \texttt{hybrid} although \texttt{figures} scored 0.03 to 0.04 higher, and on the project report,
+for which it preserved the author's tags although rebuilding scored 0.03 higher. Compared with running \texttt{hybrid}
+on every document, \texttt{auto} was equally good ($\Delta Q = -0.003$; 2 better, 3 worse, 39 equal) and needed less
+time and fewer credits (Section~\ref{sec:ev-cost}).
+
+\paragraph{Preserving existing tags.} \texttt{preserve} refused 41 of the 44 documents, because their structure tree
+was missing or not usable, and ran on three main documents whose tags were complete. There, its outputs were compliant
+and reached a mean $Q$ of 0.902. [[CONTROLS]]
+
+\paragraph{Scans and PDF~2.0.} [[VARIANTS]]
+
+\subsection{Comparison with External Tools}
+\label{sec:ev-tools}
+
+The external tools were compared on the 14 main documents (Table~\ref{tab:ev-tools}). In one configuration,
+OpenDataLoader PDF writes the tagged PDF itself. In the other four, OpenDataLoader, Docling, the PaddleOCR layout model
+and DocLayout-YOLO provide the regions, roles and reading order, and the remediation artifact grounds them on its own
+text lines and writes the tags. These configurations use Tesseract for OCR and contain none of the artifact's further
+steps (contrast repair, formulas, tables of scanned pages, struck-out text, word spaces). The comparison therefore shows
+what a user obtains from each pipeline as configured, not the pure effect of the layout model.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{@{}lrrrrrrr@{}}
+    \toprule
+     & ODL tagged & ODL & Docling & Paddle & YOLO & \texttt{baseline} & \texttt{auto} \\
+    \midrule
+    veraPDF-compliant (of 14) & 1 & 3 & 3 & 7 & 8 & 4 & 14 \\
+    $Q$ capped by a blocker & 12 & 2 & 2 & 0 & 0 & 0 & 0 \\
+    Mean $T$ & 0.849 & 0.925 & 0.920 & 0.926 & 0.934 & 0.942 & 0.977 \\
+    Mean $S$ & 0.592 & 0.778 & 0.786 & 0.766 & 0.753 & 0.796 & 0.823 \\
+    Mean $Q$ & 0.457 & 0.789 & 0.790 & 0.846 & 0.843 & 0.869 & 0.900 \\
+    \texttt{baseline} better / worse / equal & 14/0/0 & 9/2/3 & 6/1/7 & 7/2/5 & 8/1/5 & -- & -- \\
+    \texttt{auto} better / worse / equal & 14/0/0 & 10/1/3 & 10/1/3 & 11/2/1 & 10/0/4 & -- & -- \\
+    \midrule
+    Reference: role macro-F1 & 0.350 & 0.339 & 0.340 & 0.472 & 0.256 & 0.854 & 0.893 \\
+    Reference: heading F1 & 0.485 & 0.485 & 0.417 & 0.362 & 0.447 & 0.544 & 0.616 \\
+    Reference: reading order & 0.946 & 0.946 & 0.880 & 0.932 & 0.935 & 0.902 & 0.925 \\
+    \midrule
+    Runtime, 14 documents & 179\,s & 220\,s & 348\,s & 489\,s & 399\,s & 468\,s & [[AUTO_RT14]] \\
+    \bottomrule
+  \end{tabular}
+  \caption[Comparison with external tools]{Comparison with external document-analysis tools on the 14 main documents.
+    ODL = OpenDataLoader PDF, Paddle = PaddleOCR layout model, YOLO = DocLayout-YOLO. Better/worse/equal counts
+    documents with a difference in $Q$ of more than 0.02. Reference metrics on the four documents with a third-party
+    tagged version. Runtimes are sequential runs on the author's laptop.}
+  \label{tab:ev-tools}
+\end{table}
+
+The rule-based \texttt{baseline}, without any AI, reached a higher mean $Q$ than every external structure source, and
+\texttt{auto} reached a higher one still. Against OpenDataLoader and Docling, \texttt{baseline} was better on 9 and 6
+documents and worse on 2 and 1. Against the two deep-learning layout models, the margin was smaller (0.02 to 0.03 in
+mean $Q$), but still in favour of the rules. OpenDataLoader's own tagged output was the weakest: it failed a blocker
+requirement on 12 of the 14 documents and passed veraPDF on one; in eight documents the font programs were not
+embedded (clause 7.21.4.1), and several further structure rules failed.
+When the remediation artifact wrote the same structure, OpenDataLoader and Docling each produced empty list bodies on two
+documents, which also counts as a blocker.
+
+Two results point the other way. First, DocLayout-YOLO and the Paddle layout model passed veraPDF on more documents
+than \texttt{baseline} (8 and 7 against 4). The reason is the same rule as above, which accounted for almost all of their
+failures: they tag fewer images as figures (99 and 125 in the 14 documents, against 149 for \texttt{baseline}), so
+more documents contain no figure without an alternative text, while \texttt{baseline} tags every image it finds and
+cannot describe it. Second, OpenDataLoader and the layout models came closer to the reference reading order (0.93--0.95
+against 0.90). The role and heading metrics, however, favour the rules clearly: a role macro-F1 of 0.85 against 0.26 to
+0.47, because the tools tag tables of contents, lists and notes as plain paragraphs. With four reference documents,
+these metrics are only an indication.
+
+The tools were faster. OpenDataLoader needed less than half of the time of \texttt{baseline} for the 14 documents; most
+of \texttt{baseline}'s time is spent in the formula search and the contrast repair (Section~\ref{sec:ev-cost}).
+
+\subsection{Comparison of GenAI Models and Tasks}
+\label{sec:ev-genai}
+
+\paragraph{Tasks.} Table~\ref{tab:ev-tasks} isolates each GenAI task. Each row compares two configurations that differ
+only in this task, on the documents where the task was actually used. The title and the alternative texts are taken
+from the step between neighbouring pipelines; the structure refinement and the LLM table structure from ablations of
+\texttt{hybrid} that replace the task with its rule-based counterpart.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}lrrrlX@{}}
+    \toprule
+    Task & Docs & $\Delta Q$ & 95\,\% CI & b/w/e & Effect on requirements and conformance \\
+    \midrule
+    Title & 26 & $+0.030$ & $[0.017; 0.043]$ & 14/1/11 & Title requirement (OPE-04) better on 18 documents, never
+      worse \\
+    Alternative texts & 22 & $+0.037$ & $[0.027; 0.047]$ & 16/0/6 & veraPDF-compliant 22 instead of 10; figure
+      requirements better on 17 (PER-01) and 7 (PER-02) documents \\
+    Structure refinement & 13 & $+0.003$ & $[-0.006; 0.012]$ & 1/2/10 & Heading, paragraph and grouping requirements
+      better and worse on similar numbers of documents \\
+    LLM table structure & 5 & $+0.015$ & $[0.002; 0.033]$ & 1/0/4 & Table requirement (PER-13) better on one
+      document; descriptive only ($n = 5$) \\
+    Formulas (VLM) & [[F_N]] & [[F_DQ]] & [[F_CI]] & [[F_WLE]] & [[F_EFFECT]] \\
+    \bottomrule
+  \end{tabularx}
+  \caption[Effect of each GenAI task]{Effect of each GenAI task in the final measurement. b/w/e = documents better,
+    worse and equal ($\pm 0.02$ in $Q$). The structure refinement was compared on the main documents (without GPT.pdf),
+    the other tasks on all documents where the task made model calls.}
+  \label{tab:ev-tasks}
+\end{table}
+
+The pattern is clear. GenAI helped where the pipeline has to \emph{produce} information that the PDF does not contain:
+a title for a document that has none, and a description of what an image shows. Where the information is already in
+the file, as for the structure of the text, the rules were as good as the model. The LLM refinement of the structure
+did not improve the result measurably on the main documents, although it doubled the credits of \texttt{hybrid} on
+these documents and more than doubled the runtime (Section~\ref{sec:ev-cost}). This repeats the result of the
+pipeline benchmark of 7--8~November~2026, in which the refinement had no measurable benefit on the holdout documents
+either. The LLM table structure improved the five documents on which it was used slightly; this is consistent with
+an earlier test on the synthetic test document, on which \texttt{gemma-4-31B-it} rebuilt all five reference tables
+exactly, including a two-row header with merged cells, while Docling recognised the tables but no merged cells
+(\texttt{technology-benchmark.md}, Section~14). For formulas, the strongest evidence comes from a test against
+hand-written references: on the five equations of the test document, the vision model produced 5 of 5 exactly
+correct, PP-FormulaNet 3 of 5 (T9b, 20~November~2026). [[F_TEXT]]
+
+\paragraph{Stability of the generator.} \texttt{auto} ran each document a second time through the pipeline it chose,
+independently of the separate run of that pipeline. For 36 of the 44 documents both outputs were identical in content.
+The other eight were all main documents processed with GenAI: six with \texttt{hybrid} and two with
+\texttt{preserve}, which adds generated alternative texts. The generator at temperature~0 is therefore not exactly
+repeatable on long documents. An earlier measurement had found identical outputs in nine of nine repeated runs on three
+documents (17~November~2026); in the final measurement the service was under load and many requests took long, but
+whether this explains the difference was not examined. The effect on the scores was small: \texttt{auto} and
+\texttt{hybrid} differed by $-0.003$ in mean $Q$.
+
+\paragraph{Models.} A comparison of \texttt{gemma-4-31B-it} with \texttt{gemma-3-27b-it} as generator was planned for
+the final measurement but could not be run, because \texttt{gemma-3-27b-it} was unavailable on uniGPT throughout the
+measurement (Section~\ref{sec:ev-semantic}). The choice of model therefore rests on earlier measurements, each made on a
+few documents with one run:
+
+\begin{itemize}
+  \item \textbf{Alternative texts (T7, 5--6~November).} \texttt{gemma-4-31B-it} reached the top score on the three
+        alternative-text rules and needed 74\,s for 24 images, against 123\,s for \texttt{gemma-3-27b-it}.
+  \item \textbf{Table structure (12~November).} On the five reference tables of the test document, \texttt{gemma-4-31B-it}
+        and \texttt{DeepSeek-V4-Flash} rebuilt every table without error (cell accuracy 1.0), \texttt{gpt-oss-120b} reached
+        0.967, \texttt{mistral-small} 0.720, \texttt{Llama-3.3-70B} 0.340 and \texttt{gemma-3-27b-it} 0.200.
+        \texttt{gemma-4-31B-it} achieved the same result without the page image.
+  \item \textbf{Structure from the page image (8~November).} When the whole page structure was taken from a vision
+        model instead of the rules, the commercial models \texttt{claude-opus-5-5} and \texttt{gpt-5.5} made 10 and 9 of
+        11 documents compliant, as many as \texttt{hybrid} (10 of 11). They came closer to the reference reading order
+        (0.94 against 0.87), but their roles were much worse (macro-F1 0.25--0.28 against 0.84 for the rules), and they
+        cost 3.70 and about 8.77~US dollars, against 0.16 credits for \texttt{hybrid}.
+\end{itemize}
+
+Taken together, the choice of model mattered more for tasks that require precise output, such as the cells of a
+table, than for alternative texts. A stronger commercial vision model improved the image-based structure, but not to
+the point where it replaced the rules.
+
+\subsection{Processing Time and Computational Costs}
+\label{sec:ev-cost}
+
+\paragraph{Runtime.} Table~\ref{tab:ev-runtime} gives the runtimes of the final measurement. Runs without GenAI are
+fast: \texttt{baseline} needed a median of 25\,s for a main document and 4\,s for a one-page excerpt. Most of this time
+goes into steps that run on every document: the search for formulas with the local layout model (31\,\% of the
+processing time), writing the tagged PDF (29\,\%) and the rule-based enrichment including the contrast repair
+(25\,\%). OCR was needed only for a few pages
+and took less than 1\,\% of the time.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+     & \texttt{baseline} & \texttt{baseline\_title} & \texttt{figures} & \texttt{hybrid} & \texttt{auto} \\
+    \midrule
+    Median per main document & 25\,s & 32\,s & 58\,s & 154\,s & 139\,s \\
+    Median per excerpt & 4\,s & 7\,s & 11\,s & 17\,s & 11\,s \\
+    Total, 44 documents & 11\,min & 13\,min & 33\,min & 96\,min & 67\,min \\
+    Share of GenAI steps in the processing time & -- & 12\,\% & 73\,\% & 90\,\% & 87\,\% \\
+    Model calls, 44 documents & 0 & 26 & 298 & 409 & 374 \\
+    Credits, 44 documents & 0 & 0.009 & 0.118 & 0.397 & 0.330 \\
+    \bottomrule
+  \end{tabular}
+  \caption[Runtime and model cost]{Runtime and model cost of the pipelines in the final measurement (author's laptop,
+    runs one after another). During the GenAI runs the model service needed a median of 32\,s per 1\,000 output tokens,
+    about three times its usual speed.}
+  \label{tab:ev-runtime}
+\end{table}
+
+With GenAI, the time is dominated by waiting for the model. In \texttt{hybrid}, the LLM refinement of the structure took
+54\,\% of the processing time, the alternative texts 26\,\% and the table structure 11\,\%. These times depend on the
+speed of the model service more than on the code. During the final measurement \texttt{gemma-4-31B-it} was slow: the
+short test requests before each run needed a median of 32\,s per 1\,000 output tokens. The log of the model proxy on the
+university's virtual machine shows a daily mean of 10 to 12\,s per 1\,000 tokens between 14 and 20~November and of
+60\,s on the evening of 26~November; identical answers to identical requests took four to eight times longer than on
+20~November. The GenAI
+runtimes of Table~\ref{tab:ev-runtime} are therefore about two to three times longer than under normal load. Under normal
+load, the author's run of \texttt{auto} over the same 44 documents on 22~November~2026 took 39~minutes in total, a mean
+of 54\,s per document. Under load, the code made the delay worse: a model request that takes longer than its time limit
+of 120\,s is abandoned and sent again, so that a slow answer is generated several times. On the virtual machine, one
+long request of the structure refinement was sent four times on 26~November, and the step alone took 12~minutes,
+while the whole run of the same document had taken 204\,s on 20~November. For the final measurement the limit was raised to 900\,s.
+
+\paragraph{Memory.} The memory use is set by the local models, not by GenAI. A one-page excerpt needed about 0.2\,GB;
+the main documents needed a median of 1.0\,GB and at most 1.8\,GB, mainly for the formula layout model. The external
+tools needed between 0.3\,GB (OpenDataLoader) and 1.0\,GB (Docling, Paddle, YOLO).
+
+\paragraph{Model cost.} GenAI was cheap in credits. Remediating all 44 documents with \texttt{auto} cost 0.33 credits,
+less than one hundredth of a credit per document; \texttt{hybrid} on every document would have cost 0.40. The structure
+refinement is the most expensive task: on the main documents, it doubled the credits of \texttt{hybrid} (0.34 instead
+of 0.17) without a measurable benefit. Evaluating was more expensive than remediating: one semantic evaluation of a
+main document cost a median of 0.032 credits and took 3.5~minutes, one of an excerpt 0.005 credits and 33\,s. The whole
+final measurement used [[REM_CR]] credits for [[RUNS]] remediation runs and [[EVAL_CR]] credits for [[EVALS_FRESH]]
+evaluations.

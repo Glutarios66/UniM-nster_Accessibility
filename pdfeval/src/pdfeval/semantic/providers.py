@@ -1,5 +1,3 @@
-"""Modell-Provider für die GenAI-Evaluation (Anthropic via offiziellem SDK, Ollama lokal, uniGPT, LiteLLM-Proxy)."""
-
 from __future__ import annotations
 
 import base64
@@ -72,7 +70,7 @@ class Provider:
         raise NotImplementedError
 
     def request_signature(self) -> str:
-        """Alles, was die Anfrage außer Modell und Prompt beeinflusst – Teil des Cache-Schlüssels."""
+        """Alles, was die Anfrage außer Modell und Prompt beeinflusst - Teil des Cache-Schlüssels."""
         return json.dumps({k: v for k, v in sorted(self.opts.items())}, sort_keys=True, default=str)
 
     def describe(self) -> dict[str, Any]:
@@ -170,10 +168,9 @@ class OllamaProvider(Provider):
 class OpenAICompatibleProvider(Provider):
     """Gemeinsamer Client für OpenAI-kompatible Chat-Completions-Endpunkte (uniGPT, LiteLLM-Proxy).
 
-    Unterklassen legen nur Endpunkt und Modellfakten fest. Strukturierte Ausgabe: ``json_object`` + Schema im
-    Prompt + clientseitige Prüfung (parse_reply); ``json_schema`` ließ gemma nach dem ersten String endlos
-    Leerraum erzeugen (Live-Test 2026-11-04). Bilder gehen nur an bildfähige Modelle; abgeschnittene oder
-    leere Antworten sind Fehler; Budget-Ablehnungen werden nicht wiederholt."""
+    Strukturierte Ausgabe über ``json_object`` mit Schema im Prompt und Prüfung in parse_reply (``json_schema``
+    erzeugte bei gemma endlosen Leerraum). Bilder nur an bildfähige Modelle; abgeschnittene oder leere Antworten
+    sind Fehler; Budget-Ablehnungen werden nicht wiederholt."""
     name = "openai_compatible"
     label = "OpenAI-kompatibler Endpunkt"
     key_env = ""
@@ -208,14 +205,13 @@ class OpenAICompatibleProvider(Provider):
         return d.get("model") or self.model
 
     def reasoning_effort(self) -> Optional[str]:
-        """Optional OpenAI-style ``reasoning_effort`` (low/medium/high); None = not sent (model default).
-        Live check 2026-11-10, uniGPT DeepSeek-V4-Flash: "low" halved the reasoning tokens of a test prompt."""
+        """Optional OpenAI-style ``reasoning_effort`` (low/medium/high); None = not sent (model default)."""
         return self.opts.get("reasoning_effort") or os.environ.get("PDFEVAL_REASONING_EFFORT") or None
 
     def request_signature(self) -> str:
         sig = {"api": self.api_version, "json_mode": self.json_mode(), "temperature": float(self.opts.get("temperature", 0.0))}
         if self.reasoning_effort():
-            sig["reasoning_effort"] = self.reasoning_effort()  # different effort = different cache entry
+            sig["reasoning_effort"] = self.reasoning_effort()
         return json.dumps(sig, sort_keys=True)
 
     def available(self) -> tuple[bool, str]:
@@ -311,13 +307,12 @@ def _header_cost(headers: Any) -> Optional[float]:
         return None
 
 
-# uniGPT (Universität Münster): OpenAI-kompatible Chat-Completions-API, https://gpt.uni-muenster.de/docs/
-# Bildfähigkeit live geprüft (2026-11-04): gpt-oss-120b beschreibt Bilder, die es nicht sieht (Halluzination),
-# mistral-small lehnt ab -> Bilder gehen ausschließlich an Modelle dieser Liste.
+# uniGPT (Universität Münster): OpenAI-kompatible API, https://gpt.uni-muenster.de/docs/
+# Bilder nur an Modelle dieser Liste (gpt-oss-120b halluziniert Bildinhalte, mistral-small lehnt ab)
 UNIGPT_VISION_MODELS = {"gemma-4-31B-it", "DeepSeek-V4-Flash", "gemma-3-27b-it"}
-UNIGPT_REASONING_MODELS = {"DeepSeek-V4-Flash", "gpt-oss-120b"}  # verbrauchen Tokens für reasoning_content
-# Credits je 1 Mio. Tokens (Eingabe, Ausgabe) laut Doku (available-models). uniGPT meldet im Antwort-Header
-# selbst einen anderen Wert (Live-Test 2026-11-04: 1,0 je 1 Mio. Tokens für gemma) - beide werden protokolliert.
+UNIGPT_REASONING_MODELS = {"DeepSeek-V4-Flash", "gpt-oss-120b"}
+# Credits je 1 Mio. Tokens (Eingabe, Ausgabe) laut Doku; der Antwort-Header meldet teils einen anderen Wert,
+# beide werden protokolliert
 UNIGPT_CREDITS = {"gemma-4-31B-it": (0.09, 0.16), "DeepSeek-V4-Flash": (0.14, 0.28), "gpt-oss-120b": (0.15, 0.6)}
 
 
@@ -348,11 +343,9 @@ class UniGPTProvider(OpenAICompatibleProvider):
 class LiteLLMProvider(OpenAICompatibleProvider):
     """LiteLLM-Proxy (deploy/litellm): eine Adresse für alle Modelle, Kosten und Budgets zentral.
 
-    Modellfakten kommen aus ``/model/info`` des Proxys (model_info in deploy/litellm/config.yaml):
-    supports_vision, data_stays_local, min_output_tokens, json_mode, cost_unit. Fehlen sie, gilt das Modell
-    als extern und nicht bildfähig. ``PDFEVAL_LITELLM_URL`` (Standard http://localhost:4000/v1) und
-    ``PDFEVAL_LITELLM_KEY`` (eigener virtueller Schlüssel der Bewertung) konfigurieren den Zugang.
-    Kein LiteLLM-Code wird importiert; der Proxy ist ein eigener Prozess."""
+    Modellfakten kommen aus ``/model/info`` (supports_vision, data_stays_local, min_output_tokens, json_mode,
+    cost_unit); fehlen sie, gilt das Modell als extern und nicht bildfähig. Zugang über ``PDFEVAL_LITELLM_URL``
+    und ``PDFEVAL_LITELLM_KEY``; LiteLLM wird nicht importiert."""
     name = "litellm"
     label = "LiteLLM-Proxy"
     key_env = "PDFEVAL_LITELLM_KEY"

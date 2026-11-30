@@ -1,21 +1,3 @@
-"""Bookmark titles from the spans of a heading (D39).
-
-The writer used the heading's text as the bookmark title. In graphic layouts that text can be garbled although every
-glyph is right:
-
-* tilted or tightly set multi-line titles: the lines overlap vertically, the spans are sorted by x and the lines
-  interleave ("Neue auf alte Antworten Fragen" for "Neue Antworten / auf alte Fragen");
-* text printed twice on the same spot as a visual effect ("FACH FACH BE BE ...");
-* smaller text that was grouped into the heading (a subtitle or a body line next to a pull quote);
-* letter-spaced capitals split into one span per letter ("K U R Z N A C H R I C H T E N"), drop caps ("W" + "as"),
-  and words hyphenated at the line end ("Über-" / "setzung?").
-
-``bookmark_title`` repairs the title from the spans only; the structure tree is not changed. Every step is
-conservative: the content-stream order replaces the given order only when the given order interleaves text runs that
-the stream keeps apart, duplicates must match in text and position, and only text clearly smaller than the heading's
-dominant size is dropped.
-"""
-
 from __future__ import annotations
 
 from statistics import median
@@ -23,14 +5,14 @@ from typing import Sequence
 
 from pdfa11y.ir.models import TextSpan
 
-DUP_TOL_PT = 0.6  # duplicate: same text, every bbox edge within this distance
-DOMINANT_SHARE = 0.25  # the dominant size is the largest size carrying at least this share of the characters
-SMALL_RATIO = 0.75  # spans below this share of the dominant size are not part of the title
-DROP_CAP_RATIO = 1.8  # a one-letter span this much larger than the next span is a drop cap
+DUP_TOL_PT = 0.6
+DOMINANT_SHARE = 0.25
+SMALL_RATIO = 0.75
+DROP_CAP_RATIO = 1.8
 LETTER_SPACED_MIN_SPANS = 4
-LETTER_SPACED_SHORT_SHARE = 0.6  # share of spans with 1-2 letters for a letter-spaced line
-WORD_GAP_FACTOR = 1.6  # in a letter-spaced line, a gap this much above the median gap separates words
-OPENING_QUOTES = set("„“‚‘«»\"'")  # a token consisting only of one of these is joined to the next token
+LETTER_SPACED_SHORT_SHARE = 0.6
+WORD_GAP_FACTOR = 1.6
+OPENING_QUOTES = set("„“‚‘«»\"'")
 MAX_TITLE = 200
 
 
@@ -120,9 +102,9 @@ def _join_line(line: list[TextSpan]) -> list[tuple[str, bool]]:
             space = gaps[i - 1] > WORD_GAP_FACTOR * max(med, 0.5)
         elif (len(prev.text.strip()) == 1 and prev.text.strip().isalpha() and t[:1].islower()
               and (prev.font_size or 0) >= DROP_CAP_RATIO * (s.font_size or 1)):
-            space = False  # drop cap
+            space = False
         elif not prev.space_after and gaps[i - 1] < 0.12 * max(s.font_size or 1, 1):
-            space = False  # pieces of one word (kerning, font change inside a word)
+            space = False
         toks.append((t, space))
     return toks
 
@@ -135,9 +117,9 @@ def _assemble(lines: list[list[TextSpan]]) -> str:
             if not out:
                 out = prev_tok = t
                 continue
-            if j == 0 and li > 0:  # first token of a new line
+            if j == 0 and li > 0:
                 if out.endswith("-") and len(out) > 1 and out[-2].isalpha() and t[:1].islower():
-                    out = out[:-1] + t  # hyphenation at the line end
+                    out = out[:-1] + t
                     prev_tok = t
                     continue
                 space = True

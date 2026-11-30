@@ -1,0 +1,47 @@
+% Abschnitt 5.4 "Summary of the Evaluation". Fasst 5.2 und 5.3 zusammen; keine neuen Zahlen.
+
+\section{Summary of the Evaluation}
+\label{sec:ev-summary}
+
+\paragraph{The evaluation framework.} The technical part of \emph{MuensterPDF Evaluation} detected every injected
+defect whose rule was applicable and had not failed before (129 of 129), no defect ever raised a score, and it agreed
+with veraPDF on 95\,\% of the requirement results that both could judge; the remaining differences have known causes.
+It gave the same $T$ in every repeated evaluation and separated the originals ($T = 0.57$, 42 of 44 capped) clearly from
+their remediated versions ($T = 0.99$). Its semantic part was fairly repeatable: a single evaluation of a document
+varies by about 0.01 in $Q$ (standard deviation), and the ranking of the pipelines did not depend on the weights and
+the cap within the tested ranges. Two weaknesses were found. The integrity check raised false alarms on 8 of 30
+excerpts, where the remediation had only changed word boundaries or repaired the Unicode of mathematical glyphs; it
+needs a tolerance for such changes. And the conformance status of a document near a threshold is less stable than its
+score, both under repeated judgements and under other thresholds.
+
+\paragraph{The remediation framework.} With generated alternative texts, every output of the final measurement passed
+the machine-checkable rules of PDF/UA. The rule-based pipeline without AI scored higher than every external
+document-analysis tool, and the default router \texttt{auto} scored higher still while it spent fewer credits than
+running the most complete pipeline on every document. GenAI helped where information had to be created: a title for
+documents without one ($\Delta Q = +0.03$ on 26 documents) and alternative texts for images ($+0.04$ on 22 documents,
+and compliance for all of them). Where the information was already in the file, it did not: the LLM refinement of the
+structure changed the result by $+0.003$ on the main documents while it doubled their model cost and runtime. The cost
+of GenAI in credits was small, less than one hundredth of a credit per document; its cost in time depends mainly on
+the load of the model service.
+
+\paragraph{Limits of the evidence.} Several limits apply to all results of this chapter.
+\begin{itemize}
+  \item The evaluation framework was written by the author of the remediation framework. The independent instruments
+        are veraPDF, the four third-party references and the text of digital originals.
+  \item The semantic scores are judgements of one model. Their agreement with human judgement, and in particular with
+        the experience of people who use assistive technology, was not evaluated.
+  \item The documents were used both to develop and to evaluate the artifacts, and they are not a random sample.
+        Results on other documents were not evaluated.
+  \item Every configuration was run and evaluated once. The variance of the evaluation was measured on five documents;
+        that of the generator was observed only indirectly, in the eight documents on which two runs of the same
+        pipeline differed.
+  \item The final code contains one defect found by the measurement: on the synthetic test document, the table step for
+        scanned pages leaves an empty section. Its \texttt{baseline} result was taken from an earlier output.
+  \item The model service was slower than usual during the measurement, so the runtimes of GenAI steps are upper
+        values; and two planned comparisons, with a second generator and a second judge, could not be run because
+        that model was unavailable.
+\end{itemize}
+
+Within these limits, the evaluation supports the central design decision of the remediation framework: to rely on
+deterministic, rule-based processing for everything that the PDF already contains, and to use generative AI only for
+the information that has to be created.

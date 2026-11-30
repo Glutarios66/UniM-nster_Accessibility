@@ -18,7 +18,7 @@ Status: 2026-11-08. Implementation-level description of the main components of `
 - `version` is part of the cache key and the manifest; it must be bumped on behavioural change.
 - How to write an adapter: [adapters.md](adapters.md).
 
-Registration: `pipeline/registry.py::_load_builtin` imports all built-in adapters (25 classes); `register(cls)` adds
+Registration: `pipeline/registry.py::_load_builtin` imports all built-in adapters (32 registered names, state 2026-11-25); `register(cls)` adds
 more. `validate_pipeline` checks adapter existence, stage match, parameter schemas, stage order and capabilities
 before a run.
 
@@ -106,12 +106,20 @@ before a run.
   - `NUMBERED_HEADING_RE`, `PAGE_NUM_RE`, `BARE_NUM_RE`, `SENT_END_RE`.
 - **Switches and thresholds of `_Analyzer`:** `LIST_FIXES` (D44), `SUBHEADING_FIX` with `SUBHEADING_SIZE_RATIO = 0.9`
   (D48: in a run of consecutive headings larger than the first heading, a clearly smaller one becomes H2; evidence
-  `subheading_of_larger_heading`). Both are class attributes so that old/new comparisons can switch them off.
+  `subheading_of_larger_heading`). Since D68/D69 also `CENTRED_LISTS`, `NUMBERED_RUNS`, `PARA_INDENT`
+  (`_first_line_indent`), `FOOTNOTES_LAST`, `KEY_FIGURES` (`_key_figures`, evidence `key_figure`) and `SIDE_CAPTIONS`;
+  `ADDRESS_ONLY_RE` (D68: an address line is no heading). All are class attributes so that old/new comparisons can
+  switch them off.
+- **Module-level functions:** `list_numbering(labels, first)` and `_Analyzer.settle_list_numbering` (D74: numbering type
+  from all labels of a list); `heading_veto(text, evidence_kinds)` (D77: key figure, fewer than two letters, address
+  only), also called by `llm_refine`. Running heads with page number and author names: `_running_line` and the band
+  logic around it (D64, D69).
 - **Tunable parameters:** `RuleStructureParams`, among them `heading_size_ratio=1.12`, `margin_ratio=0.07`,
   `min_figure_area_ratio=0.004`, `vector_figure_min_paths=4`, `offpage_artifacts=True` (D51: `visible_box`,
   `detect_offpage`), `chart_table_filter=True` (D54: `_chart_like`, `NUMBER_CELL`, `chart_regions`), `footnotes=True` (D55: `detect_footnotes`),
   `running_line_artifacts=True` (D58: `_running_line`, `RUNNING_PNUM_RE`), `vector_glyph_runs=True` (D59: `_glyph_runs`).
-- **Layout (`adapters/layout/pdfminer_layout.py`, `xycut.py`):** `LayoutParams.col_gap_em=1.2`,
+- **Layout (`adapters/layout/pdfminer_layout.py`, `xycut.py`):** a gap inside justified lines is no column gap
+  (D68, `xycut.py`); `LayoutParams.col_gap_em=1.2`,
   `narrow_col_gap_em=0.6` (D53: `xycut(narrow_gap_em)` with `_side_by_side_rows`, `_rows`, `_row_fill`,
   `_running_text`); spans record `space_char_after` / `space_char_before` (D52).
 - **Tree utilities:** `adapters/structure/tree_ops.py` (`flatten_sections`, `normalize_heading_levels` (first
@@ -180,17 +188,19 @@ before a run.
 |---|---|
 | `base.py` | `AIProvider` port (`generate_json`, `configured`, `local`, `supports_vision`, `bbox_units`: `norm1000` by default, `pixels` for Anthropic), `AIRequest` (purpose, system, user_text, schema, images, max_tokens, prompt_version; `prompt_hash`, `content_hash`), `AIResponse`, error types (`AIUnavailable`, `AIBudgetExceeded`, `AIRefusal`, `AIOutputInvalid`) |
 | `gateway.py` | Role configuration from env (`PDFA11Y_<ROLE>_PROVIDER/_MODEL/_EFFORT`), `provider_status`, `AIGateway.call` |
-| `openai_compat.py` | Shared Chat Completions client (JSON mode; retry without `response_format` on HTTP 422; `strip_fence`; hook `sampling_params` for output limit and temperature) |
+| `openai_compat.py` | Shared Chat Completions client (JSON mode; retry without `response_format` on HTTP 422; `strip_fence`; hook `sampling_params` for output limit and temperature). `model_ids` (availability probe `GET /models`, D76): `MODELS_RETRIES` 2 with pause `MODELS_BACKOFF_S` 2 s × attempt on network errors, 429 and 5xx; 401/403 not retried; success cached `MODELS_TTL_S` 300 s per base URL and key hash (`_MODELS_CACHE`); the router records `genai_unavailable` |
 | `unigpt_provider.py`, `litellm_provider.py`, `openai_provider.py` | Thin subclasses; uniGPT records credits and the cost reported in its response header. `OpenAIProvider`: reasoning models (`gpt-5*`, `o1/o3/o4`) get `max_completion_tokens`, no `temperature`, at least 16 000 output tokens. `GeminiProvider`: strips the `models/` prefix of `/models`; Gemini 3 without `temperature`; Gemini 2.5/3 at least 16 000 output tokens (live check 2026-11-08). OpenAI and Gemini compute no cost (`cost_usd` = None) |
 | `anthropic_provider.py`, `ollama_provider.py` | Official SDK, native Ollama `/api/chat` with JSON-schema format |
 | `prompts.py` | Versioned system prompts and JSON schemas; `fence()` wraps document text as untrusted content; `page_system(units, w, h)` builds the page-structure prompt (`page-1.2`); `ALT_LANG_*` (`alt-lang-1.0`) with 0-1000 or pixel coordinates |
 | `render.py` | pypdfium2 page renders and crops for VLM input; `visible_on_page` (normalised box overlaps the page); `crop_png` clamps the box and never returns an inverted or empty crop (2026-11-20) |
-| `stage_adapters.py` | `GenAIAltText`, `LLMStructureRefiner`, `VLMPageStructure` (asks each provider for its `bbox_units`; reads values > 1050 as pixels if 0-1000 was requested, Decision `vlm.bbox.pixels_detected`; document language in the user text, `language_in_prompt`), `GenAISemanticEvaluator`; `ensure_alt_language` and `text_language` (D29: translation or Figure `/Lang`, Decision `genai.alt.language`, issue `enrich.alt_language_mismatch`, counters `alt_lang_mismatch`/`alt_lang_translated`/`alt_lang_tagged`; parameter `check_language` in both stages) |
+| `stage_adapters.py` | `GenAIAltText`, `LLMStructureRefiner`, `VLMPageStructure` (asks each provider for its `bbox_units`; reads values > 1050 as pixels if 0-1000 was requested, Decision `vlm.bbox.pixels_detected`; document language in the user text, `language_in_prompt`), `GenAISemanticEvaluator`; `LLMStructureRefiner` rejects heading proposals vetoed by `rule_based.heading_veto` (D77, counter `role_rejected_guard`); `ensure_alt_language` and `text_language` (D29: translation or Figure `/Lang`, Decision `genai.alt.language`, issue `enrich.alt_language_mismatch`, counters `alt_lang_mismatch`/`alt_lang_translated`/`alt_lang_tagged`; parameter `check_language` in both stages) |
 | `../enrich/contrast.py` | `ContrastRepair` (`contrast_repair`, D34): `parse_color`, `to_rgb`, `luminance`, `ratio`, `repaired` (mix away from the background, rounding safe), `background` (dominant colour, ≥ 60 %); sets `TextSpan.fill_override`; issues `enrich.contrast_repaired`, `enrich.contrast_not_repairable`; Decision `contrast.repair`. Writer: `pikepdf_writer._color_overrides` (set/restore operators; pages with cs/sc/scn skipped, counter `contrast_pages_skipped_colorspace`) and `content_tagger.tag_page(color_overrides=…)` |
-| `../enrich/word_spaces.py` | `WordSpaces` (`word_spaces`, version 1.3, D52): `letter_spaced`, `unsuitable` (order, wide gap, vertical), `missing_space_gaps`, `spaced_text`, guards `_pua`, `_unmapped`, `_overprinted`, `_stream_order`; params `min_gap_em` 0.12, `max_gap_em` 3.0, `max_chars` 5000 |
+| `../enrich/word_spaces.py` | `WordSpaces` (`word_spaces`, version 1.6; D52, D63, D69, D75): `letter_spaced`, `unsuitable` (order, wide gap, vertical), `missing_space_gaps`, `spaced_text`, guards `_pua`, `_unmapped`, `_overprinted`, `_stream_order`; `_wrap_segments` (Spans with ActualText for runs between children, D69; blocks against the stream order split into runs, glyphs behind the main flow in runs of their own, counter `order_split_blocks`, D75); params `min_gap_em` 0.12, `max_gap_em` 3.0, `max_chars` 5000, `segments` |
+| `../enrich/strikethrough.py` | `Strikethrough` (`strikethrough`, D74): page render at `dpi` 150, ink below `dark_level` 140, strike row in `band` (0.3, 0.75) of the line height, runs ≥ `min_run_lines`/`min_segment_lines`, a segment must bridge a word gap ≥ `min_word_gap_pt`; struck runs become Spans with `decoration="LineThrough"`, `announce` adds "Gestrichen: … (Ende gestrichen)" / "Struck out: …"; writer: Layout attribute `TextDecorationType` in `pikepdf_writer` |
+| `title.py` | `GenAITitle` (`genai_title`, D65/D66): `TitleParams` (`max_chars` 3000, `max_words` 12, `min_grounding` 0.6, `min_confidence` 0.5, `sources` (`filename`), `replace_generic`, `refine_sources`); acts only when the title source is replaceable; grounding check on content words; Decision with the source; `rule_semantics` marks generic labels (D66) and scanner identifiers (D71) as unusable |
 | `../enrich/rule_semantics.py` (D33, D35) | `_split_languages`: line-wise lingua, runs confirmed as a whole, Span children with `/Lang`, Decision `lang.mixed_paragraph`; `cover_title`, `_join_display`, `_coherent_heading`: title from cover display type, Decisions `title.from_cover`, `title.h1_rejected` |
 | `long_description.py` | `GenAILongDescription` (`genai_long_description`, D32): `_candidates`, `figure_box` (bbox from graphics for adopted figures), `strips`, readings via `_grid`/`_one`, `agree_grid`/`agree_chart`/`agree_nodes`/`agree_flow`, `same` (normalised text, numbers within 1 %), `_grounded`, `_compose` (`LABELS`, `FIELD_NAMES`, `CONNECTED`, `tidy`); prompts `LONGDESC_*` (`longdesc-1.2`); Decisions `genai.long_description.add|skip` |
-| `tables.py` | `GenAITables` (`genai_tables`, D31): `_candidate_pages` (with `_bands`, `_band_has_cue`: cue first, counter `pages_skipped_no_cue`), `page_segments`, one `llm` call per page (`TABLES_*`, `tables-1.0`), `_apply` (checks), `_cue` (ruling/fill ≥ 60 % width, caption, raster image), `_create` (spans out of P/list parts into TR/TH/TD, empty owners dropped, preceding "Table N" → Caption), `_replace` (existing table: same text and rows, header positions kept) |
+| `tables.py` | `GenAITables` (`genai_tables`, D31; D72: a segment repeated in the next cell of the same row is one spanning cell): `_candidate_pages` (with `_bands`, `_band_has_cue`: cue first, counter `pages_skipped_no_cue`), `page_segments`, one `llm` call per page (`TABLES_*`, `tables-1.0`), `_apply` (checks), `_cue` (ruling/fill ≥ 60 % width, caption, raster image), `_create` (spans out of P/list parts into TR/TH/TD, empty owners dropped, preceding "Table N" → Caption), `_replace` (existing table: same text and rows, header positions kept) |
 | `../enrich/langdetect.py` (D29, D37 helpers) | `overrides_catalog(catalog, lang, conf, words, method)` (D37: other primary language, lingua only, `CATALOG_OVERRIDE_MIN_CONFIDENCE` 0.9, `CATALOG_OVERRIDE_MIN_WORDS` 50); `prompt_language(ir)` (catalog `/Lang` unless `overrides_catalog`, else lingua over the page text, confidence ≥ 0.35); `alt_language_mismatch(alt, doc_lang)` (lingua only; ≥ 4 words, `ALT_LANG_MIN_WORDS`; confidence ≥ 0.9, `ALT_LANG_MIN_CONFIDENCE`; returns None when unsure) |
 
 `AIGateway.call(role, request, model_cls, stage)`:
@@ -249,7 +259,7 @@ model=…, prompt_hash="<version>:<hash>")` to every element they change.
 `adapters/ocr/external_ocr.py::RapidOCRText` (adapter `rapidocr`, default since D47) runs
 `adapters/external/rapidocr_runner.py` in an isolated uv environment (`rapidocr==3.10.0`, `onnxruntime==1.31.0`,
 command overridable with `PDFA11Y_RAPIDOCR_CMD`, `false`/`off` disables). `RapidOCRParams` adds
-`model_size: tiny | small | medium` (default and pipelines `medium`) to `ExternalOCRParams` (`dpi` 300, `lang`, 
+`model_size: tiny | small | medium` (default and pipelines `tiny` since D73, before `medium`) to `ExternalOCRParams` (`dpi` 300, `lang`, 
 `min_mean_confidence` 60, `timeout_s` 1800). The language code is the first language (`deu` → `de`), which routes
 RapidOCR's multilingual PP-OCRv6 models; the runner passes it as an ad-hoc `Enum` because RapidOCR's own enums have no
 `de`. Runner settings: `Global.max_side_len` 10000 (no downscaling), `Global.use_cls` false, `Det.unclip_ratio` 1.5 (as
@@ -398,9 +408,30 @@ sets all of them except `UV_CACHE_DIR` and the `UV_*` build variables.
 The pdfeval hook (D40) finds `pdfeval/.venv/bin/pdfeval` at the same relative path as in a local checkout
 (`/opt/pdfa11y/app/pdfeval/.venv`).
 
+## 9a. TeX math fonts and scanned tables
+
+- `adapters/parsing/math_glyphs.py` (D75): `repair(pdf)` / `repair_file(src, dst)`; `MATH_FONT_NAME`, `_glyph_drawer`
+  (CFF or Type 1 program via fontTools), `_FlatPen`, `_raster` (64 × 64, `WINDOW` 1200), `identify` (IoU with the
+  Latin Modern Math references, `DY_TOLERANCE` 120, `DY_PENALTY` 0.6), `decide` (`STRONG` 0.9/`STRONG_MARGIN` 0.1,
+  `CLEAR` 0.75/`CLEAR_MARGIN` 0.2, `WORSE_BY` 0.3, `_implausible`, `EQUIVALENT`). Called by `pikepdf_parser`
+  (version 1.1, `ParseParams.math_glyph_unicode`); writes `working_fonts.pdf`; Decision `parse.math_glyph_unicode`.
+  Reference font `resources/fonts/latinmodern-math.otf` (see `resources/fonts/README.md`).
+- `adapters/structure/tableformer.py` (D72): `TableFormerTables` (`tableformer_tables`), `TableFormerParams`
+  (`min_ocr_share` 0.5, `min_rows` 2, `min_cols` 2, `min_filled_cells` 4, `timeout_s` 1200), `ocr_pages`; runner
+  `adapters/external/docling_runner.py` in tables mode (TableFormer accurate on the given pages, JSON with boxes and
+  cells); words placed from the own OCR spans; table creation shared with `tables.py`.
+- `adapters/enrich/latex_speech.py`: upright groups (`\mathrm`, `\operatorname`, `STYLE`) read as one word (D62).
+- `adapters/writer/tounicode.py`: `_type1_glyphs` reads CFF (Type1C) glyph sets; `repair_incomplete` completes
+  U+FFFD entries (D63). `pikepdf_writer._retarget_toc_links` also retargets footnote-mark links (D63);
+  `_remove_dead_links` drops links marked `removed` by `navigation_links` (D67, IR 1.3.0).
+- `infrastructure/db.py` `KeyGrant.label` and `api/auth.py` (D70): file name per key; `engine._cache_get` replaces the
+  cached file name.
+
 ## 15. Tests
 
-`tests/` (pytest; 248 tests passed and 1 skipped on 2026-11-21, about 5 minutes; unit tests run with `PDFA11Y_PADDLE_CMD=false`, `PDFA11Y_RAPIDOCR_CMD=false` and an empty `PDFA11Y_OCR_ENGINE`, so OCR falls back to Tesseract; `PDFA11Y_TEST_REAL_OCR=1` enables the real-RapidOCR regression test). Fixtures are generated by `devtools/fixtures.py`.
+**Status: removed (2026-11-29).** The pdfa11y unit tests (`tests/*.py`, incl. `conftest.py` and `fake_anthropic.py`) were deleted from the repository on the author's request; a copy is kept outside the repository. Last run before removal: 335 passed, 1 skipped (2026-11-29). `tests/Technology Testing/` and `pdfeval/tests/` remain. The description below documents the removed suite.
+
+`tests/` (pytest; 319 tests passed and 1 skipped on 2026-11-25, about 5 minutes; unit tests run with `PDFA11Y_PADDLE_CMD=false`, `PDFA11Y_RAPIDOCR_CMD=false` and an empty `PDFA11Y_OCR_ENGINE`, so OCR falls back to Tesseract; `PDFA11Y_TEST_REAL_OCR=1` enables the real-RapidOCR regression test). Fixtures are generated by `devtools/fixtures.py`.
 
 | File | Test functions | Covers |
 |---|---|---|
@@ -423,10 +454,12 @@ The pdfeval hook (D40) finds `pdfeval/.venv/bin/pdfeval` at the same relative pa
 | `test_running_title.py` | 4 | D57: footer text without the page number becomes the title; at least half of the pages; copyright, URL, short names, chapter labels and dates rejected; only Pagination artifacts |
 | `test_running_line.py` | 4 | D58: a single footer “title + page number” on a one-page document becomes Pagination and gives the title; number first; codes with a leading zero, years, sentence ends and table rows in the band are not running lines; a line touching the body or with a larger font is not |
 | `test_glyph_runs.py` | 2 | D59: an outlined equation and its number form one Figure; switch off, three glyphs, glyph-large shapes and the header band give none; two equations stay separate |
+| `test_genai_title.py`, `test_dead_links.py`, `test_layout_paragraphs_lists.py` | 7, 1, 4 | GenAI title with grounding check, generic labels and scanner identifiers (D65, D66, D71); dead links in excerpts retargeted or removed (D67); first-line indents, centred lists, key figures, heading guard for LLM proposals (D68, D77) |
+| `test_tableformer.py`, `test_strikethrough.py`, `test_math_glyphs.py`, `test_ai_availability.py` | 2, 2, 2, 2 | TableFormer cells on OCR pages (D72); struck-out text and LineThrough Spans (D74); TeX math glyph Unicode by shape, incl. the real page of `01030000000029.pdf` (D75); availability probe retried, cached, 401 not retried (D76) |
 | `test_router_figures.py` | 6 | D56: R2c chooses `figures` for captions or large images with a VLM; R4 without VLM or figures; R3 for scans; R2 keeps priority; `figures` = baseline steps + the two figure steps |
 | `test_ua2.py` | 5 | PDF/UA-2 conversion |
 | `test_genai.py` | 26 | GenAI adapters against a scripted Anthropic stand-in (`fake_anthropic.py`); pixel/0-1000 box conventions, table regions with rule cells, author artifacts in form XObjects, OpenAI/Gemini request parameters; vector logo candidates (VLM confirmation, decorative, baseline, not over photos); figure content reservation; alt text language (D29: detection, prompt language, translation, Figure `/Lang` fallback, wrong catalog `/Lang`, language in the image-first prompt); LLM tables (D31: accepted with a ruling cue; without cue not sent (cue first) or, with `cue_first: false`, rejected after the call; rejected with an unknown ID; an existing grid table revised to two header rows); long descriptions (D32: agreement rules, strips; only agreed chart values appended) |
 | `test_footnotes.py`, `test_fonts.py`, `test_layout.py`, `test_langdetect.py`, `test_contrast.py` | 3, 8, 2, 7, 4 | Footnotes, font repairs (CIDSet, incomplete ToUnicode of Type 1 fonts, standard fonts → Liberation: form appearance with a shared `/DR` font, differing width not substituted, StandardEncoding kept), layout, language (mixed-language paragraph → Spans, D33; cover title, D35; contradicted catalog `/Lang` replaced, short text keeps it, D37), contrast (repair colour, pale text recoloured and restored, colour-space pages skipped, D34) |
 
-pdfeval has its own suite (`pdfeval/tests`, 140 tests passed on 2026-11-21). Tests that use AI providers use local
+pdfeval has its own suite (`pdfeval/tests`, 158 tests passed on 2026-11-25). Tests that use AI providers use local
 stand-ins; no test calls a real model.

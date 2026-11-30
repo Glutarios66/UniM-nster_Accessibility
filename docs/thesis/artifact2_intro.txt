@@ -1,0 +1,25 @@
+% Einleitung zu Abschnitt 4.3 "Artifact 2" (steht direkt unter der \section-Überschrift, Label sec:artifact2).
+% Stand des Codes: 2026-11-26 (pdfeval 1.0.0, Katalog 2.2.0, Bewertungskonfiguration 1.6.0, Berichtsschema 1.4.0).
+% Verweist auf Abschnitt 2.2.4 / Abbildung 2 (Evaluationsprozess) und Tabelle 3 (43 Anforderungen) aus Kapitel 2.
+
+Section~4.2 described how the remediation framework turns an inaccessible PDF into a tagged one. Whether this has
+actually made the document more accessible is a different question, and it cannot be answered by the system that made
+the changes. A system that checks its own work tends to confirm its own assumptions: if it misreads a key figure as a
+heading, it will also find that heading perfectly acceptable. The second artifact therefore measures accessibility from
+the outside.
+
+The evaluation framework \texttt{pdfeval} takes any PDF, whether it was produced by the remediation framework, by
+another tool or by its author, and determines how well it meets the 43~requirements of Table~3. It follows the
+evaluation process of Section~2.2.4 (Figure~2) step by step: the requirements are divided into core and supplemental
+requirements, each requirement is translated into evaluation rules, the rules are executed as quantitative or
+qualitative tests, and the results are combined into scores. The outcome is not a single number. For each document,
+\texttt{pdfeval} reports a technical score~$T$ for what can be checked in the PDF objects, a semantic score~$S$ for what
+needs judgement, a combined quality score~$Q$, a conformance status, and every individual finding that led to these
+values.
+
+In this thesis, \texttt{pdfeval} is the measuring instrument of Chapter~5. Every comparison of pipelines, tools and
+models rests on its reports, and it can evaluate an original document just as well as its remediated version. This is
+why its design is described here in the same detail as the remediation framework. Section~4.3.1 states the objectives
+that the framework has to meet, Section~4.3.2 its architecture together with the evaluation methods and the scoring
+system, and Section~4.3.3 the stages that a document passes through during one evaluation. The description refers to
+\texttt{pdfeval} version~1.0.0 with rule catalogue~2.2.0, scoring configuration~1.6.0 and report schema~1.4.0.

@@ -1,5 +1,3 @@
-"""Inhaltsbezogene Strukturprüfungen (PER-01, PER-04, PER-05, PER-08, PER-11–PER-14)."""
-
 from __future__ import annotations
 
 import re
@@ -15,7 +13,7 @@ MATH_FONT_RE = re.compile(r"CMMI|CMSY|CMEX|MSAM|MSBM|STIXMath|STIXTwoMath|Cambri
                           r"LMMath|Asana|MathematicalPi|RSFS|ESINT|TeXGyre\w*Math", re.I)
 CAPTION_PARENTS = {"Figure", "Table", "Formula", "L", "Part", "Div", "Aside", "Sect", "Art"}
 HEADING_ROLES = {"H1", "H2", "H3", "H4", "H5", "H6", "H", "Title"}
-EQ_LABEL_RE = re.compile(r"^\s*\(\d{1,3}\)\s")  # equation number "(1) ..."
+EQ_LABEL_RE = re.compile(r"^\s*\(\d{1,3}\)\s")
 CAPTION_KEY_RE = re.compile(r"^\s*(figure|fig\.?|abbildung|abb\.?|table|tab\.?|tabelle|chart|diagramm|grafik)\s*(\d+(?:\.\d+)*)", re.I)
 
 
@@ -116,7 +114,7 @@ def caption_placement(ctx: CheckContext, rule) -> list[Finding]:
 @check("caption_text_tagged")
 def caption_text_tagged(ctx: CheckContext, rule) -> list[Finding]:
     out = []
-    captioned: dict[int, set] = {}  # page -> caption keys of tagged Caption elements (1.1.0)
+    captioned: dict[int, set] = {}
     for e in ctx.elems_with_role("Caption"):
         key = _caption_key(ctx.facts.elem_text(e.idx, 60))
         for pg in (ctx.facts.elem_pages(e.idx) or []):
@@ -249,10 +247,10 @@ def visual_lists_tagged(ctx: CheckContext, rule) -> list[Finding]:
                 continue
             roles = _line_roles(ctx, ln) if ctx.facts.has_struct_tree else []
             if EQ_LABEL_RE.match(ln.text) and ("Formula" in roles or "Caption" in roles):
-                continue  # 1.2.0: an equation number "(1) ..." tagged as Formula/Caption is a label, not a list item
+                continue
             if roles and roles[0] in HEADING_ROLES and ENUM_RE.match(ln.text) and not BULLET_RE.match(ln.text) \
                     and _short_heading(ctx, ln):
-                continue  # 1.3.0: a short numbered heading "1. Was ist ein Plagiat?" (PER-08 judges whether it is one)
+                continue
             ok = any(r in ("LI", "Lbl", "LBody", "L") for r in roles) or any(r == "TOCI" for r in roles)
             out.append(Finding("pass" if ok else "fail", "in LI getaggt" if ok else
                                f"listenartige Zeile nicht als Liste getaggt (Rollen: {roles[:3] or 'ungetaggt'})", M_H,
@@ -417,7 +415,6 @@ def math_content_tagged(ctx: CheckContext, rule) -> list[Finding]:
     return out
 
 
-# --- ADR-0017: a Table element must hold a data table, not a chart ---------------------------------------------------
 def _area(b) -> float:
     return max(0.0, b[2] - b[0]) * max(0.0, b[3] - b[1])
 

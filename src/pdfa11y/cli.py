@@ -1,5 +1,3 @@
-"""Command line interface (same application core as the REST API)."""
-
 from __future__ import annotations
 
 import json
@@ -153,7 +151,14 @@ def process(file: Path = typer.Argument(..., exists=True, dir_okay=False),
     gt = _gt_for(file, gt_manifest)
     if gt:
         opts["ground_truth"] = gt
-    rs = svc.process_file(file, pipeline, opts)
+    if as_json:
+        rs = svc.process_file(file, pipeline, opts)
+    else:
+        # same steps as Service.process_file, with the progress lines of `batch` on stderr
+        doc = svc.ingest(file)
+        job = svc.create_job("remediate", {"document_id": doc.id, "pipeline": pipeline})
+        run = svc.create_run(job.id, doc.id, pipeline, opts)
+        rs = _execute_with_progress(svc, run.id, file.name)
     auto = _auto_out_dir()
     target = None
     if out is None and auto is not None and not as_json:
@@ -214,7 +219,7 @@ def batch(inputs: list[Path] = typer.Argument(..., help="PDF files and/or direct
     doc_ids = [svc.ingest(f).id for f in files]
     sources: dict[str, list[Path]] = {}
     for d, f in zip(doc_ids, files):
-        sources.setdefault(d, []).append(f)  # identical content under several names: copy under each name
+        sources.setdefault(d, []).append(f)
     started = datetime.now().strftime("%Y-%m-%d_%H%M%S")
     job, runs = svc.submit("batch", doc_ids, [pipeline])
     typer.echo(f"{len(runs)} Datei{'en' if len(runs) != 1 else ''} werden verarbeitet, {concurrency} gleichzeitig "
@@ -267,6 +272,37 @@ def _last_stage(svc, run_id: str) -> Optional[str]:
 
 def _mmss(seconds: float) -> str:
     return f"{int(seconds) // 60}:{int(seconds) % 60:02d}"
+
+
+def _execute_with_progress(svc, run_id: str, name: str, heartbeat_s: float = 60.0):
+    """Executes one run in this process and prints the progress lines of ``batch`` to stderr: start, every
+    ``heartbeat_s`` the elapsed time with the last finished stage, and the end."""
+    import threading
+    import time
+    from pdfa11y.cli_text import RUN_STATUS, mmss
+    t0 = time.monotonic()
+    stop = threading.Event()
+    typer.echo(f"[Start 1/1] {name}", err=True)
+
+    def beat() -> None:
+        while not stop.wait(heartbeat_s):
+            stage = _last_stage(svc, run_id)
+            el = _mmss(time.monotonic() - t0)
+            typer.echo(f"  … 0/1 fertig nach {el} min; in Arbeit: {name} (seit {el}"
+                       + (f", zuletzt fertig: {stage}" if stage else "") + ")", err=True)
+
+    th = threading.Thread(target=beat, daemon=True, name="pdfa11y-progress")
+    th.start()
+    try:
+        rs = svc.execute_run(run_id)
+    finally:
+        stop.set()
+        th.join(1.0)
+    dur = time.monotonic() - t0
+    typer.echo(f"[fertig 1/1] {name}: {RUN_STATUS.get(rs.status, rs.status)}, {mmss(dur)}"
+               + (f" ({rs.error[:120]})" if rs.error else ""), err=True)
+    typer.echo(f"[1/1 fertig nach {_mmss(dur)} min]", err=True)
+    return rs
 
 
 def _drain_with_progress(svc, job_id: str, names: dict[str, str], concurrency: int, poll_s: float = 2.0,
@@ -520,9 +556,7 @@ if __name__ == "__main__":  # pragma: no cover
     sys.exit(app())
 
 
-# ---------------------------------------------------------------------------
 # API keys
-# ---------------------------------------------------------------------------
 
 
 @keys_app.command("create")

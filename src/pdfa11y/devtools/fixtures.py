@@ -1,15 +1,3 @@
-"""Deterministic generator for pilot (development) and held-out evaluation PDFs.
-
-All documents are synthetic and generated reproducibly with reportlab (BSD) and
-Pillow.  Fonts are the Bitstream Vera fonts shipped with reportlab, embedded as
-TrueType subsets (so fixtures can, in principle, reach PDF/UA conformance);
-one fixture intentionally uses the non-embedded standard-14 Helvetica.
-
-Pilot set (``fixtures/pilot``) is used while developing heuristics.  The
-evaluation set (``fixtures/eval``) uses different texts/layout parameters and
-must not be used for tuning (see docs/experiments.md).
-"""
-
 from __future__ import annotations
 
 import io
@@ -126,9 +114,7 @@ def _img(png: bytes, width: float) -> RLImage:
     return RLImage(io.BytesIO(png), width=width, height=width * ratio)
 
 
-# ---------------------------------------------------------------------------
 # Pilot documents
-# ---------------------------------------------------------------------------
 
 
 def report_with_figure(path: Path, seed: int = 1, title: str = "Accessible Reporting Guidelines",
@@ -311,7 +297,7 @@ def tagged_partial(src: Path, path: Path, broken: bool = False) -> dict:
             page.obj.StructParents = pi
             nums.append(pi); nums.append(pdf.make_indirect(parents))
         if broken and len(kids):
-            kids[0].K = 999  # dangling MCID
+            kids[0].K = 999
         doc_el.K = kids
         if not broken:
             stroot.ParentTree = pdf.make_indirect(pikepdf.Dictionary(Nums=nums))
@@ -322,9 +308,7 @@ def tagged_partial(src: Path, path: Path, broken: bool = False) -> dict:
     return {"tagged": True, "broken": broken, "source": src.name}
 
 
-# ---------------------------------------------------------------------------
 # Held-out evaluation documents (different texts and layout parameters)
-# ---------------------------------------------------------------------------
 
 EVAL_TEXT = (
     "Public institutions publish large numbers of documents every year. Many of these files are created "

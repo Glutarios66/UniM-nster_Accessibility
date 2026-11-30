@@ -1,15 +1,3 @@
-"""Anthropic Claude provider (official ``anthropic`` Python SDK).
-
-* structured output through ``output_config.format`` (JSON schema);
-* vision through base64 image blocks;
-* server-side refusal fallback (``fallbacks="default"``) enabled by default;
-* SDK retries (429/5xx/connection) + bounded timeout;
-* token usage and estimated cost (USD) from a configurable price table.
-
-Sampling parameters (temperature) are not sent: current models reject them;
-determinism is therefore not guaranteed and repeated runs expose variance.
-"""
-
 from __future__ import annotations
 
 import base64
@@ -19,8 +7,9 @@ import time
 from typing import Any
 
 from pdfa11y.adapters.ai.base import AIOutputInvalid, AIProvider, AIRefusal, AIRequest, AIResponse, AIUnavailable
+from pdfa11y.adapters.ai.schema_compat import closed_objects
 
-# USD per 1M tokens (input, output). Source: Claude API model table (cached 2026-10-06).
+# USD per 1M tokens (input, output), Claude API model table as of 2026-10
 PRICES: dict[str, tuple[float, float]] = {
     "claude-fable-5-1": (10.0, 50.0),
     "claude-opus-5-5": (4.0, 20.0),
@@ -35,7 +24,7 @@ FALLBACK_BETA = "server-side-fallback-2026-07-01"
 class AnthropicProvider(AIProvider):
     name = "anthropic"
     local = False
-    bbox_units = "pixels"  # Claude answers image boxes in pixels of the image (live check 2026-11-08)
+    bbox_units = "pixels"
 
     def configured(self) -> tuple[bool, str]:
         try:
@@ -63,10 +52,12 @@ class AnthropicProvider(AIProvider):
                                                         "data": base64.standard_b64encode(im.data).decode("ascii")}})
         content.append({"type": "text", "text": req.user_text})
         effort = self.opts.get("effort", "medium")
+        # structured output requires additionalProperties=false on every object (schema_compat)
+        schema, closed = closed_objects(req.schema)
         kwargs: dict[str, Any] = dict(
             model=self.model, max_tokens=req.max_tokens, system=req.system,
             messages=[{"role": "user", "content": content}],
-            output_config={"effort": effort, "format": {"type": "json_schema", "schema": req.schema}},
+            output_config={"effort": effort, "format": {"type": "json_schema", "schema": schema}},
         )
         use_fallback = self.opts.get("fallbacks", True)
         t0 = time.monotonic()
@@ -115,4 +106,4 @@ class AnthropicProvider(AIProvider):
                           usage=usage, cost_usd=cost, request_id=getattr(resp, "_request_id", None),
                           stop_reason=resp.stop_reason, served_by=served,
                           params={"effort": effort, "max_tokens": req.max_tokens, "fallbacks": "default" if use_fallback else None,
-                                  "temperature": "not supported by model (not sent)"})
+                                  "temperature": "not supported by model (not sent)", "schema_objects_closed": closed})

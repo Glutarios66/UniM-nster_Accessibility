@@ -1,0 +1,89 @@
+{
+  "decision": "Targeted fixes accepted after regression tests and four live PDF validations.",
+  "fixes": [
+    "Malformed OpenAI-compatible JSON responses get one budget-checked correction attempt; invalid output is never silently patched into a table.",
+    "Usage and latency of invalid responses are retained and included in retry budget/accounting.",
+    "Unassociated URL/DOI reference blocks cannot be promoted to Caption; duplicate refinement targets are rejected."
+  ],
+  "quality_regression_avoided": "The broader prompt/normalization change regressed PerEpi heading F1 and was removed. Original structure prompt/schema-correction behavior retained.",
+  "targeted_reviews": {
+    "perepi": "Exactly four URL/DOI blocks changed from Caption back to P; all other roles/heading levels preserved; complete reference scores identical.",
+    "gpt": "Original malformed table JSON reproduced, then corrected on attempt 2. Pipeline partial -> succeeded; technical score unchanged.",
+    "erstsemester": "All four LLM role corrections retained; two heading levels differ from the baseline; technical score and failing requirements unchanged.",
+    "db2518": "Parallel legal section headings remain H2; no additional failures."
+  },
+  "validation": [
+    {
+      "document": "perepi",
+      "status_before": "partial",
+      "status_after": "partial",
+      "technical_score_before": 0.9902,
+      "technical_score_after": 0.9902,
+      "integrity": "passed",
+      "verapdf_compliant": true,
+      "new_failed_requirements": [],
+      "remaining_failed_requirements": [
+        "OPE-10",
+        "UND-01",
+        "UND-04"
+      ],
+      "recovered_json_calls": []
+    },
+    {
+      "document": "gpt",
+      "status_before": "partial",
+      "status_after": "succeeded",
+      "technical_score_before": 0.954,
+      "technical_score_after": 0.954,
+      "integrity": "passed",
+      "verapdf_compliant": true,
+      "new_failed_requirements": [],
+      "remaining_failed_requirements": [
+        "PER-08",
+        "UND-04",
+        "UND-09"
+      ],
+      "recovered_json_calls": [
+        {
+          "purpose": "table_structure",
+          "attempts": 2,
+          "error": "invalid JSON from uniGPT: Unterminated string starting at: line 1 column 596 (char 595)"
+        }
+      ]
+    },
+    {
+      "document": "erstsemester",
+      "status_before": "partial",
+      "status_after": "partial",
+      "technical_score_before": 0.9726,
+      "technical_score_after": 0.9726,
+      "integrity": "passed",
+      "verapdf_compliant": true,
+      "new_failed_requirements": [],
+      "remaining_failed_requirements": [
+        "PER-08",
+        "PER-18",
+        "OPE-10",
+        "UND-04"
+      ],
+      "recovered_json_calls": []
+    },
+    {
+      "document": "db2518",
+      "status_before": "partial",
+      "status_after": "partial",
+      "technical_score_before": 0.9831,
+      "technical_score_after": 0.9831,
+      "integrity": "passed",
+      "verapdf_compliant": true,
+      "new_failed_requirements": [],
+      "remaining_failed_requirements": [
+        "UND-04"
+      ],
+      "recovered_json_calls": []
+    }
+  ],
+  "source_freeze": "verified after live runs",
+  "test_result": "81 passed, 0 failed (119.15 seconds).",
+  "limitations": "Existing accessibility findings remain; this is not a full semantic or assistive-technology audit. No global removal of structure AI."
+}

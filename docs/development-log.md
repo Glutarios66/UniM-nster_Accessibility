@@ -1461,3 +1461,87 @@ thesis relevance.
 - **Checks:** E22 (`e22_font_descriptor_unshare.json`): 038 veraPDF 3 → 0, Q 0.40 → 0.94; 2516/2522 without font
   failures. Remaining on 038: PER-20-D1 counts chart labels in a Figure as running text (pdfeval, not changed).
 - **Tests:** new `tests/test_font_descriptor_unshare.py` (2); `uv run pytest -q`: see below.
+
+## 2026-11-25 Documentation of D62–D77 in `docs/`
+
+- **Trigger:** the documents under `docs/` ended at D61 (2026-11-21); D62–D77 existed in the code and partly in the
+  thesis chapters only. The author had asked to fix first and document afterwards.
+- **Changes (documentation only, no code):**
+  - `design-decisions.md`: register rows and entries D62–D77 (context, decision, check; "undocumented" where no
+    alternatives or measurements were recorded). Sources: code comments, `tests/Technology Testing/benchmark/results/
+    e23_batch44/`, the thesis chapters and the session record of 2026-11-21/22.
+  - `processing-pipeline.md`: parse (D75), OCR `tiny` (D73), layout (D68), rule-based structure (D64, D68, D69, D74,
+    D77), new section 3.2a `tableformer_tables` (D72), `llm_refine` heading guard (D77), `genai_tables` spanning cells
+    (D72), enrich rows `genai_title` and `strikethrough`, title chain (D64–D66, D71), formula speech (D62), navigation
+    (D63, D67), `word_spaces` 1.4–1.6 (D63, D69, D75), writer attribute and dead links (D67, D74), repairs (D61, D63),
+    validation (pdfeval catalogue 2.2.0, `PDFA11Y_PDFEVAL=off` locally and on the VM).
+  - `pipelines.md`: all 18 pipelines, router `baseline_title`, new adapter parameters.
+  - `implementation.md`: adapter count 32, new switches and functions, new section 9a, test files, test counts.
+  - `architecture.md`: stage table, routes and router rules R3/R4 (D66), D70, D76.
+  - `technology-stack.md` (TableFormer used, Latin Modern Math, RapidOCR `tiny`), `licensing.md` (GUST Font License,
+    Docling), `limitations.md` (L-STR-09/10, L-SEM-31/32, L-OPS-19/20), `evaluation.md` (recorded evaluations of
+    D64–D75).
+- **Tests:** `uv run pytest -q`: 319 passed, 1 skipped (2026-11-25, 5 min 20 s); `cd pdfeval && uv run pytest -q`:
+  158 passed. The full suite now also covers D77 (`test_heading_guard_holds_for_every_proposal`).
+- **Not covered by this entry:** code changed on 2026-11-23 outside this documentation work (`adapters/ocr/quality.py`,
+  `tesseract.py`, `external_ocr.py`, `text_layer.py`, `adapters/ai/gateway.py`, `base.py`, `prompts.py`,
+  `stage_adapters.py`, `openai_compat.py`, `pipeline/router.py`, `pikepdf_parser.py`, `scripts/refinement_benchmark.py`
+  and the tests `test_ai_output_recovery.py`, `test_ocr_quality.py`, `test_refinement_benchmark.py`). Only the
+  sections "Existing OCR encoding check" and "Invalid GenAI responses and reference-role guards" of
+  `processing-pipeline.md` describe parts of it; decision entry, rationale and results: undocumented.
+- **Not done:** pdfeval ADRs 0021–0026 and `pdfeval/docs`; VM deployment of D75–D77.
+
+## 2026-11-25 pdfeval ADR-0021 to ADR-0028
+
+- **Changes (documentation only):** `pdfeval/docs/adr/` ADR-0021 (artifact text outside the CropBox, 1.12.0), ADR-0022
+  (OPE-07-S1 after WCAG 2.4.4 with paragraph context, 1.12.0), ADR-0023 (struck lines out of the OCR comparison,
+  German Tesseract model, 1.14.0), ADR-0024 (title equal to file name, 1.14.0), ADR-0025 (PER-19-S1 severities
+  Minor/Major/Critical, `critical_max_score`, `strict_blockers: deterministic`; 2.1.0, scoring 1.6.0), ADR-0026
+  (OPE-08 columns, TOC hints, PER-10-D1, PER-17-D1, `resolved_by`; 2.2.0), ADR-0027 (core/supplemental after WCAG 3,
+  28/15; 2.0.0, author's decision), ADR-0028 (smaller changes: PER-20-D1 1.1.0, PER-19-D2 blank scan pages, parallel S
+  rules, `max_tokens_cap`). The thesis already cited ADR-0021 to ADR-0026; ADR-0027/0028 close versions that had no ADR.
+- **Also updated:** `pdfeval/README.md` (blocker rule, critical findings, `resolved_by`, ADR range),
+  `pdfeval/docs/evaluation-report.md` (marked historical), `docs/evaluation.md` (catalogue 2.2.0, five recorded
+  pdfeval evaluations), `docs/accessibility-requirements.md` (catalogue 2.2.0, 28/15, TableFormer for PER-13).
+- **Sources:** catalogue and scoring headers, code comments, tests, `e23_batch44/`, session record of 2026-11-21/22.
+- **Open:** ADR-0022 was put to the author for confirmation on 2026-11-21; no explicit confirmation is recorded.
+  ADR-0025: Critical not tested on a real wrong amount. Tests unchanged since the run of today (pdfeval 158 passed).
+
+## 2026-11-25 Figure 01 (parsing) shows the TeX math font repair
+
+- **Change:** `Architektur Grafiken/_build/build_figures.py::fig01`: new step 1 "Correct TeX math fonts (D75)"
+  (heuristic), steps renumbered 2–8, subtitle "the source stays untouched; changes go into a working copy", OCR
+  decision label "no: working PDF stays as after step 1". Regenerated and copied to `docs/thesis/figures/`.
+- **Reason:** the figure still said that parsing never modifies the file, which is no longer true for the working copy
+  since D75.
+
+## 2026-11-29 Comment cleanup; pdfa11y unit tests removed
+
+- **Comment cleanup:** comments and docstrings in 105 code files shortened (separator banners, dated notes, long
+  explanations; decision IDs kept). Executable code unchanged (AST comparison of every Python file against the previous
+  state; YAML/TOML compared parsed). The pdfeval catalogue files (`requirements.yaml`, `rules/*.yaml`) were left
+  untouched because their bytes form the catalogue digest. Tests before removal: pdfa11y 335 passed, 1 skipped;
+  pdfeval 158 passed (2026-11-29).
+- **Unit tests removed:** `tests/*.py` (48 files incl. `conftest.py`, `fake_anthropic.py`) deleted on the author's
+  request; a copy is kept outside the repository. `tests/Technology Testing/` and `pdfeval/tests/` remain. References
+  to `tests/test_*.py` in other documents (e.g. evidence columns in [limitations.md](limitations.md)) refer to the
+  removed suite. `uv run pytest -q` (`testpaths = ["tests"]`) now collects no tests.
+- **README updated:** pipelines (18), stage names, OCR/table tools, AI providers and budget caps, pdfeval section,
+  repository layout; the `pytest` lines were removed from the quick start and from `scripts/verify_readme.sh`.
+- **Module docstrings and reference comments removed:** module docstrings (155 files), docstrings that contain
+  decision, ADR, experiment or limitation identifiers (61) and comments with such identifiers or version histories
+  (197 lines) were removed from the Python code, plus reference comments in the pipeline YAMLs and `scoring.yaml`.
+  Kept: docstrings that serve as help text (CLI commands, API endpoints, `scripts/refinement_benchmark.py`). Executable
+  code unchanged (AST comparison without docstrings; YAML compared parsed); `--help` texts of pdfa11y and pdfeval and
+  the OpenAPI schema are identical before and after. pdfeval tests: 158 passed (2026-11-29). Design rationale stays in
+  [design-decisions.md](design-decisions.md); the code no longer points to it.
+
+## 2026-11-30 Trailing comments removed
+
+- Comments at the end of a code line were removed in 126 files (471 in Python, 59 in YAML and shell scripts). Kept:
+  full-line comments, the directives `# noqa`, `# type: ignore` and `# pragma: no cover` (explanations after them
+  removed), the `.env` templates (`*.example`), the HTML report template and the pdfeval catalogue files (their bytes
+  form the catalogue digest). Executable code unchanged (Python AST and parsed YAML identical; `bash -n` passes).
+  pdfeval tests: 158 passed; baseline smoke run on `report_figure.pdf` succeeded (2026-11-30). The code hash changes,
+  so the next runs recompute cached stages.
+

@@ -1,0 +1,203 @@
+% Abschnitt 5.2 "Evaluation of Artifact 2: MuensterPDF Evaluation" mit 5.2.1-5.2.3.
+% Quellen: Messreihe E25 (tests/Technology Testing/benchmark/results/e25_final/: summary.json mit validator_agreement,
+% discrimination, repeats, robustness_*; mutations/mutations.csv; notes.md), pdfeval-Tests 158 bestanden (2026-11-26),
+% pdfeval/docs/adr/0013-0028, pdfeval/docs/evaluation-report.md (Zwei-Modell-Vergleich 2026-11-04),
+% docs/limitations.md (L-EVAL-*).
+
+\section{Evaluation of Artifact 2: MuensterPDF Evaluation}
+\label{sec:ev-artifact2}
+
+An evaluation framework is a measuring instrument, and it has to be checked like one. Four questions matter. Does it
+detect the defects it is meant to detect? Does it stay quiet where there is nothing to detect? Does it give the same
+answer when it is asked twice? And do its results agree with evidence that does not come from the framework itself?
+Section~\ref{sec:ev-rules} answers these questions for the technical part, which produces the score $T$.
+Section~\ref{sec:ev-semantic} examines the semantic part, whose score $S$ comes from a language model.
+Section~\ref{sec:ev-scoring} asks how much the combined score $Q$ and the conformance status depend on the weights and
+thresholds that were chosen. The parts are treated separately because they can be validated to very different
+degrees.
+
+\subsection{Technical Rule Validation}
+\label{sec:ev-rules}
+
+\paragraph{Unit tests.} Every deterministic rule is covered by automated tests on small constructed PDFs on which it
+must pass, fail or be not applicable, and by counter-cases for every false alarm that was found and corrected during
+development. On 26~November~2026 all 158 tests of the evaluation framework passed.
+
+\paragraph{Mutation tests.} To test whether the rules detect real defects, 23 kinds of defect were injected into seven
+documents: the two synthetic seed documents of the first validation and five remediated outputs of the final
+measurement (three main documents and two excerpts). The defects range from removed alternative texts and skipped
+heading levels to a detached or reversed structure tree, a broken parent tree, a removed or wrong document language,
+header cells turned into data cells, an untagged link and destroyed Unicode mappings; together they address 14 of the
+43 requirements. Of the 161 combinations of seed and defect, 139 could be applied. The others needed an element that the
+seed does not contain, for example a table header for turning header cells into data cells.
+
+The expected rule detected 131 of the 139 applied defects, and in all 139 cases the score of the affected requirement
+decreased or stayed the same: no defect ever improved a score. The eight undetected cases are not misses of the rule.
+In six of them the rule had already failed on the seed, for instance because the \texttt{baseline} outputs used as seeds
+have no alternative texts, so removing them could not make the result worse. In the other two, the defect removed the
+tab order from one-page excerpts without annotations, where the requirement does not apply. Counting only the 129
+defects whose rule was applicable and had not failed before, the detection rate was 129 of 129. On the synthetic
+PDF~2.0 seed, veraPDF detected 11 of the 23 defects. Most of the others, such as a wrong language or a placeholder
+alternative text, leave the file syntactically valid and are therefore outside what a validator of the standard can
+check. For the PDF~1.x seeds this comparison was not possible, because the mutation tool runs veraPDF only with the
+PDF/UA-2 profile.
+
+\paragraph{Agreement with veraPDF.} For 18 requirements the catalogue contains both its own deterministic rules and
+a rule that maps the findings of veraPDF to the requirement. Over the 277 originals and outputs evaluated in the final
+measurement, both sources gave a result for the same requirement 1\,937 times, and they agreed in 1\,844 cases
+(95\,\%). The 93 disagreements have two causes. In 62 cases the framework's own rules failed while veraPDF passed. These
+concern properties that veraPDF does not check: empty structure elements and inconsistent marked content (PER-06, 17
+cases), skipped heading levels (PER-08, 16), and a document language that does not match the language of the text
+(UND-01, 15). In 31 cases veraPDF failed while the own rules passed, 22 of them for PER-19. They were caused by
+clauses on fonts (non-embedded font programs, incomplete font descriptors; PDF/UA-1 clauses 7.21.4.1, 7.21.4.2 and
+7.21.7), which the catalogue does not demand for the requirement that text can be extracted. Neither source replaces
+the other, which is why both enter $T$ as separate rules.
+
+\paragraph{Determinism.} The technical part contains no model. In the 30 repeated evaluations of
+Section~\ref{sec:ev-semantic}, every document had the same $T$ in all of its evaluations, including byte variants of
+the file that differ only in an entry of the document information.
+
+\paragraph{Separation of good and poor documents.} An evaluator must give clearly different results for an
+inaccessible original and its remediated version. The 44 originals had a mean technical score of $T = 0.57$, and 42 of
+them were capped at $Q = 0.40$ because a blocker requirement failed: 38 had a missing or unusable structure tree
+(PER-06), and 24 contained text that cannot be extracted reliably (PER-19). None of them met the core requirements. The remediated outputs of \texttt{auto} reached $T = 0.99$; $T$
+was higher than for the original in all 44 documents and $Q$ in 36. In the remaining eight documents both versions were
+capped, for a reason discussed next.
+
+\paragraph{False alarms of the integrity check.} The integrity check compares the visible words of an output with
+those of the original and accepts no difference. On 8 of the 30 excerpts it failed for every pipeline, which capped
+their $Q$ at 0.40, although the page images were identical to the original pixel by pixel. In four excerpts one to
+three words differed only in their boundaries, for example \enquote{6 where} in the original and \enquote{6where} in
+the output, or a syllable of a hyphenated word. In the other four, which are set in TeX fonts for mathematics, the
+remediation deliberately replaced wrong Unicode values of the glyphs with correct ones (D75), and the check counted the
+corrected text as lost words. In both cases the check measured a change of the text layer, not a loss of content. The
+finding was not visible earlier because the previous measurement of these excerpts ran without the originals. Because
+the eight documents are capped in every pipeline, they do not change the ranking of the pipelines, but they lower all
+means; Section~\ref{sec:ev-pipelines} therefore also reports the means without them. A tolerance for changed word
+boundaries and for repaired glyphs is a needed correction of the check (Section~\ref{sec:ev-summary}).
+
+\paragraph{False alarms on real documents during development.} Constructed fixtures and mutations share the
+assumptions of their author, and real documents exposed errors that they did not. During development, documents that
+failed for an implausible reason led to corrections: six decisions removed false alarms of deterministic rules
+(pdfeval ADR-0015, 0016, 0021, 0023, 0024 and 0026, with two smaller cases in ADR-0028), and four improved the input or
+the rubric of semantic rules after implausible judgements (ADR-0018 to 0020 and 0022). Examples are equation numbers
+that were counted as list items, artifact text outside the visible page area that was counted as content, struck-out
+lines that were compared with the OCR text, and pages consisting only of a table of contents that were judged as
+missing paragraph structure. Each correction was checked against the stored outputs of earlier runs, so that real
+failures of the same rule remained. These cases also show that the rules were calibrated on the documents of this
+evaluation, which is one more reason why results on other documents cannot be taken for granted.
+
+\paragraph{Known blind spots.} Some properties are covered by no deterministic rule. A table that a rebuild turns into
+paragraphs is noticed only by a semantic rule (PER-13-S2), not by the table rules, which start from tagged tables
+(L-EVAL-01). Untagged formula images and equations drawn as vector paths are not seen by the formula rules (L-EVAL-03,
+L-EVAL-19). The heading rules detect skipped levels, but not a staircase of descending levels for headings of the same
+rank (L-EVAL-16). The abbreviation rule reports every upper-case abbreviation without an expansion, including common
+ones such as \enquote{PDF}, and therefore says more about the text than about its tagging.
+
+\subsection{Semantic Evaluation Reliability}
+\label{sec:ev-semantic}
+
+The semantic part has no ground truth: no human judged the same items. What can be measured is whether the judge gives
+the same answer twice, how much the random choice of items matters, whether a second model agrees, and whether the
+score drops when the content is deliberately made worse. None of these measurements shows that the judgements are
+correct; they show how far a single judgement can be trusted.
+
+\paragraph{Repeated judgements.} Five remediated outputs were evaluated repeatedly with \texttt{DeepSeek-V4-Flash}:
+the three documents of an earlier variance measurement (the synthetic test document, an official notice and the
+plagiarism information sheet) and the two excerpts with the most semantic items. Two conditions were measured, each
+three times per document and each time with an empty answer cache (Table~\ref{tab:ev-repeat}). In condition~A, the same
+file was evaluated again. Because the sample of items is drawn with the hash of the file as seed, the judge saw exactly
+the same items, so the differences come from the judge alone. In condition~B, an entry of the document information was
+changed, which changes the hash and therefore the sample of items, while the content stays the same.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+     & A: same items & B: new sample of items \\
+    \midrule
+    Evaluations & $5 \times 3$ & $5 \times 3$ \\
+    $T$ identical in all evaluations of a document & 5 of 5 & 5 of 5 \\
+    Range of $Q$ per document & 0.009--0.017 & 0.008--0.038 \\
+    Pooled standard deviation of $Q$ & 0.006 & 0.010 \\
+    Items with the same score in all three runs & 188 of 228 (82\,\%) & -- \\
+    Items within one rubric point & 212 of 228 (93\,\%) & -- \\
+    Items whose pass or fail changed & 21 of 228 (9\,\%) & -- \\
+    Documents whose status changed & 2 of 5 & 2 of 5 \\
+    \bottomrule
+  \end{tabular}
+  \caption[Repeatability of the semantic evaluation]{Repeatability of the semantic evaluation: five documents, three
+    evaluations per condition, \texttt{DeepSeek-V4-Flash} at depth \texttt{quick}, 27~November~2026. An item passes with
+    a score of at least 3 of 4.}
+  \label{tab:ev-repeat}
+\end{table}
+
+The judge itself was quite stable. More than four out of five items received exactly the same score again, and only
+one in eleven moved across the pass mark. These movements average out in $Q$: its pooled standard deviation was 0.006
+when the items were the same and 0.010 when a new sample was drawn, so the choice of items adds about as much spread as
+the judge. The result is of the same order as in the earlier measurement on catalogue~1.5.0 (pooled standard deviation
+0.008, 17~November~2026). At the level of requirements, the spread is more visible: within a condition, one to six
+requirements per document changed their assessment, mostly between \emph{met} and \emph{minor}, and the conformance
+status changed in two of five documents in each condition. On one excerpt, for example, the status alternated between
+\emph{met with findings} and \emph{not met} because the assessment of a single core requirement, the grouping of content
+(PER-07), changed between the runs.
+
+Two practical consequences follow. A single document's $Q$ can move by up to about 0.02, and in rare cases about 0.04,
+between evaluations, so differences of that size on one document are not interpreted in this chapter. For a mean over
+44 documents, the noise of a difference between two configurations is much smaller, roughly
+$0.010 \cdot \sqrt{2/44} \approx 0.003$, assuming that it is independent across documents. The status of a document
+near a threshold, however, is less stable than its score and should be read together with the findings behind it.
+
+\paragraph{A second judge.} A second model was planned as judge for the main documents. \texttt{gemma-3-27b-it}, the
+only other vision model on uniGPT apart from the generator, answered every request with an error during the whole
+measurement (HTTP~503), so this comparison could not be repeated. The earlier comparison remains the only evidence:
+on a synthetic document, \texttt{gemma-4-31B-it} and \texttt{DeepSeek-V4-Flash} gave the same median score for 32 of
+37 items and differed by at most one point for 35 (4~November~2026).
+
+\paragraph{Sensitivity to targeted defects.} Two semantic rules were probed with controlled changes to real documents
+(pdfeval ADR-0013, 15~November~2026). When a short paragraph containing a number was retagged as a heading in each of
+13 Test Files, the heading rule scored all 13 below the pass mark, while the unmodified documents passed as often as
+before. In a second experiment the judge was replaced by a script that gives every item the top score, and 23 defects
+were applied to a remediated document. None of them improved the conformance status, and 19 lowered it (ADR-0014): the
+deterministic rules alone prevent a generous judge from hiding a defect.
+
+\paragraph{What the semantic score is.} $S$ is a consistent and fairly repeatable judgement of one model. Whether it
+agrees with the judgement of people, and in particular of people who use assistive technology, has not been evaluated.
+This is the main limit of the evaluation framework.
+
+\subsection{Scoring Robustness}
+\label{sec:ev-scoring}
+
+The scoring rests on choices that were set, not calibrated: core requirements weigh three times as much as
+supplemental ones, $T$ and $S$ count equally ($\alpha = 0.5$), a failing blocker caps $Q$ at 0.40, and fixed
+thresholds decide whether a requirement is met, has minor findings or is not met (Section~\ref{sec:scoring}). To see
+whether the conclusions of this chapter depend on these choices, the stored reports of the final measurement were
+scored again with other values, without new model calls.
+
+\paragraph{Weights.} $Q$ was recomputed for $\alpha \in \{0.3, 0.5, 0.7\}$ and for a core weight of 2, 3 or 5
+(218 reports of the five rebuilding pipelines). The order of the pipelines by mean $Q$ hardly moved. \texttt{baseline} was last and
+\texttt{baseline\_title} fourth in all nine settings, and the three pipelines with generated alternative texts were
+always ahead of them. Among these three, the order changed only at $\alpha = 0.3$, where \texttt{figures} moved ahead of
+\texttt{auto}; their means lay within 0.005 of each other in every setting, which is below the noise of the
+comparison. Within each pipeline, the order of the
+documents by $Q$ also stayed similar: Kendall's $\tau$ between the default order and each variant was at least
+0.75. For the comparison with external tools, \texttt{auto} was first and \texttt{baseline} second in all nine settings, and
+OpenDataLoader's own tagged output was last. Only the order of the four external structure sources between them
+changed: with more weight on $S$ ($\alpha = 0.3$), Docling and OpenDataLoader moved ahead of the two layout models.
+
+\paragraph{The cap.} Without the cap, the pipelines keep their order. Without it, the mean $Q$ of the three GenAI pipelines lay between 0.935 and 0.938, that of
+\texttt{baseline\_title} at 0.913 and that of \texttt{baseline} at 0.890; in the comparison with the tools, \texttt{auto}
+and \texttt{baseline} stayed first and second, while OpenDataLoader's tagged output rose from 0.46 to 0.70. The cap therefore decides how far
+a failing document falls, but not which pipeline is better on these documents.
+
+\paragraph{Thresholds of the status.} The three thresholds that turn rule results into the assessment of a requirement
+were varied over 27 combinations (a tolerated deterministic failure from 0.90 to 0.98, a minor deterministic finding
+from 0.70 to 0.90, a minor semantic finding from 0.40 to 0.60). For the reports of the five pipelines, the status of at least one report changed in 21 of the
+27 combinations, and at most 34 of the 218 reports changed, mostly from \emph{met with findings} to \emph{not met} when
+the threshold for a minor semantic finding was raised to 0.60. For the external tools the status hardly changed (at
+most 4 of 98 reports), because almost all of their outputs fail a core requirement clearly. The status is therefore more sensitive
+to the chosen thresholds than $Q$ is to the chosen weights, which matches the observation of
+Section~\ref{sec:ev-semantic} that the status of a document near a threshold is the least stable result of the
+framework. $Q$ and status point in the same direction: for 77\,\% of all pairs of reports with different $Q$ and
+different status, the report with the higher $Q$ also had the better status.

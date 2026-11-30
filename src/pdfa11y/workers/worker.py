@@ -1,15 +1,3 @@
-"""Process-isolated run execution with a DB-backed queue.
-
-Each run executes in a fresh spawned subprocess (crash isolation, hard
-timeout via terminate).  Worker threads claim queued runs atomically from the
-database, so several worker processes (or the API's embedded worker) can share
-one queue.
-
-Runs with a user-supplied AI key (``options.byok``, see ``infrastructure/secrets.py``) get the key from the
-in-process vault when they are claimed; it reaches only the run's child process, as a start argument. A worker
-without the key (another process, or after a restart) fails the run with a message instead of running it.
-"""
-
 from __future__ import annotations
 
 import logging
@@ -28,7 +16,7 @@ log = logging.getLogger("pdfa11y.worker")
 def _child(run_id: str, env: Optional[dict] = None) -> None:
     if env:
         from pdfa11y.infrastructure.secrets import register
-        os.environ.update(env)  # this process only: remediation roles use the user's provider and key
+        os.environ.update(env)
         for k, v in env.items():
             if k.endswith("_API_KEY"):
                 register(v)
@@ -40,7 +28,7 @@ def _child(run_id: str, env: Optional[dict] = None) -> None:
     svc = Service()
     try:
         svc.execute_run(run_id)
-    except Exception as exc:  # recorded, not swallowed
+    except Exception as exc:
         log.exception("run %s crashed", run_id)
         svc.mark_failed(run_id, f"{type(exc).__name__}: {exc}")
         raise

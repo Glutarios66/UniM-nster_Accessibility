@@ -1,0 +1,139 @@
+% Abschnitt "Semantic Tagging and Enrichment" (4.2.5). Stand des Codes: 2026-11-25 (adapters/enrich/*, adapters/ai/*;
+% D29, D32-D35, D37, D43, D45, D50, D52, D55, D57, D58, D60, D62, D64-D67, D69, D71, D74, D75). Verweist auf
+% Abbildung 04 (Label fig:enrich). Modelle laut Konfiguration vom 2026-11-25 (PDFA11Y_LLM_MODEL, PDFA11Y_VLM_MODEL).
+
+\subsubsection{Semantic Tagging and Enrichment}
+
+After the structure analysis, the framework knows which parts of a document are headings, paragraphs, lists, tables
+and figures. A screen reader needs more than that. It must know in which language to pronounce the text, what a figure
+shows, how a formula is spoken, where a cross-reference leads and that a clause has been struck out. The enrichment
+stage adds this information (Figure~\ref{fig:enrich}). Its input is the element tree of the structure analysis
+together with the metadata found during parsing.
+
+Unlike the earlier stages, enrichment is not a single step but a chain of nine adapters that run one after the other
+in the engine stage \texttt{enrich}. Each adapter adds one kind of information, and the pipeline decides which of them
+run: the deterministic pipelines use only the rule-based steps, while \texttt{figures} and \texttt{hybrid} add steps
+that use generative AI. All adapters only record their results in the intermediate representation; none of them
+changes the PDF. The file is changed only later by the writer, which turns these results into attributes, tags and
+metadata. In this way every result can be inspected in the IR before it reaches the file, and a run can be repeated
+from this stage, for example with a corrected alternative text. Most results are invisible on the page: they only
+add attributes for assistive technology. The one exception is the repair of low text contrast, which changes colours.
+
+\paragraph{Models used.} The generative steps address models through two roles of the AI gateway: \texttt{llm} for
+requests that contain only text and \texttt{vlm} for requests that also contain images. In this project both roles
+are configured with the same model, gemma-4-31B-it, provided by uniGPT, the model service of the University of
+Münster, and called with temperature~0. The provider and model can be changed by configuration without changing any
+code. The other steps use no generative model: the language is detected with lingua, a statistical language detector,
+and formulas are located and, in the deterministic pipelines, recognised with the local models PP-DocLayout and
+PP-FormulaNet. Each request records its prompt version, so that a result can be traced to the exact instructions the
+model received (Table~\ref{tab:enrich-models}).
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth}
+                                  >{\raggedright\arraybackslash}p{0.12\textwidth}
+                                  >{\raggedright\arraybackslash}p{0.17\textwidth}X@{}}
+    \toprule
+    Step & Role & Prompt version & Model \\
+    \midrule
+    \texttt{genai\_title} & \texttt{llm} & \texttt{title-1.0} & gemma-4-31B-it (uniGPT) \\
+    \texttt{formula\_recognition} (\texttt{hybrid}) & \texttt{vlm} & \texttt{formula-1.0}
+      & gemma-4-31B-it (uniGPT); fallback PP-FormulaNet (local) \\
+    \texttt{formula\_recognition} (other pipelines) & -- & -- & PP-DocLayout and PP-FormulaNet (local, not
+      generative) \\
+    \texttt{genai\_alt\_text} & \texttt{vlm} & \texttt{alt-1.1} & gemma-4-31B-it (uniGPT) \\
+    \quad translation of the alternative text & \texttt{vlm} & \texttt{alt-lang-1.0} & gemma-4-31B-it (uniGPT),
+      text only \\
+    \texttt{genai\_long\_description} & \texttt{vlm} & \texttt{longdesc-1.2} & gemma-4-31B-it (uniGPT) \\
+    \texttt{rule\_semantics} (language) & -- & -- & lingua (statistical language detector, not generative) \\
+    \bottomrule
+  \end{tabularx}
+  \caption[Models of the enrichment steps]{Models used by the enrichment steps (configuration of 2026-11-25). The
+    roles \texttt{llm} and \texttt{vlm} can be assigned to other providers (Anthropic, OpenAI, Gemini, Ollama) by
+    configuration.}
+  \label{tab:enrich-models}
+\end{table}
+
+\paragraph{Language, title and fallback alternative texts.} The first adapter, \texttt{rule\_semantics}, runs in every
+pipeline and works without generative AI. It determines the document language: the language stated in the catalog
+(\texttt{/Lang}) is kept unless the language detector lingua contradicts it with high confidence (at least 0.9 over at
+least 50 words of running text, D37); without a stated language, it is detected. Passages in another language, from
+six words on, receive their own language attribute, and a paragraph whose lines are in different languages is split
+into parts, each with its own language (D33). The adapter also chooses the document title from the best available
+source: an existing metadata title, the display text on the cover (D35), the first top-level heading, the largest line
+on the first page, or the text of a running header or footer (D57, D58). Placeholders are rejected, such as
+``Untitled'', ``Microsoft Word -- \ldots'', file names, identifiers written by scanners (``SCAN\_20250527'', D71),
+generic labels such as ``Contents'' and broken text (D66). Finally, it gives figures with a caption a provisional
+alternative text derived from that caption, marked for review (\texttt{needs\_review}), and turns very small or
+repeated images into artifacts.
+
+\paragraph{GenAI title.} If no usable title is found, the adapter \texttt{genai\_title} asks the language model
+gemma-4-31B-it (role \texttt{llm}) for one (D65, D66). It runs in \texttt{figures}, \texttt{hybrid} and
+\texttt{baseline\_title}, the variant of the baseline that the router chooses when a model is available. The model only
+sees the text of the first page and must build a title of at most twelve words from it. The title is accepted only if
+at least 60\,\% of its content words occur in that text; otherwise the file name stays. A real title from the metadata
+is never replaced.
+
+\paragraph{Contrast repair.} The adapter \texttt{contrast\_repair} renders each page and measures the contrast between
+the colour of each piece of text and its background. If the contrast is below the WCAG threshold of 4.5:1 (3:1 for
+large text) and the background is a single colour, the adapter computes a new text colour, moving it away from the
+background only as far as necessary (D34). It stores this colour in the IR; the writer later sets it in the content
+stream just before the affected text operator and restores the original colour afterwards, so nothing else is
+recoloured. Text on photos or gradients is reported, not changed. This is the only step of the framework that
+deliberately changes what is visible on the page.
+
+\paragraph{Formulas.} Formulas are often only images or drawn paths, so a screen reader cannot read them. The adapter
+\texttt{formula\_recognition} runs only on documents that may contain formulas (figures or characters in mathematical
+fonts) and only on candidate pages (D45, D50). A local layout model, PP-DocLayout, finds the formula regions, which
+are matched to existing figures or to the text inside them. The formula is then converted into LaTeX: by the local
+model PP-FormulaNet in the deterministic pipelines, and in \texttt{hybrid} by the vision-language model
+gemma-4-31B-it (role \texttt{vlm}), with PP-FormulaNet as fallback. From the LaTeX, the framework produces MathML
+(latex2mathml) and a spoken alternative text, either from the vision-language model or from its own rule-based reader,
+which, for example, marks the end of a fraction (D60) and reads \texttt{\textbackslash mathrm\{softmax\}} as a word
+(D62). A label such as ``(1)'' becomes the caption of the formula, and small formulas inside a sentence become formula
+elements within the paragraph.
+
+\paragraph{Alternative texts and long descriptions.} In \texttt{figures}, \texttt{hybrid} and \texttt{preserve}, the
+adapter \texttt{genai\_alt\_text} writes alternative texts with the vision-language model gemma-4-31B-it (role
+\texttt{vlm}). For each figure, the model receives a render of the page, a crop of the figure, its caption and the
+surrounding text, and answers in a fixed JSON format: whether the figure is decorative, the alternative text, the kind
+of figure, its confidence and a reason. An alternative text written by the author is never overwritten; a provisional
+text derived from the caption is replaced. A figure is marked as decorative only with a confidence of at least 0.85
+and only if it has no caption, and below a confidence of 0.5 nothing is applied. The prompt names the document
+language, and an answer in another language is translated once or marked with its own language (D29). Up to two
+requests run in parallel, but the answers are applied in document order (D43). For complex figures such as charts,
+grids and flow diagrams, \texttt{genai\_long\_description} adds a longer description with the same model (D32). The
+model reads the figure twice with different framings; only facts on which both readings agree are kept, the text is
+composed by the code and appended to the alternative text, and facts that were dropped are announced.
+
+\paragraph{Navigation.} The adapter \texttt{navigation\_links} makes existing references usable. It creates links for
+cross-references such as ``Kapitel 3.2'' or ``Abbildung 4'', for entries of a table of contents and for plain web and
+e-mail addresses, but only where the target is unique. Footnote marks are linked with their footnotes in both
+directions (D55). Existing links are checked as well: a table-of-contents link that misses its heading is corrected,
+and a link into a part of a book that the excerpt does not contain is led to the figure or section it names, or
+removed while its text stays (D67). The adapter only records these links in the IR; the writer adds them to the PDF as
+link annotations without a border or visible appearance, together with their \texttt{Link} tags.
+
+\paragraph{Struck-out text.} Forms and contracts often strike out clauses that do not apply. A screen reader would
+read such text as valid. The adapter \texttt{strikethrough} renders each page and looks for lines that cross the middle
+of a text line and bridge at least one gap between two words (D74). Each struck run becomes a span; the writer gives it
+the standard attribute \texttt{TextDecorationType /LineThrough} and an ActualText such as ``Gestrichen: \ldots{} (Ende
+gestrichen)'', because it is not known whether screen readers announce the attribute alone. The page itself does not
+change.
+
+\paragraph{Word spaces.} Some PDFs draw the space between two words only by moving the text position, without a space
+character. A screen reader then reads ``Thenextstepisto''. The adapter \texttt{word\_spaces} detects such gaps and
+stores the text of the block with the missing spaces as an ActualText (D52). It does so only where the result is
+exact: the glyphs must be in reading order, without unusually wide gaps and with valid Unicode mappings. Blocks that
+contain links or formulas get one such text per run between these elements (D69), and blocks whose glyphs are drawn
+out of order are split into runs (D75).
+
+\paragraph{Control and result.} The adapters are optional steps of the chain. If one of them fails, the engine rolls
+the IR back to the state before that step, records the failure and continues; the run is then marked as partial.
+Proposals of generative models are accepted only if they match the expected JSON schema and reach their confidence
+thresholds, and every rejection is recorded as a decision. The result of the stage is the enriched IR: the document
+and passage languages, the title with its source, an alternative text or a decorative marking for every figure,
+formula elements with LaTeX, MathML, spoken text and label, link annotations with unique targets, struck spans and
+ActualTexts with word spaces. Every change carries its provenance, so that it can be traced to the adapter, and for
+generative steps to the model and prompt version, that produced it.

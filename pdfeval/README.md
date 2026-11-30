@@ -85,12 +85,17 @@ Q = α·T + (1 − α)·S, α = 0,5
 
 - **N/A und inconclusive** stehen nicht im Nenner. Sie senken die getrennt berichtete Coverage: Eine Anforderung gilt nur als geprüft, wenn alle ihre anwendbaren Regeln konklusiv sind.
 - **Q fehlt**, wenn T oder S fehlt. Bei einer Core-Coverage unter 0,8 ist Q `provisional`.
-- **Begrenzung:** Ein Blocker-Fail (PER-06, PER-19) oder `integrity_failed` begrenzt Q auf 0,40. Reine Farbänderungen von Schrift an derselben Stelle (z. B. Kontrastreparatur) zählen seit Konfiguration 1.3.0 nicht als Integritätsverletzung (ADR-0012).
+- **Begrenzung:** Ein Fail einer D-Regel der Blocker (PER-06, PER-19) oder `integrity_failed` begrenzt Q auf 0,40. Reine Farbänderungen von Schrift an derselben Stelle (z. B. Kontrastreparatur) zählen seit Konfiguration 1.3.0 nicht als Integritätsverletzung (ADR-0012).
 - **Konformitätsstatus:**
   - je Core Requirement ein Urteil (`assessment`, ADR-0014, Konfiguration 1.4.0): `met`, `minor` (Einzelmängel) oder
     `not_met`; die schlechteste Regel entscheidet. Eine D-Regel mit Instanzwert ≥ 0,95 gilt als erfüllt (Einzelfehler
     toleriert), 0,80–0,95 als Einzelmangel; eine S-Regel unter 0,75 mit Wert ≥ 0,50 als Einzelmangel; darunter
-    `not_met`. Blocker (PER-06, PER-19) bleiben streng;
+    `not_met`. Blocker (PER-06, PER-19): jeder Fail einer D-Regel ist `not_met`, S-Regeln werden abgestuft
+    (Konfiguration 1.6.0, `strict_blockers: deterministic`, ADR-0025);
+  - ein kritischer S-Befund (Item-Median ≤ `critical_max_score` der Regel, z. B. PER-19-S1: falscher Betrag, Name,
+    Datum) macht jede Anforderung `not_met` (ADR-0025);
+  - offene Kandidaten einer D-Regel mit `resolved_by` zählen nicht, sobald die genannte S-Regel konklusiv ist
+    (bisher PER-17-D1 → PER-17-S1, ADR-0026);
   - `baseline_not_met`: ein Core Requirement `not_met`;
   - `baseline_incomplete`: eine anwendbare Core-Regel ist inconclusive;
   - `baseline_met_with_findings`: „weitgehend erfüllt“, einzelne Core Requirements mit Einzelmängeln;
@@ -112,7 +117,8 @@ Q = α·T + (1 − α)·S, α = 0,5
 
 ## Dokumentation
 
-- `docs/adr/`: Architekturentscheidungen.
+- `docs/adr/`: Architekturentscheidungen (ADR-0001 bis ADR-0028; Versionsgeschichte des Katalogs im Kopf von
+  `catalog/requirements.yaml`).
 - `docs/catalog-discrepancies.md`: Unstimmigkeiten in Tabelle 3.
 - `docs/validation/`: Mutationen, Validator-Vergleich, Regel-Fixtures.
 - `docs/evaluation-report.md`: Abschlussbericht.

@@ -1,5 +1,3 @@
-"""Abgleich eigener deterministischer Prüfungen mit veraPDF (je Anforderung und Dokument)."""
-
 from __future__ import annotations
 
 import json

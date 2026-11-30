@@ -36,4 +36,3 @@ run curl -s -f -o out/api_remediated.pdf localhost:8766/runs/$ARUN/artifacts/out
 run curl -s -f -o out/api_ir.json localhost:8766/runs/$ARUN/artifacts/ir
 run curl -s -f -o out/api_report.json localhost:8766/runs/$ARUN/report
 kill $APIPID
-run uv run pytest -q

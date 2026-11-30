@@ -1,5 +1,9 @@
 # Evaluationsbericht: Validierung des Bewertungsframeworks `pdfeval`
 
+> **Historischer Bericht.** Er beschreibt die Validierung vom 2026-11-04. Spätere Änderungen an Katalog und Bewertung
+> (bis Katalog 2.2.0, Bewertungskonfiguration 1.6.0, 158 Tests am 2026-11-25) stehen in `docs/adr/` (ADR-0010 bis
+> ADR-0028) und im Kopf von `catalog/requirements.yaml`.
+
 **Stand:** 2026-11-04 · Framework 1.0.0 · Katalog: 43 Anforderungen, 111 Regeln (76 deterministisch, 35 semantisch) · Scoring-Konfiguration 1.0.0 · veraPDF-Mapping 1.0.0 · Berichtsschema 1.0.0
 
 Dieser Bericht beantwortet vier Fragen:

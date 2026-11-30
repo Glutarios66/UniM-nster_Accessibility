@@ -1,11 +1,3 @@
-"""Erzeugt getaggte Test-PDFs aus einer Spezifikation (unabhängig von jedem Remediation-System).
-
-Jedes Inhaltselement wird mit eigener MCID gezeichnet; Strukturbaum, ParentTree, OBJR, Attribute und
-Metadaten werden explizit aufgebaut, sodass Pass-, Fail- und N/A-Fälle gezielt erzeugt werden können.
-Schrift: Helvetica (Standard-14, WinAnsiEncoding) – Text ist ableitbar abgebildet, aber nicht eingebettet
-(veraPDF meldet daher 8.4.5.5.1; die eigenen Unicode-Prüfungen bestehen).
-"""
-
 from __future__ import annotations
 
 import zlib
@@ -28,7 +20,7 @@ def _esc(s: str) -> bytes:
 class Page:
     ops: list[bytes] = field(default_factory=list)
     mcid: int = 0
-    parents: list = field(default_factory=list)  # index = MCID -> struct elem
+    parents: list = field(default_factory=list)
     annots: list = field(default_factory=list)
     y: float = H - MARGIN
 
@@ -56,7 +48,7 @@ class Builder:
         self.page_extra: list[dict] = []
         self.outline: list[tuple[str, int]] = []
         self.ids = 0
-        self._pending: dict = {}  # annotation objgen -> owning struct elem (StructParent assigned in save)
+        self._pending: dict = {}
         self.new_page()
 
     # -- low level ---------------------------------------------------------
@@ -178,7 +170,7 @@ class Builder:
         attrs = pikepdf.Dictionary(O=pikepdf.Name.Layout, BBox=pikepdf.Array([MARGIN, self.page.y, MARGIN + width, self.page.y + height]))
         fig = self._elem("Figure", container, Alt=pikepdf.String(alt) if alt is not None else None,
                          ActualText=pikepdf.String(actual_text) if actual_text else None, A=attrs if bbox_attr else None)
-        cap_parent = container if group else fig  # default: Caption is a child of the Figure (PDF 2.0 / ISO 32005)
+        cap_parent = container if group else fig
         self._add_kid(container, fig)
         if caption and caption_position == "first":
             self._caption(caption, cap_parent, y=self.page.y + height + 4)

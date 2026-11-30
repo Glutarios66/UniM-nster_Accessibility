@@ -1,10 +1,3 @@
-"""Artifact storage port + local filesystem adapter.
-
-Sources are content-addressed and made read-only (immutable); each run writes
-into its own versioned directory.  An S3/MinIO adapter can implement the same
-small interface (not included; see docs/capabilities.md).
-"""
-
 from __future__ import annotations
 
 import hashlib

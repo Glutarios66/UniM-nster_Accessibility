@@ -1,11 +1,3 @@
-"""Stage 3 alternative - reuse a usable pre-existing structure tree.
-
-The proposed structure starts as a copy of the original (grounded via MCIDs ->
-spans in the layout stage).  Later stages may improve it (alt text, language,
-role fixes); the writer applies those changes in ``preserve`` mode without
-rewriting content streams.
-"""
-
 from __future__ import annotations
 
 from typing import Optional
@@ -16,9 +8,9 @@ from pdfa11y.ports.stage import AdapterParams, Stage, StageAdapter, StageResult,
 
 class ExistingTagsParams(AdapterParams):
     require_usable: bool = True
-    improve_roles: bool = True  # upgrade generic roles where rule-based analysis matches the same MCID content
+    improve_roles: bool = True
     min_overlap: float = 0.95
-    decorative_min_confidence: float = 0.8  # convert existing Figure tags to artifacts only above this
+    decorative_min_confidence: float = 0.8
 
 
 class ExistingTagsStructure(StageAdapter):

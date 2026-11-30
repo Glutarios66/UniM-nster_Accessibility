@@ -1,14 +1,3 @@
-"""PDF/UA-1 7.21.7-1: add a ToUnicode CMap to Identity-encoded TrueType CID fonts that have none.
-
-Sources of the mapping, in order of reliability:
-
-1. the ``cmap`` table of the embedded font program (exact);
-2. real glyph names in the ``post`` table (Adobe Glyph List; exact);
-3. the Macintosh standard glyph order (the first 258 glyphs of most TrueType fonts; subsets keep the glyph
-   ids). This is a *hypothesis*: it is accepted only when OCR of the rendered glyphs agrees
-   (character similarity >= ``MIN_OCR_AGREEMENT``). Otherwise nothing is written and an issue is raised.
-"""
-
 from __future__ import annotations
 
 import difflib
@@ -72,7 +61,7 @@ def _mapping(data: bytes) -> tuple[dict[int, str], str]:
         if not u:
             continue
         if glyf is not None and not u.isspace() and getattr(glyf[order[i]], "numberOfContours", 0) == 0:
-            continue  # no outline in this subset: never shown, never mapped
+            continue
         m[i] = u
     return m, "mac_standard_order"
 
@@ -164,9 +153,7 @@ def repair(pdf: pikepdf.Pdf, ir: DocumentIR, source_pdf: Optional[Path], changes
                                   "ocr_agreement": round(score, 3) if score is not None else None})
 
 
-# ---------------------------------------------------------------------------
 # simple fonts whose /Differences use names outside the Adobe Glyph List for New Fonts (e.g. /f_t, /uni00A0)
-# ---------------------------------------------------------------------------
 
 
 def _base_names(enc) -> Optional[list]:
@@ -238,18 +225,14 @@ def repair_simple(pdf: pikepdf.Pdf, ir: DocumentIR, changes: dict) -> None:
         changes["tounicode_added_from_glyph_names"] += 1
 
 
-# ---------------------------------------------------------------------------
-# simple Type 1 fonts WITH a ToUnicode CMap that misses codes the font can show (PDF/UA-1 7.21.7-1, PAC "Character in a
-# text object cannot be mapped to Unicode"). Example: pdfTeX writes a ToUnicode for wasy10 (wasysym) without the
-# glyph /blacksmiley, because the name is not in the Adobe Glyph List (Test PDFs/test2.pdf, 2026-11-10).
-# ---------------------------------------------------------------------------
+# simple Type 1 fonts whose ToUnicode CMap misses codes the font can show (PDF/UA-1 7.21.7-1), e.g. wasysym glyphs
+# outside the Adobe Glyph List
 
-# Glyph names of TeX symbol fonts that are not in the Adobe Glyph List, mapped only where the Unicode character name
-# describes the same symbol (wasysym: \smiley, \blacksmiley, \frownie). Unknown names are reported, never guessed.
+# TeX symbol glyph names outside the AGL, mapped only where the Unicode name means the same symbol; others reported
 TEX_GLYPH_UNICODE: dict[str, str] = {
-    "smiley": "☺",       # WHITE SMILING FACE
-    "blacksmiley": "☻",  # BLACK SMILING FACE
-    "frownie": "☹",      # WHITE FROWNING FACE
+    "smiley": "☺",
+    "blacksmiley": "☻",
+    "frownie": "☹",
 }
 
 
@@ -294,14 +277,12 @@ def _simple_font_glyph_names(font: pikepdf.Dictionary) -> dict[int, str]:
 
 
 def _type1_glyphs(font: pikepdf.Dictionary) -> Optional[set[str]]:
-    """Glyph names present in the embedded Type 1 program (CharStrings); None if there is no readable program.
-    A subset contains only the glyphs it can paint, so this rules out codes whose base-encoding name has no glyph
-    (e.g. StandardEncoding names in a MnSymbol subset)."""
+    """Glyph names in the embedded Type 1 program (CharStrings), or None; rules out codes a subset cannot paint."""
     fd = font.get("/FontDescriptor")
     ff = fd.get("/FontFile") if isinstance(fd, pikepdf.Dictionary) else None
     ff3 = fd.get("/FontFile3") if isinstance(fd, pikepdf.Dictionary) else None
     if not isinstance(ff, pikepdf.Stream) and isinstance(ff3, pikepdf.Stream) and ff3.get("/Subtype") == N.Type1C:
-        try:  # D63: CFF (Type1C) program, e.g. InDesign subsets (01030000000001.pdf)
+        try:
             import io
             from fontTools.cffLib import CFFFontSet
             cff = CFFFontSet()
@@ -345,10 +326,8 @@ def repair_incomplete(pdf: pikepdf.Pdf, ir: DocumentIR, changes: dict) -> None:
             continue
         glyphs = _type1_glyphs(f)
         if not glyphs:
-            continue  # without the font program the glyph behind a code cannot be confirmed: nothing is written
+            continue
         names = _simple_font_glyph_names(f)
-        # D63: an entry mapped to U+FFFD (replacement character, 01030000000001.pdf: /one.SP, /zero.ST, /two.SP) has
-        # no meaning either and is completed like a missing one
         missing = sorted(c for c in _shown_codes(f) & set(names)
                          if (not mapping.get(c) or mapping.get(c) == "\ufffd") and names[c] in glyphs)
         if not missing:
@@ -376,10 +355,7 @@ def repair_incomplete(pdf: pikepdf.Pdf, ir: DocumentIR, changes: dict) -> None:
                         features={"font": base, "codes": {str(c): f"/{names[c]} -> U+{ord(u[0]):04X}" for c, u in added.items()}})
 
 
-# ---------------------------------------------------------------------------
-# PDF/UA-2 8.4.3 (PER-19): symbol fonts whose ToUnicode maps to the Private Use Area (U+F0xx = 0xF000 + code).
-# Only well-documented glyphs of the Microsoft symbol fonts are mapped; anything else is reported, not guessed.
-# ---------------------------------------------------------------------------
+# PDF/UA-2 8.4.3 (PER-19): PUA values (U+F0xx) of Microsoft symbol fonts; only well-documented glyphs are mapped
 
 SYMBOL_FONT_UNICODE: dict[str, dict[int, str]] = {
     "wingdings": {0x4A: "☺", 0x6C: "●", 0x6E: "■", 0x6F: "□", 0x71: "❑", 0x76: "❖",
@@ -457,7 +433,7 @@ def repair_pua(pdf: pikepdf.Pdf, ir: DocumentIR, changes: dict) -> None:
         if not pua:
             continue
         dropped = False
-        if f.get("/Subtype") == N.Type0 and 0 in pua:  # CID 0 = .notdef, never shown (see ua_fixups._fix_notdef)
+        if f.get("/Subtype") == N.Type0 and 0 in pua:
             del pua[0], mapping[0]
             dropped = True
         if dropped and not pua:

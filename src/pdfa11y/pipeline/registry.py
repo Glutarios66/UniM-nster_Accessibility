@@ -1,5 +1,3 @@
-"""Adapter registry: names -> implementations, capabilities and static validation."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -16,7 +14,7 @@ class ValidationIssue:
     step: int
     adapter: str
     message: str
-    level: str = "error"  # error | warning
+    level: str = "error"
 
 
 _REGISTRY: dict[str, type[StageAdapter]] = {}

@@ -1,14 +1,3 @@
-"""veraPDF integration (external process).
-
-* discovers the installed binary, version and profiles (``verapdf --list``);
-* chooses an explicit profile: ``ua1`` (ISO 14289-1) for PDF 1.x, ``ua2``
-  (ISO 14289-2) for PDF 2.0, or ``wt1a`` (WTPDF 1.0 Accessibility) on request;
-* preserves the raw JSON report and maps failed rules to requirement IDs.
-
-If veraPDF is not installed or crashes, results are reported as ``not_run``
-- never as passed.
-"""
-
 from __future__ import annotations
 
 import json
@@ -24,7 +13,7 @@ from pdfa11y.adapters.validation.checks import CheckResult, CheckStatus
 
 # ISO 14289-1 clause -> requirement IDs of the catalogue (config/requirements.yaml)
 UA1_CLAUSE_MAP: list[tuple[str, list[str]]] = [
-    ("5", ["ROB-05"]),  # PDF/UA identification
+    ("5", ["ROB-05"]),
     ("6.2", ["ROB-05"]),
     ("7.1", ["PER-03", "PER-06", "ROB-01", "ROB-02", "OPE-04"]),
     ("7.2", ["UND-01", "PER-19"]),
@@ -148,7 +137,7 @@ def run_verapdf(pdf: Path, profile: str = "auto", pdf_version: str = "1.7", bina
     clauses: dict[str, dict[str, int]] = {}
     for rs in d.get("ruleSummaries", []):
         if rs.get("ruleStatus") == "PASSED":
-            rs["checks"] = []  # keep counts, drop per-object detail of passed checks (size)
+            rs["checks"] = []
         c = _clause_group(str(rs.get("clause")))
         agg = clauses.setdefault(c, {"rules": 0, "passed_checks": 0, "failed_checks": 0, "failed_rules": 0})
         agg["rules"] += 1
@@ -190,7 +179,7 @@ def to_checks(run: VeraPDFRun) -> list[CheckResult]:
     for clause, agg in sorted(run.clauses.items()):
         reqs = requirement_ids_for(clause, run.profile or "ua1")
         if agg["failed_rules"]:
-            continue  # represented by the per-rule failures below
+            continue
         applicable = agg["passed_checks"] > 0
         out.append(CheckResult(
             check_id=f"V-{clause}", title=f"veraPDF clause {clause}: {agg['rules']} rules, no failures",

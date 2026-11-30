@@ -1,31 +1,3 @@
-"""Word spaces as ActualText (deterministic, no AI; D52, limitation L-SEM-10).
-
-Many PDFs set word gaps only by moving the text position (``[(With) -261.5 (this)] TJ``), without a space character.
-Viewers that infer spaces from the geometry show "With this"; readers and checkers that follow the characters (PAC,
-some screen readers) read "Withthis". The writer does not change glyphs (grounding, D2), so the words stay joined in
-the tagged text.
-
-This step gives such a text element an ``/ActualText`` that is *exactly* its glyph text in content order with spaces
-added at the word gaps, and nothing else. It sets none when that cannot be guaranteed. An element qualifies only if
-- it is a text block (paragraph, heading, list label/body, caption, table cell, ...) with glyph content of its own,
-- it has no structure children (Link, Formula, Span with /Lang, Note ...), whose own /Alt or /ActualText an
-  ActualText on the parent would hide,
-- it has no ActualText or /Alt yet (the author's or another step's are kept),
-- its glyph runs read as plain lines in content order: no run starts left of the previous run on the same line
-  (``order``; also a "line change" that goes less than 0.8 em down without moving into a column to the right), no
-  gap inside a line is wider than ``max_gap_em`` (``wide_gap``: table columns, marginal labels drawn
-  into the block), and no single characters are stacked vertically (``vertical``: rotated labels),
-- and at least one gap between two runs on the same line is wider than ``min_gap_em`` with no whitespace character on
-  either side (``TextSpan.space_char_after`` / ``space_char_before``). Line ends are not counted: readers treat a line
-  change as a word break. Letter-spaced runs ("S P E R R") stay one word.
-It is also skipped when the reading sequence does not follow the content stream (the writer keeps stream order inside
-a marked-content sequence), for glyphs without Unicode ("(cid:n)"), text with private-use characters (icons),
-overprinted text (the same run drawn twice) and an
-LBody whose list item holds a nested list (the writer moves that list into the LBody, PDF/UA 7.2-20; as a safety net
-the writer then drops the ActualText). The runs are taken in the writer's order (``ContentRef.seq``). A final check
-compares the ActualText without whitespace with the glyph text without whitespace.
-"""
-
 from __future__ import annotations
 
 import unicodedata
@@ -41,10 +13,10 @@ SPACES = (" ", NBSP)
 
 
 class WordSpaceParams(AdapterParams):
-    min_gap_em: float = 0.12        # same threshold as rule_based._join and the layout stage's word split
-    max_gap_em: float = 3.0         # wider gaps inside a line are not word gaps (pdfeval UND-03-D2 uses 0.25-3 em)
-    max_chars: int = 5000           # very long blocks keep their glyph text (ActualText is one string)
-    segments: bool = True           # D69: blocks with children get Spans with ActualText for their own runs
+    min_gap_em: float = 0.12
+    max_gap_em: float = 3.0
+    max_chars: int = 5000
+    segments: bool = True
 
 
 def _size(s: TextSpan) -> float:
@@ -60,9 +32,6 @@ def _gap_width(s: TextSpan, t: TextSpan) -> float:
 
 
 def _real_space(s: TextSpan, t: TextSpan) -> bool:
-    """A whitespace character lies between the two runs. ``space_char_*`` (D52) record the character itself;
-    ``space_after`` is also true for a gap that split one operator's glyphs, so it is only the fallback for an IR from
-    before D52."""
     if s.space_char_after is None and t.space_char_before is None:
         char = s.space_after
     else:
@@ -101,8 +70,7 @@ def unsuitable(spans: list[TextSpan], max_gap_em: float = 3.0) -> Optional[str]:
             if _gap_width(s, t) > max_gap_em * _size(s):
                 return "wide_gap"
         elif s.page == t.page:
-            # a line change goes at least 0.8 em down, or up into a column to the right; anything else is a run drawn
-            # out of reading order (e.g. an operator glyph whose box is shifted) that the ActualText would misplace
+            # a line change goes >= 0.8 em down or up into a column to the right; anything else is out of order
             drop = s.bbox.cy - t.bbox.cy
             if drop < 0.8 * _size(s) and not t.bbox.x0 > s.bbox.x1 + _size(s):
                 return "order"
@@ -119,8 +87,7 @@ def _unmapped(spans: list[TextSpan]) -> bool:
 
 
 def _stream_order(spans: list[TextSpan]) -> bool:
-    """The reading sequence follows the content stream. Inside one marked-content sequence the writer keeps the
-    stream order, so only then is the ActualText guaranteed to read in the same order as the glyphs it replaces."""
+    """The reading sequence follows the content stream (only then does the ActualText read like the glyphs)."""
     keys = [(s.page, s.op_index, s.char_start) for s in spans]
     return keys == sorted(keys)
 
@@ -178,33 +145,24 @@ def _bare(text: str) -> str:
 class WordSpaces(StageAdapter):
     name = "word_spaces"
     stage = Stage.ENRICH
-    version = "1.6"  # 1.6: blocks out of stream order split into runs (D75); 1.5: Spans with ActualText for runs between children (D69); 1.4: Note with its Lbl (D63); 1.1: content order only, no wide gaps or vertical text, glyph-identity check; 1.2: writer
-    # order (ContentRef.seq), no private-use characters, no overprinted text, no LBody with a nested list; 1.3: reading
-    # sequence must follow the content stream, no glyphs without Unicode
+    version = "1.6"
     description = ("ActualText with word spaces for text blocks whose word gaps exist only as positioning "
                    "(no space character in the content); only when it is the glyph text plus spaces.")
     Params = WordSpaceParams
 
     def _wrap_segments(self, ir: DocumentIR, e, refs, spans, params: WordSpaceParams, counts: dict) -> int:
-        """D69: split the element's own runs (writer order) at its children and give every run with a word gap that has
-        no space character a Span child with the spaced glyph text as ActualText, under the same checks as a whole
-        block. The element's children are then ordered by their first glyph, so the writer keeps the reading order."""
         import bisect
         from pdfa11y.ir.models import BBox, Element
         if e.role == Role.LBODY:
             parent = ir.elements.get(e.parent_id) if e.parent_id else None
             if parent is None or any(ir.elements[c].role not in (Role.LBL, Role.LBODY)
                                      for c in parent.children if c in ir.elements):
-                return 0  # a nested list is moved into the LBody by the writer (D75: only then)
+                return 0
         kid_seqs = _subtree_seqs(ir, e)
         segs: list[list] = []
-        hi = None          # furthest content-stream position of the main flow so far
-        behind = False     # the current run holds glyphs drawn before the main flow
+        hi = None
+        behind = False
         for r in refs:
-            # a run ends at a child element (D69) and where the content stream goes back (D75: a math symbol that
-            # TeX draws before the surrounding words, 01030000000029.pdf). Glyphs behind the main flow form runs of
-            # their own; the words after them continue the main flow in a new run. Each run in stream order can take
-            # an exact ActualText, the glyphs drawn out of order stay outside
             cur = spans[r.ref_id]
             key = (cur.page, cur.op_index, cur.char_start)
             is_behind = hi is not None and key < hi
@@ -268,8 +226,6 @@ class WordSpaces(StageAdapter):
                 continue
             # the order in which the writer emits the element's marked content (reading sequence)
             refs = sorted((r for r in e.content if r.kind == "span" and r.ref_id in spans), key=lambda r: r.seq)
-            # D63: a footnote (Note with its number as Lbl, D55) is one text block; its ActualText replaces the content
-            # of the whole element including the Lbl (ISO 32000-1 14.9.4), so the number is part of the text
             kids = [ir.elements[c] for c in e.children if c in ir.elements]
             note_with_label = (e.role == Role.NOTE and kids and all(k.role == Role.LBL and not k.children for k in kids))
             if note_with_label:
@@ -283,8 +239,6 @@ class WordSpaces(StageAdapter):
             if not gaps:
                 continue
             if e.children and not note_with_label:
-                # D69: a block with structure children (Link, Formula, Span with /Lang) cannot take one ActualText;
-                # each run of its own glyphs between two children gets a Span with the ActualText instead
                 done = self._wrap_segments(ir, e, refs, spans, params, counts) if params.segments else 0
                 if not done:
                     counts["skipped_children"] += 1
@@ -292,13 +246,11 @@ class WordSpaces(StageAdapter):
             parent = ir.elements.get(e.parent_id) if e.parent_id else None
             if e.role == Role.LBODY and parent is not None and any(
                     ir.elements[c].role not in (Role.LBL, Role.LBODY) for c in parent.children if c in ir.elements):
-                counts["skipped_nested"] += 1  # the writer moves the LI's other children (a nested list) into this LBody
+                counts["skipped_nested"] += 1
                 continue
             why = ("pua" if _pua(own) else "unmapped" if _unmapped(own) else "overprint" if _overprinted(own)
                    else "order" if not _stream_order(own) else None) or unsuitable(own, params.max_gap_em)
             if why == "order" and params.segments and not note_with_label:
-                # D75: the reading sequence goes back in the content stream (inline math drawn before its words);
-                # instead of leaving the whole block without spaces, each run in stream order gets its own Span
                 if self._wrap_segments(ir, e, refs, spans, params, counts):
                     counts["order_split_blocks"] += 1
                     continue

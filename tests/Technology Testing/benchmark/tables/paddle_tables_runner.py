@@ -1,11 +1,3 @@
-"""PaddleOCR 3 table recognition (PP-Structure: layout + table structure + OCR) -> tables with cells (isolated env).
-
-usage: uv run --no-project --python 3.12 --exclude-newer 2026-10-23 --with paddleocr==3.7.0 \
-       --with paddlepaddle==3.3.1 --with pypdfium2 python paddle_tables_runner.py IN.pdf OUT.json
-Pages are rendered at 2x; the pipeline returns an HTML table per detected table; rowspan/colspan are read from it,
-<th>/<thead> cells count as header (the model rarely emits them). Output as docling_tables_runner.py.
-"""
-
 import json
 import os
 import sys

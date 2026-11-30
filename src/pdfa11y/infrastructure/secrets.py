@@ -1,19 +1,3 @@
-"""User-supplied AI keys ("bring your own key") for single runs: memory only.
-
-The REST API accepts a user's own provider key (``X-AI-Key``) for OpenAI, Anthropic or Gemini. Such a key is
-
-* never written to the database, the run directory, the ledger or a log: the run options only carry a random
-  reference (``byok.ref``) plus provider and model;
-* held in the :data:`VAULT` of the API process until the embedded worker claims the run, then handed to the run's
-  child process through the process start arguments (``workers/worker.py``) and set there as the provider's
-  environment variable. Other runs and other processes never see it;
-* lost when the API process restarts or when it is not claimed within ``PDFA11Y_BYOK_TTL_S`` (default 6 h); the run
-  then fails with a message asking to resubmit. Separate ``pdfa11y worker`` processes cannot run such jobs.
-
-:func:`redact` removes registered keys and common key shapes from error texts before they reach the ledger or the
-IR issues (providers sometimes echo a masked key in a 401 message).
-"""
-
 from __future__ import annotations
 
 import os

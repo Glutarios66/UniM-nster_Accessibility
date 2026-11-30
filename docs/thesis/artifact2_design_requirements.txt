@@ -1,0 +1,104 @@
+% Designanforderungen von Artifact 2 (pdfeval), analog zu tab:design_requirements_remediation (Artifact 1).
+% Abgeleitet aus den Zielen in artifact2_objectives.txt. Status nach Code und Doku vom 2026-11-26:
+% DR2 teilweise: Reflow, sichtbarer Fokus, Tastaturbedienung und Medien nur über Voraussetzungen geprüft
+% (runner.py LIMITATIONS); DR8 teilweise: Mutationen 42/43 und Modellübereinstimmung 32/37 (2026-11-04),
+% keine menschliche Referenz (docs/limitations.md L-EVAL-06).
+
+{
+\small
+
+\begin{longtable}{@{}
+    l
+    >{\RaggedRight\arraybackslash}p{2.8cm}
+    >{\RaggedRight\arraybackslash}p{7.0cm}
+    >{\RaggedRight\arraybackslash}p{2.2cm}
+@{}}
+
+\label{tab:design_requirements_evaluation} \\
+
+\toprule
+\textbf{ID} &
+\textbf{Design Requirement} &
+\textbf{Description} &
+\textbf{Status} \\
+\midrule
+\endfirsthead
+
+\multicolumn{4}{l}{
+    \textit{Continued from previous page}
+} \\
+
+\toprule
+\textbf{ID} &
+\textbf{Design Requirement} &
+\textbf{Description} &
+\textbf{Status} \\
+\midrule
+\endhead
+
+\midrule
+\multicolumn{4}{r}{
+    \textit{Continued on next page}
+} \\
+\endfoot
+
+\bottomrule
+\endlastfoot
+
+DR1 &
+Independence &
+The system must evaluate any PDF independently of the tool that produced it. It must not share code with the
+remediation system, and the model that judges a document should differ from the model that remediated it. &
+Implemented \\
+
+DR2 &
+Requirement-Based Evaluation &
+The system should evaluate all 43 requirements of Table~3 through versioned rules that state their applicability,
+test input, expected outcome and assessment logic. &
+Partially implemented \\
+
+DR3 &
+Conservative Results &
+The system must never report a pass for a check that could not be executed, and a model judgement must never
+override a deterministic failure. &
+Implemented \\
+
+DR4 &
+Separation of Technical and Semantic Quality &
+The system should assess machine-checkable properties and properties that need judgement with different methods and
+report them as separate scores. &
+Implemented \\
+
+DR5 &
+Traceability and Reproducibility &
+The system should trace every score to its requirement, rule and finding, record all versions and parameters, and
+produce the same result for the same document and configuration. &
+Implemented \\
+
+DR6 &
+Extensibility &
+The system should allow requirements, rules, weights and thresholds to be changed or added without changing the
+evaluation workflow. &
+Implemented \\
+
+DR7 &
+Efficiency and Cost Control &
+The system should run fully automatically and limit the time and cost of GenAI-based evaluation. &
+Implemented \\
+
+DR8 &
+Controlled Data Transfer &
+The system must not send document content to a remote model without explicit permission and must not store
+document content in its logs. &
+Implemented \\
+
+DR9 &
+Validity of the Evaluation &
+The evaluation method itself should be tested to show that it detects accessibility defects and that its judgements
+are consistent. &
+Partially implemented \\
+
+\caption{Design requirements of Artifact 2 and their implementation status.}
+\end{longtable}
+
+}

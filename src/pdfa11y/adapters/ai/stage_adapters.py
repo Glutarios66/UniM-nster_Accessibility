@@ -1,8 +1,3 @@
-"""GenAI stage adapters.  All of them ground model output to existing IR
-content (IDs, lines, graphics); model output can never introduce text that is
-not in the PDF, and the writer remains the only component that edits the PDF.
-"""
-
 from __future__ import annotations
 
 import re
@@ -10,7 +5,7 @@ import unicodedata
 from difflib import SequenceMatcher
 from typing import Literal, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from pdfa11y.adapters.ai import prompts as P
 from pdfa11y.adapters.ai.base import AIBudgetExceeded, AIError, AIImage, AIRequest, AIUnavailable
@@ -54,9 +49,7 @@ def _norm(s: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"[^\w\s]", " ", s)).strip()
 
 
-# ---------------------------------------------------------------------------
 # Alt text (enrich)
-# ---------------------------------------------------------------------------
 
 
 class AltTextOut(BaseModel):
@@ -68,14 +61,14 @@ class AltTextOut(BaseModel):
 
 
 class AltTextParams(AdapterParams):
-    replace_caption_alt: bool = True  # replace caption-derived (baseline) alt text
-    overwrite_existing: bool = False  # never overwrite author-provided alt unless explicitly enabled
+    replace_caption_alt: bool = True
+    overwrite_existing: bool = False
     min_confidence: float = 0.5
     decorative_min_confidence: float = 0.85
-    candidate_min_confidence: float = 0.7  # vector logo candidates: stricter, and any "decorative" keeps the artifact
-    max_figures: int = 300  # cost guard; magazines easily have 50+ figures
+    candidate_min_confidence: float = 0.7
+    max_figures: int = 300
     render_px: int = 1600
-    check_language: bool = True  # D29: alt text clearly in another language -> one translation, else /Lang
+    check_language: bool = True
 
 
 class GenAIAltText(StageAdapter):
@@ -104,17 +97,15 @@ class GenAIAltText(StageAdapter):
         todo = todo[: params.max_figures]
         renders: dict[int, bytes] = {}
         spans = ir.span_index()
-        body_lang = text_language(ir) if params.check_language and todo else None  # D29: wrong catalog /Lang
+        body_lang = text_language(ir) if params.check_language and todo else None
         counts = {"figures": len(figs), "requested": len(todo), "alt_set": 0, "decorative": 0, "rejected": 0, "errors": 0}
-        # E2: all requests are built first (document order, from the structure before this stage), only the calls run
-        # in parallel, the results are applied below in the same order
         prepared: list[tuple[Element, AIRequest]] = []
         for e in todo:
             pg = e.pages[0]
             page = ir.pages[pg]
             nb = BBox(x0=e.bbox.x0 / page.width, y0=1 - e.bbox.y1 / page.height,
                       x1=e.bbox.x1 / page.width, y1=1 - e.bbox.y0 / page.height)
-            if not visible_on_page(nb):  # drawn outside the page: nothing a VLM (or a reader) can see
+            if not visible_on_page(nb):
                 counts["offpage_skipped"] = counts.get("offpage_skipped", 0) + 1
                 ir.add_issue("enrich.figure_outside_page", f"figure {e.id} lies outside the visible page; no alt text "
                              "requested", Severity.WARNING, stage="enrich", page=pg, element_id=e.id,
@@ -136,7 +127,7 @@ class GenAIAltText(StageAdapter):
                             max_tokens=2000, prompt_version=P.ALT_TEXT_VERSION)
             prepared.append((e, req))
         if prepared:
-            gw.provider("vlm")  # resolve the provider once, before any thread uses it
+            gw.provider("vlm")
         results = call_all(lambda r: gw.call("vlm", r, AltTextOut, stage="enrich"), [r for _, r in prepared],
                            stop_on=(AIUnavailable, AIBudgetExceeded))
         for i, ((e, req), res) in enumerate(zip(prepared, results)):
@@ -147,7 +138,7 @@ class GenAIAltText(StageAdapter):
                 ir.add_issue("enrich.genai_budget_reached", f"{res}; {counts['budget_stop']} figures not sent",
                              Severity.WARNING, stage="enrich", requirement_ids=["PER-02"])
                 break
-            if isinstance(res, NotSent):  # cannot precede a stop result; kept as a guard
+            if isinstance(res, NotSent):
                 break
             if isinstance(res, AIError):
                 counts["errors"] += 1
@@ -170,7 +161,7 @@ class GenAIAltText(StageAdapter):
                 e.artifact = ArtifactInfo(type="Layout", reason=f"VLM: decorative ({out.rationale[:120]})")
                 e.decorative = True
                 e.alt = None
-                if e.existing_objgen is not None:  # preserve mode: existing Figure tag -> artifact (writer)
+                if e.existing_objgen is not None:
                     e.attributes["convert_to_artifact"] = True
                 e.provenance.append(_prov(self, "enrich", req, resp, "decorative"))
                 counts["decorative"] += 1
@@ -245,14 +236,6 @@ def text_language(ir: DocumentIR) -> Optional[str]:
 
 def ensure_alt_language(ir: DocumentIR, el: Element, gw: AIGateway, adapter: StageAdapter, stage: str,
                         doc_lang: Optional[str], counts: dict, body_lang: Optional[str] = None) -> None:
-    """A generated alt text that is clearly in another language than the document (D29).
-
-    One text-only request translates it; the translation is kept only if lingua no longer sees another language
-    and its length stays plausible.  Otherwise the alt text stays as it was and the Figure gets /Lang of the
-    language it is written in, so that it is at least announced correctly.  If the alt text is in the language of
-    the page text and only the document /Lang says otherwise (a wrong catalog /Lang), nothing is translated: the
-    Figure only gets /Lang.  Never raises.
-    """
     mm = alt_language_mismatch(el.alt, doc_lang)
     if mm is None:
         return
@@ -274,7 +257,7 @@ def ensure_alt_language(ir: DocumentIR, el: Element, gw: AIGateway, adapter: Sta
     try:
         out, resp = gw.call("vlm", req, AltLangOut, stage=stage)
         new = out.alt_text.strip()
-    except AIError as exc:  # includes budget and unavailability: the alt text stays, the stage continues
+    except AIError as exc:
         reason = f"translation failed: {type(exc).__name__}"
     if new and not reason:
         if len(new) > 1000 or len(new) > 2 * len(old) + 40:
@@ -298,9 +281,7 @@ def ensure_alt_language(ir: DocumentIR, el: Element, gw: AIGateway, adapter: Sta
                  element_id=el.id, requirement_ids=["UND-01", "PER-02"])
 
 
-# ---------------------------------------------------------------------------
 # Hybrid structure refinement (structure)
-# ---------------------------------------------------------------------------
 
 
 class RefineBlock(BaseModel):
@@ -320,15 +301,21 @@ class RefineOut(BaseModel):
     page_orders: list[RefinePage]
     notes: str = ""
 
+    @model_validator(mode="after")
+    def unique_targets(self):
+        if len({b.id for b in self.blocks}) != len(self.blocks):
+            raise ValueError("duplicate block IDs")
+        if len({p.page for p in self.page_orders}) != len(self.page_orders):
+            raise ValueError("duplicate page orders")
+        return self
+
 
 class RefineParams(AdapterParams):
-    # vector logo candidates are only created here: genai_alt_text (VLM) confirms them, otherwise they stay artifacts
+    # vector logo candidates: genai_alt_text confirms them, otherwise they stay artifacts
     base: RuleStructureParams = Field(default_factory=lambda: RuleStructureParams(sections=False, vector_logo_candidates=True))
     min_role_confidence: float = 0.7
     min_order_confidence: float = 0.7
     max_blocks_per_call: int = 120
-    # "full": every block and every page order is returned (refine-1.0); "changes": only corrections (refine-1.1,
-    # shorter answers; D46 candidate). Missing blocks/pages keep the rule result in both cases.
     answer: Literal["full", "changes"] = "full"
     sections: bool = True
     refine_reading_order: bool = True
@@ -337,7 +324,7 @@ class RefineParams(AdapterParams):
 class LLMStructureRefiner(StageAdapter):
     name = "llm_refine"
     stage = Stage.STRUCTURE
-    version = "1.0"
+    version = "1.1"
     description = "Rule-based structure refined by an LLM (heading roles/levels, per-page reading order), ID-grounded."
     requires = ("llm",)
     uses_genai = True
@@ -364,8 +351,6 @@ class LLMStructureRefiner(StageAdapter):
             if e.pages:
                 by_page.setdefault(e.pages[0], []).append(e)
         prov_base = None
-        # A request depends only on the rule-based roles and order of its own chunk, which earlier answers do not
-        # change, so all chunks are prepared first, sent in parallel and applied in order (D45).
         prepared: list[tuple[int, list[Element], AIRequest]] = []
         for chunk_start in range(0, len(candidates), params.max_blocks_per_call):
             chunk = candidates[chunk_start: chunk_start + params.max_blocks_per_call]
@@ -392,13 +377,13 @@ class LLMStructureRefiner(StageAdapter):
                             prompt_version=P.REFINE_CHANGES_VERSION if changes else P.REFINE_VERSION)
             prepared.append((chunk_start, chunk, req))
         if prepared:
-            gw.provider("llm")  # resolve the provider once, before any thread uses it
+            gw.provider("llm")
         results = call_all(lambda r: gw.call("llm", r, RefineOut, stage="structure"), [r for _, _, r in prepared],
                            stop_on=(AIUnavailable,))
         for (chunk_start, chunk, req), res in zip(prepared, results):
             if isinstance(res, AIUnavailable):
                 raise res
-            if isinstance(res, NotSent):  # cannot precede a stop result; kept as a guard
+            if isinstance(res, NotSent):
                 break
             if isinstance(res, BaseException) and not isinstance(res, AIError):
                 raise res
@@ -428,9 +413,16 @@ class LLMStructureRefiner(StageAdapter):
                     counts["role_rejected_low_conf"] += 1
                     el.evidence.append(Evidence(kind="llm_role_rejected", value={"proposed": b.role, "conf": b.confidence}))
                     continue
+                if new_role == Role.CAPTION and not el.caption_for and re.match(
+                        r"^\s*(?:\d+[.)]?\s+)?(?:https?://|www\.|doi\s*:|10\.\d{4,9}/)", el.text or "", re.I):
+                    counts["role_rejected_guard"] = counts.get("role_rejected_guard", 0) + 1
+                    el.evidence.append(Evidence(kind="llm_role_rejected", value={
+                        "proposed": b.role, "conf": b.confidence, "guard": "link_reference_not_caption"}))
+                    ir.add_decision(stage="structure", rule="llm.role.reject", outcome="kept_rule_role",
+                                    reason="URL/DOI reference has no caption association",
+                                    features={"element": el.id, "proposed": b.role})
+                    continue
                 if new_role.heading_level and el.role.heading_level is None:
-                    # D77: the guards of the rule-based analysis also hold for the model's proposals (lehrreich p. 48:
-                    # the info-box figures and the “i” icon became H2-H5)
                     from pdfa11y.adapters.structure.rule_based import heading_veto
                     why = heading_veto(el.text or "", {ev.kind for ev in el.evidence})
                     if why:
@@ -488,9 +480,7 @@ def _body(ir: DocumentIR) -> float:
     return c.most_common(1)[0][0] if c else 10.0
 
 
-# ---------------------------------------------------------------------------
 # Image-first page structure (structure)
-# ---------------------------------------------------------------------------
 
 
 class PageRegion(BaseModel):
@@ -511,10 +501,10 @@ class VLMPageParams(AdapterParams):
     render_px: int = 1400
     min_text_similarity: float = 0.55
     bbox_pad: float = 0.01
-    use_rule_tables: bool = True  # cell structure for VLM-detected tables via the deterministic table extractor
+    use_rule_tables: bool = True
     max_pages: int = 100
-    language_in_prompt: bool = True  # D29: document language in the user text (prompt page-1.2)
-    check_language: bool = True  # D29: alt text clearly in another language -> one translation, else /Lang
+    language_in_prompt: bool = True
+    check_language: bool = True
 
 
 class VLMPageStructure(StageAdapter):
@@ -538,7 +528,7 @@ class VLMPageStructure(StageAdapter):
         try:
             units = getattr(gw.provider("vlm"), "bbox_units", "norm1000")
         except AIError:
-            units = "norm1000"  # the call below raises the same error and the page falls back to the rules
+            units = "norm1000"
         pixel_guard = 0
         lang, lang_source = prompt_language(ir) if params.language_in_prompt else (None, "off")
         lang_line = f" Document language: {lang}. Write every alt_text in this language." if lang else ""
@@ -572,9 +562,9 @@ class VLMPageStructure(StageAdapter):
             for r in out.regions:
                 if len(r.bbox) != 4:
                     continue
-                if page_px:  # pixels of the image, origin top-left
+                if page_px:
                     x0, y0, x1, y1 = r.bbox[0] / W, r.bbox[1] / H, r.bbox[2] / W, r.bbox[3] / H
-                else:  # 0-1000 normalised, origin top-left
+                else:
                     x0, y0, x1, y1 = [v / 1000 for v in r.bbox]
                 regs.append(Region(role=r.role, level=r.level, text=r.text_start, confidence=r.confidence, alt=r.alt_text,
                                    bbox=BBox(x0=min(x0, x1) * page.width, x1=max(x0, x1) * page.width,
@@ -619,7 +609,7 @@ def _rule_tables(ir: DocumentIR, ctx):
         sset = set(sids)
         for t in tables:
             refs = [r for d in _subtree(tmp, t.id) for r in tmp.elements[d].content]
-            first_page = t.pages[0] if t.pages else min((r.page for r in refs), default=None)  # Table has no own content
+            first_page = t.pages[0] if t.pages else min((r.page for r in refs), default=None)
             if first_page != page:
                 continue
             tspans = {r.ref_id for r in refs}

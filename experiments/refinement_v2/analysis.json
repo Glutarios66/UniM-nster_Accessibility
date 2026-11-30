@@ -1,0 +1,1232 @@
+{
+  "recorded_runs": 36,
+  "groups": [
+    {
+      "document": "beispiel",
+      "arm": "current",
+      "n": 3,
+      "median_wall_s": 33.683,
+      "median_pipeline_s": 23.159,
+      "calls": 9,
+      "credits": 0.0016875599999999998,
+      "statuses": [
+        "partial",
+        "partial",
+        "partial"
+      ],
+      "integrity": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "verapdf": [
+        true,
+        true,
+        true
+      ],
+      "pdfeval_T": [
+        0.9765,
+        0.9765,
+        0.9765
+      ],
+      "pdfeval_failing": [
+        [
+          "PER-08",
+          "UND-03",
+          "UND-04"
+        ],
+        [
+          "PER-08",
+          "UND-03",
+          "UND-04"
+        ],
+        [
+          "PER-08",
+          "UND-03",
+          "UND-04"
+        ]
+      ],
+      "reference": [
+        {
+          "words_output": 222,
+          "words_reference": 223,
+          "aligned": 205,
+          "order": 0.9213,
+          "role_macro_f1": 0.6847,
+          "role_f1": {
+            "heading": 0.7595,
+            "list": 1.0,
+            "note": 0.0,
+            "paragraph": 0.6771,
+            "toc": 0.987
+          },
+          "heading_precision": 0.9091,
+          "heading_recall": 0.6522,
+          "heading_f1": 0.7595,
+          "heading_level_accuracy": 0.0,
+          "combined": 0.803
+        },
+        {
+          "words_output": 222,
+          "words_reference": 223,
+          "aligned": 205,
+          "order": 0.9213,
+          "role_macro_f1": 0.6847,
+          "role_f1": {
+            "heading": 0.7595,
+            "list": 1.0,
+            "note": 0.0,
+            "paragraph": 0.6771,
+            "toc": 0.987
+          },
+          "heading_precision": 0.9091,
+          "heading_recall": 0.6522,
+          "heading_f1": 0.7595,
+          "heading_level_accuracy": 0.0,
+          "combined": 0.803
+        },
+        {
+          "words_output": 222,
+          "words_reference": 223,
+          "aligned": 205,
+          "order": 0.9213,
+          "role_macro_f1": 0.6847,
+          "role_f1": {
+            "heading": 0.7595,
+            "list": 1.0,
+            "note": 0.0,
+            "paragraph": 0.6771,
+            "toc": 0.987
+          },
+          "heading_precision": 0.9091,
+          "heading_recall": 0.6522,
+          "heading_f1": 0.7595,
+          "heading_level_accuracy": 0.0,
+          "combined": 0.803
+        }
+      ]
+    },
+    {
+      "document": "beispiel",
+      "arm": "without_llm",
+      "n": 3,
+      "median_wall_s": 28.633,
+      "median_pipeline_s": 17.788,
+      "calls": 6,
+      "credits": 0.00105849,
+      "statuses": [
+        "partial",
+        "partial",
+        "partial"
+      ],
+      "integrity": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "verapdf": [
+        true,
+        true,
+        true
+      ],
+      "pdfeval_T": [
+        0.9765,
+        0.9765,
+        0.9765
+      ],
+      "pdfeval_failing": [
+        [
+          "PER-08",
+          "UND-03",
+          "UND-04"
+        ],
+        [
+          "PER-08",
+          "UND-03",
+          "UND-04"
+        ],
+        [
+          "PER-08",
+          "UND-03",
+          "UND-04"
+        ]
+      ],
+      "reference": [
+        {
+          "words_output": 222,
+          "words_reference": 223,
+          "aligned": 205,
+          "order": 0.9213,
+          "role_macro_f1": 0.6847,
+          "role_f1": {
+            "heading": 0.7595,
+            "list": 1.0,
+            "note": 0.0,
+            "paragraph": 0.6771,
+            "toc": 0.987
+          },
+          "heading_precision": 0.9091,
+          "heading_recall": 0.6522,
+          "heading_f1": 0.7595,
+          "heading_level_accuracy": 0.0,
+          "combined": 0.803
+        },
+        {
+          "words_output": 222,
+          "words_reference": 223,
+          "aligned": 205,
+          "order": 0.9213,
+          "role_macro_f1": 0.6847,
+          "role_f1": {
+            "heading": 0.7595,
+            "list": 1.0,
+            "note": 0.0,
+            "paragraph": 0.6771,
+            "toc": 0.987
+          },
+          "heading_precision": 0.9091,
+          "heading_recall": 0.6522,
+          "heading_f1": 0.7595,
+          "heading_level_accuracy": 0.0,
+          "combined": 0.803
+        },
+        {
+          "words_output": 222,
+          "words_reference": 223,
+          "aligned": 205,
+          "order": 0.9213,
+          "role_macro_f1": 0.6847,
+          "role_f1": {
+            "heading": 0.7595,
+            "list": 1.0,
+            "note": 0.0,
+            "paragraph": 0.6771,
+            "toc": 0.987
+          },
+          "heading_precision": 0.9091,
+          "heading_recall": 0.6522,
+          "heading_f1": 0.7595,
+          "heading_level_accuracy": 0.0,
+          "combined": 0.803
+        }
+      ]
+    },
+    {
+      "document": "db2518",
+      "arm": "current",
+      "n": 3,
+      "median_wall_s": 30.491,
+      "median_pipeline_s": 17.706,
+      "calls": 9,
+      "credits": 0.0011304,
+      "statuses": [
+        "partial",
+        "partial",
+        "partial"
+      ],
+      "integrity": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "verapdf": [
+        true,
+        true,
+        true
+      ],
+      "pdfeval_T": [
+        0.9831,
+        0.9831,
+        0.9831
+      ],
+      "pdfeval_failing": [
+        [
+          "UND-04"
+        ],
+        [
+          "UND-04"
+        ],
+        [
+          "UND-04"
+        ]
+      ],
+      "reference": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "document": "db2518",
+      "arm": "without_llm",
+      "n": 3,
+      "median_wall_s": 24.155,
+      "median_pipeline_s": 11.572,
+      "calls": 6,
+      "credits": 0.00044064,
+      "statuses": [
+        "partial",
+        "partial",
+        "partial"
+      ],
+      "integrity": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "verapdf": [
+        true,
+        true,
+        true
+      ],
+      "pdfeval_T": [
+        0.9831,
+        0.9831,
+        0.9831
+      ],
+      "pdfeval_failing": [
+        [
+          "UND-04"
+        ],
+        [
+          "UND-04"
+        ],
+        [
+          "UND-04"
+        ]
+      ],
+      "reference": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "document": "erstsemester",
+      "arm": "current",
+      "n": 3,
+      "median_wall_s": 260.366,
+      "median_pipeline_s": 221.766,
+      "calls": 144,
+      "credits": 0.03290029,
+      "statuses": [
+        "partial",
+        "partial",
+        "partial"
+      ],
+      "integrity": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "verapdf": [
+        true,
+        true,
+        true
+      ],
+      "pdfeval_T": [
+        0.9726,
+        0.9726,
+        0.9726
+      ],
+      "pdfeval_failing": [
+        [
+          "PER-08",
+          "PER-18",
+          "OPE-10",
+          "UND-04"
+        ],
+        [
+          "PER-08",
+          "PER-18",
+          "OPE-10",
+          "UND-04"
+        ],
+        [
+          "PER-08",
+          "PER-18",
+          "OPE-10",
+          "UND-04"
+        ]
+      ],
+      "reference": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "document": "erstsemester",
+      "arm": "without_llm",
+      "n": 3,
+      "median_wall_s": 149.668,
+      "median_pipeline_s": 110.628,
+      "calls": 132,
+      "credits": 0.01213151,
+      "statuses": [
+        "partial",
+        "partial",
+        "partial"
+      ],
+      "integrity": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "verapdf": [
+        true,
+        true,
+        true
+      ],
+      "pdfeval_T": [
+        0.9684,
+        0.9684,
+        0.9684
+      ],
+      "pdfeval_failing": [
+        [
+          "PER-08",
+          "PER-18",
+          "OPE-10",
+          "UND-04"
+        ],
+        [
+          "PER-08",
+          "PER-18",
+          "OPE-10",
+          "UND-04"
+        ],
+        [
+          "PER-08",
+          "PER-18",
+          "OPE-10",
+          "UND-04"
+        ]
+      ],
+      "reference": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "document": "gpt",
+      "arm": "current",
+      "n": 3,
+      "median_wall_s": 150.187,
+      "median_pipeline_s": 131.221,
+      "calls": 81,
+      "credits": 0.01849267,
+      "statuses": [
+        "partial",
+        "partial",
+        "partial"
+      ],
+      "integrity": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "verapdf": [
+        true,
+        true,
+        true
+      ],
+      "pdfeval_T": [
+        0.954,
+        0.954,
+        0.954
+      ],
+      "pdfeval_failing": [
+        [
+          "PER-08",
+          "UND-04",
+          "UND-09"
+        ],
+        [
+          "PER-08",
+          "UND-04",
+          "UND-09"
+        ],
+        [
+          "PER-08",
+          "UND-04",
+          "UND-09"
+        ]
+      ],
+      "reference": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "document": "gpt",
+      "arm": "without_llm",
+      "n": 3,
+      "median_wall_s": 98.769,
+      "median_pipeline_s": 79.644,
+      "calls": 75,
+      "credits": 0.00997713,
+      "statuses": [
+        "partial",
+        "partial",
+        "partial"
+      ],
+      "integrity": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "verapdf": [
+        true,
+        true,
+        true
+      ],
+      "pdfeval_T": [
+        0.9465,
+        0.9465,
+        0.9465
+      ],
+      "pdfeval_failing": [
+        [
+          "PER-04",
+          "PER-06",
+          "PER-07",
+          "PER-08",
+          "UND-04",
+          "UND-09"
+        ],
+        [
+          "PER-04",
+          "PER-06",
+          "PER-07",
+          "PER-08",
+          "UND-04",
+          "UND-09"
+        ],
+        [
+          "PER-04",
+          "PER-06",
+          "PER-07",
+          "PER-08",
+          "UND-04",
+          "UND-09"
+        ]
+      ],
+      "reference": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "document": "isced",
+      "arm": "current",
+      "n": 3,
+      "median_wall_s": 42.281,
+      "median_pipeline_s": 30.94,
+      "calls": 3,
+      "credits": 0.00373116,
+      "statuses": [
+        "partial",
+        "partial",
+        "partial"
+      ],
+      "integrity": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "verapdf": [
+        true,
+        true,
+        true
+      ],
+      "pdfeval_T": [
+        0.9881,
+        0.9881,
+        0.9881
+      ],
+      "pdfeval_failing": [
+        [
+          "UND-04"
+        ],
+        [
+          "UND-04"
+        ],
+        [
+          "UND-04"
+        ]
+      ],
+      "reference": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "document": "isced",
+      "arm": "without_llm",
+      "n": 3,
+      "median_wall_s": 16.936,
+      "median_pipeline_s": 5.543,
+      "calls": 0,
+      "credits": 0,
+      "statuses": [
+        "partial",
+        "partial",
+        "partial"
+      ],
+      "integrity": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "verapdf": [
+        true,
+        true,
+        true
+      ],
+      "pdfeval_T": [
+        0.9881,
+        0.9881,
+        0.9881
+      ],
+      "pdfeval_failing": [
+        [
+          "UND-04"
+        ],
+        [
+          "UND-04"
+        ],
+        [
+          "UND-04"
+        ]
+      ],
+      "reference": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "document": "perepi",
+      "arm": "current",
+      "n": 3,
+      "median_wall_s": 228.7,
+      "median_pipeline_s": 180.901,
+      "calls": 57,
+      "credits": 0.02025985,
+      "statuses": [
+        "partial",
+        "partial",
+        "partial"
+      ],
+      "integrity": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "verapdf": [
+        true,
+        true,
+        true
+      ],
+      "pdfeval_T": [
+        0.9902,
+        0.9902,
+        0.9902
+      ],
+      "pdfeval_failing": [
+        [
+          "OPE-10",
+          "UND-01",
+          "UND-04"
+        ],
+        [
+          "OPE-10",
+          "UND-01",
+          "UND-04"
+        ],
+        [
+          "OPE-10",
+          "UND-01",
+          "UND-04"
+        ]
+      ],
+      "reference": [
+        {
+          "words_output": 15020,
+          "words_reference": 14673,
+          "aligned": 14236,
+          "order": 0.9589,
+          "role_macro_f1": 0.9562,
+          "role_f1": {
+            "heading": 0.8343,
+            "list": 0.9993,
+            "paragraph": 0.9975,
+            "toc": 0.9935
+          },
+          "heading_precision": 0.6822,
+          "heading_recall": 0.9359,
+          "heading_f1": 0.7892,
+          "heading_level_accuracy": 0.0,
+          "combined": 0.9575
+        },
+        {
+          "words_output": 15020,
+          "words_reference": 14673,
+          "aligned": 14236,
+          "order": 0.9589,
+          "role_macro_f1": 0.9562,
+          "role_f1": {
+            "heading": 0.8343,
+            "list": 0.9993,
+            "paragraph": 0.9975,
+            "toc": 0.9935
+          },
+          "heading_precision": 0.6822,
+          "heading_recall": 0.9359,
+          "heading_f1": 0.7892,
+          "heading_level_accuracy": 0.0,
+          "combined": 0.9575
+        },
+        {
+          "words_output": 15020,
+          "words_reference": 14673,
+          "aligned": 14236,
+          "order": 0.9589,
+          "role_macro_f1": 0.9562,
+          "role_f1": {
+            "heading": 0.8343,
+            "list": 0.9993,
+            "paragraph": 0.9975,
+            "toc": 0.9935
+          },
+          "heading_precision": 0.6822,
+          "heading_recall": 0.9359,
+          "heading_f1": 0.7892,
+          "heading_level_accuracy": 0.0,
+          "combined": 0.9575
+        }
+      ]
+    },
+    {
+      "document": "perepi",
+      "arm": "without_llm",
+      "n": 3,
+      "median_wall_s": 169.532,
+      "median_pipeline_s": 121.008,
+      "calls": 51,
+      "credits": 0.00580086,
+      "statuses": [
+        "partial",
+        "partial",
+        "partial"
+      ],
+      "integrity": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "verapdf": [
+        true,
+        true,
+        true
+      ],
+      "pdfeval_T": [
+        0.9902,
+        0.9902,
+        0.9902
+      ],
+      "pdfeval_failing": [
+        [
+          "OPE-10",
+          "UND-01",
+          "UND-04"
+        ],
+        [
+          "OPE-10",
+          "UND-01",
+          "UND-04"
+        ],
+        [
+          "OPE-10",
+          "UND-01",
+          "UND-04"
+        ]
+      ],
+      "reference": [
+        {
+          "words_output": 15020,
+          "words_reference": 14673,
+          "aligned": 14246,
+          "order": 0.9596,
+          "role_macro_f1": 0.9595,
+          "role_f1": {
+            "heading": 0.8475,
+            "list": 0.9993,
+            "paragraph": 0.9976,
+            "toc": 0.9935
+          },
+          "heading_precision": 0.6881,
+          "heading_recall": 0.9615,
+          "heading_f1": 0.8021,
+          "heading_level_accuracy": 0.0,
+          "combined": 0.9595
+        },
+        {
+          "words_output": 15020,
+          "words_reference": 14673,
+          "aligned": 14246,
+          "order": 0.9596,
+          "role_macro_f1": 0.9595,
+          "role_f1": {
+            "heading": 0.8475,
+            "list": 0.9993,
+            "paragraph": 0.9976,
+            "toc": 0.9935
+          },
+          "heading_precision": 0.6881,
+          "heading_recall": 0.9615,
+          "heading_f1": 0.8021,
+          "heading_level_accuracy": 0.0,
+          "combined": 0.9595
+        },
+        {
+          "words_output": 15020,
+          "words_reference": 14673,
+          "aligned": 14246,
+          "order": 0.9596,
+          "role_macro_f1": 0.9595,
+          "role_f1": {
+            "heading": 0.8475,
+            "list": 0.9993,
+            "paragraph": 0.9976,
+            "toc": 0.9935
+          },
+          "heading_precision": 0.6881,
+          "heading_recall": 0.9615,
+          "heading_f1": 0.8021,
+          "heading_level_accuracy": 0.0,
+          "combined": 0.9595
+        }
+      ]
+    }
+  ],
+  "ai_by_purpose": {
+    "structure_refine": {
+      "calls": 33,
+      "retries": 24,
+      "attempts": 57,
+      "failed": 0,
+      "latency_s": 1162.1609999999998
+    },
+    "table_structure": {
+      "calls": 72,
+      "retries": 0,
+      "attempts": 72,
+      "failed": 6,
+      "latency_s": 363.342
+    },
+    "alt_text": {
+      "calls": 198,
+      "retries": 0,
+      "attempts": 198,
+      "failed": 0,
+      "latency_s": 501.441
+    },
+    "longdesc_kind": {
+      "calls": 120,
+      "retries": 0,
+      "attempts": 120,
+      "failed": 0,
+      "latency_s": 109.63799999999996
+    },
+    "longdesc_read": {
+      "calls": 108,
+      "retries": 0,
+      "attempts": 108,
+      "failed": 0,
+      "latency_s": 349.3050000000002
+    },
+    "formula": {
+      "calls": 36,
+      "retries": 0,
+      "attempts": 36,
+      "failed": 0,
+      "latency_s": 35.55400000000001
+    },
+    "document_title": {
+      "calls": 6,
+      "retries": 0,
+      "attempts": 6,
+      "failed": 0,
+      "latency_s": 5.2059999999999995
+    }
+  },
+  "stages": {
+    "pikepdf_parser": {
+      "seconds": 12.254,
+      "runs": 36,
+      "counts": {
+        "pages": 612,
+        "fonts": 396,
+        "existing_struct_elems": 15360
+      }
+    },
+    "rapidocr": {
+      "seconds": 23.032999999999998,
+      "runs": 36,
+      "counts": {
+        "ocr_pages": 6,
+        "words": 138,
+        "skipped": 0
+      }
+    },
+    "pdfminer_grounded": {
+      "seconds": 17.790999999999997,
+      "runs": 36,
+      "counts": {
+        "spans": 162594,
+        "lines": 21630,
+        "graphics": 4878
+      }
+    },
+    "llm_refine": {
+      "seconds": 761.792,
+      "runs": 18,
+      "counts": {
+        "blocks_sent": 2625,
+        "role_changes": 141,
+        "role_rejected_low_conf": 0,
+        "unknown_ids": 0,
+        "pages_reordered": 16,
+        "orders_rejected": 99,
+        "role_rejected_guard": 9,
+        "levels_normalised": 15
+      }
+    },
+    "tableformer_tables": {
+      "seconds": 74.57500000000003,
+      "runs": 36,
+      "counts": {
+        "ocr_pages": 6,
+        "detected": 6,
+        "accepted": 6,
+        "seconds": 74.5
+      }
+    },
+    "genai_tables": {
+      "seconds": 231.45300000000003,
+      "runs": 36,
+      "counts": {
+        "pages_skipped_no_cue": 174,
+        "candidate_pages": 72,
+        "pages_sent": 66,
+        "proposals": 60,
+        "rejected": 27,
+        "accepted": 21,
+        "replaced": 12,
+        "page_errors": 6
+      }
+    },
+    "rule_semantics": {
+      "seconds": 8.119,
+      "runs": 36,
+      "counts": {
+        "alt_from_caption": 30,
+        "alt_missing": 198,
+        "element_lang": 342,
+        "decorative": 0,
+        "mixed_language_paragraphs": 24
+      }
+    },
+    "genai_title": {
+      "seconds": 5.213,
+      "runs": 36,
+      "counts": {
+        "requested": 6,
+        "set": 6,
+        "rejected": 0,
+        "errors": 0,
+        "kept": 0
+      }
+    },
+    "contrast_repair": {
+      "seconds": 270.80500000000006,
+      "runs": 36,
+      "counts": {
+        "skipped_nonuniform_background": 36,
+        "not_repairable": 360,
+        "text_groups_repaired": 18,
+        "pages_changed": 12
+      }
+    },
+    "formula_recognition": {
+      "seconds": 259.32500000000005,
+      "runs": 36,
+      "counts": {
+        "boxes": 48,
+        "formulas": 36,
+        "unmatched_boxes": 12,
+        "vlm": 36,
+        "local": 0,
+        "agree": 0,
+        "disagree": 0,
+        "not_formula": 0,
+        "mathml": 36,
+        "labels": 30,
+        "vlm_errors": 0,
+        "layout_pages": 66,
+        "inline": 6
+      }
+    },
+    "genai_alt_text": {
+      "seconds": 304.85200000000003,
+      "runs": 36,
+      "counts": {
+        "figures": 198,
+        "requested": 198,
+        "alt_set": 186,
+        "decorative": 12,
+        "rejected": 0,
+        "errors": 0,
+        "candidates_confirmed": 6
+      }
+    },
+    "genai_long_description": {
+      "seconds": 500.16,
+      "runs": 36,
+      "counts": {
+        "candidates": 120,
+        "simple": 90,
+        "added_flow": 18,
+        "added_chart": 6,
+        "added_grid": 6
+      }
+    },
+    "navigation_links": {
+      "seconds": 0.49499999999999994,
+      "runs": 36,
+      "counts": {
+        "heading": 42,
+        "figure": 24,
+        "table": 0,
+        "toc": 0,
+        "url": 174,
+        "email": 6,
+        "refs_found": 168,
+        "no_target": 6,
+        "ambiguous_target": 24,
+        "self_reference": 36,
+        "already_linked": 0,
+        "skipped_rotated": 0,
+        "annotations": 270,
+        "external_reference": 30,
+        "range_reference": 6,
+        "url_wrapped": 6,
+        "url_ambiguous_wrap": 0,
+        "toc_existing_checked": 309,
+        "footnote": 18,
+        "footnote_existing_link": 0,
+        "footnote_mark_unlinked": 0,
+        "dead_link_retargeted": 0,
+        "dead_link_removed": 0
+      }
+    },
+    "strikethrough": {
+      "seconds": 8.242999999999999,
+      "runs": 36,
+      "counts": {}
+    },
+    "word_spaces": {
+      "seconds": 0.536,
+      "runs": 36,
+      "counts": {
+        "elements_checked": 5337,
+        "actual_text_set": 1017,
+        "gaps_repaired": 4821,
+        "skipped_children": 15,
+        "skipped_long": 0,
+        "skipped_order": 18,
+        "skipped_wide_gap": 33,
+        "skipped_vertical": 0,
+        "skipped_mismatch": 0,
+        "skipped_nested": 6,
+        "skipped_pua": 12,
+        "skipped_overprint": 0,
+        "skipped_unmapped": 0,
+        "segment_spans": 240,
+        "order_split_blocks": 0
+      }
+    },
+    "pikepdf_struct_writer": {
+      "seconds": 27.790000000000006,
+      "runs": 36,
+      "counts": {
+        "existing_tree_removed": 30,
+        "dropped_empty_elements": 0,
+        "struct_elems": 12576,
+        "mcids": 44610,
+        "objr": 1716,
+        "generic_annotations": 48,
+        "split_ops": 108,
+        "unsplittable_conflicts": 0,
+        "default_artifact_ops": 12948,
+        "default_artifact_text_ops": 12948,
+        "stripped_existing_mc": 17568,
+        "toc_links_retargeted": 159,
+        "navigation_links_written": 270,
+        "structure_destinations": 243,
+        "refs_set": 36,
+        "bookmarks_added": 81,
+        "outline_structure_destinations": 276,
+        "marked_content_state_errors": 0,
+        "cidsets_removed": 24,
+        "contrast_text_ops_recolored": 18
+      }
+    },
+    "conformance_gate": {
+      "seconds": 96.695,
+      "runs": 36,
+      "counts": {}
+    },
+    "structural_checks": {
+      "seconds": 2.942999999999999,
+      "runs": 36,
+      "counts": {
+        "checks": 552,
+        "failed": 0
+      }
+    },
+    "verapdf": {
+      "seconds": 0.19600000000000006,
+      "runs": 36,
+      "counts": {
+        "failed_rules": 0,
+        "passed_rules": 3816
+      }
+    },
+    "ground_truth": {
+      "seconds": 0.0,
+      "runs": 36,
+      "counts": {}
+    },
+    "rule_based": {
+      "seconds": 4.396,
+      "runs": 18,
+      "counts": {
+        "Document": 18,
+        "Artifact": 1848,
+        "Sect": 657,
+        "H1": 99,
+        "H2": 99,
+        "TOC": 12,
+        "TOCI": 225,
+        "Div": 15,
+        "Figure": 114,
+        "Caption": 30,
+        "P": 1956,
+        "Table": 12,
+        "TR": 45,
+        "TH": 57,
+        "TD": 102,
+        "H3": 81,
+        "L": 69,
+        "LI": 255,
+        "Lbl": 264,
+        "LBody": 255,
+        "Note": 9,
+        "Link": 723,
+        "H4": 60,
+        "H5": 60,
+        "H6": 258
+      }
+    }
+  },
+  "failures": [],
+  "quality_review": "Targeted structural inspection only; no complete human accessibility audit.",
+  "decision": "Reject global removal of llm_refine: observed quality regressions. Production configuration unchanged.",
+  "methodology": {
+    "comparison": "Frozen hybrid vs same pipeline with rule_based replacing llm_refine; other AI stages remain enabled.",
+    "repeats_per_arm_per_document": 3,
+    "references": 2,
+    "deterministic_evaluation": true,
+    "full_semantic_audit": false,
+    "timing": "Total wall time includes deterministic evaluation, excludes subsequent reference scoring; median of three runs. No cold-cache claim.",
+    "source_freeze_check": "passed after all runs",
+    "holdout_used": false
+  },
+  "review_findings": [
+    {
+      "document": "beispiel",
+      "finding": "Identical reference and deterministic scores across all runs; no accepted LLM role/order changes."
+    },
+    {
+      "document": "perepi",
+      "finding": "Without refinement, heading F1 0.8021 vs 0.7892 and order 0.9596 vs 0.9589. Four URL/DOI blocks changed from P to Caption at confidence 1.0 in current arm; questionable semantics require caption-context guard.",
+      "reviewed_pages_1_based": [
+        23,
+        26,
+        29
+      ]
+    },
+    {
+      "document": "gpt",
+      "finding": "Without refinement, T 0.9465 vs 0.9540; additional failures PER-04, PER-06, PER-07, including empty structure element. Refinement removes false heading roles on scanned page. One invalid table JSON response in each of six runs, common to both arms.",
+      "reviewed_pages_1_based": [
+        4,
+        7,
+        13
+      ]
+    },
+    {
+      "document": "erstsemester",
+      "finding": "Without refinement, T 0.9684 vs 0.9726. Visual-heading detection score 0.7547 vs 0.9057. LLM promotes plausible orientation/checklist headings.",
+      "reviewed_pages_1_based": [
+        6,
+        15,
+        25,
+        29
+      ]
+    },
+    {
+      "document": "db2518",
+      "finding": "Same deterministic T 0.9831, but current arm assigns parallel section headings §1–§7 consistently to H2 instead of descending H4–H6. Technical score misses semantic hierarchy improvement.",
+      "reviewed_pages_1_based": [
+        1,
+        3,
+        4
+      ]
+    },
+    {
+      "document": "isced",
+      "finding": "Same deterministic T 0.9881; LLM reorders all three pages. No reference available; correctness of reading-order changes not established."
+    }
+  ],
+  "priorities": [
+    {
+      "priority": 1,
+      "change": "Improve structure response-format adherence and strict validated recovery.",
+      "evidence": "24 of 33 structure_refine calls required >1 attempt.",
+      "plan": "Reproduce object-vs-list failures in fixtures; improve schema/examples or narrowly validate unambiguous alternative encoding; reject ambiguous/unknown identifiers; compare outputs and retries with frozen baseline before rollout."
+    },
+    {
+      "priority": 2,
+      "change": "Add contextual guards for Caption role changes and strengthen rule-based heading detection.",
+      "plan": "Regression fixtures for URL/DOI footnotes, brochure headings, and parallel legal sections; preserve real captions and hierarchy."
+    },
+    {
+      "priority": 3,
+      "change": "Evaluate selective page/block refinement instead of global removal.",
+      "plan": "Route measurable structural uncertainty to AI; test mixed scanned pages, heading anomalies, tables and multi-column order in a new controlled arm. Do not deploy based on these six development PDFs alone."
+    },
+    {
+      "priority": 4,
+      "change": "Diagnose invalid table JSON separately.",
+      "plan": "Retain and reproduce the six common table failures; inspect response truncation/format before changing token limits or retry policy."
+    }
+  ]
+}

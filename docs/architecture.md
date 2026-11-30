@@ -69,7 +69,7 @@ flowchart TB
 | `pipeline/config.py` | Pydantic schema of pipeline YAML, step conditions, router section | `PipelineConfig`, `StepConfig`, `RouterConfig`, `CONDITIONS` |
 | `pipeline/registry.py` | Adapter registry, capability check, static pipeline validation | `register`, `validate_pipeline` |
 | `pipeline/engine.py` | Executes steps: conditions, capability checks, fallbacks, caching, IR validation, snapshots, auto-routing | `Engine.run`, `Engine._run_step` |
-| `pipeline/router.py` | Content-driven choice of baseline / hybrid / figures / preserve | `document_features`, `select_route`, `math_font_chars` |
+| `pipeline/router.py` | Content-driven choice of baseline / baseline_title / hybrid / figures / preserve; records why a configured model is not used (`genai_unavailable`, D76) | `document_features`, `select_route`, `math_font_chars` |
 | `pipeline/execution_report.py` | Human/machine-readable report per run | `build_execution_report`, `render_text` |
 | `ports/stage.py` | Stage enum, adapter base class, result type | `Stage`, `StageAdapter`, `StageResult` |
 | `ir/` | Typed, versioned IR; invariant validation; JSON I/O with migrations | `DocumentIR`, `validate_ir`, `migrate` |
@@ -97,13 +97,13 @@ used in the thesis as follows; the full description of each stage is in
 
 | Thesis stage | Engine stage(s) | Default adapters |
 |---|---|---|
-| 1 PDF Parsing | `parse` (+ optional `text_recovery`) | `pikepdf_parser`; OCR `rapidocr` → `paddleocr` → `tesseract_ocr` → `none` (D47) |
+| 1 PDF Parsing | `parse` (+ optional `text_recovery`) | `pikepdf_parser` (incl. Unicode of TeX math fonts by glyph shape, D75); OCR `rapidocr` (`tiny`, D73) → `paddleocr` → `tesseract_ocr` → `none` (D47) |
 | 2 Layout and Feature Extraction | `layout` | `pdfminer_grounded` |
-| 3 Document Structure Analysis | `structure` | `rule_based`, `existing_tags`, `llm_refine`, `genai_tables` |
-| 4 Semantic Tagging and Enrichment | `enrich` (chain) | `rule_semantics`, `contrast_repair`, `formula_recognition`, `genai_alt_text`, `genai_long_description`, `navigation_links` |
+| 3 Document Structure Analysis | `structure` | `rule_based`, `existing_tags`, `llm_refine`, `tableformer_tables` (D72), `genai_tables` |
+| 4 Semantic Tagging and Enrichment | `enrich` (chain) | `rule_semantics`, `genai_title` (D65), `contrast_repair`, `formula_recognition`, `genai_alt_text`, `genai_long_description`, `navigation_links`, `strikethrough` (D74), `word_spaces` |
 | 5 Structure Tree Construction and Reading Order | `write` | `pikepdf_struct_writer` |
 | 6 Accessibility Remediation | `write` (inside the writer) | `ua_fixups`, `tounicode`, `footnotes`, `ua2`, `conformance_gate` |
-| 7 Validation and Evaluation | `validate` | `structural_checks`, `verapdf`, `ground_truth`; after every run the deterministic part of `pdfeval` (D40); semantic `pdfeval` separately |
+| 7 Validation and Evaluation | `validate` | `structural_checks`, `verapdf`, `ground_truth`; after every run the deterministic part of `pdfeval` (D40; switched off locally and on the VM via `PDFA11Y_PDFEVAL=off`); semantic `pdfeval` separately |
 
 Stages 5 and 6 are one engine stage because the repairs operate on the written PDF object graph; they are separate
 modules, not separate adapters.
@@ -137,8 +137,10 @@ enables reruns from any stage (`pdfa11y rerun`, `POST /runs/{id}/rerun`).
 
 | Pipeline | Approach | GenAI | Status |
 |---|---|---|---|
-| `auto` (default) | Prelude parse → OCR → layout, then the router selects one of the three below | depending on route | implemented |
+| `auto` (default) | Prelude parse → OCR → layout, then the router selects `preserve`, `hybrid`, `figures`, `baseline_title` or `baseline` | depending on route | implemented |
 | `baseline` | Deterministic/heuristic rebuild of the structure tree | no | implemented |
+| `baseline_title` | Baseline + GenAI title when no usable title exists (D66) | yes (LLM, title only) | implemented |
+| `figures` | Baseline + GenAI title + VLM alt text and long descriptions (D56) | yes (LLM, VLM) | implemented |
 | `hybrid` | Baseline + LLM structure refinement + VLM formulas + VLM alt text | yes (LLM, VLM) | implemented |
 | `preserve` | Keep a usable existing structure tree; selective verified repairs | optional (VLM alt text) | implemented |
 | `image_first` | VLM segments rendered pages; regions aligned to PDF lines | yes (VLM) | experimental; rejected in the benchmark |
@@ -195,9 +197,13 @@ The router runs once, after the `layout` step of the `auto` prelude (`Engine.run
 | R1 `usable_existing_tags` | existing tree usable (`TaggingState.usable`: ParentTree consistent, no untagged MCIDs, no dangling MCIDs, ≥ 99 % of text pages tagged, no untagged visible glyphs, only standard or role-mapped roles) | preserve |
 | R2 `genai_benefit` | (uncaptioned large images ≥ `uncaptioned_figures_min` **or** characters in math fonts ≥ `formula_chars_min`) and LLM **and** VLM available with consent | hybrid |
 | R2b `genai_benefit_without_genai` | the same benefit, but no provider or no consent | baseline, recorded as fallback from hybrid |
-| R2c `captioned_figures` | figure captions ≥ 1 or large images ≥ 1, no scanned or OCR pages, VLM available with consent, `captioned_figures_genai` (default true) (D56) | figures (baseline + `genai_alt_text`, `genai_long_description`) |
-| R3 `scanned_after_ocr` | scanned or OCR pages | baseline |
-| R4 `default_deterministic` | otherwise (no figures, or figures without a VLM: the caption stays the provisional alt text, `needs_review`) | baseline |
+| R2c `captioned_figures` | figure captions or large images on at least one digital (non-scan/non-OCR) page, VLM available with consent, `captioned_figures_genai` (default true) (D56) | figures (baseline + `genai_alt_text`, `genai_long_description`) |
+| R3 `scanned_after_ocr` | scanned or OCR pages | `baseline_title` if an LLM is available (D66), else baseline |
+| R4 `default_deterministic` | otherwise (no figures, or figures without a VLM: the caption stays the provisional alt text, `needs_review`) | `baseline_title` if an LLM is available (D66), else baseline |
+
+Availability of the `llm` and `vlm` roles comes from the capability check; for remote providers it queries the model
+list with two retries on network errors, 429 and 5xx and a 300-s cache (D76). When a configured provider is not used,
+the routing decision carries `genai_unavailable` with the reason.
 
 "Uncaptioned figures" is a heuristic: number of images covering more than 1 % of the page area minus the number of
 caption-like strings ("Abbildung 3", "Fig. 2", ...) in the text (`document_features`). The feature `complexity` is
@@ -234,7 +240,10 @@ sequenceDiagram
   directory per run. An S3 adapter exists only as the `ArtifactStorage` protocol, not as an implementation.
 - Caching (`Engine._cache_get/_cache_put`): IR and working PDF of the stages `parse`, `text_recovery`, `layout`,
   keyed by source hash, upstream key, adapter name, version, parameters and a hash of the package source. Adapters
-  with `deterministic = False` (all GenAI adapters) are never cached.
+  with `deterministic = False` (all GenAI adapters) are never cached. The cache is keyed by content, so a hit takes the
+  file name of the current run, not of the run that filled it (D70).
+- Documents are stored once per content hash; `key_grants.label` keeps the file name per API key, so a key never sees
+  the name under which another key uploaded the same file (D70).
 - The CLI additionally copies remediated PDFs to `out/` (`PDFA11Y_AUTO_OUT`, default `out`).
 - Runs with a user's own AI key carry only `byok: {ref, provider, model}` in `Run.options`. When the embedded worker
   claims such a run, it takes the key from `secrets.VAULT` and passes it to the spawned child as a start argument;

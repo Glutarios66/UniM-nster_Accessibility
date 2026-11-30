@@ -1,12 +1,3 @@
-"""Docling TableFormer: tables with cells (isolated env; table experiment 2026-11-12).
-
-usage: uv run --no-project --python 3.12 --exclude-newer 2026-10-23 --with docling==2.142.0 python \
-       docling_tables_runner.py IN.pdf OUT.json MODE OCR
-MODE: accurate | fast (TableFormer mode); OCR: 1 = Docling's own OCR for bitmap regions, 0 = off.
-Output: {"tool", "version", "tables": [{"page" (0-based), "bbox" [x0, y0, x1, y1] (points, origin bottom-left),
-"cells": [{"r", "c", "rs", "cs", "text", "header"}]}]}.
-"""
-
 import json
 import sys
 from importlib.metadata import version

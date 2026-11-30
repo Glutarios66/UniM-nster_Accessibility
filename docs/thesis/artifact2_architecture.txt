@@ -1,0 +1,213 @@
+% Abschnitt 4.3.2 "General Architecture" mit 4.3.2.1 "Evaluation Methods" und 4.3.2.2 "Scoring System".
+% Stand des Codes: 2026-11-26 (pdfeval 1.0.0; catalog/requirements.yaml 2.2.0, catalog/rules/*.yaml,
+% catalog/scoring.yaml 1.6.0, checks/*.py, verapdf.py, integrity.py, navigation.py, semantic/*, scoring.py, runner.py,
+% cli.py; pdfeval ADR-0001 bis 0028; pdfa11y D40). Geprüft: 116 Regeln (80 D, davon 18 veraPDF-Regeln *-V1; 36 S),
+% 62 Prüffunktionen (@check), 30 Input-Builder (@builder), Provider anthropic/ollama/unigpt/litellm, Hook D40 lokal und
+% auf der VM abgeschaltet (PDFA11Y_PDFEVAL=off).
+% Verweist auf Abbildungen 17 (fig:eval-flow, neu), 14 (fig:scoring). Abbildung 13 (fig:eval-process) wird in 4.3.3
+% verwendet. Das Listing nutzt den Stil ch4yaml aus der Präambel.
+
+\subsection{General Architecture}
+\label{sec:eval-architecture}
+
+The evaluator follows a simple idea: first collect everything that can be known about a document, then let many small,
+independent rules ask their questions about it, and finally combine the answers. Its architecture mirrors this idea in
+four parts, shown in Figure~\ref{fig:eval-flow}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\figwidth,height=0.88\textheight,keepaspectratio]{figures/17_pdfeval_flow.pdf}
+  \caption[Flowchart of the evaluation artifact]{Flowchart of \texttt{pdfeval}: the path of one PDF from the input
+    through the technical and the semantic evaluation to the scoring and the report.}
+  \label{fig:eval-flow}
+\end{figure}
+
+\paragraph{The catalogue as data.} The requirements and rules are not written in code but in YAML files: the 43
+requirements, 116 rules in three files grouped by principle, the scoring configuration with all weights and thresholds,
+and the mapping of veraPDF rules to requirements (pdfeval ADR-0002). This makes the catalogue readable and versioned:
+whoever wants to know what a rule checks reads the rule, not the program. When the framework starts, a loader checks the
+catalogue for consistency and rejects it if, for example, a rule refers to a missing implementation.
+
+\paragraph{One shared set of facts.} A single extraction pass (\texttt{facts.py}) reads the document and collects
+everything the rules need: the structure tree with its resolved roles, the marked content of each page, every glyph
+with its position, colour and render mode, the annotations, form fields, actions and metadata. All rules work on these
+facts. This plays the same role as the intermediate representation in the remediation framework: every rule sees the
+same picture of the document, and the PDF is parsed only once.
+
+\paragraph{Methods.} The components that answer the rules' questions are kept apart by method: the deterministic checks
+(\texttt{checks/}), the connection to veraPDF (\texttt{verapdf.py}), the integrity check (\texttt{integrity.py}), the
+semantic evaluation with its model providers (\texttt{semantic/}) and an informative navigation profile
+(\texttt{navigation.py}). They are described in Section~\ref{sec:eval-methods}.
+
+\paragraph{Scoring, report and control.} The scoring module (\texttt{scoring.py}) turns the results into scores and a
+status (Section~\ref{sec:scoring}), and the report module writes them as JSON and HTML. The runner
+(\texttt{runner.py}) executes all of this in a fixed order, and the command-line interface (\texttt{cli.py}) makes it
+available. Table~\ref{tab:eval-modules} summarises the components.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}lX@{}}
+    \toprule
+    Component & Responsibility \\
+    \midrule
+    \texttt{catalog/} & 43 requirements, 116 rules (80 deterministic, 36 semantic), scoring configuration, mapping of
+      veraPDF rules to requirements \\
+    \texttt{facts.py} & One extraction pass that collects all document facts used by the rules \\
+    \texttt{checks/} & 62 deterministic check functions for structure, text, interactive elements and content \\
+    \texttt{verapdf.py} & Running the veraPDF profiles and assigning each validator rule to a requirement \\
+    \texttt{integrity.py} & Comparison of the evaluated PDF with its original \\
+    \texttt{semantic/} & Sampling, 30 input builders, prompt template, model providers, cache and cost ledger \\
+    \texttt{navigation.py} & Informative profile of cross-references, table-of-contents entries and URLs \\
+    \texttt{scoring.py} & Rule, requirement and document scores, coverage, caps, conformance status, sensitivity \\
+    \texttt{report/} & Report model with a versioned JSON schema, HTML report and plain-language summary \\
+    \texttt{runner.py}, \texttt{cli.py} & Order of the evaluation; commands for single files, batches, comparisons,
+      sensitivity analysis and the validation of the evaluator \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Main components of the evaluation artifact.}
+  \label{tab:eval-modules}
+\end{table}
+
+The separation between rules as data and checks as code is what keeps the framework extensible. A new deterministic rule
+needs a YAML entry and one function that is registered under the name the rule references; a new semantic rule needs a
+YAML entry with a rubric and an input builder that prepares the data for the model. Neither requires a change to the
+runner, the scoring or the report.
+
+\paragraph{Ways of use.} As a command-line tool, \texttt{pdfeval} evaluates single files (\texttt{evaluate}), folders
+with a CSV export of all scores (\texttt{batch}) and pairs of documents before and after remediation
+(\texttt{compare}); further commands recompute scores with other weights (\texttt{sensitivity}) or test the evaluator
+itself (\texttt{mutations}, \texttt{agreement}). In addition, the remediation framework can start the evaluator after
+each run (decision D40). It does so as a separate program and not by importing it, so the independence described above
+is kept, and it removes every setting that would configure a model, so that only the deterministic part runs. In the
+current configuration this hook is switched off, both locally and on the university server; all evaluations of
+Chapter~5 were started explicitly.
+
+\subsubsection{Evaluation Methods}
+\label{sec:eval-methods}
+
+No single method can assess all 43 requirements. Whether a structure tree exists can be read from the file; whether an
+alternative text describes its image cannot. The framework therefore combines five methods, and each requirement uses
+those that fit it. Requirements of type~H in Table~3, which need both a technical and a semantic check, have at least
+one rule of each kind.
+
+\paragraph{Deterministic checks.} 62 check functions examine the PDF objects directly. They test, for example, whether
+every figure has an alternative text that is not a placeholder, whether the ParentTree is consistent, whether heading
+levels are nested without gaps, whether every link annotation belongs to a \texttt{Link} element and whether the
+contrast between text and background meets the thresholds of WCAG. Some questions cannot be decided from the objects
+alone, such as whether a large bold line that is not tagged as a heading should have been one. Such checks use a
+heuristic and mark their findings as heuristic. One check compares the extractable text of a page with the result of
+OCR on its rendered image (Tesseract with German and English models); large differences reveal text whose Unicode
+mapping is wrong, so that a screen reader would read something other than what the page shows. Each check returns
+\emph{findings}: one result per instance (pass, fail, not applicable or inconclusive) with page, object, evidence,
+method and, for failures, a hint for repair.
+
+\paragraph{Validator rules.} veraPDF contributes the official machine-checkable rules of PDF/UA-1, PDF/UA-2 and
+Well-Tagged PDF. A generated mapping assigns every rule of these profiles to one of the 43 requirements by its clause
+number. Rules that fit no requirement, such as the conformance identifier itself, are listed with a reason instead of
+being dropped silently (pdfeval ADR-0003). 18 catalogue rules read these mapped results. Only the profile of the
+standard that matches the PDF version enters the score (PDF/UA-1 for PDF~1.x, PDF/UA-2 for PDF~2.0); the others are
+reported for information, so that the same defect is not counted twice.
+
+\paragraph{Semantic evaluation with generative AI.} 36 rules ask questions that need judgement: does the alternative
+text describe this concrete image, does a heading describe its section, is the reading order plausible, is a visible
+data table tagged as a table? Following the use of language models as judges for accessibility
+\citeTBD{Kumar et al., 2025}, a model rates each sampled item on a rubric from 0 to 4 that the rule defines
+(Listing~\ref{lst:rule}). The model receives only the data the rule needs, prepared by one of 30 input builders. Where the
+question concerns what is visible, the builder attaches an image: the whole page for questions about the layout, such
+as heading levels, reading order or tables on the page, or a crop for questions about one object, such as an
+alternative text or a formula. Pure language questions, such as whether a language attribute is correct or an
+abbreviation is explained, are sent as text only. The image
+always comes together with the tagged data, because remediation changes what a screen reader receives and not what the
+page looks like. The model answers in a fixed JSON format with score, reasoning, evidence and confidence. Four
+providers are available: uniGPT, a LiteLLM proxy, Anthropic and a local Ollama server.
+
+\paragraph{Integrity check.} A remediation may add tags, but it must not change the content. If the original is given,
+the evaluator therefore compares it with the evaluated file (pdfeval ADR-0006). It renders both page by page and counts
+the pixels that differ by more than 24 in one colour channel; more than 0.2\,\% changed pixels on a page count as a
+violation. Pixels whose only change is the colour of text at the same position are separated, so that a contrast
+repair is not mistaken for a change of content (pdfeval ADR-0012). In addition, the visible words of both files are
+compared without any tolerance: a single missing or added word fails the check. Invisible text that remediation added,
+such as an OCR layer, is counted separately and not treated as invented. Glyphs that had no Unicode mapping in the
+original and receive one in the evaluated file are counted as recovered, not as new text.
+
+\paragraph{Navigation profile.} A last, informative method counts cross-references, table-of-contents entries and web
+addresses and checks whether they lead to the correct target (pdfeval ADR-0008). It does not enter any score, because
+Table~3 does not require linked cross-references, but it shows the effect of the navigation step of the remediation.
+
+\subsubsection{Scoring System}
+\label{sec:scoring}
+
+The scoring turns hundreds of individual findings into a few numbers without hiding where they come from
+(Figure~\ref{fig:scoring}; pdfeval ADR-0005). All its parameters are set in the versioned scoring configuration, so
+every report can state exactly how it was computed.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\figwidth,height=0.8\textheight,keepaspectratio]{figures/14_pdfeval_scoring.pdf}
+  \caption[Scoring system]{Scoring system of \texttt{pdfeval}: from findings to rule, requirement and document scores,
+    the caps on the quality score and the conformance status.}
+  \label{fig:scoring}
+\end{figure}
+
+\paragraph{Rule scores.} The score of a deterministic rule is the share of passed instances among all conclusive ones,
+\begin{equation}
+  t_{\text{rule}} = \frac{n_{\text{pass}}}{n_{\text{pass}} + n_{\text{fail}}}.
+\end{equation}
+For a semantic rule, each sampled item $i$ receives the median $\tilde{m}_i$ of its model scores, and the rule score is
+the mean over the $k$ items, normalised to the range from 0 to 1:
+\begin{equation}
+  s_{\text{rule}} = \frac{1}{k}\sum_{i=1}^{k} \frac{\tilde{m}_i}{4}.
+\end{equation}
+A semantic rule passes at a score of at least 0.75, which corresponds to rubric level~3. A rule may also declare a
+critical level: for the extracted text of a page (PER-19-S1), a single item at level~1 or below, such as a wrong amount
+or date, makes the rule fail whatever the mean, because one wrong amount is not compensated by two correct pages
+(pdfeval ADR-0025).
+
+\paragraph{Requirement scores.} The technical score $t_r$ of a requirement $r$ is the mean of its deterministic rule
+scores, and its semantic score $s_r$ the mean of its semantic rule scores. A deterministic failure is never outweighed
+by a good semantic judgement. Some deterministic rules only collect candidates that a semantic rule of the same
+requirement then judges, for example text that may be distinguished by colour alone. Such a rule names its semantic
+partner (\texttt{resolved\_by}), and once that rule has a conclusive result, the open candidates no longer count as
+undecided (pdfeval ADR-0026).
+
+\paragraph{Document scores.} $T$ and $S$ are weighted means over all requirements that have a score, with weight
+$w_r = 3$ for core and $w_r = 1$ for supplemental requirements. The quality score $Q$ combines them:
+\begin{equation}
+  T = \frac{\sum_r w_r\, t_r}{\sum_r w_r}, \qquad
+  S = \frac{\sum_r w_r\, s_r}{\sum_r w_r}, \qquad
+  Q = \alpha\, T + (1 - \alpha)\, S \quad \text{with } \alpha = 0.5.
+\end{equation}
+Results that are not applicable or inconclusive are left out of these means. Instead, they lower the \emph{coverage},
+which is reported separately: a requirement counts as tested only if all its applicable rules are conclusive. $Q$ is
+marked as provisional if less than 80\,\% of the applicable core requirements are tested, and it is not computed at all
+if $T$ or $S$ is missing, for example because no model was configured.
+
+\paragraph{Caps.} Because $Q$ is a mean, a good semantic score could hide a severe technical defect. Two caps prevent
+this. If a deterministic rule of a blocker requirement fails, that is, PER-06 (structure tree) or PER-19 (text
+representation), without which assistive technology cannot access the document at all, $Q$ is capped at 0.40. The same
+cap applies if the integrity check fails, so that a document cannot score well by losing content.
+
+\paragraph{Conformance status.} The scores say how good a document is; the conformance status says whether it meets
+the core requirements. A strict rule, under which one failing instance fails the document, would treat one skipped
+heading among dozens like a lost table. Each core requirement is therefore judged on three levels by its worst rule
+(pdfeval ADR-0014):
+\begin{itemize}
+  \item \emph{met}: all rules pass, or a failing deterministic rule still has an instance score of at least 0.95;
+  \item \emph{minor findings}: a deterministic rule between 0.80 and 0.95, or a semantic rule below the pass mark but
+        at least 0.50;
+  \item \emph{not met}: anything lower, a semantic rule with a critical item, or any failing deterministic rule of a
+        blocker requirement.
+\end{itemize}
+From these judgements follows the status of the document: \texttt{baseline\_not\_met} if a core requirement is not met,
+\texttt{baseline\_incomplete} if an applicable core rule is inconclusive, \texttt{baseline\_met\_with\_findings} if
+some core requirements have minor findings, \texttt{baseline\_met} if all are met, and \texttt{baseline\_met\_plus} if
+in addition every supplemental rule passes. A failed integrity check replaces the status in the headline of the report.
+The strict status is still reported for comparison. The requirement UND-05 (clear language) enters $S$ but not the
+status, because it is reported for information only. The status is a statement of this framework about the 43
+requirements, not a PDF/UA or WCAG certification; the levels Bronze, Silver and Gold of the WCAG~3 draft are not used.
+
+\paragraph{Sensitivity.} The weights, $\alpha$ and the thresholds of the status are choices, not measured values. The
+command \texttt{pdfeval sensitivity} therefore recomputes $Q$ for $\alpha \in \{0.3, 0.5, 0.7\}$ and core weights
+$\{2, 3, 5\}$ and compares the resulting rankings of the documents with Kendall's~$\tau$. In this way, a conclusion of
+Chapter~5 can be checked for whether it depends on these settings.

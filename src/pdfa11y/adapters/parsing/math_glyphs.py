@@ -1,25 +1,3 @@
-"""D75: Unicode of TeX math fonts from the shape of their glyphs.
-
-Some TeX math fonts reach PDFs re-encoded for Windows: the glyphs of Computer Modern Symbol and Math Italic carry
-Latin-1 names (`/onequarter` draws “=”, `/thorn` “+”, `/onehalf` “[”, `/C0` “−”, `/colon` in Math Italic “.”), and
-their ToUnicode maps them to “¼”, “þ” or U+FFFD (01030000000029.pdf, 01030000000030.pdf). The text a screen reader
-gets is then wrong, and the glyph names cannot repair it.
-
-This step identifies such glyphs by their shape: every glyph a math font shows is rasterised from the embedded
-program and compared with the glyphs of Latin Modern Math (the Computer Modern design with Unicode values,
-``resources/fonts/latinmodern-math.otf``) by the overlap of their filled areas (IoU), both centred on their bounding
-box in em units, with a penalty when their vertical position differs (“.” vs “⋅”). A mapping is replaced only if
-
-* the best reference is clear: IoU >= 0.9 with a margin of 0.1 to the next different character, or IoU >= 0.75 with
-  a margin of 0.2, and
-* the current mapping is missing, U+FFFD, private use or a Latin-1 letter or fraction (“¼”, “þ”), or the current
-  character is a reference character whose shape fits clearly worse (by 0.3); other valid characters (“•”, “·”)
-  are kept.
-
-The corrected ToUnicode CMap is written into a copy of the working PDF before any text is extracted, so the IR, the
-ActualTexts built from it and the output PDF agree. Only fonts named like TeX/Computer Modern fonts are examined.
-"""
-
 from __future__ import annotations
 
 import io
@@ -35,7 +13,7 @@ N = pikepdf.Name
 REF_FONT = Path(__file__).resolve().parents[2] / "resources" / "fonts" / "latinmodern-math.otf"
 MATH_FONT_NAME = re.compile(r"(?:^|\+)(?:TeX|CM[A-Z]{2,}|LMMath|LatinModern)", re.I)
 GRID = 64
-WINDOW = 1200.0            # em units around the glyph centre
+WINDOW = 1200.0
 STRONG, STRONG_MARGIN = 0.90, 0.10
 CLEAR, CLEAR_MARGIN = 0.75, 0.20
 WORSE_BY = 0.30
@@ -53,7 +31,7 @@ def _candidate(u: int) -> bool:
 def _out_char(u: int) -> str:
     ch = chr(u)
     if 0x1D400 <= u <= 0x1D7FF:
-        ch = unicodedata.normalize("NFKC", ch)  # math italic letters -> plain letters
+        ch = unicodedata.normalize("NFKC", ch)
     return EQUIVALENT.get(ch, ch)
 
 
@@ -98,7 +76,7 @@ class _FlatPen:
 
     endPath = closePath
 
-    def addComponent(self, *a, **k):  # composite glyphs are not used by the fonts in question
+    def addComponent(self, *a, **k):
         pass
 
 
@@ -114,7 +92,7 @@ def _raster(contours):
     for c in contours:
         m = Image.new("1", (GRID, GRID), 0)
         ImageDraw.Draw(m).polygon([((x - x0) / WINDOW * GRID, (y1 - y) / WINDOW * GRID) for x, y in c], fill=1)
-        img = ImageChops.logical_xor(img, m)  # even-odd fill: counters stay open
+        img = ImageChops.logical_xor(img, m)
     return img, cy
 
 
@@ -214,11 +192,11 @@ def decide(ranked: list[tuple[float, str]], cur: str) -> Optional[tuple[str, flo
         return None
     if _implausible(cur):
         return c1, s1
-    # a valid character outside the reference set (“•”, “·”, “ϕ”) is kept; one inside it is replaced only if its own
-    # shape fits clearly worse (“:” for a glyph that draws “.”)
+    # a valid character outside the reference set ("•", "·", "ϕ") is kept; one inside it is replaced only if its own
+    # shape fits clearly worse (":" for a glyph that draws ".")
     cur_score = next((s for s, c in ranked if c == cur), None)
     if cur_score is None and cur in _reference_chars():
-        cur_score = 0.0  # a reference character that does not overlap the glyph at all
+        cur_score = 0.0
     if cur_score is not None and cur_score <= s1 - WORSE_BY:
         return c1, s1
     return None

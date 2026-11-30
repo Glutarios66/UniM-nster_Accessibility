@@ -90,6 +90,22 @@ Status values:
 | D59 | A line of glyph-sized paths (outlined equation) is a Figure and thus a formula candidate | 2026-11-21 | implemented (local; university VM not yet) | yes | `tests/test_glyph_runs.py`; `tests/Technology Testing/benchmark/results/e20_glyph_run_formulas.json` |
 | D60 | Rule-based formula speech marks the end of a compound fraction or root | 2026-11-21 | implemented (local; university VM not yet) | yes | `tests/test_formulas.py`; `tests/Technology Testing/benchmark/results/e21_formula_speech_end.json` |
 | D61 | Non-embedded fonts that share a FontDescriptor get their own copy before embedding | 2026-11-21 | implemented (local; university VM not yet) | yes | `tests/test_font_descriptor_unshare.py`; `tests/Technology Testing/benchmark/results/e22_font_descriptor_unshare.json` |
+| D62 | Formula speech reads `\mathrm{…}`, `\operatorname{…}` and similar upright groups as one word | 2026-11-21 | implemented (local and university VM, 2026-11-22) | undocumented | D60 |
+| D63 | Existing footnote-mark links retargeted to their Note; ToUnicode completion for CFF (Type1C) programs and U+FFFD entries; Note keeps its Lbl in word spaces | 2026-11-21 | implemented (local and university VM, 2026-11-22) | undocumented | D52, D55 |
+| D64 | Running heads: title and page number on one baseline, outermost line up to 1.5 × band, author-name heads not used as title | 2026-11-21 | implemented (local and university VM, 2026-11-22) | yes | D57, D58 |
+| D65 | GenAI document title from the text of page 1 as the last step before the file name (`genai_title`) | 2026-11-21 | implemented (local and university VM, 2026-11-22) | undocumented | D57 |
+| D66 | Route `baseline_title` (baseline + `genai_title`) for R3/R4 when an LLM is available; generic labels count as unusable titles | 2026-11-21 | implemented (local and university VM, 2026-11-22) | undocumented | D25, D56, D65 |
+| D67 | Dead internal links of excerpts led to the figure/table/section they name, otherwise removed (text kept); IR 1.3.0 | 2026-11-21 | implemented (local and university VM, 2026-11-22) | undocumented | D55 |
+| D68 | Rule set for the 44-document batch: justified lines are no columns, key figures and address lines no headings, first-line indents, centred lists, numbered runs, footnotes after the running text | 2026-11-21 | implemented (local and university VM, 2026-11-22) | undocumented | D44 |
+| D69 | Running heads "6 chapter 1" and "74 … BAIRD" are artifacts; captions beside a figure; word-space Spans for runs between children | 2026-11-21 | implemented (local and university VM, 2026-11-22) | undocumented | D52, D64 |
+| D70 | File name stored per API key (key_grants.label); cache entries take the name of the current run | 2026-11-21 | implemented (local and university VM, 2026-11-22) | undocumented | D27 |
+| D71 | Scanner and copier identifiers in the metadata title ("S25C-0i25052715100", "SCAN_…", "IMG_4711") are placeholders | 2026-11-21 | implemented (local and university VM, 2026-11-22) | undocumented | D65 |
+| D72 | TableFormer (Docling, local) for tables on OCR pages (`tableformer_tables`); LLM tables accept a word repeated in the next cell as a spanning cell | 2026-11-21 | implemented (local and university VM, 2026-11-22) | undocumented | D31 |
+| D73 | RapidOCR model size `tiny` instead of `medium` as the default | 2026-11-21 | implemented (local and university VM, 2026-11-22) | yes | D47 |
+| D74 | Struck-out text marked (`strikethrough`, Span with TextDecorationType /LineThrough); list numbering from all labels of a list | 2026-11-21 | implemented (local and university VM, 2026-11-22) | undocumented | – |
+| D75 | Unicode of TeX math fonts from glyph shapes (Latin Modern Math) in the parse step; word-space spans split at stream-order jumps | 2026-11-22 | implemented (local; university VM not yet) | yes | D52, D63, D69 |
+| D76 | Availability check of remote model services retried and cached; reason recorded in the routing decision | 2026-11-22 | implemented (local; university VM not yet) | undocumented | D25, D66 |
+| D77 | Heading guards of the rules (key figures, fewer than two letters, address only) also apply to LLM role proposals | 2026-11-22 | implemented (local; university VM not yet); not measured on a run | yes | D68 |
 | D47 | Default OCR: RapidOCR (PP-OCRv6 medium on ONNX Runtime) instead of PaddleOCR; PaddleOCR and Tesseract stay as fallbacks | 2026-11-17 | implemented (local and university VM) | yes | `tests/Technology Testing/benchmark/results/e8_ocr_engines.json`, [technology-benchmark.md](technology-benchmark.md) §15 |
 | P1 | Remove `llm_refine` from `hybrid` | 2026-11-08 | proposed | yes | D25 |
 | P2 | Narrow the `maybe_formulas` condition of the baseline | 2026-11-08 | proposed | undocumented | D25 |
@@ -1896,3 +1912,207 @@ semantic (VLM classifies Figure crops) or using a layout detector, is not built 
     hybrid runs had 0.)
 * **Consequences.** A file can contain two subsets of the same system font. In 2516/2522 the shared descriptor had not
   caused failures (their fonts showed compatible codes); `01030000000163.pdf` was not rerun.
+
+## D62 Upright groups in formula speech are words (2026-11-21)
+
+* **Context.** The deterministic formula reader (`latex_speech.py`, D60) spelled `\mathrm{softmax}` in the Transformer
+  paper (`arxiv_1706.03762.pdf`) letter by letter ("s o f t m a x"); noted as open in D60.
+* **Decision.** Upright text groups (`\mathrm`, `\operatorname`, `\text` and the style commands of `STYLE`) are read as
+  one word: "Attention open paren Q, K, V close paren equals softmax …".
+* **Check.** Spot check on the arxiv formula; pdfa11y 251 tests passed, 1 skipped. Measurement over all stored formulas:
+  not recorded.
+* **Alternatives.** Undocumented.
+
+## D63 Excerpt links, CFF ToUnicode and Notes in word spaces (2026-11-21)
+
+* **Context.** Book excerpts (`01030000000001.pdf` and others) contain footnote-mark links whose named destination
+  lies in the full book, and InDesign CFF (Type1C) subsets whose ToUnicode maps some glyphs (`/one.SP`, `/zero.ST`)
+  to U+FFFD.
+* **Decision.**
+  - The writer also checks existing footnote-mark links and leads them to their Note when the destination misses it
+    (`pikepdf_writer._retarget_toc_links`, `EXISTING_NAV`).
+  - `tounicode.repair_incomplete` reads the glyph set of CFF programs (`fontTools.cffLib`) and treats U+FFFD entries
+    like missing ones.
+  - `word_spaces` 1.4 keeps a Note together with its Lbl.
+* **Check.** Measurement not recorded in the repository; covered by the unit tests of the three modules.
+* **Alternatives.** Undocumented.
+
+## D64 Running heads with page number and author names (2026-11-21)
+
+* **Context.** Single book pages (`01030000000006`–`014.pdf`) have no metadata title and no heading. The running head
+  was the only title source (D57) and failed: title text and page number were two lines on one baseline, the head lay
+  just outside the margin band, or it named only the authors ("Baird", "Al-Ogayyel and Oskay").
+* **Decision.** Title text and page number on one baseline count as "title + page number"; the outermost line of a
+  page may reach 1.5 × the band if it carries a page number; heads of the form "Name and Name" / "Name et al." are
+  recognised as running heads but not taken as title.
+* **Alternatives.** Allowing larger running heads in general was tried and reverted: it turned "1 Introduction" in
+  `arxiv_1706.03762.pdf` into an artifact.
+* **Check.** Trial run on 86 documents: 7 change, all only in their running heads; 008 gets the title "Circulating
+  Things, Circulating Stereotypes"; no heading or text lost. pdfa11y 255 tests passed, 1 skipped.
+
+## D65 GenAI title as the last step before the file name (2026-11-21)
+
+* **Context.** After D64, pages such as 006, 009 and 011–014 still had no usable title text without a model.
+* **Decision.** New enrich step `genai_title` (`adapters/ai/title.py`), first in `figures` and `hybrid` (D66 extends it):
+  it runs only when the title would otherwise be the file name. The LLM receives only the text of page 1 and returns a
+  title of at most 12 words built from that text. Guard: at least 60 % of the title's content words must occur in the
+  page text, otherwise the file name stays. The title is recorded as GenAI-generated.
+* **Consent.** The page texts of these documents (not Test Files) were sent to uniGPT with the author's consent.
+* **Check.** 006 "Yolcultac forest municipio of Nentón", 009, 011, 012, 014 titled by the model, 008 by D64, 013 by its
+  heading; all model titles fully supported by the page text (support 1.00); pdfeval title judgement 1.0 for all seven;
+  OPE-04-D2 passes. pdfa11y 258 tests passed, 1 skipped.
+
+## D66 Route `baseline_title` and generic labels (2026-11-21)
+
+* **Context.** Documents without figures took `baseline` and therefore never reached `genai_title`; titles such as a
+  drop cap ("T"), "Contents", "12 Conclusion" or "�" were accepted from the rules.
+* **Decision.** Router rules R3/R4 choose the new pipeline `baseline_title` (baseline + `genai_title`) when an LLM is
+  available (`RouterConfig.title_genai`); `baseline` stays without GenAI. Generic labels and broken text count as
+  unusable titles, so the model step may replace or complete them (e.g. "Amtliche Bekanntmachungen: Richtlinie für die
+  Vergabe von Notfallstipendien …").
+* **Check.** Part of the batch measurement of D66–D69 (below, D68).
+
+## D67 Dead links in excerpts (2026-11-21)
+
+* **Context.** Excerpts keep links to destinations of the full document; pdfeval OPE-07 reported them.
+* **Decision.** `navigation_links` checks whether an existing internal destination resolves in this document. A dead
+  link that names a figure, table or section present here ("fig. 4.3", also read with up to four preceding words) is
+  led there; otherwise it is removed and its text stays without a Link tag. IR schema 1.3.0 adds
+  `Annotation.dest_resolves` and `Annotation.removed` (migration in `ir/io.py`).
+* **Check.** Batch of D66–D69: documents with failing OPE-07 12 → 0 (below).
+
+## D68 Structure rules from the 44-document batch (2026-11-21)
+
+* **Context.** In the author's batch of 44 documents (catalogue 1.11.0), 36 did not meet a core requirement; the most
+  frequent causes were structural.
+* **Decision** (all in `rule_based.py` unless noted):
+  - `xycut.py`: a gap inside lines of justified text is not a column gap;
+  - an indented first line starts a new paragraph (`PARA_INDENT`);
+  - centred or ragged lists stay one list (`CENTRED_LISTS`); a short numbered line between items n−1 and n+1 is an
+    item (`NUMBERED_RUNS`);
+  - footnotes of a page follow its running text, also on two-column pages (`FOOTNOTES_LAST`);
+  - runs of large lines starting with unrelated numbers ("2.260 Studierende", "14 Studiengänge") are key figures, not
+    headings (`KEY_FIGURES`); a line that is only an e-mail or web address is no heading.
+* **Check** (`tests/Technology Testing/benchmark/results/e23_batch44/`, D66–D69 together, pdfeval catalogue 1.12.0,
+  DeepSeek-V4-Flash, quick, one run): documents not meeting the core requirements 36 (author's run) / 34 (old outputs,
+  corrected pdfeval) → 19; mean Q 0.862 / 0.891 → 0.912; documents with failing OPE-04 19 → 7, OPE-07 16 / 12 → 0.
+  Lower single Q values in 010, GPT, Erstsemester and info_plagiate were traced to judge variance or other sampled
+  pages; the compared pages were structurally identical. pdfa11y 266 tests passed, 1 skipped.
+
+## D69 Running heads, side captions, word-space spans (2026-11-21)
+
+* **Decision.**
+  - "6 chapter 1" and heads with title and number at opposite page edges ("74" … "BAIRD") are running heads
+    (artifacts), never headings.
+  - A caption beside its figure, within the figure's height, is associated (`SIDE_CAPTIONS`).
+  - `word_spaces` 1.5: blocks with children (links, formulas) get Spans with `/ActualText` for their own runs.
+* **Check.** Batch of D66–D69 (D68).
+
+## D70 File name per API key (2026-11-21)
+
+* **Context.** Documents are deduplicated by content. A user who uploaded the same file as another user saw the first
+  user's file name (document list, upload response, job comparison, fallback title, report, cached IR). Contents of
+  other users' runs were never visible.
+* **Decision.** `key_grants.label` stores the file name per key; listings, runs, reports and cache hits use only the
+  name of the current key (`engine._cache_get` replaces the cached file name). The column is added to existing
+  databases on start.
+* **Check.** Test: key B with the same file never sees A's name and cannot read A's runs; pdfa11y 267 tests passed,
+  1 skipped. Deployed to the VM on 2026-11-22 with a database backup.
+
+## D71 Scanner identifiers are no titles (2026-11-21)
+
+* **Context.** `Mietvertrag.pdf` carried the metadata title `S25C-0i25052715100`, written by the scanner; metadata
+  titles were taken unchanged; pdfeval judged the title 0.
+* **Decision.** One-token identifiers as written by scanners and copiers (`S25C-0i25052715100`, `SCAN_20250527_1015`,
+  `IMG_4711`, `DOC000123`) are placeholders (`rule_semantics`); the title chain continues (heading, D65 model title).
+  Real titles such as "ISO 9001:2015", "Bericht 2025" or "DIN EN ISO 14289-1" are kept.
+* **Check.** Unit tests; pdfa11y 268 tests passed, 1 skipped.
+
+## D72 TableFormer for scanned tables (2026-11-21)
+
+* **Context.** The rules find tables by drawn lines, which a scan does not have; the LLM tables (D31) ran only in
+  `hybrid` and discarded a whole table when one word was used twice. All five tables of the scanned `Mietvertrag.pdf`
+  became paragraphs or images.
+* **Decision.** New structure adapter `tableformer_tables` (`adapters/structure/tableformer.py`): TableFormer
+  (accurate mode, Docling's table model) runs locally in Docling's isolated environment on pages whose text is mostly
+  OCR text (`min_ocr_share` 0.5); it supplies only the cell grid, the words come from the own OCR and are placed by cell
+  box (≥ 2 rows, ≥ 2 columns, ≥ 4 filled cells). In `baseline`, `baseline_title`, `figures` and `hybrid`; in
+  `hybrid` `genai_tables` runs afterwards and may add missed tables. `genai_tables` now treats a segment repeated in
+  the next cell of the same row as one spanning cell.
+* **Check.** `Mietvertrag.pdf`: 5 of 5 tables (pp. 6, 7 twice, 11, 33) in about 15 s; the ruled form on p. 27 is not
+  taken for a table. GPT.pdf: the scanned table on p. 13 is found. First use on the VM: 85 s for environment and model
+  download. pdfa11y 270 tests passed, 1 skipped.
+
+## D73 RapidOCR `tiny` as default (2026-11-21)
+
+* **Context.** OCR with PP-OCRv6 `medium` took about 10.5 min of a 34-page contract.
+* **Measurement** (4 pages of `Mietvertrag.pdf`, author's Mac, agreement with `medium`/300 dpi, not with a reference
+  text): `medium`/300 dpi 62 s; `medium`/200 dpi 46 s, 99.5 % same words; `tiny`/300 dpi 5.8 s, 99.2 % same words,
+  umlaut words 123/125; `tiny`/200 dpi 4.3 s, 99.3 %. `small` measured 117 s, probably including a model download.
+* **Decision.** `model_size: tiny` at 300 dpi in all pipelines and as the code default (author's decision).
+* **Check.** Full run `run-fe451c274f90` (hybrid): OCR 44 s instead of about 10.5 min; whole run 6.7 min instead of
+  about 16 min without cache.
+* **Consequence.** In the E8 measurement of 2026-11-17 `tiny` had scored lower in the complete remediation run, which
+  was why `medium` had been kept (D47); letter confusions on `Mietvertrag.pdf` p. 31 may come from `tiny` (not measured).
+
+## D74 Struck-out text and list numbering from all labels (2026-11-21)
+
+* **Context.** Struck clauses of `Mietvertrag.pdf` were read as valid text; lists continued after a page break at "c."
+  were tagged LowerRoman.
+* **Decision.**
+  - New enrich step `strikethrough` (`adapters/enrich/strikethrough.py`): finds strike lines through the middle band of
+    a text line in the page render (150 dpi); a struck segment must bridge a word gap, so a single struck word is not
+    detected. Each struck run becomes a Span with the Layout attribute `TextDecorationType /LineThrough` (ISO 32000-1
+    14.8.5.4.3), written by `pikepdf_writer`; with `announce: true` (default) it is read as "Gestrichen: … (Ende
+    gestrichen)" / "Struck out: …". In `baseline`, `baseline_title`, `figures`, `hybrid`.
+  - `list_numbering` / `settle_list_numbering`: the numbering type is decided from all labels of a list; single letters
+    that are Roman numerals count as Roman only if the list has a label of more than one Roman digit.
+* **Check.** `Mietvertrag.pdf`: 340 words in 32 lines on pp. 4, 12, 16–19 and 29, about 1.3 s; veraPDF accepts the
+  attribute; no detection in 98 other documents with stored runs (excluded: lines under a struck line, white text on a
+  grey bar, long bold words, very small chart text). 14 lists LowerRoman → LowerAlpha; four lists mixing a letter with
+  digits are now decimal. pdfa11y 272 tests passed, 1 skipped.
+* **Not tested.** How screen readers announce the attribute alone.
+
+## D75 TeX math fonts and order jumps in word spaces (2026-11-22)
+
+* **Context.** `01030000000029.pdf` and `030.pdf` (TeX excerpts) were capped at Q 0.40 (PER-19). Their Computer Modern
+  symbol font is re-encoded for Windows: `/onequarter` draws "=", `/thorn` "+", `/onehalf` "[", `/C0` "−"; the
+  ToUnicode maps them to "¼", "þ" or U+FFFD; Math Italic has no ToUnicode. The glyph-name repair of D63 would keep the
+  wrong names. Three paragraphs of 029 also stayed without word spaces because TeX draws math symbols before the
+  surrounding words and `word_spaces` skipped blocks against the stream order.
+* **Decision.**
+  - `adapters/parsing/math_glyphs.py`, called by `pikepdf_parser` 1.1 before any text is read (parameter
+    `math_glyph_unicode`, default on): for fonts named TeX/CM/LMMath, every shown glyph is rasterised (64 × 64, window
+    1200 units around its centre) and compared by IoU with Latin Modern Math (bundled in `resources/fonts/`, GUST Font
+    License), with a penalty 0.6 for a vertical offset > 120 units. A mapping is replaced only if IoU ≥ 0.9 with a
+    margin ≥ 0.1, or IoU ≥ 0.75 with a margin ≥ 0.2, and the current character is missing, U+FFFD, private use, a
+    Latin-1 letter or fraction, or a reference character whose own shape fits ≥ 0.3 worse. The corrected ToUnicode is
+    written into a copy of the working PDF (`working_fonts.pdf`); Decision `parse.math_glyph_unicode` with scores.
+  - `word_spaces` 1.6: blocks against the stream order are split into runs; glyphs drawn behind the main flow get runs
+    of their own (no ActualText); LBody is excluded only in nested lists.
+* **Alternatives.** Glyph-name repair (insufficient, see context); a fixed table for these two PDFs (rejected:
+  document-specific).
+* **Check.** 029 and 030 (`baseline`): PER-19-D1/D3, PER-20-D1 and UND-03-D1/D2/D3 pass, no blocker, veraPDF compliant;
+  pdfeval without semantic part T 0.9815 (029) and 0.9479 (030). Scan of 279 PDFs: changes only in 12 TeX excerpts
+  (17 kinds of mapping, e.g. ¼→=, þ→+, U+FFFD→−, ":"→"." in Math Italic, ϵ/π/∥ for missing entries); none elsewhere.
+  pdfa11y 277 tests passed, 1 skipped.
+
+## D76 Robust availability check of model services (2026-11-22)
+
+* **Context.** In the author's batch of 2026-11-22 13:40 the uniGPT probe (`GET /models`) failed for the first 7 of 44
+  documents; 4 of them were routed to `baseline` instead of `baseline_title`, without a visible reason.
+* **Decision.** `OpenAICompatibleProvider.model_ids` retries network errors, HTTP 429 and 5xx twice (pause 2 s ×
+  attempt), raises immediately on 401/403, and caches a successful answer for 300 s per endpoint and key hash within a
+  process. The router records `genai_unavailable` with the reason when a configured provider is not used.
+* **Check.** `tests/test_ai_availability.py` (2 tests). Not re-measured on a batch.
+
+## D77 Heading guards also for LLM proposals (2026-11-22)
+
+* **Context.** In `lehrreich_deutsch_web.pdf` (hybrid, run-8af629bf33fb, p. 48 of the brochure) the info-box figures
+  ("816 Studierende", "14 Studiengänge" …) and the icon "i" were tagged H2–H5. The rules had marked them as key figures
+  (D68); `llm_refine` changed their role afterwards, unchecked. pdfeval PER-08-S1 scored the page 0.
+* **Decision.** `rule_based.heading_veto` names why a block must not become a heading: rule evidence `key_figure`,
+  fewer than two letters, or a line that is only an address. `llm_refine` rejects a proposal to turn a non-heading into
+  a heading when the veto applies (`role_rejected_guard`, evidence `llm_role_rejected` with the reason).
+* **Alternatives.** Changing the prompt was not chosen: the guard is deterministic and also covers other models.
+* **Check.** Unit test `test_heading_guard_holds_for_every_proposal`. Not yet measured on a run.

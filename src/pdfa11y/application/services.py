@@ -1,5 +1,3 @@
-"""Application services: the single core used by CLI, REST API and workers."""
-
 from __future__ import annotations
 
 import hashlib
@@ -97,7 +95,7 @@ class Service:
         self.db = Database(self.settings.database_url)
         self.storage = LocalStorage(self.settings.storage_dir)
 
-    # ------------------------------------------------------------------ ingest
+    # ingest
     def ingest(self, path: Path, filename: Optional[str] = None) -> Document:
         path = Path(path)
         if not path.is_file():
@@ -137,7 +135,7 @@ class Service:
                 run.options = {**(run.options or {}), name: value}
                 s.commit()
 
-    # ------------------------------------------------------------------ jobs/runs
+    # jobs/runs
     def create_job(self, kind: str, params: dict[str, Any], label: Optional[str] = None) -> Job:
         with self.db.session() as s:
             job = Job(id=_id("job"), kind=kind, params=params, label=label)
@@ -173,7 +171,7 @@ class Service:
                      if s.stage == Stage.TEXT_RECOVERY else s for s in steps]
         return cfg.model_copy(update={"steps": steps})
 
-    # ------------------------------------------------------------------ execution
+    # execution
     def execute_run(self, run_id: str) -> RunSummary:
         with self.db.session() as s:
             run = s.get(Run, run_id)
@@ -186,14 +184,12 @@ class Service:
             opts = dict(run.options or {})
             pipeline, rerun_of, from_stage = run.pipeline, run.rerun_of, run.from_stage
             src = Path(doc.storage_path)
-            # D70: the REST API records the name of the submitting key's own upload; the stored name is the first
-            # uploader's (documents are shared by content)
             original_name = opts.get("source_filename") or doc.filename
         run_dir = self.storage.run_dir(run_id)
         cfg = self.resolve_pipeline(pipeline, opts)
         (run_dir / "pipeline.yaml").write_text(json.dumps(cfg.model_dump(mode="json"), indent=1), encoding="utf-8")
         settings = self.settings
-        if opts.get("deny_external_ai"):  # set by the REST API for keys without AI permission
+        if opts.get("deny_external_ai"):
             import dataclasses
             settings = dataclasses.replace(settings, allow_external_ai=False)
         ctx = StageContext(run_id=run_id, work_dir=run_dir, source_pdf=src, settings=settings,
@@ -229,13 +225,12 @@ class Service:
                                timing=timing)
             (run_dir / "evaluation_report.json").write_text(report.model_dump_json(indent=1), encoding="utf-8")
             outcome.artifacts["evaluation_report"] = str(run_dir / "evaluation_report.json")
-        # D40: independent deterministic evaluation (pdfeval, no GenAI) of the result after every run
         pdfeval_summary: dict[str, Any] = {"ran": False, "reason": "disabled (PDFA11Y_PDFEVAL=off or option pdfeval=false)"}
         if settings.pdfeval_enabled and opts.get("pdfeval", True):
             from pdfa11y.adapters.validation.pdfeval_runner import run_pdfeval
             target = outcome.output_pdf if outcome.output_pdf and Path(outcome.output_pdf).exists() else None
             if target is None and cfg.name == "evaluate":
-                target, original = src, None  # the evaluate pipeline judges the input itself
+                target, original = src, None
             else:
                 original = src
             if target is None:
@@ -255,7 +250,7 @@ class Service:
         metrics = dict(report.metrics if report else {})
         import resource
         ru = resource.getrusage(resource.RUSAGE_SELF)
-        peak = ru.ru_maxrss / (1024 * 1024) if sys.platform == "darwin" else ru.ru_maxrss / 1024  # bytes on macOS, KiB on Linux
+        peak = ru.ru_maxrss / (1024 * 1024) if sys.platform == "darwin" else ru.ru_maxrss / 1024
         metrics.update({"run_duration_s": outcome.duration_s, "ai": ai_totals,
                         "resources": {"peak_rss_mb": round(peak, 1), "cpu_user_s": round(ru.ru_utime, 2),
                                       "cpu_system_s": round(ru.ru_stime, 2),
@@ -297,7 +292,7 @@ class Service:
         snaps = sorted((prev_dir / "snapshots").glob("*.json"))
         chosen = None
         for p in snaps:
-            rest = p.stem.split("_", 1)[1] if "_" in p.stem else ""  # "01_text_recovery_paddleocr" -> stage text_recovery
+            rest = p.stem.split("_", 1)[1] if "_" in p.stem else ""
             st = next((s for s in STAGE_ORDER if rest.startswith(s.value + "_")), None)
             if st is not None and STAGE_ORDER.index(st) <= STAGE_ORDER.index(stage):
                 chosen = p
@@ -348,7 +343,7 @@ class Service:
                 run.finished = now()
                 s.commit()
 
-    # ------------------------------------------------------------------ high level
+    # high level
     def process_file(self, path: Path, pipeline: str = "auto", options: Optional[dict] = None,
                      label: Optional[str] = None) -> RunSummary:
         doc = self.ingest(path)
@@ -383,7 +378,7 @@ class Service:
             opts["ir_override"] = str(ir_override)
         return self.create_run(job.id, doc_id, pipeline or prev_pipeline, opts, rerun_of=run_id, from_stage=from_stage)
 
-    # ------------------------------------------------------------------ queries
+    # queries
     def get_run(self, run_id: str) -> dict[str, Any]:
         with self.db.session() as s:
             run = s.get(Run, run_id)
@@ -448,7 +443,7 @@ class Service:
             with self.db.session() as s:
                 d = s.get(Document, r["document_id"])
                 run_row = s.get(Run, rid)
-                own = ((run_row.options or {}) if run_row else {}).get("source_filename")  # D70: the submitter's name
+                own = ((run_row.options or {}) if run_row else {}).get("source_filename")
                 fname = own or (d.filename if d else None)
             rows.append({"run_id": rid, "document_id": r["document_id"], "filename": fname, "pipeline": r["pipeline"],
                          "status": r["status"], "route": (r["route"] or {}).get("pipeline"),

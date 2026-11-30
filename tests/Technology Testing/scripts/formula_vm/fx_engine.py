@@ -1,8 +1,3 @@
-"""Time one formula-stage component in a fresh process (as paddle_runner.py does) -> JSON on stdout.
-
-usage: python fx_engine.py layout MODEL PDF PAGES [mkldnn]
-       python fx_engine.py formula MODEL PDF BOXES.json [mkldnn]
-"""
 import json, os, sys, time
 t0 = time.time()
 os.environ.setdefault("PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK", "True")

@@ -1,21 +1,3 @@
-"""Text contrast repair (D34): text whose colour fails WCAG 1.4.3 against a uniform background gets a darker (or
-lighter) colour of the same hue, just enough to pass.
-
-This is the one place where pdfa11y changes how a page looks. It is deterministic and conservative:
-
-* Only visible text in the page content stream (not invisible OCR text, not text in form XObjects) whose colour is
-  given in a device colour space (gray, RGB or CMYK: 1, 3 or 4 components).
-* The background is the dominant colour of the rendered region under the text (box plus 2 pt); it must cover
-  >= ``min_uniform_share`` of the region, otherwise (photo, gradient, pattern) the text is left alone.
-* Required ratio as in WCAG 2.2: 4.5:1, or 3:1 for large text (>= 18 pt, or bold >= 14 pt). The new colour mixes
-  the old one towards black (light background) or white (dark background) with the smallest share that reaches the
-  required ratio plus ``margin``; hue and the rest of the page stay as they are.
-* The stage only records the new colour on the spans (``TextSpan.fill_override``); the writer sets it before the
-  text-showing operator and restores the original colour after it (content_tagger.tag_page). Pages whose content
-  uses colour-space operators (cs/sc/scn) are skipped by the writer, because restoring with a device operator would
-  change the current colour space.
-"""
-
 from __future__ import annotations
 
 import io
@@ -31,7 +13,7 @@ class ContrastParams(AdapterParams):
     large_ratio: float = 3.0
     large_pt: float = 18.0
     large_bold_pt: float = 14.0
-    margin: float = 0.3  # aim a little above the threshold (rounding, anti-aliasing)
+    margin: float = 0.3
     min_uniform_share: float = 0.6
     render_px: int = 1800
     pad_pt: float = 2.0
@@ -86,7 +68,7 @@ def repaired(fg: tuple[float, float, float], bg: tuple[float, float, float], nee
         else:
             lo = mid
     t = hi
-    while t <= 1.0:  # rounding to 4 decimals must not fall below the target
+    while t <= 1.0:
         out = tuple(round(v, 4) for v in mix(t))
         if ratio(out, bg) >= need:  # type: ignore[arg-type]
             return out  # type: ignore[return-value]

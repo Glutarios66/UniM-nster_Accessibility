@@ -1,12 +1,3 @@
-"""Pipeline execution engine.
-
-Responsibilities: evaluate step conditions, check capabilities, run adapters
-with fallbacks, cache expensive intermediate IRs, snapshot the IR after each
-stage (for reruns / stage isolation), record per-stage timing and status, and
-route ``auto`` pipelines.  The engine never substitutes a method silently: a
-fallback is always recorded as a Decision and in the stage record.
-"""
-
 from __future__ import annotations
 
 import hashlib
@@ -53,7 +44,7 @@ class StageRecord:
 
 @dataclass
 class RunOutcome:
-    status: str  # succeeded | partial | failed | unavailable
+    status: str
     pipeline: str
     pipeline_hash: str
     stages: list[StageRecord]
@@ -103,7 +94,6 @@ class Engine:
         self.cache_dir = cache_dir
         self.progress = progress
 
-    # ------------------------------------------------------------------
     def run(self, cfg: PipelineConfig, ctx: StageContext, start_ir: Optional[DocumentIR] = None,
             start_after: Optional[Stage] = None, skip_stages: Optional[set[Stage]] = None,
             only_stages: Optional[set[Stage]] = None) -> RunOutcome:
@@ -174,7 +164,7 @@ class Engine:
                     rest = [s for s in sub.steps if STAGE_ORDER.index(s.stage) > STAGE_ORDER.index(Stage.LAYOUT)]
                     steps = steps[: i + 1] + rest
                 i += 1
-        except Exception as exc:  # engine-level failure: record, never swallow
+        except Exception as exc:
             status = "failed"
             error = f"{type(exc).__name__}: {exc}"
             log.exception("pipeline failed")
@@ -186,7 +176,6 @@ class Engine:
                           output_pdf=ctx.output_pdf, artifacts=artifacts, route=route_info, error=error,
                           shared=ctx.shared, duration_s=round(time.monotonic() - t_run, 3))
 
-    # ------------------------------------------------------------------
     def _condition(self, when: str, ir: Optional[DocumentIR]) -> tuple[bool, str]:
         if when == "always":
             return True, ""
@@ -209,7 +198,7 @@ class Engine:
             from pdfa11y.pipeline.router import math_font_chars
             figures = sum(1 for e in ir.elements.values() if e.role.value == "Figure")
             math = math_font_chars(ir)
-            if not math:  # D51: also fonts named "...Math..." (e.g. TeXCMMathsSymbols), which MATH_FONT_RE leaves out
+            if not math:
                 math = sum(len(s.text) for p in ir.pages for s in p.spans if "math" in (s.font_name or "").lower())
             return figures > 0 or math > 0, f"figures={figures}, math_font_chars={math}"
         if when == "complex":
@@ -272,7 +261,7 @@ class Engine:
             except Exception as exc:
                 tb = traceback.format_exc(limit=6)
                 log.error("stage %s/%s failed: %s", step.stage.value, name, exc)
-                if ci + 1 < len(candidates):  # a crash falls back like a missing tool; nothing was committed to ir
+                if ci + 1 < len(candidates):
                     last_error = f"{name}: {type(exc).__name__}: {exc}"
                     if ir is not None:
                         ir.add_decision(stage=step.stage.value, rule="adapter_crashed", outcome="fallback", reason=last_error[:300],
@@ -325,12 +314,8 @@ class Engine:
                          stage=step.stage.value)
         return rec, ir, upstream_key
 
-    # ------------------------------------------------------------------
     def _snapshot(self, ctx: StageContext, idx: int, step: StepConfig, name: str, ir: DocumentIR) -> str:
         p = ctx.path(f"snapshots/{idx:02d}_{step.stage.value}_{name}.json")
-        # the PDF the stages work on at this point (after OCR: the PDF with the text layer); a rerun from this
-        # snapshot continues on it. Before 2026-11-16 the value was set once, after saving, so every snapshot named
-        # the source PDF and reruns after OCR failed in the writer (L-OPS-16).
         ir.stage_state["working_pdf"] = str(ctx.working_pdf)
         save_ir(ir, p)
         return str(p)
@@ -345,7 +330,6 @@ class Engine:
         except Exception as exc:
             log.warning("cache entry %s unreadable: %s", key, exc)
             return None
-        # D70: the cache is keyed by content; the file name belongs to the run that filled it (possibly another user)
         if ir.source is not None and ctx.shared.get("source_filename"):
             ir.source.filename = ctx.shared["source_filename"]
         wp = ir.stage_state.get("cache.working_pdf")

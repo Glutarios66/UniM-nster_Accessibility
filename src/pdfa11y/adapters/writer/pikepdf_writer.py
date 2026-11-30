@@ -1,19 +1,3 @@
-"""Stage 5 - PDF structure construction and remediation (pikepdf).
-
-Two modes:
-
-* ``rebuild``: content streams are re-marked from the IR (existing MCIDs and
-  artifact markers are replaced), a new StructTreeRoot/ParentTree is built.
-* ``preserve``: an existing *usable* structure tree is kept; the writer only
-  applies IR changes that are grounded to existing structure elements
-  (role, /Alt, /Lang, /ActualText) plus document-level repairs.
-
-``auto`` picks preserve when the IR's proposed elements originate from the
-existing structure (structure adapter ``existing_tags``), otherwise rebuild.
-
-The writer never claims PDF/UA conformance; see conformance_gate.py.
-"""
-
 from __future__ import annotations
 
 import json
@@ -36,13 +20,13 @@ class WriterParams(AdapterParams):
     # PDF/UA part: auto = PDF/UA-2 for PDF 2.0 input, PDF/UA-1 otherwise (see ua2.py)
     target: Literal["auto", "pdfua1", "pdfua2"] = "auto"
     set_display_doc_title: bool = True
-    drop_cidsets: bool = True  # CIDSet is optional; Office exports often write incomplete ones (PDF/UA-1 7.21.4.2)
+    drop_cidsets: bool = True
     set_tabs_order: bool = True
     figure_bbox: bool = True
     write_mapping_report: bool = True
     generate_bookmarks: bool = True
-    ua_fixups: bool = True  # deterministic PDF/UA-1 repairs on the written file (ua_fixups.py)
-    footnotes: bool = True  # preserve mode: Lbl for note numbers, Link + Ref from reference marks (footnotes.py)
+    ua_fixups: bool = True
+    footnotes: bool = True
 
 
 class GroundingError(RuntimeError):
@@ -127,9 +111,7 @@ class PikePDFStructWriter(StageAdapter):
                            counts={k: v for k, v in report.items() if isinstance(v, int)})
 
 
-# ---------------------------------------------------------------------------
 # rebuild mode
-# ---------------------------------------------------------------------------
 
 
 def _owner_for(el: Element) -> Owner:
@@ -151,9 +133,8 @@ def _remove_existing_structure(pdf: pikepdf.Pdf) -> int:
         for a in page.obj.get("/Annots", []) or []:
             if isinstance(a, pikepdf.Dictionary) and "/StructParent" in a:
                 del a["/StructParent"]
-    # form XObjects keep their keys into the discarded ParentTree otherwise; the new ParentTree reuses those
-    # numbers for pages and annotations (stale key 58 of a nested form pointed to a Link element). Their
-    # MCIDs are removed by ua_fixups._strip_orphan_form_mcids.
+    # otherwise form XObjects keep keys into the discarded ParentTree that the new one reuses; their MCIDs are
+    # removed by ua_fixups._strip_orphan_form_mcids
     for o in pdf.objects:
         if isinstance(o, pikepdf.Stream) and o.get("/Subtype") == pikepdf.Name.Form and "/StructParents" in o:
             del o["/StructParents"]
@@ -217,7 +198,7 @@ def _rebuild(pdf: pikepdf.Pdf, ir: DocumentIR, ctx, params: WriterParams) -> dic
         ir.add_issue("write.warning", w, Severity.WARNING, stage="write")
 
     # 3. structure elements
-    frags_by_el: dict[str, list[tuple[int, int, int]]] = defaultdict(list)  # eid -> [(seq, page, mcid)]
+    frags_by_el: dict[str, list[tuple[int, int, int]]] = defaultdict(list)
     for pi, frs in fragments_by_page.items():
         for f in frs:
             frags_by_el[f.owner.eid].append((f.seq, pi, f.mcid))
@@ -303,9 +284,9 @@ def _rebuild(pdf: pikepdf.Pdf, ir: DocumentIR, ctx, params: WriterParams) -> dic
             last_key = k
             child_items.append((k, cd))
         if has_direct:
-            merged = sorted(items + child_items, key=lambda t: t[0])  # mixed content: order by reading sequence
+            merged = sorted(items + child_items, key=lambda t: t[0])
         else:
-            merged = child_items  # pure container: explicit IR child order IS the logical reading order
+            merged = child_items
         kids = [v for _, v in merged]
         if len(kids) == 1:
             d.K = kids[0]
@@ -390,7 +371,7 @@ def _check_content_state(pdf: pikepdf.Pdf, ir: DocumentIR, report: dict) -> None
     for pi, page in enumerate(pdf.pages):
         try:
             errs = marked_content_state_errors(list(pikepdf.parse_content_stream(page)))
-        except Exception:  # noqa: BLE001 - unparsable stream: reported by the validators
+        except Exception:  # noqa: BLE001
             continue
         if errs:
             bad[pi] = errs
@@ -400,7 +381,6 @@ def _check_content_state(pdf: pikepdf.Pdf, ir: DocumentIR, report: dict) -> None
 
 
 def _set_refs(ir: DocumentIR, se_lookup: dict) -> int:
-    """/Ref from the IR attribute ``ref_ids`` (D55: footnote mark Link <-> Note, PDF/UA-2 8.2.5.14)."""
     n = 0
     for eid, se in se_lookup.items():
         el = ir.elements.get(eid)
@@ -428,7 +408,7 @@ def _attributes(d: pikepdf.Dictionary, el: Element, ir: DocumentIR, params: Writ
         attrs.append(pikepdf.Dictionary(O=pikepdf.Name.Layout, BBox=pikepdf.Array([round(v, 2) for v in bb]),
                                         Placement=pikepdf.Name.Block))
     deco = el.attributes.get("TextDecorationType")
-    if deco in ("LineThrough", "Underline", "Overline"):  # D74: struck-out text (ISO 32000-1 14.8.5.4.3)
+    if deco in ("LineThrough", "Underline", "Overline"):
         attrs.append(pikepdf.Dictionary(O=pikepdf.Name.Layout, TextDecorationType=pikepdf.Name("/" + deco)))
     if el.role in (Role.TH, Role.TD) and el.table_cell is not None:
         tc = el.table_cell
@@ -467,9 +447,7 @@ def _to_user_space(b, page: PageIR) -> tuple[float, float, float, float]:
     return (min(xs), min(ys), max(xs), max(ys))
 
 
-# ---------------------------------------------------------------------------
 # preserve mode
-# ---------------------------------------------------------------------------
 
 
 def _has_layout_bbox(obj: pikepdf.Object) -> bool:
@@ -491,8 +469,7 @@ def _content_bbox(el: Element, ir: DocumentIR):
 
 
 def _add_layout_bbox(obj: pikepdf.Object, el: Element, ir: DocumentIR) -> bool:
-    """Existing Figure/Formula without a Layout BBox (preserve mode): add one from the grounded content box.
-    ISO 32000-1 14.8.5.4.3 requires it only across pages, but PAC checks every Figure and reflow/magnifiers use it."""
+    """Add a Layout BBox from the grounded box to existing Figure/Formula elements without one (preserve mode)."""
     role = str(obj.get("/S", "")).lstrip("/")
     if el.role not in (Role.FIGURE, Role.FORMULA) and role not in ("Figure", "Formula"):
         return False
@@ -579,9 +556,7 @@ def _preserve(pdf: pikepdf.Pdf, ir: DocumentIR, params: WriterParams) -> dict[st
             **dict(changes)}
 
 
-# ---------------------------------------------------------------------------
 # document level
-# ---------------------------------------------------------------------------
 
 
 def _parent_tree_nums(root) -> pikepdf.Array:
@@ -715,8 +690,6 @@ def _tag_untagged_annotations(pdf, ir: DocumentIR, root, changes) -> None:
 
 
 def _remove_dead_links(pdf: pikepdf.Pdf, ir: DocumentIR) -> int:
-    """D67: drop the link annotations the navigation stage marked as removed (destination not in this document). The
-    page's /Annots keeps its other entries in order; annot_index of the remaining IR annotations is updated."""
     n = 0
     for ir_page in ir.pages:
         gone = {a.annot_index for a in ir_page.annotations if a.removed and not a.generated and a.annot_index >= 0}
@@ -744,11 +717,8 @@ def _remove_dead_links(pdf: pikepdf.Pdf, ir: DocumentIR) -> int:
 
 
 def _materialize_generated_annotations(pdf: pikepdf.Pdf, ir: DocumentIR) -> int:
-    """Create the navigation Link annotations proposed in the IR (adapter ``navigation_links``).
-
-    Invisible by construction: ``/Border [0 0 0]``, no appearance stream, no highlight change -
-    the rendered page content is unchanged (verified by the integrity check of the evaluator).
-    """
+    """Create the navigation Link annotations from the IR. They are invisible (``/Border [0 0 0]``, no appearance
+    stream), so the page rendering does not change."""
     n = 0
     for ir_page in ir.pages:
         gen = [a for a in ir_page.annotations if a.generated and a.objgen is None]
@@ -783,9 +753,8 @@ def _materialize_generated_annotations(pdf: pikepdf.Pdf, ir: DocumentIR) -> int:
     return n
 
 
-# An existing TOC link is accepted when its destination is on the heading's page and its top lies between 2 pt below
-# and 36 pt above the heading's top edge (own rule; PAC 2024 warns outside an unpublished tolerance and for
-# whole-page destinations). Generated links point 6 pt above the heading (navigation.target_point).
+# existing TOC link is fine if its destination is on the heading's page, 2 pt below to 36 pt above the heading top
+# (own rule); generated links point 6 pt above the heading
 TOC_DEST_BELOW_PT = 2.0
 TOC_DEST_ABOVE_PT = 36.0
 TARGET_POINT_OFFSET_PT = 6.0
@@ -823,14 +792,10 @@ def _dest_page_top(pdf: pikepdf.Pdf, d: pikepdf.Array) -> tuple[Optional[int], O
             top = float(d[5])
     except (TypeError, ValueError):
         top = None
-    return pg, top  # top None: the destination is the whole page (/Fit, /FitB, /XYZ without top)
+    return pg, top
 
 
 def _color_overrides(ir: DocumentIR, pi: int, ops: list, totals: dict) -> dict:
-    """D34: op_index -> (set, restore) colour operators for spans with ``fill_override``.
-
-    Skipped for pages that use colour-space operators (cs/sc/scn): restoring with a device operator would change the
-    current colour space for the operators after it."""
     spans = [s for s in ir.pages[pi].spans if s.fill_override and s.color]
     if not spans:
         return {}
@@ -861,15 +826,10 @@ def _revert_unconfirmed_candidates(ir: DocumentIR) -> None:
             revert_candidate(ir, el, "no VLM confirmation before writing")
 
 
-# D63: existing footnote-mark links are checked as well; D67: existing figure/table/section links whose destination
-# is not in this document
 EXISTING_NAV = ("toc_existing", "footnote_existing", "ref_existing")
 
 
 def _retarget_toc_links(pdf: pikepdf.Pdf, ir: DocumentIR) -> int:
-    """Correct existing TOC links whose destination misses the heading of their entry (see TOC_DEST_*), and (D63)
-    existing footnote-mark links whose destination misses their Note (e.g. a named destination of the full book
-    that this excerpt does not contain)."""
     n = 0
     for ir_page in ir.pages:
         for a in ir_page.annotations:
@@ -882,7 +842,7 @@ def _retarget_toc_links(pdf: pikepdf.Pdf, ir: DocumentIR) -> int:
             act = obj.get("/A")
             raw = obj.get("/Dest") if act is None else (act.get("/D") if act.get("/S") == pikepdf.Name.GoTo else None)
             if raw is None and act is not None:
-                continue  # not a GoTo link (e.g. URI, JavaScript): left alone
+                continue
             d = _resolve_dest(pdf, raw) if raw is not None else None
             pg, top = _dest_page_top(pdf, d) if d is not None else (None, None)
             x, y = a.target_xy or (None, None)
@@ -928,7 +888,7 @@ def _structure_destinations(pdf: pikepdf.Pdf, ir: DocumentIR, se_lookup: Optiona
                 continue
             act = pdf.get_object(a.objgen).get("/A")
             if act is not None and act.get("/S") == pikepdf.Name.GoTo:
-                d = _resolve_dest(pdf, act.get("/D"))  # existing links may use a named destination
+                d = _resolve_dest(pdf, act.get("/D"))
                 if d is None:
                     continue
                 left = d[2] if str(d[1]) == "/XYZ" and len(d) > 2 else None
@@ -939,10 +899,8 @@ def _structure_destinations(pdf: pikepdf.Pdf, ir: DocumentIR, se_lookup: Optiona
 
 
 def _outline_structure_destinations(pdf: pikepdf.Pdf, ir: DocumentIR, se_lookup: Optional[dict]) -> int:
-    """Give bookmarks a structure destination (PDF/UA-2 8.8) when the title uniquely names a heading.
-
-    Applies to generated and existing outline items; the page destination is kept for older viewers.
-    """
+    """Give bookmarks a structure destination (PDF/UA-2 8.8) when the title names exactly one heading; the page
+    destination is kept."""
     import re as _re
     import unicodedata as _ud
     outlines = pdf.Root.get("/Outlines")
@@ -1015,9 +973,6 @@ def _document_level(pdf: pikepdf.Pdf, ir: DocumentIR, params: WriterParams, repo
         else:
             vp.DisplayDocTitle = True
     if params.set_tabs_order:
-        # /S on every page with annotations (PDF/UA-1 7.18.3); also on pages whose /Tabs value does not exist in the
-        # file's PDF version (/A, /W are PDF 2.0 values; InDesign writes /W into 1.7 files). Such a value is the
-        # suspected cause of PAC aborting with "The given key was not present in the dictionary" (D36)
         valid = _TABS_PDF20 if str(pdf.pdf_version) >= "2.0" else _TABS_PDF17
         fixed = 0
         for page in pdf.pages:
@@ -1053,18 +1008,15 @@ def _pdfa_part(pdf: pikepdf.Pdf) -> str:
     try:
         with pdf.open_metadata(set_pikepdf_as_editor=False, update_docinfo=False) as meta:
             return str(meta.get("pdfaid:part") or "")
-    except Exception:  # unreadable XMP: be conservative only about PDF/A-1
+    except Exception:
         return ""
 
 
 def _drop_cidsets(pdf: pikepdf.Pdf, ir: DocumentIR, report: dict) -> None:
     """Remove /CIDSet from CID font descriptors.
 
-    CIDSet is optional in ISO 32000-1/-2 and has no effect on rendering or text extraction. Word/Office exports
-    frequently write a CIDSet that does not list every glyph of the embedded subset, which violates PDF/UA-1
-    7.21.4.2 (veraPDF rule 7.21.4.2-2) and blocks the evidence-gated PDF/UA identification. Removing it is the
-    standard lossless fix. Exception: PDF/A-1 *requires* CIDSet for subset CID fonts, so a file that declares
-    PDF/A-1 keeps it and the issue is reported instead.
+    CIDSet is optional and often incomplete in Office exports (veraPDF 7.21.4.2-2). PDF/A-1 requires it, so such
+    files keep it and the issue is reported instead.
     """
     pdfa_part = _pdfa_part(pdf)
     descriptors = [o for o in pdf.objects
@@ -1088,8 +1040,8 @@ def _drop_cidsets(pdf: pikepdf.Pdf, ir: DocumentIR, report: dict) -> None:
                     features={"fonts": names, "pdfaid_part": pdfa_part or None})
 
 
-OUTLINE_TITLE_TOKEN_SHARE = 0.6  # a bookmark is grounded if this share of its title words is on its target page (±1)
-OUTLINE_MIN_GROUNDED = 0.5  # an existing outline is kept if at least this share of its resolvable items is grounded
+OUTLINE_TITLE_TOKEN_SHARE = 0.6
+OUTLINE_MIN_GROUNDED = 0.5
 _TOKEN_RE = re.compile(r"[^\W_]+", re.UNICODE)
 
 
@@ -1102,7 +1054,7 @@ def _outline_items(pdf: pikepdf.Pdf) -> list[tuple[str, Optional[int]]]:
             named = {str(k): v for k, v in pikepdf.NameTree(pdf.Root.Names.Dests).items()}
         elif "/Dests" in pdf.Root:
             named = {str(k).lstrip("/"): v for k, v in pdf.Root.Dests.items()}
-    except Exception:  # damaged name tree: targets stay unknown
+    except Exception:
         named = {}
 
     def page_of(d: Any) -> Optional[int]:
@@ -1141,11 +1093,6 @@ def _outline_items(pdf: pikepdf.Pdf) -> list[tuple[str, Optional[int]]]:
 
 
 def outline_grounding(items: list[tuple[str, Optional[int]]], page_texts: list[str]) -> tuple[int, int]:
-    """(grounded, resolvable): items whose title words are mostly on the target page or its neighbours (D38).
-
-    File-name bookmarks from merging PDFs ("Inhalt16", "2025-03-05-Digitalisierungsleitlinie", "Oktober
-    2026_01.pdf") are not on their pages; author bookmarks, even when worded differently from the heading, mostly are.
-    """
     toks = [{t.lower() for t in _TOKEN_RE.findall(t)} for t in page_texts]
     grounded = known = 0
     for title, pg in items:
@@ -1160,8 +1107,6 @@ def outline_grounding(items: list[tuple[str, Optional[int]]], page_texts: list[s
 
 
 def _bookmarks(pdf: pikepdf.Pdf, ir: DocumentIR) -> int:
-    """Create an outline from headings when the document has none, or when its outline is not grounded in the
-    pages it points to (file-name bookmarks of merged PDFs; navigation aid, OPE-05, D38)."""
     heads = [(e.heading_level or e.role.heading_level, e) for e, _ in ir.walk()
              if e.role.heading_level and e.text.strip() and e.pages]
     if "/Outlines" in pdf.Root and pdf.Root.Outlines.get("/First") is not None:

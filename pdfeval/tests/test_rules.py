@@ -1,5 +1,3 @@
-"""Je automatisierbarer Regel mindestens ein Pass- und ein Fail-Fall, wo sinnvoll ein N/A-Fall."""
-
 from __future__ import annotations
 
 import pytest
@@ -60,8 +58,8 @@ CASES = {
     "UND-01-D3": ("good", "german_en", "untagged"),
     "UND-03-D1": ("good", "mut_unicode_destroyed", "scanned"),
     "UND-03-D2": ("good", "mut_spaces_as_kerning", "untagged"),
-    "UND-03-D3": (None, None, "good"),          # ADR-0017: no ActualText in the fixtures; fail/pass cases in test_coherence_checks
-    "PER-09-D3": (None, None, "good"),          # one-column fixtures; cases in test_coherence_checks
+    "UND-03-D3": (None, None, "good"),
+    "PER-09-D3": (None, None, "good"),
     "PER-13-D3": ("good", None, "minimal"),
     "UND-04-D1": ("minimal", "good", None),
     "UND-07-D1": (None, "defects", "good"),
@@ -102,7 +100,7 @@ def test_every_d_rule_has_a_case():
 
 
 def test_detached_tree_is_not_tagged_content(evaluated):
-    """Regression (Test Files, 'ungetaggt'-Beispiel): StructTreeRoot ohne /K, Inhalt mit MCIDs, ParentTree verweist ins Leere."""
+    """Regression: StructTreeRoot ohne /K, Inhalt mit MCIDs, ParentTree verweist ins Leere."""
     rep = evaluated("mut_tree_detached")
     for rid in ("PER-06-D1", "PER-06-D3", "PER-03-D1"):
         assert rule(rep, rid).status == "fail", (rid, rule(rep, rid).status)
@@ -124,11 +122,11 @@ def test_no_rule_passes_without_running(evaluated):
             if r.status == "pass":
                 assert r.test_type == "D" and r.instances["pass"] > 0, r.rule_id
             if r.test_type == "S":
-                assert r.status in ("inconclusive", "not_applicable"), r.rule_id  # kein Modell -> nie pass
+                assert r.status in ("inconclusive", "not_applicable"), r.rule_id
 
 
 def test_rotated_text_flagged(tmp_path):
-    """Regression (Test Files, Titelblatt 'lehrreich'): rotierter Text wird erkannt, damit der OCR-Abgleich nicht fälschlich fail meldet."""
+    """Regression: rotierter Text wird erkannt, damit der OCR-Abgleich nicht fälschlich fail meldet."""
     from reportlab.pdfgen import canvas
     from pdfeval.facts import extract
     p = tmp_path / "rot.pdf"

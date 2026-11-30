@@ -1,0 +1,108 @@
+% Abschnitt "Parsing" (4.2.5) in einfacher Sprache, mit den Begriffen aus Abbildung 01_pdf_parsing (Label fig:parsing).
+% Stand des Codes: 2026-11-25 (adapters/parsing/pikepdf_parser.py 1.1, adapters/parsing/math_glyphs.py D75,
+% adapters/ocr/*). Die Abbildung wurde am selben Tag um Schritt 1 (D75) ergänzt.
+
+\subsubsection{Parsing}
+
+Before the framework can improve a document, it has to understand what it is dealing with. The parsing stage is this
+first look. It reads the PDF, takes stock of what is already there and what is missing, and stores the result in the
+intermediate representation, the \texttt{DocumentIR}, so that every later step works from the same picture of the
+document. In the engine, parsing consists of the step \texttt{parse}, carried out by the adapter
+\texttt{pikepdf\_parser} (class \texttt{PikePDFParser}), and the optional step \texttt{text\_recovery} for scanned
+pages. Figure~\ref{fig:parsing} shows both.
+
+\paragraph{Input.} The input is the uploaded file, \texttt{source.pdf}. The application service has already stored it
+as an immutable copy in content-addressed storage, under the name of its SHA-256 hash
+(\texttt{storage/sources/<sha256>.pdf}). This original is never changed. Whenever a step has to change the file, it
+writes a new \emph{working PDF}, and the following steps continue with that copy.
+
+\paragraph{Step 1: Correct TeX math fonts.} One problem cannot wait until later, because it would corrupt every text
+that is read afterwards. Some documents typeset with TeX contain mathematical fonts whose glyphs carry wrong names and
+wrong ToUnicode entries. (In a PDF, text is stored as glyph codes, not as characters; the \texttt{/ToUnicode} map is
+the table that translates these codes into Unicode characters.) In two documents of the test set, the glyph that draws
+an equals sign was named \texttt{/onequarter} and mapped to ``¼'', so a screen reader would read ``one quarter'' where
+the page shows ``=''. The glyph names cannot be used to fix this, because they are the source of the error. The parser
+therefore recognises these characters by their shape (decision D75). For every font whose name points to TeX or
+Computer Modern (TeX, CM, LMMath), it rasterises each glyph used in the document and compares it with the glyphs of
+Latin Modern Math, a freely licensed font with the same design and known Unicode values. The similarity measure is the
+overlap of the two filled areas (intersection over union, IoU). A ToUnicode entry is replaced only when the match is
+clear and the current value is obviously wrong; uncertain cases stay as they are. The corrections are written into the
+working copy \texttt{working\_fonts.pdf} before any text is read, and every change is recorded as a decision with its
+similarity score. Across 279 test PDFs, this step changed characters only in twelve excerpts typeset with TeX.
+
+\paragraph{Step 2: Open and identify.} The parser opens the file with pikepdf, a Python library based on qpdf that
+gives direct access to the objects inside a PDF. It records the SHA-256 hash, the PDF version, the number of pages,
+whether the file is encrypted and which program produced it. Password-protected files stop here with an error.
+
+\paragraph{Step 3: Read metadata and fonts.} The document-level information is kept in two places: the older document
+information dictionary (Info) and the XMP metadata, an XML block attached to the document catalog. From them the
+parser reads the title, the document language, the PDF/UA identifier \texttt{pdfuaid} (whether the file already claims
+conformance), the viewer setting \texttt{DisplayDocTitle} (whether a viewer shows the title instead of the file name)
+and whether bookmarks (outlines) exist. For every font it records the subtype (for example Type1, TrueType or Type0),
+whether the font program is embedded, whether a ToUnicode map exists and on which pages the font is used. A document
+can look perfect on screen and still be unreadable for a screen reader if fonts are not embedded or their ToUnicode
+maps are missing.
+
+\paragraph{Step 4: Read the existing structure tree.} Many PDFs are already tagged, at least in part. Tagging links the
+visible content to a logical structure in three places: the structure tree, which starts at the
+\texttt{StructTreeRoot} and contains elements such as \texttt{H1}, \texttt{P} or \texttt{Figure}; the marked-content
+identifiers (MCIDs), which label pieces of the page content; and the ParentTree, which maps every MCID back to its
+element. The parser reads the whole tree into \texttt{original\_elements} and resolves the MCIDs per page and via the
+ParentTree, so that every existing tag is connected to the content it describes.
+
+\paragraph{Step 5: Measure page features.} Next, the parser makes one grounded pass over every page with pdfminer.six.
+``Grounded'' means that pdfminer works on exactly the operators that pikepdf has read from the content stream, so every
+character found can be traced back to the operator that draws it. For each page the parser stores:
+\begin{itemize}
+  \item \texttt{char\_count}: the number of visible characters;
+  \item \texttt{invisible\_text\_chars}: characters in render mode~3, i.e. invisible text, as added by scanning
+        software;
+  \item \texttt{image\_coverage}: the share of the page covered by images;
+  \item \texttt{has\_existing\_mcids}: whether the page content already carries MCIDs;
+  \item the amount of text that lies outside any marked content.
+\end{itemize}
+
+\paragraph{Step 6: Classify pages.} From these features the parser decides which pages are scans. A page counts as
+scanned (\texttt{is\_scanned}) when images cover at least half of it (\texttt{image\_coverage} $\geq 0.5$) and it has
+fewer than ten visible characters. A scanned page needs OCR (\texttt{needs\_ocr}) when it also has fewer than ten
+invisible characters, that is, when no hidden text layer exists yet. This rule is a heuristic: a page with a large
+photo and only a few words can be classified as scanned.
+
+\paragraph{Step 7: Assess the existing tags.} An existing structure tree is only worth keeping if it can be trusted.
+The parser therefore sets \texttt{tagging.usable} only if all of the following checks pass:
+\begin{itemize}
+  \item the ParentTree maps every MCID back to its element;
+  \item no MCID in the content is missing from the tree, and no MCID of the tree is missing from the content;
+  \item at least 99\,\% of the pages with text carry MCIDs;
+  \item no visible glyph lies outside marked content;
+  \item structure elements exist;
+  \item every non-standard role has an entry in the RoleMap, which maps it to a standard type.
+\end{itemize}
+Every failed check is stored in \texttt{tagging.problems}. This judgement decides later whether the existing tree is
+kept and improved (the \texttt{preserve} path) or whether the structure is rebuilt.
+
+\paragraph{Step 8: Profile the document.} Finally, the observations are summarised in \texttt{profile.category}:
+\emph{born\_digital}, \emph{scanned}, \emph{mixed} or \emph{empty}.
+
+\paragraph{Text recovery.} If at least one page needs OCR, the optional step \texttt{text\_recovery} runs, and only on
+these pages, at 300\,dpi. It uses a chain of engines: RapidOCR with the PP-OCRv6 \emph{tiny} model first (decisions D47
+and D73), PaddleOCR as its fallback, then Tesseract~5 with German and English language data (\texttt{deu+eng}), which
+returns word boxes as TSV, and finally \texttt{none}, which leaves the page without text. If an engine is missing or
+crashes, the engine moves on to the next one and records this as a decision (\texttt{capability},
+\texttt{adapter\_crashed}), so a fallback is never silent. The OCR engines only deliver words and their boxes; pdfa11y
+writes the invisible text layer itself (\texttt{add\_text\_layer}):
+\begin{itemize}
+  \item it embeds a glyphless TrueType font as a Type0 font with Identity-H encoding, so the undefined glyph
+        \texttt{.notdef} is never used, and a ToUnicode map that maps every code 1:1 to its character;
+  \item each word is written in render mode~3 (invisible), with the font size equal to the box height; the operator
+        \texttt{Tz} stretches each word to the width of its box, and a real space follows every word;
+  \item the result is a new working PDF; the original page content stays untouched.
+\end{itemize}
+If no page needs OCR, the working PDF stays as it was after step~1.
+
+\paragraph{Result.} The output of the parsing stage is the \texttt{DocumentIR} (schema 1.3.0) together with the working
+PDF. The IR contains \texttt{source}, \texttt{metadata}, \texttt{fonts}, \texttt{pages} (size, rotation, page boxes,
+annotations and features), \texttt{tagging} (\texttt{usable} and \texttt{problems}), \texttt{profile} and
+\texttt{original\_elements}. These data drive the condition \texttt{needs\_ocr}, the router rules R0 (no text), R1
+(usable existing tags) and R3 (scanned pages) of the \texttt{auto} pipeline, and the \texttt{preserve} path, since only
+a usable tree can be preserved. The router later works on this inventory instead of analysing the document again.

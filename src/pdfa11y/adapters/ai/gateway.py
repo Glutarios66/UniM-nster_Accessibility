@@ -1,23 +1,3 @@
-"""AI provider gateway: role-based configuration, consent, validation, accounting.
-
-Roles are configured independently (remediation and evaluation must be able to
-use different models):
-
-=================  ==============================  ===========================
-role               provider env                    model env
-=================  ==============================  ===========================
-llm                PDFA11Y_LLM_PROVIDER            PDFA11Y_LLM_MODEL
-vlm                PDFA11Y_VLM_PROVIDER            PDFA11Y_VLM_MODEL
-=================  ==============================  ===========================
-
-Providers: ``anthropic`` (remote), ``unigpt`` (remote, Uni Münster), ``openai`` / ``gemini`` (remote, commercial),
-``ollama`` (local),
-``litellm`` (a LiteLLM proxy in front of any of these; local/remote per model, see litellm_provider), ``none``.  Remote
-providers additionally require ``PDFA11Y_ALLOW_EXTERNAL_AI=true`` because
-document content would leave the machine.  Document text is never logged; the
-ledger stores prompt hashes, content hashes, token usage, cost and latency.
-"""
-
 from __future__ import annotations
 
 import logging
@@ -55,9 +35,8 @@ def _role_config(role: str) -> dict[str, Any]:
             "max_retries": int(os.environ.get("PDFA11Y_AI_MAX_RETRIES", "3"))}
 
 
-# Providers for which REST API users may supply their own key (X-AI-Key); key variable and default model.
-# The key is used for the remediation roles llm and vlm only; the evaluator roles keep the server configuration,
-# so the judge stays independent of the generating model.
+# providers for which REST API clients may send their own key (X-AI-Key): key variable and default model.
+# Only the remediation roles use it; the evaluator keeps the server configuration.
 BYOK_PROVIDERS = {"openai": ("OPENAI_API_KEY", "gpt-5.5"), "anthropic": ("ANTHROPIC_API_KEY", "claude-opus-5-5"),
                   "gemini": ("GEMINI_API_KEY", "gemini-3.5-flash")}
 
@@ -155,9 +134,15 @@ class AIGateway:
             usd += e.get("cost_usd") or 0
         return {"credits": credits, "usd": usd}
 
-    def _check_budget(self) -> None:
+    def _check_budget(self, pending: Optional[dict] = None) -> None:
         caps = {"credits": os.environ.get("PDFA11Y_MAX_CREDITS"), "usd": os.environ.get("PDFA11Y_MAX_COST_USD")}
         spent = self.spent()
+        if pending:
+            u = pending.get("usage") or {}
+            spent["credits"] += max(u.get("credits") or 0, u.get("unigpt_reported_cost") or 0)
+            if u.get("proxy_cost_unit") == "credits":
+                spent["credits"] += u.get("proxy_cost") or 0
+            spent["usd"] += pending.get("cost_usd") or 0
         for unit, cap in caps.items():
             if cap not in (None, "") and spent[unit] >= float(cap):
                 raise AIBudgetExceeded(f"budget reached: {spent[unit]:.4f} of {float(cap):.4f} {unit} "
@@ -173,30 +158,52 @@ class AIGateway:
         attempt_req = req
         try:
             for attempt in range(2):
-                resp = p.generate_json(attempt_req)
-                if attempt:  # a second attempt adds to the first: time, tokens and cost of both are spent (D45)
-                    resp.latency_s = round((entry.get("latency_s") or 0) + (resp.latency_s or 0), 3)
-                    resp.usage = _add_usage(entry.get("usage") or {}, resp.usage or {})
-                    if entry.get("cost_usd") is not None or resp.cost_usd is not None:
-                        resp.cost_usd = (entry.get("cost_usd") or 0) + (resp.cost_usd or 0)
-                entry.update({"latency_s": resp.latency_s, "usage": resp.usage, "cost_usd": resp.cost_usd,
-                              "params": resp.params, "request_id": resp.request_id, "served_by": resp.served_by,
-                              "stop_reason": resp.stop_reason, "attempts": attempt + 1})
+                if attempt:
+                    # The current entry is appended only in finally; include its failed
+                    # first response in the budget before sending a correction request.
+                    self._check_budget(pending=entry)
+                invalid = None
+                schema_error = None
+                resp = None
                 try:
-                    parsed = model_cls.model_validate(resp.data)
-                    entry["status"] = "ok"
-                    return parsed, resp
-                except ValidationError as exc:
-                    entry["validation_error"] = str(exc)[:300]
-                    attempt_req = AIRequest(purpose=req.purpose, system=req.system, schema=req.schema, images=req.images,
-                                            max_tokens=req.max_tokens, prompt_version=req.prompt_version,
-                                            user_text=req.user_text + "\n\nYour previous answer violated the schema: "
-                                            + str(exc)[:500] + "\nReturn a corrected JSON object only.")
-            raise AIOutputInvalid(f"schema validation failed twice: {entry.get('validation_error')}")
+                    resp = p.generate_json(attempt_req)
+                except AIOutputInvalid as exc:
+                    invalid, resp = exc, exc.response
+                if resp is not None:
+                    if attempt:
+                        resp.latency_s = round((entry.get("latency_s") or 0) + (resp.latency_s or 0), 3)
+                        resp.usage = _add_usage(entry.get("usage") or {}, resp.usage or {})
+                        if entry.get("cost_usd") is not None or resp.cost_usd is not None:
+                            resp.cost_usd = (entry.get("cost_usd") or 0) + (resp.cost_usd or 0)
+                    entry.update({"latency_s": resp.latency_s, "usage": resp.usage, "cost_usd": resp.cost_usd,
+                                  "params": resp.params, "request_id": resp.request_id, "served_by": resp.served_by,
+                                  "stop_reason": resp.stop_reason})
+                entry["attempts"] = attempt + 1
+                if invalid is None:
+                    try:
+                        parsed = model_cls.model_validate(resp.data)
+                        entry["status"] = "ok"
+                        return parsed, resp
+                    except ValidationError as exc:
+                        # Include field paths and error types, never document values.
+                        detail = "; ".join(f"{'.'.join(map(str, e['loc']))}: {e['type']}"
+                                           for e in exc.errors(include_input=False))[:500]
+                        invalid = AIOutputInvalid("schema validation failed: " + detail)
+                        schema_error = str(exc)[:500]
+                entry["validation_error"] = str(invalid)[:300]
+                if not invalid.retryable or resp is None or attempt == 1:
+                    raise invalid
+                correction = ("Your previous answer violated the schema: " + schema_error
+                              + "\nReturn a corrected JSON object only." if schema_error is not None else
+                              "Your previous answer was invalid: " + str(invalid)[:500]
+                              + "\nReturn a complete corrected JSON object only.")
+                attempt_req = AIRequest(purpose=req.purpose, system=req.system, schema=req.schema, images=req.images,
+                                        max_tokens=req.max_tokens, prompt_version=req.prompt_version,
+                                        user_text=req.user_text + "\n\n" + correction)
         except AIError as exc:
             from pdfa11y.infrastructure.secrets import redact
             msg = redact(str(exc))
-            exc.args = (msg,)  # the redacted text also reaches the IR issues of the calling adapter
+            exc.args = (msg,)
             entry["status"] = type(exc).__name__
             entry["error"] = msg[:300]
             raise
@@ -208,7 +215,7 @@ class AIGateway:
     def totals(self) -> dict[str, Any]:
         tin = sum((e.get("usage") or {}).get("input_tokens", 0) for e in self.ledger)
         tout = sum((e.get("usage") or {}).get("output_tokens", 0) for e in self.ledger)
-        cost = sum(e.get("cost_usd") or 0 for e in self.ledger)  # LiteLLM: as reported by the proxy
+        cost = sum(e.get("cost_usd") or 0 for e in self.ledger)
         credits = sum((e.get("usage") or {}).get("credits") or 0 for e in self.ledger)
         reported = sum((e.get("usage") or {}).get("unigpt_reported_cost") or 0 for e in self.ledger)
         proxy: dict[str, float] = {}

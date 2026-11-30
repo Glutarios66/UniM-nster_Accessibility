@@ -1,0 +1,25 @@
+name: e25_hybrid_no_tables
+version: "1"
+strategy: hybrid
+description: >
+  E25 ablation (2026-11-26): hybrid with one change: no LLM table structure (genai_tables removed).
+steps:
+  - {stage: parse, adapter: pikepdf_parser}
+  - {stage: text_recovery, adapter: rapidocr, when: needs_ocr, fallback: [paddleocr, tesseract_ocr, none], params: {dpi: 300, lang: deu+eng, model_size: tiny}}
+  - {stage: layout, adapter: pdfminer_grounded}
+  - {stage: structure, adapter: llm_refine, params: {min_role_confidence: 0.7, sections: true}}
+  - {stage: structure, adapter: tableformer_tables, optional: true}
+  - {stage: enrich, adapter: rule_semantics}
+  - {stage: enrich, adapter: genai_title, optional: true}
+  - {stage: enrich, adapter: contrast_repair, optional: true}
+  - {stage: enrich, adapter: formula_recognition, optional: true, when: maybe_formulas, params: {recognizer: vlm, cross_check: false}}
+  - {stage: enrich, adapter: genai_alt_text, optional: true, when: has_figures}
+  - {stage: enrich, adapter: genai_long_description, optional: true, when: has_figures}
+  - {stage: enrich, adapter: navigation_links, optional: true}
+  - {stage: enrich, adapter: strikethrough, optional: true}
+  - {stage: enrich, adapter: word_spaces, optional: true}
+  - {stage: write, adapter: pikepdf_struct_writer, params: {mode: rebuild}}
+  - {stage: write, adapter: conformance_gate}
+  - {stage: validate, adapter: structural_checks}
+  - {stage: validate, adapter: verapdf, optional: true}
+  - {stage: validate, adapter: ground_truth, optional: true}

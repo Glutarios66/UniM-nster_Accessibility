@@ -1,5 +1,3 @@
-"""Seitenrendering (pypdfium2) mit Cache; Koordinatenumrechnung PDF -> Bild."""
-
 from __future__ import annotations
 
 import io
@@ -74,7 +72,7 @@ def dominant_color(pixels: np.ndarray) -> tuple[float, float, float]:
     keys = flat[:, 0] * 1024 + flat[:, 1] * 32 + flat[:, 2]
     vals, counts = np.unique(keys, return_counts=True)
     k = int(vals[np.argmax(counts)])
-    m = raw[keys == k].mean(axis=0) / 255.0  # Mittel der echten Pixel des dominanten Bins (keine Bin-Mitte)
+    m = raw[keys == k].mean(axis=0) / 255.0
     return (float(m[0]), float(m[1]), float(m[2]))
 
 

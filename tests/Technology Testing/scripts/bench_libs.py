@@ -1,9 +1,3 @@
-"""Technology test T1-T5 (library level): parsing, text extraction, OCR, language detection, rendering.
-
-Run (isolated environment, project untouched): see run_all.sh. Writes results/T1..T5_*.json.
-Test protocol: ../PROTOKOLL.md (test IDs, metrics, reference, decision rule).
-"""
-
 from __future__ import annotations
 
 import io
@@ -23,7 +17,7 @@ OUT = Path(__file__).resolve().parents[1] / "results"
 DOCS = {"Erstsemester": ROOT / "Test Files" / "Informationen für Erstsemester.pdf",
         "gesamtmitdb2518": ROOT / "Test Files" / "gesamtmitdb2518.pdf"}
 SAMPLE_PAGES = {"Erstsemester": [0, 7, 15, 23, 31], "gesamtmitdb2518": [0, 1, 2, 3]}
-TESSDATA = os.environ.get("BENCH_TESSDATA")  # folder with deu + eng traineddata
+TESSDATA = os.environ.get("BENCH_TESSDATA")
 WORD = re.compile(r"\w+", re.U)
 REPEATS = 3
 
@@ -58,11 +52,6 @@ def save(name: str, data) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / name).write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
     print("->", OUT / name)
-
-
-# ---------------------------------------------------------------------------
-# T1 parsing
-# ---------------------------------------------------------------------------
 
 
 def t1_parsing():
@@ -115,11 +104,6 @@ def t1_parsing():
     save("T1_parsing.json", res)
 
 
-# ---------------------------------------------------------------------------
-# rendering helper + Apple Vision OCR (reference for T2)
-# ---------------------------------------------------------------------------
-
-
 def render(path, pi, dpi=200):
     import pypdfium2 as pdfium
     doc = pdfium.PdfDocument(str(path))
@@ -145,11 +129,6 @@ def tesseract_ocr(img, lang) -> str:
     r = subprocess.run(["tesseract", "stdin", "stdout", "-l", lang, "--psm", "3"], input=buf.getvalue(),
                        capture_output=True, timeout=300, env=env)
     return r.stdout.decode("utf-8", "replace")
-
-
-# ---------------------------------------------------------------------------
-# T2 text extraction
-# ---------------------------------------------------------------------------
 
 
 def extractors():
@@ -196,7 +175,7 @@ def t2_text():
     res = {"reference": "Apple Vision OCR (ocrmac, accurate, de-DE/en-US) of the page rendered at 200 dpi", "docs": {}}
     refs = {}
     cached = OUT / "T2_reference_ocr.json"
-    if cached.exists():  # the reference is computed once and kept with the results
+    if cached.exists():
         refs = {(k.split("#")[0], int(k.split("#")[1])): v for k, v in json.loads(cached.read_text(encoding="utf-8")).items()}
     for doc, path in DOCS.items():
         for pi in SAMPLE_PAGES[doc]:
@@ -237,11 +216,6 @@ def t2_text():
     save("T2_text_extraction.json", res)
 
 
-# ---------------------------------------------------------------------------
-# T3 OCR (ground truth: the PDF text layer of born-digital pages)
-# ---------------------------------------------------------------------------
-
-
 def t3_ocr():
     from pdfminer.high_level import extract_text
     engines = {"Tesseract 5.5 (eng)": lambda img: tesseract_ocr(img, "eng"),
@@ -272,11 +246,6 @@ def _umlauts(pred, gt):
     g = Counter(w for w in gt if re.search(r"[äöüß]", w))
     p = Counter(pred)
     return [sum(min(c, p[w]) for w, c in g.items()), sum(g.values())]
-
-
-# ---------------------------------------------------------------------------
-# T4 language detection
-# ---------------------------------------------------------------------------
 
 
 def t4_segments():
@@ -377,11 +346,6 @@ def t4_language():
                                   "time_ms_per_segment": round(dt / max(1, len(segs)) * 1000, 3),
                                   "errors": [r for r in scored if r["pred"] != r["gold"]]}
     save("T4_language.json", res)
-
-
-# ---------------------------------------------------------------------------
-# T5 rendering
-# ---------------------------------------------------------------------------
 
 
 def t5_render():

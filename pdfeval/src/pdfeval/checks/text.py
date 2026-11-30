@@ -1,5 +1,3 @@
-"""Text-, Sprach-, Kontrast- und Farbprüfungen (PER-16 Orientierung, PER-17, PER-18, PER-19, UND-01, UND-03, UND-04)."""
-
 from __future__ import annotations
 
 import random
@@ -76,7 +74,6 @@ def text_layer_present(ctx: CheckContext, rule) -> list[Finding]:
             continue
         n = sum(1 for g in p.glyphs if g.text.strip())
         if n < 10 and _blank_page(ctx, p.index):
-            # v1.1.0: a scanned empty page (back side, a few specks) has no text to recognise; no text layer is right
             out.append(Finding("not_applicable", f"Bildanteil {p.image_coverage:.0%}, leere Seite (kein sichtbarer "
                                "Inhalt): keine Textschicht nötig", M_R, page=p.index))
             continue
@@ -88,7 +85,7 @@ def text_layer_present(ctx: CheckContext, rule) -> list[Finding]:
     return out
 
 
-BLANK_DARK_SHARE = 0.0005  # share of dark pixels (grey < 160) below which a rendered page counts as empty
+BLANK_DARK_SHARE = 0.0005
 
 
 def _blank_page(ctx: CheckContext, index: int) -> bool:
@@ -123,8 +120,6 @@ def text_matches_image(ctx: CheckContext, rule) -> list[Finding]:
     thr = ctx.thresholds["ocr_word_match"]
     out = []
     for pi in sample:
-        # ADR-0023: Tesseract lässt durchgestrichene Zeilen aus; sie stehen sichtbar auf der Seite und werden nicht
-        # verglichen (eigene Erkennung im Seitenbild, unabhängig von der Auszeichnung im PDF)
         struck = _struck_lines(ctx, pi)
         extracted = set(_norm_words(" ".join(l.text for i, l in enumerate(ctx.facts.pages[pi].lines)
                                              if i not in struck)))
@@ -155,8 +150,8 @@ def text_matches_image(ctx: CheckContext, rule) -> list[Finding]:
 
 
 STRIKE_SCALE = 150 / 72
-STRIKE_MIN_RUN = 8.0  # längster Strich in einer Pixelzeile, in Zeilenhöhen
-STRIKE_MIN_SHARE = 0.5  # ... und mindestens dieser Anteil der Zeilenbreite
+STRIKE_MIN_RUN = 8.0
+STRIKE_MIN_SHARE = 0.5
 
 
 def _ink_runs(row: np.ndarray, gap: int) -> list[tuple[int, int]]:
@@ -171,13 +166,6 @@ def _ink_runs(row: np.ndarray, gap: int) -> list[tuple[int, int]]:
 
 
 def _struck_lines(ctx: CheckContext, pi: int) -> set[int]:
-    """ADR-0023: Indizes der durchgestrichenen Zeilen einer Seite. Eine Zeile gilt als durchgestrichen, wenn eine
-    Pixelzeile im mittleren Band (30-75 % der Zeilenhöhe von oben) einen dunklen Lauf von mindestens STRIKE_MIN_RUN
-    Zeilenhöhen hat (Lücken bis 1/10 der Zeilenhöhe) und die Läufe ab 3 Zeilenhöhen in den Pixelzeilen nahe diesem
-    Lauf (ein gescannter Strich ist leicht schräg) zusammen STRIKE_MIN_SHARE der Zeilenbreite abdecken. Buchstaben ohne
-    Strich sind durch helle Lücken getrennt (Mietvertrag.pdf, 150 dpi: höchstens 6 Zeilenhöhen). Zeilen mit dunklem
-    Rand oben/unten (weiße Schrift auf Balken) zählen nicht. Ein Lauf zählt nur, wenn er eine Wortlücke überbrückt
-    (Glyphenabstand >= 1 pt): die Buchstaben eines langen fetten Worts können zu einem langen Lauf verschmelzen."""
     p = ctx.facts.pages[pi]
     if p.rotation % 360:
         return set()
@@ -366,16 +354,6 @@ def _replacement_owner(ctx: CheckContext, page: int, mcid) -> Optional[int]:
 
 @check("word_breaks_content_order")
 def word_breaks_content_order(ctx: CheckContext, rule) -> list[Finding]:
-    """Word gaps inside a line that exist only geometrically (no space character in the content).
-
-    Readers that follow the characters (instead of inferring spaces from glyph positions) glue such words together.
-    A gap counts as a word gap when two consecutive glyphs of the same block element sit on the same baseline at least
-    0.25 em apart (pdfeval's own text extraction inserts a space from 0.15 em). Letter-spaced runs (wide gaps before
-    and after) and line ends are not counted.
-
-    Since rule version 1.1.0 (ADR-0016) a gap is not counted as missing when both glyphs lie under the same structure
-    element whose /ActualText contains spaces, or under the same Formula/Figure with /Alt: readers get that text
-    instead of the glyphs."""
     total = missing = covered = 0
     examples: list[str] = []
     for p in ctx.facts.pages:
@@ -403,13 +381,13 @@ def word_breaks_content_order(ctx: CheckContext, rule) -> list[Finding]:
             prev_w = gaps[k - 1][2] if k > 1 and gaps[k - 1][0] else None
             next_w = gaps[k + 1][2] if k + 1 < len(gaps) and gaps[k + 1][0] else None
             if prev_w is not None and next_w is not None:
-                continue  # letter-spaced text: every glyph is set apart
+                continue
             if a.mcid != b.mcid and _block_owner(ctx, p.index, a.mcid) != _block_owner(ctx, p.index, b.mcid):
-                continue  # different blocks: a reader separates them anyway
+                continue
             owner = _replacement_owner(ctx, p.index, a.mcid)
             if owner is not None and owner == _replacement_owner(ctx, p.index, b.mcid):
                 covered += 1
-                continue  # both glyphs under one ActualText with spaces, or one Formula/Figure with /Alt
+                continue
             missing += 1
             if len(examples) < 8:
                 ia, ib = vis[k - 1][0], vis[k][0]
@@ -439,7 +417,7 @@ def abbreviations_expanded(ctx: CheckContext, rule) -> list[Finding]:
     for l in lines:
         letters = [c for c in l if c.isalpha()]
         if letters and sum(c.isupper() for c in letters) / len(letters) > 0.8:
-            continue  # all-caps line (heading style), not abbreviation usage
+            continue
         for m in ABBR.findall(l):
             core = m.rstrip("s") if m.endswith("s") and m[:-1].isupper() else m
             if not ROMAN.match(core) and not core.isdigit():
@@ -543,7 +521,7 @@ def nontext_contrast(ctx: CheckContext, rule) -> list[Finding]:
             bg = dominant_color(ring.reshape(-1, 1, 3))
             ratio = contrast_ratio(color, bg)
             ok = ratio + 1e-9 >= th["contrast_nontext"]
-            # WCAG 1.4.11 gilt nur für Grafikteile, die zum Verständnis nötig sind – das ist nicht deterministisch entscheidbar
+            # WCAG 1.4.11 gilt nur für zum Verständnis nötige Grafikteile: nicht deterministisch entscheidbar
             out.append(Finding("pass" if ok else "inconclusive",
                                f"Grafikkontrast {ratio:.2f}:1 (Schwelle {th['contrast_nontext']}:1)" +
                                ("" if ok else "; ob dieser Grafikteil zum Verständnis nötig ist, ist manuell zu prüfen"), M_R,
@@ -587,11 +565,9 @@ def color_only_candidates(ctx: CheckContext, rule) -> list[Finding]:
     body = ctx.body_size()
     out = []
     for p in ctx.facts.pages:
-        page_bg = None  # v1.1.0 (ADR-0026): Hintergrund der Seite, nur bei Bedarf gerendert
+        page_bg = None
         links = [a.rect for a in p.annots if a.subtype == "Link"]
         underlines = [x.bbox for x in p.paints if x.kind == "path" and (x.bbox[3] - x.bbox[1]) < 1.5]
-        # v1.1.0 (ADR-0026): die häufigste Schriftfarbe der Seite ist deren Grundfarbe (weiße Schrift auf einer
-        # farbigen Titelseite), keine Hervorhebung
         pc = Counter(g.color for g in p.glyphs if g.text.strip() and g.render_mode not in (3, 7) and not g.artifact)
         page_color = pc.most_common(1)[0][0] if pc else None
         for r in _runs(p):
@@ -613,8 +589,6 @@ def color_only_candidates(ctx: CheckContext, rule) -> list[Finding]:
             if any(u[1] <= bb[1] + 2 and u[1] >= bb[1] - 3 and u[0] < bb[2] and u[2] > bb[0] for u in underlines):
                 cues.append("Unterstreichung")
             if not cues:
-                # v1.1.0 (ADR-0026): Text auf eigener farbiger Fläche (Kasten, Balken, Bild) ist durch die Fläche
-                # abgesetzt, nicht nur durch die Schriftfarbe (weiße Schrift auf Kästen, Erstsemester-Broschüre)
                 if page_bg is None:
                     page_bg = _page_background(ctx, p.index)
                 if page_bg is not None and _own_background(ctx, p, bb, page_bg):
@@ -648,7 +622,6 @@ def orientation_not_forced(ctx: CheckContext, rule) -> list[Finding]:
     return out
 
 
-# --- ADR-0017: /ActualText of a text block must reproduce its glyphs ------------------------------------------------
 TEXT_BLOCK_ROLES = {"P", "H", "H1", "H2", "H3", "H4", "H5", "H6", "LBody", "Lbl", "Caption", "TD", "TH", "TOCI",
                     "BlockQuote"}
 
@@ -660,9 +633,8 @@ def _bare(s: str) -> str:
 
 @check("actual_text_matches_content")
 def actual_text_matches_content(ctx: CheckContext, rule) -> list[Finding]:
-    """An /ActualText on a text block replaces its glyphs for readers. It may add spaces, join hyphenated words or
-    resolve ligatures, but it must not drop, add or reorder characters (e.g. letters of a neighbouring column or a
-    rotated margin label pulled into the block)."""
+    """An /ActualText may add spaces, join hyphenated words or resolve ligatures, but must not drop, add or reorder
+    characters."""
     out = []
     for e in ctx.facts.elems:
         if not e.actual_text or ctx.role(e) not in TEXT_BLOCK_ROLES:

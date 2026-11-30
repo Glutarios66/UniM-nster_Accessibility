@@ -1,5 +1,3 @@
-"""Evaluationslauf für ein PDF (deterministisch + optional GenAI) und Mehrfachläufe."""
-
 from __future__ import annotations
 
 import hashlib
@@ -16,7 +14,7 @@ from typing import Any, Optional
 from pdfeval import __version__
 from pdfeval.catalog import Catalog, ScoringConfig, default_catalog, load_scoring, load_verapdf_mapping
 from pdfeval.checks import base as checks_base
-from pdfeval.checks import content, interactive, structure, text  # noqa: F401  (register implementations)
+from pdfeval.checks import content, interactive, structure, text  # noqa: F401
 from pdfeval.facts import extract
 from pdfeval.integrity import check_integrity
 from pdfeval.render import Renderer, pdfium_version
@@ -41,10 +39,10 @@ def standard_for(pdf_version: str, requested: str = "auto") -> str:
     return "ua2" if str(pdf_version or "").startswith("2") else "ua1"
 
 
-# Tiefe der GenAI-Bewertung (Lauf 0 ist in allen Tiefen derselbe Cache-Eintrag; tiefere Läufe ergänzen nur):
+# Tiefe der GenAI-Bewertung (Lauf 0 ist in allen Tiefen derselbe Cache-Eintrag):
 #   quick = 1 Lauf je Item, höchstens sampling.max_items_quick Items je Regel;
-#   deep  = adaptiv: 1 Lauf, bis zu 3 nur bei Urteilen an der Bestehensgrenze oder niedriger Konfidenz;
-#   full  = 3 Läufe je Item (feste Wiederholung, Verhalten von deep bis config 1.1.0; für Validierungen).
+#   deep  = adaptiv, bis zu 3 Läufe nur an der Bestehensgrenze oder bei niedriger Konfidenz;
+#   full  = 3 Läufe je Item (für Validierungen).
 SEMANTIC_DEPTHS: dict[str, dict] = {"quick": {"repeats": 1}, "deep": {"repeat_policy": "adaptive"},
                                     "full": {"repeat_policy": "fixed"}}
 QUICK_LIMITATION = ("Schnelldurchlauf (--depth quick): 1 GenAI-Lauf je Item und eine kleinere Stichprobe je Regel; die "
@@ -197,7 +195,7 @@ def evaluate(pdf: Path, original: Optional[Path] = None, *, provider: Optional[s
     ctx = checks_base.CheckContext(facts=facts, thresholds=cfg.thresholds, sampling=cfg.sampling,
                                    verapdf={"results": vres, "mapped": mapped, "scoring_profiles": scoring_profiles} if vres else None,
                                    renderer=renderer, standard=std)
-    # --- GenAI provider ----------------------------------------------------
+    # GenAI provider
     reason = None
     try:
         prov = build_provider(provider, model)
@@ -224,7 +222,7 @@ def evaluate(pdf: Path, original: Optional[Path] = None, *, provider: Optional[s
                                    "max_items_default": cfg.sampling["max_items_default"]},
                             cache_dir or Path(os.environ.get("PDFEVAL_CACHE_DIR", ".pdfeval-cache")) / "semantic",
                             cfg.sampling["seed"], generator_model, reason)
-    # --- phase 1: deterministic rules (all requirements) ----------------------------------------------------
+    # phase 1: deterministic rules (all requirements)
     d_results: dict[str, RuleResult] = {}
     cat_rule = {x.rule_id: x for x in cat.rules}
     for req in cat.requirements:
@@ -237,21 +235,21 @@ def evaluate(pdf: Path, original: Optional[Path] = None, *, provider: Optional[s
                 continue
             try:
                 d_results[rule.rule_id] = _rule_result(rule, fn(ctx, rule))
-            except Exception as exc:  # Werkzeugfehler -> inconclusive, nie pass
+            except Exception as exc:
                 log.exception("rule %s failed", rule.rule_id)
                 d_results[rule.rule_id] = _rule_result(rule, [], error=f"{type(exc).__name__}: {exc}")
-    # --- integrity (before GenAI: it can cap Q) ---------------------------------------------------------------
+    # integrity (before GenAI: it can cap Q)
     if original is not None:
         integ = check_integrity(extract(original), facts, cfg.integrity)
         integ["original"] = Path(original).name
     else:
         integ = {"performed": False, "status": "not_performed", "reason": "kein Original übergeben"}
-    # --- phase 2: does S still matter for Q? ------------------------------------------------------------------
+    # phase 2: does S still matter for Q?
     skip_reason = None
     if prov is not None and not (semantic_when_capped if semantic_when_capped is not None
                                  else not cfg.semantic.get("skip_when_q_capped", True)):
         skip_reason = _q_fixed_without_s(cat, cfg, d_results, integ["status"] == "integrity_failed")
-    # --- phase 3: semantic rules, results in catalogue order --------------------------------------------------
+    # phase 3: semantic rules, results in catalogue order
     req_results: list[RequirementResult] = []
     rows = []
     manual: list[dict[str, Any]] = []
@@ -285,7 +283,7 @@ def evaluate(pdf: Path, original: Optional[Path] = None, *, provider: Optional[s
         for r in rr:
             r.evidence_class = evidence_class(r)
         by_id = {r.rule_id: r for r in rr}
-        for r in rr:  # ADR-0026: offene Kandidaten einer D-Regel, die die zuständige S-Regel konklusiv beurteilt hat
+        for r in rr:
             target = by_id.get(getattr(cat_rule.get(r.rule_id), "resolved_by", None) or "")
             if r.status == "inconclusive" and target is not None and target.status in ("pass", "fail"):
                 r.resolved_by = target.rule_id
@@ -305,7 +303,7 @@ def evaluate(pdf: Path, original: Optional[Path] = None, *, provider: Optional[s
         rows.append({"id": req.id, "tier": req.tier, "blocker": req.blocker, "report_only": req.report_only, **agg,
                      "rules": rule_rows})
     scores = compute(rows, cfg, integrity_failed=integ["status"] == "integrity_failed", s_skipped=bool(skip_reason))
-    for q in req_results:  # ADR-0014: Urteil je Anforderung (met / minor / not_met)
+    for q in req_results:
         q.assessment = scores["assessments"].get(q.id)
     scores.pop("assessments", None)
     scores["S_basis"] = _s_basis(req_results)
@@ -406,7 +404,7 @@ def _navigation(facts, ctx) -> dict[str, Any]:
     from pdfeval.navigation import navigation_profile
     try:
         return navigation_profile(facts, ctx.role)
-    except Exception as exc:  # Messfehler dürfen die Evaluation nicht abbrechen – sichtbar melden
+    except Exception as exc:
         log.exception("navigation profile failed")
         return {"informative": True, "error": f"{type(exc).__name__}: {exc}"}
 

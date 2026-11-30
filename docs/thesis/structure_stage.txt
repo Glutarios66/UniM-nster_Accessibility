@@ -1,0 +1,113 @@
+% Abschnitt "Document Structure Analysis" (4.2.5). Stand des Codes: 2026-11-25 (adapters/structure/rule_based.py,
+% existing_tags.py, tableformer.py, adapters/ai/stage_adapters.py (llm_refine), adapters/ai/tables.py; D31, D44, D48,
+% D51, D54, D55, D58, D59, D64, D68, D69, D72, D74, D77). Verweist auf Abbildung 03a (Label fig:structure-rules) und
+% 03b (Label fig:structure-strategies).
+
+\subsubsection{Document Structure Analysis}
+
+The layout stage knows where every word lies, but not what it is. A large bold line could be a heading, a decorative
+quotation or a key figure in an info box; a short indented line could be a list item or simply the first line of a
+paragraph. The structure analysis interprets the extracted layout as a logical document structure: it decides which
+content forms headings, paragraphs, lists, tables, figures, captions, footnotes and tables of contents, which content
+is decoration, and in which order everything should be read. Its input is the IR of the layout stage with its spans,
+lines, graphics and regions, and its result is a tree of structure elements in the IR. The PDF itself is not changed
+in this stage; the tree is only written into the file by the writer later.
+
+The framework offers several strategies for this stage, and the pipeline configuration decides which one is used
+(Figure~\ref{fig:structure-strategies}). All strategies work on the same input and produce the same kind of element
+tree, so they are interchangeable. The default is a rule-based analysis; the other strategies either keep an existing
+tree, add a language model to the rules, or take the structure from an external tool for comparison. Generative AI
+is used in this stage only in the pipeline \texttt{hybrid}, and only to review and complete the result of the rules,
+never to produce the structure on its own. All other pipelines analyse the structure without generative AI.
+
+\paragraph{Rule-based analysis.} The adapter \texttt{rule\_based} is the default in the pipelines \texttt{baseline},
+\texttt{baseline\_title} and \texttt{figures} and the basis of \texttt{hybrid} (Figure~\ref{fig:structure-rules}). It
+works with heuristics, that is, with explicit rules based on properties such as font size, weight, position,
+indentation and numbering patterns. It proceeds in a fixed sequence.
+
+First, it separates content that is not part of the reading text and marks it as an \emph{artifact}. Artifacts stay
+visible on the page but are skipped by screen readers. Typical cases are running headers and footers, page numbers,
+margin graphics, repeated images and background shadings. A line in the top or bottom 7\,\% of the page counts as a
+running header or footer if it repeats on at least two pages or looks like a page number (\texttt{Pagination}
+artifact). Further rules cover a single ``title plus page number'' line (D58), running heads whose title and page
+number are two separate lines on one baseline or that only name the authors (D64), and heads such as ``6 chapter 1''
+(D69). Content drawn completely outside the visible page area also becomes an artifact (D51).
+
+Next, the analysis looks for tables and figures. Tables are recognised by their drawn grid lines (pdfplumber, lines
+strategy), including cells that span several rows or columns; the first row becomes the header row if all its cells
+are bold or it has a coloured background. Grids that are mostly empty and contain only numbers are charts, not tables
+(D54). Figures are raster images that cover more than 0.4\,\% of the page and clusters of vector graphics with at least
+four paths; a cluster may absorb at most 150 characters of text, so that body text stays readable. An equation drawn
+as outlines instead of text also becomes a figure, which later makes it a candidate for formula recognition (D59).
+
+The remaining lines are then grouped into blocks and classified:
+\begin{itemize}
+  \item \textbf{Headings:} at most three lines and 160 characters, with a font at least 1.12 times the size of the body
+        text, or almost completely bold text without a sentence ending. Heading levels are derived from size and weight,
+        with numbering depth (``2.1.3'') as tie-breaker, and then normalised so that the first heading is H1 and no level
+        is skipped (D48). Some candidates are explicitly excluded: runs of key figures such as ``2.260 Studierende''
+        and lines that only contain an e-mail or web address (D68), as well as blocks with fewer than two letters
+        (D77).
+  \item \textbf{List items:} lines starting with a bullet, an enumerator (``1.'', ``a)'') or a bare number. The
+        nesting level follows the horizontal position of the marker; items of a centred list stay one list (D68). The
+        numbering type is decided from all labels of a list, so that ``c.'' after a page break is read as a letter and
+        not as a Roman numeral (D74).
+  \item \textbf{Captions:} lines such as ``Figure 3'', ``Abbildung 3'' or ``Tabelle 2''.
+  \item \textbf{Table of contents entries:} lines with dot leaders and a page number, or lines that start with a page
+        number and carry a link, at least three of them.
+\end{itemize}
+Paragraphs that are split across columns or pages are merged, and an indented first line starts a new paragraph in
+documents without paragraph spacing (D68). Captions are associated with the nearest figure or table, also when they
+stand beside it (D69). Small numbered paragraphs in the footnote area become footnotes (\texttt{Note}) with the number
+as label (\texttt{Lbl}) and are placed after the running text of their page (D55, D68).
+
+From these blocks the analysis builds the tree: a \texttt{Sect} for each heading with its content, lists as
+\texttt{L} with \texttt{LI}, \texttt{Lbl} and \texttt{LBody}, tables as \texttt{Table} with \texttt{TR},
+\texttt{TH} and \texttt{TD}, and tables of contents as \texttt{TOC} with \texttt{TOCI}. Link annotations become
+\texttt{Link} elements over the words they cover. Finally, every remaining piece of content is attached to an element,
+and the reading order is fixed. Every element carries its provenance (\texttt{rule:<name>}) and the evidence behind the
+decision, so that a wrong tag can always be traced back to the rule that produced it.
+
+\paragraph{Preserving existing tags.} If the parsing stage judged the existing structure tree as usable, the router
+selects the pipeline \texttt{preserve}, whose adapter \texttt{existing\_tags} starts from this tree instead of
+rebuilding it. It copies the original elements and applies only improvements that the layout evidence supports: a
+generic role becomes a specific one only where the rule-based analysis finds the same content (overlap of at least
+95\,\%), empty paragraphs become artifacts, a first table row becomes a header row if at least 70\,\% of its cells look
+like headers, and a figure becomes decorative only with a confidence of at least 0.8. Text that is not covered by the
+existing tree is reported, not re-tagged. In this way, a careful author's work is kept rather than overwritten.
+
+\paragraph{Refinement with a language model.} In the pipeline \texttt{hybrid}, the adapter \texttt{llm\_refine} first
+runs the rule-based analysis and then shows its result to a language model (gemma-4-31B-it via uniGPT). The model
+receives the paragraphs, captions and headings in chunks of at most 120 blocks, each as one line with its ID, page,
+position, font size, weight, current role and text; the document text is fenced as untrusted content. The model may
+propose a different role for a block and a different reading order for a page. Its proposals are checked before they
+are accepted: a role change needs a confidence of at least 0.7, and a new page order is accepted only if it contains
+every block of the page exactly once. The same rules that guard the rule-based analysis also apply to the model: it
+cannot turn a key figure, a single symbol or an address line into a heading (D77). If the model fails for a chunk, the
+rule-based result of that chunk is kept. Every accepted or rejected proposal is recorded as a decision. In the
+evaluation, this refinement brought no measurable benefit over the rules alone, and most proposed reading orders were
+rejected as invalid (Chapter~5); generative AI proved more useful where content is missing, such as alternative texts
+and tables on scanned pages, than for analysing a structure that the file already contains.
+
+\paragraph{Tables on scanned pages.} On scanned pages, tables have no drawn lines in the content, so the rules cannot
+find them. The adapter \texttt{tableformer\_tables} therefore runs TableFormer, the table model of Docling, locally on
+pages whose text comes mainly from OCR (D72). TableFormer is a trained recognition model, not a generative one, and no
+content leaves the machine. TableFormer only supplies the grid of cells; the words come from the
+framework's own OCR layer and are placed into the cells by their position. The step is part of \texttt{baseline},
+\texttt{baseline\_title}, \texttt{figures} and \texttt{hybrid}. In \texttt{hybrid}, the adapter \texttt{genai\_tables}
+runs afterwards: a language model proposes tables built from the IDs of existing text segments, and a proposal is
+kept only if it is backed by a visible cue such as a ruling line, a coloured fill, a ``Table N'' caption or a scanned
+image (D31). It can therefore add tables that the other steps missed, but cannot invent their content.
+
+\paragraph{Other strategies.} For comparison, the framework can also take the structure from external tools
+(OpenDataLoader, Docling, DocLayout-YOLO, the PaddleOCR layout model) or from a vision-language model that reads the
+page image (\texttt{image\_first}). Their regions are matched to the framework's own lines, so that the result is
+grounded in the same way. In the evaluation these sources performed worse than the rule-based structure
+(Chapter~5); they remain available as alternatives.
+
+\paragraph{Result.} Whatever the strategy, the result is the same kind of element tree in the IR: every element has a
+role, its children, references to existing spans, graphics or annotations, a reading-order position and, where
+relevant, a heading level, list and table attributes or a link to its caption. Because elements can only refer to
+content that the layout stage found, no strategy, including the language model, can add text that is not in the
+document. Artifacts are kept in the IR but are never written as structure elements. Before the next stage begins, the
+engine validates the tree; an invalid tree stops the run.

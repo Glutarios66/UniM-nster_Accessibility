@@ -1,0 +1,43 @@
+run run-de31f07ffa86  status=partial  pipeline=/Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/without_llm.yaml  (110.628s)
+  selected pipeline: /Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/without_llm.yaml (explicit)
+  technologies:
+    PDF parsing                     pikepdf_parser
+    Layout & feature extraction     pdfminer_grounded
+    Document structure analysis     rule_based
+    Document structure analysis     genai_tables
+    Semantic tagging & enrichment   rule_semantics
+    Semantic tagging & enrichment   contrast_repair
+    Semantic tagging & enrichment   genai_alt_text
+    Semantic tagging & enrichment   genai_long_description
+    Semantic tagging & enrichment   navigation_links
+    Semantic tagging & enrichment   word_spaces
+    Structure tree construction     pikepdf_struct_writer
+    Structure tree construction     conformance_gate
+    Validation                      structural_checks
+    Validation                      verapdf
+  GenAI: used, 44 calls, gemma-4-31B-it, 0.0179 credits (external transmission allowed: True)
+  [         ok] parse         pikepdf_parser            0.71s  32 pages, PDF 1.7, tagged=True, scanned_pages=0, category=born_digital
+  [    skipped] text_recovery rapidocr                  0.00s  condition 'needs_ocr' false (pages needing OCR: [])
+  [         ok] layout        pdfminer_grounded         0.94s  7701 spans, 1323 lines, 366 graphics
+  [         ok] structure     rule_based                0.40s  Artifact=160, Document=1, Figure=25, H1=11, H2=7, H3=4, H4=5, H5=5, H6=67, Link=106, P=277, Sect=99, TOC=1, TO
+  [    skipped] structure     tableformer_tables        0.00s  no OCR pages
+  [         ok] structure     genai_tables              1.08s  candidate_pages=1, pages_sent=1, pages_skipped_no_cue=24
+  [         ok] enrich        rule_semantics            0.33s  lang=de-DE (catalog), title_source=docinfo, alt_from_caption=0, alt_missing=25
+  [    skipped] enrich        genai_title               0.00s  title from docinfo; nothing to do
+  [         ok] enrich        contrast_repair          15.31s  not_repairable=60, skipped_nonuniform_background=6
+  [    skipped] enrich        formula_recognition       9.08s  no formula matched (0 detected boxes)
+  [         ok] enrich        genai_alt_text           37.98s  figures=25, requested=25, alt_set=24, decorative=1, rejected=0, errors=0, candidates_confirmed=1
+  [         ok] enrich        genai_long_description   25.75s  added_flow=1, candidates=16, simple=15
+  [         ok] enrich        navigation_links          0.02s  links=30 (refs: heading=0, figure=0, table=0; toc=0, url=29, email=1); existing_toc_links_checked=25, unresolv
+  [    skipped] enrich        strikethrough             0.34s  no struck-out text
+  [         ok] enrich        word_spaces               0.03s  elements_checked=306, actual_text_set=56, gaps_repaired=596, skipped_pua=2, segment_spans=27
+  [    partial] write         pikepdf_struct_writer     1.25s  mode=rebuild, struct_elems=699, mcids=2487, split_ops=1, conflicts=0
+  [         ok] write         conformance_gate          2.95s  PDF/UA-1 identification ADDED: veraPDF 1.30.0 ua1: 0 failed rules for the identified file. Covers machine-chec
+  [         ok] validate      structural_checks         0.18s  15 checks, 0 failed
+  [         ok] validate      verapdf                   0.01s  profile=ua1 compliant=True failed_rules=0 (gate run reused)
+  [    skipped] validate      ground_truth              0.00s  no ground truth available
+  requirements: pass=18 fail=0 warning=0 not_tested=1 unsupported=0 n/a=4
+  veraPDF: ran=True profile=ua1 compliant=True failed_rules=0   PDF/UA identification added: True
+  experimental WCAG3-inspired score (research metric, not a conformance level): 100.0
+  pdfeval (independent, deterministic part only): T=0.9684 status=baseline_not_met integrity=passed failing=PER-08,PER-18,OPE-10,UND-04 (38.7s)
+  outputs copied to /Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/runs/erstsemester/0/without_llm

@@ -1,16 +1,3 @@
-"""Automatic, content-driven pipeline selection with transparent rules.
-
-The router runs after the auto pipeline's prelude (parse, optional OCR,
-layout) and inspects the IR profile plus available capabilities.  Rules are
-evaluated in order; the first matching rule wins.  Every evaluation is logged as
-a Decision with the features it used, including fallbacks when the preferred
-route is unavailable.
-
-The rules follow the benchmark in docs/technology-benchmark.md: usable tags are kept,
-and GenAI is chosen where it measurably helps (figures without a caption, formulas),
-not because a layout is complex.
-"""
-
 from __future__ import annotations
 
 import re
@@ -46,6 +33,7 @@ def document_features(ir: DocumentIR) -> dict[str, Any]:
     n = max(len(pages), 1)
     tables = 0
     figures = 0
+    digital_figure_pages = []
     for p in pages:
         rules = sum(1 for g in p.graphics if g.is_line or g.is_rect)
         if rules >= 6:
@@ -53,6 +41,13 @@ def document_features(ir: DocumentIR) -> dict[str, Any]:
         area = p.width * p.height
         figures += sum(1 for g in p.graphics if g.kind in (GraphicKind.IMAGE, GraphicKind.INLINE_IMAGE)
                        and 0.01 * area < g.bbox.area and not (p.features.is_scanned and g.bbox.area > 0.5 * area))
+        if not (p.features.is_scanned or p.features.invisible_text_chars):
+            has_image = any(g.kind in (GraphicKind.IMAGE, GraphicKind.INLINE_IMAGE)
+                            and g.bbox.area > 0.01 * area for g in p.graphics)
+            has_caption = re.search(r"(?:^|\s)(?:figure|fig\.|abbildung|abb\.)\s*\d+",
+                                    " ".join(line.text for line in p.lines), re.I)
+            if has_image or has_caption:
+                digital_figure_pages.append(p.index)
     text = " ".join(l.text for p in pages for l in p.lines)
     captions = len(re.findall(r"(?:^|\s)(?:figure|fig\.|abbildung|abb\.)\s*\d+", text, re.I))
     f = {
@@ -66,6 +61,7 @@ def document_features(ir: DocumentIR) -> dict[str, Any]:
         "multi_column_pages": sum(1 for p in pages if p.features.column_count > 1),
         "table_candidate_pages": tables,
         "large_images": figures,
+        "digital_figure_pages": digital_figure_pages,
         "figure_captions": captions,
         "uncaptioned_figures": max(0, figures - captions),
         "formula_candidates": math_font_chars(ir),
@@ -90,8 +86,7 @@ def select_route(ir: DocumentIR, cfg: RouterConfig, allow_external_ai: bool) -> 
     vlm_ok = vlm.available and (allow_external_ai or vlm.info.get("local", False))
     f["llm_available"] = genai_ok
     f["vlm_available"] = vlm_ok
-    # why a configured provider is not used (unreachable, key, consent): recorded so that a run on the path without
-    # GenAI shows the cause instead of looking like a document without GenAI benefit
+    # why a configured provider is not used (unreachable, key, consent), recorded for the run
     unavailable = "; ".join(f"{c.name}: {c.detail}" for c, ok in ((llm, genai_ok), (vlm, vlm_ok))
                             if not ok and c.info.get("provider") not in (None, "none"))
     if unavailable:
@@ -114,15 +109,9 @@ def select_route(ir: DocumentIR, cfg: RouterConfig, allow_external_ai: bool) -> 
                   if not (llm.available and vlm.available) else
                   "GenAI configured but external transmission is not allowed (PDFA11Y_ALLOW_EXTERNAL_AI)")
         return RouteDecision("baseline", routes["baseline"], "R2b.genai_benefit_without_genai", reason, f, fallback_from="hybrid")
-    figures = f["figure_captions"] >= 1 or f["large_images"] >= 1
-    scanned = bool(f["ocr_pages"] or f["scanned_pages"])  # a page scan counts as a large image, not as a figure
-    if figures and not scanned and cfg.captioned_figures_genai and "figures" in routes and vlm_ok:
-        # D56: a caption names a figure but does not describe it; without a VLM the caption stays the provisional
-        # alt text (needs_review) and the document takes R4
+    if f["digital_figure_pages"] and cfg.captioned_figures_genai and "figures" in routes and vlm_ok:
         return RouteDecision("figures", routes["figures"], "R2c.captioned_figures",
-                             "figures have captions; the VLM writes their alternative text (structure stays rule-based)", f)
-    # D66: with an LLM the deterministic path also gets the GenAI title step (it acts only when no usable title
-    # exists: file name, generic label, broken text); the structure stays rule-based either way
+                             "digital pages have figure candidates; the VLM writes alternative text (structure stays rule-based)", f)
     titled = genai_ok and cfg.title_genai and "baseline_title" in routes
     route = "baseline_title" if titled else "baseline"
     title_note = "; GenAI title only if no usable title exists" if titled else ""

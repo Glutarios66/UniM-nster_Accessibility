@@ -7,7 +7,7 @@ opts = PdfPipelineOptions(do_ocr=False, do_table_structure=False, do_formula_enr
 conv = DocumentConverter(format_options={InputFormat.PDF: PdfFormatOption(pipeline_options=opts)})
 t = time.perf_counter()
 doc = conv.convert(sys.argv[1], page_range=(6, 6)).document
-fs = [it for it in doc.texts if str(it.label).endswith("formula") and it.prov[0].bbox.l < 400]  # labels at x>400
+fs = [it for it in doc.texts if str(it.label).endswith("formula") and it.prov[0].bbox.l < 400]
 fs.sort(key=lambda it: -it.prov[0].bbox.t)
 items = {f"f{i}": {"latex": it.text, "s": None} for i, it in enumerate(fs, 1)}
 json.dump({"tool": "docling-pdf", "version": f"docling {version('docling')} CodeFormula (PDF input)", "items": items,

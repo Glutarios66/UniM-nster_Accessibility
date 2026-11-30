@@ -1,13 +1,3 @@
-"""Nachtrag 2026-11-08: image_first (VLM-Seitenanalyse) mit vier VLMs gegen Baseline und Hybrid.
-
-uv run --with scipy --with pyyaml python vision_analysis.py
-Liest var/bench/runs/{fb_baseline,fh_hybrid,v_*}/<doc>/ (Läufe + eval/ + reference.json), schreibt results/vision.json
-und druckt die Tabellen. Nur Dokumente, für die alle Konfigurationen vorliegen, gehen in die Mittelwerte ein.
-
-Kosten: Anthropic aus dem Lauf (Preistabelle in anthropic_provider.py). OpenAI und Gemini melden keine Kosten; sie
-werden aus den Tokens mit Listenpreisen aus Drittquellen geschätzt (PRICES_EST, Stand 2026-11-08, nicht von den
-Anbietern selbst bestätigt). uniGPT: Credits laut uniGPT.
-"""
 from __future__ import annotations
 
 import json, statistics as st
@@ -16,8 +6,8 @@ from pathlib import Path
 from analyze import RUNS, HERE, load, row
 
 CONFIGS = ["fb_baseline", "fh_hybrid", "v_gemma", "v_openai", "v_anthropic", "v_gemini"]
-# Configurations whose VLM answered for fewer than this share of pages are reported separately, not in the means
-# (v_gemini on 2026-11-08: free-tier quota, HTTP 429 on 100 of 112 pages, rule fallback instead).
+# configurations whose VLM answered for fewer than this share of pages are reported separately (e.g. v_gemini:
+# free-tier quota, HTTP 429)
 MIN_VLM_PAGE_SHARE = 0.95
 MODEL = {"fb_baseline": "– (rules)", "fh_hybrid": "gemma-4-31B-it (uniGPT)", "v_gemma": "gemma-4-31B-it (uniGPT)",
          "v_openai": "gpt-5.5", "v_anthropic": "claude-opus-5-5", "v_gemini": "gemini-3.5-flash"}

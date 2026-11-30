@@ -1,5 +1,3 @@
-"""Element-tree utilities shared by structure adapters."""
-
 from __future__ import annotations
 
 from pdfa11y.ir.models import DocumentIR, Element, Evidence, Provenance, Role

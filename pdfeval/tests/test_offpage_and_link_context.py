@@ -1,5 +1,3 @@
-"""ADR-0021: artifact text outside the visible page area is no content; ADR-0022: OPE-07-S1 sees the paragraph."""
-
 from __future__ import annotations
 
 import pikepdf
@@ -48,14 +46,13 @@ def test_link_purpose_input_holds_the_surrounding_paragraph(docs):
 
 
 def test_empty_scanned_page_needs_no_text_layer(tmp_path):
-    """PER-19-D2 1.1.0: a full-page image that is (nearly) white is an empty scanned page, not a missing text layer."""
     import numpy as np
     from PIL import Image
     from reportlab.pdfgen import canvas
     from conftest import rule
     from pdfeval.runner import evaluate
     img = np.full((800, 600, 3), 255, np.uint8)
-    img[5:8, 5:9] = 90  # a few specks, as on a scanned back side
+    img[5:8, 5:9] = 90
     Image.fromarray(img).save(tmp_path / "blank.png")
     c = canvas.Canvas(str(tmp_path / "blank.pdf"), pagesize=(600, 800))
     c.drawImage(str(tmp_path / "blank.png"), 0, 0, 600, 800)

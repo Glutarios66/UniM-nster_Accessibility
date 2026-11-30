@@ -1,4 +1,3 @@
-"""Regenerate docs/openapi.json and docs/requirements_mapping.md from the code."""
 import json
 from pathlib import Path
 

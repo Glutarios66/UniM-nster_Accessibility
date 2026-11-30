@@ -1,0 +1,41 @@
+run run-0a36f5c47e9a  status=partial  pipeline=/Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/without_llm.yaml  (5.544s)
+  selected pipeline: /Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/without_llm.yaml (explicit)
+  technologies:
+    PDF parsing                     pikepdf_parser
+    Layout & feature extraction     pdfminer_grounded
+    Document structure analysis     rule_based
+    Document structure analysis     genai_tables
+    Semantic tagging & enrichment   rule_semantics
+    Semantic tagging & enrichment   contrast_repair
+    Semantic tagging & enrichment   navigation_links
+    Semantic tagging & enrichment   word_spaces
+    Structure tree construction     pikepdf_struct_writer
+    Structure tree construction     conformance_gate
+    Validation                      structural_checks
+    Validation                      verapdf
+  GenAI: not used (external transmission allowed: True)
+  [         ok] parse         pikepdf_parser            0.09s  3 pages, PDF 1.5, tagged=True, scanned_pages=0, category=born_digital
+  [    skipped] text_recovery rapidocr                  0.00s  condition 'needs_ocr' false (pages needing OCR: [])
+  [         ok] layout        pdfminer_grounded         0.10s  665 spans, 181 lines, 0 graphics
+  [         ok] structure     rule_based                0.01s  Document=1, H1=2, P=70, Sect=2
+  [    skipped] structure     tableformer_tables        0.00s  no OCR pages
+  [         ok] structure     genai_tables              0.30s  candidate_pages=0, pages_skipped_no_cue=3
+  [         ok] enrich        rule_semantics            0.04s  lang=en-US (catalog), title_source=heading:e3, alt_from_caption=0, alt_missing=0
+  [    skipped] enrich        genai_title               0.00s  title from heading:e3; nothing to do
+  [         ok] enrich        contrast_repair           1.23s  no low-contrast text
+  [    skipped] enrich        formula_recognition       0.00s  condition 'maybe_formulas' false (figures=0, math_font_chars=0)
+  [    skipped] enrich        genai_alt_text            0.00s  condition 'has_figures' false (figures=0)
+  [    skipped] enrich        genai_long_description    0.00s  condition 'has_figures' false (figures=0)
+  [         ok] enrich        navigation_links          0.00s  links=0 (refs: heading=0, figure=0, table=0; toc=0, url=0, email=0); existing_toc_links_checked=0, unresolved=
+  [    skipped] enrich        strikethrough             0.04s  no struck-out text
+  [         ok] enrich        word_spaces               0.00s  elements_checked=72, actual_text_set=2, gaps_repaired=2
+  [    partial] write         pikepdf_struct_writer     0.35s  mode=rebuild, struct_elems=75, mcids=205, split_ops=0, conflicts=0
+  [         ok] write         conformance_gate          2.27s  PDF/UA-1 identification ADDED: veraPDF 1.30.0 ua1: 0 failed rules for the identified file. Covers machine-chec
+  [         ok] validate      structural_checks         0.02s  16 checks, 0 failed
+  [         ok] validate      verapdf                   0.00s  profile=ua1 compliant=True failed_rules=0 (gate run reused)
+  [    skipped] validate      ground_truth              0.00s  no ground truth available
+  requirements: pass=14 fail=0 warning=2 not_tested=1 unsupported=0 n/a=6
+  veraPDF: ran=True profile=ua1 compliant=True failed_rules=0   PDF/UA identification added: True
+  experimental WCAG3-inspired score (research metric, not a conformance level): 92.7
+  pdfeval (independent, deterministic part only): T=0.9881 status=baseline_incomplete integrity=passed failing=UND-04 (10.7s)
+  outputs copied to /Users/talhayilmaz/Documents/Accessibility_Project/experiments/refinement_v2/runs/isced/0/without_llm

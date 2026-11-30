@@ -1,11 +1,3 @@
-"""Validation-stage adapters (evaluation is separate from generation).
-
-Each adapter appends CheckResults to ``ctx.shared['checks']`` and method
-metadata to ``ctx.shared['methods']``; the engine aggregates them into the
-EvaluationReport.  The target PDF is ``ctx.output_pdf`` if a write stage ran,
-otherwise the input PDF (evaluation-only runs).
-"""
-
 from __future__ import annotations
 
 import json
@@ -58,7 +50,7 @@ class VeraPDFParams(AdapterParams):
     reuse_gate_run: bool = True
 
 
-GATE_MAX_FAILURES = 20  # max_failures_displayed of the conformance gate's run (run_verapdf default)
+GATE_MAX_FAILURES = 20
 
 
 def _sha256(path) -> str:
@@ -85,7 +77,7 @@ def _reusable_gate_run(ctx, pdf, params: "VeraPDFParams", version: str):
     if flavour is None or flavour != cached["run"].profile or _sha256(pdf) != cached["sha256"]:
         return None
     raw = copy.deepcopy(cached["run"].raw)
-    try:  # the gate validated the candidate file before it was moved to the output path
+    try:
         raw["report"]["jobs"][0]["itemDetails"]["name"] = str(pdf)
     except (KeyError, IndexError, TypeError):
         return None
@@ -156,14 +148,12 @@ def _pdf_version(path) -> str:
         return str(pdf.pdf_version)
 
 
-# ---------------------------------------------------------------------------
 # Conformance gate (write stage): identification only with validation evidence
-# ---------------------------------------------------------------------------
 
 
 class ConformanceGateParams(AdapterParams):
     claim: Literal["evidence_gated", "never"] = "evidence_gated"
-    profile: Literal["auto", "ua1", "ua2"] = "auto"  # auto: ua2 for a PDF 2.0 output, ua1 otherwise
+    profile: Literal["auto", "ua1", "ua2"] = "auto"
 
 
 class ConformanceGate(StageAdapter):
@@ -173,7 +163,7 @@ class ConformanceGate(StageAdapter):
     description = ("Adds the PDF/UA identification (part 1, or part 2 rev 2024 for PDF 2.0) to a candidate copy and keeps "
                    "it only if veraPDF (ua1 / ua2) reports full compliance for that exact file; otherwise no conformance "
                    "metadata is written.")
-    requires = ()  # degrades to 'no claim' when veraPDF is missing
+    requires = ()
     Params = ConformanceGateParams
 
     def run(self, ir, ctx, params: ConformanceGateParams) -> StageResult:  # type: ignore[override]

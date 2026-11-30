@@ -1,5 +1,3 @@
-"""Discovery of external capabilities (validators, OCR, AI providers)."""
-
 from __future__ import annotations
 
 import shutil
@@ -72,7 +70,7 @@ def _external(name: str) -> Capability:
     if name in ("easyocr", "paddleocr", "rapidocr"):
         env = {"easyocr": "PDFA11Y_EASYOCR_CMD", "paddleocr": "PDFA11Y_PADDLE_CMD", "rapidocr": "PDFA11Y_RAPIDOCR_CMD"}[name]
         cmd = os.environ.get(env)
-        ok = (bool(cmd) or shutil.which("uv") is not None) and cmd not in ("false", "off")  # "false" switches a tool off
+        ok = (bool(cmd) or shutil.which("uv") is not None) and cmd not in ("false", "off")
         pins = {"easyocr": "easyocr==1.7.2", "paddleocr": "paddleocr==3.7.0, paddlepaddle==3.3.1",
                 "rapidocr": "rapidocr==3.10.0, onnxruntime==1.31.0"}[name]
         return Capability(name, ok, cmd or f"isolated environment via uv ({pins}; models downloaded on first run)")

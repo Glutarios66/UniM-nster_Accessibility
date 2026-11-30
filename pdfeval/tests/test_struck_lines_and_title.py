@@ -1,6 +1,3 @@
-"""ADR-0023: struck-out lines are left out of the OCR comparison; ADR-0024: a title equal to the file name passes when
-it is the visible main heading of page 1."""
-
 from __future__ import annotations
 
 from pathlib import Path
@@ -26,14 +23,14 @@ def _pdf(path: Path, title: str = "Rental agreement", heading: str = "Rental agr
     for i, line in enumerate(LINES):
         c.drawString(72, y, line)
         w = c.stringWidth(line, "Helvetica", 11)
-        if i == 2:  # struck out: a line through the x-height
+        if i == 2:
             c.setLineWidth(0.9)
             c.line(72, y + 3.2, 72 + w, y + 3.2)
-        if i == 3:  # underlined: below the baseline, no strike
+        if i == 3:
             c.setLineWidth(0.9)
             c.line(72, y - 2.0, 72 + w, y - 2.0)
         y -= 18
-    c.setFillGray(0.45)  # white text on a grey bar is no strike either
+    c.setFillGray(0.45)
     c.rect(70, y - 4, 400, 16, fill=1, stroke=0)
     c.setFillGray(1)
     c.drawString(72, y, "Energy performance of the building and comparison values")
@@ -61,8 +58,6 @@ def test_title_equal_to_file_name_passes_only_as_main_heading(tmp_path):
     assert r.status == "fail" and "Dateiname" in r.findings[0].message
 
 
-# --- ADR-0025: PER-19-S1 nach Schweregrad ---------------------------------------------------------------------------
-
 def _per19_items(engine, ctx, replies):
     from pdfeval.catalog import default_catalog
     from pdfeval.semantic.engine import ItemResult
@@ -74,11 +69,11 @@ def _per19_items(engine, ctx, replies):
 def test_one_critical_page_fails_the_rule_despite_a_good_mean(tmp_path):
     from pdfeval.semantic.engine import SemanticEngine
     eng = SemanticEngine(None, {"pass_threshold": 0.75}, tmp_path, 1)
-    out = _per19_items(eng, None, [4, 4, 1])  # mean 0.75 would pass; a wrong amount must not
+    out = _per19_items(eng, None, [4, 4, 1])
     assert out.score == 0.75 and out.status == "fail" and out.critical_items == 1
-    out = _per19_items(eng, None, [3, 3, 3])  # Minor only: points off, still passes
+    out = _per19_items(eng, None, [3, 3, 3])
     assert out.status == "pass" and out.critical_items == 0
-    out = _per19_items(eng, None, [3, 2, 3])  # one Major: below the threshold, but not critical
+    out = _per19_items(eng, None, [3, 2, 3])
     assert out.status == "fail" and out.critical_items == 0
 
 
@@ -90,7 +85,7 @@ def test_critical_is_not_met_but_major_on_a_blocker_is_only_minor():
     d_ok = {"test_type": "D", "status": "pass", "score": 1.0}
     assert assess(req([d_ok, {"test_type": "S", "status": "fail", "score": 0.67, "critical": False}]), cfg) == "minor"
     assert assess(req([d_ok, {"test_type": "S", "status": "fail", "score": 0.75, "critical": True}]), cfg) == "not_met"
-    assert assess(req([{"test_type": "D", "status": "fail", "score": 0.99}]), cfg) == "not_met"  # D on a blocker: strict
+    assert assess(req([{"test_type": "D", "status": "fail", "score": 0.99}]), cfg) == "not_met"
     # a critical finding is serious for every requirement, not only for blockers
     other = {"id": "PER-02", "blocker": False,
              "rules": [{"test_type": "S", "status": "fail", "score": 0.7, "critical": True}]}

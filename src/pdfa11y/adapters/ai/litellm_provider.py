@@ -1,28 +1,3 @@
-"""LiteLLM proxy: one OpenAI-compatible endpoint in front of all models (Claude, uniGPT, Ollama, ...).
-
-The proxy runs as a separate process (``deploy/litellm/``); this client only speaks HTTP to it,
-so no LiteLLM code is imported into pdfa11y.  ``PDFA11Y_LITELLM_URL`` (default
-``http://localhost:4000/v1``) and ``PDFA11Y_LITELLM_KEY`` (a virtual key of the proxy, ideally
-one with its own budget) configure it; the model name is the proxy's ``model_name`` alias.
-
-What the model can do is read from the proxy's ``/model/info`` (``model_info`` in
-``deploy/litellm/config.yaml``), so the facts live in one place:
-
-``supports_vision``     images are sent only when this is true (default: false)
-``data_stays_local``    true only for models whose backend runs on this machine/network
-                        (e.g. Ollama); everything else needs PDFA11Y_ALLOW_EXTERNAL_AI=true
-``min_output_tokens``   minimum completion budget (reasoning models)
-``json_mode``           ``json_object`` (default) or ``json_schema``
-``cost_unit``           ``usd`` (default) or ``credits`` - unit of ``x-litellm-response-cost``
-
-The proxy's cost is what its budgets count.  For a backend that is itself a LiteLLM proxy (uniGPT),
-LiteLLM forwards the backend's own reported cost instead of the configured price (live check
-2026-11-04).  The ledger stores it as ``proxy_cost`` + ``proxy_cost_unit``; only ``usd`` counts as
-``cost_usd``.
-
-Missing or unreadable model info is handled conservatively: no images, treated as external.
-"""
-
 from __future__ import annotations
 
 import os

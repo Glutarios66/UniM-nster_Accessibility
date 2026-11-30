@@ -1,5 +1,3 @@
-"""Aggregation of check results into a requirement-level evaluation report."""
-
 from __future__ import annotations
 
 from functools import lru_cache
@@ -48,7 +46,7 @@ class RequirementResult(BaseModel):
 
 
 class EvaluationReport(BaseModel):
-    report_version: str = "1.1"  # 1.1 (D40): no semantic_score / semantic_mean_score_0_3; semantic judgment is pdfeval's
+    report_version: str = "1.1"
     created: str = Field(default_factory=utcnow)
     pdf: str
     pdf_sha256: Optional[str] = None

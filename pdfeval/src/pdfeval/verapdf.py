@@ -1,5 +1,3 @@
-"""veraPDF als externer Standard-Validator (PDF/UA-2 + ISO 32005, WTPDF 1.0 Accessibility/Reuse)."""
-
 from __future__ import annotations
 
 import json

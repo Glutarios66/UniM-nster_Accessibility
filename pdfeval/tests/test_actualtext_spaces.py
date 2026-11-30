@@ -1,5 +1,3 @@
-"""ADR-0016: UND-03-D2 1.1.0 - word gaps under an /ActualText with spaces are covered; without spaces they still fail."""
-
 from __future__ import annotations
 
 import pikepdf
@@ -53,7 +51,7 @@ def test_actual_text_with_spaces_covers_geometric_word_gaps(docs, tmp_path):
     r = rule(spaced, "UND-03-D2")
     assert r.status == "pass", [f.message for f in r.findings]
     assert "durch ActualText mit Leerzeichen" in r.findings[0].message
-    assert rule(glued, "UND-03-D2").status == "fail"      # ActualText without spaces does not help
+    assert rule(glued, "UND-03-D2").status == "fail"
 
 
 def test_formula_alt_covers_but_paragraph_without_replacement_does_not():
@@ -64,7 +62,7 @@ def test_formula_alt_covers_but_paragraph_without_replacement_does_not():
              NS(parent=0, role="Span", raw_role="Span", alt="ignored on a Span", actual_text=None),
              NS(parent=0, role="Span", raw_role="Span", alt=None, actual_text="glued")]
     ctx = NS(facts=NS(elems=elems), elem_of_mcid=lambda page, m: m, role=lambda e: e.role or e.raw_role)
-    assert _replacement_owner(ctx, 0, 1) == 1          # Formula with /Alt
-    assert _replacement_owner(ctx, 0, 2) is None       # /Alt only counts on Formula/Figure
-    assert _replacement_owner(ctx, 0, 3) is None       # ActualText without a space does not help
+    assert _replacement_owner(ctx, 0, 1) == 1
+    assert _replacement_owner(ctx, 0, 2) is None
+    assert _replacement_owner(ctx, 0, 3) is None
     assert _replacement_owner(ctx, 0, 0) is None

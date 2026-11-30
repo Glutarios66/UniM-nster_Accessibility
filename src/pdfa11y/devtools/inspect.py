@@ -1,5 +1,3 @@
-"""Dump the structure tree of a PDF with the text actually behind each MCID."""
-
 from __future__ import annotations
 
 from pathlib import Path

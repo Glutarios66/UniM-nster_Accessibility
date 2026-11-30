@@ -1,23 +1,3 @@
-"""Structure from external layout tools: OpenDataLoader, Docling, DocLayout-YOLO.
-
-Every tool only delivers typed regions; ``regions.build_from_regions`` maps them onto pdfa11y's grounded text
-lines, so the tagging stays exact (every glyph is still tied to its content-stream operator). The tools differ
-in what they see:
-
-=================  ==========================  ==============  ===============  =============================
-adapter            tool                        reading order   heading levels   runs
-=================  ==========================  ==============  ===============  =============================
-opendataloader     OpenDataLoader PDF (Java)   yes (XY-Cut++)  yes              in process (Python wrapper)
-docling            Docling (layout model)      yes             yes              isolated environment (uv)
-doclayout_yolo     DocLayout-YOLO (image)      no -> XY-cut    no -> normalised isolated environment (uv), AGPL
-paddle_layout      PaddleOCR PP-DocLayout      no -> XY-cut    no -> normalised isolated environment (uv)
-=================  ==========================  ==============  ===============  =============================
-
-Heavy tools run in their own environment (``uv run --no-project --with <tool>==<version>``), so their
-dependencies (PyTorch, ...) never enter the project environment. The command can be replaced through
-PDFA11Y_DOCLING_CMD / PDFA11Y_DOCLAYOUT_YOLO_CMD / PDFA11Y_PADDLE_CMD (e.g. the python of a prepared virtualenv).
-"""
-
 from __future__ import annotations
 
 import json
@@ -49,7 +29,7 @@ def _regions_from_json(data: dict, n_pages: int) -> dict[int, Optional[list[Regi
                               confidence=float(r.get("confidence") or 0.6), alt=r.get("alt") or "", group=r.get("group"))
                        for r in regs]
     for pi in range(n_pages):
-        out.setdefault(pi, [])  # tool saw the page but found nothing: all lines stay (unclaimed -> P)
+        out.setdefault(pi, [])
     return out
 
 
@@ -78,14 +58,12 @@ def _finish(adapter: StageAdapter, ir: DocumentIR, ctx, regions, rp: RegionParam
                        summary=f"{tool} {version}: " + ", ".join(f"{k}={v}" for k, v in stats.items()))
 
 
-# ---------------------------------------------------------------------------
 # OpenDataLoader
-# ---------------------------------------------------------------------------
 
 
 class OpenDataLoaderParams(AdapterParams):
-    use_struct_tree: bool = False      # let OpenDataLoader read existing tags
-    include_header_footer: bool = True  # header/footer regions -> artifacts
+    use_struct_tree: bool = False
+    include_header_footer: bool = True
     use_rule_tables: bool = True
     min_text_similarity: float = 0.55
     timeout_s: int = 900
@@ -148,9 +126,7 @@ class OpenDataLoaderStructure(StageAdapter):
         return _finish(self, ir, ctx, regions, rp, "opendataloader-pdf", version("opendataloader-pdf"), t0)
 
 
-# ---------------------------------------------------------------------------
 # Docling
-# ---------------------------------------------------------------------------
 
 
 class DoclingParams(AdapterParams):
@@ -178,9 +154,7 @@ class DoclingStructure(StageAdapter):
         return _finish(self, ir, ctx, regions, rp, "docling", data.get("version", "?"), t0)
 
 
-# ---------------------------------------------------------------------------
 # DocLayout-YOLO
-# ---------------------------------------------------------------------------
 
 
 class DocLayoutYoloParams(AdapterParams):
@@ -213,7 +187,7 @@ class DocLayoutYoloStructure(StageAdapter):
         t0 = time.monotonic()
         weights = os.environ["PDFA11Y_DOCLAYOUT_YOLO_WEIGHTS"]
         data = _run_isolated("PDFA11Y_DOCLAYOUT_YOLO_CMD",
-                             UV_ISOLATED + ["--with", "doclayout-yolo==0.0.4", "--with", "huggingface_hub",  # imported, not declared
+                             UV_ISOLATED + ["--with", "doclayout-yolo==0.0.4", "--with", "huggingface_hub",
                                             "--with", "pypdfium2", "python"],
                              "doclayout_yolo_runner.py", [str(ctx.working_pdf), weights, str(params.imgsz), str(params.conf)],
                              params.timeout_s)
@@ -225,10 +199,7 @@ class DocLayoutYoloStructure(StageAdapter):
         return res
 
 
-
-# ---------------------------------------------------------------------------
 # PaddleOCR layout detection (PP-DocLayout)
-# ---------------------------------------------------------------------------
 
 
 class PaddleLayoutParams(AdapterParams):

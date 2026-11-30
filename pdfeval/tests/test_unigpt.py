@@ -1,5 +1,3 @@
-"""uniGPT-Provider (pdfeval) ohne Netz: Bildschutz, JSON-Modus, abgeschnittene Antworten, Engine-Verhalten."""
-
 import httpx
 import pytest
 
@@ -60,7 +58,7 @@ def test_engine_skips_image_items_for_text_only_model(fake, tmp_path):
     cfg = load_scoring()
     eng = SemanticEngine(UniGPTProvider("gpt-oss-120b"), {**cfg.semantic, "pass_threshold": 0.75}, tmp_path, 1)
 
-    class R:  # minimale Regel
+    class R:
         rule_id, version = "X-S1", "1"
     res = eng._item(R, Item("i1", 0, None, "daten", [b"png"], "ctx"))
     assert res.status == "inconclusive" and "keine Bilder" in res.reason

@@ -1,5 +1,3 @@
-"""Port definitions for pipeline stage adapters."""
-
 from __future__ import annotations
 
 import abc
@@ -19,7 +17,7 @@ class Stage(str, enum.Enum):
     """The six functional stages of the processing model (plus optional text recovery)."""
 
     PARSE = "parse"
-    TEXT_RECOVERY = "text_recovery"  # optional OCR stage between parsing and layout
+    TEXT_RECOVERY = "text_recovery"
     LAYOUT = "layout"
     STRUCTURE = "structure"
     ENRICH = "enrich"
@@ -35,9 +33,9 @@ STAGE_ORDER = [
 
 class StageStatus(str, enum.Enum):
     OK = "ok"
-    PARTIAL = "partial"  # ran, but some sub-features could not be applied
-    SKIPPED = "skipped"  # intentionally not run (condition false)
-    UNAVAILABLE = "unavailable"  # required capability missing (e.g. no model configured)
+    PARTIAL = "partial"
+    SKIPPED = "skipped"
+    UNAVAILABLE = "unavailable"
     FAILED = "failed"
 
 
@@ -53,7 +51,7 @@ class StageResult:
     counts: dict[str, int] = field(default_factory=dict)
     artifacts: dict[str, Path] = field(default_factory=dict)
     outputs: dict[str, Any] = field(default_factory=dict)
-    usage: dict[str, Any] = field(default_factory=dict)  # tokens/cost for AI adapters
+    usage: dict[str, Any] = field(default_factory=dict)
 
 
 class AdapterParams(BaseModel):

@@ -1,16 +1,3 @@
-"""Grounded content extraction.
-
-pdfminer.six's page interpreter is driven with the *exact* operator list that
-pikepdf parses from the page content stream.  Every glyph, image and path that
-pdfminer produces is therefore annotated with the index of the operator that
-painted it.  The writer later wraps exactly these operator indices (or glyph
-ranges within them) into marked-content sequences, which makes the semantic ->
-content mapping verifiable rather than geometric guesswork.
-
-The same module is used by the writer to recompute per-glyph byte offsets
-needed for splitting text-showing operators.
-"""
-
 from __future__ import annotations
 
 import hashlib
@@ -43,7 +30,7 @@ INLINE_IMAGE_OP = "INLINE IMAGE"
 @dataclass
 class GlyphRec:
     op_index: int
-    char_index: int  # index within the operator's glyph sequence
+    char_index: int
     text: str
     bbox: tuple[float, float, float, float]
     fontname: str
@@ -54,12 +41,12 @@ class GlyphRec:
     in_form: bool
     existing_mcid: Optional[int]
     in_artifact: bool
-    adv: float  # advance (pdfminer user space)
+    adv: float
 
 
 @dataclass
 class GraphicRec:
-    kind: str  # image|inline_image|path|shading|form
+    kind: str
     op_start: int
     op_end: int
     bbox: tuple[float, float, float, float]
@@ -106,7 +93,7 @@ class PagePrimitives:
 def content_digest(ops: list) -> str:
     try:
         data = pikepdf.unparse_content_stream(ops)
-    except Exception as exc:  # pragma: no cover - defensive
+    except Exception as exc:  # pragma: no cover
         log.warning("cannot unparse content stream for digest: %s", exc)
         data = repr([str(o.operator) for o in ops]).encode()
     return hashlib.sha256(data).hexdigest()
@@ -181,9 +168,8 @@ class _Device(PDFPageAggregator):
         self.form_unit: Optional[int] = None
         self._form_mc: list[bool] = []
 
-    # marked content *inside form XObjects* is executed by pdfminer's own nested interpreter, which reports it
-    # here; page-level marks are tracked by _Interpreter.execute (mc_stack). Without this, an author's /Artifact
-    # mark inside a form (InDesign/Acrobat running headers) would be invisible to the IR (PDF/UA-1 7.1-1/-2).
+    # marked content inside form XObjects is reported by pdfminer's nested interpreter (page-level marks: see
+    # _Interpreter.execute); needed to see /Artifact marks in forms (PDF/UA-1 7.1-1/-2)
     def begin_tag(self, tag, props=None):  # type: ignore[override]
         if self.in_form:
             self._form_mc.append(self.in_artifact)
@@ -229,7 +215,7 @@ class _Device(PDFPageAggregator):
             try:
                 raw = stream.get_rawdata() or b""
                 digest = hashlib.sha1(raw[:262144] + str(len(raw)).encode()).hexdigest()
-            except Exception as exc:  # pragma: no cover - defensive
+            except Exception as exc:  # pragma: no cover
                 self.prims.warnings.append(f"op {self.op_index}: cannot hash image: {exc}")
             w = stream.get("Width") if hasattr(stream, "get") else None
             h = stream.get("Height") if hasattr(stream, "get") else None
@@ -281,10 +267,10 @@ class _Interpreter(PDFPageInterpreter):
         self._prims = prims
         self._properties = properties or {}
 
-    def dup(self):  # nested interpreters (form XObjects) use pdfminer's own parser
+    def dup(self):
         return PDFPageInterpreter(self.rsrcmgr, self.device)
 
-    # --- helpers -------------------------------------------------------
+    # helpers
     def _char_map(self, i: int, opname: str, seq: list) -> None:
         font = self.textstate.font
         if font is None:

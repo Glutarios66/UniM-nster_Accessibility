@@ -1,25 +1,3 @@
-"""D74: struck-out text is marked as such (WCAG 1.3.1: information conveyed by presentation).
-
-Forms and contracts strike clauses that do not apply (Mietvertrag.pdf pp. 4, 12, 16-19, 29). The text is still on the
-page, so OCR and text extraction keep it, and a screen reader would read a struck clause like a valid one. This stage
-finds strike lines in the rendered page and wraps every run of struck words of a text block in a ``Span`` with
-
-* the standard layout attribute ``/TextDecorationType /LineThrough`` (ISO 32000-1 14.8.5.4.3), and
-* an ``/ActualText`` that names the strike ("Gestrichen: ... (Ende gestrichen)", language of the document), because
-  the attribute alone is not known to be announced by screen readers (not evaluated). ``announce: false`` keeps
-  only the attribute.
-
-Detection (deterministic, the page as rendered, works for scans and born-digital pages alike): in the middle band of a
-text line (30-75 % of its height from the top: the x-height, below ascenders and above underlines) one pixel row has a
-dark run (pixel < ``dark_level``, gaps up to ``max_gap_pt``) at least ``min_run_lines`` line heights long. Letters of
-unstruck text are separated by light gaps, so their runs stay short (measured on Mietvertrag.pdf at 150 dpi: unstruck
-lines up to 6 line heights, struck lines 10 and more). Rows within a tenth of the line height of that row then give the
-struck segments (runs of at least ``min_segment_lines`` line heights); a word counts as struck if segments cover
-``min_word_cover`` of its width, so a line struck only up to a sentence end keeps its other words. A segment must
-bridge the gap between two words (the letters of one long bold word can join into a long run; a single struck word is
-therefore not detected). A line whose top or bottom edge is dark (white text on a coloured bar) is not checked.
-"""
-
 from __future__ import annotations
 
 import bisect
@@ -38,14 +16,14 @@ ANNOUNCE = {"de": ("Gestrichen: ", " (Ende gestrichen)"), "en": ("Struck out: ",
 
 class StrikethroughParams(AdapterParams):
     dpi: float = 150.0
-    dark_level: int = 140            # grey value below which a pixel is ink
-    max_gap_pt: float = 1.5          # breaks in a strike line (scan noise) that still count as one run
-    band: tuple[float, float] = (0.3, 0.75)  # rows checked, as share of the line height from the top
-    min_run_lines: float = 8.0       # longest run in one row, in line heights, for a line to be struck
-    min_segment_lines: float = 3.0   # runs near the strike row that count as struck segments
+    dark_level: int = 140
+    max_gap_pt: float = 1.5
+    band: tuple[float, float] = (0.3, 0.75)
+    min_run_lines: float = 8.0
+    min_segment_lines: float = 3.0
     min_word_cover: float = 0.6
-    min_word_gap_pt: float = 1.0     # a struck segment must bridge a gap of at least this width between two words
-    max_edge_dark: float = 0.2       # dark share of the top/bottom 15 % rows above which the line is on a filled bar
+    min_word_gap_pt: float = 1.0
+    max_edge_dark: float = 0.2
     min_line_px: int = 5
     announce: bool = True
 
@@ -128,7 +106,7 @@ class Strikethrough(StageAdapter):
         try:
             for page in ir.pages:
                 if not page.lines or page.layout_rotation:
-                    continue  # rotated layouts: line boxes are not in the rendered orientation (not handled)
+                    continue
                 spans = {s.id: s for s in page.spans}
                 img = doc[page.index].render(scale=scale).to_pil().convert("L")
                 data = img.tobytes().translate(ink)

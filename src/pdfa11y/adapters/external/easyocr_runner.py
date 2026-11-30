@@ -1,11 +1,3 @@
-"""EasyOCR (Apache-2.0) word recognition -> words JSON (isolated environment).
-
-usage: python easyocr_runner.py IN.pdf OUT.json PAGES DPI LANGS MODEL_DIR
-PAGES: comma-separated 0-based page indices; LANGS: EasyOCR codes, e.g. de,en.
-Output: {"tool", "version", "pages": {"<i>": {"size": [w, h], "words": [{"text", "bbox": [x0, y0, x1, y1], "conf"}]}}}
-bbox in points of the rendered (crop) box, origin bottom-left; conf 0..1.
-"""
-
 import json
 import sys
 from importlib.metadata import version

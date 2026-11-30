@@ -1,0 +1,43 @@
+run run-b8c607f37cff  status=partial  pipeline=/Users/talhayilmaz/Documents/Accessibility_Project/experiments/ai_error_fixes_v2/current.yaml  (193.015s)
+  selected pipeline: /Users/talhayilmaz/Documents/Accessibility_Project/experiments/ai_error_fixes_v2/current.yaml (explicit)
+  technologies:
+    PDF parsing                     pikepdf_parser
+    Layout & feature extraction     pdfminer_grounded
+    Document structure analysis     llm_refine
+    Document structure analysis     genai_tables
+    Semantic tagging & enrichment   rule_semantics
+    Semantic tagging & enrichment   contrast_repair
+    Semantic tagging & enrichment   genai_alt_text
+    Semantic tagging & enrichment   genai_long_description
+    Semantic tagging & enrichment   navigation_links
+    Semantic tagging & enrichment   word_spaces
+    Structure tree construction     pikepdf_struct_writer
+    Structure tree construction     conformance_gate
+    Validation                      structural_checks
+    Validation                      verapdf
+  GenAI: used, 19 calls, gemma-4-31B-it, 0.0290 credits (external transmission allowed: True)
+  [         ok] parse         pikepdf_parser            0.94s  47 pages, PDF 1.7, tagged=True, scanned_pages=0, category=born_digital
+  [    skipped] text_recovery rapidocr                  0.00s  condition 'needs_ocr' false (pages needing OCR: [])
+  [         ok] layout        pdfminer_grounded         1.58s  15444 spans, 1520 lines, 100 graphics
+  [         ok] structure     llm_refine               58.22s  blocks_sent=230, role_changes=2, role_rejected_low_conf=0, unknown_ids=0, pages_reordered=1, orders_rejected=6
+  [    skipped] structure     tableformer_tables        0.00s  no OCR pages
+  [         ok] structure     genai_tables              0.04s  candidate_pages=0, pages_skipped_no_cue=1
+  [         ok] enrich        rule_semantics            0.80s  lang=de-DE (catalog), title_source=docinfo, alt_from_caption=2, alt_missing=1
+  [    skipped] enrich        genai_title               0.00s  title from docinfo; nothing to do
+  [         ok] enrich        contrast_repair          23.87s  no low-contrast text
+  [    skipped] enrich        formula_recognition      19.89s  no formula matched (1 detected boxes)
+  [         ok] enrich        genai_alt_text            5.74s  figures=3, requested=3, alt_set=3, decorative=0, rejected=0, errors=0
+  [         ok] enrich        genai_long_description   51.83s  added_flow=1, added_grid=1, candidates=2
+  [         ok] enrich        navigation_links          0.05s  links=11 (refs: heading=7, figure=4, table=0; toc=0, url=0, email=0); existing_toc_links_checked=21, unresolve
+  [    skipped] enrich        strikethrough             0.75s  no struck-out text
+  [         ok] enrich        word_spaces               0.06s  elements_checked=253, actual_text_set=76, gaps_repaired=151, skipped_children=2, skipped_order=1, segment_span
+  [    partial] write         pikepdf_struct_writer     2.17s  mode=rebuild, struct_elems=580, mcids=3820, split_ops=14, conflicts=0
+  [         ok] write         conformance_gate          3.09s  PDF/UA-1 identification ADDED: veraPDF 1.30.0 ua1: 0 failed rules for the identified file. Covers machine-chec
+  [         ok] validate      structural_checks         0.31s  15 checks, 0 failed
+  [         ok] validate      verapdf                   0.01s  profile=ua1 compliant=True failed_rules=0 (gate run reused)
+  [    skipped] validate      ground_truth              0.00s  no ground truth available
+  requirements: pass=19 fail=0 warning=0 not_tested=1 unsupported=0 n/a=3
+  veraPDF: ran=True profile=ua1 compliant=True failed_rules=0   PDF/UA identification added: True
+  experimental WCAG3-inspired score (research metric, not a conformance level): 100.0
+  pdfeval (independent, deterministic part only): T=0.9902 status=baseline_incomplete integrity=passed failing=OPE-10,UND-01,UND-04 (47.5s)
+  outputs copied to /Users/talhayilmaz/Documents/Accessibility_Project/experiments/ai_error_fixes_v2/validation/perepi

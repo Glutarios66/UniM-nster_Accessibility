@@ -1,11 +1,3 @@
-"""Deterministic spoken text for a LaTeX formula (fallback /Alt when no VLM is used).
-
-A small recursive reader for the constructs of typical documents: fractions, roots, powers and indices, sums,
-products, integrals, limits, functions, Greek letters, relations. It reads unambiguously rather than elegantly
-("open paren ... close paren"; since D60 "end fraction" / "end root" when a compound fraction or root is followed by
-more terms); results are flagged for review by the caller. Languages: en, de.
-"""
-
 from __future__ import annotations
 
 import re
@@ -100,7 +92,7 @@ class _Reader:
 
     def _func(self, name: str) -> str:
         base = self.f[name] + " " + self.w["of"]
-        if self.peek() == "(":  # "sine of x", not "sine of open paren x close paren"
+        if self.peek() == "(":
             self.take()
             inner = self.seq(stop=")")
             self.take()
@@ -108,8 +100,7 @@ class _Reader:
         return base
 
     def _end(self, key: str) -> str:
-        """D60: ", end fraction" / ", end root" when more of the same expression follows (not at the end of a group)."""
-        return f", {self.w[key]}," if self.peek() not in (None, "}", "]", ")", ",") else ""  # ")" and "," close it anyway
+        return f", {self.w[key]}," if self.peek() not in (None, "}", "]", ")", ",") else ""
 
     def limits(self) -> tuple[str, str]:
         lo = hi = ""
@@ -132,7 +123,7 @@ class _Reader:
             a, b = self.group(), self.group()
             if _simple(a) and _simple(b):
                 base = w["over"].format(a=a, b=b)
-            else:  # D60: without an end marker "v squared over 2 g plus z" cannot be told from v^2/(2g+z)
+            else:
                 base = w["frac"].format(a=a, b=b) + self._end("end_frac")
         elif x == "\\sqrt":
             n = ""
@@ -158,7 +149,7 @@ class _Reader:
         elif x in STYLE and self.peek() == "{" and self._func_name() in self.f:
             base = self._func(self._func_name(skip=True))
         elif x in STYLE and self.peek() == "{" and len(self._func_name()) > 1 and self._func_name().isalpha():
-            base = self._func_name(skip=True)  # D62: \mathrm{softmax} is the word "softmax", not "s o f t m a x"
+            base = self._func_name(skip=True)
         elif x in STYLE:
             base = self.group()
         elif x.startswith("\\") and x[1:] in self.f:

@@ -1,5 +1,3 @@
-"""Integritätsprüfung Original vs. geprüftes PDF (kein Teil der 43 Anforderungen)."""
-
 from __future__ import annotations
 
 import re
@@ -90,7 +88,6 @@ def check_integrity(original: DocumentFacts, evaluated: DocumentFacts, cfg: dict
         entry: dict[str, Any] = {"page": i + 1, "changed_pixel_ratio": round(ratio, 6)}
         ok = ratio <= max_ratio
         if not ok and colour_only:
-            # ADR-0012: ink that only changed its colour (e.g. contrast repair) is no change of content
             col, other = colour_only_split(a, b, diff, tol)
             entry.update({"colour_only_ratio": round(col, 6), "shape_change_ratio": round(other, 6)})
             ok = other <= max_ratio

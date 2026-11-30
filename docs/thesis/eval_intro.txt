@@ -1,0 +1,25 @@
+% Kapitel 5 "System Evaluation", Einleitung (steht direkt unter \chapter).
+% Quelle aller Zahlen des Kapitels: Messreihe E25 vom 26./27.11.2026 (tests/Technology Testing/benchmark/final_eval.py,
+% Ergebnisse in results/e25_final/), sofern im Text nicht anders angegeben. Ältere Messungen werden nur dort genannt,
+% wo E25 die Frage nicht beantwortet, und tragen ihr Datum.
+% Ersetzt chapter5.tex und ch5_*.tex (Entwurf vom 17.-23.11. mit Katalog 1.5.0 bis 2.2.0).
+
+\chapter{System Evaluation}
+\label{ch05:System Evaluation}
+
+Chapter~4 described what the two artifacts do. This chapter examines how well they do it. The two artifacts are
+evaluated in the opposite order to the one in which they were presented. \emph{MuensterPDF Evaluation} comes first
+because it is the measuring instrument: almost every statement about the remediation in this chapter rests on its
+scores. Only if the instrument detects the defects it claims to detect, stays quiet where there is nothing to detect,
+and gives similar answers when it is asked twice, can its scores be used to compare remediation approaches.
+\emph{MuensterPDF Remediation} is then evaluated with this instrument: its processing pipelines are compared with each
+other and with external document-analysis tools, the contribution of each generative AI task and of the choice of
+model is measured, and the cost of the processing in time, memory and model credits is reported.
+
+All results come from one final measurement on 26 and 27~November~2026. It used the state of the code described in
+Chapter~4, one corpus and one procedure for every comparison, so that the numbers in the different sections can be
+related to each other. Earlier measurements from the development of the artifacts are cited only where they answer a
+question that the final measurement does not, for example the comparison with commercial vision models; they are
+marked with their date. Section~\ref{sec:ev-setup} describes the test dataset, the metrics and the procedure.
+Section~\ref{sec:ev-artifact2} evaluates the evaluation framework and Section~\ref{sec:ev-artifact1} the remediation
+framework. Section~\ref{sec:ev-summary} summarises the results.

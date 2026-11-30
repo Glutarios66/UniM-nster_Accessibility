@@ -1,14 +1,3 @@
-"""Regression check 2026-11-11: same code with (on) and without (off) the changes of 2026-11-10/11.
-
-Changes under test: TOC from linked entries with the page number first (rule_based), slug-hyphen URLs
-(navigation_links), vector logo candidates confirmed by the VLM (llm_refine + genai_alt_text, hybrid only).
-
-uv run --with scipy --with pyyaml python regress_analysis.py   (after run_matrix.py regress and eval_matrix.py --only '^x')
-uv run --with scipy --with pyyaml python regress_analysis.py --set tables   (D31, 2026-11-12: run_matrix.py
-    regress_tables, eval_matrix.py --only '^tt'; hybrid without/with genai_tables; results/regress_tables.json)
-Writes results/regress.json. baseline pairs are deterministic: every difference comes from the changes. hybrid pairs
-also differ by LLM/VLM variance (one run each); the analysis therefore lists the differences per document.
-"""
 from __future__ import annotations
 
 import argparse
@@ -63,7 +52,7 @@ def main() -> None:
                                            **roles(a)},
                          "on": {**{k: rb.get(k) for k in ("ok", "compliant", "vera_rules", "T")},
                                 "ref_order": ref_b.get("order"), "ref_role_f1": ref_b.get("role_macro_f1"), **roles(b)}})
-        for r in rows:  # a run whose AI budget ran out is not comparable (it skipped GenAI work)
+        for r in rows:
             r["budget_limited"] = [k for k, d in (("off", RUNS / off / r["doc"]), ("on", RUNS / on / r["doc"]))
                                    if budget_limited(d)]
         excluded = [r["doc"] for r in rows if r["budget_limited"]]

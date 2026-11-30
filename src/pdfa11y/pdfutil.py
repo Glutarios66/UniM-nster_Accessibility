@@ -1,5 +1,3 @@
-"""Small PDF helpers shared by parser, writer and validators."""
-
 from __future__ import annotations
 
 from typing import Any, Iterator

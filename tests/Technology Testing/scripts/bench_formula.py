@@ -1,14 +1,3 @@
-"""T9 formula recognition: formula image -> LaTeX, compared with hand-written ground truth.
-
-Input: crops of the five equation images on page 6 of "Test Files/GPT.pdf" (300 dpi page render, Figure boxes of
-the pdfa11y baseline) and results/T9_formula_ground_truth.json.
-
-python bench_formula.py crops OUT_DIR                     (project env: renders the crops)
-python bench_formula.py run TOOL CROPS_DIR OUT.json       (inside the tool's isolated env; TOOL = pix2tex | paddle | docling)
-python bench_formula.py vlm CROPS_DIR OUT.json MODEL      (project env, uniGPT via the pdfa11y AI gateway)
-python bench_formula.py score OUT.json [...]              (stdlib + latex2mathml if available)
-"""
-
 from __future__ import annotations
 
 import json
@@ -107,7 +96,7 @@ def vlm(d: str, out: str, model: str) -> None:
     from pydantic import BaseModel
     os.environ["PDFA11Y_VLM_MODEL"] = model
     from pdfa11y.infrastructure.settings import get_settings
-    get_settings()  # loads the git-ignored .env (UNIGPT_API_KEY)
+    get_settings()
     from pdfa11y.adapters.ai.base import AIImage, AIRequest
     from pdfa11y.adapters.ai.gateway import AIGateway
 
@@ -130,16 +119,16 @@ def vlm(d: str, out: str, model: str) -> None:
 
 def norm(s: str) -> str:
     s = s.strip().strip("$").strip()
-    s = re.sub(r"\\[,;:!]", "", s)  # spacing commands
+    s = re.sub(r"\\[,;:!]", "", s)
     s = re.sub(r"\\(displaystyle|textstyle|limits|left|right|quad|qquad)(?![a-zA-Z])", "", s)
-    s = re.sub(r"\\begin\{array\}\{[a-z]*\}(.*)\\end\{array\}", r"\1", s)  # one-cell array wrapper
+    s = re.sub(r"\\begin\{array\}\{[a-z]*\}(.*)\\end\{array\}", r"\1", s)
     s = re.sub(r"\\(mathrm|mathit|operatorname|text|mathbf)\s*\{([^{}]*)\}", lambda m: (
         "\\" + m.group(2) if m.group(2) in ("det", "sin", "cos", "log", "exp", "lim") else m.group(2)), s)
     s = re.sub(r"\\[dt]frac", r"\\frac", s)
     s = re.sub(r"\\(mid|vert)(?![a-zA-Z])|\\lvert|\\rvert", "|", s)
     s = s.replace("~", "")
     s = re.sub(r"\s+", "", s)
-    s = re.sub(r"[{}]", "", s)  # braces: grouping only (structure is still visible through \frac, ^, _)
+    s = re.sub(r"[{}]", "", s)
     return s
 
 

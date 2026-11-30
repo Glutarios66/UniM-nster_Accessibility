@@ -1,5 +1,3 @@
-"""Gemeinsame Bausteine der deterministischen Prüfungen."""
-
 from __future__ import annotations
 
 import re
@@ -17,9 +15,9 @@ class Finding:
     status: Status
     message: str
     method: str
-    page: Optional[int] = None  # 0-basiert intern; im Bericht 1-basiert
-    obj: Optional[str] = None  # PDF-Objektbezug, z. B. "12 0 R" oder "Annot p1#3"
-    element: Optional[str] = None  # Strukturbezug, z. B. "Figure #17 (Document/Sect/Figure)"
+    page: Optional[int] = None
+    obj: Optional[str] = None
+    element: Optional[str] = None
     evidence: Optional[str] = None
     hint: Optional[str] = None
 
@@ -42,8 +40,8 @@ class CheckContext:
     facts: DocumentFacts
     thresholds: dict[str, Any]
     sampling: dict[str, Any]
-    verapdf: Optional[dict] = None  # Ergebnis von pdfeval.verapdf.run_all
-    standard: str = "ua2"  # Bewertungsmaßstab: ua1 (PDF 1.x, ISO 14289-1) oder ua2 (PDF 2.0, ISO 14289-2)
+    verapdf: Optional[dict] = None
+    standard: str = "ua2"
     renderer: Any = None
     tesseract_bin: Optional[str] = field(default_factory=lambda: shutil.which("tesseract"))
     cache: dict[str, Any] = field(default_factory=dict)

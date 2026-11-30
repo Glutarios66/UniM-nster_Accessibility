@@ -1,37 +1,37 @@
 # Versionierte Bewertungs-Konfiguration. Jede Änderung -> neue config_version.
-config_version: "1.6.0"           # 1.6.0: strict_blockers deterministic, kritische S-Befunde (ADR-0025); 1.5.0: max_tokens_cap (abgeschnittene Antworten mit mehr Tokens wiederholen); 1.2.0: adaptive Wiederholung, Vorfilter, S-Überspringen bei festem Q, kleinere quick-Stichprobe; 1.3.0: Integrität ohne reine Farbänderungen (ADR-0012); 1.4.0: dreistufiges Urteil je Kernanforderung, Status baseline_met_with_findings (ADR-0014)
+config_version: "1.6.0"
 weights: {core: 3, supplemental: 1}
-alpha: 0.5                       # Q = alpha*T + (1-alpha)*S
-semantic_pass_threshold: 0.75    # S-Regel pass, wenn Regelwert (Median/4 gemittelt) >= Schwelle
-core_semantic_threshold: 0.75    # strenger Status (conformance_status_strict): Core-Semantik unter Schwelle -> baseline_not_met
-conformance:                     # ADR-0014: Urteil je Core Requirement; die schlechteste Regel entscheidet (gesetzte Werte, nicht kalibriert)
-  d_met: 0.95                    # D-Regel fail, Instanzwert >= 0,95: Einzelfehler toleriert (erfüllt)
-  d_minor: 0.80                  # 0,80 <= Wert < 0,95: Einzelmängel; darunter nicht erfüllt
-  s_minor: 0.50                  # S-Regel unter semantic_pass_threshold, aber >= 0,50: Einzelmängel; darunter nicht erfüllt
-  strict_blockers: deterministic # 1.6.0 (ADR-0025): bei Blockern (PER-06, PER-19) macht jeder Fehler einer D-Regel die Anforderung nicht erfüllt; S-Regeln werden abgestuft (Minor/Major), kritische S-Befunde sind immer nicht erfüllt. true = bis 1.5.0 jeder Fehler
-coverage_min_core: 0.8           # darunter ist Q "provisional"
+alpha: 0.5
+semantic_pass_threshold: 0.75
+core_semantic_threshold: 0.75
+conformance:
+  d_met: 0.95
+  d_minor: 0.80
+  s_minor: 0.50
+  strict_blockers: deterministic
+coverage_min_core: 0.8
 blocker_requirements: [PER-06, PER-19]
-blocker_cap: 0.40                # Blocker-Fail begrenzt Q
-integrity_cap: 0.40              # integrity_failed begrenzt Q ebenfalls (ADR-0006)
+blocker_cap: 0.40
+integrity_cap: 0.40
 semantic:
-  repeats: 3                     # höchstens so viele Läufe je Item; Median zählt
-  repeat_policy: adaptive        # adaptive: weitere Läufe nur an der Bestehensgrenze; fixed: immer `repeats` (--depth full)
-  adaptive_borderline_scores: [2, 3]   # Rubrikstufen beiderseits der Bestehensgrenze (0,75 * 4 = 3)
-  adaptive_min_confidence: 0.6   # darunter wird auch ein eindeutiges Urteil wiederholt
-  adaptive_verify_scores: [4]    # Höchstnote: ein Bestätigungslauf, bei Abweichung > 1 Stufe ein dritter
-  prefilter: true                # deterministische Vorfilter (Item.prefilter) ohne Modellaufruf
-  skip_when_q_capped: true       # GenAI überspringen, wenn ein Deckel Q unabhängig von S festlegt
-  reasoning_effort: null         # z. B. low; null = nicht senden (Modellstandard). Änderung nur nach Validierung
-  max_score_range: 1             # Spannweite > 1 Rubrikstufe -> inconclusive
-  max_invalid_retries: 2         # ungültiges JSON -> bis zu 2 Wiederholungen, danach inconclusive
-  min_confidence: 0.0            # optional: geringe Modellkonfidenz -> inconclusive (0 = aus)
+  repeats: 3
+  repeat_policy: adaptive
+  adaptive_borderline_scores: [2, 3]
+  adaptive_min_confidence: 0.6
+  adaptive_verify_scores: [4]
+  prefilter: true
+  skip_when_q_capped: true
+  reasoning_effort: null
+  max_score_range: 1
+  max_invalid_retries: 2
+  min_confidence: 0.0
   max_tokens: 1500
-  max_tokens_cap: 16000          # abgeschnittene Antwort (finish_reason=length): nächster Versuch mit doppelt so vielen Tokens, höchstens so viele
+  max_tokens_cap: 16000
 sampling:
   seed: 20261104
-  max_pages: 5                   # Seiten-Stichprobe für seitenbasierte Regeln (WCAG-EM-angelehnt)
+  max_pages: 5
   max_items_default: 6
-  max_items_quick: 3             # --depth quick: höchstens so viele Items je Regel
+  max_items_quick: 3
   always_include_first_page: true
 thresholds:
   contrast_normal: 4.5
@@ -41,7 +41,7 @@ thresholds:
   large_bold_text_pt: 14.0
   ocr_word_match: 0.70
   ocr_max_pages: 5
-  ocr_max_rotated_share: 0.30   # darüber: OCR-Abgleich einer Seite nur inconclusive statt fail
+  ocr_max_rotated_share: 0.30
   ocr_dpi: 200
   render_scale: 2.0
   heading_size_ratio: 1.3
@@ -53,14 +53,14 @@ thresholds:
   summary_min_pages: 10
   reflow_text_coverage: 0.95
   word_break_max_glued_share: 0.01
-  target_size_pt: 18.0           # 24 CSS-px * 0,75 pt/px
+  target_size_pt: 18.0
   scanned_image_coverage: 0.5
 integrity:
-  pixel_channel_tolerance: 24    # Abweichung je Kanal, die noch als gleich gilt
-  max_changed_pixel_ratio: 0.002 # Anteil geänderter Pixel je Seite
-  ignore_colour_only_changes: true  # 1.3.0: Farbänderung von Schrift an derselben Stelle zählt nicht (ADR-0012)
+  pixel_channel_tolerance: 24
+  max_changed_pixel_ratio: 0.002
+  ignore_colour_only_changes: true
   render_scale: 1.0
-  text_tolerance_words: 0        # erlaubte fehlende/zusätzliche Wörter
+  text_tolerance_words: 0
 sensitivity:
   alphas: [0.3, 0.5, 0.7]
   core_weights: [2, 3, 5]

@@ -1,10 +1,3 @@
-"""Independent structural checker for tagged-PDF invariants.
-
-This module deliberately does NOT import anything from the writer: it parses
-the output PDF from scratch with pikepdf so that writer bugs cannot hide
-themselves.
-"""
-
 from __future__ import annotations
 
 import re
@@ -31,7 +24,7 @@ class _Tree:
         rm = self.root.get("/RoleMap") if self.root is not None else None
         self.role_map = {str(k): str(v) for k, v in rm.items()} if rm is not None else {}
         self.elems: list[dict[str, Any]] = []
-        self.mcid_refs: dict[tuple[int, int], list[int]] = defaultdict(list)  # (page, mcid) -> elem idx
+        self.mcid_refs: dict[tuple[int, int], list[int]] = defaultdict(list)
         self.objr: list[tuple[int, tuple[int, int]]] = []
         self.problems: list[str] = []
         self.objgen_idx: dict[tuple[int, int], int] = {}

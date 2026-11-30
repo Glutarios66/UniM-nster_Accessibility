@@ -1,11 +1,3 @@
-"""OCR with EasyOCR or PaddleOCR (alternatives to Tesseract for the Text Recovery stage).
-
-Both tools run in their own isolated environment (``uv run --no-project --with ...``, like Docling) and return
-recognised text with boxes; ``text_layer.add_text_layer`` turns them into an invisible, embedded, Unicode-mapped
-text layer. The working-PDF bookkeeping is the same as for Tesseract: only pages with ``needs_ocr`` are touched,
-rotated pages are skipped, the source file is never modified.
-"""
-
 from __future__ import annotations
 
 import hashlib
@@ -38,17 +30,17 @@ def model_dir(ctx, tool: str) -> Path:
 class ExternalOCRParams(AdapterParams):
     dpi: int = 300
     lang: str = "deu+eng"
-    min_mean_confidence: float = 60.0  # 0..100, as for Tesseract
+    min_mean_confidence: float = 60.0
     timeout_s: int = 1800
 
 
 class _ExternalOCR(StageAdapter):
     stage = Stage.TEXT_RECOVERY
-    version = "1.0"
+    version = "1.1"
     Params = ExternalOCRParams
     tool = ""
 
-    def _recognise(self, ctx, pages: list[int], params: ExternalOCRParams) -> dict:  # pragma: no cover - abstract
+    def _recognise(self, ctx, pages: list[int], params: ExternalOCRParams) -> dict:  # pragma: no cover
         raise NotImplementedError
 
     def run(self, ir: Optional[DocumentIR], ctx, params: ExternalOCRParams) -> StageResult:  # type: ignore[override]
@@ -70,15 +62,22 @@ class _ExternalOCR(StageAdapter):
         out_path = ctx.path("working_ocr.pdf")
         confs: dict[int, float] = {}
         n_words = 0
+        pending = []
         with pikepdf.open(ctx.working_pdf) as pdf:
             font = glyphless_font(pdf)
             for pi in pages:
                 entry = (data.get("pages") or {}).get(str(pi)) or {"words": []}
-                cb = [float(v) for v in pdf.pages[pi].cropbox]  # the runner renders the crop box
+                cb = [float(v) for v in pdf.pages[pi].cropbox]
                 words = [Word(text=w["text"], x0=w["bbox"][0] + cb[0], y0=w["bbox"][1] + cb[1],
                               x1=w["bbox"][2] + cb[0], y1=w["bbox"][3] + cb[1], conf=float(w.get("conf", 1.0)))
                          for w in entry["words"]]
-                n_words += add_text_layer(pdf, pi, words, font)
+                replace_ops = ir.stage_state.get("ocr.replace_ops", {}).get(str(pi))
+                written = add_text_layer(pdf, pi, words, font, replace_ops, params.min_mean_confidence / 100)
+                n_words += written
+                if replace_ops and not written:
+                    pending.append(pi)
+                    ir.add_issue("ocr.replacement_rejected", "No usable replacement OCR; original layer retained",
+                                 Severity.WARNING, stage="text_recovery", page=pi)
                 confs[pi] = round(100 * sum(w.conf for w in words) / len(words), 2) if words else 0.0
             pdf.save(out_path)
         ctx.working_pdf = out_path
@@ -87,7 +86,10 @@ class _ExternalOCR(StageAdapter):
                                       f"({params.lang}, {params.dpi} dpi)")
         for pi in pages:
             p = ir.pages[pi]
-            p.features.needs_ocr = False
+            p.features.needs_ocr = pi in pending
+            if pi not in pending and ir.stage_state.get("ocr.replace_ops", {}).pop(str(pi), None):
+                ir.add_decision(stage="text_recovery", rule="ocr.replace_existing", outcome="applied",
+                                reason="corrupt invisible text replaced after usable OCR", features={"page": pi})
             p.content_digest = None
             if confs[pi] < params.min_mean_confidence:
                 ir.add_issue("ocr.low_confidence", f"mean OCR confidence {confs[pi]:.1f} on page {pi}",
@@ -100,7 +102,7 @@ class _ExternalOCR(StageAdapter):
         ir.add_decision(stage="text_recovery", rule=f"{self.name}.text_layer", outcome="applied",
                         reason=f"{self.tool} text with boxes -> invisible glyphless text layer",
                         features={"pages": pages, "words": n_words, "mean_confidence": confs})
-        return StageResult(ir=ir, status=StageStatus.PARTIAL if skipped else StageStatus.OK,
+        return StageResult(ir=ir, status=StageStatus.PARTIAL if skipped or pending else StageStatus.OK,
                            artifacts={"working_pdf": out_path}, counts={"ocr_pages": len(pages), "words": n_words,
                                                                        "skipped": len(skipped)},
                            summary=f"{self.tool}: OCR on {len(pages)} pages, {n_words} words; skipped {skipped}")
@@ -127,13 +129,10 @@ RAPIDOCR_CMD = UV_ISOLATED + ["--with", f"rapidocr=={RAPIDOCR_VERSION}", "--with
 
 
 class RapidOCRParams(ExternalOCRParams):
-    # PP-OCRv6 size; medium = the models PaddleOCR 3.7.0 loads for German (D47)
-    model_size: Literal["tiny", "small", "medium"] = "tiny"  # 2026-11-21 author: tiny (medium = D47)
+    model_size: Literal["tiny", "small", "medium"] = "tiny"
 
 
 class RapidOCRText(_ExternalOCR):
-    """The PP-OCRv6 models of PaddleOCR, run with ONNX Runtime: on the university VM (no oneDNN, R-24) 9 s (tiny) or
-    63 s (medium) instead of 453 s per 4-page scan at about equal word F1 (E8, technology-benchmark.md section 15)."""
     name = "rapidocr"
     tool = "rapidocr"
     description = ("RapidOCR / PP-OCRv6 on ONNX Runtime (Apache-2.0): invisible OCR text layer for pages without "

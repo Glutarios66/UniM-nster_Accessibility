@@ -1,0 +1,59 @@
+% Abschnitt "Layout Extraction" (4.2.5). Stand des Codes: 2026-11-25 (adapters/layout/pdfminer_layout.py 1.0,
+% grounded.py, xycut.py; D52, D53, D68). Verweist auf Abbildung 02_layout_extraction (Label fig:layout).
+
+\subsubsection{Layout Extraction}
+
+After parsing, the framework knows what the document contains, but not yet where each piece of content lies on the
+page or how it belongs together. The layout extraction stage answers this question (Figure~\ref{fig:layout}). It
+turns everything that is painted on a page, every character, image and line, into small, precisely located units, the
+so-called grounded primitives, and proposes a first reading order. The stage is carried out by the adapter
+\texttt{pdfminer\_grounded}. Its input is the current working copy of the PDF, including an OCR text layer where one
+was added, and the DocumentIR from the parsing stage.
+
+The central idea of this stage is the coupling of two libraries. \texttt{pdfminer.six} is good at computing where each
+glyph appears on the page, but on its own it does not say which instruction in the PDF painted it.
+\texttt{pikepdf}, in turn, can read and later rewrite these instructions, but does not compute positions. The writer,
+however, needs both: to tag a heading, it must enclose exactly the operators that draw this heading in the content
+stream. The framework therefore lets \texttt{pikepdf} turn the content stream of each page into a list of operators and
+drives \texttt{pdfminer}'s interpreter with exactly this list. Every glyph, image, path and shading that
+\texttt{pdfminer} finds thus keeps the index of the operator that painted it, and for text operators also its
+position inside the operator's string (\texttt{OpCharMap}). A SHA-256 digest of the operator list is stored as
+\texttt{content\_digest}. Before writing, the writer compares the content with this digest, so that tags are never
+placed on content that has changed in the meantime.
+
+Before the analysis starts, the stage checks the text direction. On pages that are displayed rotated but whose text
+runs horizontally in the original coordinate system, the layout is analysed in this unrotated space, so that lines are
+not read as columns of single letters; this choice is recorded as a decision.
+
+Glyphs are then grouped into word-level units, called spans. A new span starts where the gap between two glyphs
+exceeds 0.18 of the font size (\texttt{word\_gap\_em}). Each span records the operator index and glyph range it comes
+from, the font, size and style (bold, italic), an existing MCID, whether it lies inside a Form XObject, whether it is
+invisible (OCR text, which counts as real content) and whether all its glyphs have a Unicode mapping
+(\texttt{unicode\_ok}). Spans without a valid mapping are reported, because they cannot be read correctly by a screen
+reader. The stage also notes whether a real space character follows or precedes a span; a later step uses this to
+repair missing word spaces (decision D52). Spans whose vertical extent overlaps by at least 50\,\% form a line
+(\texttt{line\_overlap}).
+
+To find regions and columns, the stage applies a recursive XY-cut. It looks for empty horizontal or vertical strips
+that separate the content of a page and cuts the page along them, again and again, until only coherent blocks remain.
+A vertical gutter of at least 1.2 times the font size (\texttt{col\_gap\_em}) is preferred over a horizontal cut, so
+that the text of two columns is not interleaved line by line. Narrower gutters, down to 0.6 times the font size, count
+only between two wide columns of running text with at least four rows side by side (decision D53). Conversely, a gap
+that lies inside lines of justified text, where the word spaces are merely stretched, is not taken for a column gap
+(decision D68). The order of the resulting blocks is the base reading order, which the structure analysis can later
+refine. The number of columns found per page is recorded as well.
+
+If the document already has tags, the stage finally links the original structure elements to the new spans through
+their MCIDs. In this way, the existing structure and the newly extracted layout describe the same content, which the
+\texttt{preserve} path relies on.
+
+After the step, the engine validates the IR; an invalid IR stops the stage and is never written. The result consists
+of the grounded primitives of every page: \texttt{spans} at word level, \texttt{lines}, \texttt{graphics} (images,
+paths and shadings), \texttt{regions}, the \texttt{content\_digest} and the rotation used for the layout. Every span
+is identified by its page, its operator index and its glyph range. All later stages refer to these identifiers instead
+of copying text, and the writer can therefore tag exactly these glyphs. This is the basis of the grounding principle:
+no step, including a language model, can describe content that does not exist in the file.
+
+The stage has known limits. Lines can be joined across a very narrow gutter, so that two columns are read as one;
+vertical text is read as single letters; and space characters that are missing in the source cannot be recovered here,
+only marked for the later word-space repair.

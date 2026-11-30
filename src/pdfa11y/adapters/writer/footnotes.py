@@ -1,19 +1,3 @@
-"""Footnotes: Lbl for the note number and a Link from the reference mark to the note (preserve mode).
-
-PAC (and PDF/UA-2 8.2.5.14, ISO/TS 32005) expect
-* the number at the start of a footnote to be tagged ``Lbl`` inside the Note,
-* the reference mark in the body text (superscript "1") to be a ``Link`` to the Note, with ``/Ref`` in both
-  directions (referring element -> Note, Note -> referring element).
-
-Word writes the number and the note text into one marked-content sequence, and the body mark into the sequence of
-its paragraph. This module isolates exactly one text-showing operator into its own marked-content sequence (only
-when that operator shows nothing but the number; otherwise nothing is changed and the case is counted). Marked
-content never crosses q/Q or BT/ET (same rule as the content tagger). Rendering is unchanged: only BDC/EMC are
-moved and an invisible Link annotation (no border, no appearance) is added.
-
-A Note element that holds several footnotes (one P per number) is split into one Note per footnote.
-"""
-
 from __future__ import annotations
 
 import re
@@ -38,14 +22,14 @@ class _Pages:
 
     def __init__(self, pdf, stroot, src=None):
         self.pdf = pdf
-        self.src = src  # the unmodified input: op indices of the IR refer to it
+        self.src = src
         self.src_ops: dict[int, list] = {}
         self.ops: dict[int, list] = {}
         self.dirty: set[int] = set()
         nums = _parent_tree_nums(stroot)
         self.pt = {int(nums[i]): nums[i + 1] for i in range(0, len(nums) - 1, 2)}
         self.next_mcid: dict[int, int] = {}
-        self.pending: dict[int, tuple] = {}  # page -> (start, end, new ops) of an isolation not yet committed
+        self.pending: dict[int, tuple] = {}
 
     def page_ops(self, pi: int) -> list:
         if pi not in self.ops:
@@ -95,14 +79,14 @@ def _mcid_of(ins) -> Optional[int]:
 def _isolate(pages: _Pages, ir: DocumentIR, span: TextSpan, special_tag: str) -> Optional[list[tuple[int, bool]]]:
     """Put the operator of ``span`` into its own marked-content sequence (tag ``special_tag``).
 
-    Returns the segments of the former sequence in content order: (mcid, is_special). The first non-special
-    segment keeps the original MCID. None when the operator cannot be isolated safely.
+    Returns the segments in content order as (mcid, is_special); the first normal segment keeps the original MCID.
+    None if the operator cannot be isolated safely.
     """
     pi, oi, m = span.page, span.op_index, span.existing_mcid
     if m is None or span.in_form_xobject:
         return None
     if any(s.op_index == oi and s.id != span.id for s in ir.pages[pi].spans):
-        return None  # the operator also shows other text
+        return None
     # ordinal of the operator among the text operators of sequence m in the input ...
     src = pages.source_ops(pi)
     if not (0 <= oi < len(src)) or str(src[oi].operator) not in TEXT_SHOW_OPS:
@@ -121,7 +105,7 @@ def _isolate(pages: _Pages, ir: DocumentIR, span: TextSpan, special_tag: str) ->
     for i in range(b + 1, len(ops)):
         name = str(ops[i].operator)
         if name in ("BDC", "BMC"):
-            return None  # nested marked content inside the sequence: not handled
+            return None
         if name == "EMC":
             e = i
             break
@@ -134,8 +118,7 @@ def _isolate(pages: _Pages, ir: DocumentIR, span: TextSpan, special_tag: str) ->
     oi = texts[ordinal]
     tag = ops[b].operands[0]
     props = ops[b].operands[1]
-    # cut points: the special operator, and - if it sits in a text object that lies inside the sequence - that
-    # text object's BT/ET, so no marked-content sequence crosses BT/ET. At most 5 segments.
+    # cut at the special operator and, if needed, at its BT/ET, so no sequence crosses BT/ET (at most 5 segments)
     bt = next((i for i in range(oi - 1, b, -1) if str(ops[i].operator) in ("BT", "ET")), None)
     bt = bt if bt is not None and str(ops[bt].operator) == "BT" else None
     et = next((i for i in range(oi + 1, e) if str(ops[i].operator) in ("BT", "ET")), None)
@@ -182,9 +165,8 @@ def _isolate(pages: _Pages, ir: DocumentIR, span: TextSpan, special_tag: str) ->
             out.append(I([], Op("EMC")))
         cur = None
 
-    # marked content may not start or end inside a path object (ISO 32000-1 8.2, 14.6; PAC: "Operator BDC not
-    # allowed in this current state"): a sequence for a path opens before its first construction operator, and a
-    # clip-only path ("re W n") does not open one at all
+    # marked content must not start or end inside a path object (ISO 32000-1 8.2, 14.6): open before the first
+    # construction operator, and not at all for clip-only paths ("re W n")
     path_start: Optional[int] = None
     for i in range(b + 1, e):
         ins = ops[i]
@@ -294,9 +276,6 @@ def _apply_segments(pages: _Pages, pi: int, owner, segs: list[tuple[int, bool]],
     return _replace_mcid_kid(owner, page_obj, orig, items)
 
 
-# ---------------------------------------------------------------------------
-
-
 def _ordered_spans(ir: DocumentIR, el, spans: dict) -> list[TextSpan]:
     out = [spans[c.ref_id] for c in el.content if c.kind == "span" and c.ref_id in spans]
     return out
@@ -357,7 +336,7 @@ def apply(pdf: pikepdf.Pdf, ir: DocumentIR, report: dict, el_by_objgen: dict, so
         targets = _split_note(pdf, note_se, [b for b, _, _, _, _ in labelled], changes)
         for (blk_se, owner_se, whole, lab, num), tgt in zip(labelled, targets):
             if whole and owner_se.objgen != blk_se.objgen:
-                _retag_label(tgt, owner_se, changes)  # the number is a Span of its own: it becomes the Lbl
+                _retag_label(tgt, owner_se, changes)
             else:
                 _label(pages, ir, tgt, owner_se, lab, changes)
             mark = _find_mark(ir, lab, num, note_span_ids, body_size)
@@ -446,7 +425,7 @@ def _label(pages: _Pages, ir: DocumentIR, note_se, blk_se, lab: TextSpan, change
     segs = _isolate(pages, ir, lab, "Lbl")
     if segs is None or not segs[0][1]:
         if segs is not None:
-            changes["footnote_labels_not_first"] += 1  # (content already re-segmented; Lbl stays in the block)
+            changes["footnote_labels_not_first"] += 1
         else:
             changes["footnote_labels_not_separable"] += 1
         if segs is None:
@@ -546,7 +525,7 @@ def _add_parent_tree_entry(stroot, key: int, value) -> None:
     pt = stroot.get("/ParentTree")
     node = pt
     while isinstance(node, pikepdf.Dictionary) and "/Nums" not in node and node.get("/Kids"):
-        node = node.Kids[-1]  # keys are ascending: the new (largest) key goes into the last leaf
+        node = node.Kids[-1]
     if not isinstance(node, pikepdf.Dictionary):
         return
     if "/Nums" not in node:

@@ -1,12 +1,3 @@
-"""Erzeugt catalog/verapdf_mapping.yaml aus den Validierungsprofilen der installierten veraPDF-Version.
-
-Jede Regel (Spezifikation|Klausel|Testnummer) erhält genau einen Eintrag: Anforderungs-ID
-oder null mit Begründung.  Die Zuordnung folgt expliziten, versionierten Tabellen (unten);
-das Ergebnis wird als Daten eingecheckt und im Bericht referenziert.
-
-Aufruf:  uv run python -m pdfeval.validation.gen_verapdf_mapping
-"""
-
 from __future__ import annotations
 
 import re
@@ -69,9 +60,8 @@ CLAUSES: list[tuple[str, str | None, str]] = [
     ("8.11", "OPE-04", "XMP dc:title, DisplayDocTitle"),
     ("8.14", None, "Desc für eingebettete Dateien – keine der 43 Anforderungen"),
 ]
-# ISO 14289-1: Bewertungsprofil für PDF 1.x (seit 1.1.0; vorher nur Vergleich). Klauselpräfix -> Anforderung,
-# feiner pro Testnummer in UA1_TESTS (7.2 mischt Sprache, Tabellen, Listen und Inhaltsverzeichnis). Zuordnung
-# wie bei den entsprechenden Klauseln von ISO 14289-2 (CLAUSES).
+# ISO 14289-1: Bewertungsprofil für PDF 1.x. Klauselpräfix -> Anforderung, feiner je Testnummer in UA1_TESTS;
+# Zuordnung wie bei den Klauseln von ISO 14289-2 (CLAUSES).
 UA1_CLAUSES: list[tuple[str, str | None, str]] = [
     ("5", None, "PDF/UA-1-Kennzeichnung – keine der 43 Anforderungen; Status separat berichtet"),
     ("6.1", None, "Dateiheader PDF-1.n – keine der 43 Anforderungen"),
@@ -106,7 +96,7 @@ UA1_TESTS: dict[tuple[str, int], tuple[str | None, str]] = {
     ("7.18.1", 2): ("OPE-07", "Beschreibung (Contents) von Annotationen"),
     ("7.18.1", 3): ("UND-08", "Formularfeld-Beschreibung (TU/Alt)"),
 }
-GROUP = [  # ISO/TS 32005 Table 5: Eltern-Kind-Paare -> spezifischste Anforderung
+GROUP = [
     ({"L", "LI", "Lbl", "LBody"}, "PER-11", "Listen-Containment"),
     ({"Table", "TR", "TH", "TD", "THead", "TBody", "TFoot"}, "PER-13", "Tabellen-Containment"),
     ({"H", "Hn", "H1", "H2", "H3", "H4", "H5", "H6", "Title"}, "PER-08", "Überschriften-Containment"),

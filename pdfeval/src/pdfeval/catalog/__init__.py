@@ -1,5 +1,3 @@
-"""Katalog laden und validieren (Anforderungen, Regeln, Scoring, Validator-Mapping)."""
-
 from __future__ import annotations
 
 import hashlib
@@ -52,8 +50,6 @@ class SemanticSpec(BaseModel):
     rubric: dict[int, str]
     max_items: int = 6
     params: dict[str, Any] = Field(default_factory=dict)
-    # ADR-0025: Items mit Median <= critical_max_score sind kritische Befunde: die Regel scheitert unabhängig vom
-    # Mittelwert, und die Anforderung gilt als nicht erfüllt
     critical_max_score: Optional[int] = None
 
     @model_validator(mode="after")
@@ -78,8 +74,6 @@ class Rule(BaseModel):
     references: References
     remediation: Optional[str] = None
     semantic: Optional[SemanticSpec] = None
-    # ADR-0026: eine D-Regel, die nur Kandidaten sammelt, die eine S-Regel derselben Anforderung beurteilt; ist die
-    # S-Regel konklusiv, zählen die offenen (inconclusive) Kandidaten der D-Regel nicht mehr
     resolved_by: Optional[str] = None
 
     @model_validator(mode="after")

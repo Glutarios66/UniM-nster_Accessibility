@@ -1,9 +1,3 @@
-"""Execution report: what was selected for this document, with which technologies, and why.
-
-Built from the run manifest, so it states what actually happened rather than what a pipeline file intended.
-Written as ``execution_report.json`` next to the other artifacts and printed by the CLI.
-"""
-
 from __future__ import annotations
 
 from typing import Any

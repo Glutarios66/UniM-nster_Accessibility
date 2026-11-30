@@ -1,16 +1,3 @@
-"""Invisible OCR text layer from recognised words (shared by the EasyOCR and PaddleOCR adapters).
-
-Tesseract writes its own text-only PDF; EasyOCR and PaddleOCR only return text with a box. This module turns
-(text, box) pairs into real, groundable PDF text:
-
-* one embedded *glyphless* TrueType font (built with fontTools; every glyph is empty with a 500/1000 advance) as a
-  Type0 / CIDFontType2 font, Identity-H, CIDToGIDMap -> glyph 1 for every CID, so no .notdef is ever drawn;
-* the character code is the UTF-16 code unit, and the ToUnicode CMap maps it back 1:1 (PDF/UA 7.21.7);
-* text render mode 3 (invisible), font size = box height, horizontal scaling (Tz) so the word fills its box width;
-* a real space character follows every word (word breaks for content-based readers);
-* the operators are appended in their own q/Q after the original content, the page appearance is unchanged.
-"""
-
 from __future__ import annotations
 
 import io
@@ -21,17 +8,17 @@ from functools import lru_cache
 import pikepdf
 
 FONT_KEY = "/OCRGlyphless"
-ASCENT, DESCENT, ADVANCE = 800, -200, 500  # 1/1000 em; ascent - descent = 1 em -> char box = word box height
+ASCENT, DESCENT, ADVANCE = 800, -200, 500
 
 
 @dataclass
 class Word:
     text: str
-    x0: float  # absolute PDF user space of the (unrotated) page
+    x0: float
     y0: float
     x1: float
     y1: float
-    conf: float = 1.0  # 0..1
+    conf: float = 1.0
 
 
 @lru_cache(maxsize=1)
@@ -92,21 +79,28 @@ def _encode(text: str) -> bytes:
     for ch in text:
         cp = ord(ch)
         if cp < 0x20 or cp > 0xFFFF or 0xD800 <= cp <= 0xDFFF or cp in (0xFEFF, 0xFFFE):
-            continue  # control characters, non-BMP, BOM: not representable / not allowed in ToUnicode
+            continue
         out += cp.to_bytes(2, "big")
     return bytes(out)
 
 
-def add_text_layer(pdf: pikepdf.Pdf, page_index: int, words: list[Word], font: pikepdf.Object) -> int:
-    """Append the invisible words to the page; returns the number of words written."""
+def add_text_layer(pdf: pikepdf.Pdf, page_index: int, words: list[Word], font: pikepdf.Object,
+                   replace_ops: list[int] | None = None, min_confidence: float = 0.6) -> int:
+    """Add invisible words; replace approved old operators only with usable new OCR."""
+    if replace_ops:
+        from pdfa11y.adapters.ocr.quality import corrupt_text_ratio
+        valid = [w for w in words if _encode(w.text.strip()) and w.y1 - w.y0 > 0.5 and w.x1 - w.x0 > 0.5]
+        if not valid or sum(w.conf for w in valid) / len(valid) < min_confidence:
+            return 0
+        if corrupt_text_ratio(c for w in valid for c in w.text)[1] >= 0.2:
+            return 0
     page = pdf.pages[page_index]
-    res = page.obj.get("/Resources")
-    if res is None:
-        page.obj.Resources = pikepdf.Dictionary()
-        res = page.obj.Resources
-    if "/Font" not in res:
-        res.Font = pikepdf.Dictionary()
-    res.Font[FONT_KEY] = font
+    font_key = FONT_KEY
+    existing_fonts = page.obj.get("/Resources", {}).get("/Font", {})
+    suffix = 1
+    while font_key in existing_fonts:
+        font_key = f"{FONT_KEY}{suffix}"
+        suffix += 1
     I = pikepdf.ContentStreamInstruction
     O = pikepdf.Operator
     ops = []
@@ -118,17 +112,32 @@ def add_text_layer(pdf: pikepdf.Pdf, page_index: int, words: list[Word], font: p
             continue
         fs = h
         tz = 100.0 * wd / (ADVANCE / 1000.0 * fs * (len(data) // 2))
-        # a real space after every word: readers that use the content instead of the geometry (PDFBox/Tika, many
-        # screen-reader back ends) would otherwise glue neighbouring words (ISO 32000-1 14.8.2.5); it lies just
-        # right of the word box, so the box itself stays exact
+        # a real space after every word for content-based readers (ISO 32000-1 14.8.2.5), placed just right of the
+        # word box
         data += _encode(" ")
-        ops += [I([], O("BT")), I([3], O("Tr")), I([pikepdf.Name(FONT_KEY), round(fs, 3)], O("Tf")),
+        ops += [I([], O("BT")), I([3], O("Tr")), I([pikepdf.Name(font_key), round(fs, 3)], O("Tf")),
                 I([round(tz, 3)], O("Tz")),
                 I([1, 0, 0, 1, round(w.x0, 3), round(w.y0 - DESCENT / 1000.0 * fs, 3)], O("Tm")),
                 I([pikepdf.String(data)], O("Tj")), I([], O("ET"))]
         n += 1
     if n:
         orig = list(pikepdf.parse_content_stream(page))
+        for index in replace_ops or []:
+            op = orig[index]
+            name = str(op.operator)
+            if name not in {"Tj", "TJ", "'", '"'}:
+                raise ValueError("OCR replacement operator no longer matches parsed text")
+            args = list(op.operands)
+            args[-1] = pikepdf.Array([]) if name == "TJ" else pikepdf.String(b"")
+            orig[index] = I(args, op.operator)
+        res = page.obj.get("/Resources")
+        if res is None:
+            page.obj.Resources = pikepdf.Dictionary()
+            res = page.obj.Resources
+        if "/Font" not in res:
+            res.Font = pikepdf.Dictionary()
+        res.Font[font_key] = font
+
         combined = [I([], O("q")), *orig, I([], O("Q")), I([], O("q")), *ops, I([], O("Q"))]
         page.obj.Contents = pdf.make_stream(pikepdf.unparse_content_stream(combined))
     return n

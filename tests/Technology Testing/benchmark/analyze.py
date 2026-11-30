@@ -1,8 +1,3 @@
-"""Auswertung aller Läufe nach den Regeln aus PROTOCOL.md. Nur Standardbibliothek + scipy (exakter Wilcoxon).
-
-uv run --with scipy --with pyyaml python analyze.py [--split dev|holdout|...]
-Schreibt results/matrix.csv und results/analysis_<split>.json und druckt die Vergleichstabellen.
-"""
 from __future__ import annotations
 
 import argparse, csv, json, random, re, statistics as st

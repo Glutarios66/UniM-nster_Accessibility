@@ -1,5 +1,3 @@
-"""Page rendering and cropping (pypdfium2) for VLM inputs and visual regression tests."""
-
 from __future__ import annotations
 
 import io
@@ -41,7 +39,7 @@ def crop_png(png: bytes, nbox: BBox, pad: float = 0.01, min_px: int = 64) -> byt
         cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
         x0, x1 = max(0, cx - min_px), min(W, cx + min_px)
         y0, y1 = max(0, cy - min_px), min(H, cy + min_px)
-    x0, y0 = min(x0, max(W - 1, 0)), min(y0, max(H - 1, 0))       # never an inverted or empty box
+    x0, y0 = min(x0, max(W - 1, 0)), min(y0, max(H - 1, 0))
     x1, y1 = max(x1, x0 + 1), max(y1, y0 + 1)
     out = io.BytesIO()
     im.crop((x0, y0, x1, y1)).save(out, "PNG")

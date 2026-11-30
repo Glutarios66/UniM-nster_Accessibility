@@ -1,5 +1,3 @@
-"""Scoring nach versionierter Konfiguration (catalog/scoring.yaml)."""
-
 from __future__ import annotations
 
 import itertools
@@ -19,7 +17,7 @@ def requirement_aggregate(req, rules: list[dict]) -> dict[str, Any]:
     applicable = bool(applicable_rules)
     tested = applicable and all(r["status"] in CONCLUSIVE for r in applicable_rules)
     if any(r["status"] == "fail" and r["test_type"] == "D" for r in rules):
-        status = "fail"  # GenAI überstimmt nie ein deterministisches fail
+        status = "fail"
     elif any(r["status"] == "fail" for r in rules):
         status = "fail"
     elif any(r["status"] == "inconclusive" for r in applicable_rules):
@@ -92,14 +90,6 @@ ASSESSMENT_DEFAULTS = {"d_met": 0.95, "d_minor": 0.80, "s_minor": 0.50, "strict_
 
 
 def assess(req: dict, cfg) -> Optional[str]:
-    """Dreistufiges Urteil einer Anforderung (ADR-0014): ``met``, ``minor`` (Einzelmängel), ``not_met``;
-    None ohne konklusive Regel. Die schlechteste Regel entscheidet:
-    * D-Regel ``fail`` mit Instanzwert >= d_met: toleriert (met); >= d_minor: minor; darunter not_met;
-    * S-Regel ``fail`` (Wert < semantic_pass_threshold) mit Wert >= s_minor: minor; darunter not_met;
-    * Blocker-Anforderungen (PER-06, PER-19): jeder Fehler ist not_met (strict_blockers true/"all"); mit
-      strict_blockers "deterministic" (Konfiguration 1.6.0, ADR-0025) nur ein Fehler einer D-Regel, S-Regeln werden wie
-      bei anderen Anforderungen abgestuft;
-    * eine S-Regel mit kritischem Befund (Item an oder unter ihrer critical_max_score) ist immer not_met (ADR-0025)."""
     c = {**ASSESSMENT_DEFAULTS, **(getattr(cfg, "conformance", None) or {})}
     rules = req.get("rules") or []
     if not any(x["status"] in CONCLUSIVE for x in rules):
@@ -133,8 +123,6 @@ def assessments(requirements: list[dict], cfg) -> dict[str, Optional[str]]:
 
 
 def conformance(requirements: list[dict], cfg) -> str:
-    """Konformitätsstatus seit Konfiguration 1.4.0 (ADR-0014): Einzelmängel machen ein Core Requirement nicht mehr
-    'nicht erfüllt', sondern ergeben 'baseline_met_with_findings'."""
     core = [r for r in requirements if r["tier"] == "core" and not r.get("report_only")]
     supp = [r for r in requirements if r["tier"] == "supplemental" and not r.get("report_only")]
     a = {r["id"]: assess(r, cfg) for r in core}

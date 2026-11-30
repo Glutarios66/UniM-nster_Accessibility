@@ -1,0 +1,34 @@
+[
+ {
+  "time": "2026-11-23T18:49:01+00:00",
+  "role": "llm",
+  "stage": "structure",
+  "purpose": "structure_refine",
+  "provider": "unigpt",
+  "model": "gemma-4-31B-it",
+  "prompt_version": "refine-1.0",
+  "prompt_hash": "b8d7d5ac7083af80",
+  "content_hash": "1a8642be7519fe9c",
+  "images": 0,
+  "status": "ok",
+  "latency_s": 25.275,
+  "usage": {
+   "input_tokens": 8900,
+   "output_tokens": 2767,
+   "reasoning_tokens": null,
+   "credits": 0.00124372,
+   "unigpt_reported_cost": 0.003257
+  },
+  "cost_usd": null,
+  "params": {
+   "temperature": 0.0,
+   "max_tokens": 8000,
+   "response_format": "json_object"
+  },
+  "request_id": "chatcmpl-270d6118-fb36-959f-bab4-7c9be5c65958",
+  "served_by": "gemma-4-31B-it",
+  "stop_reason": "stop",
+  "attempts": 2,
+  "validation_error": "2 validation errors for RefineOut\nblocks\n  Input should be a valid list [type=list_type, input_value={'e2': {'role': 'H1', 'co...'P', 'confidence': 1.0}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type\npage_orders\n  Input should be a valid list [type="
+ }
+]

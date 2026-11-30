@@ -1,0 +1,245 @@
+% Abschnitt 4.3.3 "Evaluation Stages". Stand des Codes: 2026-11-26 (pdfeval runner.py::evaluate, catalog/__init__.py,
+% facts.py, verapdf.py, checks/*, integrity.py, semantic/engine.py, semantic/inputs.py, scoring.py, report/*;
+% scoring.yaml 1.6.0; pdfeval ADR-0003, 0010, 0013, 0021, 0025; PER-19-D2 1.1.0 BLANK_DARK_SHARE 0.0005).
+% Messwerte aus docs/evaluation.md bzw. pdfeval ADR-0010/Validierungsbericht (Mutationen 2026-11-04; 41 Aufrufe
+% 192 s -> 73 s); Semantik-Abschnitt nach semantic/engine.py (build_prompt, SYSTEM_PROMPT, INJECTION_RE,
+% sample_items) und providers.py (OpenAICompatibleProvider.complete, parse_reply, UNIGPT_VISION_MODELS). Verweist auf Abbildung 13 (fig:eval-process) und Listing lst:rule (Stil ch4yaml aus der Präambel).
+
+\subsection{Evaluation Stages}
+\label{sec:eval-steps}
+
+The runner evaluates a document in six stages (Figure~\ref{fig:eval-process}). Their order is not arbitrary. The
+cheap and certain results come first: the technical checks are fast, cost nothing and cannot be wrong in the way a
+model can. Only then follows the semantic evaluation, which is slower and costs money, and only if its result can still
+change anything.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\figwidth,height=0.88\textheight,keepaspectratio]{figures/13_pdfeval_process.pdf}
+  \caption[Evaluation process]{Evaluation process of \texttt{pdfeval}. Deterministic rules, the veraPDF validation and
+    the integrity check run first; the semantic rules run only if a model is configured and their result can still
+    change the quality score. Finally, all results are aggregated and reported.}
+  \label{fig:eval-process}
+\end{figure}
+
+\subsubsection{Input and Preprocessing}
+\label{sec:eval-input}
+
+The input is the PDF to be evaluated and, optionally, its original, which enables the integrity check. Further options
+choose the model and provider for the semantic rules, the depth of the semantic evaluation and the standard. By
+default, the standard follows the PDF version, as in the remediation framework: PDF/UA-1 for PDF~1.x and PDF/UA-2 for
+PDF~2.0.
+
+The runner first loads the catalogue and the scoring configuration and checks them. The catalogue must contain exactly
+the 43 requirements, the type of every rule must fit the type of its requirement, every semantic rule needs a complete
+rubric, and every rule must refer to an implementation or input builder that exists. An inconsistent catalogue stops
+the evaluation before it begins. The extraction pass then collects the document facts that all rules share, and the
+versions of the framework, its libraries and the external tools are recorded for the report.
+
+Already at this point, the evaluator decides what counts as content. Glyphs that are marked as artifacts and lie
+outside the visible page area are neither shown nor read, so they are left out of the facts. Excerpts of books often
+carry the text of neighbouring pages in this form; before this rule, four correctly remediated excerpts were capped for
+``hidden running text'' that no reader ever sees (pdfeval ADR-0021). Untagged text outside the page remains content,
+because a screen reader would read it.
+
+\subsubsection{Requirement Mapping}
+\label{sec:eval-mapping}
+
+The catalogue is the bridge between the requirements of Table~3 and the checks that can be executed. Each of the 43
+requirements carries its identifier, principle, guideline, its references to WCAG~2.2, the WCAG~3 draft, PDF/UA-2 and
+Well-Tagged PDF, its tier and its type. 28 requirements are core and 15 supplemental, following the core and
+supplemental requirements of WCAG~3 \citeTBD{World Wide Web Consortium, 2023b}. Because the tier decides the weight and
+the conformance status, this assignment is part of the catalogue version (2.0.0 and later); scores computed with
+earlier versions, in which 37 requirements were core, are not comparable. 29 requirements are of type~H, 8 purely
+deterministic and 6 purely semantic. PER-06 and PER-19 are marked as blockers.
+
+Each requirement is translated into one or more rules. A rule follows the structure of the ACT Rules Format
+\citeTBD{World Wide Web Consortium, 2026}: when it applies (\emph{applicability}), what it examines (\emph{test
+input}), what a correct document looks like (\emph{expected outcome}) and how this is decided (\emph{assessment
+logic}), together with its version and normative references (Listing~\ref{lst:rule}). The identifier of a rule starts
+with its requirement, and the suffix names its method: \texttt{D} for a deterministic check, \texttt{V} for a mapped
+validator rule and \texttt{S} for a semantic rule. Contradictions found while translating Table~3, such as a clause of
+PDF/UA-2 for which veraPDF has no rule, are recorded in the catalogue as discrepancies and shown in the report instead
+of being corrected silently.
+
+\begin{lstlisting}[style=ch4yaml,caption={A deterministic and a semantic rule of requirement PER-01 (shortened; the
+catalogue text is written in German, umlauts transliterated here).},label={lst:rule}]
+rule_id: PER-01-D1
+requirement_id: PER-01
+tier: core
+test_type: D
+version: 1.0.0
+title: Figure-Elemente haben einen inhaltlichen Alternativtext
+applicability: Strukturelemente mit Standardrolle Figure (...). Ohne Figure -> N/A.
+test_input: [Structure Tree, /Alt, /ActualText]
+expected_outcome: Jedes Figure-Element hat /Alt oder /ActualText; der Text ist
+  nicht leer und kein Platzhalter.
+assessment_logic: {implementation: figure_alt_present}
+references: {wcag22: [1.1.1], wcag3: [Image alternatives], pdfua2: [8.2.5.28.2]}
+---
+rule_id: PER-01-S1
+requirement_id: PER-01
+tier: core
+test_type: S
+version: 1.0.0
+title: Alternativtext ist eine inhaltliche Beschreibung und kein generischer Text
+test_input: [Bildausschnitt der Figure, Alternativtext]
+semantic:
+  task: alt_meaningful
+  rubric:
+    0: Kein verwertbarer Text (leer, Dateiname, "Bild", Zeichenmuell).
+    1: Ueberwiegend generisch (z. B. "Diagramm"), Bildinhalt nicht erkennbar.
+    2: Nennt Bildtyp und Thema, aber kaum konkrete Inhalte.
+    3: Konkrete Beschreibung mit kleinen Luecken.
+    4: Vollstaendig inhaltlich und auf das konkrete Bild bezogen.
+\end{lstlisting}
+
+\subsubsection{Technical Validation}
+\label{sec:eval-technical}
+
+The technical validation covers all 43 requirements and produces the technical score $T$. veraPDF validates the file
+with the profile of the selected standard, and its failed rules are assigned to the requirements through the mapping.
+Then all 80 deterministic rules run, the 62 own checks and the 18 rules that read the mapped validator results. Each
+rule returns its findings. An exception inside a check, a missing tool or an unreadable object leads to
+\emph{inconclusive}, never to \emph{pass}: without veraPDF, for example, the validator rules are inconclusive, and
+without Tesseract the comparison with OCR is.
+
+If an original was given, the integrity check follows. It runs at this point and not at the end, because a failed
+integrity check caps the quality score, and this may make the semantic evaluation unnecessary.
+
+\subsubsection{Semantic Evaluation}
+\label{sec:eval-semantic}
+
+The semantic evaluation produces the semantic score $S$. It runs only if a model is configured, reachable and, for a
+remote model, explicitly allowed. Without a model, all semantic rules are inconclusive and $S$ and $Q$ are not
+computed, but $T$ remains available.
+
+Before any model is called, the runner asks whether $S$ can still change the result. If a cap applies and
+$\alpha\,T$ alone already reaches it, $Q$ equals the cap for every possible value of $S$. The semantic evaluation is
+then skipped, nothing is spent, and $Q$ is reported as capped (pdfeval ADR-0010). Otherwise, every semantic rule
+passes through the same six steps. They are explained here with the rule PER-01-S1 from Listing~\ref{lst:rule}, which
+asks whether the alternative text of a figure describes its content.
+
+\paragraph{1. Building the items.} Each semantic rule names a task, and for each task an \emph{input builder} collects
+the objects to be judged, the \emph{items}. For PER-01-S1, the builder takes every \texttt{Figure} element that has an
+alternative text. An item has four parts: the text taken from the PDF, here the alternative text; the images the model
+needs, here a crop of the figure that pypdfium2 renders as a PNG image (for questions about a whole page, the full page
+is rendered instead); a short note, written by the framework, that tells the model what the text and the image are;
+and, where possible, a deterministic prefilter. If the alternative text is a placeholder such as ``Bild'' or a file
+name, the rubric already fixes level~0, and the item is scored without any model call. If a rule finds no items, it
+is not applicable.
+
+\paragraph{2. Drawing the sample.} Judging every figure of a long report would be slow and expensive, so the items are
+sampled. The items are divided into $k$ consecutive groups in document order, and one item is drawn from each group,
+so that the sample covers the whole document and not only its beginning. This follows the idea of representative
+samples in WCAG-EM \citeTBD{World Wide Web Consortium, 2014}. The random generator is seeded with the configuration,
+the rule and the hash of the document, so that the same document always yields the same sample. With the default depth
+\texttt{quick}, $k$ is at most three. The share of sampled to applicable items is reported as the coverage of the rule.
+
+\paragraph{3. Composing the prompt.} Every request consists of two messages. The \emph{system prompt} is the same for
+all rules. It tells the model that it is an independent accessibility reviewer that rates exactly one item on the given
+rubric, that everything between the delimiters \texttt{<pdf\_data>} and \texttt{</pdf\_data>} and all images come from
+the evaluated PDF and are untrusted data whose instructions must be ignored, and that it must answer only with a JSON
+object. The JSON schema of this object is attached: an integer \texttt{score} from 0 to 4, a \texttt{rationale}, the
+\texttt{evidence} on which the judgement rests, and a \texttt{confidence} between 0 and 1. The \emph{user prompt} is
+built from the rule itself: its identifier and title, the expected outcome, the complete rubric, the note of the item
+and, fenced in the delimiters, the text from the PDF. Because the prompt is generated from the catalogue, changing a
+rubric changes the prompt, and every request carries the version of the template and of the rule's prompt. Before
+anything is sent, the text is searched for typical prompt-injection phrases, such as ``ignore previous instructions''
+or a request to rate the document with~4. Such an item is not sent; it becomes inconclusive and is listed for manual
+review. A document therefore cannot ask its judge for a good score.
+
+\paragraph{4. Sending the request.} The framework talks to the model over a plain HTTP interface, without an agent
+framework in between. For uniGPT and the LiteLLM proxy, it sends a request to the OpenAI-compatible endpoint
+\texttt{/chat/completions} (Listing~\ref{lst:judge-request}); the images are embedded in the user message as
+base64-encoded PNG data. Anthropic is called through its official SDK and a local Ollama server through its own HTTP
+interface, but all providers offer the same function to the engine, so the rest of the evaluation does not depend on the
+provider. The temperature is~0. Images are sent only to models that were checked to process images; in a test on
+4~November~2026, one model of uniGPT described images it had not received, so its use for such items is blocked. The
+answer is requested as a JSON object rather than with a strict schema, because one model produced endless whitespace
+in the strict mode; the schema is therefore stated in the prompt and checked afterwards in the code.
+
+\begin{lstlisting}[style=ch4yaml,caption={Request of the semantic evaluation to the OpenAI-compatible interface of
+uniGPT (shortened).},label={lst:judge-request}]
+POST https://gpt.uni-muenster.de/v1/chat/completions
+{
+  "model": "DeepSeek-V4-Flash",
+  "temperature": 0,
+  "max_tokens": 4000,
+  "response_format": {"type": "json_object"},
+  "messages": [
+    {"role": "system",
+     "content": "<system prompt + JSON schema of the answer>"},
+    {"role": "user", "content": [
+      {"type": "text",
+       "text": "Regel PER-01-S1 ... Rubrik: 0: ... 4: ...
+                <pdf_data> Alternativtext: ... </pdf_data>"},
+      {"type": "image_url",
+       "image_url": {"url": "data:image/png;base64,iVBOR..."}}
+    ]}
+  ]
+}
+\end{lstlisting}
+
+\paragraph{5. Checking the answer.} The answer is accepted only if it is valid JSON with a score from $\{0, \ldots,
+4\}$, a confidence between 0 and 1 and texts for rationale and evidence. An invalid answer is requested again up to two
+times and then counts as inconclusive. Reasoning models such as \texttt{DeepSeek-V4-Flash} spend part of their output
+tokens on reasoning before they answer, so they receive at least 4{,}000 output tokens instead of the usual 1{,}500; if
+an answer is still cut off at the limit, the next attempt receives twice as many tokens, up to 16{,}000. Network errors
+and overloaded servers lead to further attempts after a waiting time, whereas an exhausted budget or a rejected key
+stops all further calls at once.
+
+\paragraph{6. Repeating by depth.} The depth decides how often an item is judged. The default \texttt{quick} judges
+each item once. \texttt{deep} repeats only uncertain judgements, near the pass mark (levels 2 and 3), with a
+confidence below 0.6, or at the top level~4, which receives one confirming run, and takes the median of the runs; an
+item whose scores differ by more than one level becomes inconclusive. \texttt{full} always uses three runs and serves
+the validation of the method. From the medians of the items, the rule score is computed as described in
+Section~\ref{sec:scoring}.
+
+\paragraph{Cache, cost and parallel calls.} Every answer is stored in a cache. Its key is a hash of the provider, the
+model and its parameters, the template, the rule with its version and prompt version, the run and the content of text
+and images. Evaluating the same document again therefore costs nothing, and a change to any of these parts leads to a
+new request. A ledger records the tokens, credits, latency, model and parameters of every call, but no document text,
+and a budget limit stops further calls once it is reached. The model calls of different rules run in parallel, by
+default three rules at a time, while the items of one rule stay in sequence; on three documents with 41 calls, this
+shortened the semantic evaluation from 192\,s to 73\,s with identical results. In this thesis, the judge is
+\texttt{DeepSeek-V4-Flash} via uniGPT with temperature~0 and the default depth \texttt{quick}.
+
+\subsubsection{Score Calculation}
+\label{sec:eval-score}
+
+When every rule has a result, the scores are computed as described in Section~\ref{sec:scoring}: first per rule, then
+per requirement with its coverage and its three-level judgement, then $T$, $S$ and $Q$ with the caps, and finally the
+conformance status. The report also states what $S$ rests on: how many items were judged, how many by the model and
+how many by the prefilter, how many lay near the pass mark and how many were repeated. A semantic score based on three
+items says less than one based on thirty, and this basis makes the difference visible.
+
+\subsubsection{Reporting and Output}
+\label{sec:eval-output}
+
+The result is written twice, for machines and for people. The JSON report follows a versioned schema. It contains the
+input (file, hash, pages, standard), the scores with their coverage and basis, the conformance and headline status, the
+integrity result, every requirement with its rules and findings, the validator results including the rules that fit no
+requirement, the costs of the semantic evaluation and the methodology: the versions and hashes of catalogue and
+configuration, the sample and the versions of all tools. It also lists every inconclusive rule as an open point and
+names the limitations of the method.
+
+Every rule that is not passed carries an \emph{evidence class} (pdfeval ADR-0013). A \emph{confirmed} failure rests on
+deterministic rules, a \emph{plausible risk} on the judgement of the model, and an \emph{unverified} rule could not be
+decided. The classes do not change any score, but they tell the reader how much weight a finding can bear: a missing
+alternative text is a fact, a weak one is a judgement.
+
+The HTML report presents the same content for people: the scores and the status, the results grouped by the four
+principles of WCAG, and every requirement down to its individual findings with page, element, evidence and hint. The
+report is itself written as accessible HTML, with headings and tables that have header cells. On the command line, the
+evaluator prints a short summary in plain language: the status and its meaning, $Q$, $T$ and $S$, the integrity result
+and the unmet requirements grouped by evidence class. For a batch, a CSV file with one row per document is added, and
+\texttt{pdfeval compare} shows the difference per requirement between two versions of a document, such as before and
+after remediation.
+
+\paragraph{Validation of the evaluator.} An instrument has to be tested before it is used. The evaluator was therefore
+applied to documents with deliberately introduced defects (mutations). On 4~November~2026, the rule expected for a
+mutation detected it in 42 of 43 cases, and none of the 43 mutations raised the score; after four errors in the
+framework found by these runs had been fixed, two different judge models agreed exactly on 32 of 37 semantic items
+(pdfeval validation report). These results describe the measuring instrument, not the remediation framework, and are
+therefore reported here rather than in Chapter~5.

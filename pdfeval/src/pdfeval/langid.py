@@ -1,5 +1,3 @@
-"""Transparente Stoppwort-Spracherkennung (deterministisch, ohne Modell)."""
-
 from __future__ import annotations
 
 import re
@@ -30,7 +28,7 @@ def detect(text: str) -> tuple[str | None, float, int]:
                 scores[lang] += 1
     if not scores:
         return None, 0.0, len(words)
-    ranked = sorted(scores.items(), key=lambda kv: (-kv[1], kv[0]))  # deterministic tie-break
+    ranked = sorted(scores.items(), key=lambda kv: (-kv[1], kv[0]))
     best, s1 = ranked[0]
     s2 = ranked[1][1] if len(ranked) > 1 else 0
     coverage = s1 / len(words)

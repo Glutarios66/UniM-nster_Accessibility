@@ -1,11 +1,3 @@
-"""Ground-truth comparison for datasets that ship expected annotations.
-
-Fixtures (fixtures/manifest.json) carry expected headings (in reading order),
-language, number of lists/tables/figures.  Comparing the *output PDF's
-structure tree* with them yields objective metrics (precision/recall of heading
-texts, order agreement) that need no human reviewer and no LLM.
-"""
-
 from __future__ import annotations
 
 import re
@@ -27,7 +19,7 @@ def _norm(s: str) -> str:
 
 def extract_logical_structure(pdf_path: Path) -> dict[str, Any]:
     """Return headings (text, level), roles and language read back from the output PDF."""
-    import pdfminer.high_level  # noqa: F401  (ensures pdfminer is importable)
+    import pdfminer.high_level  # noqa: F401
     from pdfa11y.adapters.layout.grounded import iter_page_primitives
 
     # text per (page, mcid) from content streams (independent re-extraction)

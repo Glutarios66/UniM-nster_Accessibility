@@ -1,5 +1,3 @@
-"""Kommandozeile: evaluate, batch, compare, sensitivity, catalog, mutations, agreement."""
-
 from __future__ import annotations
 
 import json
@@ -110,7 +108,7 @@ def batch(inputs: list[Path] = typer.Argument(..., help="PDF-Dateien oder Verzei
     for f in files:
         try:
             rep = run(f, **_eval_opts(provider, model, allow_external, None, no_verapdf, standard, depth))
-        except Exception as exc:  # Datei unlesbar -> im Batch melden, nicht verschlucken
+        except Exception as exc:
             typer.echo(f"  FEHLER {f}: {type(exc).__name__}: {exc}", err=True)
             continue
         write_outputs(rep, out)

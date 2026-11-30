@@ -1,17 +1,3 @@
-"""Validation of the cheaper GenAI evaluation in pdfeval (scoring config 1.2.0), 2026-11-10.
-
-uv run --with pyyaml python semantic_efficiency.py [--run]
-
-Compares on remediated Test Files (fh_hybrid outputs, uniGPT DeepSeek-V4-Flash as judge, one run per variant):
-  old_quick   stored benchmark reports (config 1.1.0, --depth quick; var/bench/runs/fh_hybrid/<doc>/eval_sem/)
-  quick       config 1.2.0 --depth quick (adaptive sampling cap, prefilter, skip when Q is fixed), fresh cache
-  quick_low   as quick with PDFEVAL_REASONING_EFFORT=low, fresh cache
-  deep        config 1.2.0 --depth deep (adaptive repeats), fresh cache            (DEEP_DOCS only)
-  full        --depth full (3 fixed runs) on the deep cache: extra calls only      (DEEP_DOCS only)
-  deep_v2     --depth deep with the top-score confirmation run (adaptive_verify_scores [4]), replayed from the
-              deep/full cache: 0 new calls; "cached" = fresh calls the rule would need (DEEP_DOCS only)
-Writes results/semantic_efficiency.json. Without --run only the analysis of existing outputs is printed.
-"""
 from __future__ import annotations
 
 import argparse
@@ -29,7 +15,7 @@ RUNS = ROOT / "var/bench/runs/fh_hybrid"
 OUT = ROOT / "var/bench/semeff"
 DOCS = ["titel", "ueberschriften", "db2516"]
 DEEP_DOCS = ["ueberschriften"]
-CAP = 0.25  # credits per pdfeval run (PDFEVAL_MAX_CREDITS)
+CAP = 0.25
 JUDGE = ["--provider", "unigpt", "--model", "DeepSeek-V4-Flash", "--allow-external"]
 
 

@@ -1,17 +1,3 @@
-"""RapidOCR (Apache-2.0, ONNX Runtime) text-line recognition -> words JSON (isolated environment).
-
-usage: python rapidocr_runner.py IN.pdf OUT.json PAGES DPI LANG MODEL_DIR SIZE
-PAGES: comma-separated 0-based page indices; LANG: language code of the multilingual PP-OCRv6 models ("de", "en", ...);
-SIZE: PP-OCRv6 model size tiny | small | medium (medium = the models PaddleOCR 3.7.0 loads for German).
-Output: as easyocr_runner.py; one entry per recognised text line, like paddle_runner.py.
-
-Settings: no text-line orientation classifier (as paddle_runner.py) and no downscaling of the rendered page (RapidOCR's
-default limit of 2000 px lost accuracy and umlauts, E8). PP-OCRv6 detection keeps whole lines; the PP-OCRv5
-mobile detector split them (60 instead of 23 boxes on GPT.pdf p. 13) and worsened headings and lists downstream
-(technology-benchmark.md section 15). Models are downloaded on first use into MODEL_DIR; RapidOCR checks each model file
-against the SHA-256 pinned in its release.
-"""
-
 import json
 import sys
 from enum import Enum
@@ -29,9 +15,6 @@ def main(src, out, pages, dpi, lang, model_dir, size="medium"):
     mt = ModelType(size)
     engine = RapidOCR(params={
         "Global.model_root_dir": model_dir, "Global.log_level": "warning",
-        # no downscaling, no text-line classifier; box expansion 1.5 as in PaddleOCR's OCR pipeline (RapidOCR: 1.6, which
-        # merged "ß éñ" into "ßéñ" on GPT.pdf p. 13); otherwise RapidOCR's own detection thresholds (copying all of
-        # PaddleOCR's did not bring the structure closer, E8, technology-benchmark.md section 15)
         "Global.max_side_len": 10000, "Global.use_cls": False, "Det.unclip_ratio": 1.5,
         "Det.ocr_version": OCRVersion.PPOCRV6, "Det.model_type": mt, "Det.lang_type": code,
         "Rec.ocr_version": OCRVersion.PPOCRV6, "Rec.model_type": mt, "Rec.lang_type": code})

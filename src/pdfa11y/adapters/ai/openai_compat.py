@@ -1,20 +1,3 @@
-"""Shared client for OpenAI-compatible Chat Completions endpoints (uniGPT, a LiteLLM proxy, ...).
-
-Subclasses only declare *where* the endpoint is and *what* the model can do; request
-building, structured output, retries and response checks live here once:
-
-* structured output through ``response_format = json_object`` with the JSON schema in the
-  system prompt and client-side validation (``json_schema`` mode made gemma loop on
-  whitespace, live check 2026-11-04); ``json_schema`` can be selected per model;
-* images as ``image_url`` content parts with base64 data URLs, **only** when
-  :attr:`supports_vision` is true - otherwise :class:`AIUnavailable` is raised before
-  anything is sent (no hallucinated alt text from blind models);
-* reasoning models get a minimum output budget, because hidden reasoning consumes
-  completion tokens; ``finish_reason=length`` and empty content are errors, not data;
-* retries with backoff on 429/5xx; budget refusals (LiteLLM: HTTP 422/429 mentioning a
-  budget) are *not* retried.
-"""
-
 from __future__ import annotations
 
 import base64
@@ -51,7 +34,7 @@ class OpenAICompatibleProvider(AIProvider):
     json_mode_env = ""
     local = False
 
-    # --- endpoint -----------------------------------------------------------------------
+    # endpoint
     @property
     def base_url(self) -> str:
         return (self.opts.get("base_url") or (os.environ.get(self.url_env) if self.url_env else None)
@@ -64,13 +47,18 @@ class OpenAICompatibleProvider(AIProvider):
     def _headers(self) -> dict[str, str]:
         return {"Authorization": f"Bearer {self._key}"}
 
-    # --- model capabilities (overridden by subclasses) ----------------------------------
+    # model capabilities (overridden by subclasses)
     def min_output_tokens(self) -> int:
         return 0
 
     def sampling_params(self, max_tokens: int) -> dict[str, Any]:
         """Output limit and sampling fields of the request body (some models reject ``max_tokens``/``temperature``)."""
         return {"max_tokens": max_tokens, "temperature": float(self.opts.get("temperature", 0.0))}
+
+    def wire_schema(self, schema: dict) -> dict:
+        """Schema as sent in ``json_schema`` mode; unchanged here, providers with stricter rules override it
+        (schema_compat). ``json_object`` mode always puts the unchanged schema into the system prompt."""
+        return schema
 
     def json_mode(self) -> str:
         return self.opts.get("json_mode") or (os.environ.get(self.json_mode_env) if self.json_mode_env else None) \
@@ -83,12 +71,11 @@ class OpenAICompatibleProvider(AIProvider):
     def served_by(self, data: dict, headers: Any) -> Optional[str]:
         return data.get("model")
 
-    # --- checks -----------------------------------------------------------------------
+    # checks
     def model_ids(self) -> list[str]:
-        """Model list of the endpoint. A short outage must not switch a document to the path without GenAI
-        (batch of 2026-11-22 13:40: the first 7 of 44 documents lost the LLM, one title got worse): network errors,
-        HTTP 429 and 5xx are retried ``MODELS_RETRIES`` times with a growing pause, and a successful answer is reused
-        for ``MODELS_TTL_S`` seconds per endpoint and key within one process (router and GenAI steps of a run)."""
+        """Model list of the endpoint. A short outage must not switch a document to the path without GenAI, so
+        network errors, 429 and 5xx are retried ``MODELS_RETRIES`` times, and a successful answer is cached for
+        ``MODELS_TTL_S`` seconds per endpoint and key."""
         import hashlib
         key = (self.base_url, hashlib.sha256((self._key or "").encode()).hexdigest()[:16])
         hit = _MODELS_CACHE.get(key)
@@ -129,7 +116,7 @@ class OpenAICompatibleProvider(AIProvider):
             return False, f"model '{self.model}' not available at {self.label} (available: {ids})"
         return True, f"{self.label} at {self.base_url}, model={self.model}, vision={self.supports_vision}"
 
-    # --- request ----------------------------------------------------------------------
+    # request
     def generate_json(self, req: AIRequest) -> AIResponse:
         if not self._key:
             raise AIUnavailable(f"{self.key_env} not set")
@@ -146,7 +133,8 @@ class OpenAICompatibleProvider(AIProvider):
         mode = self.json_mode()
         system = req.system
         if mode == "json_schema":
-            fmt = {"type": "json_schema", "json_schema": {"name": req.purpose or "result", "strict": True, "schema": req.schema}}
+            fmt = {"type": "json_schema", "json_schema": {"name": req.purpose or "result", "strict": True,
+                                                          "schema": self.wire_schema(req.schema)}}
         else:
             fmt = {"type": "json_object"}
             system = (req.system + "\n\nReturn ONLY one compact JSON object (no markdown, no extra whitespace) "
@@ -174,8 +162,8 @@ class OpenAICompatibleProvider(AIProvider):
                 time.sleep(min(2 ** attempt, 20))
                 continue
             if r.status_code in (400, 422) and "response_format" in (r.text or "") and "response_format" in body:
-                # some backends behind the gateway (uniGPT: Llama-3.3-70B, mistral-small; 2026-11-05) reject
-                # response_format; the schema is in the system prompt and the reply is validated locally anyway
+                # some backends (e.g. Llama-3.3-70B, mistral-small on uniGPT) reject response_format; the schema is
+                # in the system prompt and the reply is validated locally anyway
                 if mode == "json_schema":
                     body["messages"][0]["content"] = (req.system + "\n\nReturn ONLY one compact JSON object (no markdown) "
                                                       "that validates against this JSON schema: "
@@ -192,19 +180,10 @@ class OpenAICompatibleProvider(AIProvider):
             raise AIUnavailable(f"{self.label} request failed after retries: {last}")
         choice = data["choices"][0]
         text = choice["message"].get("content") or ""
-        if choice.get("finish_reason") == "length":
-            raise AIOutputInvalid(f"output truncated at max_tokens={max_tokens} (finish_reason=length)")
-        if not text.strip():
-            raise AIOutputInvalid(f"empty content (finish_reason={choice.get('finish_reason')}; reasoning budget exhausted?)")
-        text = strip_fence(text)
-        try:
-            obj = json.loads(text)
-        except json.JSONDecodeError as exc:
-            raise AIOutputInvalid(f"invalid JSON from {self.label}: {exc}") from exc
         u = data.get("usage") or {}
         tin, tout = int(u.get("prompt_tokens") or 0), int(u.get("completion_tokens") or 0)
         extra, cost = self.account(data, headers, tin, tout)
-        return AIResponse(data=obj, raw_text=text, provider=self.name, model=self.model,
+        resp = AIResponse(data={}, raw_text=text, provider=self.name, model=self.model,
                           latency_s=round(time.monotonic() - t0, 3),
                           usage={"input_tokens": tin, "output_tokens": tout,
                                  "reasoning_tokens": (u.get("completion_tokens_details") or {}).get("reasoning_tokens"),
@@ -213,3 +192,17 @@ class OpenAICompatibleProvider(AIProvider):
                           served_by=self.served_by(data, headers),
                           params={"temperature": sampling.get("temperature", "not sent (model default)"),
                                   "max_tokens": max_tokens, "response_format": mode})
+
+        if choice.get("finish_reason") == "length":
+            raise AIOutputInvalid(f"output truncated at max_tokens={max_tokens} (finish_reason=length)",
+                                  response=resp, retryable=False)
+        if not text.strip():
+            raise AIOutputInvalid(f"empty content (finish_reason={choice.get('finish_reason')}; reasoning budget exhausted?)",
+                                  response=resp, retryable=False)
+        text = strip_fence(text)
+        try:
+            resp.data = json.loads(text)
+        except json.JSONDecodeError as exc:
+            raise AIOutputInvalid(f"invalid JSON from {self.label}: {exc}", response=resp) from exc
+        resp.raw_text = text
+        return resp

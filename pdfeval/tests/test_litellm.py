@@ -1,5 +1,3 @@
-"""LiteLLM-Proxy-Provider der Bewertung ohne Netz: Modellfakten, Bildschutz, Kosten je Einheit, Budget, Freigabe."""
-
 import httpx
 import pytest
 
@@ -75,4 +73,4 @@ def test_model_required_and_runner_reason(proxy, tmp_path):
     p = build({"content": [{"kind": "heading", "level": 1, "text": "1 Titel"}, {"kind": "paragraph", "text": "Text."}]},
               tmp_path / "x.pdf")
     rep = evaluate(p, provider="litellm", model=None, use_verapdf=False)
-    assert rep is not None  # kein Absturz; semantische Regeln bleiben nicht entscheidbar
+    assert rep is not None

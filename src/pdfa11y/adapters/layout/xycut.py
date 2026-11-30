@@ -1,12 +1,3 @@
-"""Recursive XY-cut segmentation with column-gutter preference.
-
-Classic XY-cut cuts at the widest whitespace gap.  For multi-column pages,
-cutting horizontally first at inter-line gaps (which line up across columns)
-would interleave columns, so a sufficiently wide *vertical* gutter is
-preferred over horizontal cuts.  The result is an ordered list of leaves
-(top-to-bottom, left-to-right), which defines the base reading order.
-"""
-
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -97,12 +88,6 @@ def _row_fill(side: Sequence[Box[T]], em: float) -> float:
 
 def _justified_cut(boxes: Sequence[Box[T]], gap: tuple[float, float], em: float, max_gap_em: float = 4.0,
                    ratio: float = 1.3) -> bool:
-    """D68: the gap lies inside lines of justified text, not between columns. Every row that has text on both sides
-    of the gap stretches its word spaces evenly: at least three other word gaps (>= 0.25 em), none wider than
-    ``max_gap_em``, and the candidate gap at most ``ratio`` x their median (justification widens every space of a
-    line by the same amount). A column gutter is wider than the word gaps beside it (wissen_leben p. 7: gutter
-    15.6 pt, stretched word gaps 9.2-9.6 pt); "Title      Page 3" has one wide gap and narrow ones. (gesamt_mit_db2522 p. 13: "(3) Die
-    Gleichstellungsbeauftragte nimmt beratend an den Sitzungen der" with 1.5-3 em spaces was cut into columns.)"""
     w = gap[1] - gap[0]
     if w > max_gap_em * em:
         return False
@@ -114,8 +99,8 @@ def _justified_cut(boxes: Sequence[Box[T]], gap: tuple[float, float], em: float,
         r = sorted(r, key=lambda b: b.x0)
         pairs = [(a.x1, b.x0) for a, b in zip(r, r[1:]) if b.x0 - a.x1 >= 0.25 * em]
         if any(e - s > max_gap_em * em for s, e in pairs):
-            return False  # the row also spans a real gutter (several columns side by side)
-        others = [e - s for s, e in pairs if not (s <= cut <= e)]  # word gaps of the row besides the candidate
+            return False
+        others = [e - s for s, e in pairs if not (s <= cut <= e)]
         if len(others) < 3 or w > ratio * sorted(others)[len(others) // 2]:
             return False
     return True
@@ -123,11 +108,6 @@ def _justified_cut(boxes: Sequence[Box[T]], gap: tuple[float, float], em: float,
 
 def xycut(boxes: Sequence[Box[T]], col_gap_em: float = 1.2, min_hgap_em: float = 0.15,
           stats: Optional[CutStats] = None, depth: int = 0, narrow_gap_em: float = 0.0) -> list[list[Box[T]]]:
-    """``narrow_gap_em`` (> 0, D53): a vertical gap narrower than ``col_gap_em`` but at least this wide is a column
-    gutter only between two wide blocks of running text (each >= 8 em wide, >= half the region high, rows filling
-    >= 80 % of the block's width and holding >= 4 words in the median) with >= 4 rows of text side by side, and only where no text is larger
-    than 1.15 em (a title whose word gap happens to lie over the gutter must not be cut); 0 = only the
-    ``col_gap_em`` rule."""
     stats = stats if stats is not None else CutStats()
     if len(boxes) <= 1 or depth > 400:
         return [list(boxes)] if boxes else []
@@ -203,9 +183,9 @@ def column_count(leaves: list[list[Box[T]]], page_height: float, em: float) -> i
     text_x0 = min(c[0] for c in cols)
     text_x1 = max(c[1] for c in cols)
     full = 0.55 * (text_x1 - text_x0)
-    cols = [c for c in cols if c[1] - c[0] <= full]  # full-width items (titles, figures) are not columns
+    cols = [c for c in cols if c[1] - c[0] <= full]
     # merge leaves into vertical stripes by x-overlap
-    stripes: list[list[float]] = []  # [x0, x1, total_height]
+    stripes: list[list[float]] = []
     for x0, x1, y0, y1 in sorted(cols):
         for s in stripes:
             ov = min(s[1], x1) - max(s[0], x0)

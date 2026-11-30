@@ -1,8 +1,3 @@
-"""Serieller, fortsetzbarer Benchmark-Runner. Ein Lauf = eine Konfiguration auf einem Dokument (ggf. Wiederholung r).
-
-uv run python run_matrix.py PHASE [--only REGEX] [--docs REGEX] [--dry]
-Ergebnisse: var/bench/runs/<config>/<doc>[_rN]/  Index: results/runs.jsonl
-"""
 from __future__ import annotations
 
 import argparse, glob, json, os, re, subprocess, sys, time
@@ -15,7 +10,7 @@ HERE = Path(__file__).resolve().parent
 RUNS = ROOT / "var" / "bench" / "runs"
 INDEX = HERE / "results" / "runs.jsonl"
 CORPUS = yaml.safe_load((HERE / "corpus.yaml").read_text(encoding="utf-8"))
-TOTAL_CAP, PER_RUN = 2.39, 0.30  # 2.0 -> 2.3 (author, 2026-11-12); 2026-11-13: the author approved about 0.35-0.4 more
+TOTAL_CAP, PER_RUN = 2.39, 0.30
 # credits for the cue-first re-run of regress_tables; tt_on (0.407) was moved to superseded, so the cap is the remaining
 # counted spend 1.89 + 0.5 (approved amount plus margin)
 LOCAL = HERE / "pipelines"
@@ -34,18 +29,16 @@ CONFIGS = {
     "fa_auto_noai": ("auto", False), "fh_nollm": (str(LOCAL / "fh_nollm.yaml"), True),
     "o_tess_eng": (str(LOCAL / "o_tess_eng.yaml"), False), "o_tess_deu": (str(LOCAL / "o_tess_deu.yaml"), False),
     "o_easy": (str(LOCAL / "o_easy.yaml"), False), "o_paddle": (str(LOCAL / "o_paddle.yaml"), False),
-    # Bildbasierte Strukturanalyse (image_first) mit verschiedenen VLM-Anbietern (Nachtrag 2026-11-08)
+    # Bildbasierte Strukturanalyse (image_first) mit verschiedenen VLM-Anbietern (2026-11-08)
     "v_gemma": ("image_first", True), "v_openai": ("image_first", True), "v_anthropic": ("image_first", True),
     "v_gemini": ("image_first", True),
-    # Regressionsprüfung 2026-11-11: dieselbe Codebasis mit (on) und ohne (off) TOC aus verlinkten Einträgen,
-    # Slug-Bindestrich-URLs und VLM-bestätigte Vektor-Logos
+    # Regressionsprüfung 2026-11-11: mit (on) und ohne (off) TOC aus verlinkten Einträgen, Slug-URLs und Vektor-Logos
     "xb_off": (str(LOCAL / "x_base_off.yaml"), False), "xb_on": ("baseline", False),
     "xh_off": (str(LOCAL / "x_hyb_off.yaml"), True), "xh_on": ("hybrid", True),
-    # Regressionsprüfung 2026-11-12 (D31): hybrid mit (on) und ohne (off) LLM-Tabellenstruktur genai_tables
     "tt_off": (str(LOCAL / "x_tab_off.yaml"), True), "tt_on": ("hybrid", True),
 }
-# Umgebungsvariablen je Konfiguration (überschreiben .env). Freigabe für OpenAI, Anthropic und Gemini: Auftrag des
-# Autors vom 2026-11-08, nur für die Test Files.
+# Umgebungsvariablen je Konfiguration (überschreiben .env). OpenAI, Anthropic und Gemini nur für die Test Files
+# (Freigabe 2026-11-08).
 ENV = {
     "v_gemma": {"PDFA11Y_VLM_PROVIDER": "unigpt", "PDFA11Y_VLM_MODEL": "gemma-4-31B-it"},
     "v_openai": {"PDFA11Y_VLM_PROVIDER": "openai", "PDFA11Y_VLM_MODEL": "gpt-5.5"},
@@ -55,7 +48,7 @@ ENV = {
 USD_CAP_PER_RUN = 3.0
 DIGITAL = lambda d: d["type"] not in ("scan_clean", "scan_noisy")
 SCAN = lambda d: d["type"] in ("scan_clean", "scan_noisy")
-PHASES = {  # phase -> [(configs, doc filter, repeats)]
+PHASES = {
     "dev": [(["b_baseline", "s_opendataloader", "s_docling", "s_doclayout_yolo", "s_paddle_layout", "w_odl_tagged", "f_local",
               "g_llm", "g_alt", "g_formula", "g_vlm", "p_det", "p_ai", "p_fix", "a_auto"],
              lambda d: d["split"] == "dev" and DIGITAL(d), 1),
@@ -99,7 +92,7 @@ def run_one(cfg: str, d: dict, rep: int, dry: bool) -> None:
     if dry:
         print("WOULD", cfg, name)
         return
-    if ai and not d["ai"]:  # keine Freigabe für uniGPT
+    if ai and not d["ai"]:
         if cfg != "fp_preserve":
             return
         ai = False

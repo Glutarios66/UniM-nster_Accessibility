@@ -1,6 +1,3 @@
-"""ADR-0015: fewer false positives in PER-11-D2, PER-04-D2, UND-09-D1, PER-03-S1 - each with a case that must stay a
-failure (the real barrier is still found) and a case that must no longer fail."""
-
 from __future__ import annotations
 
 from types import SimpleNamespace as NS
@@ -76,9 +73,9 @@ def test_required_field_visible_hint_counts_and_contradiction_fails():
     f = interactive.error_identification(ctx, None)
     assert statuses(f) == ["fail"] and "optional" in f[0].message
     ctx = Ctx(row("Full name:"), {}, fields=[field("full_name", "Full name")], annots=[annot])
-    assert statuses(interactive.error_identification(ctx, None)) == ["fail"]      # no hint anywhere: still a failure
+    assert statuses(interactive.error_identification(ctx, None)) == ["fail"]
     ctx = Ctx(row("Full name:"), {}, fields=[field("full_name", "Full name (Pflichtfeld)")], annots=[annot])
-    assert statuses(interactive.error_identification(ctx, None)) == ["pass"]      # /TU hint as before
+    assert statuses(interactive.error_identification(ctx, None)) == ["pass"]
     ctx = Ctx(row("Email:"), {}, fields=[field("email", "Email", required=False)], annots=[annot])
     assert statuses(interactive.error_identification(ctx, None)) == ["not_applicable"]
 
@@ -94,8 +91,6 @@ def test_artifact_image_item_carries_tagged_ocr_text():
 
 
 def test_numbered_headings_are_not_lists():
-    """PER-11-D2 1.3.0: "1. Was ist ein Plagiat?" tagged as H2 is a heading, not an untagged list item; the same lines
-    as paragraphs still fail, and real list items still pass."""
     heads = [line(f"{i}. Abschnitt {i}", i) for i in (1, 2, 3)]
     elems = [("H2", ""), ("H2", "1. Abschnitt 1"), ("H2", "2. Abschnitt 2"), ("H2", "3. Abschnitt 3")]
     assert statuses(content.visual_lists_tagged(Ctx(heads, {i: ["H2", "Sect"] for i in (1, 2, 3)}, elems=elems), None)) == ["not_applicable"]

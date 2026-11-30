@@ -1,6 +1,3 @@
-"""ADR-0017: interleaved columns (PER-09-D3), implausible tables (PER-13-D3), ActualText against glyphs (UND-03-D3).
-Each check has a case that must fail (the barrier) and one that must pass (no false alarm)."""
-
 from __future__ import annotations
 
 from types import SimpleNamespace as NS
@@ -23,15 +20,15 @@ def glyphs_two_columns(order: str, rows: int = 6, words: int = 6):
                 out.append(NS(text="a", bbox=(x, y, x + 5, y + 9), size=9.0, seq=seq))
                 x += 5
                 seq += 1
-            x += 4  # word gap 0.44 em
+            x += 4
     return out
 
 
 def test_interleaved_columns_are_found_but_column_by_column_reading_is_not():
     bad = structure.interleaved_columns(glyphs_two_columns("rows"))
     good = structure.interleaved_columns(glyphs_two_columns("columns"))
-    assert bad is not None and bad[0] > 2           # 11 side changes
-    assert good is not None and good[0] <= 2        # one change from the left to the right column
+    assert bad is not None and bad[0] > 2
+    assert good is not None and good[0] <= 2
 
 
 def test_labels_and_values_side_by_side_are_not_columns():
@@ -74,12 +71,12 @@ class TableCtx:
 
 
 def test_chart_read_as_table_fails_but_a_sparse_template_table_passes():
-    chart = [["18", "", "", "", "26"], ["", "45", "", "", ""], ["", "", "81", "", ""], ["51", "", "", "", "73"]]  # 70 % empty
+    chart = [["18", "", "", "", "26"], ["", "45", "", "", ""], ["", "", "81", "", ""], ["51", "", "", "", "73"]]
     assert content.tables_plausible(TableCtx(chart, (150, 550, 490, 750), fig_box=(140, 540, 500, 760)), None)[0].status == "fail"
-    assert content.tables_plausible(TableCtx(chart, (150, 550, 490, 750)), None)[0].status == "fail"     # 70 % empty, no Figure
+    assert content.tables_plausible(TableCtx(chart, (150, 550, 490, 750)), None)[0].status == "fail"
     template = [["Erste Spalten-Kopfzelle", "Zweite Spalten-Kopfzelle", ""], ["Erste Zeilen-Kopfzelle", "", ""],
                 ["Zweite Zeilen-Kopfzelle", "", ""]]
-    assert content.tables_plausible(TableCtx(template, (50, 400, 500, 500)), None)[0].status == "pass"  # 56 % empty
+    assert content.tables_plausible(TableCtx(template, (50, 400, 500, 500)), None)[0].status == "pass"
 
 
 def test_actual_text_must_reproduce_the_glyphs():
@@ -90,4 +87,4 @@ def test_actual_text_must_reproduce_the_glyphs():
     ctx = NS(facts=NS(elems=elems, elem_text=lambda i, n=20000: glyphs[i]), role=lambda e: e.role,
              path_of=lambda i: f"#{i}")
     res = {f.element: f.status for f in text.actual_text_matches_content(ctx, None)}
-    assert res == {"#0": "pass", "#1": "fail", "#2": "pass"}   # spaces and hyphens may differ, letters may not
+    assert res == {"#0": "pass", "#1": "fail", "#2": "pass"}

@@ -1,5 +1,3 @@
-"""Runtime settings loaded from environment variables (see .env.example)."""
-
 from __future__ import annotations
 
 import os
@@ -47,11 +45,8 @@ class Settings:
     # REST API: "required" (every request except /health and the docs needs an API key) or "off" (local use)
     api_auth: str = "required"
     log_level: str = "INFO"
-    # D40: deterministic pdfeval evaluation after every run (no GenAI)
     pdfeval_enabled: bool = True
     pdfeval_timeout_s: int = 900
-    # First OCR engine of the default text-recovery chains (PDFA11Y_OCR_ENGINE); empty = as in the pipeline YAML
-    # (RapidOCR since D47). Lets one machine keep e.g. PaddleOCR without changing the shared pipeline files.
     ocr_engine: str = ""
     extra: dict[str, str] = field(default_factory=dict)
 

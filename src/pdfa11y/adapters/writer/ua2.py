@@ -1,29 +1,3 @@
-"""PDF/UA-2 (ISO 14289-2) output for PDF 2.0 input.
-
-The writer builds the structure with PDF 1.7 types. For a PDF 2.0 document this module turns the written
-tree into a PDF/UA-2 tree; every step addresses a veraPDF ``ua2`` rule:
-
-=====================  ==============  ==========================================================
-step                   rule            change
-=====================  ==============  ==========================================================
-namespaces             8.2.4, 8.2.5.2  /Namespaces (PDF 2.0 + PDF 1.7); every element gets /NS.
-                                       Types of the PDF 2.0 namespace go there (Document included),
-                                       types that only exist in PDF 1.7 (TOC, TOCI, Quote, Code,
-                                       Reference, BibEntry, ...) stay in the PDF 1.7 namespace
-role map               8.2.4-3/-4      custom types are resolved to their standard type and the
-                                       RoleMap is removed (Office maps e.g. /Artifact -> /Sect,
-                                       i.e. remaps a standard PDF 2.0 type)
-Note                   8.2.5.14        Note -> FENote (NoteType Footnote)
-destinations           8.8             every internal destination (links, bookmarks, OpenAction)
-                                       gets a structure destination /SD next to /D: the element
-                                       that starts at the target position
-TOCI                   8.2.5.8         /Ref to the element its link points to
-=====================  ==============  ==========================================================
-
-Identification (pdfuaid:part 2, rev 2024) is written by the conformance gate after veraPDF ``ua2``
-reports compliance, as for PDF/UA-1.
-"""
-
 from __future__ import annotations
 
 import re
@@ -104,9 +78,7 @@ def _formula_mathml(pdf, ir: DocumentIR, se_by_id: dict, changes) -> None:
         changes["formula_mathml_af"] += 1
 
 
-# ---------------------------------------------------------------------------
 # namespaces and role resolution
-# ---------------------------------------------------------------------------
 
 
 def _namespaces(pdf, stroot, ir: DocumentIR, changes) -> None:
@@ -151,9 +123,7 @@ def _set_attr(se, key: str, value: Any) -> None:
         se.A = pikepdf.Array([a, new])
 
 
-# ---------------------------------------------------------------------------
 # structure destinations (8.8)
-# ---------------------------------------------------------------------------
 
 
 class _Destinations:
@@ -203,7 +173,7 @@ class _Destinations:
             dest = dest.get("/D")
         if isinstance(dest, pikepdf.Array) and len(dest) >= 2 and isinstance(dest[0], pikepdf.Dictionary):
             return dest
-        return None  # remote page number or unresolvable
+        return None
 
     def element(self, dest: pikepdf.Array):
         pi = self.page_idx.get(dest[0].objgen) if dest[0].is_indirect else None
@@ -286,7 +256,7 @@ def _structure_destinations(pdf, sd: _Destinations, changes) -> None:
             pdf.Root.OpenAction = new
 
 
-TOCI_KIDS = {"Lbl", "Reference", "NonStruct", "P", "TOC"}  # ISO/TS 32005 Table 5
+TOCI_KIDS = {"Lbl", "Reference", "NonStruct", "P", "TOC"}
 
 
 def _toci_content(pdf, stroot, changes) -> None:
@@ -410,8 +380,7 @@ def _toci_refs(pdf, stroot, sd: _Destinations, changes, ir: Optional[DocumentIR]
             changes["toci_continuation_merged"] += 1
             continue
         if tk and tk[0].is_indirect and tk[0].objgen == se.objgen:
-            # Word tags the title of the table of contents ("Inhaltsverzeichnis") as the first TOCI: it refers
-            # to nothing. It is the TOC's title -> P placed before the TOC.
+            # Word tags the TOC title as first TOCI without a target: make it a P before the TOC
             par = toc.get("/P")
             pk = _kids_raw(par) if par is not None else []
             pos = next((i for i, k in enumerate(pk) if _is_se(k) and k.objgen == toc.objgen), None)

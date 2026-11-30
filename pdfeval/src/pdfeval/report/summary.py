@@ -1,9 +1,3 @@
-"""Verständliche Terminal-Zusammenfassung eines Berichts (`pdfeval evaluate`, `pdfeval batch`).
-
-Beantwortet: Was ist das Ergebnis, was bedeutet es, was ist offen? Technische Kennzahlen (Coverage, Item-Statistik,
-Hinweise der Score-Berechnung) nur mit ``--details``.
-"""
-
 from __future__ import annotations
 
 from typing import Any

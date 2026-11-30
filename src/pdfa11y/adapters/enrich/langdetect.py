@@ -1,10 +1,3 @@
-"""Small transparent stop-word language identifier (no external model).
-
-Returns BCP-47 primary tags.  Accuracy is adequate for document-level
-language of running text (>= ~30 words); for shorter strings confidence is low
-and callers should not override document language.
-"""
-
 from __future__ import annotations
 
 import re
@@ -46,11 +39,7 @@ def detect_language(text: str) -> tuple[str | None, float, int]:
     return best, round(conf, 3), len(words)
 
 
-# ---------------------------------------------------------------------------
-# lingua (Apache-2.0): statistical n-gram models; technology test T4: 100 % vs 71 % (stop words) on 84 segments
-# ---------------------------------------------------------------------------
-
-LINGUA_LANGS = ("de", "en", "fr", "es", "it", "nl", "tr", "pt")  # the same candidate set as the stop-word lists
+LINGUA_LANGS = ("de", "en", "fr", "es", "it", "nl", "tr", "pt")
 
 
 @lru_cache(maxsize=4)
@@ -86,42 +75,26 @@ def detect(text: str, method: str = "lingua") -> tuple[str | None, float, int, s
     return (*detect_language(text), "stopwords")
 
 
-# ---------------------------------------------------------------------------
-# Language of generated alternative text (D29)
-# ---------------------------------------------------------------------------
-
-ALT_LANG_MIN_WORDS = 4  # shorter alt texts ("Logo der Universität") are left alone: too little text to judge
-ALT_LANG_MIN_CONFIDENCE = 0.9  # lingua confidence for "this alt text is in another language"
+ALT_LANG_MIN_WORDS = 4
+ALT_LANG_MIN_CONFIDENCE = 0.9
 
 
 def primary(tag: str | None) -> str:
     return (tag or "").split("-")[0].strip().lower()
 
 
-CATALOG_OVERRIDE_MIN_CONFIDENCE = 0.9  # lingua confidence needed to replace a contradicting catalog /Lang (D37)
-CATALOG_OVERRIDE_MIN_WORDS = 50  # running-text words needed for that
+CATALOG_OVERRIDE_MIN_CONFIDENCE = 0.9
+CATALOG_OVERRIDE_MIN_WORDS = 50
 
 
 def overrides_catalog(catalog: str | None, lang: str | None, conf: float, words: int, method: str,
                       min_confidence: float = CATALOG_OVERRIDE_MIN_CONFIDENCE,
                       min_words: int = CATALOG_OVERRIDE_MIN_WORDS) -> bool:
-    """True when the detected language clearly contradicts the catalog /Lang (D37).
-
-    Office exports write the editing language (e.g. ``en-DE`` from an English Word UI) as /Lang, whatever the text
-    is.  Only lingua counts (the stop-word confidence is not comparable), only a different primary subtag, and only
-    with enough running text; short or mixed documents keep the author's value.
-    """
     return bool(catalog and lang and method == "lingua" and primary(catalog) != lang
                 and conf >= min_confidence and words >= min_words)
 
 
 def prompt_language(ir, min_confidence: float = 0.35, method: str = "lingua") -> tuple[str | None, str]:
-    """Language to ask a model for, before ``rule_semantics`` has run.
-
-    Same precedence as ``rule_semantics``: the catalog /Lang unless the page text clearly contradicts it (D37), else
-    the language detected in the page text with at least ``min_confidence``.  Returns (tag, source); (None,
-    "unknown") when neither is available.
-    """
     md = ir.metadata
     if md.lang and md.lang_source not in (None, "catalog"):
         return md.lang, md.lang_source
@@ -138,11 +111,7 @@ def prompt_language(ir, min_confidence: float = 0.35, method: str = "lingua") ->
 
 def alt_language_mismatch(alt: str | None, doc_lang: str | None, min_words: int = ALT_LANG_MIN_WORDS,
                           min_confidence: float = ALT_LANG_MIN_CONFIDENCE) -> tuple[str, float] | None:
-    """(language, confidence) when ``alt`` is clearly not in ``doc_lang``; None when it is, or when unsure.
-
-    Only lingua is used: the stop-word identifier is not reliable for one or two sentences.  Unknown document
-    language, short alt text, lingua missing or a confidence below ``min_confidence`` all return None.
-    """
+    """(language, confidence) when ``alt`` is clearly not in ``doc_lang`` (lingua only); None otherwise or if unsure."""
     want = primary(doc_lang)
     if not alt or not want or want not in LINGUA_LANGS or not lingua_available():
         return None

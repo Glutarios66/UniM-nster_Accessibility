@@ -1,5 +1,3 @@
-"""Stage 2 - Layout extraction: grounded spans, lines, graphics and regions."""
-
 from __future__ import annotations
 
 import re
@@ -24,13 +22,11 @@ def nbox(b: BBox, w: float, h: float) -> BBox:
 
 
 class LayoutParams(AdapterParams):
-    word_gap_em: float = 0.18  # glyph gap (in font-size units) that starts a new word span
-    col_gap_em: float = 1.2  # minimum gutter width (em) for a vertical XY-cut
-    # D53: narrower gutters (from this width) count only between two wide text columns with >= 4 rows side by side;
-    # 0 = off (L-LAY-01)
+    word_gap_em: float = 0.18
+    col_gap_em: float = 1.2
     narrow_col_gap_em: float = 0.6
-    line_overlap: float = 0.5  # vertical overlap ratio for spans on the same line
-    include_invisible_text: bool = True  # OCR text layers (render mode 3) are real content
+    line_overlap: float = 0.5
+    include_invisible_text: bool = True
 
 
 class PdfminerGroundedLayout(StageAdapter):
@@ -108,7 +104,7 @@ def _build_spans(pi: int, glyphs: list[GlyphRec], page: PageIR, params: LayoutPa
         gs = by_op[op]
         cur: list[GlyphRec] = []
 
-        lead_space = [False]  # a whitespace glyph came before the next run of this operator
+        lead_space = [False]
 
         def flush(space_after: bool, char: bool = False) -> None:
             if not cur:

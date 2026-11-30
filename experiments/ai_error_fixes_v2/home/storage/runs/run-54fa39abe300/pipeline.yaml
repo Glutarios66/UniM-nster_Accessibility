@@ -1,0 +1,236 @@
+{
+ "name": "refinement_current",
+ "version": "1",
+ "description": "Native extraction + rule-based structure refined by an LLM (heading roles/levels, per-page reading order; ID-grounded) + LLM table structure behind drawn cues (D31) + formulas (VLM LaTeX/speech; PP-FormulaNet only if the VLM fails, D50) + VLM alt text, then the same grounded writer and validators. Requires a configured LLM provider; without it the run is reported as 'unavailable'.\n",
+ "kind": "standard",
+ "strategy": "hybrid",
+ "steps": [
+  {
+   "stage": "parse",
+   "adapter": "pikepdf_parser",
+   "params": {},
+   "when": "always",
+   "optional": false,
+   "fallback": [],
+   "timeout_s": null,
+   "cache": null
+  },
+  {
+   "stage": "text_recovery",
+   "adapter": "rapidocr",
+   "params": {
+    "dpi": 300,
+    "lang": "deu+eng",
+    "model_size": "tiny"
+   },
+   "when": "needs_ocr",
+   "optional": false,
+   "fallback": [
+    "paddleocr",
+    "tesseract_ocr",
+    "none"
+   ],
+   "timeout_s": null,
+   "cache": null
+  },
+  {
+   "stage": "layout",
+   "adapter": "pdfminer_grounded",
+   "params": {},
+   "when": "always",
+   "optional": false,
+   "fallback": [],
+   "timeout_s": null,
+   "cache": null
+  },
+  {
+   "stage": "structure",
+   "adapter": "llm_refine",
+   "params": {
+    "min_role_confidence": 0.7,
+    "sections": true
+   },
+   "when": "always",
+   "optional": false,
+   "fallback": [],
+   "timeout_s": null,
+   "cache": null
+  },
+  {
+   "stage": "structure",
+   "adapter": "tableformer_tables",
+   "params": {},
+   "when": "always",
+   "optional": true,
+   "fallback": [],
+   "timeout_s": null,
+   "cache": null
+  },
+  {
+   "stage": "structure",
+   "adapter": "genai_tables",
+   "params": {},
+   "when": "always",
+   "optional": true,
+   "fallback": [],
+   "timeout_s": null,
+   "cache": null
+  },
+  {
+   "stage": "enrich",
+   "adapter": "rule_semantics",
+   "params": {},
+   "when": "always",
+   "optional": false,
+   "fallback": [],
+   "timeout_s": null,
+   "cache": null
+  },
+  {
+   "stage": "enrich",
+   "adapter": "genai_title",
+   "params": {},
+   "when": "always",
+   "optional": true,
+   "fallback": [],
+   "timeout_s": null,
+   "cache": null
+  },
+  {
+   "stage": "enrich",
+   "adapter": "contrast_repair",
+   "params": {},
+   "when": "always",
+   "optional": true,
+   "fallback": [],
+   "timeout_s": null,
+   "cache": null
+  },
+  {
+   "stage": "enrich",
+   "adapter": "formula_recognition",
+   "params": {
+    "recognizer": "vlm",
+    "cross_check": false
+   },
+   "when": "maybe_formulas",
+   "optional": true,
+   "fallback": [],
+   "timeout_s": null,
+   "cache": null
+  },
+  {
+   "stage": "enrich",
+   "adapter": "genai_alt_text",
+   "params": {},
+   "when": "has_figures",
+   "optional": true,
+   "fallback": [],
+   "timeout_s": null,
+   "cache": null
+  },
+  {
+   "stage": "enrich",
+   "adapter": "genai_long_description",
+   "params": {},
+   "when": "has_figures",
+   "optional": true,
+   "fallback": [],
+   "timeout_s": null,
+   "cache": null
+  },
+  {
+   "stage": "enrich",
+   "adapter": "navigation_links",
+   "params": {},
+   "when": "always",
+   "optional": true,
+   "fallback": [],
+   "timeout_s": null,
+   "cache": null
+  },
+  {
+   "stage": "enrich",
+   "adapter": "strikethrough",
+   "params": {},
+   "when": "always",
+   "optional": true,
+   "fallback": [],
+   "timeout_s": null,
+   "cache": null
+  },
+  {
+   "stage": "enrich",
+   "adapter": "word_spaces",
+   "params": {},
+   "when": "always",
+   "optional": true,
+   "fallback": [],
+   "timeout_s": null,
+   "cache": null
+  },
+  {
+   "stage": "write",
+   "adapter": "pikepdf_struct_writer",
+   "params": {
+    "mode": "rebuild"
+   },
+   "when": "always",
+   "optional": false,
+   "fallback": [],
+   "timeout_s": null,
+   "cache": null
+  },
+  {
+   "stage": "write",
+   "adapter": "conformance_gate",
+   "params": {},
+   "when": "always",
+   "optional": false,
+   "fallback": [],
+   "timeout_s": null,
+   "cache": null
+  },
+  {
+   "stage": "validate",
+   "adapter": "structural_checks",
+   "params": {},
+   "when": "always",
+   "optional": false,
+   "fallback": [],
+   "timeout_s": null,
+   "cache": null
+  },
+  {
+   "stage": "validate",
+   "adapter": "verapdf",
+   "params": {},
+   "when": "always",
+   "optional": true,
+   "fallback": [],
+   "timeout_s": null,
+   "cache": null
+  },
+  {
+   "stage": "validate",
+   "adapter": "ground_truth",
+   "params": {},
+   "when": "always",
+   "optional": true,
+   "fallback": [],
+   "timeout_s": null,
+   "cache": null
+  }
+ ],
+ "router": null,
+ "cache": {
+  "enabled": true,
+  "stages": [
+   "parse",
+   "text_recovery",
+   "layout"
+  ]
+ },
+ "default_timeout_s": 900,
+ "validation_profile": "auto"
+}

@@ -1,9 +1,3 @@
-"""Übereinstimmung zwischen GenAI-Bewertung und menschlicher Annotation.
-
-Eingabe: CSV nach reference/annotation_template.csv (eine Zeile je bewertetem Item, Spalte human_score 0–4).
-Es werden KEINE Annotationen erzeugt oder geschätzt; fehlende Werte werden übersprungen.
-"""
-
 from __future__ import annotations
 
 import csv

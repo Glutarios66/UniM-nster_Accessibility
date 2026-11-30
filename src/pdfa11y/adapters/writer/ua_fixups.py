@@ -1,36 +1,3 @@
-"""Document-level PDF/UA-1 repairs on the *written* PDF (rebuild and preserve mode).
-
-Each repair is deterministic, targets one veraPDF/Matterhorn failure condition, changes nothing that
-is visible (or only replaces a font substitute by the same font program) and is recorded as a
-decision in the IR and as a counter in ``write_mapping.json``:
-
-==========================  =====================  ==========================================
-repair                      PDF/UA-1 rule          what is changed
-==========================  =====================  ==========================================
-list items                  7.2-20                 LI children other than Lbl/LBody are moved into an LBody
-note IDs                    7.9-1                  Note without /ID gets a unique ID, registered in the IDTree (D55)
-table rows                  7.2-42/43              short rows: ColSpan or empty cells (geometry of the cells)
-table header scope          7.5-1                  TH without Scope: Column (header row) / Row (row header)
-heading levels              7.4.2-1                skipped levels are closed up (H2 > H4  ->  H2 > H3)
-annotation descriptions     7.18.1-2, 7.18.5-2     /Contents from the covered text, URI or target page
-optional content names      7.10-1/-2              /Name for OC configurations, /AS removed
-CharSet (Type 1)            7.21.4.2-1             optional /CharSet removed (not for PDF/A-1)
-.notdef references          7.21.8-1               CID 0 removed from strings, advance kept by a TJ offset
-missing font programs       7.21.4.1-1             embedded: same-family subset in the file or the
-                                                   installed font with the same PostScript name
-missing ToUnicode           7.21.7-1               see tounicode.py (font cmap / glyph names / OCR-verified)
-incomplete ToUnicode        7.21.7-1               missing codes of simple fonts from their glyph names (tounicode.py)
-symbol-font PUA values      UA-2 8.4.3 (PER-19)    ToUnicode PUA values of Wingdings/Symbol -> real Unicode
-caption placement           UA-2 8.2.5.27 (PER-04) Caption + its Figure in a Sect / into its Table or L;
-                                                   captions without a neighbouring target -> P
-document root               UA-2 8.2.5.2 (PER-06)  root kids moved into the single Document (or wrapped)
-orphan MCIDs in forms       7.1 / PER-03, PER-06   MCIDs no MCR points to are removed (stale /StructParents)
-embedded-file names         7.11-1                 /UF from /F (or /F from /UF) of file specifications with /EF
-painting without a path     ISO 32000-2 8.2 (Fig. 9) f/B/S... with no current path paint nothing: removed, and a
-                                                   marked-content sequence without MCID that becomes empty
-==========================  =====================  ==========================================
-"""
-
 from __future__ import annotations
 
 import hashlib
@@ -50,9 +17,7 @@ from pdfa11y.pdfutil import pdf_text
 N = pikepdf.Name
 
 
-# ---------------------------------------------------------------------------
 # structure tree helpers
-# ---------------------------------------------------------------------------
 
 
 def _is_se(x: Any) -> bool:
@@ -137,9 +102,7 @@ def _int(v: Any, default: int = 1) -> int:
         return default
 
 
-# ---------------------------------------------------------------------------
 # entry point
-# ---------------------------------------------------------------------------
 
 
 def apply(pdf: pikepdf.Pdf, ir: DocumentIR, report: dict, el_by_objgen: dict, pdfa_part: str = "",
@@ -176,11 +139,6 @@ def apply(pdf: pikepdf.Pdf, ir: DocumentIR, report: dict, el_by_objgen: dict, pd
                         features=done)
 
 
-# ---------------------------------------------------------------------------
-# 7.9-1: every Note has an ID (footnotes from the structure stage, D55)
-# ---------------------------------------------------------------------------
-
-
 def _fix_note_ids(pdf, stroot, roles: "_Roles", changes) -> None:
     notes = [se for se in _walk(stroot) if roles.std(se) == "Note" and "/ID" not in se]
     if not notes:
@@ -202,9 +160,7 @@ def _fix_note_ids(pdf, stroot, roles: "_Roles", changes) -> None:
         changes["note_ids_added"] += 1
 
 
-# ---------------------------------------------------------------------------
 # 7.2-20: LI may contain only Lbl and LBody
-# ---------------------------------------------------------------------------
 
 
 def _fix_lists(pdf, stroot, roles: _Roles, changes) -> None:
@@ -230,7 +186,7 @@ def _fix_lists(pdf, stroot, roles: _Roles, changes) -> None:
                 _set_kids(body, _kids_raw(body) + [k])
                 k.P = body
                 changes["list_children_moved_into_lbody"] += 1
-                if "/ActualText" in body:  # the LBody now holds structure (e.g. a nested list) the text would hide
+                if "/ActualText" in body:
                     del body["/ActualText"]
                     changes["actual_text_dropped_nested"] += 1
             else:
@@ -238,9 +194,7 @@ def _fix_lists(pdf, stroot, roles: _Roles, changes) -> None:
         _set_kids(li, new)
 
 
-# ---------------------------------------------------------------------------
 # 7.2-42/43 regular table grid, 7.5-1 TH scope
-# ---------------------------------------------------------------------------
 
 
 def _rows_of(table, roles: _Roles) -> list:
@@ -341,7 +295,7 @@ def _fill_by_geometry(pdf, row, cells, occ_row: set, ranges, el_by_objgen, roles
         assign.append((c, s, e, rs))
         last_end = e
     own = {c.objgen for c, *_ in cells if c.is_indirect}
-    spanned = occ_row - {col for c, s, cs, rs in cells for col in range(s, s + cs)}  # covered by RowSpans above
+    spanned = occ_row - {col for c, s, cs, rs in cells for col in range(s, s + cs)}
     for c, s, e, _ in assign:
         if spanned & set(range(s, e + 1)):
             return False
@@ -391,7 +345,7 @@ def _fill_by_span(pdf, row, cells, occ_row: set, width: int, roles, changes) -> 
 
 def _fix_scope(table, rows, placed, roles: _Roles, changes) -> None:
     if any(_table_attr(c, "/Headers") is not None for cells in placed for c, *_ in cells):
-        return  # the author used explicit Headers/IDs - leave the association alone
+        return
     in_head = set()
     for k in _kids_raw(table):
         if _is_se(k) and roles.std(k) == "THead":
@@ -413,13 +367,11 @@ def _fix_scope(table, rows, placed, roles: _Roles, changes) -> None:
             changes["table_th_scope_set"] += 1
 
 
-# ---------------------------------------------------------------------------
 # 7.4.2-1 heading levels without gaps
-# ---------------------------------------------------------------------------
 
 
 def _fix_headings(stroot, roles: _Roles, el_by_objgen: dict, ir: DocumentIR, changes) -> None:
-    stack: list[tuple[int, int]] = []  # (original level, new level)
+    stack: list[tuple[int, int]] = []
     for se in _walk(stroot):
         r = roles.std(se)
         if not re.fullmatch(r"H[1-6]", r):
@@ -428,7 +380,7 @@ def _fix_headings(stroot, roles: _Roles, el_by_objgen: dict, ir: DocumentIR, cha
         while stack and stack[-1][0] >= lvl:
             stack.pop()
         new = stack[-1][1] + 1 if stack else 1
-        new = min(new, lvl)  # never deepen, only close gaps
+        new = min(new, lvl)
         stack.append((lvl, new))
         if new != lvl:
             se.S = N(f"/H{new}")
@@ -439,14 +391,11 @@ def _fix_headings(stroot, roles: _Roles, el_by_objgen: dict, ir: DocumentIR, cha
                 el.heading_level = new
 
 
-# ---------------------------------------------------------------------------
-# PDF/UA-2 8.2.5.27 (PER-04): a Caption is the first or last child of the element it describes.
-# Table and L take the Caption as a child. A Figure does not: its Alt replaces its content for assistive
-# technology, so the caption text would be lost - Figure and Caption are grouped in a Sect instead.
-# ---------------------------------------------------------------------------
+# PDF/UA-2 8.2.5.27 (PER-04): Caption is first or last child of Table/L. A Figure's Alt hides its content, so
+# Figure and Caption are grouped in a Sect instead.
 
 CAPTION_TARGETS = {"Figure", "Table", "Formula", "L"}
-CAPTION_PARENTS = {"Figure", "Table", "Formula", "L", "Part", "Sect"}  # ISO/TS 32005
+CAPTION_PARENTS = {"Figure", "Table", "Formula", "L", "Part", "Sect"}
 
 
 def _fix_captions(pdf, stroot, roles: _Roles, el_by_objgen: dict, changes) -> None:
@@ -548,10 +497,7 @@ def _captions_in(pdf, par, roles: _Roles, el_by_objgen: dict, by_id: dict, chang
     _set_kids(par, out)
 
 
-# ---------------------------------------------------------------------------
-# ISO/TS 32005 Table 5 P-Hn (PER-08): Word wraps headings in P. A P whose kids are only headings (and
-# whitespace-free: no own content) is replaced by those headings; otherwise the P becomes a Div.
-# ---------------------------------------------------------------------------
+# ISO/TS 32005 P-Hn (PER-08): a P holding only headings is replaced by them, otherwise it becomes a Div
 
 
 def _fix_heading_in_p(pdf, stroot, roles: _Roles, changes) -> None:
@@ -568,9 +514,8 @@ def _fix_heading_in_p(pdf, stroot, roles: _Roles, changes) -> None:
                 out.append(k)
                 continue
             hit = True
-            # headings move up into the parent; each run of other kids stays a P (the first run keeps the
-            # original P object, so ParentTree entries of its MCIDs stay valid; later runs get new P elements
-            # and their MCIDs are re-pointed)
+            # headings move up; the first run of other kids keeps the original P (ParentTree stays valid), later
+            # runs get new P elements with re-pointed MCIDs
             first = True
             run: list = []
 
@@ -643,9 +588,7 @@ def _parent_tree_nums(stroot) -> list:
     return out
 
 
-# ---------------------------------------------------------------------------
 # PDF/UA-2 8.2.5.2 / ISO 32005 (PER-06): the structure tree root has exactly one child, Document
-# ---------------------------------------------------------------------------
 
 
 def _fix_root(pdf, stroot, roles: _Roles, changes) -> None:
@@ -670,14 +613,11 @@ def _fix_root(pdf, stroot, roles: _Roles, changes) -> None:
         _set_kids(doc, kids)
         changes["document_root_added"] += 1
     else:
-        return  # several Document elements: no safe automatic merge
+        return
     stroot.K = doc
 
 
-# ---------------------------------------------------------------------------
-# 7.1 / PER-03, PER-06: MCIDs in form XObjects that no MCR (with /Stm) refers to
-# (left over from a discarded source structure tree; nested inside the page's own tagged content)
-# ---------------------------------------------------------------------------
+# 7.1 / PER-03, PER-06: MCIDs in form XObjects that no MCR refers to (left over from a discarded structure tree)
 
 
 def _mcid(v: Any) -> int:
@@ -714,7 +654,7 @@ def _strip_orphan_form_mcids(pdf, stroot, changes) -> None:
                         kept += 1
                     else:
                         rest = {k: v for k, v in props.items() if k != "/MCID"}
-                        t = tag if tag == N.Artifact else N.Span  # no structure role without a structure element
+                        t = tag if tag == N.Artifact else N.Span
                         ins = I([t, pikepdf.Dictionary(rest)], Op("BDC")) if rest else I([t], Op("BMC"))
                         removed += 1
             out.append(ins)
@@ -726,9 +666,7 @@ def _strip_orphan_form_mcids(pdf, stroot, changes) -> None:
             changes["stale_form_structparents_removed"] += 1
 
 
-# ---------------------------------------------------------------------------
 # 7.18.1-2 / 7.18.5-2 annotation descriptions
-# ---------------------------------------------------------------------------
 
 
 def _fix_annotation_contents(pdf, ir: DocumentIR, changes) -> None:
@@ -769,9 +707,7 @@ def _fix_annotation_contents(pdf, ir: DocumentIR, changes) -> None:
             changes["annotation_contents_set"] += 1
 
 
-# ---------------------------------------------------------------------------
 # 7.10-1/-2 optional content configuration names
-# ---------------------------------------------------------------------------
 
 
 def _fix_oc_names(pdf, changes) -> None:
@@ -793,9 +729,7 @@ def _fix_oc_names(pdf, changes) -> None:
             changes["oc_config_as_removed"] += 1
 
 
-# ---------------------------------------------------------------------------
 # 7.21.4.2-1 CharSet of Type 1 fonts
-# ---------------------------------------------------------------------------
 
 
 def _drop_charsets(pdf, ir: DocumentIR, changes, pdfa_part: str) -> None:
@@ -812,9 +746,7 @@ def _drop_charsets(pdf, ir: DocumentIR, changes, pdfa_part: str) -> None:
     changes["charsets_removed"] += len(ds)
 
 
-# ---------------------------------------------------------------------------
 # content stream walking (pages and form XObjects, resources inherited)
-# ---------------------------------------------------------------------------
 
 
 def _streams(pdf) -> Iterator[tuple[Any, Any, bool]]:
@@ -861,9 +793,7 @@ def _strings(operands, op: str) -> list[bytes]:
     return []
 
 
-# ---------------------------------------------------------------------------
 # 7.21.8-1 references to .notdef (CID 0 of Identity-encoded CID fonts)
-# ---------------------------------------------------------------------------
 
 
 def _cid0_width(font) -> float:
@@ -900,10 +830,7 @@ def _has_cid0(items) -> bool:
 
 
 def _fix_notdef(pdf, changes) -> None:
-    """Drop CID 0 (.notdef by definition, ISO 32000-1 9.7.4) from strings shown with Identity-H/V CID fonts.
-
-    The glyph's advance is replaced by an equal TJ displacement, so every following glyph keeps its position.
-    """
+    """Drop CID 0 (.notdef) from Identity-H/V strings; a TJ offset keeps the advance."""
     for owner, res, is_page in list(_streams(pdf)):
         fonts = res.get("/Font") or {}
         cid_fonts = {str(k): f for k, f in fonts.items() if _identity_cid_font(f)}
@@ -971,11 +898,7 @@ def _fix_notdef(pdf, changes) -> None:
             changes["notdef_glyphs_removed"] += n
 
 
-# ---------------------------------------------------------------------------
-# ISO 32000-2 8.2 / Figure 9: a path-painting operator is only allowed in a path object. PAC reports 'operator "f"
-# not allowed in this current state'. WeasyPrint 68 writes "J j M f" / "... B" without any path (Test PDFs/test5.pdf,
-# 393 operators). Painting an empty path paints nothing, so removing the operator does not change the page.
-# ---------------------------------------------------------------------------
+# ISO 32000-2 8.2: painting operators without a current path (written by WeasyPrint) paint nothing and are removed
 
 def _filespecs(pdf) -> list:
     """File specification dictionaries with an embedded file (/EF), direct or indirect, reachable from the catalog
@@ -1071,9 +994,8 @@ def _fix_empty_paint(pdf, ir: DocumentIR, changes) -> None:
                     drop.add(i)
         if not drop:
             continue
-        # keep everything except the dropped operators; a marked-content sequence without MCID whose whole
-        # content was dropped (BDC <dropped...> EMC) goes as well
-        cleaned: list = []   # (original index, instruction)
+        # drop the operators, and a BDC/EMC without MCID that is empty afterwards
+        cleaned: list = []
         emptied = 0
         for i, ins in enumerate(ops):
             if i in drop:
@@ -1096,9 +1018,7 @@ def _fix_empty_paint(pdf, ir: DocumentIR, changes) -> None:
                                   "empty_marked_content": changes["empty_marked_content_removed"]})
 
 
-# ---------------------------------------------------------------------------
 # 7.21.4.1-1 embed missing font programs
-# ---------------------------------------------------------------------------
 
 _FONT_DIRS = ["/System/Library/Fonts/Supplemental", "/System/Library/Fonts", "/Library/Fonts",
               str(Path.home() / "Library/Fonts"), "/usr/share/fonts", "/usr/local/share/fonts",
@@ -1202,11 +1122,7 @@ def _widths_ok(font, codes: set[int], width_of) -> bool:
 
 
 def _program_widths(data: bytes, cmap_of_code):
-    """Advance width (1/1000 em) of the glyph the font program shows for a code; None if it has no outline.
-
-    Office subsets keep cmap and hmtx entries for glyphs whose outlines were removed - such a glyph would
-    render as nothing, so it counts as missing (spaces excepted).
-    """
+    """Advance width (1/1000 em) of the glyph for a code; None if the glyph has no outline (spaces excepted)."""
     from fontTools.ttLib import TTFont
     f = TTFont(io.BytesIO(data))
     upm = f["head"].unitsPerEm
@@ -1243,12 +1159,12 @@ def _embed_missing_fonts(pdf, ir: DocumentIR, changes) -> None:
         if f is None or _has_program(f.get("/FontDescriptor")):
             continue
         if f.get("/Subtype") == N.Type1 and std_fonts.substitute_for(str(f.get("/BaseFont", ""))):
-            _embed_standard(pdf, ir, f, codes, dr_fonts, changes)  # D30: Helvetica/Times/Courier -> Liberation
+            _embed_standard(pdf, ir, f, codes, dr_fonts, changes)
             continue
         if f.get("/Subtype") != N.TrueType:
             continue
         all_codes = codes
-        codes = {c for c in codes if c != 32} or codes  # a space needs no outline, but keep it if it is all there is
+        codes = {c for c in codes if c != 32} or codes
         enc = _encoding_map(f.get("/Encoding"))
         fd = f.get("/FontDescriptor")
         if enc is None or not isinstance(fd, pikepdf.Dictionary) or int(fd.get("/Flags", 32)) & 4:
@@ -1262,7 +1178,7 @@ def _embed_missing_fonts(pdf, ir: DocumentIR, changes) -> None:
         if _from_system(pdf, f, name, codes, enc, changes):
             continue
         if std_fonts.substitute_for(name) and _embed_standard(pdf, ir, f, all_codes, dr_fonts, changes, report=False):
-            continue  # Arial/Times New Roman/Courier New not installed: Liberation (D30)
+            continue
         ir.add_issue("write.font_not_embedded", f"font program of {name} is not embedded and no identical font is "
                      "available (re-export the source with embedded fonts)", Severity.ERROR, stage="write",
                      requirement_ids=["ROB-04"])
@@ -1270,10 +1186,6 @@ def _embed_missing_fonts(pdf, ir: DocumentIR, changes) -> None:
 
 
 def _unshare_descriptors(pdf, fonts: dict, used: dict, changes) -> None:
-    """D61: two non-embedded fonts can share one FontDescriptor (01030000000038: /TT0 and /TT1 ArialMT with different
-    /Widths). The subset embedded for the first font would then also serve the second, which shows other glyphs:
-    missing glyphs and wrong widths (PDF/UA-1 7.21.4.1-2, 7.21.5-1). Each shown font gets its own descriptor copy
-    before embedding, so it gets its own subset."""
     owner: dict = {}
     for og in used:
         f = fonts.get(og)
@@ -1297,7 +1209,6 @@ def _dr_font_objgens(pdf) -> set:
 
 
 def _embed_standard(pdf, ir: DocumentIR, f, codes: set[int], dr_fonts: set, changes, report: bool = True) -> bool:
-    """Embed the Liberation substitute of a standard font if every shown glyph keeps its width (D30)."""
     from pdfa11y.adapters.writer import std_fonts
     name = _base(str(f.get("/BaseFont", "")))
     reason, plan = std_fonts.check(f, codes)
@@ -1308,7 +1219,7 @@ def _embed_standard(pdf, ir: DocumentIR, f, codes: set[int], dr_fonts: set, chan
             changes["fonts_not_embeddable"] += 1
         return False
     target = f
-    if f.objgen in dr_fonts:  # keep the form default font as it is; only the rendering streams get the subset
+    if f.objgen in dr_fonts:
         target = pdf.make_indirect(pikepdf.Dictionary({k: f[k] for k in f.keys()}))
         for _owner, res, _ in _streams(pdf):
             fr = res.get("/Font") if isinstance(res, pikepdf.Dictionary) else None
@@ -1318,7 +1229,7 @@ def _embed_standard(pdf, ir: DocumentIR, f, codes: set[int], dr_fonts: set, chan
                     fr[key] = target
     try:
         std_fonts.embed(pdf, target, plan)
-    except Exception as exc:  # noqa: BLE001 - leave the font as it was
+    except Exception as exc:  # noqa: BLE001
         ir.add_issue("write.font_not_embedded", f"{name}: substitute could not be embedded ({exc})", Severity.ERROR,
                      stage="write", requirement_ids=["ROB-04"])
         changes["fonts_not_embeddable"] += 1
@@ -1375,7 +1286,7 @@ def _from_system(pdf, f, name: str, codes: set[int], enc: dict, changes) -> bool
     except Exception:
         return False
     fs_type = int(getattr(tt["OS/2"], "fsType", 0)) if "OS/2" in tt else 0
-    if fs_type & 0x0002 or fs_type & 0x0200:  # restricted licence / bitmap embedding only
+    if fs_type & 0x0002 or fs_type & 0x0200:
         return False
     if not _widths_ok(f, codes, width):
         return False

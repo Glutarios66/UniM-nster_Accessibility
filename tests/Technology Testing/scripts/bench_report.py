@@ -1,8 +1,3 @@
-"""Build the test report PDF from results/*.json (data) and results/findings.json (interpretation).
-
-scripts/benchenv.sh python "tests/Technology Testing/scripts/bench_report.py"
-"""
-
 from __future__ import annotations
 
 import json
@@ -144,7 +139,6 @@ def build():
     for b in F.get("protocol_rules", []):
         story.append(P("• " + b))
 
-    # T1
     story.append(PageBreak())
     story.append(P("2 Ergebnisse je Verarbeitungsschritt", "h1"))
     t1 = load("T1_parsing.json")

@@ -1,5 +1,3 @@
-"""Determinismus, Integrität, Berichtsausgabe, Mutations-Erkennung und Monotonie, Übereinstimmungsmetriken."""
-
 from __future__ import annotations
 
 import json
@@ -42,7 +40,7 @@ def test_integrity(docs, tmp_path):
     broken = tmp_path / "broken.pdf"
     with pikepdf.open(docs["good"]) as pdf:
         page = pdf.pages[0]
-        ops = [op for op in pikepdf.parse_content_stream(page) if str(op.operator) != "Tj"][:]  # remove all text
+        ops = [op for op in pikepdf.parse_content_stream(page) if str(op.operator) != "Tj"][:]
         page.obj.Contents = pdf.make_stream(pikepdf.unparse_content_stream(ops))
         pdf.save(broken)
     bad = evaluate(broken, docs["good"], use_verapdf=False)
@@ -89,7 +87,6 @@ def _text_pdf(path, gray: float, dx: float = 0.0):
 
 
 def test_integrity_ignores_colour_only_changes(tmp_path):
-    """ADR-0012: recolouring text in place (contrast repair) is no integrity change; moving it is."""
     from pdfeval.catalog import load_scoring
     from pdfeval.facts import extract
     from pdfeval.integrity import check_integrity
@@ -97,8 +94,8 @@ def test_integrity_ignores_colour_only_changes(tmp_path):
     orig = extract(_text_pdf(tmp_path / "o.pdf", 0.8))
     darker = check_integrity(orig, extract(_text_pdf(tmp_path / "d.pdf", 0.35)), cfg)
     page = darker["pages"][0]
-    assert page["changed_pixel_ratio"] > cfg["max_changed_pixel_ratio"]  # many pixels changed ...
-    assert darker["status"] == "passed" and page["colour_only_ratio"] > page["shape_change_ratio"]  # ... colour only
+    assert page["changed_pixel_ratio"] > cfg["max_changed_pixel_ratio"]
+    assert darker["status"] == "passed" and page["colour_only_ratio"] > page["shape_change_ratio"]
     moved = check_integrity(orig, extract(_text_pdf(tmp_path / "m.pdf", 0.8, dx=6)), cfg)
     assert moved["status"] == "integrity_failed"
     strict = check_integrity(orig, extract(_text_pdf(tmp_path / "d2.pdf", 0.35)), {**cfg, "ignore_colour_only_changes": False})
@@ -113,7 +110,7 @@ def test_terminal_summary_is_plain_language(evaluated):
     text = "\n".join(summary_lines(rep, {"html": "x.report.html"}, "mut.pdf"))
     head = STATUS[rep["headline_status"]][0]
     assert f"Ergebnis:     {head}" in text and "Bericht:      x.report.html" in text
-    assert "Q nicht berechenbar" in text and "KI-Bewertung: nicht ausgeführt" in text  # ohne Modell
+    assert "Q nicht berechenbar" in text and "KI-Bewertung: nicht ausgeführt" in text
     assert "Fehler:" in text and "(PER-01" in text and "keine PDF/UA- oder WCAG-Zertifizierung" in text
     assert "Coverage" not in text and "q_status" not in text
     assert batch_line(rep, "mut.pdf").startswith("mut.pdf")

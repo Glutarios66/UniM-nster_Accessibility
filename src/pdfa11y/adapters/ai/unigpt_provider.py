@@ -1,28 +1,3 @@
-"""uniGPT (Universität Münster) via its OpenAI-compatible Chat Completions API.
-
-Request handling is shared with the LiteLLM proxy client in :mod:`openai_compat`;
-this module only declares the endpoint and the per-model facts verified live.
-
-Docs: https://gpt.uni-muenster.de/docs/ - base URL ``https://gpt.uni-muenster.de/v1``,
-``Authorization: Bearer $UNIGPT_API_KEY``.
-
-* structured output through ``response_format = json_object`` with the JSON schema in the system prompt and
-  client-side validation (``json_schema`` mode made gemma loop on whitespace; ``UNIGPT_JSON_MODE=json_schema``
-  restores it);
-* vision through ``image_url`` content parts with base64 data URLs, **only** for models
-  verified to see images (live check 2026-11-04: ``gpt-oss-120b`` describes images it
-  cannot see, ``mistral-small`` refuses) - requests with images to other models fail with
-  ``AIUnavailable`` instead of producing hallucinated alt text;
-* reasoning models (DeepSeek-V4-Flash, gpt-oss-120b) get a larger token budget, because
-  ``reasoning_content`` consumes completion tokens; an empty ``content`` is an error;
-* retries with backoff on 429/5xx (the service allows 4 parallel requests per key).
-
-The service is remote: document content leaves the machine, so the gateway requires
-``PDFA11Y_ALLOW_EXTERNAL_AI=true``. According to the docs, *internal* models
-(gemma, DeepSeek, Qwen, gpt-oss, ...) are processed within the university; external
-ones (GPT, Claude, Gemini) are not.  Usage is billed in uniGPT credits, not USD.
-"""
-
 from __future__ import annotations
 
 from typing import Any, Optional
@@ -62,11 +37,8 @@ class UniGPTProvider(OpenAICompatibleProvider):
 
 
 def reported_cost(headers: Any) -> Optional[float]:
-    """Cost uniGPT reports itself (it is a LiteLLM proxy: ``x-litellm-response-cost``).
-
-    Live check 2026-11-04: this is 1.0 per 1M tokens for gemma-4-31B-it (input and output), i.e. it follows
-    the per-token *balance*, not the credit table of the docs (0.09/0.16). Both are recorded; neither is
-    converted into the other.
+    """Cost uniGPT reports itself (``x-litellm-response-cost``). It follows the per-token balance, not the credit
+    table of the docs; both are recorded, neither is converted.
     """
     raw = headers.get("x-litellm-response-cost") if headers else None
     try:

@@ -1,6 +1,3 @@
-"""ADR-0026 (catalogue 2.2.0): checker errors found in the batch of 2026-11-22 – link order over text columns (OPE-08),
-table-of-contents pages (PER-08, PER-10), text on its own coloured area and open candidates resolved by PER-17-S1."""
-
 from __future__ import annotations
 
 from pathlib import Path
@@ -69,9 +66,9 @@ def _coloured(path: Path) -> Path:
     c.setFillColorRGB(0.1, 0.4, 0.6)
     c.rect(58, y - 4, 200, 16, fill=1, stroke=0)
     c.setFillColorRGB(1, 1, 1)
-    c.drawString(60, y, "Central student advice")       # white on its own box: set off by the box
+    c.drawString(60, y, "Central student advice")
     c.setFillColorRGB(0.8, 0.1, 0.1)
-    c.drawString(60, y - 30, "Deadline for enrolment")    # red on the white page: only colour
+    c.drawString(60, y - 30, "Deadline for enrolment")
     c.save()
     return path
 
